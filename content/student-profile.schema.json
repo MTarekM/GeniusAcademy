@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mtarekm.github.io/GeniusAcademy/schemas/student-profile.v1.json",
+  "title": "Genius Academy Student Cloud Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "student",
+    "pathways",
+    "attempts",
+    "mastery",
+    "exam_history",
+    "sync"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "student": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "google_subject",
+        "display_name",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "google_subject": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable Google account subject identifier; never use email as the primary key."
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "avatar_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "preferred_language": {
+          "type": "string",
+          "default": "en"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "pathways": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pathway_id",
+          "enrolled_at"
+        ],
+        "properties": {
+          "pathway_id": {
+            "enum": [
+              "IMO",
+              "Putnam",
+              "IPhO",
+              "IBO",
+              "IOI",
+              "ICPC",
+              "IChO"
+            ]
+          },
+          "enrolled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current_stage": {
+            "type": "string"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt_id",
+          "problem_id",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "earned_marks",
+          "max_marks",
+          "hints_used"
+        ],
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "problem_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "enum": [
+              "practice",
+              "diagnostic",
+              "exam"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "earned_marks": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "max_marks": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "hints_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "response": {
+            "type": [
+              "string",
+              "object",
+              "array",
+              "null"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "automatic",
+              "pending_review",
+              "human_reviewed"
+            ]
+          }
+        }
+      }
+    },
+    "mastery": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill_id",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "skill_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "developing",
+              "proficient",
+              "mastered"
+            ]
+          },
+          "evidence_attempt_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checkpoint_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "exam_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session_id",
+          "exam_id",
+          "started_at",
+          "status"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "exam_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted",
+              "expired",
+              "voided"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "max_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "achievement_id",
+          "earned_at"
+        ],
+        "properties": {
+          "achievement_id": {
+            "type": "string"
+          },
+          "earned_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drive_file_id",
+        "revision",
+        "updated_at"
+      ],
+      "properties": {
+        "drive_file_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_synced_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "client_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

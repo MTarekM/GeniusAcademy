@@ -18,6 +18,8 @@ Repository: https://github.com/MTarekM/GeniusAcademy
 - Searchable global resource library covering US, Chinese and international training ecosystems across all five subjects (21 curated links at launch).
 - Resource metadata labels official vs community sources, language, access model and competition level; protected materials are linked rather than republished.
 - Browser-local progress tracking.
+
+- A unified problem-bank draft has been added on the virtual-classroom feature branch: 169 migrated unique problems (49 diagnostics, 100 independent lesson exercises and 20 advanced-module problems), with generated subject/difficulty counts and provenance/review metadata. These records are not yet wired into the student interface, and all migrated items remain pending independent review.
 - GitHub Actions workflow for GitHub Pages deployment.
 
 ## Run locally

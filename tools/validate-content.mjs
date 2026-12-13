@@ -165,6 +165,52 @@ if (!Array.isArray(advancedData.modules)) {
     }
   }
 }
+
+const problemBank = readJson("../content/problem-bank.v1.json");
+const coverage = readJson("../content/problem-bank-coverage.v1.json");
+if (!Array.isArray(problemBank.problems)) {
+  errors.push("Problem bank must contain a problems array.");
+} else {
+  const bankIds = new Set();
+  const bankLevels = new Set(["Foundation", "Core", "Advanced", "National", "Olympiad", "International Olympiad", "University"]);
+  for (const problem of problemBank.problems) {
+    if (!problem.id || bankIds.has(problem.id)) errors.push(`Problem bank has a missing or duplicate ID: ${problem.id || "(missing)"}.`);
+    bankIds.add(problem.id);
+    if (!unitMap.has(problem.unit)) errors.push(`Problem ${problem.id} references unknown unit ${problem.unit}.`);
+    if (!problem.subject || !problem.pathway || !problem.statement || !problem.solution) errors.push(`Problem ${problem.id} is missing required content or classification.`);
+    if (!bankLevels.has(problem.difficulty_label)) errors.push(`Problem ${problem.id} has unknown difficulty label ${problem.difficulty_label}.`);
+    if (!Number.isInteger(problem.difficulty) || problem.difficulty < 1 || problem.difficulty > 5) errors.push(`Problem ${problem.id} has invalid numeric difficulty.`);
+    if (!problem.source?.type || !problem.rights?.status || !problem.review?.status) errors.push(`Problem ${problem.id} is missing provenance, rights or review metadata.`);
+    if (!Array.isArray(problem.skills) || !Array.isArray(problem.hints)) errors.push(`Problem ${problem.id} must have skills and hints arrays.`);
+    if (!problem.marking || !Object.prototype.hasOwnProperty.call(problem.marking, "max_marks")) errors.push(`Problem ${problem.id} must declare marking metadata (null is allowed).`);
+  }
+  if (problemBank.problem_count !== problemBank.problems.length) errors.push("Problem bank problem_count does not match its records.");
+  if (coverage.total_unique_problems !== bankIds.size) errors.push("Coverage total does not match unique problem IDs.");
+  const computed = new Map();
+  for (const problem of problemBank.problems) computed.set(problem.subject, (computed.get(problem.subject) || 0) + 1);
+  for (const row of coverage.counts_by_subject || []) {
+    if (computed.get(row.subject) !== row.total) errors.push(`Coverage count mismatch for subject ${row.subject}.`);
+  }
+}
+
+const resourceRegistry = readJson("../content/resource-registry.v1.json");
+if (!Array.isArray(resourceRegistry.records) || resourceRegistry.count !== resourceRegistry.records.length) {
+  errors.push("Resource registry count must match its records array.");
+} else {
+  const sourceIds = new Set();
+  for (const source of resourceRegistry.records) {
+    if (!source.id || sourceIds.has(source.id)) errors.push(`Missing or duplicate resource source id: ${source.id || "(missing)"}`);
+    sourceIds.add(source.id);
+    if (!source.name || !source.type || !Array.isArray(source.pathways) || !source.url || !source.authority || !source.role || !source.reuse) {
+      errors.push(`Resource source ${source.id || "(missing)"} is missing required metadata.`);
+    }
+    if (!/^https:\/\//.test(source.url)) errors.push(`Resource source ${source.id} must use HTTPS.`);
+    if (source.pathways?.some(p => !["IMO","Putnam","IPhO","IBO","IOI","ICPC","IChO","shared_foundations"].includes(p))) {
+      errors.push(`Resource source ${source.id} references an unknown pathway.`);
+    }
+  }
+}
+
 if (errors.length) {
   console.error("Genius Academy content validation FAILED:");
   for (const error of errors) console.error(`- ${error}`);
