@@ -5,6 +5,7 @@ const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.
 const curriculum = readJson("../content/curriculum.v1.json");
 const questions = readJson("../content/diagnostic-questions.v1.json");
 const lessonData = readJson("../content/lessons.v1.json");
+const resourceData = readJson("../content/resources.v1.json");
 
 const errors = [];
 const warn = [];
@@ -107,6 +108,29 @@ if (!Array.isArray(lessons)) {
     }
     if (Array.isArray(lesson.exercises) && lesson.exercises.some(x => !x.q || !x.a)) {
       errors.push(`Lesson ${lesson.unit} contains an incomplete practice exercise.`);
+    }
+  }
+}
+
+const allowedSubjects = new Set(["mathematics", "physics", "biology", "chemistry", "informatics"]);
+const allowedRegions = new Set(["United States", "China", "International"]);
+if (!Array.isArray(resourceData.resources) || resourceData.resources.length === 0) {
+  errors.push("Resource library must contain at least one resource.");
+} else {
+  const resourceIds = new Set();
+  for (const resource of resourceData.resources) {
+    if (!resource.id || resourceIds.has(resource.id)) errors.push(`Missing or duplicate resource id: ${resource.id || "(missing)"}`);
+    resourceIds.add(resource.id);
+    if (!allowedSubjects.has(resource.subject)) errors.push(`Resource ${resource.id} has unknown subject ${resource.subject}.`);
+    if (!allowedRegions.has(resource.region)) errors.push(`Resource ${resource.id} has unknown region ${resource.region}.`);
+    if (!resource.title || !resource.description || !resource.type || !resource.level || !resource.language || !resource.access) {
+      errors.push(`Resource ${resource.id} is missing descriptive metadata.`);
+    }
+    try {
+      const url = new URL(resource.url);
+      if (url.protocol !== "https:") errors.push(`Resource ${resource.id} must use HTTPS.`);
+    } catch {
+      errors.push(`Resource ${resource.id} has an invalid URL.`);
     }
   }
 }
