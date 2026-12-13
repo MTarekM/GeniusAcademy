@@ -14,6 +14,12 @@
 - Official, community, paid/mixed-access and language metadata; links point to source owners.
 - Build validation checks resource IDs, subject/region values, required metadata and HTTPS URLs.
 
+## New: original competition-bridge modules
+- Five newly authored advanced lessons covering modular arithmetic, momentum/energy, genetics/linkage, dynamic programming and chemical equilibrium.
+- Twenty original graduated problems with hints and reasoned solutions, mapped to existing curriculum units.
+- Learner can write and save local problem-solving notes; written answers are **not** automatically graded.
+- Human subject review, more depth, practical assessment and verified gold-medal-level breadth remain outstanding.
+
 ## Next: curriculum and learning engine
 1. Deepen every starter lesson into a complete course module: prerequisite review, definitions, diagrams, derivations or mechanisms, multiple worked examples, guided practice, graduated independent exercises and fully verified solutions.
 2. Expand each unit from one diagnostic item into calibrated question sets and multiple assessment types: short answer, proof submission, numerical response, code execution, practical/data interpretation and timed papers.
