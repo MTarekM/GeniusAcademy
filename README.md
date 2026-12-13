@@ -1,24 +1,49 @@
 # Genius Academy
 
-A mastery-first learning platform designed to guide students from foundational knowledge to advanced international academic competitions.
+**A mastery-first learning platform for the journey from foundational knowledge to advanced academic competition.**
 
-## Academies
-- Mathematics: IMO and advanced university-level pathway including Putnam
-- Physics: IPhO
-- Biology: IBO
-- Informatics: IOI and ICPC
-- Chemistry: IChO
+Repository: https://github.com/MTarekM/GeniusAcademy
 
-## Learning model
-Concept map → lesson → worked examples → progressive practice → mastery assessment → spaced review.
+## What is implemented in v0.1
 
-Students advance through demonstrated mastery, not lesson completion alone.
+- Responsive public landing page and five academy pathways.
+- Structured curriculum data for Mathematics, Physics, Biology, Informatics and Chemistry.
+- Separate Mathematics tracks for IMO and university-level Putnam preparation.
+- Separate Informatics tracks for IOI and ICPC.
+- Searchable curriculum workspace with stage filtering.
+- Unit detail views showing prerequisites and learning objectives.
+- Authored foundational lessons for an initial unit in each subject, with worked examples and independent practice.
+- Starter diagnostic questions with immediate feedback and an 80% mastery threshold for assessed units.
+- Browser-local progress tracking.
+- GitHub Actions workflow for GitHub Pages deployment.
 
 ## Run locally
-Open `index.html` in a modern browser. The initial release is a static site and can be hosted on GitHub Pages.
+
+Because the curriculum and lesson data are loaded as JSON with `fetch`, serve the repository through a local web server rather than opening `index.html` as a `file://` URL.
+
+For example, with Python installed:
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
 
 ## Deployment
-The GitHub Actions workflow in `.github/workflows/deploy.yml` deploys the site to GitHub Pages when enabled in repository Settings → Pages → Build and deployment → GitHub Actions.
 
-## Academic integrity and content rights
-The platform should link to or use appropriately licensed competition archives and textbooks. Solutions and generated content require verification. Medal outcomes cannot be guaranteed; the platform provides structured preparation.
+The workflow in `.github/workflows/deploy.yml` deploys the repository to GitHub Pages on pushes to `main`. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source if it is not already selected.
+
+Expected URL: https://mtarekm.github.io/GeniusAcademy/
+
+Check the Actions tab for the actual deployment status.
+
+## Academic scope and content policy
+
+The current release is an early functional foundation, not a complete curriculum or competition archive. The roadmap documents the work still required: full lesson coverage, verified solutions, richer assessment formats, student accounts, adaptive review and AI-assisted tutoring.
+
+Genius Academy must not promise medals. Copyrighted books, paid courses, proprietary problem banks and solutions must not be republished without permission. Where rights are unclear, link to authorised sources and create original instructional material.
+
+See:
+- `docs/academic-standards.md`
+- `docs/problem-schema.md`
+- `docs/platform-roadmap.md`
