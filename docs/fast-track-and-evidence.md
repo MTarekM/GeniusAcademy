@@ -46,7 +46,7 @@ Each level ends with a timed mock built from academy-original problems, then a b
 |---|---|---|
 | Maths L4 | 3 problems, 3 h, olympiad marking | A national olympiad final paper |
 | Maths L5 | 2 days x 3 problems x 4.5 h | An IMO paper from imo-official.org |
-| Putnam L5–L6 | 2 sessions x 6 problems x 3 h | A Putnam paper from the MAA archive |
+| Putnam L5–L6 | 2 sessions x 6 problems x 3 h | A Putnam paper from the Putnam archive |
 | Physics L5 | 3 theory problems, 5 h | An IPhO theory paper from the IPhO archive |
 | Chemistry L5 | Theory paper, 5 h | An IChO theory paper and its preparatory problems |
 | Biology L5 | Theory paper with data sets, 6 h | An IBO theory paper |
