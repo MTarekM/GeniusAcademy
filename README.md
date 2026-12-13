@@ -12,8 +12,8 @@ Repository: https://github.com/MTarekM/GeniusAcademy
 - Separate Informatics tracks for IOI and ICPC.
 - Searchable curriculum workspace with stage filtering.
 - Unit detail views showing prerequisites and learning objectives.
-- Authored foundational lessons for an initial unit in each subject, with worked examples and independent practice.
-- Starter diagnostic questions with immediate feedback and an 80% mastery threshold for assessed units.
+- 49 authored unit lessons across the five subject pathways, each with explanations, worked examples and independent practice.
+- 49 starter diagnostic questions (one per unit) with immediate feedback and an 80% initial checkpoint-pass threshold. This is not a validated mastery examination.
 - Browser-local progress tracking.
 - GitHub Actions workflow for GitHub Pages deployment.
 
@@ -39,7 +39,7 @@ Check the Actions tab for the actual deployment status.
 
 ## Academic scope and content policy
 
-The current release is an early functional foundation, not a complete curriculum or competition archive. The roadmap documents the work still required: full lesson coverage, verified solutions, richer assessment formats, student accounts, adaptive review and AI-assisted tutoring.
+The current release is an early functional foundation. All 49 curriculum units now have a starter lesson and diagnostic question, but lesson depth, question volume, expert verification and competition-specific coverage remain incomplete. The roadmap documents the work still required: multi-level practice sets, validated solutions, richer assessment formats, student accounts, adaptive review and AI-assisted tutoring.
 
 Genius Academy must not promise medals. Copyrighted books, paid courses, proprietary problem banks and solutions must not be republished without permission. Where rights are unclear, link to authorised sources and create original instructional material.
 
