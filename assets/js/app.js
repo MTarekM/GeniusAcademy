@@ -157,12 +157,14 @@ function placementDone() {
 
 function progressView() {
   const p = progress(), any = Object.keys(p).length;
-  return pageHead("My progress", "Where you stand", "Progress is saved in this browser only. Export it to keep a copy or move it to another device.") +
+  return pageHead("My progress", "Where you stand", "Progress is saved in this browser. Sync it to your Google Drive, or export it to keep a copy or move it to another device.") +
   `<section class="block" style="padding-top:36px"><div class="container"><div class="grid g3">${D.subjects.map(s => { const st = trackStats(s.id); return `<a class="card" href="#/track/${s.id}"><h3>${esc(meta(s.id).icon)} ${esc(s.name)}</h3><p class="muted" style="margin:0">Level <b>${st.level}</b> · ${st.done}/${st.total} units${st.placed ? ` · placed at ${esc(st.placed.level)}` : ""}</p><div class="bar"><i style="width:${st.pct}%"></i></div></a>`; }).join("")}</div>
+  <div id="gsync" style="margin-top:30px"></div>
   <h2 style="margin-top:44px">Ladder</h2>${ladder(null)}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px"><button class="btn quiet" id="exp">Export progress</button><label class="btn quiet">Import progress<input type="file" id="imp" accept="application/json" hidden></label>${any ? '<button class="btn quiet" id="rst">Reset progress</button>' : ""}</div></div></section>`;
 }
 function bindProgress() {
+  if (window.GASync) window.GASync.mount($("#gsync"));
   const e = $("#exp"); if (!e) return;
   e.onclick = () => { const blob = new Blob([JSON.stringify({progress: progress(), placement: read(PLACE), exportedAt: new Date().toISOString()}, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "genius-academy-progress.json"; a.click(); URL.revokeObjectURL(a.href); };
   $("#imp").onchange = async ev => { try { const d = JSON.parse(await ev.target.files[0].text()); if (typeof d.progress !== "object") throw 0; write(STORE, d.progress); write(PLACE, d.placement || {}); toast("Progress imported"); route(); } catch { toast("That file is not a Genius Academy export"); } };

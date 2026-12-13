@@ -55,3 +55,19 @@ Do not claim invigilated or cheat-proof examinations in a static website. Use cl
 ## Student profile format
 
 The canonical cloud profile is defined by `content/student-profile.schema.json`. It stores identity, enrolled pathways, attempt history, mastery evidence, exam history, achievements and Drive sync metadata. Avoid collecting birth dates, home addresses or other unnecessary personal information.
+
+## What is built and what the operator must supply
+
+Built (in `assets/js/google-sync.js`, shown on the **My progress** page):
+
+- A **Continue with Google** button that loads Google Identity Services, asks for `openid email profile drive.file`, and keeps the access token in memory only.
+- Sync to one file, `genius-academy-progress.json`, in the student's own Drive. With `drive.file`, the academy can see only files it created.
+- Merge on every sync: for each unit and each placement, the record with the later timestamp wins, so progress from two devices is combined instead of overwritten. A revision counter increases on every save.
+- **Sync now** and **Sign out** (sign-out revokes the token and leaves the Drive file in place).
+- With no client ID configured, the card says sync is not set up yet and nothing loads from Google.
+
+The operator must supply:
+
+1. A Google Cloud OAuth 2.0 **Web application** client ID with `https://mtarekm.github.io` as an authorised JavaScript origin, the Drive API enabled, and the consent screen set up as described above.
+2. That client ID pasted into `assets/js/config.js` as `googleClientId`. No client secret is needed or allowed.
+3. While the consent screen is in testing mode, each student's Google account added as a test user, or the app published after Google's review.
