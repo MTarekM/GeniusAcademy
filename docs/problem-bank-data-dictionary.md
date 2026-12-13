@@ -1,6 +1,6 @@
 # Problem bank data dictionary
 
-The canonical problem archive is `content/problem-bank.v1.json`. It is an initial migration of the current 49 diagnostic questions, 100 lesson exercises and 20 advanced-module problems.
+The core problem bank is `content/problem-bank.v1.json`: problems tied to curriculum units (diagnostics, lesson exercises and advanced-module problems, 191 in total). The large competition archive across all tracks is described in `docs/problem-bank-archive.md`.
 
 ## Initial inventory
 
