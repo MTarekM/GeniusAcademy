@@ -246,7 +246,8 @@ const subjectCount = curriculum.subjects.length;
 const questionCount = questions.length;
 console.log("Genius Academy content validation passed.");
 console.log(`Subjects: ${subjectCount} | Units: ${unitMap.size} | Lessons: ${lessons.length} | Diagnostic questions: ${questionCount}`);
-console.log(`Advanced modules: ${advancedData.modules.length} | Original graduated problems: ${advancedData.modules.reduce((n,m)=>n+m.problems.length,0)}`);\nconsole.log(`Tutor coverage: ${problemBank.problems.length} problems supported | ${authoredTutorGuideCount} problem-specific guides | ${universalTutorCoverage} universal guided scaffolds`);
+console.log(`Advanced modules: ${advancedData.modules.length} | Original graduated problems: ${advancedData.modules.reduce((n,m)=>n+m.problems.length,0)}`);
+console.log(`Tutor coverage: ${problemBank.problems.length} problems supported | ${authoredTutorGuideCount} problem-specific guides | ${universalTutorCoverage} universal guided scaffolds`);
 if (lessons.length < unitMap.size) {
   console.log(`Coverage note: ${unitMap.size - lessons.length} units do not yet have authored lesson content.`);
 }
