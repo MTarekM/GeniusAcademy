@@ -8,12 +8,25 @@
 - One starter diagnostic question per unit (49 total) with immediate feedback and a provisional checkpoint threshold.
 - Browser-local progress recording.
 
+## Newly implemented: global resource library (v0.2 foundation)
+- Searchable resource directory with subject and region filters.
+- Initial US, China and international resource coverage across Mathematics, Physics, Biology, Chemistry and Informatics.
+- Official, community, paid/mixed-access and language metadata; links point to source owners.
+- Build validation checks resource IDs, subject/region values, required metadata and HTTPS URLs.
+
 ## Next: curriculum and learning engine
 1. Deepen every starter lesson into a complete course module: prerequisite review, definitions, diagrams, derivations or mechanisms, multiple worked examples, guided practice, graduated independent exercises and fully verified solutions.
 2. Expand each unit from one diagnostic item into calibrated question sets and multiple assessment types: short answer, proof submission, numerical response, code execution, practical/data interpretation and timed papers.
 3. Validate the curriculum graph automatically for missing prerequisites, cycles and unreachable nodes.
 4. Add spaced repetition, mastery decay/review scheduling, error taxonomy and remediation paths.
 5. Add learner onboarding and diagnostic placement without skipping prerequisite verification.
+
+## Immediate resource expansion priorities
+1. Add reviewed Chinese mathematics and physics training-camp materials and map their stages to IMO/IPhO topic objectives.
+2. Add national-team and provincial-level problem sets only where publication and reuse rights are clear.
+3. Add a source-to-curriculum mapping so each resource recommends the exact prerequisite units and practice sequence.
+4. Build bilingual technical glossaries for high-value Chinese materials.
+5. Add link-health checks and annual review dates without scraping or copying protected content.
 
 ## Next: student platform
 - Authentication and student profiles.
