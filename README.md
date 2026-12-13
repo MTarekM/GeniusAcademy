@@ -12,7 +12,8 @@ Repository: https://github.com/MTarekM/GeniusAcademy
 - Separate Informatics tracks for IOI and ICPC.
 - Searchable curriculum workspace with stage filtering.
 - Unit detail views showing prerequisites and learning objectives.
-- 49 authored unit lessons across the five subject pathways, each with explanations, worked examples and independent practice.
+- 49 starter unit lessons across the five subject pathways, each with explanations, worked examples and independent practice.
+- Five additional original national-to-international bridge modules, with 20 graduated original problems (Foundation, National, Olympiad), worked reasoning, hints and local solution-note storage. These modules are not yet expert-reviewed.
 - 49 starter diagnostic questions (one per unit) with immediate feedback and an 80% initial checkpoint-pass threshold. This is not a validated mastery examination.
 - Searchable global resource library covering US, Chinese and international training ecosystems across all five subjects (21 curated links at launch).
 - Resource metadata labels official vs community sources, language, access model and competition level; protected materials are linked rather than republished.
@@ -41,7 +42,7 @@ Check the Actions tab for the actual deployment status.
 
 ## Academic scope and content policy
 
-The current release is an early functional foundation. All 49 curriculum units now have a starter lesson and diagnostic question, but lesson depth, question volume, expert verification and competition-specific coverage remain incomplete. The resource library is a curated starting index, not an exhaustive national-team syllabus; every link and its access conditions should be periodically rechecked. The roadmap documents the work still required: multi-level practice sets, validated solutions, richer assessment formats, student accounts, adaptive review and AI-assisted tutoring.
+The current release is an early functional foundation. All 49 curriculum units now have a starter lesson and diagnostic question, but lesson depth, question volume, expert verification and competition-specific coverage remain incomplete. The five new advanced modules are original teaching material aligned to US, Chinese and international competition topics, but have not yet been independently reviewed and are not a complete gold-medal curriculum. The resource library is a curated starting index, not an exhaustive national-team syllabus; every link and its access conditions should be periodically rechecked. The roadmap documents the work still required: multi-level practice sets, validated solutions, richer assessment formats, student accounts, adaptive review and AI-assisted tutoring.
 
 Genius Academy must not promise medals. Copyrighted books, paid courses, proprietary problem banks and solutions must not be republished without permission. Where rights are unclear, link to authorised sources and create original instructional material.
 
