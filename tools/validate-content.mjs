@@ -196,6 +196,7 @@ if (!Array.isArray(problemBank.problems)) {
 // Validate authored tutor guides. Every bank item also has a universal, subject-aware
 // guided scaffold in tutor-mode.js when no bespoke guide exists.
 const tutorGuideDir = new URL("../content/tutor-guides/", import.meta.url);
+const knownBankIds = new Set(problemBank.problems.map(problem => problem.id));
 let authoredTutorGuideCount = 0;
 if (!fs.existsSync(tutorGuideDir)) {
   errors.push("Tutor guide directory is missing.");
@@ -208,7 +209,7 @@ if (!fs.existsSync(tutorGuideDir)) {
       errors.push(`Tutor guide ${filename} is not valid JSON: ${error.message}`);
       continue;
     }
-    if (!bankIds.has(guide.problem_id)) errors.push(`Tutor guide ${filename} references unknown problem ${guide.problem_id}.`);
+    if (!knownBankIds.has(guide.problem_id)) errors.push(`Tutor guide ${filename} references unknown problem ${guide.problem_id}.`);
     if (filename !== `${guide.problem_id}.json`) errors.push(`Tutor guide filename ${filename} must match its problem ID.`);
     if (!Array.isArray(guide.lesson_flow) || guide.lesson_flow.length < 1) errors.push(`Tutor guide ${filename} needs a lesson_flow.`);
     if (!Array.isArray(guide.hint_ladder) || guide.hint_ladder.length < 1) errors.push(`Tutor guide ${filename} needs a hint_ladder.`);
