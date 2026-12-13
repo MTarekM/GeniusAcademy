@@ -113,7 +113,7 @@ if (!Array.isArray(lessons)) {
   }
 }
 
-const allowedSubjects = new Set(["mathematics", "physics", "biology", "chemistry", "informatics"]);
+const allowedSubjects = new Set(["mathematics", "physics", "biology", "chemistry", "informatics", "chess", "reasoning"]);
 const allowedRegions = new Set(["United States", "China", "International"]);
 if (!Array.isArray(resourceData.resources) || resourceData.resources.length === 0) {
   errors.push("Resource library must contain at least one resource.");
