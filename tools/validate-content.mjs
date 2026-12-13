@@ -193,6 +193,24 @@ if (!Array.isArray(problemBank.problems)) {
   }
 }
 
+const resourceRegistry = readJson("../content/resource-registry.v1.json");
+if (!Array.isArray(resourceRegistry.records) || resourceRegistry.count !== resourceRegistry.records.length) {
+  errors.push("Resource registry count must match its records array.");
+} else {
+  const sourceIds = new Set();
+  for (const source of resourceRegistry.records) {
+    if (!source.id || sourceIds.has(source.id)) errors.push(`Missing or duplicate resource source id: ${source.id || "(missing)"}`);
+    sourceIds.add(source.id);
+    if (!source.name || !source.type || !Array.isArray(source.pathways) || !source.url || !source.authority || !source.role || !source.reuse) {
+      errors.push(`Resource source ${source.id || "(missing)"} is missing required metadata.`);
+    }
+    if (!/^https:\/\//.test(source.url)) errors.push(`Resource source ${source.id} must use HTTPS.`);
+    if (source.pathways?.some(p => !["IMO","Putnam","IPhO","IBO","IOI","ICPC","IChO","shared_foundations"].includes(p))) {
+      errors.push(`Resource source ${source.id} references an unknown pathway.`);
+    }
+  }
+}
+
 if (errors.length) {
   console.error("Genius Academy content validation FAILED:");
   for (const error of errors) console.error(`- ${error}`);
