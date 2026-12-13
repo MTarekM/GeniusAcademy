@@ -5,12 +5,12 @@
 - Five subject curricula with prerequisite identifiers.
 - Search and stage filters.
 - Unit detail views, foundational lesson content, worked examples and revealable practice answers.
-- Small diagnostic question bank with immediate feedback.
+- One starter diagnostic question per unit (49 total) with immediate feedback and a provisional checkpoint threshold.
 - Browser-local progress recording.
 
 ## Next: curriculum and learning engine
-1. Expand every unit into a complete lesson: concept explanation, definitions, diagrams, derivations or mechanisms, worked examples, guided practice, independent exercises and full solutions.
-2. Add multiple assessment types: short answer, proof submission, numerical response, code execution, practical/data interpretation and timed papers.
+1. Deepen every starter lesson into a complete course module: prerequisite review, definitions, diagrams, derivations or mechanisms, multiple worked examples, guided practice, graduated independent exercises and fully verified solutions.
+2. Expand each unit from one diagnostic item into calibrated question sets and multiple assessment types: short answer, proof submission, numerical response, code execution, practical/data interpretation and timed papers.
 3. Validate the curriculum graph automatically for missing prerequisites, cycles and unreachable nodes.
 4. Add spaced repetition, mastery decay/review scheduling, error taxonomy and remediation paths.
 5. Add learner onboarding and diagnostic placement without skipping prerequisite verification.
