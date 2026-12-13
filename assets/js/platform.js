@@ -31,7 +31,7 @@ const $=s=>root.querySelector(s);
 function renderProblemBank(bank){
  const host=$("#bank-overview"); if(!host||!bank||!Array.isArray(bank.problems))return;
  const counts=(bank.coverage&&bank.coverage.counts_by_subject)||null;
- const subjectRows=counts||[...new Set(bank.problems.map(p=>p.subject))].map(id=>({subject:id,name:id,total:bank.problems.filter(p=>p.subject===id).length}));
+ const subjectRows=counts||[...new Map(bank.problems.map(p=>[p.subject,{subject:p.subject,name:p.subject_name,total:bank.problems.filter(x=>x.subject===p.subject).length}])).values()];
  const total=bank.problems.length;
  const levels=["Foundation","Core","Advanced","National","Olympiad","International Olympiad","University"];
  const levelCounts=levels.map(level=>({level,count:bank.problems.filter(p=>p.difficulty_label===level).length})).filter(x=>x.count);
