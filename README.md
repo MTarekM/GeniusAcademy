@@ -43,6 +43,8 @@ The current release is an early functional foundation, not a complete curriculum
 
 Genius Academy must not promise medals. Copyrighted books, paid courses, proprietary problem banks and solutions must not be republished without permission. Where rights are unclear, link to authorised sources and create original instructional material.
 
+Content integrity checks run automatically before every Pages deployment. See `docs/content-validation.md` for the checks and local command.
+
 See:
 - `docs/academic-standards.md`
 - `docs/problem-schema.md`
