@@ -7,11 +7,13 @@ Live site: https://mtarekm.github.io/GeniusAcademy/
 
 ## Current release
 
-- Responsive public landing page and five academy pathways: Mathematics, Physics, Biology, Informatics and Chemistry.
+- Responsive public landing page and seven academy pathways: Mathematics, Physics, Biology, Informatics, Chemistry, Chess and Reasoning (IQ-style).
+- A shared seven-level ladder (L0 Start to L6 Elite) with placement rules, milestones and per-track benchmarks. See `docs/level-framework.md`.
+- Chess runs from the rules of the game to master and grandmaster preparation. Reasoning trains pattern, spatial, logic and quantitative puzzles on a 0–200 difficulty index, which is a practice scale and not an IQ score.
 - Separate Mathematics pathways for IMO and university-level Putnam preparation; separate Informatics pathways for IOI and ICPC.
 - Searchable curriculum workspace, stage filters, unit prerequisites and browser-local progress.
-- 49 starter unit lessons with explanations, worked examples and independent exercises.
-- 49 diagnostic questions, one per unit. The 80% checkpoint threshold is provisional and is not a validated mastery examination.
+- 51 starter unit lessons with explanations, worked examples and independent exercises.
+- 51 diagnostic questions, one per authored unit. The 80% checkpoint threshold is provisional and is not a validated mastery examination.
 - Five original competition-bridge modules with 20 graduated problems. Their content and solutions still require independent subject-expert review.
 - A unified bank of 169 unique problems: 49 diagnostics, 100 lesson exercises and 20 advanced-module problems. Formats include single-choice, short-answer, proof, numerical, derivation, data interpretation, reasoning and algorithm tasks.
 - A searchable problem archive with subject, difficulty and text filters; source, rights and academic-review metadata are retained.
@@ -51,6 +53,7 @@ The pathways are intended to progress from foundations toward advanced competiti
 Genius Academy must not promise medals. Copyrighted books, paid courses, proprietary problem banks and solutions must not be republished without permission. Where rights are unclear, link to authorised sources and create original instructional material.
 
 See:
+- `docs/level-framework.md`
 - `docs/academic-standards.md`
 - `docs/problem-schema.md`
 - `docs/problem-bank-architecture-v2.md`
