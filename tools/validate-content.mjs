@@ -193,6 +193,31 @@ if (!Array.isArray(problemBank.problems)) {
   }
 }
 
+// Validate authored tutor guides. Every bank item also has a universal, subject-aware
+// guided scaffold in tutor-mode.js when no bespoke guide exists.
+const tutorGuideDir = new URL("../content/tutor-guides/", import.meta.url);
+let authoredTutorGuideCount = 0;
+if (!fs.existsSync(tutorGuideDir)) {
+  errors.push("Tutor guide directory is missing.");
+} else {
+  for (const filename of fs.readdirSync(tutorGuideDir).filter(name => name.endsWith(".json"))) {
+    let guide;
+    try {
+      guide = JSON.parse(fs.readFileSync(new URL(filename, tutorGuideDir), "utf8"));
+    } catch (error) {
+      errors.push(`Tutor guide ${filename} is not valid JSON: ${error.message}`);
+      continue;
+    }
+    if (!bankIds.has(guide.problem_id)) errors.push(`Tutor guide ${filename} references unknown problem ${guide.problem_id}.`);
+    if (filename !== `${guide.problem_id}.json`) errors.push(`Tutor guide filename ${filename} must match its problem ID.`);
+    if (!Array.isArray(guide.lesson_flow) || guide.lesson_flow.length < 1) errors.push(`Tutor guide ${filename} needs a lesson_flow.`);
+    if (!Array.isArray(guide.hint_ladder) || guide.hint_ladder.length < 1) errors.push(`Tutor guide ${filename} needs a hint_ladder.`);
+    if (!Array.isArray(guide.misconception_routes) || !guide.solution_debrief || !guide.mastery_check) errors.push(`Tutor guide ${filename} is missing remediation, debrief or mastery sections.`);
+    authoredTutorGuideCount++;
+  }
+}
+const universalTutorCoverage = Math.max(0, problemBank.problems.length - authoredTutorGuideCount);
+
 const resourceRegistry = readJson("../content/resource-registry.v1.json");
 if (!Array.isArray(resourceRegistry.records) || resourceRegistry.count !== resourceRegistry.records.length) {
   errors.push("Resource registry count must match its records array.");
@@ -221,7 +246,7 @@ const subjectCount = curriculum.subjects.length;
 const questionCount = questions.length;
 console.log("Genius Academy content validation passed.");
 console.log(`Subjects: ${subjectCount} | Units: ${unitMap.size} | Lessons: ${lessons.length} | Diagnostic questions: ${questionCount}`);
-console.log(`Advanced modules: ${advancedData.modules.length} | Original graduated problems: ${advancedData.modules.reduce((n,m)=>n+m.problems.length,0)}`);
+console.log(`Advanced modules: ${advancedData.modules.length} | Original graduated problems: ${advancedData.modules.reduce((n,m)=>n+m.problems.length,0)}`);\nconsole.log(`Tutor coverage: ${problemBank.problems.length} problems supported | ${authoredTutorGuideCount} problem-specific guides | ${universalTutorCoverage} universal guided scaffolds`);
 if (lessons.length < unitMap.size) {
   console.log(`Coverage note: ${unitMap.size - lessons.length} units do not yet have authored lesson content.`);
 }
