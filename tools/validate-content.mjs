@@ -6,6 +6,7 @@ const curriculum = readJson("../content/curriculum.v1.json");
 const questions = readJson("../content/diagnostic-questions.v1.json");
 const lessonData = readJson("../content/lessons.v1.json");
 const resourceData = readJson("../content/resources.v1.json");
+const advancedData = readJson("../content/advanced-modules.v1.json");
 
 const errors = [];
 const warn = [];
@@ -135,6 +136,35 @@ if (!Array.isArray(resourceData.resources) || resourceData.resources.length === 
   }
 }
 
+if (!Array.isArray(advancedData.modules)) {
+  errors.push("Advanced modules must be an array.");
+} else {
+  const advancedUnits = new Set();
+  const problemIds = new Set();
+  const levels = new Set(["Foundation", "National", "Olympiad"]);
+  for (const module of advancedData.modules) {
+    if (!unitMap.has(module.unit)) errors.push(`Advanced module references unknown unit ${module.unit}.`);
+    if (advancedUnits.has(module.unit)) errors.push(`Duplicate advanced module for ${module.unit}.`);
+    advancedUnits.add(module.unit);
+    if (!module.title || !module.standard || !Number.isFinite(module.minutes) || module.minutes <= 0) {
+      errors.push(`Advanced module ${module.unit} needs title, alignment standard and study time.`);
+    }
+    if (!Array.isArray(module.objectives) || module.objectives.length < 2) errors.push(`Advanced module ${module.unit} needs measurable objectives.`);
+    for (const field of ["sections", "examples", "problems"]) {
+      if (!Array.isArray(module[field]) || module[field].length < 2) errors.push(`Advanced module ${module.unit} needs at least two ${field}.`);
+    }
+    for (const section of module.sections || []) if (!section.heading || !section.body) errors.push(`Incomplete section in ${module.unit}.`);
+    for (const example of module.examples || []) if (!example.prompt || !example.solution) errors.push(`Incomplete example in ${module.unit}.`);
+    for (const problem of module.problems || []) {
+      if (!problem.id || problemIds.has(problem.id)) errors.push(`Duplicate or missing advanced problem ID ${problem.id}.`);
+      problemIds.add(problem.id);
+      if (!problem.id?.includes("-"+module.unit+"-")) errors.push(`Advanced problem ${problem.id} does not match its unit ${module.unit}.`);
+      if (!levels.has(problem.level) || !problem.prompt || !problem.hint || !problem.solution || !problem.format || !Array.isArray(problem.skills) || !problem.skills.length) {
+        errors.push(`Incomplete or malformed advanced problem ${problem.id}.`);
+      }
+    }
+  }
+}
 if (errors.length) {
   console.error("Genius Academy content validation FAILED:");
   for (const error of errors) console.error(`- ${error}`);
@@ -145,6 +175,7 @@ const subjectCount = curriculum.subjects.length;
 const questionCount = questions.length;
 console.log("Genius Academy content validation passed.");
 console.log(`Subjects: ${subjectCount} | Units: ${unitMap.size} | Lessons: ${lessons.length} | Diagnostic questions: ${questionCount}`);
+console.log(`Advanced modules: ${advancedData.modules.length} | Original graduated problems: ${advancedData.modules.reduce((n,m)=>n+m.problems.length,0)}`);
 if (lessons.length < unitMap.size) {
   console.log(`Coverage note: ${unitMap.size - lessons.length} units do not yet have authored lesson content.`);
 }
