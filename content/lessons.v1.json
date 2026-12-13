@@ -4,94 +4,300 @@
     {
       "unit": "M01",
       "title": "Prime factorisation and divisibility",
-      "estimatedMinutes": 35,
+      "estimatedMinutes": 150,
+      "goals": [
+        "Use divisibility rules and the division algorithm with confidence",
+        "Factorise into primes and read off gcd, lcm, divisor counts and divisor sums",
+        "Run Euclid's algorithm and write the gcd as a combination (Bézout)",
+        "Count prime powers in n! with Legendre's formula",
+        "Handle fractions, ratios and repeated percentage changes without error"
+      ],
       "sections": [
         {
-          "heading": "1. What does divisibility mean?",
-          "body": "An integer a divides an integer b when there is an integer k such that b = ak. We write a | b. For example, 6 | 42 because 42 = 6 × 7. The number 5 does not divide 42 because 42/5 is not an integer."
+          "heading": "1. Divisibility and the division algorithm",
+          "body": "We say a divides b, written a | b, when b = ak for some integer k.\n\nRules you will use constantly:\n- If a | b and b | c, then a | c.\n- If d | a and d | b, then d | ax + by for all integers x, y.\n- If a | b and b ≠ 0, then |a| ≤ |b|.\n\nDivision algorithm: for integers a and b > 0 there are unique integers q and r with a = bq + r and 0 ≤ r < b. The remainder r is what later lessons call a mod b. Many problems are solved by writing one expression as a multiple of another plus a small remainder."
         },
         {
-          "heading": "2. Prime numbers",
-          "body": "A prime is an integer greater than 1 with exactly two positive divisors: 1 and itself. The first primes are 2, 3, 5, 7, 11, 13. The number 1 is not prime. Every integer greater than 1 can be expressed uniquely as a product of primes, apart from the order of the factors."
+          "heading": "2. Primes and unique factorisation",
+          "body": "A prime is an integer p > 1 whose only positive divisors are 1 and p. The number 1 is not prime.\n\nEuclid's lemma: if p is prime and p | ab, then p | a or p | b. This fails for composite numbers: 6 | 4 · 9 but 6 divides neither 4 nor 9.\n\nFundamental Theorem of Arithmetic: every integer n > 1 is a product of primes, and the product is unique apart from order. Existence comes from repeatedly splitting composite factors; uniqueness comes from Euclid's lemma.\n\nThere are infinitely many primes. Proof: if p₁, …, p_k were all of them, then N = p₁p₂⋯p_k + 1 leaves remainder 1 on division by each p_i, so its prime factors are new primes."
         },
         {
-          "heading": "3. Prime factorisation",
-          "body": "To factorise an integer, divide by the smallest prime that divides it, then repeat with the quotient. Stop when the remaining quotient is prime. Keep track of repeated factors using exponents."
+          "heading": "3. Reading information from a factorisation",
+          "body": "Write n = p₁^e₁ p₂^e₂ ⋯ p_k^e_k. Then:\n- The divisors of n are exactly p₁^f₁ ⋯ p_k^f_k with 0 ≤ f_i ≤ e_i.\n- The number of divisors is τ(n) = (e₁ + 1)(e₂ + 1)⋯(e_k + 1).\n- The sum of divisors is σ(n) = (1 + p₁ + ⋯ + p₁^e₁)⋯(1 + p_k + ⋯ + p_k^e_k).\n- gcd takes the smaller exponent of each prime, lcm the larger, so gcd(a, b) · lcm(a, b) = ab.\n- n is a perfect square exactly when every exponent is even, and a perfect cube when every exponent is a multiple of 3.\n\nA number has an odd number of divisors exactly when it is a perfect square, because divisors pair up as d and n/d except when d = √n."
         },
         {
-          "heading": "4. Why factorisation matters",
-          "body": "Prime factorisation turns divisibility into a comparison of exponents. If n = 2^a 3^b and m = 2^c 3^d, then n divides m exactly when a ≤ c and b ≤ d. It also provides a systematic way to calculate greatest common divisors and least common multiples."
+          "heading": "4. Euclid's algorithm and Bézout's identity",
+          "body": "Since gcd(a, b) = gcd(b, a − qb), we may replace a by its remainder mod b. Repeat until the remainder is 0; the last nonzero remainder is the gcd.\n\nExample with 252 and 198:\n252 = 1 · 198 + 54\n198 = 3 · 54 + 36\n54 = 1 · 36 + 18\n36 = 2 · 18\nSo gcd(252, 198) = 18.\n\nRunning the steps backwards writes the gcd as a combination: 18 = 54 − 36 = 54 − (198 − 3 · 54) = 4 · 54 − 198 = 4(252 − 198) − 198 = 4 · 252 − 5 · 198.\n\nBézout's identity: gcd(a, b) is always of the form ax + by, and it is the smallest positive number of that form. In particular, a and b are coprime exactly when ax + by = 1 has a solution."
+        },
+        {
+          "heading": "5. Divisibility tests and why they work",
+          "body": "Each test comes from the remainder of a power of 10:\n- 2, 5, 10: look at the last digit. For 4 and 25 the last two digits, for 8 and 125 the last three.\n- 3 and 9: 10 leaves remainder 1, so a number leaves the same remainder as its digit sum.\n- 11: 10 leaves remainder −1, so take the alternating digit sum from the right.\n- 7, 11 and 13 together: 1001 = 7 · 11 · 13, so 1000 behaves like −1. Split the number into blocks of three digits from the right and take the alternating sum of the blocks.\n\nWhen you meet a new divisor, ask what remainder 10, 100 or 1000 leaves. That is the whole idea."
+        },
+        {
+          "heading": "6. Fractions, ratios and percentages",
+          "body": "A fraction is in lowest terms when numerator and denominator have gcd 1; divide both by their gcd to get there. To add fractions, use the lcm of the denominators as the common denominator.\n\nRatios a : b : c scale together. If a : b = 2 : 3 and b : c = 4 : 5, rewrite b as 12 in both: a : b : c = 8 : 12 : 15.\n\nPercentage changes multiply, they do not add. A rise of 20% multiplies by 1.2, a fall of 20% multiplies by 0.8, and both together multiply by 0.96, a net fall of 4%. To undo a rise of r%, you need a fall of 100r/(100 + r) percent, not r%."
+        },
+        {
+          "heading": "7. Prime powers in factorials",
+          "body": "Legendre's formula: the exponent of a prime p in n! is ⌊n/p⌋ + ⌊n/p²⌋ + ⌊n/p³⌋ + ⋯.\n\nWhy: ⌊n/p⌋ counts the multiples of p up to n, ⌊n/p²⌋ counts those that contribute a second factor p, and so on.\n\nThe number of zeros at the end of n! is the exponent of 5, since factors of 2 are always more plentiful. For 100! it is 20 + 4 = 24."
         }
+      ],
+      "traps": [
+        "Calling 1 a prime. It is not, and unique factorisation would fail if it were.",
+        "Using \"d | ab so d | a or d | b\" when d is not prime.",
+        "Writing τ(n) as a product of the exponents instead of exponents plus one.",
+        "Using gcd · lcm = product for three numbers. It holds only for two.",
+        "Applying the digit-sum test to divisors other than 3 and 9.",
+        "Adding percentage changes instead of multiplying the factors.",
+        "Counting zeros of n! with n/10. Count factors of 5, including 25, 125 and so on."
       ],
       "examples": [
         {
-          "prompt": "Factorise 360 into primes.",
-          "solution": "360 = 36 × 10 = (2² × 3²) × (2 × 5) = 2³ × 3² × 5."
+          "level": "Foundation",
+          "prompt": "Find gcd(360, 84) and lcm(360, 84) from the prime factorisations.",
+          "solution": "360 = 2³ · 3² · 5 and 84 = 2² · 3 · 7.\ngcd takes the smaller exponents: 2² · 3 = 12.\nlcm takes the larger exponents: 2³ · 3² · 5 · 7 = 2520.\nCheck: 12 · 2520 = 30240 = 360 · 84."
         },
         {
-          "prompt": "Find gcd(84, 120).",
-          "solution": "84 = 2² × 3 × 7 and 120 = 2³ × 3 × 5. Take the smaller exponent of each shared prime: gcd = 2² × 3 = 12."
+          "level": "Foundation",
+          "prompt": "How many positive divisors does 720 have, and what is their sum?",
+          "solution": "720 = 2⁴ · 3² · 5.\nτ(720) = (4 + 1)(2 + 1)(1 + 1) = 30.\nσ(720) = (1 + 2 + 4 + 8 + 16)(1 + 3 + 9)(1 + 5) = 31 · 13 · 6 = 2418."
+        },
+        {
+          "level": "Core",
+          "prompt": "Find integers x and y with 35x + 24y = 1.",
+          "solution": "Euclid: 35 = 1 · 24 + 11, 24 = 2 · 11 + 2, 11 = 5 · 2 + 1.\nBackwards: 1 = 11 − 5 · 2 = 11 − 5(24 − 2 · 11) = 11 · 11 − 5 · 24 = 11(35 − 24) − 5 · 24 = 11 · 35 − 16 · 24.\nSo x = 11, y = −16. Check: 385 − 384 = 1."
+        },
+        {
+          "level": "Core",
+          "prompt": "How many zeros are at the end of 2026!?",
+          "solution": "Count factors of 5 with Legendre's formula:\n⌊2026/5⌋ = 405, ⌊2026/25⌋ = 81, ⌊2026/125⌋ = 16, ⌊2026/625⌋ = 3, and 3125 > 2026.\nTotal: 405 + 81 + 16 + 3 = 505 zeros."
+        },
+        {
+          "level": "National",
+          "prompt": "Prove that there are infinitely many primes that leave remainder 3 when divided by 4.",
+          "solution": "Suppose p₁, …, p_k are all such primes, and let N = 4p₁p₂⋯p_k − 1.\nN is odd and leaves remainder 3 on division by 4.\nA product of numbers that each leave remainder 1 on division by 4 also leaves remainder 1. So at least one prime factor q of N leaves remainder 3.\nBut q cannot be any p_i, because then q would divide 4p₁⋯p_k − N = 1.\nThis contradicts the assumption, so there are infinitely many such primes."
+        },
+        {
+          "level": "National",
+          "prompt": "Find all positive integers n such that n + 1 divides n² + 1.",
+          "solution": "Divide: n² + 1 = (n + 1)(n − 1) + 2.\nSo n + 1 divides n² + 1 exactly when n + 1 divides 2.\nSince n + 1 ≥ 2, we need n + 1 = 2, so n = 1. Check: 2 divides 2.\nLesson: dividing one polynomial by another leaves a constant remainder, which turns the problem into a finite check."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Prove that gcd(n! + 1, (n + 1)! + 1) = 1 for every positive integer n.",
+          "solution": "Let d divide both numbers. Then d divides (n + 1)! + 1 − (n + 1)(n! + 1) = 1 − (n + 1) = −n.\nSo d | n. Since n | n!, also d | n!.\nTogether with d | n! + 1 this gives d | 1.\nHence the gcd is 1.\nLesson: subtract a clever multiple to kill the large terms, exactly as in Euclid's algorithm."
         }
       ],
       "exercises": [
         {
-          "q": "Write 126 as a product of primes.",
-          "a": "126 = 2 × 3² × 7."
+          "level": "Foundation",
+          "q": "Write 2310 as a product of primes.",
+          "hint": "Divide by 2, 3, 5, … in turn.",
+          "a": "2310 = 2 · 3 · 5 · 7 · 11."
         },
         {
-          "q": "How many positive divisors does 72 have?",
-          "a": "72 = 2³ × 3², so the divisor count is (3+1)(2+1) = 12."
+          "level": "Foundation",
+          "q": "Is 123456789 divisible by 9? By 11?",
+          "hint": "Digit sum for 9, alternating digit sum from the right for 11.",
+          "a": "The digit sum is 45, which is divisible by 9, so yes for 9. The alternating sum from the right is 9 − 8 + 7 − 6 + 5 − 4 + 3 − 2 + 1 = 5, which is not divisible by 11, so no for 11."
         },
         {
-          "q": "Find the least common multiple of 18 and 30.",
-          "a": "18 = 2 × 3² and 30 = 2 × 3 × 5. lcm = 2 × 3² × 5 = 90."
+          "level": "Foundation",
+          "q": "A price rises by 25% and then falls by 20%. What is the net change?",
+          "hint": "Multiply the factors.",
+          "a": "1.25 · 0.8 = 1, so the price ends where it started: no net change."
+        },
+        {
+          "level": "Core",
+          "q": "Find the smallest positive integer with exactly 12 divisors.",
+          "hint": "12 = 12 = 6 · 2 = 4 · 3 = 3 · 2 · 2. Give the largest exponents to the smallest primes.",
+          "a": "The exponent patterns are (11), (5, 1), (3, 2) and (2, 1, 1), giving the candidates 2¹¹ = 2048, 2⁵ · 3 = 96, 2³ · 3² = 72 and 2² · 3 · 5 = 60. The smallest is 60."
+        },
+        {
+          "level": "Core",
+          "q": "Find gcd(1071, 462) with Euclid's algorithm and write it as 1071x + 462y.",
+          "hint": "Three division steps are enough.",
+          "a": "1071 = 2 · 462 + 147, 462 = 3 · 147 + 21, 147 = 7 · 21. So the gcd is 21. Backwards: 21 = 462 − 3 · 147 = 462 − 3(1071 − 2 · 462) = 7 · 462 − 3 · 1071. So x = −3, y = 7."
+        },
+        {
+          "level": "Core",
+          "q": "What is the exponent of 3 in 100!?",
+          "hint": "Legendre's formula with p = 3.",
+          "a": "⌊100/3⌋ + ⌊100/9⌋ + ⌊100/27⌋ + ⌊100/81⌋ = 33 + 11 + 3 + 1 = 48."
+        },
+        {
+          "level": "National",
+          "q": "Prove that n⁵ − n is divisible by 30 for every integer n.",
+          "hint": "Factor as n(n − 1)(n + 1)(n² + 1).",
+          "a": "n⁵ − n = (n − 1)n(n + 1)(n² + 1). Three consecutive integers give factors 2 and 3. For 5: if n leaves remainder 0, 1 or 4 on division by 5, one of n, n − 1, n + 1 is a multiple of 5. If the remainder is 2 or 3, then n² leaves remainder 4, so n² + 1 is a multiple of 5. Since 2, 3 and 5 are coprime, 30 divides n⁵ − n."
+        },
+        {
+          "level": "National",
+          "q": "Find all positive integers n such that n + 3 divides n² + 2n + 9.",
+          "hint": "Divide n² + 2n + 9 by n + 3.",
+          "a": "n² + 2n + 9 = (n + 3)(n − 1) + 12, so n + 3 divides 12. With n + 3 ≥ 4, n + 3 is 4, 6 or 12, so n = 1, 3 or 9. Check: 12/4 = 3, 24/6 = 4 and 108/12 = 9."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Prove that if 2ⁿ − 1 is prime, then n is prime.",
+          "hint": "If n = ab, then 2ᵃ − 1 divides 2ᵃᵇ − 1.",
+          "a": "If n = ab with 1 < a < n, then 2ⁿ − 1 = (2ᵃ)ᵇ − 1 = (2ᵃ − 1)(2ᵃ⁽ᵇ⁻¹⁾ + ⋯ + 2ᵃ + 1). The factor 2ᵃ − 1 lies strictly between 1 and 2ⁿ − 1, so 2ⁿ − 1 is composite. Also n = 1 gives 1, which is not prime. So n must be prime."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Prove that the product of four consecutive positive integers is never a perfect square.",
+          "hint": "Pair the outer and inner factors.",
+          "a": "n(n + 3) · (n + 1)(n + 2) = (n² + 3n)(n² + 3n + 2) = (n² + 3n + 1)² − 1. For n ≥ 1 this lies strictly between (n² + 3n)² and (n² + 3n + 1)², two consecutive squares, so it is not a square."
         }
       ]
     },
     {
       "unit": "M02",
       "title": "Algebraic identities and equations",
-      "estimatedMinutes": 40,
+      "estimatedMinutes": 150,
+      "goals": [
+        "Recognise and use the standard identities in both directions",
+        "Solve linear, quadratic and reducible equations and check for false roots",
+        "Use Vieta's formulas to work with roots without finding them",
+        "Solve inequalities with sign charts and absolute values correctly",
+        "Spot substitutions that turn a hard equation into an easy one"
+      ],
       "sections": [
         {
-          "heading": "1. Expressions and equality",
-          "body": "An algebraic expression represents a quantity. An equation asserts that two expressions have the same value. When solving an equation, every operation must preserve the set of solutions. Adding the same quantity to both sides and multiplying both sides by a nonzero quantity preserve equivalence."
+          "heading": "1. Identities worth knowing by heart",
+          "body": "- (a ± b)² = a² ± 2ab + b² and a² − b² = (a − b)(a + b).\n- (a ± b)³ = a³ ± 3a²b + 3ab² ± b³.\n- a³ + b³ = (a + b)(a² − ab + b²) and a³ − b³ = (a − b)(a² + ab + b²).\n- aⁿ − bⁿ = (a − b)(aⁿ⁻¹ + aⁿ⁻²b + ⋯ + bⁿ⁻¹).\n- a² + b² + c² − ab − bc − ca = ½[(a − b)² + (b − c)² + (c − a)²].\n- a³ + b³ + c³ − 3abc = (a + b + c)(a² + b² + c² − ab − bc − ca).\n- Sophie Germain: a⁴ + 4b⁴ = (a² + 2ab + 2b²)(a² − 2ab + 2b²).\n\nRead each one in both directions. Olympiad problems usually need the factorised side, because a product is easy to reason about: it is zero, positive or divisible exactly when its factors are."
         },
         {
-          "heading": "2. Distributive law",
-          "body": "The distributive law states a(b+c)=ab+ac. It works in reverse as factorisation: ab+ac=a(b+c). Factorisation is often the fastest way to expose structure."
+          "heading": "2. Linear equations and systems",
+          "body": "A linear equation ax = b has one solution if a ≠ 0, none if a = 0 and b ≠ 0, and every x if a = b = 0. Problems with a parameter ask you to split into exactly these cases.\n\nFor a system, eliminate one variable at a time. Two equations in two unknowns have one solution, none (parallel lines) or infinitely many (the same line). Adding all equations of a symmetric system often gives the sum of the variables at once."
         },
         {
-          "heading": "3. Standard identities",
-          "body": "The identities (a+b)²=a²+2ab+b², (a−b)²=a²−2ab+b², and a²−b²=(a−b)(a+b) should be recognised in both directions. They are tools, not merely formulas to memorise."
+          "heading": "3. Quadratics and Vieta's formulas",
+          "body": "Completing the square: ax² + bx + c = a(x + b/2a)² − (b² − 4ac)/4a. This gives the formula x = (−b ± √(b² − 4ac))/2a and shows the role of the discriminant D = b² − 4ac: two real roots if D > 0, one double root if D = 0, none if D < 0.\n\nVieta: if r and s are the roots of ax² + bx + c, then r + s = −b/a and rs = c/a. Every symmetric expression in r and s can be written using these two numbers:\n- r² + s² = (r + s)² − 2rs.\n- r³ + s³ = (r + s)³ − 3rs(r + s).\n- 1/r + 1/s = (r + s)/rs.\n\nConversely, two numbers with sum S and product P are the roots of x² − Sx + P = 0."
         },
         {
-          "heading": "4. Solving linear equations",
-          "body": "Collect variable terms on one side and constants on the other, using equivalent operations. Check a proposed solution by substitution into the original equation."
+          "heading": "4. Substitutions that lower the degree",
+          "body": "Look for a repeated block and give it a name.\n- An equation in x² only: put t = x².\n- A palindromic equation such as ax⁴ + bx³ + cx² + bx + a = 0: divide by x² and put t = x + 1/x, using x² + 1/x² = t² − 2.\n- Nested roots such as √(x + 3 − 4√(x − 1)): put t = √(x − 1) and look for a perfect square inside.\n- A symmetric system in x and y: put S = x + y and P = xy.\n\nAfter substituting, remember the range of the new variable. For real x, x + 1/x is never between −2 and 2, and √(x − 1) is never negative."
+        },
+        {
+          "heading": "5. Inequalities",
+          "body": "You may add the same number to both sides and multiply by a positive number. Multiplying by a negative number reverses the inequality. You may square both sides only when both are nonnegative.\n\nTo solve P(x)/Q(x) ≥ 0, use a sign chart: mark every zero of the numerator and denominator on the number line, find the sign of each factor on each interval, and multiply the signs. Include zeros of the numerator when the inequality is not strict; never include zeros of the denominator.\n\nNever multiply both sides by an expression whose sign you do not know. Move everything to one side and factor instead."
+        },
+        {
+          "heading": "6. Absolute value",
+          "body": "|x| is the distance from x to 0, and |x − a| is the distance from x to a. So:\n- |x − a| < r means a − r < x < a + r.\n- |x − a| > r means x < a − r or x > a + r.\n- Triangle inequality: |a + b| ≤ |a| + |b|, with equality when a and b have the same sign.\n\nFor equations with several absolute values, split the line at the points where each expression inside is zero. On each piece every absolute value is a plain expression, so solve there and keep only solutions that lie in that piece."
+        },
+        {
+          "heading": "7. Checking your answers",
+          "body": "Two steps can create false roots: squaring both sides, and multiplying by an expression that might be zero. Two steps can lose roots: dividing by an expression that might be zero, and taking a square root without ±.\n\nSo after any of these steps, substitute each candidate back into the original equation. A full solution states the check."
         }
+      ],
+      "traps": [
+        "Writing (a + b)² = a² + b².",
+        "Dividing both sides by x and losing the root x = 0.",
+        "Squaring an equation and not checking the candidates afterwards.",
+        "Forgetting to reverse an inequality after multiplying by a negative number.",
+        "Writing √(x²) = x. It equals |x|.",
+        "Multiplying an inequality by a denominator whose sign is unknown.",
+        "Using Vieta without checking that the roots are real when the problem needs real roots."
       ],
       "examples": [
         {
-          "prompt": "Simplify (x+4)² − (x−4)².",
-          "solution": "Use the difference of squares: [(x+4)−(x−4)][(x+4)+(x−4)] = 8·2x = 16x."
+          "level": "Foundation",
+          "prompt": "Factor x⁴ − 16 completely over the real numbers.",
+          "solution": "x⁴ − 16 = (x²)² − 4² = (x² − 4)(x² + 4) = (x − 2)(x + 2)(x² + 4).\nx² + 4 has no real roots, so this is complete."
         },
         {
-          "prompt": "Solve 3(2x−1)=5x+7.",
-          "solution": "6x−3=5x+7, so x=10. Substitution gives 3(19)=57 and 50+7=57."
+          "level": "Foundation",
+          "prompt": "Solve |2x − 3| ≤ 5.",
+          "solution": "This means −5 ≤ 2x − 3 ≤ 5.\nAdd 3: −2 ≤ 2x ≤ 8. Divide by 2: −1 ≤ x ≤ 4."
+        },
+        {
+          "level": "Core",
+          "prompt": "Let r and s be the roots of x² − 5x + 3 = 0. Find r² + s² and r³ + s³ without solving.",
+          "solution": "Vieta: r + s = 5 and rs = 3.\nr² + s² = (r + s)² − 2rs = 25 − 6 = 19.\nr³ + s³ = (r + s)³ − 3rs(r + s) = 125 − 45 = 80."
+        },
+        {
+          "level": "Core",
+          "prompt": "Solve √(x + 5) = x − 1.",
+          "solution": "Square: x + 5 = x² − 2x + 1, so x² − 3x − 4 = 0 and x = 4 or x = −1.\nCheck: x = 4 gives √9 = 3 = 4 − 1, so it works. x = −1 gives √4 = 2 but −1 − 1 = −2, so it is false.\nThe only solution is x = 4."
+        },
+        {
+          "level": "National",
+          "prompt": "Solve x⁴ − 5x³ + 6x² − 5x + 1 = 0 over the real numbers.",
+          "solution": "x = 0 is not a root, so divide by x²: x² + 1/x² − 5(x + 1/x) + 6 = 0.\nPut t = x + 1/x, so x² + 1/x² = t² − 2: t² − 5t + 4 = 0, so t = 1 or t = 4.\nt = 1 gives x² − x + 1 = 0, which has no real roots (D = −3).\nt = 4 gives x² − 4x + 1 = 0, so x = 2 ± √3."
+        },
+        {
+          "level": "National",
+          "prompt": "Prove that if a + b + c = 0 then a³ + b³ + c³ = 3abc, and use it to compute 13³ − 7³ − 6³.",
+          "solution": "By the identity a³ + b³ + c³ − 3abc = (a + b + c)(a² + b² + c² − ab − bc − ca), the left side is 0 when a + b + c = 0.\nTake a = 13, b = −7, c = −6, whose sum is 0. Then 13³ − 7³ − 6³ = 3 · 13 · (−7) · (−6) = 1638.\nCheck: 2197 − 343 − 216 = 1638."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Find all positive integers n for which n⁴ + 4 is prime.",
+          "solution": "Sophie Germain with b = 1: n⁴ + 4 = (n² + 2n + 2)(n² − 2n + 2).\nThe second factor is (n − 1)² + 1. For n ≥ 2 it is at least 2, and the first factor is larger, so n⁴ + 4 is a product of two numbers greater than 1.\nFor n = 1 we get 5, which is prime. So n = 1 is the only answer.\nLesson: when a sum of two squares refuses to factor, try adding and subtracting a term to make a difference of squares."
         }
       ],
       "exercises": [
         {
-          "q": "Factorise x²−25.",
-          "a": "(x−5)(x+5), by the difference of two squares."
+          "level": "Foundation",
+          "q": "Expand (2x − 3)³.",
+          "hint": "Use (a − b)³ with a = 2x, b = 3.",
+          "a": "8x³ − 36x² + 54x − 27."
         },
         {
-          "q": "Solve 4(x−2)=2x+6.",
-          "a": "4x−8=2x+6, so 2x=14 and x=7."
+          "level": "Foundation",
+          "q": "Solve |x + 1| + |x − 2| = 5.",
+          "hint": "Split at x = −1 and x = 2.",
+          "a": "For x ≥ 2: 2x − 1 = 5, so x = 3. For −1 ≤ x < 2: the left side is 3, never 5. For x < −1: −2x + 1 = 5, so x = −2. Solutions: x = −2 and x = 3."
         },
         {
-          "q": "Simplify (a+b)²−(a−b)².",
-          "a": "The result is 4ab."
+          "level": "Foundation",
+          "q": "For which k does x² + kx + 9 = 0 have a double root?",
+          "hint": "Set the discriminant to 0.",
+          "a": "k² − 36 = 0, so k = 6 or k = −6."
+        },
+        {
+          "level": "Core",
+          "q": "Solve (x − 1)(x + 3)/(x − 2) ≥ 0.",
+          "hint": "Sign chart with the points −3, 1 and 2.",
+          "a": "The sign is negative for x < −3, positive on (−3, 1), negative on (1, 2) and positive for x > 2. Include the zeros −3 and 1 but not 2. Answer: −3 ≤ x ≤ 1 or x > 2."
+        },
+        {
+          "level": "Core",
+          "q": "Solve the system x + y = 5, x² + y² = 13.",
+          "hint": "Find xy first.",
+          "a": "xy = ((x + y)² − (x² + y²))/2 = (25 − 13)/2 = 6. So x and y are the roots of t² − 5t + 6 = 0, that is 2 and 3. Solutions: (2, 3) and (3, 2)."
+        },
+        {
+          "level": "Core",
+          "q": "If r and s are the roots of 2x² − 7x + 4 = 0, find 1/r + 1/s.",
+          "hint": "Vieta.",
+          "a": "r + s = 7/2 and rs = 2, so 1/r + 1/s = (r + s)/rs = 7/4."
+        },
+        {
+          "level": "National",
+          "q": "Prove that (x + y + z)³ − x³ − y³ − z³ = 3(x + y)(y + z)(z + x).",
+          "hint": "Treat the left side as a polynomial in x and test x = −y.",
+          "a": "Put x = −y: the left side becomes z³ − (−y)³ − y³ − z³ = 0. So x + y is a factor, and by symmetry so are y + z and z + x. Both sides have degree 3, so the left side is c(x + y)(y + z)(z + x). Setting x = y = z = 1 gives 27 − 3 = 24 = 8c, so c = 3."
+        },
+        {
+          "level": "National",
+          "q": "Prove that a² + b² + c² ≥ ab + bc + ca for all real a, b, c, with equality only when a = b = c.",
+          "hint": "Use the identity in section 1.",
+          "a": "a² + b² + c² − ab − bc − ca = ½[(a − b)² + (b − c)² + (c − a)²] ≥ 0, with equality exactly when all three squares are zero, that is a = b = c."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Find all real x with √(x + 3 − 4√(x − 1)) + √(x + 8 − 6√(x − 1)) = 1.",
+          "hint": "Put t = √(x − 1) and look for perfect squares.",
+          "a": "With t = √(x − 1) ≥ 0 we have x = t² + 1, so x + 3 − 4t = (t − 2)² and x + 8 − 6t = (t − 3)². The equation becomes |t − 2| + |t − 3| = 1. The distance from t to 2 plus the distance to 3 equals 1 exactly when 2 ≤ t ≤ 3. So 4 ≤ x − 1 ≤ 9, that is 5 ≤ x ≤ 10."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Find all real solutions of x + y + xy = 11 and x²y + xy² = 30.",
+          "hint": "Use S = x + y and P = xy.",
+          "a": "S + P = 11 and SP = 30, so S and P are the roots of t² − 11t + 30 = 0, that is 5 and 6. If S = 5, P = 6, then {x, y} = {2, 3}. If S = 6, P = 5, then {x, y} = {1, 5}. Solutions: (2, 3), (3, 2), (1, 5), (5, 1)."
         }
       ]
     },
@@ -262,86 +468,295 @@
     {
       "unit": "M03",
       "title": "Triangle geometry: angle, congruence and similarity",
-      "estimatedMinutes": 45,
+      "estimatedMinutes": 160,
+      "goals": [
+        "Chase angles using parallel lines, angle sums and exterior angles",
+        "Prove equalities with the congruence tests and know why SSA fails",
+        "Use similarity, ratios of lengths and ratios of areas",
+        "Compute lengths and areas with the angle bisector theorem, Heron, and the laws of sines and cosines",
+        "Use the power of a point for chords, secants and tangents"
+      ],
       "sections": [
         {
-          "heading": "Angle sum and exterior angles",
-          "body": "In Euclidean geometry, the interior angles of a triangle sum to 180°. An exterior angle equals the sum of the two non-adjacent interior angles. These facts follow by drawing a line through a vertex parallel to the opposite side and using alternate interior angles."
+          "heading": "1. Angle chasing",
+          "body": "- Where a line crosses two parallel lines, alternate angles are equal and corresponding angles are equal.\n- The angles of a triangle add to 180°.\n- An exterior angle of a triangle equals the sum of the two interior angles not next to it.\n- The interior angles of an n-sided convex polygon add to (n − 2) · 180°.\n\nMethod: name the one or two unknown angles with letters, write every other angle in terms of them, and look for an equation. Mark equal angles on your diagram as you find them."
         },
         {
-          "heading": "Congruence",
-          "body": "Two triangles are congruent when one can be mapped onto the other by a rigid motion. Standard sufficient criteria include SSS, SAS, ASA/AAS and RHS for right triangles. When using a criterion, identify the exact corresponding sides and angles."
+          "heading": "2. Congruence",
+          "body": "Two triangles are congruent, meaning all corresponding sides and angles are equal, if they match in any of these ways:\n- SSS: three sides.\n- SAS: two sides and the angle between them.\n- ASA or AAS: two angles and one corresponding side.\n- RHS: right angle, hypotenuse and one other side.\n\nSSA, two sides and an angle not between them, is not enough: with AB = 10, AC = 7 and ∠B = 30°, two different triangles fit. RHS is the one exception, because a right angle leaves only one choice.\n\nCongruence is how you prove that two segments or two angles are equal: find two triangles that contain them and prove the triangles congruent."
         },
         {
-          "heading": "Similarity",
-          "body": "Similar triangles have equal corresponding angles and proportional corresponding sides. Criteria include AA, SAS with the included angle equal and proportional adjacent sides, and SSS with all side ratios equal. Similarity is a central tool for ratios, lengths and area comparisons."
+          "heading": "3. Similarity",
+          "body": "Triangles are similar when their angles are equal; then all their sides are in the same ratio k. Tests:\n- AA: two pairs of equal angles.\n- SAS: two pairs of sides in the same ratio and the angles between them equal.\n- SSS: all three pairs of sides in the same ratio.\n\nIf the ratio of lengths is k, the ratio of areas is k².\n\nThales (basic proportionality): a line parallel to one side of a triangle cuts the other two sides in the same ratio. In particular, the segment joining the midpoints of two sides is parallel to the third side and half as long (the midsegment theorem)."
         },
         {
-          "heading": "A proof workflow",
-          "body": "Mark equal angles and sides, identify candidate triangles, state the congruence or similarity criterion, then write the exact correspondence. Do not infer a fact merely because a diagram looks symmetric."
+          "heading": "4. Lengths and areas",
+          "body": "- Area = ½ · base · height = ½ab sin C.\n- Pythagoras: in a right triangle with hypotenuse c, a² + b² = c².\n- Heron: with s = (a + b + c)/2, area = √(s(s − a)(s − b)(s − c)).\n- Angle bisector theorem: if AD bisects angle A and D lies on BC, then BD/DC = AB/AC. Proof: triangles ABD and ACD have the same height from A, so their areas are in the ratio BD : DC; their areas are also ½ · AB · AD sin(A/2) and ½ · AC · AD sin(A/2), in the ratio AB : AC.\n\nThe area argument in that proof is a general tool: two triangles with the same height have areas in the ratio of their bases."
+        },
+        {
+          "heading": "5. The four classical centres",
+          "body": "- Centroid G: where the medians meet. It divides each median 2 : 1 from the vertex.\n- Circumcentre O: where the perpendicular bisectors meet. It is equidistant from the vertices, so it is the centre of the circle through them.\n- Incentre I: where the angle bisectors meet. It is equidistant from the sides, so it is the centre of the inscribed circle. Its radius is r = area/s.\n- Orthocentre H: where the altitudes meet.\n\nEach concurrency has a short reason. For example, a point on the perpendicular bisector of AB is equidistant from A and B, so the point where two bisectors meet is equidistant from all three vertices and lies on the third bisector too."
+        },
+        {
+          "heading": "6. The laws of sines and cosines",
+          "body": "Law of sines: a/sin A = b/sin B = c/sin C = 2R, where R is the circumradius.\nLaw of cosines: c² = a² + b² − 2ab cos C.\n\nUse the law of cosines to find an angle from three sides, or the third side from two sides and the angle between them. Use the law of sines when you know an angle and the side opposite it. Watch for the ambiguous case: sin C = sin(180° − C), so the law of sines can give two possible angles.\n\nTwo more formulas follow: area = abc/(4R), and the triangle is acute, right or obtuse as a² + b² is greater than, equal to or less than c² for its longest side c."
+        },
+        {
+          "heading": "7. Power of a point",
+          "body": "Take a point P and a circle. Draw any line through P meeting the circle at A and B. Then PA · PB is the same for every such line.\n\nProof for P inside the circle: take two chords AB and CD through P. Angles ∠PAC and ∠PDB stand on the same arc CB, so they are equal, and the angles at P are vertically opposite. So triangles PAC and PDB are similar, and PA/PD = PC/PB, which gives PA · PB = PC · PD. The case of P outside is the same with a different picture.\n\nIf PT is a tangent from an outside point P, then PT² = PA · PB.\n\nThis lesson uses the fact that inscribed angles on the same arc are equal. The circle geometry lesson (M09) proves it and builds on it."
         }
+      ],
+      "traps": [
+        "Using SSA as a congruence test.",
+        "Reading facts off the diagram, such as a triangle that only looks isosceles. Prove everything you use.",
+        "Forgetting that areas scale by k², not k.",
+        "In the angle bisector theorem, using the wrong sides. BD/DC equals AB/AC, the two sides next to angle A.",
+        "Missing the second triangle in the ambiguous case of the law of sines.",
+        "Angle chasing in one picture when the answer depends on where the points lie. Check whether your argument works in every configuration."
       ],
       "examples": [
         {
-          "prompt": "A triangle has angles 35° and 65°. Find the third angle.",
-          "solution": "180° − 35° − 65° = 80°."
+          "level": "Foundation",
+          "prompt": "Prove that in a triangle ABC with AB = AC, the angles at B and C are equal.",
+          "solution": "Compare triangle ABC with the same triangle read as ACB.\nAB = AC, AC = AB, and the angle at A is shared.\nBy SAS, triangles ABC and ACB are congruent, so the angle at B in the first equals the angle at C in the second: ∠B = ∠C."
         },
         {
-          "prompt": "Two similar triangles have corresponding side ratio 2:5. What is the ratio of their areas?",
-          "solution": "Area scales as the square of the linear scale factor, so the area ratio is 2²:5² = 4:25."
+          "level": "Foundation",
+          "prompt": "A right triangle has legs 5 and 12. Find the hypotenuse and the altitude to the hypotenuse.",
+          "solution": "Hypotenuse: √(25 + 144) = 13.\nArea = ½ · 5 · 12 = 30. Also area = ½ · 13 · h, so h = 60/13."
+        },
+        {
+          "level": "Core",
+          "prompt": "In triangle ABC, AB = 6, AC = 9 and BC = 10. The bisector of angle A meets BC at D. Find BD and DC.",
+          "solution": "BD/DC = AB/AC = 6/9 = 2/3, and BD + DC = 10.\nSo BD = 10 · 2/5 = 4 and DC = 6."
+        },
+        {
+          "level": "Core",
+          "prompt": "A triangle has sides 13, 14 and 15. Find its area, its inradius and its circumradius.",
+          "solution": "s = 21, so area = √(21 · 8 · 7 · 6) = √7056 = 84.\nInradius r = area/s = 84/21 = 4.\nCircumradius R = abc/(4 · area) = 2730/336 = 65/8."
+        },
+        {
+          "level": "National",
+          "prompt": "Prove that the medians of a triangle meet at one point, which divides each median in the ratio 2 : 1 from the vertex.",
+          "solution": "Let E and F be the midpoints of AC and AB, and let medians BE and CF meet at G.\nBy the midsegment theorem, FE ∥ BC and FE = BC/2.\nBecause FE ∥ BC, ∠GFE = ∠GCB and ∠GEF = ∠GBC, so triangles GFE and GCB are similar with ratio 1/2. Hence GE = BG/2 and GF = CG/2, so G divides BE and CF in the ratio 2 : 1.\nThe same argument for medians BE and AD gives a point on BE dividing it 2 : 1, which must be the same point G. So all three medians pass through G."
+        },
+        {
+          "level": "National",
+          "prompt": "Chords AB and CD of a circle meet at P inside the circle. PA = 4, PB = 6 and PC = 3. Find PD. Then a point Q outside the circle has tangent length 6 and a secant through Q meets the circle at X and Y with QX = 4. Find XY.",
+          "solution": "Power of a point inside: PA · PB = PC · PD, so 24 = 3 · PD and PD = 8.\nOutside: QT² = QX · QY, so 36 = 4 · QY, QY = 9 and XY = 9 − 4 = 5."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "The bisector of angle A in triangle ABC meets BC at D. Prove that AD² = AB · AC − BD · DC.",
+          "solution": "Extend AD to meet the circumcircle again at E.\n∠BAD = ∠EAC because AD is the bisector, and ∠ABD = ∠ABC = ∠AEC because both stand on arc AC.\nSo triangles ABD and AEC are similar, which gives AB/AE = AD/AC, that is AB · AC = AD · AE.\nNow AE = AD + DE, so AB · AC = AD² + AD · DE.\nBy the power of the point D, AD · DE = BD · DC. Therefore AD² = AB · AC − BD · DC.\nCheck with the triangle of the Core example: AD² = 6 · 9 − 4 · 6 = 30."
         }
       ],
       "exercises": [
         {
-          "q": "An exterior angle is 125° and one remote interior angle is 55°. Find the other remote interior angle.",
-          "a": "125° − 55° = 70°."
+          "level": "Foundation",
+          "q": "Find each interior angle of a regular 12-sided polygon.",
+          "hint": "The angles add to (n − 2) · 180°.",
+          "a": "(12 − 2) · 180° = 1800°, so each angle is 1800°/12 = 150°."
         },
         {
-          "q": "Two similar triangles have perimeters 12 and 30. What is the ratio of their corresponding heights?",
-          "a": "The linear scale ratio is the perimeter ratio, 12:30 = 2:5."
+          "level": "Foundation",
+          "q": "The angles of a triangle are in the ratio 2 : 3 : 4. Find the largest.",
+          "hint": "2 + 3 + 4 = 9 parts make 180°.",
+          "a": "One part is 20°, so the largest angle is 4 · 20° = 80°."
+        },
+        {
+          "level": "Foundation",
+          "q": "A person 1.8 m tall casts a shadow 2.4 m long. At the same moment a tree casts a shadow 16 m long. How tall is the tree?",
+          "hint": "The sun's rays make similar triangles.",
+          "a": "Height/shadow is the same: h/16 = 1.8/2.4, so h = 12 m."
+        },
+        {
+          "level": "Core",
+          "q": "Two similar triangles have corresponding sides in the ratio 3 : 5. The smaller has area 27. Find the area of the larger.",
+          "hint": "Areas scale by the square of the ratio.",
+          "a": "27 · (5/3)² = 27 · 25/9 = 75."
+        },
+        {
+          "level": "Core",
+          "q": "A triangle has sides 7, 8 and 9. Find the cosine of its largest angle. Is the triangle acute?",
+          "hint": "The largest angle is opposite the longest side.",
+          "a": "cos C = (7² + 8² − 9²)/(2 · 7 · 8) = 32/112 = 2/7. It is positive, so the largest angle is acute and the triangle is acute."
+        },
+        {
+          "level": "Core",
+          "q": "In triangle ABC, AB = 8, AC = 12 and BC = 15. The bisector from A meets BC at D. Find BD.",
+          "hint": "BD/DC = AB/AC.",
+          "a": "BD/DC = 8/12 = 2/3, so BD = 15 · 2/5 = 6."
+        },
+        {
+          "level": "National",
+          "q": "Prove that the three perpendicular bisectors of a triangle meet at one point.",
+          "hint": "A point on the perpendicular bisector of a segment is equidistant from its ends.",
+          "a": "Let the perpendicular bisectors of AB and BC meet at O. Then OA = OB and OB = OC, so OA = OC, which means O lies on the perpendicular bisector of AC as well."
+        },
+        {
+          "level": "National",
+          "q": "In a right triangle ABC with the right angle at C, let H be the foot of the altitude from C. Prove that CH² = AH · HB and AC² = AH · AB.",
+          "hint": "Find three similar triangles.",
+          "a": "Triangles ACB, AHC and CHB all have a right angle, and ACB and AHC share angle A, while ACB and CHB share angle B. So all three are similar. From AHC ~ CHB: AH/CH = CH/HB, so CH² = AH · HB. From AHC ~ ACB: AH/AC = AC/AB, so AC² = AH · AB."
+        },
+        {
+          "level": "Olympiad",
+          "q": "ABCD is a convex quadrilateral and P, Q, R, S are the midpoints of AB, BC, CD, DA. Prove that PQRS is a parallelogram with half the area of ABCD.",
+          "hint": "Use the midsegment theorem in triangles ABC and ADC, then compare the four corner triangles.",
+          "a": "In triangle ABC, PQ ∥ AC and PQ = AC/2. In triangle ADC, SR ∥ AC and SR = AC/2. So PQ and SR are equal and parallel, and PQRS is a parallelogram. Triangle APS is similar to ABD with ratio 1/2, so its area is a quarter of ABD's; likewise CRQ is a quarter of CBD. Together they make a quarter of ABCD. The same holds for BPQ and DRS. The four corners make half of ABCD, so PQRS is the other half."
+        },
+        {
+          "level": "Olympiad",
+          "q": "In triangle ABC, AB = 5, AC = 7 and angle A = 60°. Find BC, the area and the circumradius.",
+          "hint": "Law of cosines, then ½bc sin A, then a/sin A = 2R.",
+          "a": "BC² = 25 + 49 − 2 · 5 · 7 · ½ = 39, so BC = √39. Area = ½ · 5 · 7 · (√3/2) = 35√3/4. 2R = √39/(√3/2) = 2√13, so R = √13."
         }
       ]
     },
     {
       "unit": "M04",
       "title": "Functions, graphs and sequences",
-      "estimatedMinutes": 45,
+      "estimatedMinutes": 160,
+      "goals": [
+        "Work with domains, composition, inverses, and injective and surjective functions",
+        "Use the factor and remainder theorems and the rational root test",
+        "Sum arithmetic, geometric and telescoping series",
+        "Solve linear recurrences with the characteristic equation",
+        "Attack simple functional equations by substitution"
+      ],
       "sections": [
         {
-          "heading": "Functions as mappings",
-          "body": "A function assigns exactly one output to each input in its domain. Distinguish the domain, codomain and image (range). A formula alone does not specify a function completely unless its domain is clear."
+          "heading": "1. Functions",
+          "body": "A function f from A to B assigns one output in B to each input in A. A is the domain. The set of outputs actually reached is the range.\n\n- f is injective (one-to-one) if f(x) = f(y) forces x = y.\n- f is surjective (onto) if every element of B is reached.\n- f is bijective if it is both. Exactly then it has an inverse f⁻¹ with f⁻¹(f(x)) = x.\n\nComposition: (f ∘ g)(x) = f(g(x)). Order matters: usually f ∘ g ≠ g ∘ f.\n\nTo find an inverse, solve y = f(x) for x. To find a domain, exclude division by zero, square roots of negatives and logarithms of nonpositive numbers."
         },
         {
-          "heading": "Graphs and transformations",
-          "body": "The graph of y=f(x)+c shifts vertically by c; y=f(x−a) shifts horizontally right by a; y=−f(x) reflects across the x-axis; y=f(−x) reflects across the y-axis. Check transformations with a point rather than relying on memory."
+          "heading": "2. Graphs and symmetry",
+          "body": "Starting from the graph of y = f(x):\n- y = f(x − a) + b shifts it a to the right and b up.\n- y = c·f(x) stretches it vertically by c; y = f(kx) squeezes it horizontally by k.\n- y = |f(x)| reflects the parts below the x-axis upward; y = f(|x|) copies the right half onto the left.\n\nf is even if f(−x) = f(x) (symmetric in the y-axis) and odd if f(−x) = −f(x) (symmetric through the origin). A function is increasing if x < y implies f(x) < f(y); an increasing function is injective."
         },
         {
-          "heading": "Sequences",
-          "body": "A sequence is an ordered list indexed by integers. An explicit formula gives aₙ directly; a recurrence defines terms from earlier terms and requires initial values. Arithmetic sequences have constant differences; geometric sequences have constant ratios when defined."
+          "heading": "3. Polynomials",
+          "body": "A polynomial of degree n has at most n roots, so two polynomials of degree at most n that agree at n + 1 points are identical.\n\n- Remainder theorem: the remainder of P(x) divided by x − a is P(a).\n- Factor theorem: x − a divides P(x) exactly when P(a) = 0.\n- Rational root test: if P has integer coefficients and p/q in lowest terms is a root, then p divides the constant term and q divides the leading coefficient.\n- For integer coefficients, a − b always divides P(a) − P(b), because aᵏ − bᵏ is divisible by a − b.\n\nTo find the remainder of P on division by a product such as (x − a)(x − b), write the remainder as cx + d and use P(a) and P(b)."
         },
         {
-          "heading": "Recurrence reasoning",
-          "body": "To understand a recurrence, calculate early terms, look for invariants or monotonicity, and attempt a closed form only after identifying a pattern. A pattern from initial cases is evidence for a conjecture, not a proof."
+          "heading": "4. Arithmetic, geometric and telescoping sums",
+          "body": "- Arithmetic: terms a, a + d, …; the sum of n terms is n · (first + last)/2.\n- Geometric: terms a, ar, ar², …; for r ≠ 1 the sum of n terms is a(rⁿ − 1)/(r − 1). For |r| < 1 the infinite sum is a/(1 − r).\n- Telescoping: if each term is a difference g(k) − g(k + 1), the sum collapses to g(1) − g(n + 1). Example: 1/(k(k + 1)) = 1/k − 1/(k + 1).\n\nStandard sums: 1 + 2 + ⋯ + n = n(n + 1)/2, 1² + ⋯ + n² = n(n + 1)(2n + 1)/6, 1³ + ⋯ + n³ = (n(n + 1)/2)².\n\nTo sum a product of consecutive integers, use telescoping: k(k + 1) = [k(k + 1)(k + 2) − (k − 1)k(k + 1)]/3."
+        },
+        {
+          "heading": "5. Linear recurrences",
+          "body": "A recurrence aₙ₊₂ = p·aₙ₊₁ + q·aₙ is solved through its characteristic equation x² = px + q.\n- Two different roots r and s: aₙ = A·rⁿ + B·sⁿ.\n- One double root r: aₙ = (A + Bn)·rⁿ.\nFind A and B from the first two terms.\n\nWhy it works: rⁿ satisfies the recurrence exactly when r is a root, and the recurrence is linear, so sums of solutions are solutions.\n\nA first-order recurrence aₙ₊₁ = c·aₙ + d with c ≠ 1 has the fixed point L = d/(1 − c), and aₙ − L is geometric with ratio c."
+        },
+        {
+          "heading": "6. First steps with functional equations",
+          "body": "A functional equation asks for every function satisfying a rule. The standard moves:\n- Plug in special values: 0, 1, y = x, y = −x, or the value that makes an argument vanish.\n- Replace x by an expression such as 1 − x or 1/x and solve the resulting system.\n- Prove injectivity or surjectivity, then use it.\n- Find f on the integers, then the rationals.\n\nAlways check your answer in the original equation. Finding a candidate is not the same as proving that it is the only solution, and a candidate that fails the equation is not a solution."
         }
+      ],
+      "traps": [
+        "Shifting the wrong way: f(x − 3) moves the graph 3 to the right.",
+        "Writing f⁻¹(x) = 1/f(x). The inverse function is not the reciprocal.",
+        "Using the geometric sum formula with r = 1.",
+        "Off-by-one errors in telescoping sums. Write out the first and last two terms.",
+        "Using the rational root test on a polynomial without integer coefficients.",
+        "Solving a recurrence and not checking the formula against the first few terms.",
+        "Stating the answer to a functional equation without verifying it."
       ],
       "examples": [
         {
-          "prompt": "If f(x)=x²−2x, find f(x+1).",
-          "solution": "f(x+1)=(x+1)²−2(x+1)=x²−1."
+          "level": "Foundation",
+          "prompt": "Let f(x) = 2x + 3 and g(x) = x². Find f ∘ g, g ∘ f and f⁻¹.",
+          "solution": "(f ∘ g)(x) = 2x² + 3. (g ∘ f)(x) = (2x + 3)² = 4x² + 12x + 9.\nFor the inverse, solve y = 2x + 3: x = (y − 3)/2. So f⁻¹(x) = (x − 3)/2."
         },
         {
-          "prompt": "A geometric sequence starts 3, 6, 12. Find its sixth term.",
-          "solution": "The common ratio is 2, so a₆=3×2⁵=96."
+          "level": "Foundation",
+          "prompt": "Find 7 + 11 + 15 + ⋯ + 203.",
+          "solution": "The common difference is 4. Number of terms: (203 − 7)/4 + 1 = 50.\nSum = 50 · (7 + 203)/2 = 5250."
+        },
+        {
+          "level": "Core",
+          "prompt": "Find the remainder when P(x) = x¹⁰⁰ − 3x + 2 is divided by (x − 1)(x − 2).",
+          "solution": "The remainder has degree at most 1: write P(x) = (x − 1)(x − 2)Q(x) + ax + b.\nx = 1: 0 = a + b. x = 2: 2¹⁰⁰ − 4 = 2a + b.\nSo a = 2¹⁰⁰ − 4 and b = −a. The remainder is (2¹⁰⁰ − 4)(x − 1)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Find all rational roots of 2x³ − 3x² − 11x + 6 and factor it.",
+          "solution": "Candidates p/q with p | 6 and q | 2: ±1, ±2, ±3, ±6, ±1/2, ±3/2.\nP(3) = 54 − 27 − 33 + 6 = 0, so x − 3 is a factor.\nDivide: 2x³ − 3x² − 11x + 6 = (x − 3)(2x² + 3x − 2) = (x − 3)(2x − 1)(x + 2).\nRoots: 3, 1/2, −2."
+        },
+        {
+          "level": "National",
+          "prompt": "Solve aₙ₊₂ = 5aₙ₊₁ − 6aₙ with a₀ = 1, a₁ = 4.",
+          "solution": "Characteristic equation x² = 5x − 6 has roots 2 and 3, so aₙ = A·2ⁿ + B·3ⁿ.\nn = 0: A + B = 1. n = 1: 2A + 3B = 4. So B = 2, A = −1.\naₙ = 2·3ⁿ − 2ⁿ.\nCheck: a₂ = 5 · 4 − 6 · 1 = 14, and 2 · 9 − 4 = 14."
+        },
+        {
+          "level": "National",
+          "prompt": "Find all functions f: ℝ → ℝ with f(x) + 2f(1 − x) = x² for every real x.",
+          "solution": "Replace x by 1 − x: f(1 − x) + 2f(x) = (1 − x)².\nTreat f(x) and f(1 − x) as unknowns. Twice the second equation minus the first gives 3f(x) = 2(1 − x)² − x², so f(x) = (x² − 4x + 2)/3.\nCheck: f(1 − x) = (x² + 2x − 1)/3, and f(x) + 2f(1 − x) = (x² − 4x + 2 + 2x² + 4x − 2)/3 = x². So this is the unique solution."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Find all functions f: ℚ → ℚ with f(x + y) = f(x) + f(y) for all rational x and y.",
+          "solution": "Answer: f(x) = cx for a constant c.\nx = y = 0 gives f(0) = 0, and y = −x gives f(−x) = −f(x).\nBy induction, f(nx) = n·f(x) for every positive integer n.\nLet c = f(1). For integers m and n > 0, n·f(m/n) = f(m) = m·c, so f(m/n) = c·(m/n). With oddness this covers every rational.\nConversely f(x) = cx works.\nLesson: build the answer up from 0, to integers, to fractions. Over the reals this equation needs an extra condition such as continuity."
         }
       ],
       "exercises": [
         {
-          "q": "If f(x)=2x+1, solve f(x)=9.",
-          "a": "2x+1=9 gives x=4."
+          "level": "Foundation",
+          "q": "Find the domain of f(x) = √(4 − x²)/(x − 1).",
+          "hint": "The square root needs 4 − x² ≥ 0, and the denominator must not be 0.",
+          "a": "−2 ≤ x ≤ 2 with x ≠ 1."
         },
         {
-          "q": "A sequence has a₁=1 and aₙ₊₁=2aₙ+1. Find a₂,a₃,a₄.",
-          "a": "a₂=3, a₃=7, a₄=15."
+          "level": "Foundation",
+          "q": "Find 3 + 6 + 12 + ⋯ + 3 · 2⁹.",
+          "hint": "Geometric, 10 terms, ratio 2.",
+          "a": "3(2¹⁰ − 1)/(2 − 1) = 3 · 1023 = 3069."
+        },
+        {
+          "level": "Foundation",
+          "q": "Is f(x) = x³ + x even, odd or neither? Is it injective?",
+          "hint": "Compute f(−x). Is f increasing?",
+          "a": "f(−x) = −x³ − x = −f(x), so f is odd. Both x³ and x are increasing, so their sum is increasing and therefore injective."
+        },
+        {
+          "level": "Core",
+          "q": "A cubic P has roots 1, 2 and 3, and P(0) = 12. Find P(4).",
+          "hint": "Write P(x) = a(x − 1)(x − 2)(x − 3).",
+          "a": "P(0) = −6a = 12, so a = −2. P(4) = −2 · 3 · 2 · 1 = −12."
+        },
+        {
+          "level": "Core",
+          "q": "Prove that 1 · 2 + 2 · 3 + ⋯ + n(n + 1) = n(n + 1)(n + 2)/3.",
+          "hint": "k(k + 1) = [k(k + 1)(k + 2) − (k − 1)k(k + 1)]/3.",
+          "a": "By the hint each term is a difference of consecutive values of g(k) = k(k + 1)(k + 2)/3, so the sum telescopes to g(n) − g(0) = n(n + 1)(n + 2)/3."
+        },
+        {
+          "level": "Core",
+          "q": "Find 1/(1 · 2) + 1/(2 · 3) + ⋯ + 1/(99 · 100).",
+          "hint": "1/(k(k + 1)) = 1/k − 1/(k + 1).",
+          "a": "The sum telescopes to 1 − 1/100 = 99/100."
+        },
+        {
+          "level": "National",
+          "q": "Solve aₙ₊₂ = 4aₙ₊₁ − 4aₙ with a₀ = 1, a₁ = 4.",
+          "hint": "The characteristic equation has a double root.",
+          "a": "x² − 4x + 4 = 0 has the double root 2, so aₙ = (A + Bn)2ⁿ. A = 1 and 2(1 + B) = 4, so B = 1. aₙ = (n + 1)2ⁿ. Check: a₂ = 16 − 4 = 12 = 3 · 4."
+        },
+        {
+          "level": "National",
+          "q": "P(x) leaves remainder 3 on division by x − 1 and remainder 5 on division by x + 1. Find its remainder on division by x² − 1.",
+          "hint": "Write the remainder as ax + b.",
+          "a": "P(1) = a + b = 3 and P(−1) = −a + b = 5, so b = 4, a = −1. The remainder is −x + 4."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Prove there is no polynomial P with integer coefficients such that P(1) = 2 and P(3) = 5.",
+          "hint": "a − b divides P(a) − P(b).",
+          "a": "3 − 1 = 2 would have to divide P(3) − P(1) = 3, which it does not."
+        },
+        {
+          "level": "Olympiad",
+          "q": "The sequence aₙ satisfies a₀ = 2 and aₙ₊₁ = 3aₙ − 2. Find aₙ and the smallest n with aₙ > 10⁶.",
+          "hint": "Find the fixed point L with L = 3L − 2.",
+          "a": "L = 1 and aₙ − 1 = 3ⁿ(a₀ − 1) = 3ⁿ, so aₙ = 3ⁿ + 1. 3¹² = 531441 and 3¹³ = 1594323, so the smallest n is 13."
         }
       ]
     },
@@ -391,43 +806,161 @@
     {
       "unit": "M06",
       "title": "Congruences and modular arithmetic",
-      "estimatedMinutes": 50,
+      "estimatedMinutes": 180,
+      "goals": [
+        "Work fluently with congruences and know exactly which operations are safe",
+        "Solve linear congruences and systems with the Chinese Remainder Theorem",
+        "Use Fermat, Euler, Wilson and the order of an element to tame huge powers",
+        "Use residue tables to prove that an equation has no solutions",
+        "Use lifting the exponent to find exact prime powers in olympiad problems"
+      ],
       "sections": [
         {
-          "heading": "Congruence notation",
-          "body": "For integers a,b and positive integer m, a≡b (mod m) means m divides a−b. Congruence is preserved by addition, subtraction and multiplication. Powers can often be simplified by finding repeating residues."
+          "heading": "1. What a congruence says",
+          "body": "Let m be a positive integer. We write a ≡ b (mod m) when m divides a − b. Equivalently, a and b leave the same remainder on division by m.\n\nCongruence mod m behaves like equality:\n- Reflexive: a ≡ a.\n- Symmetric: if a ≡ b then b ≡ a.\n- Transitive: if a ≡ b and b ≡ c then a ≡ c, because a − c = (a − b) + (b − c).\n\nSo the integers split into exactly m classes mod m, and we can replace any number by a smaller member of its class."
         },
         {
-          "heading": "Residue classes",
-          "body": "Every integer has exactly one residue in {0,1,…,m−1} modulo m. Reduce intermediate expressions to small residues to avoid large arithmetic."
+          "heading": "2. Which operations are safe",
+          "body": "If a ≡ a′ and b ≡ b′ (mod m), then:\n- a + b ≡ a′ + b′ and a − b ≡ a′ − b′, since the differences add.\n- ab ≡ a′b′, because ab − a′b′ = a(b − b′) + b′(a − a′), and both terms are multiples of m.\n\nBy repeating multiplication, a^k ≡ a′^k for every k ≥ 0, and P(a) ≡ P(a′) for every polynomial P with integer coefficients. This is why you may reduce numbers at every step of a calculation.\n\nTwo operations are NOT safe in general. You cannot divide, and you cannot reduce an exponent mod m. Sections 4 and 6 say exactly when each becomes safe."
         },
         {
-          "heading": "Coprimality and cancellation",
-          "body": "If gcd(c,m)=1 and ca≡cb (mod m), then a≡b (mod m). Cancellation is not always valid: for example, 2x≡2y (mod 6) does not imply x≡y (mod 6)."
+          "heading": "3. Residue tables: the engine of impossibility proofs",
+          "body": "A complete residue system mod m is any m integers, one from each class. Usually we take 0, 1, …, m − 1. The symmetric choice −k, …, k is often faster: mod 8, odd numbers are ±1 and ±3, so every odd square is 1 or 9, that is 1.\n\nMemorise these tables. They settle a large share of competition problems:\n- Squares mod 3: 0, 1. Squares mod 4: 0, 1. Squares mod 8: 0, 1, 4.\n- Squares mod 5: 0, 1, 4. Squares mod 16: 0, 1, 4, 9.\n- Cubes mod 7: 0, 1, 6. Cubes mod 9: 0, 1, 8.\n- Fourth powers mod 5: 0, 1. Fourth powers mod 16: 0, 1.\n\nMethod: to show an equation has no integer solutions, pick a modulus where the left side can only take a few residues, then show the right side never matches. Good moduli are those where the powers in the equation collapse: squares suggest 3, 4, 8 or 5; cubes suggest 7 or 9; fourth powers suggest 5 or 16."
         },
         {
-          "heading": "Powers and cycles",
-          "body": "List early powers modulo m to identify periodicity. If a^r≡1 (mod m), exponents can be reduced modulo r for powers of a. State why the cycle applies; do not assume every base has the same period."
+          "heading": "4. Inverses, cancellation and linear congruences",
+          "body": "An inverse of a mod m is a number x with ax ≡ 1 (mod m). It exists exactly when gcd(a, m) = 1. If gcd(a, m) = 1, Bézout gives integers x, y with ax + my = 1, so ax ≡ 1. If d = gcd(a, m) > 1, then ax − 1 would be a multiple of m and hence of d, which is impossible because d divides ax.\n\nCancellation rule: if ca ≡ cb (mod m), then a ≡ b (mod m / gcd(c, m)). In particular you may cancel c without changing the modulus only when gcd(c, m) = 1. For example 2·1 ≡ 2·4 (mod 6) but 1 ≢ 4 (mod 6); the rule correctly gives 1 ≡ 4 (mod 3).\n\nLinear congruence ax ≡ b (mod m). Let d = gcd(a, m).\n- If d does not divide b, there is no solution.\n- If d divides b, divide everything by d to get (a/d)x ≡ b/d (mod m/d). Now a/d is invertible, so there is one solution mod m/d, which gives exactly d solutions mod m."
+        },
+        {
+          "heading": "5. Fermat, Euler and Wilson",
+          "body": "Fermat's little theorem. If p is prime and p does not divide a, then a^(p−1) ≡ 1 (mod p). Proof: the numbers a, 2a, …, (p−1)a are nonzero mod p and pairwise different mod p (if ia ≡ ja then i ≡ j, since a is invertible). So they are 1, 2, …, p − 1 in some order. Multiply them all: a^(p−1)·(p−1)! ≡ (p−1)!, and cancel (p−1)!, which is coprime to p.\n\nEuler's theorem. Let φ(m) count the numbers in 1, …, m that are coprime to m. If gcd(a, m) = 1, then a^φ(m) ≡ 1 (mod m). The proof is the same, using only the residues coprime to m. To compute φ: if m = p₁^e₁ ⋯ p_k^e_k then φ(m) = m(1 − 1/p₁)⋯(1 − 1/p_k). For example φ(100) = 100 · ½ · ⅘ = 40.\n\nWilson's theorem. If p is prime, (p − 1)! ≡ −1 (mod p). Proof: pair each of 1, …, p − 1 with its inverse. Each pair multiplies to 1. The only numbers equal to their own inverse solve x² ≡ 1, that is p divides (x − 1)(x + 1), so x ≡ 1 or x ≡ p − 1. The product is therefore 1 · (p − 1) ≡ −1."
+        },
+        {
+          "heading": "6. The order of an element: how to reduce exponents",
+          "body": "If gcd(a, m) = 1, the order of a mod m, written ord_m(a), is the smallest d ≥ 1 with a^d ≡ 1 (mod m).\n\nKey lemma: a^n ≡ 1 (mod m) if and only if ord_m(a) divides n. Proof: write n = qd + r with 0 ≤ r < d. Then a^n = (a^d)^q · a^r ≡ a^r, and a^r ≡ 1 with r < d forces r = 0.\n\nConsequences:\n- ord_m(a) divides φ(m); for a prime p, ord_p(a) divides p − 1.\n- a^n ≡ a^(n mod d), where d is the order. So exponents reduce mod the order, or mod φ(m), never mod m.\n- If a^n ≡ 1 and a^k ≡ 1, then a^gcd(n, k) ≡ 1. This is the main tool for problems of the form \"p divides a^n − 1\".\n\nThe order can be much smaller than φ(m). Mod 100, φ = 40 but 7^4 = 2401 ≡ 1, so the order of 7 is 4."
+        },
+        {
+          "heading": "7. The Chinese Remainder Theorem",
+          "body": "If gcd(m, n) = 1, the system x ≡ a (mod m), x ≡ b (mod n) has exactly one solution mod mn. Proof of existence: the numbers a, a + m, a + 2m, …, a + (n − 1)m are pairwise different mod n (their differences are km with 0 < k < n and n coprime to m), so one of them is ≡ b. Uniqueness: two solutions differ by a multiple of both m and n, hence of mn.\n\nHow to use it: split a hard modulus into coprime prime powers, solve each piece, then glue. For last two digits, work mod 4 and mod 25. For last three, work mod 8 and mod 125. To glue by hand, write x = a + mt and solve for t mod n.\n\nCRT also works in reverse: a number is ≡ 1 mod 24 exactly when it is ≡ 1 mod 8 and ≡ 1 mod 3."
+        },
+        {
+          "heading": "8. Olympiad tool: lifting the exponent",
+          "body": "For a prime p, v_p(N) means the exponent of p in N. Lifting the exponent (LTE): let p be an odd prime with p dividing a − b, and p dividing neither a nor b. Then for every n ≥ 1,\nv_p(a^n − b^n) = v_p(a − b) + v_p(n).\n\nWhy it is true, in two steps. Write S = a^(n−1) + a^(n−2)b + ⋯ + b^(n−1), so that a^n − b^n = (a − b)S.\n- If p does not divide n: since b ≡ a, S ≡ n·a^(n−1) (mod p), which is not 0. So v_p(S) = 0.\n- If n = p: write b = a + tp. Mod p², each term a^(p−1−i)b^i ≡ a^(p−1) + i·t·p·a^(p−2). Summing over i = 0, …, p − 1 gives S ≡ p·a^(p−1) + t·p·a^(p−2)·p(p − 1)/2 ≡ p·a^(p−1) (mod p²), because p is odd so (p − 1)/2 is a whole number. Hence v_p(S) = 1.\nWrite n = p^k·u with p not dividing u and apply these steps repeatedly.\n\nFor p = 2 the formula is different, so do not use this version there."
         }
+      ],
+      "traps": [
+        "Dividing a congruence by a number that shares a factor with the modulus. Check gcd first and use the cancellation rule.",
+        "Reducing an exponent mod m. Exponents reduce mod the order, or mod φ(m), and only when gcd(a, m) = 1.",
+        "Using Euler when the base is not coprime to the modulus: 2^φ(10) = 16 ≡ 6, not 1, mod 10.",
+        "Using Fermat when p divides a. Then a^(p−1) ≡ 0, not 1.",
+        "Concluding a ≡ ±b from a² ≡ b² for a composite modulus. Mod 8, 1² ≡ 3² but 1 ≢ ±3.",
+        "Gluing with CRT when the moduli are not coprime. Mod 4 and mod 6 can contradict each other.",
+        "Using LTE with p = 2, or when p divides a or b.",
+        "Losing track of the modulus when you divide it, as in 2x ≡ 6 (mod 10) becoming x ≡ 3 (mod 5). Write the new modulus every time."
       ],
       "examples": [
         {
-          "prompt": "Find 3⁴ modulo 7.",
-          "solution": "3²=9≡2 (mod 7), so 3⁴≡2²=4 (mod 7)."
+          "level": "Foundation",
+          "prompt": "Find the last digit of 7^2026.",
+          "solution": "Work mod 10. The powers of 7 end in 7, 9, 3, 1, 7, … so 7^4 ≡ 1 (mod 10) and the order of 7 mod 10 is 4.\n2026 = 4 · 506 + 2, so 7^2026 = (7^4)^506 · 7² ≡ 1 · 49 ≡ 9 (mod 10).\nThe last digit is 9.\nLesson: the exponent was reduced mod the order 4, not mod 10."
         },
         {
-          "prompt": "Show that the square of every odd integer is congruent to 1 modulo 8.",
-          "solution": "Write n=2k+1. Then n²−1=4k(k+1). One of k,k+1 is even, so 8 divides 4k(k+1)."
+          "level": "Core",
+          "prompt": "Find the last two digits of 3^2026.",
+          "solution": "Work mod 100. gcd(3, 100) = 1 and φ(100) = 40, but the order may be smaller, so compute: 3^5 = 243 ≡ 43, 3^10 ≡ 43² = 1849 ≡ 49, 3^20 ≡ 49² = 2401 ≡ 1 (mod 100).\nSo the order of 3 divides 20. Since 2026 = 20 · 101 + 6, we get 3^2026 ≡ 3^6 = 729 ≡ 29 (mod 100).\nThe last two digits are 29.\nCheck with Euler: 2026 ≡ 26 (mod 40), and 3^26 = 3^20 · 3^6 ≡ 29 as well."
+        },
+        {
+          "level": "Core",
+          "prompt": "Solve 14x ≡ 30 (mod 100).",
+          "solution": "d = gcd(14, 100) = 2, and 2 divides 30, so there are exactly 2 solutions mod 100.\nDivide by 2: 7x ≡ 15 (mod 50).\nInverse of 7 mod 50: 7 · 43 = 301 ≡ 1, so the inverse is 43.\nx ≡ 15 · 43 = 645 ≡ 45 (mod 50).\nMod 100 the solutions are x ≡ 45 and x ≡ 95.\nCheck: 14 · 45 = 630 ≡ 30 and 14 · 95 = 1330 ≡ 30 (mod 100)."
+        },
+        {
+          "level": "National",
+          "prompt": "Prove that no integer of the form 8k + 7 is a sum of three squares.",
+          "solution": "Squares mod 8 are 0, 1 or 4. List every sum of three of them mod 8:\n0+0+0 = 0, 0+0+1 = 1, 0+0+4 = 4, 0+1+1 = 2, 0+1+4 = 5, 0+4+4 ≡ 0, 1+1+1 = 3, 1+1+4 = 6, 1+4+4 ≡ 1, 4+4+4 ≡ 4.\nThe residue 7 never appears, so x² + y² + z² ≡ 7 (mod 8) is impossible.\nLesson: mod 8 was chosen because squares take only three values there."
+        },
+        {
+          "level": "National",
+          "prompt": "Find all positive integers n for which 7 divides 2^n − 1. Then show that 7 never divides 2^n + 1.",
+          "solution": "2¹ = 2, 2² = 4, 2³ = 8 ≡ 1 (mod 7), so ord_7(2) = 3.\nBy the key lemma, 7 divides 2^n − 1 exactly when 3 divides n.\nFor the second part, 2^n mod 7 runs through 2, 4, 1 and repeats, so 2^n + 1 is 3, 5 or 2 mod 7, never 0.\nThis is a classic olympiad problem; the order turns it into a one-line check."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Find all positive integers n such that n divides 2^n − 1.",
+          "solution": "Answer: only n = 1.\nSuppose n > 1. Then n is odd, because 2^n − 1 is odd. Let p be the smallest prime factor of n, so p is odd.\nWe have 2^n ≡ 1 (mod p), and by Fermat 2^(p−1) ≡ 1 (mod p). So d = ord_p(2) divides both n and p − 1, hence divides gcd(n, p − 1).\nEvery prime factor of n is at least p, and every prime factor of p − 1 is less than p. So gcd(n, p − 1) = 1 and d = 1.\nThen 2 ≡ 1 (mod p), so p divides 1, a contradiction.\nLesson: the smallest prime factor plus the order is a standard attack on \"n divides a^n − 1\" problems."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Prove that for every k ≥ 0, 3^(k+1) divides 2^(3^k) + 1 but 3^(k+2) does not.",
+          "solution": "Use LTE with p = 3, a = 2, b = −1. Then a − b = 3, so p divides a − b, and 3 divides neither 2 nor −1.\nSince 3^k is odd, a^(3^k) − b^(3^k) = 2^(3^k) + 1.\nSo v_3(2^(3^k) + 1) = v_3(3) + v_3(3^k) = 1 + k.\nThis says 3^(k+1) divides 2^(3^k) + 1 exactly, which proves both parts.\nCheck small cases: k = 0 gives 3, k = 1 gives 9, k = 2 gives 513 = 27 · 19."
         }
       ],
       "exercises": [
         {
-          "q": "Find the remainder when 2⁸ is divided by 5.",
-          "a": "2⁴=16≡1 (mod 5), so 2⁸≡1."
+          "level": "Foundation",
+          "q": "Find the remainder when 2^100 is divided by 7.",
+          "hint": "Find the order of 2 mod 7 first.",
+          "a": "2³ = 8 ≡ 1 (mod 7). 100 = 3 · 33 + 1, so 2^100 ≡ 2. The remainder is 2."
         },
         {
-          "q": "Why can we not always cancel a common factor in a congruence?",
-          "a": "Cancellation requires the common factor to be invertible modulo the modulus, equivalently coprime to it."
+          "level": "Foundation",
+          "q": "Prove that n³ − n is divisible by 6 for every integer n.",
+          "hint": "Factor, or check every residue mod 2 and mod 3.",
+          "a": "n³ − n = (n − 1)n(n + 1), a product of three consecutive integers. One of them is even and one is a multiple of 3, so 2 and 3 divide it, and since gcd(2, 3) = 1, so does 6."
+        },
+        {
+          "level": "Core",
+          "q": "Solve 6x ≡ 9 (mod 15).",
+          "hint": "gcd(6, 15) = 3 divides 9, so expect 3 solutions.",
+          "a": "Divide by 3: 2x ≡ 3 (mod 5). The inverse of 2 mod 5 is 3, so x ≡ 9 ≡ 4 (mod 5). Mod 15 the solutions are x ≡ 4, 9, 14. Check: 6 · 4 = 24 ≡ 9, 6 · 9 = 54 ≡ 9, 6 · 14 = 84 ≡ 9 (mod 15)."
+        },
+        {
+          "level": "Core",
+          "q": "Find the smallest positive x with x ≡ 2 (mod 3), x ≡ 3 (mod 5) and x ≡ 2 (mod 7).",
+          "hint": "The first and third conditions combine into one.",
+          "a": "x ≡ 2 mod 3 and mod 7, so x ≡ 2 (mod 21). Write x = 2 + 21t. Then 2 + 21t ≡ 2 + t ≡ 3 (mod 5), so t ≡ 1 and x = 23. By CRT the answer is unique mod 105, so the smallest positive x is 23."
+        },
+        {
+          "level": "Core",
+          "q": "Find the last two digits of 7^2026.",
+          "hint": "Compute 7^4 mod 100.",
+          "a": "7² = 49 and 7^4 = 2401 ≡ 1 (mod 100). 2026 ≡ 2 (mod 4), so 7^2026 ≡ 49. The last two digits are 49."
+        },
+        {
+          "level": "National",
+          "q": "Prove that x³ + y³ + z³ = 9k + 4 has no integer solutions.",
+          "hint": "Cubes mod 9.",
+          "a": "Every cube is 0, 1 or 8 ≡ −1 (mod 9). A sum of three numbers from {−1, 0, 1} lies between −3 and 3, so its residue mod 9 is one of 0, 1, 2, 3, 6, 7, 8. The residues 4 and 5 are impossible."
+        },
+        {
+          "level": "National",
+          "q": "Find all positive integers n such that 5 divides 2^n + 3^n.",
+          "hint": "3 ≡ −2 (mod 5).",
+          "a": "2^n + 3^n ≡ 2^n + (−2)^n (mod 5). For odd n this is 0. For even n it is 2 · 2^n, which is not divisible by 5. So the answer is all odd n."
+        },
+        {
+          "level": "National",
+          "q": "Find the remainder when 99! is divided by 101.",
+          "hint": "101 is prime. Use Wilson's theorem on 100!.",
+          "a": "By Wilson, 100! ≡ −1 (mod 101). Also 100! = 100 · 99! ≡ −1 · 99!. So −99! ≡ −1 and 99! ≡ 1. The remainder is 1."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Prove that p² ≡ 1 (mod 24) for every prime p > 3.",
+          "hint": "24 = 8 · 3. Use CRT in reverse.",
+          "a": "p is odd, so p² ≡ 1 (mod 8) (odd squares are 1 mod 8). p is not a multiple of 3, so p ≡ ±1 (mod 3) and p² ≡ 1 (mod 3). Since gcd(8, 3) = 1, p² ≡ 1 (mod 24)."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Find the largest k such that 5^k divides 6^2025 − 1.",
+          "hint": "LTE with p = 5, a = 6, b = 1.",
+          "a": "5 divides 6 − 1 and divides neither 6 nor 1, so v_5(6^2025 − 1) = v_5(5) + v_5(2025). 2025 = 81 · 25, so v_5(2025) = 2 and k = 3."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Prove that if an odd prime p divides a² + 1 for some integer a, then p ≡ 1 (mod 4).",
+          "hint": "What is the order of a mod p?",
+          "a": "p does not divide a, because then it would divide 1. From a² ≡ −1 we get a^4 ≡ 1. The order of a divides 4 but is not 1 or 2, because a² ≡ −1 ≢ 1 (p is odd). So the order is 4. The order divides p − 1, so 4 divides p − 1."
         }
       ]
     },
@@ -1993,6 +2526,116 @@
         {
           "q": "What should be done with an unexpected experimental result?",
           "a": "Record it, check the procedure and possible errors, repeat if justified, and report it transparently rather than deleting it."
+        }
+      ]
+    },
+    {
+      "unit": "CH01",
+      "title": "Board, pieces and rules",
+      "estimatedMinutes": 40,
+      "sections": [
+        {
+          "heading": "1. The board",
+          "body": "A chessboard has 64 squares in 8 columns called files (a to h) and 8 rows called ranks (1 to 8). Every square has a name made of its file and rank, such as e4. Place the board so that each player has a light square in the bottom-right corner. White starts on ranks 1 and 2, Black on ranks 7 and 8, and White moves first."
+        },
+        {
+          "heading": "2. How the pieces move",
+          "body": "The rook moves any distance along a rank or file. The bishop moves any distance diagonally, so it always stays on one colour. The queen combines rook and bishop. The king moves one square in any direction. The knight jumps in an L shape (two squares one way, then one square at a right angle) and is the only piece that can jump over others. A pawn moves one square forward, or two from its starting square, and captures one square diagonally forward. No piece may move through another, except the knight, and a capture removes the opposing piece from the square it lands on."
+        },
+        {
+          "heading": "3. Special moves",
+          "body": "Castling moves the king two squares toward a rook and puts that rook on the square the king crossed. It is allowed only if neither piece has moved, the squares between them are empty, and the king is not in check and does not pass through or land on an attacked square. En passant: if a pawn moves two squares and lands beside an enemy pawn, that enemy pawn may capture it as if it had moved one square, but only on the very next move. Promotion: a pawn reaching the last rank becomes a queen, rook, bishop or knight of the same colour."
+        },
+        {
+          "heading": "4. How a game ends",
+          "body": "A king that is attacked is in check, and the player must get out of check at once. Checkmate is check with no legal escape, and it wins the game. Stalemate is when the player to move is not in check but has no legal move; it is a draw. Games are also drawn by agreement, by threefold repetition, by the 50-move rule, or when neither side has enough material to checkmate."
+        },
+        {
+          "heading": "5. Rough piece values",
+          "body": "Beginners use these guide values to judge trades: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king cannot be traded. Position can matter more than the count, which later units teach."
+        }
+      ],
+      "examples": [
+        {
+          "prompt": "White has a king on e1 and a rook on h1, neither has moved, and f1 and g1 are empty. A black bishop attacks f1. Can White castle kingside?",
+          "solution": "No. The king would pass through f1, which is attacked. Castling is illegal if the king passes through or lands on an attacked square, even though the king is not in check now."
+        },
+        {
+          "prompt": "How many squares can a knight on d4 reach on an otherwise empty board?",
+          "solution": "Eight: b3, b5, c2, c6, e2, e6, f3 and f5. From the centre a knight reaches the most squares, which is one reason knights are best placed centrally."
+        }
+      ],
+      "exercises": [
+        {
+          "q": "How many squares can a knight on a1 reach on an empty board?",
+          "a": "Two: b3 and c2. Knights in the corner are weak, which is why players say 'a knight on the rim is dim'."
+        },
+        {
+          "q": "Black has only a king on h8. White has a king on f7 and a queen on g6. It is Black to move. What is the result?",
+          "a": "Stalemate, a draw. The black king is not in check, but g8, g7 and h7 are all covered by the white queen or king, so Black has no legal move."
+        },
+        {
+          "q": "A white pawn on e5 sees a black pawn move from d7 to d5. What can White do, and when?",
+          "a": "White may capture en passant with exd6, moving the pawn to d6 and removing the pawn on d5. This is only allowed on White's very next move."
+        },
+        {
+          "q": "Which piece always stays on squares of one colour?",
+          "a": "The bishop, because it moves only diagonally."
+        }
+      ]
+    },
+    {
+      "unit": "R01",
+      "title": "Number and letter sequences",
+      "estimatedMinutes": 30,
+      "sections": [
+        {
+          "heading": "1. Look at the differences",
+          "body": "Write the difference between each pair of neighbouring terms. If the differences are equal, the sequence is arithmetic: 4, 7, 10, 13 adds 3 each time. If the differences themselves change in a pattern, look at the differences of the differences, called second differences. For 1, 4, 9, 16 the differences are 3, 5, 7 and the second differences are all 2, which points to square numbers."
+        },
+        {
+          "heading": "2. Look at the ratios",
+          "body": "If each term is a fixed multiple of the one before, the sequence is geometric: 3, 6, 12, 24 doubles. Some rules mix both, such as 'double and add 1': 1, 3, 7, 15, 31."
+        },
+        {
+          "heading": "3. Two sequences woven together",
+          "body": "When the pattern seems broken, try reading every second term. In 2, 10, 4, 20, 6, 30 the odd positions are 2, 4, 6 and the even positions are 10, 20, 30."
+        },
+        {
+          "heading": "4. Letters are numbers too",
+          "body": "Replace letters by their positions in the alphabet (A = 1, B = 2, ... Z = 26) and use the same tools. Some sequences use each term to build the next, as in the Fibonacci sequence 1, 1, 2, 3, 5, 8 where each term is the sum of the two before it."
+        },
+        {
+          "heading": "5. Check your rule",
+          "body": "A good rule explains every given term, not just the last few. Test it from the start before you answer, and prefer the simplest rule that fits."
+        }
+      ],
+      "examples": [
+        {
+          "prompt": "Find the next term: 2, 6, 18, 54, ?",
+          "solution": "Each term is 3 times the one before, so the next term is 54 x 3 = 162."
+        },
+        {
+          "prompt": "Find the next letter: A, C, F, J, ?",
+          "solution": "As numbers these are 1, 3, 6, 10. The gaps are 2, 3, 4, so the next gap is 5, giving 15, which is O."
+        }
+      ],
+      "exercises": [
+        {
+          "q": "Find the next term: 3, 7, 15, 31, ?",
+          "a": "63. Each term is double the previous plus 1."
+        },
+        {
+          "q": "Find the next term: 1, 1, 2, 3, 5, 8, ?",
+          "a": "13. Each term is the sum of the two before it."
+        },
+        {
+          "q": "Find the next term: 2, 5, 4, 7, 6, 9, ?",
+          "a": "8. The steps alternate +3 and -1."
+        },
+        {
+          "q": "Find the next term: 1, 8, 27, 64, ?",
+          "a": "125. These are the cubes 1, 2, 3, 4 cubed, so the next is 5 cubed."
         }
       ]
     }
