@@ -2,6 +2,8 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rich = s => String(s ?? "").split(/\n\n+/).map(b => { const ls = b.split("\n"); return ls.every(x => x.startsWith("- ")) ? `<ul>${ls.map(x => `<li>${esc(x.slice(2))}</li>`).join("")}</ul>` : `<p>${ls.map(esc).join("<br>")}</p>`; }).join("");
+const lvl = v => v ? `<span class="tag${v === "Olympiad" ? " lime" : ""}">${esc(v)}</span>` : "";
 const main = $("#main");
 const STORE = "genius-academy-progress-v1";
 const PLACE = "genius-academy-placement-v1";
@@ -91,9 +93,12 @@ function unit(id) {
   const u = D.units.get(id); if (!u) return notFound();
   const s = subject(u.subject), l = lessonOf(id), m = moduleOf(id), qs = questionsOf(id);
   const next = [...D.units.values()].filter(x => x.prereq.includes(id));
-  const lesson = l ? `<h2>Lesson: ${esc(l.title)}</h2><p class="muted">About ${l.estimatedMinutes} minutes</p>${l.sections.map(x => `<h3>${esc(x.heading)}</h3><p>${esc(x.body)}</p>`).join("")}
-  <h2>Worked examples</h2>${l.examples.map(x => `<div class="ex"><p class="q"><b>Problem.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary><p>${esc(x.solution)}</p></details></div>`).join("")}
-  <h2>Practice</h2>${l.exercises.map((x, i) => `<div class="ex"><p class="q"><b>${i + 1}.</b> ${esc(x.q)}</p><details><summary>Show answer</summary><p>${esc(x.a)}</p></details></div>`).join("")}`
+  const lesson = l ? `<h2>Lesson: ${esc(l.title)}</h2><p class="muted">About ${l.estimatedMinutes} minutes · ${l.sections.length} theory sections · ${l.examples.length} worked examples · ${l.exercises.length} exercises</p>
+  ${l.goals ? `<div class="card"><div class="kicker">By the end you can</div><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
+  ${l.sections.map(x => `<h3>${esc(x.heading)}</h3>${rich(x.body)}`).join("")}
+  ${l.traps ? `<h2>Common traps</h2><ul>${l.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+  <h2>Worked examples</h2>${l.examples.map(x => `<div class="ex">${lvl(x.level)}<p class="q"><b>Problem.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary>${rich(x.solution)}</details></div>`).join("")}
+  <h2>Practice</h2><p class="muted">Try each one before opening the hint, and open the hint before the solution.</p>${l.exercises.map((x, i) => `<div class="ex">${lvl(x.level)}<p class="q"><b>${i + 1}.</b> ${esc(x.q)}</p>${x.hint ? `<details><summary>Hint</summary><p>${esc(x.hint)}</p></details>` : ""}<details><summary>Show solution</summary>${rich(x.a)}</details></div>`).join("")}`
   : `<div class="notice">The full lesson for this unit is being written. Its objectives are listed on the right, and the olympiad module below (if any) is ready to use.</div>`;
   const mod = m ? `<h2 style="margin-top:2em">Olympiad module: ${esc(m.title)}</h2><p class="muted">${esc(m.standard)} · about ${m.minutes} minutes</p>${m.sections.map(x => `<h3>${esc(x.heading)}</h3><p>${esc(x.body)}</p>`).join("")}
   ${m.examples.map(x => `<div class="ex"><p class="q"><b>Example.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary><p>${esc(x.solution)}</p></details></div>`).join("")}
