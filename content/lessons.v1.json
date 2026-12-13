@@ -601,40 +601,150 @@
     },
     {
       "unit": "I01",
-      "title": "Variables, control flow and problem decomposition",
-      "estimatedMinutes": 45,
+      "title": "Computational thinking and programming",
+      "estimatedMinutes": 160,
+      "goals": [
+        "Turn a problem statement into precise input, output and constraints",
+        "Write correct programs with variables, types, loops, conditions and functions in C++ or Python",
+        "Avoid overflow, off-by-one and precision bugs",
+        "Test with edge cases and a brute-force checker",
+        "Read and trace code by hand with loop invariants"
+      ],
       "sections": [
         {
-          "heading": "1. Programs as precise instructions",
-          "body": "A program transforms input into output according to explicit rules. Before coding, restate the problem, identify constraints, define input and output, and work through a small example by hand."
+          "heading": "1. From statement to plan",
+          "body": "Every contest problem has the same parts: input format, output format, constraints and examples. Before coding:\n- restate the task in one sentence\n- read the limits (n up to 10⁵? values up to 10⁹?), which tell you the speed and the types you need\n- solve the examples by hand\n- write the plan in steps.\nMost wrong answers come from misreading the statement, not from hard algorithms."
         },
         {
-          "heading": "2. Variables and types",
-          "body": "A variable stores a value. Types determine which operations are valid and how values are represented. Integer overflow, floating-point precision and accidental type conversion can cause subtle errors."
+          "heading": "2. Language choice and set-up",
+          "body": "Olympiads (IOI, national rounds) mostly use C++, because it is fast and has the Standard Template Library (vector, sort, map, set, priority_queue). Python is fine for learning and for many national rounds but is 10 to 50 times slower.\n\nFast C++ input: ios::sync_with_stdio(false); cin.tie(nullptr);. In Python, read everything with sys.stdin.buffer.read().split()."
         },
         {
-          "heading": "3. Control flow",
-          "body": "Sequence executes instructions in order. Selection chooses a branch using a condition. Iteration repeats a block. Trace loops carefully: identify the initial state, loop condition, update and termination argument."
+          "heading": "3. Types and their limits",
+          "body": "A 32-bit int holds up to about 2.1 × 10⁹; a 64-bit long long up to about 9.2 × 10¹⁸. If you multiply two values up to 10⁹, or sum 10⁵ values up to 10⁹, use long long. Working modulo M = 10⁹ + 7: reduce after every addition and multiplication, and add M before taking the remainder of a subtraction.\n\nFloating point is inexact: compare with a tolerance (|a − b| < 1e−9) and prefer integer arithmetic where possible."
         },
         {
-          "heading": "4. Decomposition and testing",
-          "body": "Break a large task into functions with clear contracts. Test normal cases, boundary cases, smallest allowed inputs, largest allowed inputs and cases designed to break assumptions. A solution that passes one example is not necessarily correct."
+          "heading": "4. Control flow and functions",
+          "body": "Sequence, selection (if) and iteration (for, while) are enough for any program. A loop invariant is a statement true before and after every iteration; it is how you convince yourself a loop is correct. For example, when finding a maximum, 'best is the largest of the elements seen so far'.\n\nSplit long programs into functions with one clear job, and pass large containers by reference in C++ to avoid copies."
+        },
+        {
+          "heading": "5. Common bugs",
+          "body": "- Off-by-one: loops running n + 1 times or missing the last element; mixing 0- and 1-based indexing.\n- Overflow: int where long long is needed.\n- Uninitialised variables and arrays not reset between test cases.\n- Integer division: 7 / 2 = 3 in C++; in Python use // for integers.\n- Reading the wrong number of inputs."
+        },
+        {
+          "heading": "6. Testing like a contestant",
+          "body": "Test the examples, then the edge cases: smallest n, largest n, all equal values, sorted and reverse-sorted input, negative numbers, zeros. Write a slow brute-force solution you are sure of, generate random small inputs, and compare outputs automatically (stress testing). When they differ, you have a small failing case to debug."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "The free Competitive Programmer's Handbook by Antti Laaksonen (chapters 1 to 3); the CSES problem set's Introductory Problems; USACO Guide's Bronze section; cp-algorithms for reference."
         }
+      ],
+      "traps": [
+        "Using int for sums or products that exceed 2 × 10⁹.",
+        "Forgetting to reset global arrays between test cases.",
+        "Printing debug output that the judge reads as wrong answer.",
+        "Comparing floating-point numbers with ==.",
+        "Testing only the given examples.",
+        "Taking a negative number modulo M in C++ and getting a negative result."
       ],
       "examples": [
         {
-          "prompt": "Given an array of n integers, describe a one-pass method to find its maximum.",
-          "solution": "Set best to the first element. Scan each remaining element; if it is greater than best, update best. The loop invariant is that best is the maximum of all elements scanned so far. Time O(n), extra space O(1)."
+          "level": "Foundation",
+          "prompt": "Read n and n integers; print their sum. n ≤ 2 × 10⁵, values ≤ 10⁹ in absolute value. Which type for the sum?",
+          "solution": "The sum can reach 2 × 10¹⁴, beyond int, so use long long (Python ints are unbounded)."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "What does this print: int s = 0; for (int i = 1; i < 10; i += 2) s += i;",
+          "solution": "i = 1, 3, 5, 7, 9, so s = 25."
+        },
+        {
+          "level": "Core",
+          "prompt": "Compute (a − b) mod M correctly in C++ when a and b are already reduced mod M.",
+          "solution": "((a − b) % M + M) % M, because a − b may be negative and % keeps the sign in C++."
+        },
+        {
+          "level": "Core",
+          "prompt": "Give a loop invariant for counting how many elements of a[0..n−1] are even.",
+          "solution": "After processing i elements, cnt equals the number of even values among a[0..i−1]. It holds at i = 0 (cnt = 0) and each step keeps it; at i = n it gives the answer."
+        },
+        {
+          "level": "National",
+          "prompt": "Weird algorithm (Collatz): from n, print n, then n/2 if even or 3n + 1 if odd, until 1. For n ≤ 10⁶, what type must hold the values?",
+          "solution": "Values can exceed 2³¹ for some starting n below 10⁶ (for n = 113383 the sequence passes 2.4 × 10⁹), so use long long."
+        },
+        {
+          "level": "National",
+          "prompt": "Describe a stress test for a fast solution to 'count pairs with sum k'.",
+          "solution": "Write an O(n²) brute force over all pairs; generate random arrays with n ≤ 8 and small values; run both and stop at the first mismatch, printing the input."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Missing number: given n and n − 1 distinct numbers from 1 to n, find the missing one using O(1) extra memory, without overflow worries.",
+          "solution": "XOR all numbers 1..n and all given numbers; equal values cancel, leaving the missing one. (Summing also works with long long: n(n + 1)/2 minus the sum.)"
         }
       ],
       "exercises": [
         {
-          "q": "What is the loop invariant in a running-maximum algorithm?",
-          "a": "After processing the first k elements, the stored value equals the maximum among those k elements."
+          "level": "Foundation",
+          "q": "What is 17 / 5 and 17 % 5 in C++ integer arithmetic?",
+          "hint": "Integer division.",
+          "a": "3 and 2."
         },
         {
-          "q": "Name two important edge cases for a function that returns the maximum array element.",
-          "a": "A one-element array and an array containing all negative values; also consider the empty-input contract if it is permitted."
+          "level": "Foundation",
+          "q": "What is the largest value an int (32-bit, signed) can hold, roughly?",
+          "hint": "2³¹ − 1.",
+          "a": "About 2.1 × 10⁹ (2147483647)."
+        },
+        {
+          "level": "Foundation",
+          "q": "How many times does for (int i = 0; i <= n; i++) run?",
+          "hint": "Count both ends.",
+          "a": "n + 1 times."
+        },
+        {
+          "level": "Core",
+          "q": "Why add ios::sync_with_stdio(false) in C++?",
+          "hint": "Speed.",
+          "a": "It unlinks C++ streams from C stdio, making cin and cout much faster."
+        },
+        {
+          "level": "Core",
+          "q": "What does −7 % 3 give in C++ and in Python?",
+          "hint": "Sign rules differ.",
+          "a": "−1 in C++ and 2 in Python."
+        },
+        {
+          "level": "Core",
+          "q": "Values up to 10⁹, n up to 10⁵. Can the product of two values fit in long long?",
+          "hint": "10¹⁸.",
+          "a": "Yes: 10¹⁸ < 9.2 × 10¹⁸."
+        },
+        {
+          "level": "National",
+          "q": "Give three edge cases to test for 'find the second largest distinct value'.",
+          "hint": "Duplicates.",
+          "a": "For example n = 1, all values equal, the largest repeated, negative values."
+        },
+        {
+          "level": "National",
+          "q": "The Collatz sequence from 27 reaches what maximum value?",
+          "hint": "Simulate.",
+          "a": "9232."
+        },
+        {
+          "level": "National",
+          "q": "How many steps does the Collatz sequence from 27 take to reach 1?",
+          "hint": "Count transitions.",
+          "a": "111 steps."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Find the missing number among 1..10 when given 3 1 9 4 6 2 10 8 5.",
+          "hint": "Sum is 55.",
+          "a": "Sum given = 48, so 7."
         }
       ]
     },
@@ -3927,157 +4037,597 @@
     },
     {
       "unit": "I02",
-      "title": "Algorithmic complexity, sorting and searching",
-      "estimatedMinutes": 50,
+      "title": "Complexity, sorting, searching and prefix sums",
+      "estimatedMinutes": 165,
+      "goals": [
+        "Estimate running time with big-O and match it to the constraints",
+        "Use sorting and the standard library well, and know how sorting algorithms work",
+        "Apply binary search on arrays and on the answer",
+        "Answer range queries with prefix sums and difference arrays",
+        "Use two pointers and sliding windows"
+      ],
       "sections": [
         {
-          "heading": "Input size and growth",
-          "body": "Time complexity describes how resource use grows with input size n. Big-O gives an asymptotic upper bound, while Θ describes a tight bound and Ω a lower bound. Ignore constant factors only when discussing asymptotic growth."
+          "heading": "1. Big-O and the 10⁸ rule",
+          "body": "Big-O counts how the number of operations grows with the input size, ignoring constants. A judge runs about 10⁸ simple operations per second. So the limit on n tells you the complexity you need:\n- n ≤ 10: O(n!)\n- n ≤ 20: O(2ⁿ)\n- n ≤ 500: O(n³)\n- n ≤ 5000: O(n²)\n- n ≤ 10⁶: O(n log n) or O(n)\n- n ≤ 10¹⁸: O(log n) or O(1)\nNested loops multiply; consecutive loops add."
         },
         {
-          "heading": "Common complexity classes",
-          "body": "Constant O(1), logarithmic O(log n), linear O(n), linearithmic O(n log n), quadratic O(n²) and exponential O(2ⁿ) growth behave very differently at large n. Always compare the estimated operation count with the actual constraints."
+          "heading": "2. Sorting",
+          "body": "Comparison sorting needs Ω(n log n) comparisons. Merge sort (divide, sort halves, merge) is O(n log n) always; quicksort is O(n log n) on average. Counting sort is O(n + k) for values below k.\n\nIn contests use std::sort (or sorted in Python), with a custom comparator when needed. Sorting is often the first step: it brings equal or close values together, enables binary search and greedy choices."
         },
         {
-          "heading": "Searching",
-          "body": "Linear search checks elements one by one and takes O(n) time. Binary search requires sorted data or a monotonic predicate and halves the search interval each step, taking O(log n) time."
+          "heading": "3. Binary search",
+          "body": "On a sorted array, binary search finds a value in O(log n). In C++, lower_bound gives the first element ≥ x and upper_bound the first > x; their difference counts copies of x.\n\nBinary search on the answer: if a predicate P(x) is false then true as x grows (monotone), find the smallest true x by halving the range. Example: the minimum time for k machines to make t products, since 'can finish by time T' is monotone in T. Write the loop with a clear invariant (lo false, hi true) to avoid off-by-one errors."
         },
         {
-          "heading": "Sorting",
-          "body": "Comparison sorting has a lower bound of Ω(n log n) comparisons in the general case. Merge sort guarantees O(n log n) time with extra memory; heapsort is O(n log n) and in-place; quicksort is typically O(n log n) but has O(n²) worst-case behaviour in basic implementations."
+          "heading": "4. Prefix sums",
+          "body": "Let P[0] = 0 and P[i] = a[1] + … + a[i]. Then the sum of a[l..r] is P[r] − P[l − 1], in O(1) after O(n) preparation. In two dimensions, P[i][j] = a[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1], and a rectangle sum uses inclusion–exclusion.\n\nDifference arrays do the reverse: to add v to a[l..r] many times, set D[l] += v and D[r + 1] −= v, then take prefix sums once at the end."
+        },
+        {
+          "heading": "5. Two pointers and sliding windows",
+          "body": "When the array is sorted, or when a window condition is monotone, move two indices forward together instead of nesting loops. Example: count subarrays of positive numbers with sum ≤ S. For each right end r, advance l while the window sum exceeds S; then add r − l + 1. Each pointer moves at most n times, so O(n)."
+        },
+        {
+          "heading": "6. Choosing a method",
+          "body": "Ask: does sorting help? Is there a monotone yes/no question (binary search on the answer)? Are there many range sum queries (prefix sums)? Is there a contiguous window with a monotone condition (two pointers)? Check your idea's complexity against the limits before writing code."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapters 2 and 3 and 9 (range queries); CSES Sorting and Searching problems; USACO Guide Silver (prefix sums, binary search, two pointers)."
         }
+      ],
+      "traps": [
+        "Using O(n²) for n = 2 × 10⁵ (4 × 10¹⁰ operations).",
+        "Infinite loops in binary search from lo = mid without +1.",
+        "Binary searching on a predicate that is not monotone.",
+        "Prefix arrays indexed from 0 with off-by-one errors in P[r] − P[l − 1].",
+        "Overflow in prefix sums; use long long.",
+        "Two pointers on arrays with negative numbers, where the window condition is not monotone."
       ],
       "examples": [
         {
-          "prompt": "A binary search examines at most how many interval halvings for n=1024 elements?",
-          "solution": "Since 1024=2¹⁰, about 10 halvings reduce the interval to one element; the complexity is O(log₂ n)."
+          "level": "Foundation",
+          "prompt": "n ≤ 2 × 10⁵. Is an O(n²) solution fast enough?",
+          "solution": "No: 4 × 10¹⁰ operations, about 400 seconds. Aim for O(n log n)."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "a = [3, 1, 4, 1, 5]. Build the prefix sums P and find the sum of a[2..4] (1-based).",
+          "solution": "P = [0, 3, 4, 8, 9, 14]. Sum = P[4] − P[1] = 9 − 3 = 6 (1 + 4 + 1)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Sorted array [1, 2, 2, 2, 5, 7]. What do lower_bound(2) and upper_bound(2) return, and how many 2s are there?",
+          "solution": "Indices 1 and 4 (0-based); 4 − 1 = 3 twos."
+        },
+        {
+          "level": "Core",
+          "prompt": "Apply +5 to positions 2..4 and +3 to 3..5 on an array of 5 zeros with a difference array.",
+          "solution": "D: D[2] += 5, D[5] −= 5, D[3] += 3, D[6] −= 3. Prefix sums give [0, 5, 8, 8, 3]."
+        },
+        {
+          "level": "National",
+          "prompt": "Factory machines take 3, 2 and 5 seconds per product. Find the minimum time to make 10 products.",
+          "solution": "Products by time T = ⌊T/3⌋ + ⌊T/2⌋ + ⌊T/5⌋, monotone in T. T = 9 gives 3 + 4 + 1 = 8; T = 10 gives 3 + 5 + 2 = 10. Answer 10."
+        },
+        {
+          "level": "National",
+          "prompt": "Count subarrays of [2, 1, 3, 2, 1] with sum ≤ 4 using two pointers.",
+          "solution": "Move l forward whenever the window sum exceeds 4, then add the window length r − l + 1:\n- r = 0: window [2], count 1\n- r = 1: [2, 1], count 2\n- r = 2: [1, 3], count 2\n- r = 3: [2] (since 3 + 2 > 4), count 1\n- r = 4: [2, 1], count 2\nTotal 8."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Given n ≤ 2 × 10⁵ positive integers and S, find the number of pairs (i < j) with a_i + a_j = S, in O(n log n).",
+          "solution": "Sort, then two pointers from both ends: if the sum is less than S move left up, if more move right down; when equal, count runs of equal values (handle the case a_i = a_j = S/2 with k(k − 1)/2). Or use a hash map counting previous values in O(n)."
         }
       ],
       "exercises": [
         {
-          "q": "Which prerequisite is essential for ordinary binary search on an array?",
-          "a": "The array must be sorted according to the search order."
+          "level": "Foundation",
+          "q": "What is the complexity of two nested loops each running n times?",
+          "hint": "Multiply.",
+          "a": "O(n²)."
         },
         {
-          "q": "Why is O(n²) often unsuitable for n near 10⁵?",
-          "a": "It implies roughly 10¹⁰ operations, which is typically far beyond contest time limits."
+          "level": "Foundation",
+          "q": "About how many steps does binary search need on 10⁶ elements?",
+          "hint": "log₂.",
+          "a": "About 20."
+        },
+        {
+          "level": "Foundation",
+          "q": "For n ≤ 20, which complexity is usually allowed?",
+          "hint": "Subsets.",
+          "a": "O(2ⁿ) (or O(2ⁿ · n))."
+        },
+        {
+          "level": "Core",
+          "q": "a = [5, −2, 7, 1]. Give the sum of a[2..3] (1-based) using prefix sums.",
+          "hint": "P = [0, 5, 3, 10, 11].",
+          "a": "P[3] − P[1] = 10 − 5 = 5."
+        },
+        {
+          "level": "Core",
+          "q": "Why is merge sort O(n log n)?",
+          "hint": "Levels.",
+          "a": "There are log n levels of halving, and merging at each level costs O(n)."
+        },
+        {
+          "level": "Core",
+          "q": "Machines take 2 and 3 seconds; find the minimum time for 5 products.",
+          "hint": "⌊T/2⌋ + ⌊T/3⌋.",
+          "a": "T = 6 gives 3 + 2 = 5; T = 5 gives 2 + 1 = 3. Answer 6."
+        },
+        {
+          "level": "National",
+          "q": "In a 2D prefix array, give the formula for the sum of rows r1..r2 and columns c1..c2.",
+          "hint": "Inclusion–exclusion.",
+          "a": "P[r2][c2] − P[r1−1][c2] − P[r2][c1−1] + P[r1−1][c1−1]."
+        },
+        {
+          "level": "National",
+          "q": "Count pairs summing to 6 in [1, 5, 3, 3, 2, 4].",
+          "hint": "Pairs (1,5), (3,3), (2,4).",
+          "a": "3."
+        },
+        {
+          "level": "National",
+          "q": "Count subarrays of [1, 1, 1, 1] with sum ≤ 2.",
+          "hint": "Lengths 1 and 2.",
+          "a": "4 + 3 = 7."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Why does two pointers fail for 'subarrays with sum exactly S' when negatives are allowed, and what works instead?",
+          "hint": "Monotone condition.",
+          "a": "Extending a window can lower the sum, so the window condition is not monotone. Use prefix sums with a hash map counting earlier P values equal to P[r] − S, in O(n)."
         }
       ]
     },
     {
       "unit": "I03",
-      "title": "Stacks, queues, heaps and disjoint sets",
-      "estimatedMinutes": 50,
+      "title": "Data structures",
+      "estimatedMinutes": 170,
+      "goals": [
+        "Use stacks, queues and deques, including the monotonic stack",
+        "Use hash maps, sets, maps and priority queues and know their costs",
+        "Answer range queries with Fenwick trees and segment trees",
+        "Track connected groups with disjoint set union",
+        "Pick the right structure from the operations a problem needs"
+      ],
       "sections": [
         {
-          "heading": "Stacks and queues",
-          "body": "A stack uses last-in, first-out order and supports push and pop. A queue uses first-in, first-out order and supports enqueue and dequeue. Both can be implemented with arrays or linked structures."
+          "heading": "1. Stacks, queues and deques",
+          "body": "A stack is last in, first out (push, pop, top in O(1)); a queue is first in, first out; a deque allows both ends. Stacks check bracket matching and evaluate expressions; queues drive breadth-first search.\n\nMonotonic stack: to find, for each element, the nearest smaller element to its left, keep a stack of indices with increasing values; pop while the top is ≥ the current value. Each index is pushed and popped once, so O(n). A monotonic deque gives sliding-window minimum in O(n)."
         },
         {
-          "heading": "Heaps and priority queues",
-          "body": "A binary heap maintains a partial order: in a min-heap, each parent is no greater than its children. Insertion and extracting the minimum take O(log n); reading the minimum takes O(1)."
+          "heading": "2. Hashing and ordered sets",
+          "body": "unordered_map and unordered_set (Python dict and set) give O(1) average insert and lookup. std::map and std::set keep keys sorted in a balanced tree with O(log n) operations, plus lower_bound and iteration in order. Use the ordered version when you need the next larger key, the minimum, or sorted traversal.\n\nHash tables can be attacked with chosen inputs on some judges; a custom random hash avoids this."
         },
         {
-          "heading": "Hash tables",
-          "body": "A hash table maps keys to buckets using a hash function. Expected operation time can be O(1) with suitable hashing and load management, but worst-case performance can degrade. Hash collisions must be handled."
+          "heading": "3. Heaps and priority queues",
+          "body": "A binary heap keeps the largest (or smallest) element at the top with O(log n) push and pop and O(1) peek. std::priority_queue is a max-heap; use greater<> for a min-heap. Uses: Dijkstra's algorithm, merging k sorted lists, always processing the cheapest or most urgent item, and keeping the k largest values seen."
         },
         {
-          "heading": "Disjoint-set union",
-          "body": "A disjoint-set union structure maintains a partition of elements. Find identifies a component representative; union merges components. Path compression and union by size or rank give nearly constant amortised operation time."
+          "heading": "4. Fenwick tree",
+          "body": "A Fenwick (binary indexed) tree stores partial sums so that both point update and prefix sum take O(log n). Index i covers a block of length i & (−i). Update: for (; i ≤ n; i += i & −i) t[i] += v. Query: for (; i > 0; i −= i & −i) s += t[i].\n\nUse it for dynamic prefix sums, counting inversions (process values in order and count how many larger ones were seen) and order statistics."
+        },
+        {
+          "heading": "5. Segment tree",
+          "body": "A segment tree splits [1, n] recursively into halves; each node stores an aggregate (sum, min, max, gcd) of its range. Point update and range query are O(log n). With lazy propagation it also supports range updates (add v to a range, then query sums) in O(log n). It needs about 4n memory. It works for any associative operation."
+        },
+        {
+          "heading": "6. Disjoint set union",
+          "body": "DSU keeps a partition into groups: find(x) returns the group's representative, union(a, b) merges two groups. With path compression and union by size, operations are nearly O(1) (inverse Ackermann). Uses: connectivity as edges are added, Kruskal's minimum spanning tree, and detecting cycles in undirected graphs."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapters 4, 9 and 15; cp-algorithms pages on Fenwick trees, segment trees and DSU; CSES Range Queries problems."
         }
+      ],
+      "traps": [
+        "Calling top() or pop() on an empty stack or heap.",
+        "Using std::priority_queue expecting a min-heap.",
+        "Using unordered_map when you need sorted order or lower_bound.",
+        "Fenwick trees indexed from 0 (they need 1-based indices).",
+        "Segment trees sized 2n instead of 4n in the recursive version.",
+        "DSU without path compression or union by size, which can be O(n) per find."
       ],
       "examples": [
         {
-          "prompt": "Which data structure is suitable for processing tasks in arrival order?",
-          "solution": "A queue, because it follows first-in, first-out order."
+          "level": "Foundation",
+          "prompt": "Is '([]{})' balanced? Use a stack.",
+          "solution": "Push (, [, pop on ] matching [, push {, pop on }, pop on ). The stack ends empty, so it is balanced."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Which structure gives the minimum of a changing set in O(log n) per insert and removal of the minimum?",
+          "solution": "A min-heap (priority queue with greater<>)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Find the nearest smaller value to the left of each element of [4, 2, 5, 3, 6].",
+          "solution": "None, none, 2, 2, 3 (monotonic stack)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Edges (1,2), (3,4), (2,3), (5,6) are added in order to 6 isolated nodes. How many components remain?",
+          "solution": "After unions: {1,2,3,4} and {5,6}: 2 components."
+        },
+        {
+          "level": "National",
+          "prompt": "Count inversions of [3, 1, 2, 5, 4] with a Fenwick tree idea.",
+          "solution": "Scan left to right; for each value, count earlier values greater than it: 3 → 0, 1 → 1, 2 → 1, 5 → 0, 4 → 1. Total 3."
+        },
+        {
+          "level": "National",
+          "prompt": "Which positions does a Fenwick tree update touch when adding to index 5 with n = 8?",
+          "solution": "5 → 6 → 8 (adding the lowest set bit: 5 + 1, 6 + 2)."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Sliding window minimum of [1, 3, −1, −3, 5, 3, 6, 7] with window size 3, in O(n).",
+          "solution": "Keep a deque of indices with increasing values, dropping indices out of the window. Minima: −1, −3, −3, −3, 3, 3."
         }
       ],
       "exercises": [
         {
-          "q": "What is the time complexity of extracting the minimum from a binary min-heap?",
-          "a": "O(log n), because the root is replaced and the heap property is restored by sifting down."
+          "level": "Foundation",
+          "q": "Which structure serves BFS?",
+          "hint": "First in, first out.",
+          "a": "A queue."
         },
         {
-          "q": "What does a disjoint-set structure answer efficiently?",
-          "a": "Whether two elements belong to the same connected component, and it can merge their components."
+          "level": "Foundation",
+          "q": "What is the average cost of lookup in a hash map?",
+          "hint": "Average case.",
+          "a": "O(1)."
+        },
+        {
+          "level": "Foundation",
+          "q": "What is the cost of std::set::lower_bound?",
+          "hint": "Balanced tree.",
+          "a": "O(log n)."
+        },
+        {
+          "level": "Core",
+          "q": "What is i & (−i) for i = 12?",
+          "hint": "Lowest set bit.",
+          "a": "4."
+        },
+        {
+          "level": "Core",
+          "q": "Which positions does a Fenwick prefix query at index 7 read?",
+          "hint": "Subtract the lowest bit.",
+          "a": "7, 6, 4."
+        },
+        {
+          "level": "Core",
+          "q": "Count inversions of [2, 4, 1, 3, 5].",
+          "hint": "Pairs out of order.",
+          "a": "3: (2,1), (4,1), (4,3)."
+        },
+        {
+          "level": "National",
+          "q": "Why does a segment tree need lazy propagation for range additions with range sums?",
+          "hint": "Cost of updating every leaf.",
+          "a": "Without it, a range update touches O(n) leaves; lazy tags defer updates to children until needed, keeping O(log n)."
+        },
+        {
+          "level": "National",
+          "q": "Next greater element to the right for [2, 7, 3, 5, 4, 6, 8]?",
+          "hint": "Monotonic stack from the right.",
+          "a": "7, 8, 5, 6, 6, 8, none."
+        },
+        {
+          "level": "National",
+          "q": "How can DSU detect a cycle while adding undirected edges?",
+          "hint": "Same group.",
+          "a": "If find(a) == find(b) before adding edge (a, b), the edge closes a cycle."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Sliding window maximum of [1, 3, 2, 5, 4] with k = 2?",
+          "hint": "Deque.",
+          "a": "3, 3, 5, 5."
         }
       ]
     },
     {
       "unit": "I05",
-      "title": "Graph traversal and shortest paths",
-      "estimatedMinutes": 55,
+      "title": "Graph algorithms",
+      "estimatedMinutes": 180,
+      "goals": [
+        "Store graphs as adjacency lists and grids, and run BFS and DFS",
+        "Find shortest paths with BFS, 0-1 BFS, Dijkstra, Bellman–Ford and Floyd–Warshall",
+        "Build minimum spanning trees with Kruskal and Prim",
+        "Topologically sort a DAG and detect cycles",
+        "Recognise graph problems hidden in other statements"
+      ],
       "sections": [
         {
-          "heading": "Graph models",
-          "body": "A graph consists of vertices and edges. It may be directed or undirected, weighted or unweighted. Choose a representation based on constraints: adjacency lists use O(V+E) space, while adjacency matrices use O(V²)."
+          "heading": "1. Representing graphs",
+          "body": "A graph has n vertices and m edges, directed or undirected, weighted or not. An adjacency list (vector<vector<int>>) uses O(n + m) memory and suits almost all problems; an adjacency matrix uses O(n²) and suits n ≤ about 2000 or Floyd–Warshall. A grid is a graph whose cells are vertices and whose neighbours are up, down, left and right."
         },
         {
-          "heading": "Breadth-first search",
-          "body": "BFS explores vertices in layers from a source using a queue. In an unweighted graph it finds shortest path lengths in O(V+E) with adjacency lists. Mark vertices when enqueued to avoid repeated insertion."
+          "heading": "2. BFS and DFS",
+          "body": "Breadth-first search visits vertices in order of distance using a queue; in an unweighted graph it gives shortest path lengths in O(n + m). Depth-first search goes deep using recursion or a stack; it finds connected components, detects cycles, and underlies topological sort, bridges and strongly connected components.\n\nCounting components: run DFS or BFS from every unvisited vertex; each start is a new component. Bipartite check: 2-colour with BFS; a conflict means an odd cycle."
         },
         {
-          "heading": "Depth-first search",
-          "body": "DFS explores as far as possible before backtracking. It supports connected-component detection, cycle detection, topological ordering in directed acyclic graphs and many structural analyses. Recursive implementations may risk stack overflow on deep graphs."
+          "heading": "3. Shortest paths",
+          "body": "- Unweighted: BFS.\n- Weights 0 or 1: 0-1 BFS with a deque (push front for 0, back for 1).\n- Non-negative weights: Dijkstra with a priority queue, O((n + m) log n). Skip a popped entry if its distance is out of date.\n- Negative weights: Bellman–Ford, O(nm); a relaxation in round n shows a negative cycle.\n- All pairs, n ≤ about 500: Floyd–Warshall, O(n³): for k, for i, for j, d[i][j] = min(d[i][j], d[i][k] + d[k][j]).\nStore distances in long long and use a large but safe infinity (such as 10¹⁸)."
         },
         {
-          "heading": "Weighted shortest paths",
-          "body": "Dijkstra's algorithm finds shortest paths from a source when edge weights are nonnegative. Bellman–Ford supports negative edges and detects reachable negative cycles. Choose the algorithm based on edge-weight assumptions."
+          "heading": "4. Minimum spanning trees",
+          "body": "A spanning tree of a connected graph with n vertices has n − 1 edges. A minimum spanning tree has the least total weight.\n- Kruskal: sort edges by weight and add each one that joins two different DSU components. O(m log m).\n- Prim: grow one tree, always adding the cheapest edge leaving it, with a priority queue.\nThe cut property explains both: the lightest edge across any cut belongs to some MST."
+        },
+        {
+          "heading": "5. Topological order and DAGs",
+          "body": "A directed acyclic graph (DAG) can be ordered so every edge goes forward. Kahn's algorithm: repeatedly remove vertices with in-degree 0; if some vertices remain, there is a cycle. On a DAG, longest paths, path counts and many DP problems are solved by processing vertices in topological order."
+        },
+        {
+          "heading": "6. Spotting graphs",
+          "body": "Many problems are graphs in disguise: states and moves (word ladders, puzzles), dependencies (course order), grids (mazes, flood fill), relations (friends, currency exchange). Identify the vertices, the edges, the weights and the question: reachability, shortest path, cheapest connection or ordering. Then the algorithm usually follows."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapters 11 to 16; CSES Graph Algorithms problems (Counting Rooms, Labyrinth, Building Roads, Shortest Routes I and II, Road Reparation, Course Schedule); cp-algorithms graph pages."
         }
+      ],
+      "traps": [
+        "Running Dijkstra with negative edge weights.",
+        "Using int distances that overflow when summed.",
+        "Marking a vertex visited when popped in BFS instead of when pushed, causing repeats.",
+        "Forgetting that an undirected edge must be added in both directions.",
+        "Recursive DFS overflowing the stack on a path of 10⁵ vertices.",
+        "Floyd–Warshall with the k loop inside instead of outside."
       ],
       "examples": [
         {
-          "prompt": "A graph has 100 vertices and 300 edges. What is the asymptotic complexity of BFS using adjacency lists?",
-          "solution": "O(V+E)=O(400), which is linear in the graph size."
+          "level": "Foundation",
+          "prompt": "An undirected graph on 6 vertices has edges 1-2, 2-3, 4-5. How many connected components?",
+          "solution": "{1,2,3}, {4,5}, {6}: 3 components."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "BFS from vertex 1 on edges 1-2, 1-3, 2-4, 3-4, 4-5. Give the distances.",
+          "solution": "d1 = 0, d2 = d3 = 1, d4 = 2, d5 = 3."
+        },
+        {
+          "level": "Core",
+          "prompt": "Dijkstra from A: edges A-B 4, A-C 1, C-B 2, B-D 1, C-D 5. Find all distances.",
+          "solution": "A 0, C 1, B 3 (via C), D 4 (via B)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Kruskal on edges (1-2, 1), (2-3, 2), (1-3, 3), (3-4, 4), (2-4, 5). Give the MST weight.",
+          "solution": "Take 1-2 (1), 2-3 (2), skip 1-3 (cycle), take 3-4 (4). Weight 7."
+        },
+        {
+          "level": "National",
+          "prompt": "Give a topological order of a → b, a → c, b → d, c → d, d → e, and say whether it is unique.",
+          "solution": "a, b, c, d, e (or a, c, b, d, e): not unique, since b and c can swap."
+        },
+        {
+          "level": "National",
+          "prompt": "Is a cycle of length 5 bipartite?",
+          "solution": "No: odd cycles cannot be 2-coloured."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Count the shortest paths from 1 to 5 in the unweighted graph 1-2, 1-3, 2-4, 3-4, 4-5, 2-5? (Distances first.)",
+          "solution": "d: 1 → 0, 2 and 3 → 1, 4 and 5 → 2. Paths to 5 of length 2: only via 2, so 1. (Count with BFS: ways[v] += ways[u] when d[v] = d[u] + 1.)"
         }
       ],
       "exercises": [
         {
-          "q": "Why is Dijkstra's algorithm not generally valid with negative edge weights?",
-          "a": "A vertex finalised as having minimum distance may later be improved through a negative edge, violating the greedy correctness condition."
+          "level": "Foundation",
+          "q": "How many edges does a tree on 10 vertices have?",
+          "hint": "n − 1.",
+          "a": "9."
         },
         {
-          "q": "Which data structure is normally used in BFS?",
-          "a": "A queue."
+          "level": "Foundation",
+          "q": "Which algorithm finds shortest paths in an unweighted graph?",
+          "hint": "Layers.",
+          "a": "BFS."
+        },
+        {
+          "level": "Foundation",
+          "q": "What is the complexity of BFS?",
+          "hint": "Every vertex and edge once.",
+          "a": "O(n + m)."
+        },
+        {
+          "level": "Core",
+          "q": "Why does Dijkstra fail with negative edges?",
+          "hint": "Finalised too early.",
+          "a": "A vertex's distance is fixed when popped, but a later negative edge could make it shorter."
+        },
+        {
+          "level": "Core",
+          "q": "What does a relaxation in Bellman–Ford's n-th round show?",
+          "hint": "n − 1 rounds suffice otherwise.",
+          "a": "A negative cycle reachable from the source."
+        },
+        {
+          "level": "Core",
+          "q": "MST weight for edges (a-b 3), (b-c 1), (a-c 2), (c-d 4), (b-d 6)?",
+          "hint": "Kruskal.",
+          "a": "1 + 2 + 4 = 7."
+        },
+        {
+          "level": "National",
+          "q": "Dijkstra from S: S-A 2, S-B 5, A-B 1, A-C 7, B-C 2. Find d(C).",
+          "hint": "S→A→B→C.",
+          "a": "5."
+        },
+        {
+          "level": "National",
+          "q": "Which algorithm suits all-pairs shortest paths for n = 300?",
+          "hint": "n³ = 2.7 × 10⁷.",
+          "a": "Floyd–Warshall."
+        },
+        {
+          "level": "National",
+          "q": "Count shortest paths from 1 to 4 with edges 1-2, 1-3, 2-4, 3-4.",
+          "hint": "Two routes of length 2.",
+          "a": "2."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Cells with weight 0 or 1 to enter; which shortest-path method runs in O(n + m)?",
+          "hint": "A deque.",
+          "a": "0-1 BFS."
         }
       ]
     },
     {
       "unit": "I06",
-      "title": "Dynamic programming: states and transitions",
-      "estimatedMinutes": 55,
+      "title": "Dynamic programming",
+      "estimatedMinutes": 185,
+      "goals": [
+        "Design a DP state that captures exactly what the future needs",
+        "Write transitions, base cases and a valid evaluation order",
+        "Solve the classic families: coins, knapsack, LIS, LCS, edit distance, grid paths, intervals",
+        "Use bitmask and tree DP for olympiad problems",
+        "Reduce time and memory with rolling arrays and better transitions"
+      ],
       "sections": [
         {
-          "heading": "Recognising dynamic programming",
-          "body": "Dynamic programming is useful when a problem has overlapping subproblems and optimal substructure. It stores answers to subproblems so that repeated work is avoided."
+          "heading": "1. The idea",
+          "body": "Dynamic programming solves a problem by combining answers to overlapping subproblems, storing each once. Two styles: top-down (recursion with memoisation) and bottom-up (fill a table in an order where every needed value is ready). The cost is (number of states) × (cost per transition)."
         },
         {
-          "heading": "State design",
-          "body": "A state must contain enough information to determine future decisions and the value being optimised. Define exactly what dp[i] or dp[i][j] means before writing a recurrence."
+          "heading": "2. Designing the state",
+          "body": "Ask: if I stop halfway, what do I need to know to finish optimally? That is the state. Examples: dp[i] = best answer for the first i items; dp[i][w] = best value using the first i items with capacity w; dp[mask][v] = shortest route visiting the set mask and ending at v. Then write the transition (the last decision), the base case and the answer's location."
         },
         {
-          "heading": "Transitions and base cases",
-          "body": "A transition expresses a state using smaller states. Base cases anchor the recurrence. Check index bounds, impossible states and whether the transition counts each solution once."
+          "heading": "3. One-dimensional classics",
+          "body": "- Climbing stairs or dice sums: dp[n] = Σ dp[n − k].\n- Coin change, number of ways (order matters): ways[x] = Σ_c ways[x − c]; order does not matter: loop coins outside, amounts inside.\n- Minimum coins: dp[x] = 1 + min_c dp[x − c].\n- Longest increasing subsequence: O(n²) with dp[i] = 1 + max dp[j] for j < i with a[j] < a[i], or O(n log n) with patience sorting (tails array and lower_bound)."
         },
         {
-          "heading": "Evaluation order and complexity",
-          "body": "Top-down memoisation computes states on demand; bottom-up tabulation uses an order in which dependencies are already available. Complexity is the number of states times the work per transition, with possible memory optimisation when older states are no longer needed."
+          "heading": "4. Two-dimensional classics",
+          "body": "- 0/1 knapsack: dp[i][w] = max(dp[i−1][w], dp[i−1][w − wᵢ] + vᵢ); with one array, loop w downwards.\n- Longest common subsequence: dp[i][j] = dp[i−1][j−1] + 1 if the characters match, else max(dp[i−1][j], dp[i][j−1]).\n- Edit distance: dp[i][j] = min(delete, insert, replace) + cost.\n- Grid paths with obstacles: dp[r][c] = dp[r−1][c] + dp[r][c−1].\n- Interval DP: dp[l][r] from smaller intervals, as in matrix chain or optimal merging, O(n³)."
+        },
+        {
+          "heading": "5. Bitmask and tree DP",
+          "body": "Bitmask DP handles subsets for n ≤ about 20: travelling salesman in O(2ⁿ n²), assigning tasks to people. Tree DP computes values for each subtree from its children in one DFS: maximum independent set uses dp[v][0] (v not chosen) = Σ max(dp[c][0], dp[c][1]) and dp[v][1] = 1 + Σ dp[c][0]."
+        },
+        {
+          "heading": "6. Making it faster",
+          "body": "- Rolling arrays keep only the last row: memory O(W) for knapsack.\n- Prefix sums speed up transitions that sum over a range.\n- Monotone queues or convex hull trick for min/max transitions over ranges (advanced).\n- Count modulo 10⁹ + 7 when answers are huge.\nAlways estimate states × transitions against the 10⁸ rule."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapter 7 and 10 (bitmask DP); CSES Dynamic Programming problems (Dice Combinations, Coin Combinations I and II, Book Shop, Edit Distance, Increasing Subsequence); AtCoder's Educational DP Contest (26 problems A to Z), the best DP practice set."
         }
+      ],
+      "traps": [
+        "A state that leaves out information the future needs.",
+        "Looping capacity upwards in one-array 0/1 knapsack (it reuses items).",
+        "Mixing up ordered and unordered coin counts by swapping loop order.",
+        "Forgetting the modulo on intermediate sums.",
+        "Uninitialised dp values (use −∞ or ∞ for impossible states).",
+        "States × transitions over the time limit."
       ],
       "examples": [
         {
-          "prompt": "Define dp[i] as the number of ways to climb i stairs taking 1 or 2 steps. Give recurrence and base cases.",
-          "solution": "dp[0]=1, dp[1]=1, and dp[i]=dp[i−1]+dp[i−2] for i≥2. Each final step is either a 1-step from i−1 or a 2-step from i−2."
+          "level": "Foundation",
+          "prompt": "How many ways to climb 6 stairs taking 1 or 2 steps?",
+          "solution": "dp: 1, 1, 2, 3, 5, 8, 13 for n = 0..6. Answer 13."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Minimum coins to make 11 with coins 1, 5, 6.",
+          "solution": "dp[11] = 2 (5 + 6). Greedy (6 + 5) happens to work here, but for 10 greedy gives 6 + 1 + 1 + 1 + 1 (5 coins) while DP finds 5 + 5 (2 coins)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Ways to make 9 with coins 2, 3, 5 when order matters, and when it does not.",
+          "solution": "Ordered (loop amounts outside, coins inside): 8. Unordered (loop coins outside, amounts inside): 3, namely {2, 2, 5}, {2, 2, 2, 3} and {3, 3, 3}."
+        },
+        {
+          "level": "Core",
+          "prompt": "LIS of [10, 9, 2, 5, 3, 7, 101, 18].",
+          "solution": "Length 4, for example 2, 3, 7, 18."
+        },
+        {
+          "level": "National",
+          "prompt": "Knapsack capacity 8; items (weight, value): (3, 30), (4, 50), (5, 60). Maximum value?",
+          "solution": "(3, 30) + (5, 60) = 90 at weight 8; (3) + (4) = 80. Answer 90."
+        },
+        {
+          "level": "National",
+          "prompt": "Edit distance between 'kitten' and 'sitting'.",
+          "solution": "3: substitute k → s, e → i, insert g."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Maximum independent set of a path of 7 vertices using tree DP, and how many such maximum sets exist?",
+          "solution": "Size 4 (vertices 1, 3, 5, 7); this is the only set of size 4."
         }
       ],
       "exercises": [
         {
-          "q": "If there are n states and each transition takes O(1), what is the time complexity?",
-          "a": "O(n), assuming each state is computed once."
+          "level": "Foundation",
+          "q": "Ways to roll a sum of 4 with ordered dice rolls of 1 to 6.",
+          "hint": "dp[n] = Σ dp[n − k].",
+          "a": "8."
         },
         {
-          "q": "Why must a DP state definition be precise?",
-          "a": "The recurrence and correctness proof depend on knowing exactly what each stored value represents."
+          "level": "Foundation",
+          "q": "LCS length of 'ABCBDAB' and 'BDCABA'.",
+          "hint": "Classic.",
+          "a": "4."
+        },
+        {
+          "level": "Foundation",
+          "q": "Grid 3 × 3 moving only right or down from corner to corner: number of paths?",
+          "hint": "C(4, 2).",
+          "a": "6."
+        },
+        {
+          "level": "Core",
+          "q": "In one-array 0/1 knapsack, which direction should the capacity loop go?",
+          "hint": "Use each item once.",
+          "a": "Downwards, from W to wᵢ."
+        },
+        {
+          "level": "Core",
+          "q": "Minimum coins for 10 with coins 1, 5, 6.",
+          "hint": "Not greedy.",
+          "a": "2 (5 + 5)."
+        },
+        {
+          "level": "Core",
+          "q": "Ways to make 5 with coins 1, 2 if order does not matter.",
+          "hint": "Count 2s.",
+          "a": "3."
+        },
+        {
+          "level": "National",
+          "q": "Edit distance between 'sunday' and 'saturday'.",
+          "hint": "Insert two, change one.",
+          "a": "3."
+        },
+        {
+          "level": "National",
+          "q": "How many states does TSP bitmask DP have for n = 15?",
+          "hint": "2ⁿ × n.",
+          "a": "2¹⁵ × 15 = 491520."
+        },
+        {
+          "level": "National",
+          "q": "LIS length of [3, 1, 4, 1, 5, 9, 2, 6, 5, 3].",
+          "hint": "1, 4, 5, 9 or 1, 4, 5, 6.",
+          "a": "4."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Grid paths from top-left to bottom-right in a 4 × 4 grid moving right or down, with the cell at row 2, column 2 (1-based) blocked.",
+          "hint": "20 minus paths through it.",
+          "a": "20 − 2 × 6 = 8."
         }
       ]
     },
@@ -5573,157 +6123,597 @@
     },
     {
       "unit": "I04",
-      "title": "Recursion, search and backtracking",
-      "estimatedMinutes": 50,
+      "title": "Recursion, backtracking and complete search",
+      "estimatedMinutes": 160,
+      "goals": [
+        "Write recursive functions with a base case and a shrinking argument",
+        "Analyse recursion with recursion trees and the master theorem",
+        "Generate all subsets, permutations and combinations",
+        "Prune backtracking searches and use meet in the middle",
+        "Search state spaces with clear state definitions"
+      ],
       "sections": [
         {
-          "heading": "Recursive definitions",
-          "body": "A recursive function solves a problem by calling itself on smaller instances. Every recursive process needs a base case and a progress measure that guarantees termination. Trace the call stack on small inputs."
+          "heading": "1. How recursion works",
+          "body": "A recursive function solves a problem by calling itself on smaller inputs. It needs a base case and a guarantee that each call moves towards it. Each call has its own stack frame; deep recursion (over about 10⁵ to 10⁶ levels) can overflow the stack, and Python's default limit is 1000.\n\nProve recursive code by induction: assume calls on smaller inputs are correct, then check the current level combines them correctly."
         },
         {
-          "heading": "Brute force and pruning",
-          "body": "Generate candidate solutions systematically, then test constraints. Pruning discards a partial candidate when no extension can satisfy the problem. Correct pruning must never remove a valid solution."
+          "heading": "2. Recursion trees and the master theorem",
+          "body": "Draw the calls as a tree and add the work at each level. For T(n) = aT(n/b) + O(n^d):\n- if d > log_b a, T = O(n^d)\n- if d = log_b a, T = O(n^d log n)\n- if d < log_b a, T = O(n^{log_b a}).\nMerge sort: a = 2, b = 2, d = 1, so O(n log n). Binary search: a = 1, b = 2, d = 0, so O(log n). Naive Fibonacci recursion is exponential (about 1.618ⁿ calls) because subproblems repeat, which is what dynamic programming fixes."
         },
         {
-          "heading": "Backtracking",
-          "body": "Backtracking chooses an option, explores the resulting state and undoes the choice before exploring alternatives. Maintain a clear invariant describing what the current partial state represents."
+          "heading": "3. Generating subsets and permutations",
+          "body": "Subsets: either recurse (include or exclude each element) or loop over bitmasks 0 to 2ⁿ − 1, where bit i says whether element i is chosen. Permutations: recurse, choosing an unused element at each position, or use std::next_permutation on a sorted array. There are 2ⁿ subsets and n! permutations; 2²⁰ ≈ 10⁶ and 10! ≈ 3.6 × 10⁶ are fine, 13! ≈ 6 × 10⁹ is not."
         },
         {
-          "heading": "Complexity",
-          "body": "Search trees can grow exponentially. Estimate branching factor and depth, then use pruning, symmetry breaking, memoisation or a different algorithm when constraints demand it."
+          "heading": "4. Backtracking and pruning",
+          "body": "Backtracking builds a solution step by step and undoes the last step when it cannot be completed. Pruning cuts branches early:\n- feasibility: stop when a constraint is already broken (two queens attack)\n- bounds: stop when the best possible completion cannot beat the best found\n- symmetry: fix one choice to avoid counting mirror images\n- ordering: try the most constrained choice first.\nThe n-queens problem has 92 solutions for n = 8, found with column and diagonal arrays in milliseconds."
+        },
+        {
+          "heading": "5. Meet in the middle",
+          "body": "When 2ⁿ is too big but 2^{n/2} is fine (n ≈ 40), split the items in two halves, list all subset sums of each half, sort one list and, for each sum in the other, binary search for the complement. This turns O(2ⁿ) into O(2^{n/2} · n)."
+        },
+        {
+          "heading": "6. State-space search",
+          "body": "Many puzzles are searches over states: a state is everything needed to continue (positions, what is used, whose turn). Moves connect states. Depth-first search with backtracking explores all paths; breadth-first search finds the fewest moves. Encode states compactly (bitmasks, tuples) and keep a visited set so states are not explored twice. Estimate the number of states first: it decides whether complete search is possible."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapter 5 (complete search); CSES Introductory Problems such as Apple Division, Creating Strings and Chessboard and Queens; USACO Guide Bronze 'Complete Search with Recursion'."
         }
+      ],
+      "traps": [
+        "Forgetting the base case, causing infinite recursion.",
+        "Not undoing changes after a recursive call in backtracking.",
+        "Recursion too deep for the stack (or Python's limit).",
+        "Generating permutations with duplicates when the input has repeated values.",
+        "Pruning with a bound that is not actually valid, which loses solutions.",
+        "Assuming 2⁴⁰ subsets are searchable directly."
       ],
       "examples": [
         {
-          "prompt": "How many binary strings of length n can be generated by a recursion that appends 0 or 1 at each step?",
-          "solution": "Each of n positions has two choices, so there are 2ⁿ strings. A full recursion tree has 2ⁿ leaves."
+          "level": "Foundation",
+          "prompt": "How many subsets does a set of 15 elements have, and is listing all of them feasible?",
+          "solution": "2¹⁵ = 32768: easily feasible."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Which subset does bitmask 13 represent for elements a0, a1, a2, a3?",
+          "solution": "13 = 1101₂: bits 0, 2, 3, so {a0, a2, a3}."
+        },
+        {
+          "level": "Core",
+          "prompt": "Solve T(n) = 4T(n/2) + O(n) with the master theorem.",
+          "solution": "a = 4, b = 2, log_b a = 2 > d = 1, so O(n²)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Apple division: split weights [3, 2, 7, 4, 1] into two groups with minimal difference.",
+          "solution": "Total 17. Try all 2⁵ subsets; best has sum 8 (for example 7 + 1, or 4 + 3 + 1), so difference 17 − 16 = 1."
+        },
+        {
+          "level": "National",
+          "prompt": "How many solutions does the 6-queens problem have?",
+          "solution": "4."
+        },
+        {
+          "level": "National",
+          "prompt": "How many distinct strings can be made by rearranging 'aabac'?",
+          "solution": "5! / 3! = 20."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "n = 40 items with weights up to 10⁹; count subsets with sum exactly X. Outline the method and cost.",
+          "solution": "Meet in the middle: list the 2²⁰ ≈ 10⁶ sums of each half, sort the second list, and for each first-half sum s count copies of X − s with lower_bound and upper_bound. About 2²⁰ × 20 ≈ 2 × 10⁷ operations."
         }
       ],
       "exercises": [
         {
-          "q": "What two things must every correct recursive algorithm establish?",
-          "a": "A valid base case and progress toward that base case so recursion terminates."
+          "level": "Foundation",
+          "q": "What two things must every recursive function have?",
+          "hint": "Stop and shrink.",
+          "a": "A base case and a recursive step that moves towards it."
         },
         {
-          "q": "What makes a pruning condition safe?",
-          "a": "It rejects only partial states that cannot be extended into any valid complete solution."
+          "level": "Foundation",
+          "q": "How many permutations of 8 distinct elements are there?",
+          "hint": "Factorial.",
+          "a": "40320."
+        },
+        {
+          "level": "Foundation",
+          "q": "What is the bitmask for choosing elements 0 and 3?",
+          "hint": "2⁰ + 2³.",
+          "a": "9."
+        },
+        {
+          "level": "Core",
+          "q": "Solve T(n) = 2T(n/2) + O(1).",
+          "hint": "log₂ 2 = 1 > 0.",
+          "a": "O(n)."
+        },
+        {
+          "level": "Core",
+          "q": "How many solutions does 8-queens have?",
+          "hint": "A famous count.",
+          "a": "92."
+        },
+        {
+          "level": "Core",
+          "q": "Minimal difference for splitting [1, 2, 3, 4, 5, 6] into two groups?",
+          "hint": "Total 21.",
+          "a": "1."
+        },
+        {
+          "level": "National",
+          "q": "How many distinct permutations of 'aabb'?",
+          "hint": "Divide by repeats.",
+          "a": "4!/(2!·2!) = 6."
+        },
+        {
+          "level": "National",
+          "q": "Why does naive recursive Fibonacci take exponential time?",
+          "hint": "Repeated work.",
+          "a": "It recomputes the same subproblems many times; the call tree has about φⁿ nodes."
+        },
+        {
+          "level": "National",
+          "q": "How many subsets of {1, 2, 3, 4, 5, 6, 7} have sum 10?",
+          "hint": "Enumerate.",
+          "a": "7."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Using meet in the middle, what is the time complexity for n = 2k items?",
+          "hint": "Each half has 2ᵏ sums.",
+          "a": "O(2ᵏ · k), that is O(2^{n/2} · n)."
         }
       ]
     },
     {
       "unit": "I07",
-      "title": "Greedy methods, flows and string algorithms",
-      "estimatedMinutes": 55,
+      "title": "Advanced algorithms: greedy proofs, flows and strings",
+      "estimatedMinutes": 185,
+      "goals": [
+        "Prove greedy algorithms with exchange arguments",
+        "Model problems as maximum flow, minimum cut and bipartite matching",
+        "Match strings fast with prefix functions (KMP), Z-function and hashing",
+        "Use tries and know where suffix structures fit",
+        "Recognise which advanced tool a problem calls for"
+      ],
       "sections": [
         {
-          "heading": "Greedy algorithms",
-          "body": "A greedy algorithm makes a locally attractive choice at each step. It is correct only when a proof establishes that some optimal solution can be transformed to include that choice, or another valid greedy-choice property holds."
+          "heading": "1. Greedy and how to prove it",
+          "body": "A greedy algorithm makes the locally best choice at each step. It is often wrong, so prove it. The exchange argument: take any optimal solution that differs from the greedy one at the first point; swap in the greedy choice and show the result is no worse. Repeat until the solutions agree.\n\nClassics: activity selection (sort by end time, take each compatible interval); minimising total waiting time (shortest job first); fractional knapsack (by value/weight ratio); Huffman coding (merge the two smallest). Coin change with arbitrary coins is a famous case where greedy fails."
         },
         {
-          "heading": "Exchange arguments",
-          "body": "An exchange proof starts with an optimal solution and replaces one of its choices with the greedy choice without worsening the objective. Repeating the exchange establishes the existence of an optimal solution consistent with the greedy algorithm."
+          "heading": "2. Maximum flow",
+          "body": "A flow network has a source s, a sink t and edge capacities. A maximum flow is the most that can be sent from s to t. Ford–Fulkerson repeatedly finds an augmenting path in the residual graph (which includes reverse edges that allow undoing flow). Edmonds–Karp uses BFS for paths, O(VE²); Dinic's algorithm is faster in practice, O(V²E), and much faster on unit-capacity graphs.\n\nMax-flow min-cut theorem: the maximum flow equals the minimum total capacity of edges whose removal separates s from t."
         },
         {
-          "heading": "Network flow",
-          "body": "A flow network has capacities on directed edges. Flow conservation holds at intermediate vertices. The max-flow min-cut theorem states the maximum flow value equals the minimum cut capacity. Residual graphs represent possible augmentations."
+          "heading": "3. Matching and modelling",
+          "body": "Bipartite matching (people to jobs) is a flow with unit capacities: source to left side, left to right on allowed pairs, right side to sink. Kőnig's theorem: in bipartite graphs, maximum matching = minimum vertex cover. Many problems reduce to flow: edge-disjoint paths, assigning tasks with limits, project selection (a min cut chooses which projects to take)."
         },
         {
-          "heading": "String matching",
-          "body": "Naive matching can take O(nm) time for text length n and pattern length m. Prefix-function methods such as KMP preprocess the pattern and achieve linear total time. Hash-based methods can be fast but require attention to collisions."
+          "heading": "4. String matching",
+          "body": "Naive matching is O(nm). The prefix function π[i] is the length of the longest proper prefix of s[0..i] that is also a suffix; KMP uses it to find all occurrences of a pattern in O(n + m) (compute π of pattern + '#' + text). The Z-function z[i] is the length of the longest substring starting at i that matches a prefix of s; it also gives matching in O(n + m).\n\nPolynomial hashing: h(s) = Σ s[i]·pⁱ mod M lets you compare any two substrings in O(1) after O(n) prefix work. Use a large prime modulus (or two) to make collisions unlikely."
+        },
+        {
+          "heading": "5. Tries and suffix structures",
+          "body": "A trie stores many strings in a tree of characters, giving fast prefix queries and, with bits, maximum XOR pair queries. Suffix arrays (all suffixes sorted, built in O(n log n)) with the LCP array answer distinct-substring counts and longest repeated substrings. Suffix automata do similar work in O(n). These are IOI-advanced tools; learn KMP, Z and hashing first."
+        },
+        {
+          "heading": "6. Choosing the tool",
+          "body": "- Choices that look locally obvious: try greedy, then try to break it with a small counterexample, and prove it if it survives.\n- Assigning, routing or separating with capacities: think flow or matching.\n- Finding patterns or comparing substrings: prefix function, Z-function or hashing.\n- Many strings with shared prefixes: trie."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "Competitive Programmer's Handbook chapters 6 (greedy), 20 (flows) and 26 (strings); cp-algorithms pages on Dinic, KMP, Z-function and string hashing; CSES Advanced Techniques and String Algorithms problems."
         }
+      ],
+      "traps": [
+        "Using greedy without a proof or a counterexample search.",
+        "Forgetting reverse edges in the residual graph.",
+        "Using a hash modulus small enough for collisions (or 2⁶⁴ overflow hashing that can be attacked).",
+        "Off-by-one errors in the prefix function loop.",
+        "Thinking a min cut counts edges rather than capacities.",
+        "Sorting intervals by start time for activity selection."
       ],
       "examples": [
         {
-          "prompt": "Why does sorting intervals by earliest finishing time solve the maximum number of non-overlapping interval selection problem?",
-          "solution": "An interval finishing earliest leaves at least as much remaining time as any alternative first interval. Replacing the first interval of an optimal solution with it preserves feasibility; repeat on the remaining intervals."
+          "level": "Foundation",
+          "prompt": "Intervals [1,4], [3,5], [0,6], [5,7], [3,9], [5,9], [6,10], [8,11], [8,12], [2,14], [12,16]. Maximum number of non-overlapping ones (touching ends allowed)?",
+          "solution": "Sort by end: take [1,4], [5,7], [8,11], [12,16]: 4."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Coins 1, 3, 4. Does greedy give the fewest coins for 6?",
+          "solution": "No: greedy gives 4 + 1 + 1 (3 coins); best is 3 + 3 (2 coins)."
+        },
+        {
+          "level": "Core",
+          "prompt": "Compute the prefix function of 'abacaba'.",
+          "solution": "[0, 0, 1, 0, 1, 2, 3]."
+        },
+        {
+          "level": "Core",
+          "prompt": "Jobs take 3, 1, 2 minutes. In which order to minimise the sum of finishing times, and what is that sum?",
+          "solution": "Shortest first: 1, 2, 3, finishing at 1, 3, 6: sum 10."
+        },
+        {
+          "level": "National",
+          "prompt": "Network: s→a 3, s→b 2, a→b 1, a→t 2, b→t 3. Find the maximum flow and a minimum cut.",
+          "solution": "Send 2 via s→a→t, 1 via s→a→b→t, 2 via s→b→t: flow 5. The cut {s→a, s→b} has capacity 5, so it is minimum."
+        },
+        {
+          "level": "National",
+          "prompt": "Z-function of 'aaabaab'.",
+          "solution": "[0 (by convention), 2, 1, 0, 2, 1, 0]."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Prove that sorting jobs by deadline (earliest first) minimises the maximum lateness.",
+          "solution": "Take an optimal schedule with an adjacent pair i then j where deadline j < deadline i. Swap them: j finishes earlier, and i now finishes when j did, with lateness at most j's old lateness since dᵢ > dⱼ. No lateness grows beyond the old maximum, so the swap keeps optimality. Repeat until sorted."
         }
       ],
       "exercises": [
         {
-          "q": "Does a locally optimal choice always lead to a globally optimal solution?",
-          "a": "No. A correctness proof is required; many problems do not have the greedy-choice property."
+          "level": "Foundation",
+          "q": "Activity selection sorts intervals by what?",
+          "hint": "Finish first.",
+          "a": "End time."
         },
         {
-          "q": "What does a minimum cut represent in a flow network?",
-          "a": "A partition of vertices separating source from sink; its capacity is the sum of capacities of edges crossing from source side to sink side."
+          "level": "Foundation",
+          "q": "What does the max-flow min-cut theorem say?",
+          "hint": "Two equal numbers.",
+          "a": "The maximum flow value equals the minimum cut capacity."
+        },
+        {
+          "level": "Foundation",
+          "q": "Prefix function of 'aaaa'?",
+          "hint": "Each prefix.",
+          "a": "[0, 1, 2, 3]."
+        },
+        {
+          "level": "Core",
+          "q": "Why does the residual graph contain reverse edges?",
+          "hint": "Undo.",
+          "a": "They let later paths cancel earlier flow choices, which is needed to reach the maximum."
+        },
+        {
+          "level": "Core",
+          "q": "Coins 1, 5, 10, 25: does greedy always work?",
+          "hint": "Canonical system.",
+          "a": "Yes, this system is canonical."
+        },
+        {
+          "level": "Core",
+          "q": "How many times does 'aba' occur in 'abababa' (overlaps allowed)?",
+          "hint": "Positions 0, 2, 4.",
+          "a": "3."
+        },
+        {
+          "level": "National",
+          "q": "Model 'match students to projects, each project takes at most 2 students' as flow.",
+          "hint": "Capacities on project→sink.",
+          "a": "Source→each student (1), student→allowed project (1), project→sink (2); max flow is the most students placed."
+        },
+        {
+          "level": "National",
+          "q": "Prefix function of 'abcabcd'?",
+          "hint": "Repeat at position 3.",
+          "a": "[0, 0, 0, 1, 2, 3, 0]."
+        },
+        {
+          "level": "National",
+          "q": "A bipartite graph has maximum matching 7. What is its minimum vertex cover?",
+          "hint": "Kőnig.",
+          "a": "7."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Max flow from s to t: s→a 10, s→b 5, a→b 15, a→t 5, b→t 10.",
+          "hint": "Cut around t.",
+          "a": "15."
         }
       ]
     },
     {
       "unit": "I08",
-      "title": "IOI training: partial scoring and implementation",
-      "estimatedMinutes": 60,
+      "title": "IOI training: subtasks, robustness and contest simulation",
+      "estimatedMinutes": 170,
+      "goals": [
+        "Plan for IOI's subtask scoring and collect partial points deliberately",
+        "Turn subtask constraints into hints towards the full solution",
+        "Write robust code and test it with stress testing",
+        "Handle interactive and output-only tasks",
+        "Simulate full 5-hour contests and review them well"
+      ],
       "sections": [
         {
-          "heading": "Read constraints first",
-          "body": "Constraints often reveal the intended algorithm. Estimate input sizes, time and memory limits, value ranges and whether multiple test cases exist. Derive an algorithm before writing code."
+          "heading": "1. How the IOI works",
+          "body": "The International Olympiad in Informatics has two contest days, each with three tasks over five hours. Each task is worth 100 points split into subtasks; you get a subtask's points only if every test in it passes. Medals go to roughly the top half of contestants (gold about the top twelfth). Feedback on submissions is given during the contest, so you know your score."
         },
         {
-          "heading": "Secure partial credit",
-          "body": "If a task has subtasks, solve the simplest correct cases first. Use a simpler algorithm when it meets a subtask's constraints, then refine it. Partial solutions must still be correct for every input in the claimed subtask."
+          "heading": "2. Subtask strategy",
+          "body": "Read all three tasks in the first 20 to 30 minutes and list each subtask with its constraints and points. Subtasks are hints: n ≤ 20 invites brute force, 'the graph is a line' invites a simpler structure, 'values are small' invites DP over values. Secure easy subtasks across all tasks first, then push one task towards full marks. A full solution to one task plus solid partials on the others often beats chasing a single 100."
         },
         {
-          "heading": "Implementation discipline",
-          "body": "Choose data types that safely represent intermediate values. Test minimum and maximum constraints, duplicates, disconnected graphs, empty structures if allowed, and adversarial patterns. Avoid undefined behaviour and accidental quadratic operations."
+          "heading": "3. From partial to full",
+          "body": "Solve a special case and look for what generalises: a solution for a line might become a solution on trees using the same idea along paths; an O(n²) DP might speed up with prefix sums, a data structure or a monotonicity observation. Write the small-case brute force anyway: it is your checker later."
         },
         {
-          "heading": "Post-contest analysis",
-          "body": "After a contest, classify each lost point: algorithm choice, proof, implementation, complexity, edge case or time allocation. Re-solve without editorial assistance before reading a full solution."
+          "heading": "4. Robust implementation",
+          "body": "- Plan before typing: write the algorithm in comments.\n- Use clear names and small functions.\n- Use long long by default where sums grow.\n- Reset all global state if the grader calls your function several times.\n- Avoid undefined behaviour: out-of-range indices, uninitialised values, signed overflow.\n- Compile with warnings and, when testing locally, with sanitizers (-fsanitize=address,undefined)."
+        },
+        {
+          "heading": "5. Stress testing and special formats",
+          "body": "Stress test every non-trivial solution against the brute force with random small inputs, including adversarial shapes (lines, stars, all-equal values). IOI tasks often use a grader: you implement a function, not main, and must follow the interface exactly. Interactive tasks limit the number of queries, so count them in your design. Output-only tasks give inputs to solve offline with any method."
+        },
+        {
+          "heading": "6. Training plan",
+          "body": "Work through past IOI tasks (oj.uz and other archives host them), national olympiads (USACO Gold and Platinum, Baltic, CEOI, JOI, APIO) and Codeforces Div. 1 and 2. Do one full 5-hour simulation a week in the final months: three past tasks, real timing, no outside help. Afterwards, write up each task: final score, what you missed, the intended solution, and one lesson."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "USACO Guide (Gold, Platinum, Advanced); the IOI's official site for past tasks and solutions; cp-algorithms; CSES problem set; Codeforces."
         }
+      ],
+      "traps": [
+        "Spending the whole contest on one hard task with zero points elsewhere.",
+        "Not reading all tasks at the start.",
+        "Submitting without testing on the samples and edge cases.",
+        "Global variables not reset between grader calls.",
+        "Ignoring query limits in interactive tasks.",
+        "Reviewing mock contests only by reading the editorial, without re-implementing."
       ],
       "examples": [
         {
-          "prompt": "A task has subtasks for n≤100 and n≤2×10⁵. Why might an O(n²) solution still be useful?",
-          "solution": "It may correctly earn the small subtask's points and provide a baseline for testing, even though it cannot handle the full constraints."
+          "level": "Foundation",
+          "prompt": "A task has subtasks: n ≤ 10 (10 points), n ≤ 1000 (30), n ≤ 10⁵ (60). With 40 minutes left and an O(n²) idea, what do you do?",
+          "solution": "Implement the O(n²) solution, which should collect 10 + 30 = 40 points, and test it; only then think about the full solution."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Why keep the brute-force solution after finding the full one?",
+          "solution": "It is a trusted checker for stress testing the fast solution."
+        },
+        {
+          "level": "Core",
+          "prompt": "Subtask: 'the tree is a path'. What does it suggest?",
+          "solution": "Treat the tree as an array: prefix sums, two pointers or interval DP may work there, and the idea can later run along root-to-leaf paths or heavy paths."
+        },
+        {
+          "level": "Core",
+          "prompt": "A grader calls your function solve() 10 times in one run. Your global vector is filled but never cleared. What happens?",
+          "solution": "Later calls see old data and give wrong answers. Clear or reinitialise all global state at the start of solve()."
+        },
+        {
+          "level": "National",
+          "prompt": "An interactive task lets you ask 'is x ≥ k?' for a hidden number in [1, 10⁹] at most 30 times. Is binary search enough?",
+          "solution": "Yes: ⌈log₂ 10⁹⌉ = 30 queries."
+        },
+        {
+          "level": "National",
+          "prompt": "You have 3 tasks; estimated points per hour of further work are 20, 8 and 15. How do you split 2 hours, roughly?",
+          "solution": "Put time into the first task while it still yields most, then the third; but marginal returns fall as subtasks get harder, so re-estimate after each submission."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Plan the first 30 minutes of an IOI day.",
+          "solution": "Read all three tasks and their subtasks (15 to 20 minutes), note quick points, pick the easiest subtask to code first, and set rough time budgets per task. Start coding the surest points before 30 minutes pass."
         }
       ],
       "exercises": [
         {
-          "q": "What should you do before selecting an algorithm?",
-          "a": "Read constraints and input/output details, then estimate the required time and memory complexity."
+          "level": "Foundation",
+          "q": "How many tasks are on an IOI contest day, and how long is it?",
+          "hint": "Three.",
+          "a": "Three tasks, five hours."
         },
         {
-          "q": "Why test extreme values?",
-          "a": "They expose overflow, boundary errors and complexity failures that small sample inputs may not reveal."
+          "level": "Foundation",
+          "q": "Do you get points for passing half of a subtask's tests?",
+          "hint": "All or nothing.",
+          "a": "No; all tests in a subtask must pass."
+        },
+        {
+          "level": "Foundation",
+          "q": "Which compiler flags catch out-of-range accesses and undefined behaviour when testing?",
+          "hint": "Sanitizers.",
+          "a": "-fsanitize=address,undefined."
+        },
+        {
+          "level": "Core",
+          "q": "A subtask says n ≤ 20. What complexity does that hint?",
+          "hint": "Subsets.",
+          "a": "O(2ⁿ) or O(2ⁿ · n)."
+        },
+        {
+          "level": "Core",
+          "q": "What should a review of a mock contest include?",
+          "hint": "Beyond reading.",
+          "a": "Score per task, what was missed and why, the intended solution re-implemented, and one lesson."
+        },
+        {
+          "level": "Core",
+          "q": "Minimum queries to find a number in [1, 1000] with yes/no comparisons?",
+          "hint": "log₂ 1000.",
+          "a": "10."
+        },
+        {
+          "level": "National",
+          "q": "Where can you practise past IOI and national olympiad tasks?",
+          "hint": "Online judges.",
+          "a": "For example oj.uz, the IOI site, USACO, Codeforces."
+        },
+        {
+          "level": "National",
+          "q": "Your fast solution and brute force differ on a random test of size 6. What next?",
+          "hint": "Shrink.",
+          "a": "Print the input, trace both by hand on it (or shrink it further), and find the bug in the fast solution."
+        },
+        {
+          "level": "National",
+          "q": "Why prefer solid partial points on all tasks early?",
+          "hint": "Risk.",
+          "a": "They are cheap and safe; hard full solutions may not work in time."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Describe a weekly routine for the last three months before IOI.",
+          "hint": "Simulation plus review.",
+          "a": "For example one full 5-hour simulation with past tasks, 2 or 3 days of topic practice on weak areas, and written reviews of every task attempted."
         }
       ]
     },
     {
       "unit": "I09",
-      "title": "ICPC team problem-solving and contest workflow",
-      "estimatedMinutes": 55,
+      "title": "ICPC team training",
+      "estimatedMinutes": 160,
+      "goals": [
+        "Understand ICPC rules, scoring and penalty time",
+        "Split roles in a three-person team with one computer",
+        "Read the whole set fast and order problems by difficulty",
+        "Implement quickly and correctly, and debug on paper",
+        "Build and use a team reference document"
+      ],
       "sections": [
         {
-          "heading": "Team coordination",
-          "body": "Agree on communication conventions and a shared understanding of the problem. Assign tasks based on strengths, but maintain awareness of what is being attempted and what has been solved."
+          "heading": "1. How ICPC works",
+          "body": "The International Collegiate Programming Contest is for university teams of three sharing one computer, usually for five hours with about 10 to 13 problems. A problem is either accepted or not: no partial credit. Teams are ranked by problems solved, then by penalty time: the sum, over solved problems, of the minutes from the start to acceptance plus 20 minutes for each rejected attempt. A printed reference of up to 25 pages is allowed."
         },
         {
-          "heading": "Problem selection",
-          "body": "Scan the problem set, identify straightforward tasks and estimate likely difficulty. Secure reliable solutions early while ensuring difficult problems receive focused attention."
+          "heading": "2. Team roles",
+          "body": "One computer means typing is the bottleneck. A common split: one fast coder types most solutions; one strong problem solver thinks about the hardest problems; one reader scans and sorts problems, checks edge cases and debugs printouts. Roles rotate during the contest: whoever has a ready, verified solution gets the keyboard. Talk briefly and clearly: 'I have C, it is a BFS, 10 minutes to code.'"
         },
         {
-          "heading": "Code review and integration",
-          "body": "Use consistent interfaces and naming conventions. Before submission, review input parsing, integer ranges, indexing, complexity and corner cases. Avoid simultaneous edits that overwrite each other's work."
+          "heading": "3. The first 30 minutes",
+          "body": "Split the set three ways and read everything. Identify the easiest problems at once (often one or two that many teams solve quickly) and code them immediately: early accepts lower penalty for the whole contest. Watch the live scoreboard: problems many teams have solved are likely easier than they look."
         },
         {
-          "heading": "Contest debrief",
-          "body": "Reconstruct the contest timeline, identify missed easy problems and recurring implementation mistakes, then build targeted practice. A team improves by reviewing its process, not only by counting solved problems."
+          "heading": "4. Coding speed and accuracy",
+          "body": "Solve on paper before touching the keyboard. Each wrong submission costs 20 minutes, so test on samples and a few edge cases first. When a solution fails, print the code and debug on paper away from the computer, freeing it for a teammate. Keep a list of problem states: unread, read, idea, coding, submitted, accepted."
+        },
+        {
+          "heading": "5. The reference document",
+          "body": "Build a concise team notebook: templates (fast I/O, modular arithmetic), data structures (DSU, Fenwick, segment tree with lazy propagation), graphs (Dijkstra, Dinic, SCC, LCA), strings (KMP, Z, suffix array, hashing), maths (modular inverse, CRT, sieve, matrix power), geometry (cross product, convex hull, segment intersection). Test every snippet before the contest. KACTL from KTH is a well-known public example to learn from."
+        },
+        {
+          "heading": "6. Training as a team",
+          "body": "Practise together weekly on past regionals and World Finals sets under contest conditions, one computer only. After each practice, review: which problems were solvable, where time went, and what the team should do differently. Individually, keep up Codeforces and AtCoder for speed and range."
+        },
+        {
+          "heading": "7. Further reading",
+          "body": "The ICPC site's past problem sets; Codeforces Gym for team practice; the KACTL reference document; Competitive Programmer's Handbook; cp-algorithms."
         }
+      ],
+      "traps": [
+        "Two people waiting at the keyboard while the third types slowly.",
+        "Submitting untested code and paying 20-minute penalties.",
+        "Ignoring the scoreboard when choosing the next problem.",
+        "Debugging at the computer for a long time instead of on paper.",
+        "A reference document full of untested code.",
+        "Sinking the whole team's time into one hard problem."
       ],
       "examples": [
         {
-          "prompt": "Two teammates independently implement the same solution while a third problem remains unread. What process failure might this indicate?",
-          "solution": "Task allocation and communication were unclear, causing duplicated effort. A shared problem-status board and explicit ownership can reduce this."
+          "level": "Foundation",
+          "prompt": "A team solves A at minute 15 (no wrong tries) and B at minute 70 with 2 wrong tries. Find the penalty.",
+          "solution": "15 + (70 + 2 × 20) = 125 minutes."
+        },
+        {
+          "level": "Foundation",
+          "prompt": "Two teams both solve 6 problems. Who ranks higher?",
+          "solution": "The one with lower total penalty time."
+        },
+        {
+          "level": "Core",
+          "prompt": "Problems A, B, C take 10, 20 and 30 minutes to code, solved one after another from time 0. In which order should they be done to minimise penalty, and what is it?",
+          "solution": "Shortest first: finishing at 10, 30, 60: penalty 100. Longest first would give 30 + 50 + 60 = 140."
+        },
+        {
+          "level": "Core",
+          "prompt": "Your solution got wrong answer. The keyboard is needed by a teammate. What do you do?",
+          "solution": "Print the code, give up the keyboard, and debug on paper; re-check edge cases and overflow."
+        },
+        {
+          "level": "National",
+          "prompt": "After 90 minutes the scoreboard shows 80 teams solved D and none solved H. Your team has an idea for H and none for D. What should you do?",
+          "solution": "Have one person read D again closely, since it is likely easy and missed; keep H in thought but not at the keyboard unless the idea is verified."
+        },
+        {
+          "level": "National",
+          "prompt": "List what a team notebook must include for graphs.",
+          "solution": "For example BFS and DFS templates, Dijkstra, Bellman–Ford, Floyd–Warshall, topological sort, SCC (Tarjan or Kosaraju), bridges and articulation points, LCA, max flow (Dinic), bipartite matching, MST."
+        },
+        {
+          "level": "Olympiad",
+          "prompt": "Three problems need 15, 25 and 40 minutes, but the 25-minute one has a 50% chance of a wrong submission first. Order them to minimise expected penalty.",
+          "solution": "Treat the 25-minute one as 25 + 0.5 × 20 = 35 expected. Order by coding time: 15, 25, 40 gives finish times 15, 40, 80 and expected penalty 15 + 40 + 10 + 80 = 145; putting the 40 earlier only adds time to later finishes. So 15, then 25, then 40."
         }
       ],
       "exercises": [
         {
-          "q": "Name two items worth checking during a final code review.",
-          "a": "Input parsing and constraints, integer overflow, indexing, complexity, corner cases or interface consistency."
+          "level": "Foundation",
+          "q": "How many people share one computer in an ICPC team?",
+          "hint": "Team size.",
+          "a": "Three."
         },
         {
-          "q": "Why is a post-contest debrief useful?",
-          "a": "It identifies process and technical errors and converts them into focused training priorities."
+          "level": "Foundation",
+          "q": "How many penalty minutes does each wrong submission add on a problem that is later solved?",
+          "hint": "Standard rule.",
+          "a": "20 minutes."
+        },
+        {
+          "level": "Foundation",
+          "q": "Is there partial credit at ICPC?",
+          "hint": "Accepted or not.",
+          "a": "No."
+        },
+        {
+          "level": "Core",
+          "q": "Solved at minutes 20, 45 and 100 with 0, 1 and 3 wrong tries. Total penalty?",
+          "hint": "Add 20 per wrong try.",
+          "a": "20 + 65 + 160 = 245."
+        },
+        {
+          "level": "Core",
+          "q": "Why code the easiest problems first?",
+          "hint": "Penalty adds up.",
+          "a": "Each solved problem adds its finishing time, so early easy solves keep the total low."
+        },
+        {
+          "level": "Core",
+          "q": "What is a reference document allowed at ICPC usually limited to?",
+          "hint": "Pages.",
+          "a": "About 25 printed pages."
+        },
+        {
+          "level": "National",
+          "q": "Name a public team notebook to learn from.",
+          "hint": "From KTH.",
+          "a": "KACTL."
+        },
+        {
+          "level": "National",
+          "q": "What should a team do in the first 30 minutes?",
+          "hint": "Read and sort.",
+          "a": "Split the set, read everything, identify and code the easiest problems at once."
+        },
+        {
+          "level": "National",
+          "q": "Coding times 30, 10, 20 minutes. Minimum total penalty if done in sequence from time 0 with no wrong tries?",
+          "hint": "Shortest first.",
+          "a": "10 + 30 + 60 = 100."
+        },
+        {
+          "level": "Olympiad",
+          "q": "Unsolved problem: 70 teams accepted it. Your team has tried it twice with wrong answers. What is the likely cause and plan?",
+          "hint": "Others found it easy.",
+          "a": "A misread statement or an edge case (overflow, empty input, off-by-one). Reread the statement as a team and test boundary cases before submitting again."
         }
       ]
     },
