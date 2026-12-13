@@ -1,0 +1,76 @@
+// Competition archive explorer: reads content/bank/manifest.v1.json and loads
+// track shards only when a search needs them.
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const NAMES = { mathematics: "Mathematics", physics: "Physics", chemistry: "Chemistry", biology: "Biology", informatics: "Informatics", chess: "Chess", reasoning: "Reasoning" };
+  const PIECES = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙", k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  const cache = new Map();
+  let manifest = null;
+
+  const board = fen => {
+    const rows = fen.split(" ")[0].split("/").map(row => row.replace(/\d/g, d => ".".repeat(+d)).split("").map(c => PIECES[c] || "·").join(" "));
+    return '<pre class="archive-board" aria-label="Chess position">' + rows.map((r, i) => (8 - i) + " " + r).join("\n") + "\n  a b c d e f g h</pre>";
+  };
+
+  const loadShard = file => {
+    if (!cache.has(file)) cache.set(file, fetch(file).then(r => { if (!r.ok) throw Error("Archive shard unavailable"); return r.json(); }));
+    return cache.get(file);
+  };
+
+  const shardsFor = track => [...manifest.shards, ...(manifest.imported_shards || [])].filter(s => track === "all" || s.track === track);
+
+  const card = p => {
+    const src = p.source || {};
+    const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? p.competition_style + " style" : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
+    const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
+    if (!p.full_text) {
+      return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">The statement is on the organiser\'s site.</p>' +
+        (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">Open official archive ↗</a>' : "") + "</div>";
+    }
+    const stmt = p.chess ? '<p class="q">' + esc(p.statement.split(" Position")[0]) + "</p>" + board(p.chess.fen) : '<p class="q">' + esc(p.statement) + "</p>";
+    const hints = p.hints && p.hints.length ? "<details><summary>Hint</summary><p>" + esc(p.hints.join(" ")) + "</p></details>" : "";
+    const sol = p.has_solution ? "<details><summary>Solution</summary><p>" + (p.answer ? "<b>Answer:</b> " + esc(p.answer) + ". " : "") + esc(p.solution) + "</p></details>" : "";
+    return '<div class="ex">' + tagHtml + stmt + hints + sol + "</div>";
+  };
+
+  async function draw() {
+    const q = document.getElementById("archive-search").value.trim().toLowerCase();
+    const track = document.getElementById("archive-track").value;
+    const level = document.getElementById("archive-level").value;
+    const kind = document.getElementById("archive-kind").value;
+    const out = document.getElementById("archive-list"), count = document.getElementById("archive-count");
+    count.textContent = "Loading…";
+    let records;
+    try { records = (await Promise.all(shardsFor(track).map(s => loadShard(s.file)))).flatMap(d => d.records); }
+    catch (e) { count.textContent = e.message; return; }
+    const matches = records.filter(p =>
+      (level === "all" || String(p.level) === level) &&
+      (kind === "all" || (kind === "full" && p.full_text) || (kind === "link" && !p.full_text) || (kind === "original" && p.source.type.startsWith("academy"))) &&
+      (!q || [p.id, p.title, p.statement, p.competition, p.competition_style, p.source.competition, p.source.year, ...(p.topics || [])].filter(Boolean).join(" ").toLowerCase().includes(q)));
+    count.textContent = matches.length + " matching · " + manifest.total_records + " in the archive" + (matches.length > 30 ? " · showing the first 30" : "");
+    out.innerHTML = matches.slice(0, 30).map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
+  }
+
+  async function mount(host) {
+    if (!host) return;
+    if (!manifest) {
+      const r = await fetch("content/bank/manifest.v1.json");
+      if (!r.ok) return;
+      manifest = await r.json();
+    }
+    const c = manifest.counts;
+    host.innerHTML = '<div class="kicker">Competition archive</div><h2>' + manifest.total_records.toLocaleString() + " problems and past papers across seven tracks</h2>" +
+      '<p class="muted">' + c.full_text.toLocaleString() + " full problems with hints and solutions, and " + c.link_only.toLocaleString() +
+      " official past problems and papers linked to the organisers' archives. Academy originals await subject review. Reasoning items use a practice index, not an IQ score.</p>" +
+      '<div class="filters"><input id="archive-search" type="search" placeholder="Try: IMO 2019, dynamic programming, mate in 2" aria-label="Search the competition archive">' +
+      '<select id="archive-track" aria-label="Track"><option value="all">All tracks</option>' + manifest.shards.map(s => '<option value="' + esc(s.track) + '">' + esc(NAMES[s.track]) + " (" + s.count + ")</option>").join("") + "</select>" +
+      '<select id="archive-level" aria-label="Level"><option value="all">All levels</option>' + ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"].map((l, i) => '<option value="' + i + '">' + l + "</option>").join("") + "</select>" +
+      '<select id="archive-kind" aria-label="Source"><option value="all">All sources</option><option value="full">Full text</option><option value="original">Academy originals</option><option value="link">Official papers (link)</option></select></div>' +
+      '<p class="muted" id="archive-count">Choose a track or search to browse.</p><div id="archive-list"></div>';
+    let t;
+    host.querySelector("#archive-search").addEventListener("input", () => { clearTimeout(t); t = setTimeout(draw, 250); });
+    host.querySelectorAll("select").forEach(s => s.addEventListener("change", draw));
+  }
+
+  window.GAArchive = { mount };
+})();

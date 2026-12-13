@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geniusacademy.example/schemas/bank-record.v1.schema.json",
+  "title": "Genius Academy competition archive record",
+  "description": "One record in content/bank/<track>.json. Link-only records carry no statement or solution text.",
+  "type": "object",
+  "required": ["id", "track", "level", "level_label", "topics", "format", "full_text", "statement", "solution", "has_solution", "source", "rights", "review"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z0-9][A-Za-z0-9._-]{2,63}$"},
+    "track": {"enum": ["mathematics", "physics", "chemistry", "biology", "informatics", "chess", "reasoning"]},
+    "competition": {"type": ["string", "null"], "description": "Competition the record belongs to; null for academy originals."},
+    "competition_style": {"type": "string", "description": "Competition an original is written in the style of."},
+    "level": {"type": "integer", "minimum": 0, "maximum": 6, "description": "Genius Academy level L0-L6 (docs/level-framework.md). Provisional unless review.status says otherwise."},
+    "level_label": {"enum": ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"]},
+    "reasoning_index": {"type": "integer", "minimum": 0, "maximum": 200, "description": "Reasoning track only: practice difficulty index, not an IQ score."},
+    "topics": {"type": "array", "items": {"type": "string"}},
+    "format": {"enum": ["short_answer", "numeric", "proof", "long_form", "data_analysis", "programming", "chess_puzzle", "paper"]},
+    "title": {"type": ["string", "null"]},
+    "full_text": {"type": "boolean", "description": "True when the statement is stored here."},
+    "statement": {"type": ["string", "null"]},
+    "hints": {"type": "array", "items": {"type": "string"}},
+    "solution": {"type": ["string", "null"]},
+    "answer": {"type": ["string", "null"]},
+    "has_solution": {"type": "boolean"},
+    "chess": {
+      "type": "object",
+      "required": ["fen", "solution_uci"],
+      "properties": {
+        "fen": {"type": "string"}, "side_to_move": {"enum": ["white", "black"]}, "setup_uci": {"type": "string"},
+        "solution_uci": {"type": "array", "items": {"type": "string"}}, "mate_in": {"type": "integer"}, "rating": {"type": "integer"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["type", "canonical_url", "source_id"],
+      "properties": {
+        "type": {"enum": ["official_index", "academy_original", "academy_generated", "licensed_collection"]},
+        "competition": {"type": ["string", "null"]}, "year": {"type": ["integer", "null"]}, "round": {"type": ["string", "null"]},
+        "problem_number": {"type": ["string", "null"]}, "canonical_url": {"type": ["string", "null"]},
+        "source_id": {"type": "string", "description": "Matches an id in content/bank/sources.v1.json."}
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["status", "license", "redistribution_allowed", "attribution"],
+      "properties": {
+        "status": {"enum": ["link_only", "original_draft", "original_approved", "licensed", "public_domain_verified", "permission_pending"]},
+        "license": {"type": ["string", "null"]}, "redistribution_allowed": {"type": "boolean"},
+        "attribution": {"type": "string"}, "notes": {"type": "string"}
+      }
+    },
+    "review": {
+      "type": "object", "required": ["status"],
+      "properties": {"status": {"enum": ["metadata_unverified", "metadata_verified", "source_verified", "pending_subject_review", "approved"]}}
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"full_text": {"const": false}}}, "then": {"properties": {"statement": {"const": null}, "solution": {"const": null}}}},
+    {"if": {"properties": {"rights": {"properties": {"redistribution_allowed": {"const": false}}}}}, "then": {"properties": {"full_text": {"const": false}}}}
+  ]
+}
