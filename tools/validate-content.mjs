@@ -1,0 +1,126 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
+const curriculum = readJson("../content/curriculum.v1.json");
+const questions = readJson("../content/diagnostic-questions.v1.json");
+const lessonData = readJson("../content/lessons.v1.json");
+
+const errors = [];
+const warn = [];
+const knownStages = new Set(["Foundation", "Core", "Advanced", "Olympiad", "Competition", "University"]);
+const unitMap = new Map();
+const subjectUnits = new Map();
+
+if (!Array.isArray(curriculum.subjects) || curriculum.subjects.length === 0) {
+  errors.push("Curriculum must contain at least one subject.");
+} else {
+  for (const subject of curriculum.subjects) {
+    if (!subject.id || !subject.name || !Array.isArray(subject.units)) {
+      errors.push("Every subject needs an id, name and units array.");
+      continue;
+    }
+    if (subjectUnits.has(subject.id)) errors.push(`Duplicate subject id: ${subject.id}`);
+    const local = new Map();
+    subjectUnits.set(subject.id, local);
+    for (const unit of subject.units) {
+      if (!Array.isArray(unit) || unit.length !== 6) {
+        errors.push(`Malformed unit in ${subject.id}; expected [id,title,stage,prerequisites,objectives,description].`);
+        continue;
+      }
+      const [id, title, stage, prerequisites, objectives, description] = unit;
+      if (!id || !title || !description || !Array.isArray(prerequisites) || !Array.isArray(objectives) || objectives.length === 0) {
+        errors.push(`Unit ${id || "(missing id)"} has missing required fields.`);
+        continue;
+      }
+      if (!knownStages.has(stage)) errors.push(`Unit ${id} uses unknown stage "${stage}".`);
+      if (unitMap.has(id)) errors.push(`Duplicate unit id: ${id}`);
+      unitMap.set(id, { subjectId: subject.id, prerequisites });
+      local.set(id, unit);
+    }
+  }
+}
+
+for (const [id, unit] of unitMap) {
+  for (const prerequisite of unit.prerequisites) {
+    if (!unitMap.has(prerequisite)) errors.push(`Unit ${id} references missing prerequisite ${prerequisite}.`);
+    else if (unitMap.get(prerequisite).subjectId !== unit.subjectId) {
+      errors.push(`Unit ${id} references prerequisite ${prerequisite} from another subject.`);
+    }
+  }
+}
+
+// Detect prerequisite cycles with a depth-first traversal.
+const visiting = new Set();
+const visited = new Set();
+function visit(id, trail = []) {
+  if (visiting.has(id)) {
+    errors.push(`Prerequisite cycle detected: ${[...trail, id].join(" -> ")}`);
+    return;
+  }
+  if (visited.has(id)) return;
+  visiting.add(id);
+  for (const dependency of unitMap.get(id)?.prerequisites ?? []) {
+    if (unitMap.has(dependency)) visit(dependency, [...trail, id]);
+  }
+  visiting.delete(id);
+  visited.add(id);
+}
+for (const id of unitMap.keys()) visit(id);
+
+if (!Array.isArray(questions)) {
+  errors.push("Diagnostic question bank must be a JSON array.");
+} else {
+  const questionIds = new Set();
+  for (const q of questions) {
+    if (!q.id || questionIds.has(q.id)) errors.push(`Missing or duplicate question id: ${q.id || "(missing)"}`);
+    questionIds.add(q.id);
+    if (!unitMap.has(q.unit)) errors.push(`Question ${q.id} references unknown unit ${q.unit}.`);
+    if (q.type !== "single-choice") errors.push(`Question ${q.id} has unsupported type "${q.type}".`);
+    if (!Array.isArray(q.choices) || q.choices.length < 2 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
+      errors.push(`Question ${q.id} has invalid choices or answer index.`);
+    }
+    if (!q.prompt || !q.explanation) errors.push(`Question ${q.id} needs a prompt and explanation.`);
+  }
+}
+
+const lessons = lessonData.lessons;
+if (!Array.isArray(lessons)) {
+  errors.push("Lesson file must contain a lessons array.");
+} else {
+  const lessonIds = new Set();
+  for (const lesson of lessons) {
+    if (!unitMap.has(lesson.unit)) errors.push(`Lesson references unknown unit ${lesson.unit}.`);
+    if (lessonIds.has(lesson.unit)) errors.push(`Duplicate lesson for unit ${lesson.unit}.`);
+    lessonIds.add(lesson.unit);
+    if (!lesson.title || !Number.isFinite(lesson.estimatedMinutes) || lesson.estimatedMinutes <= 0) {
+      errors.push(`Lesson ${lesson.unit} needs a title and positive estimatedMinutes.`);
+    }
+    for (const field of ["sections", "examples", "exercises"]) {
+      if (!Array.isArray(lesson[field])) errors.push(`Lesson ${lesson.unit} is missing its ${field} array.`);
+    }
+    if (Array.isArray(lesson.sections) && lesson.sections.some(x => !x.heading || !x.body)) {
+      errors.push(`Lesson ${lesson.unit} contains a section without a heading or body.`);
+    }
+    if (Array.isArray(lesson.examples) && lesson.examples.some(x => !x.prompt || !x.solution)) {
+      errors.push(`Lesson ${lesson.unit} contains an incomplete worked example.`);
+    }
+    if (Array.isArray(lesson.exercises) && lesson.exercises.some(x => !x.q || !x.a)) {
+      errors.push(`Lesson ${lesson.unit} contains an incomplete practice exercise.`);
+    }
+  }
+}
+
+if (errors.length) {
+  console.error("Genius Academy content validation FAILED:");
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+const subjectCount = curriculum.subjects.length;
+const questionCount = questions.length;
+console.log("Genius Academy content validation passed.");
+console.log(`Subjects: ${subjectCount} | Units: ${unitMap.size} | Lessons: ${lessons.length} | Diagnostic questions: ${questionCount}`);
+if (lessons.length < unitMap.size) {
+  console.log(`Coverage note: ${unitMap.size - lessons.length} units do not yet have authored lesson content.`);
+}
