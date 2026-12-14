@@ -27,8 +27,10 @@
     const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
     const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
     if (!p.full_text) {
-      return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">' + (p.walkthrough ? "Read the statement on the official archive and try it before opening our solution." : "The statement is on the organiser's site.") + "</p>" +
-        (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">Open the statement ↗</a>' : "") +
+      const own = p.walkthrough && p.walkthrough.problem;
+      return '<div class="ex">' + tagHtml + (own ? '<p class="muted" style="margin:0">' + esc(p.title || p.id) + '</p><p class="q">' + esc(own) + '</p><p class="muted">Problem in our own words. Try it before opening the solution.</p>' :
+        '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">' + (p.walkthrough ? "Read the statement on the official archive and try it before opening our solution." : "Our own version of this problem is still being written; the official wording is on the organiser's site.") + "</p>") +
+        (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">' + (own ? "Official wording ↗" : "Open the statement ↗") + "</a>" : "") +
         (p.walkthrough ? "<details><summary>Our step-by-step solution</summary><ol>" + p.walkthrough.steps.map(st => "<li>" + esc(st) + "</li>").join("") +
           "</ol><p><b>Answer:</b> " + esc(p.walkthrough.answer) + '</p><p class="muted">' + esc(p.walkthrough.check || "") + "</p></details>" : "") + "</div>";
     }
@@ -69,7 +71,7 @@
         (ys.length ? ys.map(([y, v]) => esc(y) + ": " + n(v)).join(" · ") : "Problem set without years") + "</p></details>";
     }).join("");
     return '<div class="archive-counts"><table><thead><tr><th>Track</th><th>Past problems</th><th>Academy originals</th><th>Total</th></tr></thead><tbody>' + rows +
-      "</tbody></table><p class=\"muted\">" + n(c.with_solution) + " problems have a full worked solution, and " + n(c.with_walkthrough) + " past problems have our own step-by-step solution. Past problems link to the organisers' statements; more solutions are being added.</p>" +
+      "</tbody></table><p class=\"muted\">" + n(c.with_solution) + " problems have a full worked solution, and " + n(c.with_walkthrough) + " past problems have our own step-by-step solution. " + n(c.on_site || 0) + " problems are fully on this site with statement and solution; the rest are being rewritten in our own words.</p>" +
       "<details><summary><b>Past problems by competition and year</b> (" + Object.keys(cy).length + " competitions)</summary>" + comps + "</details></div>";
   };
 

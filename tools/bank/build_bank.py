@@ -18,7 +18,7 @@ import generators as g  # noqa: E402
 import generators2 as g2  # noqa: E402
 from handwritten import handwritten  # noqa: E402
 from technique_sets import technique_sets  # noqa: E402
-from walkthroughs import WALKTHROUGHS  # noqa: E402
+from walkthroughs import WALKTHROUGHS, PROBLEMS  # noqa: E402
 from official_index import all_records  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -58,6 +58,9 @@ def build():
     for rid, wt in WALKTHROUGHS.items():
         by_id[rid]["walkthrough"] = {"answer": wt["answer"], "steps": wt["steps"], "author": "Genius Academy",
                                      "check": "Final answer matches the official answer key; key steps re-checked by code."}
+        if rid in PROBLEMS:
+            by_id[rid]["walkthrough"]["problem"] = PROBLEMS[rid]
+    assert set(PROBLEMS) <= set(WALKTHROUGHS), "restated problems need a walkthrough"
     # drop generated items whose statement repeats an earlier one (small templates run out of variety)
     seen, kept = set(), []
     for r in records:
@@ -118,6 +121,7 @@ def build():
             "link_only": sum(1 for r in records if not r["full_text"]),
             "with_solution": sum(1 for r in records if r["has_solution"]),
             "with_walkthrough": sum(1 for r in records if r.get("walkthrough")),
+            "on_site": sum(1 for r in records if r.get("full_text") or (r.get("walkthrough") or {}).get("problem")),
             "by_competition_year": {c: {str(y): n for y, n in sorted(Counter(r["source"]["year"] for r in records
                                                                           if r["source"]["competition"] == c and r["source"]["year"]).items())}
                                     for c in sorted({r["source"]["competition"] for r in records if r["source"]["type"] == "official_index"})},
