@@ -77,6 +77,7 @@ async function openTutor(id,button){
    if(!bankRes.ok)throw Error("Problem bank could not be loaded. Please refresh and try again.");
    const bank=await bankRes.json(),lessons=lessonsRes.ok?await lessonsRes.json():{lessons:[]},advanced=advancedRes.ok?await advancedRes.json():{modules:[]};
    problem=bank.problems.find(p=>p.id===id);
+   if(problem&&window.GALesson){try{const full=await window.GALesson(problem.unit);if(full)lessons.lessons=[full];}catch(e){}}
    if(!problem)throw Error("This problem is not present in the published problem bank.");
    const lesson=lessons.lessons?.find(x=>x.unit===problem.unit);
    guide=makeFallback(problem,lesson,advanced);guideKind="universal";

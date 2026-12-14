@@ -1,0 +1,149 @@
+{
+ "unit": "I06",
+ "title": "Dynamic programming",
+ "estimatedMinutes": 185,
+ "goals": [
+  "Design a DP state that captures exactly what the future needs",
+  "Write transitions, base cases and a valid evaluation order",
+  "Solve the classic families: coins, knapsack, LIS, LCS, edit distance, grid paths, intervals",
+  "Use bitmask and tree DP for olympiad problems",
+  "Reduce time and memory with rolling arrays and better transitions"
+ ],
+ "sections": [
+  {
+   "heading": "1. The idea",
+   "body": "Dynamic programming solves a problem by combining answers to overlapping subproblems, storing each once. Two styles: top-down (recursion with memoisation) and bottom-up (fill a table in an order where every needed value is ready). The cost is (number of states) × (cost per transition)."
+  },
+  {
+   "heading": "2. Designing the state",
+   "body": "Ask: if I stop halfway, what do I need to know to finish optimally? That is the state. Examples: dp[i] = best answer for the first i items; dp[i][w] = best value using the first i items with capacity w; dp[mask][v] = shortest route visiting the set mask and ending at v. Then write the transition (the last decision), the base case and the answer's location."
+  },
+  {
+   "heading": "3. One-dimensional classics",
+   "body": "- Climbing stairs or dice sums: dp[n] = Σ dp[n − k].\n- Coin change, number of ways (order matters): ways[x] = Σ_c ways[x − c]; order does not matter: loop coins outside, amounts inside.\n- Minimum coins: dp[x] = 1 + min_c dp[x − c].\n- Longest increasing subsequence: O(n²) with dp[i] = 1 + max dp[j] for j < i with a[j] < a[i], or O(n log n) with patience sorting (tails array and lower_bound)."
+  },
+  {
+   "heading": "4. Two-dimensional classics",
+   "body": "- 0/1 knapsack: dp[i][w] = max(dp[i−1][w], dp[i−1][w − wᵢ] + vᵢ); with one array, loop w downwards.\n- Longest common subsequence: dp[i][j] = dp[i−1][j−1] + 1 if the characters match, else max(dp[i−1][j], dp[i][j−1]).\n- Edit distance: dp[i][j] = min(delete, insert, replace) + cost.\n- Grid paths with obstacles: dp[r][c] = dp[r−1][c] + dp[r][c−1].\n- Interval DP: dp[l][r] from smaller intervals, as in matrix chain or optimal merging, O(n³)."
+  },
+  {
+   "heading": "5. Bitmask and tree DP",
+   "body": "Bitmask DP handles subsets for n ≤ about 20: travelling salesman in O(2ⁿ n²), assigning tasks to people. Tree DP computes values for each subtree from its children in one DFS: maximum independent set uses dp[v][0] (v not chosen) = Σ max(dp[c][0], dp[c][1]) and dp[v][1] = 1 + Σ dp[c][0]."
+  },
+  {
+   "heading": "6. Making it faster",
+   "body": "- Rolling arrays keep only the last row: memory O(W) for knapsack.\n- Prefix sums speed up transitions that sum over a range.\n- Monotone queues or convex hull trick for min/max transitions over ranges (advanced).\n- Count modulo 10⁹ + 7 when answers are huge.\nAlways estimate states × transitions against the 10⁸ rule."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "Competitive Programmer's Handbook chapter 7 and 10 (bitmask DP); CSES Dynamic Programming problems (Dice Combinations, Coin Combinations I and II, Book Shop, Edit Distance, Increasing Subsequence); AtCoder's Educational DP Contest (26 problems A to Z), the best DP practice set."
+  }
+ ],
+ "traps": [
+  "A state that leaves out information the future needs.",
+  "Looping capacity upwards in one-array 0/1 knapsack (it reuses items).",
+  "Mixing up ordered and unordered coin counts by swapping loop order.",
+  "Forgetting the modulo on intermediate sums.",
+  "Uninitialised dp values (use −∞ or ∞ for impossible states).",
+  "States × transitions over the time limit."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many ways to climb 6 stairs taking 1 or 2 steps?",
+   "solution": "dp: 1, 1, 2, 3, 5, 8, 13 for n = 0..6. Answer 13."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Minimum coins to make 11 with coins 1, 5, 6.",
+   "solution": "dp[11] = 2 (5 + 6). Greedy (6 + 5) happens to work here, but for 10 greedy gives 6 + 1 + 1 + 1 + 1 (5 coins) while DP finds 5 + 5 (2 coins)."
+  },
+  {
+   "level": "Core",
+   "prompt": "Ways to make 9 with coins 2, 3, 5 when order matters, and when it does not.",
+   "solution": "Ordered (loop amounts outside, coins inside): 8. Unordered (loop coins outside, amounts inside): 3, namely {2, 2, 5}, {2, 2, 2, 3} and {3, 3, 3}."
+  },
+  {
+   "level": "Core",
+   "prompt": "LIS of [10, 9, 2, 5, 3, 7, 101, 18].",
+   "solution": "Length 4, for example 2, 3, 7, 18."
+  },
+  {
+   "level": "National",
+   "prompt": "Knapsack capacity 8; items (weight, value): (3, 30), (4, 50), (5, 60). Maximum value?",
+   "solution": "(3, 30) + (5, 60) = 90 at weight 8; (3) + (4) = 80. Answer 90."
+  },
+  {
+   "level": "National",
+   "prompt": "Edit distance between 'kitten' and 'sitting'.",
+   "solution": "3: substitute k → s, e → i, insert g."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Maximum independent set of a path of 7 vertices using tree DP, and how many such maximum sets exist?",
+   "solution": "Size 4 (vertices 1, 3, 5, 7); this is the only set of size 4."
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Ways to roll a sum of 4 with ordered dice rolls of 1 to 6.",
+   "hint": "dp[n] = Σ dp[n − k].",
+   "a": "8."
+  },
+  {
+   "level": "Foundation",
+   "q": "LCS length of 'ABCBDAB' and 'BDCABA'.",
+   "hint": "Classic.",
+   "a": "4."
+  },
+  {
+   "level": "Foundation",
+   "q": "Grid 3 × 3 moving only right or down from corner to corner: number of paths?",
+   "hint": "C(4, 2).",
+   "a": "6."
+  },
+  {
+   "level": "Core",
+   "q": "In one-array 0/1 knapsack, which direction should the capacity loop go?",
+   "hint": "Use each item once.",
+   "a": "Downwards, from W to wᵢ."
+  },
+  {
+   "level": "Core",
+   "q": "Minimum coins for 10 with coins 1, 5, 6.",
+   "hint": "Not greedy.",
+   "a": "2 (5 + 5)."
+  },
+  {
+   "level": "Core",
+   "q": "Ways to make 5 with coins 1, 2 if order does not matter.",
+   "hint": "Count 2s.",
+   "a": "3."
+  },
+  {
+   "level": "National",
+   "q": "Edit distance between 'sunday' and 'saturday'.",
+   "hint": "Insert two, change one.",
+   "a": "3."
+  },
+  {
+   "level": "National",
+   "q": "How many states does TSP bitmask DP have for n = 15?",
+   "hint": "2ⁿ × n.",
+   "a": "2¹⁵ × 15 = 491520."
+  },
+  {
+   "level": "National",
+   "q": "LIS length of [3, 1, 4, 1, 5, 9, 2, 6, 5, 3].",
+   "hint": "1, 4, 5, 9 or 1, 4, 5, 6.",
+   "a": "4."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Grid paths from top-left to bottom-right in a 4 × 4 grid moving right or down, with the cell at row 2, column 2 (1-based) blocked.",
+   "hint": "20 minus paths through it.",
+   "a": "20 − 2 × 6 = 8."
+  }
+ ]
+}

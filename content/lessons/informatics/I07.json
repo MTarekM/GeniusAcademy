@@ -1,0 +1,149 @@
+{
+ "unit": "I07",
+ "title": "Advanced algorithms: greedy proofs, flows and strings",
+ "estimatedMinutes": 185,
+ "goals": [
+  "Prove greedy algorithms with exchange arguments",
+  "Model problems as maximum flow, minimum cut and bipartite matching",
+  "Match strings fast with prefix functions (KMP), Z-function and hashing",
+  "Use tries and know where suffix structures fit",
+  "Recognise which advanced tool a problem calls for"
+ ],
+ "sections": [
+  {
+   "heading": "1. Greedy and how to prove it",
+   "body": "A greedy algorithm makes the locally best choice at each step. It is often wrong, so prove it. The exchange argument: take any optimal solution that differs from the greedy one at the first point; swap in the greedy choice and show the result is no worse. Repeat until the solutions agree.\n\nClassics: activity selection (sort by end time, take each compatible interval); minimising total waiting time (shortest job first); fractional knapsack (by value/weight ratio); Huffman coding (merge the two smallest). Coin change with arbitrary coins is a famous case where greedy fails."
+  },
+  {
+   "heading": "2. Maximum flow",
+   "body": "A flow network has a source s, a sink t and edge capacities. A maximum flow is the most that can be sent from s to t. Ford–Fulkerson repeatedly finds an augmenting path in the residual graph (which includes reverse edges that allow undoing flow). Edmonds–Karp uses BFS for paths, O(VE²); Dinic's algorithm is faster in practice, O(V²E), and much faster on unit-capacity graphs.\n\nMax-flow min-cut theorem: the maximum flow equals the minimum total capacity of edges whose removal separates s from t."
+  },
+  {
+   "heading": "3. Matching and modelling",
+   "body": "Bipartite matching (people to jobs) is a flow with unit capacities: source to left side, left to right on allowed pairs, right side to sink. Kőnig's theorem: in bipartite graphs, maximum matching = minimum vertex cover. Many problems reduce to flow: edge-disjoint paths, assigning tasks with limits, project selection (a min cut chooses which projects to take)."
+  },
+  {
+   "heading": "4. String matching",
+   "body": "Naive matching is O(nm). The prefix function π[i] is the length of the longest proper prefix of s[0..i] that is also a suffix; KMP uses it to find all occurrences of a pattern in O(n + m) (compute π of pattern + '#' + text). The Z-function z[i] is the length of the longest substring starting at i that matches a prefix of s; it also gives matching in O(n + m).\n\nPolynomial hashing: h(s) = Σ s[i]·pⁱ mod M lets you compare any two substrings in O(1) after O(n) prefix work. Use a large prime modulus (or two) to make collisions unlikely."
+  },
+  {
+   "heading": "5. Tries and suffix structures",
+   "body": "A trie stores many strings in a tree of characters, giving fast prefix queries and, with bits, maximum XOR pair queries. Suffix arrays (all suffixes sorted, built in O(n log n)) with the LCP array answer distinct-substring counts and longest repeated substrings. Suffix automata do similar work in O(n). These are IOI-advanced tools; learn KMP, Z and hashing first."
+  },
+  {
+   "heading": "6. Choosing the tool",
+   "body": "- Choices that look locally obvious: try greedy, then try to break it with a small counterexample, and prove it if it survives.\n- Assigning, routing or separating with capacities: think flow or matching.\n- Finding patterns or comparing substrings: prefix function, Z-function or hashing.\n- Many strings with shared prefixes: trie."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "Competitive Programmer's Handbook chapters 6 (greedy), 20 (flows) and 26 (strings); cp-algorithms pages on Dinic, KMP, Z-function and string hashing; CSES Advanced Techniques and String Algorithms problems."
+  }
+ ],
+ "traps": [
+  "Using greedy without a proof or a counterexample search.",
+  "Forgetting reverse edges in the residual graph.",
+  "Using a hash modulus small enough for collisions (or 2⁶⁴ overflow hashing that can be attacked).",
+  "Off-by-one errors in the prefix function loop.",
+  "Thinking a min cut counts edges rather than capacities.",
+  "Sorting intervals by start time for activity selection."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Intervals [1,4], [3,5], [0,6], [5,7], [3,9], [5,9], [6,10], [8,11], [8,12], [2,14], [12,16]. Maximum number of non-overlapping ones (touching ends allowed)?",
+   "solution": "Sort by end: take [1,4], [5,7], [8,11], [12,16]: 4."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Coins 1, 3, 4. Does greedy give the fewest coins for 6?",
+   "solution": "No: greedy gives 4 + 1 + 1 (3 coins); best is 3 + 3 (2 coins)."
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute the prefix function of 'abacaba'.",
+   "solution": "[0, 0, 1, 0, 1, 2, 3]."
+  },
+  {
+   "level": "Core",
+   "prompt": "Jobs take 3, 1, 2 minutes. In which order to minimise the sum of finishing times, and what is that sum?",
+   "solution": "Shortest first: 1, 2, 3, finishing at 1, 3, 6: sum 10."
+  },
+  {
+   "level": "National",
+   "prompt": "Network: s→a 3, s→b 2, a→b 1, a→t 2, b→t 3. Find the maximum flow and a minimum cut.",
+   "solution": "Send 2 via s→a→t, 1 via s→a→b→t, 2 via s→b→t: flow 5. The cut {s→a, s→b} has capacity 5, so it is minimum."
+  },
+  {
+   "level": "National",
+   "prompt": "Z-function of 'aaabaab'.",
+   "solution": "[0 (by convention), 2, 1, 0, 2, 1, 0]."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that sorting jobs by deadline (earliest first) minimises the maximum lateness.",
+   "solution": "Take an optimal schedule with an adjacent pair i then j where deadline j < deadline i. Swap them: j finishes earlier, and i now finishes when j did, with lateness at most j's old lateness since dᵢ > dⱼ. No lateness grows beyond the old maximum, so the swap keeps optimality. Repeat until sorted."
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Activity selection sorts intervals by what?",
+   "hint": "Finish first.",
+   "a": "End time."
+  },
+  {
+   "level": "Foundation",
+   "q": "What does the max-flow min-cut theorem say?",
+   "hint": "Two equal numbers.",
+   "a": "The maximum flow value equals the minimum cut capacity."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prefix function of 'aaaa'?",
+   "hint": "Each prefix.",
+   "a": "[0, 1, 2, 3]."
+  },
+  {
+   "level": "Core",
+   "q": "Why does the residual graph contain reverse edges?",
+   "hint": "Undo.",
+   "a": "They let later paths cancel earlier flow choices, which is needed to reach the maximum."
+  },
+  {
+   "level": "Core",
+   "q": "Coins 1, 5, 10, 25: does greedy always work?",
+   "hint": "Canonical system.",
+   "a": "Yes, this system is canonical."
+  },
+  {
+   "level": "Core",
+   "q": "How many times does 'aba' occur in 'abababa' (overlaps allowed)?",
+   "hint": "Positions 0, 2, 4.",
+   "a": "3."
+  },
+  {
+   "level": "National",
+   "q": "Model 'match students to projects, each project takes at most 2 students' as flow.",
+   "hint": "Capacities on project→sink.",
+   "a": "Source→each student (1), student→allowed project (1), project→sink (2); max flow is the most students placed."
+  },
+  {
+   "level": "National",
+   "q": "Prefix function of 'abcabcd'?",
+   "hint": "Repeat at position 3.",
+   "a": "[0, 0, 0, 1, 2, 3, 0]."
+  },
+  {
+   "level": "National",
+   "q": "A bipartite graph has maximum matching 7. What is its minimum vertex cover?",
+   "hint": "Kőnig.",
+   "a": "7."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Max flow from s to t: s→a 10, s→b 5, a→b 15, a→t 5, b→t 10.",
+   "hint": "Cut around t.",
+   "a": "15."
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "unit": "I04",
+ "title": "Recursion, backtracking and complete search",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Write recursive functions with a base case and a shrinking argument",
+  "Analyse recursion with recursion trees and the master theorem",
+  "Generate all subsets, permutations and combinations",
+  "Prune backtracking searches and use meet in the middle",
+  "Search state spaces with clear state definitions"
+ ],
+ "sections": [
+  {
+   "heading": "1. How recursion works",
+   "body": "A recursive function solves a problem by calling itself on smaller inputs. It needs a base case and a guarantee that each call moves towards it. Each call has its own stack frame; deep recursion (over about 10⁵ to 10⁶ levels) can overflow the stack, and Python's default limit is 1000.\n\nProve recursive code by induction: assume calls on smaller inputs are correct, then check the current level combines them correctly."
+  },
+  {
+   "heading": "2. Recursion trees and the master theorem",
+   "body": "Draw the calls as a tree and add the work at each level. For T(n) = aT(n/b) + O(n^d):\n- if d > log_b a, T = O(n^d)\n- if d = log_b a, T = O(n^d log n)\n- if d < log_b a, T = O(n^{log_b a}).\nMerge sort: a = 2, b = 2, d = 1, so O(n log n). Binary search: a = 1, b = 2, d = 0, so O(log n). Naive Fibonacci recursion is exponential (about 1.618ⁿ calls) because subproblems repeat, which is what dynamic programming fixes."
+  },
+  {
+   "heading": "3. Generating subsets and permutations",
+   "body": "Subsets: either recurse (include or exclude each element) or loop over bitmasks 0 to 2ⁿ − 1, where bit i says whether element i is chosen. Permutations: recurse, choosing an unused element at each position, or use std::next_permutation on a sorted array. There are 2ⁿ subsets and n! permutations; 2²⁰ ≈ 10⁶ and 10! ≈ 3.6 × 10⁶ are fine, 13! ≈ 6 × 10⁹ is not."
+  },
+  {
+   "heading": "4. Backtracking and pruning",
+   "body": "Backtracking builds a solution step by step and undoes the last step when it cannot be completed. Pruning cuts branches early:\n- feasibility: stop when a constraint is already broken (two queens attack)\n- bounds: stop when the best possible completion cannot beat the best found\n- symmetry: fix one choice to avoid counting mirror images\n- ordering: try the most constrained choice first.\nThe n-queens problem has 92 solutions for n = 8, found with column and diagonal arrays in milliseconds."
+  },
+  {
+   "heading": "5. Meet in the middle",
+   "body": "When 2ⁿ is too big but 2^{n/2} is fine (n ≈ 40), split the items in two halves, list all subset sums of each half, sort one list and, for each sum in the other, binary search for the complement. This turns O(2ⁿ) into O(2^{n/2} · n)."
+  },
+  {
+   "heading": "6. State-space search",
+   "body": "Many puzzles are searches over states: a state is everything needed to continue (positions, what is used, whose turn). Moves connect states. Depth-first search with backtracking explores all paths; breadth-first search finds the fewest moves. Encode states compactly (bitmasks, tuples) and keep a visited set so states are not explored twice. Estimate the number of states first: it decides whether complete search is possible."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "Competitive Programmer's Handbook chapter 5 (complete search); CSES Introductory Problems such as Apple Division, Creating Strings and Chessboard and Queens; USACO Guide Bronze 'Complete Search with Recursion'."
+  }
+ ],
+ "traps": [
+  "Forgetting the base case, causing infinite recursion.",
+  "Not undoing changes after a recursive call in backtracking.",
+  "Recursion too deep for the stack (or Python's limit).",
+  "Generating permutations with duplicates when the input has repeated values.",
+  "Pruning with a bound that is not actually valid, which loses solutions.",
+  "Assuming 2⁴⁰ subsets are searchable directly."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many subsets does a set of 15 elements have, and is listing all of them feasible?",
+   "solution": "2¹⁵ = 32768: easily feasible."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Which subset does bitmask 13 represent for elements a0, a1, a2, a3?",
+   "solution": "13 = 1101₂: bits 0, 2, 3, so {a0, a2, a3}."
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve T(n) = 4T(n/2) + O(n) with the master theorem.",
+   "solution": "a = 4, b = 2, log_b a = 2 > d = 1, so O(n²)."
+  },
+  {
+   "level": "Core",
+   "prompt": "Apple division: split weights [3, 2, 7, 4, 1] into two groups with minimal difference.",
+   "solution": "Total 17. Try all 2⁵ subsets; best has sum 8 (for example 7 + 1, or 4 + 3 + 1), so difference 17 − 16 = 1."
+  },
+  {
+   "level": "National",
+   "prompt": "How many solutions does the 6-queens problem have?",
+   "solution": "4."
+  },
+  {
+   "level": "National",
+   "prompt": "How many distinct strings can be made by rearranging 'aabac'?",
+   "solution": "5! / 3! = 20."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "n = 40 items with weights up to 10⁹; count subsets with sum exactly X. Outline the method and cost.",
+   "solution": "Meet in the middle: list the 2²⁰ ≈ 10⁶ sums of each half, sort the second list, and for each first-half sum s count copies of X − s with lower_bound and upper_bound. About 2²⁰ × 20 ≈ 2 × 10⁷ operations."
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What two things must every recursive function have?",
+   "hint": "Stop and shrink.",
+   "a": "A base case and a recursive step that moves towards it."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many permutations of 8 distinct elements are there?",
+   "hint": "Factorial.",
+   "a": "40320."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the bitmask for choosing elements 0 and 3?",
+   "hint": "2⁰ + 2³.",
+   "a": "9."
+  },
+  {
+   "level": "Core",
+   "q": "Solve T(n) = 2T(n/2) + O(1).",
+   "hint": "log₂ 2 = 1 > 0.",
+   "a": "O(n)."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions does 8-queens have?",
+   "hint": "A famous count.",
+   "a": "92."
+  },
+  {
+   "level": "Core",
+   "q": "Minimal difference for splitting [1, 2, 3, 4, 5, 6] into two groups?",
+   "hint": "Total 21.",
+   "a": "1."
+  },
+  {
+   "level": "National",
+   "q": "How many distinct permutations of 'aabb'?",
+   "hint": "Divide by repeats.",
+   "a": "4!/(2!·2!) = 6."
+  },
+  {
+   "level": "National",
+   "q": "Why does naive recursive Fibonacci take exponential time?",
+   "hint": "Repeated work.",
+   "a": "It recomputes the same subproblems many times; the call tree has about φⁿ nodes."
+  },
+  {
+   "level": "National",
+   "q": "How many subsets of {1, 2, 3, 4, 5, 6, 7} have sum 10?",
+   "hint": "Enumerate.",
+   "a": "7."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Using meet in the middle, what is the time complexity for n = 2k items?",
+   "hint": "Each half has 2ᵏ sums.",
+   "a": "O(2ᵏ · k), that is O(2^{n/2} · n)."
+  }
+ ]
+}

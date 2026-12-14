@@ -45,6 +45,9 @@ const subject = id => D.subjects.find(s => s.id === id);
 const meta = id => D.academy.tracks[id] || {icon: "•", blurb: "", benchmarks: [], hours: []};
 const unitsOf = id => [...D.units.values()].filter(u => u.subject === id);
 const lessonOf = id => D.lessons.find(l => l.unit === id);
+const fullLessons = {};
+async function loadLesson(id) { const e = lessonOf(id); if (!e) return null; if (!e.file) return e; return fullLessons[id] || (fullLessons[id] = await json(e.file)); }
+window.GALesson = loadLesson;
 const moduleOf = id => D.modules.find(m => m.unit === id);
 const questionsOf = id => D.questions.filter(q => q.unit === id);
 const isDone = id => !!progress()[id]?.mastered;
@@ -118,9 +121,9 @@ function unitCard(u) {
 }
 
 const secNum = h => { const m = /^(\d+)\.\s+(.*)$/.exec(h); return m ? [m[1], m[2]] : ["", h]; };
-function unit(id) {
+async function unit(id) {
   const u = D.units.get(id); if (!u) return notFound();
-  const s = subject(u.subject), l = lessonOf(id), m = moduleOf(id), qs = questionsOf(id);
+  const s = subject(u.subject), l = await loadLesson(id), m = moduleOf(id), qs = questionsOf(id);
   const next = [...D.units.values()].filter(x => x.prereq.includes(id));
   const order = unitsOf(u.subject), at = order.findIndex(x => x.id === id), prev = order[at - 1], after = order[at + 1];
   const toc = [];

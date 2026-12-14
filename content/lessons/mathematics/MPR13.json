@@ -1,0 +1,401 @@
+{
+ "unit": "MPR13",
+ "title": "Counting with organised lists",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Build an organised list in a fixed order so that no case is missed or repeated",
+  "Count outfits, menus and codes with the multiplication principle",
+  "Count arrangements of $n$ different objects and of the first few places in a race",
+  "Count pairs and handshakes by correcting for double counting",
+  "Count numbers with digit restrictions, directly and by the complement",
+  "Count squares, rectangles and shortest paths on a grid"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "Counting sounds easy, but contest counting questions have two classic traps: missing a case and counting a case twice. This unit is about methods that avoid both.\n\nThe first and most important method is the organised list. Instead of writing cases as they come into your head, choose an order and stick to it, like a dictionary.\n\nSmall example: how many two-digit numbers can be made from the digits $1$, $2$, $3$ if a digit cannot be repeated? List by the first digit:\nfirst digit $1$: $12, 13$;\nfirst digit $2$: $21, 23$;\nfirst digit $3$: $31, 32$.\nThat is $6$ numbers. Because each row starts with a different digit and within a row the second digits go up, nothing is missed and nothing repeats.\n\nNotice the shape of the list: $3$ rows, each with $2$ entries, so $3\\times 2=6$. That multiplication is the seed of a faster method in section 3.\n\nYou need: careful writing and the habit of checking your list from the last unit's logic puzzles, where every case had to be tested once. Later units build on this into permutations, combinations and probability.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many two-digit numbers can be made from the digits $1, 2, 3, 4$ without repeating a digit?",
+     "answer": "12",
+     "hint": "Each of the $4$ first digits has $3$ choices for the second digit.",
+     "explain": "$4$ rows of $3$: $4\\times 3=12$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which is the best way to start an organised list of the two-letter codes from the letters A, B, C with no repeats?",
+     "choices": [
+      "Write codes as they come to mind",
+      "List by first letter: AB, AC, then BA, BC, then CA, CB",
+      "List only AB, BC and CA",
+      "Count the letters and stop"
+     ],
+     "answer": 1,
+     "explain": "Fixing the first letter and going through the second letters in order finds all 6 codes once each."
+    }
+   ]
+  },
+  {
+   "heading": "2. Systematic lists for money and sums",
+   "body": "Organised lists shine when the cases are not all the same size, such as making an amount of money from coins.\n\nHow many ways can you make $30$ cents from $5$-cent, $10$-cent and $20$-cent coins? Start with the biggest coin and work down, so each case is pinned down by how many big coins it uses:\none $20$: the other $10$ cents is one $10$, or two $5$s. That is $2$ ways.\nno $20$: make $30$ from $10$s and $5$s. Use three, two, one or zero $10$s, and fill up with $5$s. That is $4$ ways.\nTotal: $6$ ways.\n\nWhy start with the biggest coin? Because it has the fewest options, so the list stays short and tidy. Within each case, count the next coin down from most to least.\n\nThe same idea counts solutions of equations. How many ways can $20$ be written as a sum of $5$s and $2$s? The number of $5$s must be even (otherwise the leftover is odd and cannot be made from $2$s). So use $0$, $2$ or $4$ fives: three ways.\n\nHow to remember: biggest first, then go down in order, and write a total for each row before adding.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can you make $15$ cents from $5$-cent and $1$-cent coins?",
+     "answer": "4",
+     "hint": "Use $3$, $2$, $1$ or $0$ fives.",
+     "explain": "For each number of fives from $3$ down to $0$, the rest is made from $1$s in exactly one way: $4$ ways."
+    },
+    {
+     "type": "reveal",
+     "title": "Coins for 30 cents",
+     "prompt": "List every way to make $30$ cents from $5$, $10$ and $20$-cent coins.",
+     "steps": [
+      "One $20$: $20+10$ and $20+5+5$.",
+      "No $20$, three $10$s: $10+10+10$.",
+      "No $20$, two $10$s: $10+10+5+5$; one $10$: $10$ plus four $5$s.",
+      "No $20$, no $10$: six $5$s.",
+      "Total: $2+4=6$ ways."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Trees and the multiplication principle",
+   "body": "Suppose you have $3$ shirts and $4$ pairs of trousers. Draw a tree: $3$ branches for the shirt, and from each of those, $4$ branches for the trousers. The tree has $3\\times 4=12$ tips, one for each outfit.\n\nThis is the multiplication principle: if a choice is made in stages, and the number of options at each stage does not depend on what was chosen before, then\n\n$$\\text{total}=(\\text{options at stage 1})\\times(\\text{options at stage 2})\\times\\dots$$\n\nA meal with $2$ starters, $4$ main courses and $3$ desserts can be chosen in $2\\times 4\\times 3=24$ ways. A $4$-digit lock code using digits $1$ to $3$ (repeats allowed) has $3\\times 3\\times 3\\times 3=3^{4}=81$ codes.\n\nWhen to add instead: if you must choose one thing from either list (a starter or a dessert, but not both), the counts add: $2+3=5$. \"And\" between stages multiplies; \"or\" between separate groups adds.\n\nCommon slip: multiplying when the stages are not independent, for example when the same item cannot be used twice. In that case the number of options shrinks at each stage, which is the next section.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A café offers $2$ starters, $4$ main courses and $3$ desserts. How many three-course meals are possible?",
+     "answer": "24",
+     "hint": "One choice from each course.",
+     "explain": "$2\\times 4\\times 3=24$."
+    },
+    {
+     "type": "mcq",
+     "q": "A password is one letter from A to E followed by one digit from $0$ to $9$. How many passwords are there?",
+     "choices": [
+      "15",
+      "50",
+      "45",
+      "10"
+     ],
+     "answer": 1,
+     "explain": "$5$ letters times $10$ digits: $5\\times 10=50$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Arrangements: order matters",
+   "body": "In how many orders can the letters A, B, C be written? The first place has $3$ options, the second has $2$ left, the last has $1$: $3\\times 2\\times 1=6$. The list ABC, ACB, BAC, BCA, CAB, CBA confirms it.\n\nIn general, $n$ different objects can be arranged in a row in\n\n$$n\\times(n-1)\\times\\dots\\times 2\\times 1$$\n\nways. This product is called $n$ factorial, written $n!$. So $4!=24$ and $5!=120$. It grows very fast: $10!=3{,}628{,}800$.\n\nSometimes we only fill some of the places. Gold, silver and bronze among $5$ runners: $5$ choices for gold, then $4$ for silver, then $3$ for bronze, giving $5\\times 4\\times 3=60$.\n\nRepeated letters reduce the count. The letters of BOOK: if the two Os were different (O and o), there would be $4!=24$ orders. But swapping the two Os gives the same word, so every real word was counted twice. The answer is $24\\div 2=12$.\n\nHow to remember: fill the places one at a time, and ask how many options are left for each place.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can gold, silver and bronze medals be given to $6$ runners?",
+     "answer": "120",
+     "hint": "$6$ choices for gold, then $5$, then $4$.",
+     "explain": "$6\\times 5\\times 4=120$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many different orders are there for the letters of BOOK?",
+     "choices": [
+      "24",
+      "12",
+      "6",
+      "4"
+     ],
+     "answer": 1,
+     "explain": "$4!=24$ if the Os were different; each word is counted twice, so $12$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Choosing: order does not matter",
+   "body": "At a party of $5$ people, everyone shakes hands with everyone else once. How many handshakes?\n\nEach person shakes $4$ hands, so we might say $5\\times 4=20$. But this counts each handshake twice: once from each person's side. Ali shaking Bea's hand and Bea shaking Ali's hand are the same handshake. So the true count is $20\\div 2=10$.\n\nThis is the key idea for choosing a group where order does not matter. Count as if order mattered, then divide by the number of orders each group was counted in. For pairs that number is $2$, so the number of pairs from $n$ people is\n\n$$\\frac{n\\times(n-1)}{2}$$\n\nThe same formula counts games in a league where each team plays every other once, and the number of lines joining $n$ points with no three in a line.\n\nChoosing $3$ from $5$ (say a committee): ordered choices $5\\times 4\\times 3=60$, and each group of $3$ appears in $3!=6$ orders, so there are $60\\div 6=10$ committees.\n\nCommon slip: forgetting to divide, and so double counting. Ask: would swapping the order give a different outcome? If not, divide.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Handshakes at a party",
+     "prompt": "$8$ people each shake hands once with everyone else. How many handshakes?",
+     "steps": [
+      "Each person shakes $7$ hands.",
+      "$8\\times 7=56$ counts every handshake from both sides.",
+      "Each handshake was counted twice, so divide by $2$.",
+      "$56\\div 2=28$ handshakes."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$6$ teams each play every other team once. How many games are played?",
+     "answer": "15",
+     "hint": "Pairs from $6$: $\\frac{6\\times 5}{2}$.",
+     "explain": "$\\frac{6\\times 5}{2}=15$ games."
+    }
+   ]
+  },
+  {
+   "heading": "6. Restrictions and the complement",
+   "body": "Restrictions change the number of options at some stages. Deal with the most restricted stage first.\n\nThree-digit numbers with all digits odd: each digit is one of $1, 3, 5, 7, 9$, so $5\\times 5\\times 5=125$.\nThree-digit numbers with all digits different: the hundreds digit cannot be $0$, so $9$ options. The tens digit can be $0$ but not the hundreds digit: $9$ options. The units digit: $8$ options. Total $9\\times 9\\times 8=648$.\n\nSometimes it is easier to count what you do not want. This is the complement method:\n\n$$\\text{wanted}=\\text{total}-\\text{unwanted}$$\n\nHow many numbers from $1$ to $100$ contain the digit $7$? Count those without a $7$. Among the two-digit numbers $10$ to $99$: tens digit not $0$ or $7$ (so $8$ options), units digit not $7$ ($9$ options): $72$ numbers without a $7$, so $90-72=18$ with a $7$. Add the single number $7$ itself (and note $100$ has no $7$): $19$.\n\nWords like \"at least one\" are a signal to try the complement, because \"none\" is usually a single simple case.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many three-digit numbers have all three digits odd?",
+     "choices": [
+      "15",
+      "125",
+      "243",
+      "100"
+     ],
+     "answer": 1,
+     "explain": "$5$ odd digits for each place: $5\\times 5\\times 5=125$."
+    },
+    {
+     "type": "check",
+     "q": "How many of the numbers from $1$ to $100$ do not contain the digit $5$?",
+     "answer": "81",
+     "hint": "There are $19$ numbers from $1$ to $100$ that do contain a $5$.",
+     "explain": "$100-19=81$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Counting in figures: the contest corner",
+   "body": "Counting shapes in a picture is a favourite contest topic. The rule is the same: organise by size.\n\nSquares in a $4$ by $4$ grid: $1$ by $1$ squares: $16$. $2$ by $2$: they can start in $3$ positions across and $3$ down, $9$. $3$ by $3$: $4$. $4$ by $4$: $1$. Total $16+9+4+1=30$. Notice the square numbers.\n\nRectangles in a grid: a rectangle is fixed by choosing $2$ of the vertical lines and $2$ of the horizontal lines. A $2$ by $3$ grid has $4$ vertical and $3$ horizontal lines, so there are $\\frac{4\\times 3}{2}\\times\\frac{3\\times 2}{2}=6\\times 3=18$ rectangles.\n\nShortest paths: walking only right and up from one corner of a grid to the opposite one, write at each crossing the number of ways to reach it. Each number is the sum of the number to its left and the number below it, because every path arrives from one of those two. Going $3$ right and $2$ up gives $10$ paths.\n\nAt MOEMS level: lists, outfits, handshakes and squares in small grids. At MATHCOUNTS level: digit restrictions with complements, rectangles in grids, grid paths and arrangements with repeated letters.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Squares in a 3 by 3 grid",
+     "prompt": "How many squares of any size are in a $3$ by $3$ grid of unit squares?",
+     "steps": [
+      "$1$ by $1$ squares: $3\\times 3=9$.",
+      "$2$ by $2$ squares: they start in $2$ positions across and $2$ down, $2\\times 2=4$.",
+      "$3$ by $3$ squares: $1$.",
+      "Total: $9+4+1=14$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many rectangles (including squares) are in a $2$ by $4$ grid of unit squares?",
+     "answer": "30",
+     "hint": "Choose $2$ of the $5$ vertical lines and $2$ of the $3$ horizontal lines.",
+     "explain": "$\\frac{5\\times 4}{2}=10$ and $\\frac{3\\times 2}{2}=3$, so $10\\times 3=30$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing cases in a random order, so some are missed and others repeated.",
+  "Multiplying when the choices are alternatives (one or the other), where you should add.",
+  "Forgetting to divide by 2 when counting handshakes or pairs, so each one is counted twice.",
+  "Letting $0$ be the first digit of a three-digit number.",
+  "Counting only the 1 by 1 squares in a grid and missing the larger ones.",
+  "Treating arrangements of letters with repeats (like BOOK) as if all letters were different."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many two-digit numbers can be made from $1, 2, 3, 4$ with no repeated digit?",
+   "solution": "For each of the $4$ first digits there are $3$ second digits left, so there are $4\\times 3=12$ numbers: $12,13,14,21,23,24,31,32,34,41,42,43$.",
+   "steps": [
+    "List by first digit.",
+    "First digit $1$: $12, 13, 14$. Each first digit gives $3$ numbers.",
+    "$4$ first digits: $4\\times 3=12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Sam has $4$ shirts, $3$ pairs of trousers and $2$ hats. How many outfits of one of each are there?",
+   "solution": "By the multiplication principle there are $4\\times 3\\times 2=24$ outfits.",
+   "steps": [
+    "Shirts: $4$ choices.",
+    "For each shirt, $3$ trousers: $12$ pairs.",
+    "For each of those, $2$ hats: $24$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many ways can $20$ be made by adding $5$s and $2$s?",
+   "solution": "The number of $5$s must be even so that the rest is even. Using $0$, $2$ or $4$ fives gives $10$ twos, $5$ twos or none: $3$ ways.",
+   "steps": [
+    "Leftover after the $5$s must be made from $2$s, so it must be even.",
+    "So the number of $5$s is $0$, $2$ or $4$.",
+    "Leftovers: $20$, $10$, $0$, needing $10$, $5$, $0$ twos.",
+    "$3$ ways."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$6$ teams each play every other team once. How many games?",
+   "solution": "Each team plays $5$ games, giving $6\\times 5=30$, but each game is counted by both teams, so there are $15$ games.",
+   "steps": [
+    "Each team plays $5$ others.",
+    "$6\\times 5=30$ counts each game twice.",
+    "$30\\div 2=15$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many three-digit even numbers use only the digits $1$ to $5$ (repeats allowed)?",
+   "solution": "The last digit must be $2$ or $4$, so it has $2$ options; the other two digits have $5$ each. Total $5\\times 5\\times 2=50$.",
+   "steps": [
+    "Do the restricted place first: units digit $2$ or $4$.",
+    "Hundreds digit: $5$ options; tens digit: $5$ options.",
+    "$5\\times 5\\times 2=50$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many different orders are there for the letters of CAT, and for the letters of BOOK?",
+   "solution": "CAT has $3$ different letters: $3!=6$ orders. BOOK would have $4!=24$ orders if the Os were different, but each word is counted twice, so there are $12$.",
+   "steps": [
+    "CAT: $3\\times 2\\times 1=6$.",
+    "BOOK with labelled Os: $4!=24$.",
+    "Swapping the Os gives the same word, so divide by $2$.",
+    "BOOK: $12$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many squares of all sizes are in a $5$ by $5$ grid?",
+   "solution": "Squares of side $k$ can start in $6-k$ positions across and $6-k$ down. So the count is $25+16+9+4+1=55$.",
+   "steps": [
+    "Side $1$: $5\\times 5=25$.",
+    "Side $2$: $4\\times 4=16$.",
+    "Side $3$: $9$; side $4$: $4$; side $5$: $1$.",
+    "Total: $55$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many of the numbers from $1$ to $200$ contain at least one digit $3$?",
+   "solution": "Count those with no $3$. Think of $0$ to $199$ as three digits with the first $0$ or $1$: $2\\times 9\\times 9=162$ with no $3$, which includes $000$. So $1$ to $199$ has $161$ without a $3$, and $200$ adds one more: $162$. The rest, $200-162=38$, contain a $3$.",
+   "steps": [
+    "'At least one' suggests the complement.",
+    "Numbers $000$ to $199$ with no $3$: $2\\times 9\\times 9=162$.",
+    "Remove $000$ and add $200$: still $162$ numbers from $1$ to $200$ with no $3$.",
+    "$200-162=38$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many three-digit numbers have digits that add to $5$?",
+   "solution": "List by the hundreds digit $h$ (from $1$ to $5$). The other two digits add to $5-h$, which can be done in $6-h$ ways. So $5+4+3+2+1=15$.",
+   "steps": [
+    "$h=1$: tens and units add to $4$: $(0,4),(1,3),(2,2),(3,1),(4,0)$, so $5$ ways.",
+    "$h=2$: they add to $3$: $4$ ways.",
+    "$h=3$: $3$ ways; $h=4$: $2$ ways; $h=5$: $1$ way.",
+    "Total: $15$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many rectangles (including squares) are in a $3$ by $4$ grid?",
+   "solution": "A rectangle is fixed by $2$ of the $5$ vertical lines and $2$ of the $4$ horizontal lines. There are $\\frac{5\\times 4}{2}=10$ and $\\frac{4\\times 3}{2}=6$ such choices, so $10\\times 6=60$ rectangles.",
+   "steps": [
+    "The grid has $5$ vertical and $4$ horizontal lines.",
+    "Pick a left and right side: $\\frac{5\\times 4}{2}=10$ ways.",
+    "Pick a top and bottom: $\\frac{4\\times 3}{2}=6$ ways.",
+    "$10\\times 6=60$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Moving only right or up along grid lines, how many shortest paths go from the bottom-left corner to a point $3$ right and $2$ up?",
+   "solution": "Label each crossing with the number of ways to reach it: the bottom row and left column are all $1$; each other number is the sum of the one to its left and the one below. The top-right number is $10$.",
+   "steps": [
+    "Bottom row and left column: all $1$s.",
+    "Second row: $1, 2, 3, 4$.",
+    "Third row: $1, 3, 6, 10$.",
+    "Answer: $10$. (Each path is an order of R, R, R, U, U.)"
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many triangles with whole-number sides have perimeter $12$?",
+   "solution": "List sides $a\\le b\\le c$ with $a+b+c=12$ and $a+b>c$ (so that the triangle closes). The longest side must be less than $6$ and at least $4$. This gives $(2,5,5)$, $(3,4,5)$ and $(4,4,4)$: $3$ triangles.",
+   "steps": [
+    "Order the sides $a\\le b\\le c$ so each triangle is listed once.",
+    "Triangle rule: $a+b>c$, and $a+b=12-c$, so $c<6$.",
+    "Since $c$ is the largest, $c\\ge 4$.",
+    "$c=5$: $(2,5,5),(3,4,5)$. $c=4$: $(4,4,4)$.",
+    "$3$ triangles."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List all the orders of the letters A, B, C.",
+   "a": "ABC, ACB, BAC, BCA, CAB, CBA: 6 orders."
+  },
+  {
+   "level": "Foundation",
+   "q": "$5$ shirts and $3$ pairs of shoes: how many shirt-and-shoes combinations?",
+   "a": "$5\\times 3=15$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many ways can $25$ cents be made from $10$-cent and $5$-cent coins?",
+   "a": "Use $2$, $1$ or $0$ tens: $10+10+5$, $10+5+5+5$, five $5$s. So $3$ ways.",
+   "hint": "Start with the biggest coin."
+  },
+  {
+   "level": "Foundation",
+   "q": "$6$ friends each shake hands once with each other. How many handshakes?",
+   "a": "$\\frac{6\\times 5}{2}=15$."
+  },
+  {
+   "level": "Core",
+   "q": "How many two-digit numbers have both digits even?",
+   "a": "Tens digit $2,4,6,8$ ($4$ options, not $0$); units digit $0,2,4,6,8$ ($5$ options): $20$.",
+   "hint": "The tens digit cannot be 0."
+  },
+  {
+   "level": "Core",
+   "q": "A lock code has $4$ digits, each $1$, $2$ or $3$. How many codes?",
+   "a": "$3^{4}=81$."
+  },
+  {
+   "level": "Core",
+   "q": "How many ways can $4$ different books be arranged on a shelf?",
+   "a": "$4!=24$."
+  },
+  {
+   "level": "Core",
+   "q": "How many squares of all sizes are in a $3$ by $3$ grid?",
+   "a": "$9+4+1=14$.",
+   "hint": "Count by size."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many three-digit numbers have three different digits?",
+   "a": "Hundreds: $9$ (not $0$); tens: $9$; units: $8$. Total $648$.",
+   "hint": "Do the hundreds digit first."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many diagonals does a hexagon have?",
+   "a": "Each corner joins to $3$ non-neighbouring corners: $6\\times 3=18$ counts each diagonal twice, so $9$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many numbers from $1$ to $100$ contain the digit $7$?",
+   "a": "Two-digit numbers without a $7$: $8\\times 9=72$, so $90-72=18$ have a $7$. Add the number $7$: $19$.",
+   "hint": "Use the complement."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Moving only right or up, how many shortest paths go from one corner of a grid to a point $4$ right and $3$ up?",
+   "a": "Fill in the grid by adding left and below, or count orders of RRRRUUU: $\\frac{7\\times 6\\times 5}{3\\times 2\\times 1}=35$.",
+   "hint": "Each path is an arrangement of 4 Rs and 3 Us."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many triangles with whole-number sides have perimeter $15$?",
+   "a": "With $a\\le b\\le c$ and $c<7.5$, $c\\ge 5$: $c=7$: $(1,7,7),(2,6,7),(3,5,7),(4,4,7)$; $c=6$: $(3,6,6),(4,5,6)$; $c=5$: $(5,5,5)$. Total $7$.",
+   "hint": "The longest side is less than half the perimeter."
+  }
+ ]
+}

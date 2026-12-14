@@ -1,0 +1,149 @@
+{
+ "unit": "I08",
+ "title": "IOI training: subtasks, robustness and contest simulation",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Plan for IOI's subtask scoring and collect partial points deliberately",
+  "Turn subtask constraints into hints towards the full solution",
+  "Write robust code and test it with stress testing",
+  "Handle interactive and output-only tasks",
+  "Simulate full 5-hour contests and review them well"
+ ],
+ "sections": [
+  {
+   "heading": "1. How the IOI works",
+   "body": "The International Olympiad in Informatics has two contest days, each with three tasks over five hours. Each task is worth 100 points split into subtasks; you get a subtask's points only if every test in it passes. Medals go to roughly the top half of contestants (gold about the top twelfth). Feedback on submissions is given during the contest, so you know your score."
+  },
+  {
+   "heading": "2. Subtask strategy",
+   "body": "Read all three tasks in the first 20 to 30 minutes and list each subtask with its constraints and points. Subtasks are hints: n ≤ 20 invites brute force, 'the graph is a line' invites a simpler structure, 'values are small' invites DP over values. Secure easy subtasks across all tasks first, then push one task towards full marks. A full solution to one task plus solid partials on the others often beats chasing a single 100."
+  },
+  {
+   "heading": "3. From partial to full",
+   "body": "Solve a special case and look for what generalises: a solution for a line might become a solution on trees using the same idea along paths; an O(n²) DP might speed up with prefix sums, a data structure or a monotonicity observation. Write the small-case brute force anyway: it is your checker later."
+  },
+  {
+   "heading": "4. Robust implementation",
+   "body": "- Plan before typing: write the algorithm in comments.\n- Use clear names and small functions.\n- Use long long by default where sums grow.\n- Reset all global state if the grader calls your function several times.\n- Avoid undefined behaviour: out-of-range indices, uninitialised values, signed overflow.\n- Compile with warnings and, when testing locally, with sanitizers (-fsanitize=address,undefined)."
+  },
+  {
+   "heading": "5. Stress testing and special formats",
+   "body": "Stress test every non-trivial solution against the brute force with random small inputs, including adversarial shapes (lines, stars, all-equal values). IOI tasks often use a grader: you implement a function, not main, and must follow the interface exactly. Interactive tasks limit the number of queries, so count them in your design. Output-only tasks give inputs to solve offline with any method."
+  },
+  {
+   "heading": "6. Training plan",
+   "body": "Work through past IOI tasks (oj.uz and other archives host them), national olympiads (USACO Gold and Platinum, Baltic, CEOI, JOI, APIO) and Codeforces Div. 1 and 2. Do one full 5-hour simulation a week in the final months: three past tasks, real timing, no outside help. Afterwards, write up each task: final score, what you missed, the intended solution, and one lesson."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "USACO Guide (Gold, Platinum, Advanced); the IOI's official site for past tasks and solutions; cp-algorithms; CSES problem set; Codeforces."
+  }
+ ],
+ "traps": [
+  "Spending the whole contest on one hard task with zero points elsewhere.",
+  "Not reading all tasks at the start.",
+  "Submitting without testing on the samples and edge cases.",
+  "Global variables not reset between grader calls.",
+  "Ignoring query limits in interactive tasks.",
+  "Reviewing mock contests only by reading the editorial, without re-implementing."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A task has subtasks: n ≤ 10 (10 points), n ≤ 1000 (30), n ≤ 10⁵ (60). With 40 minutes left and an O(n²) idea, what do you do?",
+   "solution": "Implement the O(n²) solution, which should collect 10 + 30 = 40 points, and test it; only then think about the full solution."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Why keep the brute-force solution after finding the full one?",
+   "solution": "It is a trusted checker for stress testing the fast solution."
+  },
+  {
+   "level": "Core",
+   "prompt": "Subtask: 'the tree is a path'. What does it suggest?",
+   "solution": "Treat the tree as an array: prefix sums, two pointers or interval DP may work there, and the idea can later run along root-to-leaf paths or heavy paths."
+  },
+  {
+   "level": "Core",
+   "prompt": "A grader calls your function solve() 10 times in one run. Your global vector is filled but never cleared. What happens?",
+   "solution": "Later calls see old data and give wrong answers. Clear or reinitialise all global state at the start of solve()."
+  },
+  {
+   "level": "National",
+   "prompt": "An interactive task lets you ask 'is x ≥ k?' for a hidden number in [1, 10⁹] at most 30 times. Is binary search enough?",
+   "solution": "Yes: ⌈log₂ 10⁹⌉ = 30 queries."
+  },
+  {
+   "level": "National",
+   "prompt": "You have 3 tasks; estimated points per hour of further work are 20, 8 and 15. How do you split 2 hours, roughly?",
+   "solution": "Put time into the first task while it still yields most, then the third; but marginal returns fall as subtasks get harder, so re-estimate after each submission."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Plan the first 30 minutes of an IOI day.",
+   "solution": "Read all three tasks and their subtasks (15 to 20 minutes), note quick points, pick the easiest subtask to code first, and set rough time budgets per task. Start coding the surest points before 30 minutes pass."
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many tasks are on an IOI contest day, and how long is it?",
+   "hint": "Three.",
+   "a": "Three tasks, five hours."
+  },
+  {
+   "level": "Foundation",
+   "q": "Do you get points for passing half of a subtask's tests?",
+   "hint": "All or nothing.",
+   "a": "No; all tests in a subtask must pass."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which compiler flags catch out-of-range accesses and undefined behaviour when testing?",
+   "hint": "Sanitizers.",
+   "a": "-fsanitize=address,undefined."
+  },
+  {
+   "level": "Core",
+   "q": "A subtask says n ≤ 20. What complexity does that hint?",
+   "hint": "Subsets.",
+   "a": "O(2ⁿ) or O(2ⁿ · n)."
+  },
+  {
+   "level": "Core",
+   "q": "What should a review of a mock contest include?",
+   "hint": "Beyond reading.",
+   "a": "Score per task, what was missed and why, the intended solution re-implemented, and one lesson."
+  },
+  {
+   "level": "Core",
+   "q": "Minimum queries to find a number in [1, 1000] with yes/no comparisons?",
+   "hint": "log₂ 1000.",
+   "a": "10."
+  },
+  {
+   "level": "National",
+   "q": "Where can you practise past IOI and national olympiad tasks?",
+   "hint": "Online judges.",
+   "a": "For example oj.uz, the IOI site, USACO, Codeforces."
+  },
+  {
+   "level": "National",
+   "q": "Your fast solution and brute force differ on a random test of size 6. What next?",
+   "hint": "Shrink.",
+   "a": "Print the input, trace both by hand on it (or shrink it further), and find the bug in the fast solution."
+  },
+  {
+   "level": "National",
+   "q": "Why prefer solid partial points on all tasks early?",
+   "hint": "Risk.",
+   "a": "They are cheap and safe; hard full solutions may not work in time."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Describe a weekly routine for the last three months before IOI.",
+   "hint": "Simulation plus review.",
+   "a": "For example one full 5-hour simulation with past tasks, 2 or 3 days of topic practice on weak areas, and written reviews of every task attempted."
+  }
+ ]
+}
