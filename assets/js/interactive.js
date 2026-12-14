@@ -40,14 +40,14 @@
       const out = el.querySelector(".ix-out"), ex = el.querySelector(".ix-explain");
       if (el.dataset.ix === "check") {
         const inp = el.querySelector("input"), go = el.querySelector(".ix-row .btn:not(.ix-hint)"); let tries = 0;
-        const run = () => { tries++; const ok = matches(inp.value, b);
+        const run = () => { tries++; const ok = matches(inp.value, b); if (tries === 1) document.dispatchEvent(new CustomEvent("ga:answer", {detail: {ok}}));
           out.textContent = ok ? "Correct." : tries < 2 ? "Not yet. Check your working and try again." : `The answer is ${b.answer}.`;
           out.className = "ix-out " + (ok ? "good" : "bad"); if (ok || tries >= 2) ex.hidden = false; };
         go.onclick = run; inp.onkeydown = e => { if (e.key === "Enter") run(); };
         const h = el.querySelector(".ix-hint"); if (h) h.onclick = () => { el.querySelector(".ix-hinttext").hidden = false; };
       } else if (el.dataset.ix === "mcq") {
         el.querySelectorAll(".ix-choice").forEach(btn => btn.onclick = () => {
-          const ok = +btn.dataset.c === b.answer; btn.classList.add(ok ? "right" : "wrong");
+          const ok = +btn.dataset.c === b.answer; btn.classList.add(ok ? "right" : "wrong"); if (!el.dataset.tried) { el.dataset.tried = 1; document.dispatchEvent(new CustomEvent("ga:answer", {detail: {ok}})); }
           out.textContent = ok ? "Correct." : "Not quite. Read the explanation."; out.className = "ix-out " + (ok ? "good" : "bad"); ex.hidden = false;
           if (ok) el.querySelectorAll(".ix-choice").forEach(x => x.disabled = true);
         });
