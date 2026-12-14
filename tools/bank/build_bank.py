@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import generators as g  # noqa: E402
 import generators2 as g2  # noqa: E402
 from handwritten import handwritten  # noqa: E402
+from technique_sets import technique_sets  # noqa: E402
 from official_index import all_records  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -47,6 +48,7 @@ def build():
     records += g2.biology2(rng2, 150)
     records += g2.informatics2(rng2, 150)
     records += g2.reasoning2(rng2, 150)
+    records += technique_sets(random.Random(20261216), 40)
     records += g2.black_to_move(g.chess_puzzles(random.Random(20261215), 300, 80))
     # drop generated items whose statement repeats an earlier one (small templates run out of variety)
     seen, kept = set(), []

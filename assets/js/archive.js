@@ -24,7 +24,7 @@
 
   const card = p => {
     const src = p.source || {};
-    const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? p.competition_style + " style" : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
+    const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
     const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
     if (!p.full_text) {
       return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">The statement is on the organiser\'s site.</p>' +
