@@ -22,8 +22,9 @@ from .aime_2008 import W as _a08_w, P as _a08_p
 from .aime_2007 import W as _a07_w, P as _a07_p
 from .aime_2006 import W as _a06_w, P as _a06_p
 from .aime_2005 import W as _a05_w, P as _a05_p
+from .aime_2004 import W as _a04_w, P as _a04_p
 
-WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w, **_a22_w, **_a21_w, **_a20_w, **_a19_w, **_a18_w, **_a17_w, **_a16_w, **_a15_w, **_a14_w, **_a13_w, **_a12_w, **_a11_w, **_a10_w, **_a09_w, **_a08_w, **_a07_w, **_a06_w, **_a05_w}
+WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w, **_a22_w, **_a21_w, **_a20_w, **_a19_w, **_a18_w, **_a17_w, **_a16_w, **_a15_w, **_a14_w, **_a13_w, **_a12_w, **_a11_w, **_a10_w, **_a09_w, **_a08_w, **_a07_w, **_a06_w, **_a05_w, **_a04_w}
 
 # Our own restatements of past problems, keyed by record id.
-PROBLEMS = {**_p_aime, **_imo_p, **_a23_p, **_a22_p, **_a21_p, **_a20_p, **_a19_p, **_a18_p, **_a17_p, **_a16_p, **_a15_p, **_a14_p, **_a13_p, **_a12_p, **_a11_p, **_a10_p, **_a09_p, **_a08_p, **_a07_p, **_a06_p, **_a05_p}
+PROBLEMS = {**_p_aime, **_imo_p, **_a23_p, **_a22_p, **_a21_p, **_a20_p, **_a19_p, **_a18_p, **_a17_p, **_a16_p, **_a15_p, **_a14_p, **_a13_p, **_a12_p, **_a11_p, **_a10_p, **_a09_p, **_a08_p, **_a07_p, **_a06_p, **_a05_p, **_a04_p}
