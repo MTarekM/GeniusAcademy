@@ -27,6 +27,25 @@ TRACKS = ["mathematics", "physics", "chemistry", "biology", "informatics", "ches
 LEVELS = ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"]
 
 
+def _have_chess():
+    try:
+        import chess  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _chess_from_shards():
+    """Without python-chess, reuse the chess records already built (same seeds give the same puzzles)."""
+    out = []
+    for name in sorted(os.listdir(OUT)):
+        if name.startswith("chess.") and name.endswith(".json"):
+            with open(os.path.join(OUT, name), encoding="utf-8") as f:
+                out += json.load(f)["records"]
+    assert out, "python-chess is missing and there are no chess shards to reuse"
+    return out
+
+
 SHARD_MAX = 2500  # records per shard file, so the browser only loads what a search needs
 
 
@@ -41,7 +60,8 @@ def build():
     records += g.biology(rng, 120)
     records += g.informatics(rng, 120)
     records += g.reasoning(rng, 120)
-    records += g.chess_puzzles(rng, 600, 150)
+    chess_ok = _have_chess()
+    records += g.chess_puzzles(rng, 600, 150) if chess_ok else _chess_from_shards()
     rng2 = random.Random(20261214)
     records += g2.maths2(rng2, 150)
     records += g2.physics2(rng2, 150)
@@ -50,14 +70,15 @@ def build():
     records += g2.informatics2(rng2, 150)
     records += g2.reasoning2(rng2, 150)
     records += technique_sets(random.Random(20261216), 40)
-    records += g2.black_to_move(g.chess_puzzles(random.Random(20261215), 300, 80))
+    if chess_ok:
+        records += g2.black_to_move(g.chess_puzzles(random.Random(20261215), 300, 80))
     # attach Genius Academy step-by-step solutions to past problems (statements stay linked)
     by_id = {r["id"]: r for r in records}
     missing = [rid for rid in WALKTHROUGHS if rid not in by_id]
     assert not missing, f"walkthroughs for unknown ids: {missing[:5]}"
     for rid, wt in WALKTHROUGHS.items():
         by_id[rid]["walkthrough"] = {"answer": wt["answer"], "steps": wt["steps"], "author": "Genius Academy",
-                                     "check": "Final answer matches the official answer key; key steps re-checked by code."}
+                                     "check": wt.get("check", "Final answer matches the official answer key; key steps re-checked by code.")}
         if rid in PROBLEMS:
             by_id[rid]["walkthrough"]["problem"] = PROBLEMS[rid]
     assert set(PROBLEMS) <= set(WALKTHROUGHS), "restated problems need a walkthrough"
