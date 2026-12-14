@@ -53,7 +53,12 @@ def amc(_rec):
     for y in range(1999, 2027):
         if y != 2021:  # no AMC 8 was held under the 2021 name
             add("AMC 8", "AMC_8", y, 25, a8)
-    for y in range(2000, 2026):
+    for y in range(1985, 1999):  # AMC 8's predecessor
+        add("AJHSME", "AJHSME", y, 25, a8, label="AMC 8")
+    for y in range(1950, 2000):  # AMC 12's predecessor
+        n = 50 if y <= 1959 else 40 if y <= 1967 else 35 if y <= 1973 else 30
+        add("AHSME", "AHSME", y, n, lambda q, n=n: 2 if q <= n // 3 else (3 if q <= 2 * n // 3 else 4), label="AHSME")
+    for y in range(2000, 2027):
         if y <= 2001:
             add("AMC 10", "AMC_10", y, 25, a10)
             add("AMC 12", "AMC_12", y, 25, a12)
@@ -65,6 +70,8 @@ def amc(_rec):
             for v in "AB":
                 add(f"AMC 10 Fall {v}", f"Fall_AMC_10{v}", y, 25, a10, label="AMC 10")
                 add(f"AMC 12 Fall {v}", f"Fall_AMC_12{v}", y, 25, a12, label="AMC 12")
+    for y in range(1983, 2000):  # one AIME paper a year before 2000
+        add("AIME", "AIME", y, 15, aime, label="AIME")
     for y in range(2000, 2027):
         for v in ("I", "II"):
             add(f"AIME {v}", f"AIME_{v}", y, 15, aime, label="AIME")
