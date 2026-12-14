@@ -1,0 +1,383 @@
+{
+ "unit": "MIG12",
+ "title": "Geometric inequalities",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use the triangle inequality $a + b > c$ to test triples and to bound an unknown side",
+  "Count the triangles with integer sides and a given perimeter",
+  "State and use: the largest angle is opposite the largest side, and the converse",
+  "Classify a triangle as acute, right or obtuse by comparing $c^{2}$ with $a^{2} + b^{2}$",
+  "Solve shortest-path problems with one or two reflections",
+  "Unfold a box to find the shortest crawl between two points on its surface"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit is about comparing lengths and angles in a figure rather than computing them exactly. Such statements are called geometric inequalities, and they show up on every AMC paper, usually as \"how many triangles...\" or \"what is the shortest path...\".\n\nYou need a few facts from earlier units. The angles of a triangle add up to $180^\\circ$. In an isosceles triangle the two base angles are equal, and the converse is true: equal angles sit opposite equal sides. You also need Pythagoras, $a^{2} + b^{2} = c^{2}$ for a right triangle with hypotenuse $c$, and the distance formula between two points with coordinates.\n\nQuick recap with numbers: a triangle with angles $40^\\circ$ and $75^\\circ$ has third angle $180^\\circ - 40^\\circ - 75^\\circ = 65^\\circ$. A right triangle with legs $6$ and $8$ has hypotenuse $\\sqrt{36 + 64} = 10$.\n\nHow the unit fits: first we ask which three lengths can make a triangle at all. Then we link the size of a side to the size of the angle facing it. Then we use the square of the longest side to tell acute from obtuse. Finally we turn to paths: the shortest way from one point to another when you must touch a line or crawl over a box. The single idea behind almost everything here is that the straight segment is the shortest path between two points.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two angles of a triangle are $38^\\circ$ and $97^\\circ$. How many degrees is the third angle?",
+     "answer": "45",
+     "hint": "Subtract both from $180$.",
+     "explain": "$180 - 38 - 97 = 45$, so the third angle is $45^\\circ$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The triangle inequality",
+   "body": "Picture three sticks of lengths $3$, $4$ and $8$. Lay the $8$ stick down and hinge the other two at its ends. Even pointing straight at each other, the two short sticks reach only $3 + 4 = 7$, so they never meet. No triangle.\n\nThat is the whole idea. In any triangle with sides $a$, $b$, $c$, each side is shorter than the other two put together:\n\n$$a + b > c, \\qquad b + c > a, \\qquad c + a > b.$$\n\nWhy is it true? Going straight from one vertex to another is the shortest route. Going through the third vertex is a detour, so it is longer. The inequality is strict: if $a + b = c$, the three points lie on one line and the \"triangle\" is flat. Contest problems usually call that degenerate and do not count it.\n\nA time saver: you never need to check all three inequalities. Put the lengths in order, $a \\le b \\le c$. Then $b + c > a$ and $c + a > b$ are automatic, because $c$ alone is at least as big as $a$ or $b$. Only one check is left: is $a + b > c$?\n\nIllustration: $5, 7, 11$ works because $5 + 7 = 12 > 11$. But $4, 7, 11$ fails, because $4 + 7 = 11$ is not bigger than $11$.\n\nCommon slip: checking the two largest sides instead of the two smallest. \"$7 + 11 > 4$\" is always true and tells you nothing.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which set of lengths can be the sides of a triangle?",
+     "choices": [
+      "$2, 3, 6$",
+      "$3, 5, 8$",
+      "$4, 6, 9$",
+      "$1, 1, 2$"
+     ],
+     "answer": 2,
+     "explain": "Add the two smallest. $2 + 3 = 5 < 6$, $3 + 5 = 8$ (flat), $1 + 1 = 2$ (flat). Only $4 + 6 = 10 > 9$ works."
+    },
+    {
+     "type": "check",
+     "q": "Lengths $6$, $x$ and $10$ form a triangle, where $x$ is the longest side and a whole number. What is the largest possible $x$?",
+     "answer": "15",
+     "hint": "The two other sides must add up to more than $x$.",
+     "explain": "$6 + 10 = 16 > x$, so $x \\le 15$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The range of the third side",
+   "body": "Suppose two sides are known, $a$ and $b$, and the third side $c$ is unknown. The triangle inequality gives two useful facts. First, $c < a + b$. Second, the other two inequalities rearrange to $c > a - b$ and $c > b - a$, which together say $c$ is bigger than the difference. So\n\n$$|a - b| < c < a + b.$$\n\nThink of a hinge with arms $a$ and $b$. Closed almost shut, the ends are $|a - b|$ apart. Opened almost flat, they are $a + b$ apart. Every length in between is reachable, but the two end values are flat triangles.\n\nIllustration: sides $5$ and $9$. Then $4 < c < 14$. If $c$ must be a whole number, $c$ can be $5, 6, \\dots, 13$, which is $9$ values. A quick count: from $5$ to $13$ is $13 - 5 + 1 = 9$.\n\nA related contest favourite counts all triangles with whole-number sides and a fixed perimeter. List the sides in order $a \\le b \\le c$ so that each triangle is counted once, and remember that $a + b > c$ together with $a + b + c = p$ means $c < \\frac{p}{2}$. For perimeter $12$, the longest side is at most $5$, and you find $(2,5,5)$, $(3,4,5)$ and $(4,4,4)$: exactly $3$ triangles.\n\nHow to remember: \"difference less than, sum greater than\". Common slip: writing $\\le$ and counting the flat cases.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two sides of a triangle are $8$ and $13$. How many whole-number lengths are possible for the third side?",
+     "answer": "15",
+     "hint": "The third side is strictly between $13 - 8$ and $13 + 8$.",
+     "explain": "$5 < c < 21$, so $c = 6, 7, \\dots, 20$. That is $20 - 6 + 1 = 15$ values."
+    },
+    {
+     "type": "reveal",
+     "title": "Count the triangles of perimeter 15",
+     "prompt": "How many triangles with whole-number sides have perimeter $15$? Order the sides $a \\le b \\le c$.",
+     "steps": [
+      "The longest side satisfies $c < \\frac{15}{2}$, so $c \\le 7$. Also $c \\ge 5$, since $c$ is at least the average.",
+      "$c = 7$: $a + b = 8$ with $a \\le b \\le 7$: $(1,7), (2,6), (3,5), (4,4)$. That is $4$.",
+      "$c = 6$: $a + b = 9$ with $a \\le b \\le 6$: $(3,6), (4,5)$. That is $2$.",
+      "$c = 5$: $a + b = 10$ with $b \\le 5$: only $(5,5)$. That is $1$.",
+      "Total $4 + 2 + 1 = 7$ triangles."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Bigger side, bigger angle",
+   "body": "In a triangle, the largest angle is opposite the largest side, and the smallest angle is opposite the smallest side. More generally, if side $a$ is longer than side $b$, then the angle facing $a$ is bigger than the angle facing $b$.\n\nIntuition: open a door wider and the gap between its edge and the frame grows. A bigger opening angle pushes the facing side further out.\n\nWhy it works. Take triangle $ABC$ with $AC > AB$. Mark the point $D$ on $AC$ with $AD = AB$. Triangle $ABD$ is isosceles, so $\\angle ABD = \\angle ADB$. Now $\\angle ABC$ contains $\\angle ABD$, so it is bigger. And $\\angle ADB$ is an exterior angle of triangle $BDC$, so it is bigger than $\\angle C$. Chaining: $\\angle B > \\angle ABD = \\angle ADB > \\angle C$. So the side $AC$ (facing $B$) being longer forces angle $B$ to be bigger than angle $C$.\n\nThe converse is also true: a bigger angle faces a bigger side. If it did not, the side would be equal or smaller, which would make the angle equal or smaller.\n\nIllustration: triangle with $AB = 7$, $BC = 9$, $CA = 5$. The longest side $BC$ faces vertex $A$, so $\\angle A$ is the largest angle. The shortest side $CA$ faces $B$, so $\\angle B$ is the smallest.\n\nHow to remember: each side \"faces\" the vertex it does not touch. Common slip: pairing a side with an angle at one of its own ends.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In triangle $PQR$, $\\angle P = 50^\\circ$ and $\\angle Q = 70^\\circ$. Which side is the longest?",
+     "choices": [
+      "$QR$",
+      "$PR$",
+      "$PQ$",
+      "They are all equal"
+     ],
+     "answer": 1,
+     "explain": "$\\angle R = 60^\\circ$, so $\\angle Q$ is the largest angle. The side facing $Q$ is $PR$."
+    },
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 4$, $BC = 6$ and $CA = 5$. At which vertex is the largest angle? Type the letter.",
+     "answer": "A",
+     "hint": "Find the longest side and the vertex it does not touch.",
+     "explain": "The longest side is $BC = 6$. It does not touch $A$, so $\\angle A$ is the largest.",
+     "accept": [
+      "a",
+      "angle A"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Acute, right or obtuse?",
+   "body": "Pythagoras says that a right angle opposite side $c$ gives exactly $c^{2} = a^{2} + b^{2}$. What if the angle is not a right angle?\n\nIntuition: keep sides $a$ and $b$ fixed and open the angle between them. A small angle makes $c$ short, a right angle makes $c^{2}$ exactly $a^{2} + b^{2}$, and a wide angle stretches $c$ further. So, with $c$ the longest side:\n\n$$c^{2} < a^{2} + b^{2} \\Rightarrow \\text{acute}, \\quad c^{2} = a^{2} + b^{2} \\Rightarrow \\text{right}, \\quad c^{2} > a^{2} + b^{2} \\Rightarrow \\text{obtuse}.$$\n\nOnly the longest side matters, because only the largest angle can be right or obtuse (a triangle cannot have two angles of $90^\\circ$ or more).\n\nIllustration: $5, 6, 8$. Then $8^{2} = 64$ and $5^{2} + 6^{2} = 61$. Since $64 > 61$, the triangle is obtuse. Now $6, 7, 9$: $81$ against $36 + 49 = 85$, so it is acute.\n\nBefore using the test, make sure the three lengths form a triangle at all. For $2, 3, 6$ the test would say \"obtuse\", but there is no triangle.\n\nHow to remember: Pythagoras is the boundary line; \"too long\" means obtuse. Common slip: squaring the wrong side, or forgetting that when the unknown side $x$ could be either the longest or a shorter side, you must check both cases.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What kind of triangle has sides $7$, $24$ and $25$?",
+     "choices": [
+      "Acute",
+      "Right",
+      "Obtuse",
+      "No such triangle"
+     ],
+     "answer": 1,
+     "explain": "$7^{2} + 24^{2} = 49 + 576 = 625 = 25^{2}$, so it is a right triangle."
+    },
+    {
+     "type": "check",
+     "q": "Sides $4$, $5$ and $x$ form an obtuse triangle in which $x$ is the longest side. What is the smallest whole-number value of $x$?",
+     "answer": "7",
+     "hint": "You need $x^{2} > 16 + 25$ and also $x < 9$.",
+     "explain": "$x^{2} > 41$ needs $x \\ge 7$, and $7 < 4 + 5$, so $x = 7$ works."
+    }
+   ]
+  },
+  {
+   "heading": "6. Shortest paths by reflection",
+   "body": "A classic puzzle: you stand at $A$, must walk to a straight river to fill a bucket, then carry it to $B$. Both points are on the same side of the river. Where should you touch the river?\n\nThe trick is a mirror. Reflect $B$ in the river line to get $B'$. For any point $P$ on the river, $PB = PB'$, because the river is the perpendicular bisector of $BB'$. So the walk $AP + PB$ has the same length as $AP + PB'$. Now $A$ and $B'$ are on opposite sides, and the shortest way from $A$ to $B'$ is the straight segment. So the best $P$ is where segment $AB'$ crosses the river, and the shortest walk equals $AB'$.\n\nIllustration: let the river be the $x$-axis, $A = (0, 2)$ and $B = (9, 10)$. Then $B' = (9, -10)$ and\n\n$$AB' = \\sqrt{9^{2} + 12^{2}} = 15.$$\n\nThe segment from $(0,2)$ to $(9,-10)$ drops $12$ while it moves $9$, so it reaches height $0$ after moving $\\frac{2}{12} \\times 9 = 1.5$. The best point is $(1.5, 0)$.\n\nAt that point the path makes equal angles with the river, just like light bouncing off a mirror. That is no accident: light takes the quickest route.\n\nHow to remember: \"reflect the target, then draw a straight line\". Common slip: reflecting when $A$ and $B$ are already on opposite sides. Then no reflection is needed; just join them.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "River walk",
+     "prompt": "$A = (1, 3)$ and $B = (7, 5)$. A path goes from $A$ to a point on the $x$-axis and then to $B$. Find the shortest length.",
+     "steps": [
+      "Both points are above the $x$-axis, so reflect $B$: $B' = (7, -5)$.",
+      "For every point $P$ on the axis, $PB = PB'$.",
+      "So the shortest path has length $AB'$.",
+      "$AB' = \\sqrt{(7 - 1)^{2} + (-5 - 3)^{2}} = \\sqrt{36 + 64} = 10$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$A = (0, 4)$ and $B = (8, 2)$. A path goes from $A$ to the $x$-axis and then to $B$. What is its shortest length?",
+     "answer": "10",
+     "hint": "Reflect $B$ to $(8, -2)$.",
+     "explain": "$\\sqrt{8^{2} + 6^{2}} = \\sqrt{100} = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Unfolding boxes and points inside triangles",
+   "body": "An ant on the outside of a box cannot cut through the inside. To find its shortest crawl, unfold the faces it crosses into one flat sheet. On the flat sheet the best path is a straight segment, then you fold the sheet back up.\n\nIllustration: a box is $2$ by $3$ by $6$, and the ant goes from one corner to the opposite corner. If it crosses two faces that share an edge of length $6$, the unfolded rectangle is $(2 + 3)$ by $6$, and the path is $\\sqrt{5^{2} + 6^{2}} = \\sqrt{61}$. Crossing the other pairs of faces gives $\\sqrt{(2+6)^{2} + 3^{2}} = \\sqrt{73}$ or $\\sqrt{(3+6)^{2} + 2^{2}} = \\sqrt{85}$. The shortest is $\\sqrt{61}$: add the two smaller dimensions and pair them with the largest.\n\nThe triangle inequality also gives neat facts about a point $P$ inside triangle $ABC$. Extend $BP$ to meet $AC$ at $D$. Then\n\n$$PB + PC < PB + PD + DC = BD + DC < AB + AD + DC = AB + AC.$$\n\nSo the two paths from $P$ to $B$ and $C$ are together shorter than the two sides at $A$. Adding the three such facts gives $PA + PB + PC < AB + BC + CA$.\n\nHow to remember: \"flatten it, then go straight\". Common slip: trying only one unfolding. Different routes cross different faces, so compare all of them.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "An ant crawls on the surface of a unit cube from one corner to the opposite corner. What is the shortest length?",
+     "choices": [
+      "$\\sqrt{3}$",
+      "$2$",
+      "$\\sqrt{5}$",
+      "$3$"
+     ],
+     "answer": 2,
+     "explain": "Unfold two faces into a $2$ by $1$ rectangle; the diagonal is $\\sqrt{4 + 1} = \\sqrt{5}$. The value $\\sqrt{3}$ goes through the inside, which the ant cannot do."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "On the AMC 10 and 12 these ideas appear in three main ways.\n\nCounting triangles. \"How many non-congruent triangles with integer sides have perimeter $p$?\" or \"how many integers $x$ make $7, 10, x$ an obtuse triangle?\" are Core to Advanced questions, usually problems $8$ to $16$. The method is always the same: list sides in order, apply $a + b > c$, then apply the extra condition. For $7, 10, x$ to be obtuse, either $x$ is longest with $x^{2} > 149$, giving $x = 13, 14, 15, 16$, or $10$ is longest with $100 > 49 + x^{2}$, giving $x = 4, 5, 6, 7$. That makes $8$ values.\n\nShortest paths. Reflection problems with one or two mirrors, and unfolding problems on boxes, cylinders and cones, appear as mid-level questions. With two mirrors, reflect the start in the first mirror and the end in the second, then join.\n\nBounding lengths. Proofs such as \"the median $m_{a}$ is less than $\\frac{b + c}{2}$\" come from doubling the median into a parallelogram and using the triangle inequality. These appear at olympiad level, where you must write the argument out.\n\nA good habit for all of them: draw the flat or extreme case. The answer to \"how big can it be\" is often just short of the case where the figure collapses into a line.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many non-congruent triangles with whole-number sides have perimeter $9$?",
+     "answer": "3",
+     "hint": "The longest side is less than $4.5$.",
+     "explain": "$(1,4,4)$, $(2,3,4)$ and $(3,3,3)$: $3$ triangles."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Checking the triangle inequality with the two longest sides instead of the two shortest.",
+  "Counting the flat case a + b = c as a triangle.",
+  "Pairing a side with an angle at one of its own ends instead of the angle facing it.",
+  "Using the acute-obtuse test without first checking that a triangle exists.",
+  "Forgetting that an unknown side might be the longest side or a shorter one, and checking only one case.",
+  "Trying only one unfolding of a box when the shortest crawl may cross a different pair of faces."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Can $6$, $9$ and $14$ be the sides of a triangle?",
+   "solution": "The two smallest add to $6 + 9 = 15 > 14$, so yes, they form a triangle.",
+   "steps": [
+    "Order the lengths: $6 \\le 9 \\le 14$.",
+    "Only the check $6 + 9 > 14$ is needed.",
+    "$15 > 14$, so the triangle exists."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Two sides of a triangle are $5$ and $9$. Which whole numbers can the third side be?",
+   "solution": "$9 - 5 < c < 9 + 5$, so $4 < c < 14$ and $c$ is one of $5, 6, \\dots, 13$: nine values.",
+   "steps": [
+    "The third side is bigger than the difference: $c > 4$.",
+    "It is smaller than the sum: $c < 14$.",
+    "Whole numbers from $5$ to $13$.",
+    "Count: $13 - 5 + 1 = 9$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "In triangle $ABC$, $\\angle A = 72^\\circ$ and $\\angle B = 48^\\circ$. List the sides from shortest to longest.",
+   "solution": "$\\angle C = 60^\\circ$. The angles in order are $B < C < A$, so the facing sides are $AC < AB < BC$.",
+   "steps": [
+    "$\\angle C = 180^\\circ - 72^\\circ - 48^\\circ = 60^\\circ$.",
+    "Smallest angle $B$ faces $AC$; middle angle $C$ faces $AB$; largest angle $A$ faces $BC$.",
+    "So $AC < AB < BC$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many triangles with whole-number sides have perimeter $12$?",
+   "solution": "With $a \\le b \\le c$ and $c < 6$, the triangles are $(2,5,5)$, $(3,4,5)$ and $(4,4,4)$, so there are $3$.",
+   "steps": [
+    "Order the sides $a \\le b \\le c$.",
+    "$a + b > c$ and $a + b + c = 12$ give $c < 6$; also $c \\ge 4$.",
+    "$c = 5$: $a + b = 7$ with $b \\le 5$: $(2,5)$, $(3,4)$.",
+    "$c = 4$: $a + b = 8$ with $b \\le 4$: $(4,4)$.",
+    "Total $3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is the triangle with sides $8$, $11$ and $13$ acute, right or obtuse?",
+   "solution": "$13^{2} = 169$ and $8^{2} + 11^{2} = 64 + 121 = 185$. Since $169 < 185$ the triangle is acute.",
+   "steps": [
+    "Check the triangle exists: $8 + 11 = 19 > 13$.",
+    "Square the longest side: $169$.",
+    "Add the other squares: $185$.",
+    "$169 < 185$, so the largest angle is acute and the triangle is acute."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$A = (0, 2)$ and $B = (9, 10)$. Find the shortest path from $A$ to the $x$-axis and then to $B$, and where it touches the axis.",
+   "solution": "Reflect $B$ to $B' = (9, -10)$. The shortest path is $AB' = \\sqrt{81 + 144} = 15$, touching the axis at $(1.5, 0)$.",
+   "steps": [
+    "Reflect $B$ in the axis: $B' = (9, -10)$.",
+    "$PB = PB'$ for every $P$ on the axis.",
+    "Shortest is the straight segment: $AB' = \\sqrt{9^{2} + 12^{2}} = 15$.",
+    "The segment falls $12$ over $9$ across, so it crosses $y = 0$ at $x = \\frac{2}{12} \\times 9 = 1.5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many whole numbers $x$ make $7$, $10$, $x$ the sides of an obtuse triangle?",
+   "solution": "A triangle needs $4 \\le x \\le 16$. If $x$ is longest, $x^{2} > 149$ gives $13, 14, 15, 16$. If $10$ is longest, $100 > 49 + x^{2}$ gives $x^{2} < 51$, so $4, 5, 6, 7$. Total $8$.",
+   "steps": [
+    "Triangle inequality: $3 < x < 17$.",
+    "Case $x$ longest ($x > 10$): need $x^{2} > 49 + 100 = 149$, so $x \\ge 13$: four values.",
+    "Case $10$ longest ($x \\le 10$): need $100 > 49 + x^{2}$, so $x^{2} < 51$ and $x \\le 7$: $4, 5, 6, 7$.",
+    "No overlap, so the total is $8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A closed box measures $2$ by $3$ by $6$. An ant crawls on the surface from one corner to the opposite corner. Find the shortest crawl.",
+   "solution": "The three unfoldings give $\\sqrt{61}$, $\\sqrt{73}$ and $\\sqrt{85}$. The shortest is $\\sqrt{61}$.",
+   "steps": [
+    "Unfold two faces sharing a $6$-edge: rectangle $5$ by $6$, diagonal $\\sqrt{25 + 36} = \\sqrt{61}$.",
+    "Two faces sharing a $3$-edge: rectangle $8$ by $3$, diagonal $\\sqrt{73}$.",
+    "Two faces sharing a $2$-edge: rectangle $9$ by $2$, diagonal $\\sqrt{85}$.",
+    "The minimum is $\\sqrt{61}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A path starts at $A = (2, 3)$, touches the $y$-axis, then the $x$-axis, then ends at $B = (5, 1)$. Find its shortest length.",
+   "solution": "Reflect $A$ in the $y$-axis to $A' = (-2, 3)$ and $B$ in the $x$-axis to $B' = (5, -1)$. The segment $A'B'$ crosses the $y$-axis first, then the $x$-axis, so the answer is $A'B' = \\sqrt{49 + 16} = \\sqrt{65}$.",
+   "steps": [
+    "The first leg touches the $y$-axis, so reflect $A$ in it: $A' = (-2, 3)$.",
+    "The last leg leaves the $x$-axis, so reflect $B$ in it: $B' = (5, -1)$.",
+    "The path length equals a broken line from $A'$ to $B'$, so it is at least $A'B'$.",
+    "$A'B'$ crosses $x = 0$ at $y = \\frac{13}{7} > 0$ and $y = 0$ at $x = 3.25 > 0$, in the right order, so the bound is reached.",
+    "$A'B' = \\sqrt{7^{2} + 4^{2}} = \\sqrt{65}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In triangle $ABC$, $AB = 5$, $AC = 7$, and $AM$ is the median to $BC$. Show that $AM < 6$.",
+   "solution": "Extend $AM$ to $D$ with $MD = AM$. Then $ABDC$ is a parallelogram, so $BD = AC = 7$. In triangle $ABD$, $AD < AB + BD = 12$, and $AD = 2AM$, so $AM < 6$.",
+   "steps": [
+    "Double the median: extend $AM$ past $M$ to $D$ with $MD = AM$.",
+    "The diagonals $AD$ and $BC$ bisect each other, so $ABDC$ is a parallelogram and $BD = AC = 7$.",
+    "Triangle inequality in $ABD$: $AD < AB + BD = 5 + 7 = 12$.",
+    "$AD = 2AM$, so $AM < 6$. In general $m_{a} < \\frac{b + c}{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Can $3$, $8$ and $10$ be the sides of a triangle?",
+   "a": "Yes: $3 + 8 = 11 > 10$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Can $5$, $5$ and $10$ be the sides of a triangle?",
+   "a": "No: $5 + 5 = 10$ gives a flat figure, not a triangle.",
+   "hint": "Is the sum strictly bigger?"
+  },
+  {
+   "level": "Foundation",
+   "q": "Two sides of a triangle are $4$ and $11$. Find all whole-number values of the third side.",
+   "a": "$7 < c < 15$, so $c = 8, 9, \\dots, 14$: seven values.",
+   "hint": "Between the difference and the sum."
+  },
+  {
+   "level": "Foundation",
+   "q": "In triangle $ABC$, $AB = 9$, $BC = 4$, $CA = 7$. Which angle is the smallest?",
+   "a": "The shortest side $BC$ faces $A$, so $\\angle A$ is the smallest."
+  },
+  {
+   "level": "Core",
+   "q": "Is the triangle with sides $9$, $12$ and $16$ acute, right or obtuse?",
+   "a": "$16^{2} = 256 > 81 + 144 = 225$, so it is obtuse.",
+   "hint": "Compare the square of the longest side with the sum of the other two squares."
+  },
+  {
+   "level": "Core",
+   "q": "How many triangles with whole-number sides have perimeter $15$?",
+   "a": "With $c \\le 7$: $(1,7,7)$, $(2,6,7)$, $(3,5,7)$, $(4,4,7)$, $(3,6,6)$, $(4,5,6)$, $(5,5,5)$: $7$ triangles."
+  },
+  {
+   "level": "Core",
+   "q": "How many triangles with whole-number sides have longest side exactly $6$?",
+   "a": "Need $a \\le b \\le 6$ with $a + b > 6$. For $b = 6$: $a = 1, \\dots, 6$ (six); $b = 5$: $a = 2, \\dots, 5$ (four); $b = 4$: $a = 3, 4$ (two). Total $12$.",
+   "hint": "Fix $b$ and count the possible $a$."
+  },
+  {
+   "level": "Core",
+   "q": "$A = (1, 3)$, $B = (7, 5)$. Find the shortest path from $A$ to the $x$-axis and then to $B$.",
+   "a": "Reflect $B$ to $(7, -5)$; the distance is $\\sqrt{36 + 64} = 10$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Sides $6$, $8$ and $x$ form an acute triangle. Which whole numbers can $x$ be?",
+   "a": "If $x \\ge 8$: $x^{2} < 100$, so $x = 8, 9$. If $x < 8$: $64 < 36 + x^{2}$, so $x^{2} > 28$ and $x = 6, 7$. Answer: $6, 7, 8, 9$.",
+   "hint": "Treat $x$ as the longest side and as a shorter side separately."
+  },
+  {
+   "level": "Advanced",
+   "q": "A box is $1$ by $2$ by $4$. Find the shortest crawl on its surface between opposite corners.",
+   "a": "Unfoldings give $\\sqrt{3^{2} + 4^{2}} = 5$, $\\sqrt{5^{2} + 2^{2}} = \\sqrt{29}$ and $\\sqrt{6^{2} + 1^{2}} = \\sqrt{37}$. The shortest is $5$.",
+   "hint": "Add the two smaller sides and pair the sum with the largest."
+  },
+  {
+   "level": "Advanced",
+   "q": "Point $P$ lies inside triangle $ABC$ with $AB = AC = 10$. Show that $PB + PC < 20$.",
+   "a": "Extend $BP$ to meet $AC$ at $D$. Then $PC < PD + DC$, so $PB + PC < BD + DC < AB + AD + DC = AB + AC = 20$.",
+   "hint": "Extend $BP$ until it hits a side."
+  },
+  {
+   "level": "Olympiad",
+   "q": "The sides of a triangle are whole numbers and the perimeter is $24$. How many such triangles are there?",
+   "a": "With $c < 12$ and $c \\ge 8$: $c = 11$ gives $5$, $c = 10$ gives $4$, $c = 9$ gives $2$, $c = 8$ gives $1$. Total $12$.",
+   "hint": "Count the pairs $(a, b)$ for each longest side $c$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the sum of the two diagonals of a convex quadrilateral is less than its perimeter.",
+   "a": "Call the quadrilateral $ABCD$, with diagonals $AC$ and $BD$. By the triangle inequality $AC < AB + BC$, $AC < AD + DC$, $BD < BA + AD$ and $BD < BC + CD$. Adding all four gives $2(AC + BD) < 2(AB + BC + CD + DA)$.",
+   "hint": "Each diagonal splits the quadrilateral into two triangles."
+  }
+ ]
+}

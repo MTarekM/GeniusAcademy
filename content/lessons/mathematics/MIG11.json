@@ -1,0 +1,366 @@
+{
+ "unit": "MIG11",
+ "title": "Polygons",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Use the interior angle sum $(n - 2) \\times 180^\\circ$ and explain where it comes from",
+  "Use the exterior angle sum $360^\\circ$, and for a regular $n$-gon the angles $\\frac{360^\\circ}{n}$ and $180^\\circ - \\frac{360^\\circ}{n}$",
+  "Count diagonals with $\\frac{n(n - 3)}{2}$ and crossing points with $\\binom{n}{4}$",
+  "Find the area of a regular polygon as $\\frac{1}{2} \\times \\text{perimeter} \\times \\text{apothem}$, and the hexagon area $\\frac{3\\sqrt{3}}{2}s^{2}$",
+  "Find angles in regular polygons using isosceles triangles",
+  "Decide which combinations of regular polygons fill the space around a point"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "A polygon is a closed figure made of straight sides that do not cross. A polygon with $n$ sides is an $n$-gon. Some have names: pentagon ($5$), hexagon ($6$), heptagon ($7$), octagon ($8$), nonagon ($9$), decagon ($10$), dodecagon ($12$).\n\nA polygon is convex if every interior angle is less than $180^\\circ$; then any segment joining two of its points stays inside it. A polygon is regular if all its sides are equal and all its angles are equal. Both conditions matter. A rhombus that is not a square has equal sides but unequal angles; a rectangle that is not a square has equal angles but unequal sides. Neither is regular.\n\nFrom earlier units you need the triangle angle sum $180^\\circ$, the quadrilateral angle sum $360^\\circ$ (two triangles), the area of an equilateral triangle with side $s$, which is $\\frac{\\sqrt{3}}{4}s^{2}$, and the facts about isosceles triangles (equal sides face equal angles).\n\nEverything in this unit grows from two ideas. First, any polygon can be cut into triangles, which gives angle sums and areas. Second, walking once around a polygon you turn through one full turn, which gives the exterior angles. Most contest polygon problems are a few lines long once you pick the right one of these two ideas.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A regular polygon has perimeter $60$ and each side is $5$. How many sides does it have?",
+     "answer": "12",
+     "hint": "All sides of a regular polygon are equal.",
+     "explain": "$\\frac{60}{5} = 12$ sides: a regular dodecagon."
+    }
+   ]
+  },
+  {
+   "heading": "2. The interior angle sum",
+   "body": "Pick one vertex of a convex $n$-gon and draw every diagonal from it. These diagonals cut the polygon into triangles. How many? The vertex itself and its two neighbours give no new diagonal, so there are $n - 3$ diagonals, and they make $n - 2$ triangles. The angles of these triangles fill the polygon's angles exactly, so\n\n$$\\text{sum of interior angles} = (n - 2) \\times 180^\\circ.$$\n\nCheck the cases you know: $n = 3$ gives $180^\\circ$ and $n = 4$ gives $360^\\circ$. For a pentagon, $540^\\circ$; a hexagon, $720^\\circ$; a decagon, $8 \\times 180^\\circ = 1440^\\circ$.\n\nThe formula also works for concave polygons (you need a different way to cut them into $n - 2$ triangles, but the count is the same).\n\nFor a regular $n$-gon all the angles are equal, so each interior angle is\n\n$$\\frac{(n - 2) \\times 180^\\circ}{n}.$$\n\nIllustration: a regular hexagon has interior angle $\\frac{720^\\circ}{6} = 120^\\circ$, and a regular octagon has $\\frac{1080^\\circ}{8} = 135^\\circ$.\n\nWorking backwards is common: if the angle sum is $2340^\\circ$, then $n - 2 = 13$ and $n = 15$. If your division does not give a whole number, the angle sum is impossible.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the sum of the interior angles of a decagon, in degrees.",
+     "answer": "1440",
+     "hint": "Use $(n - 2) \\times 180$ with $n = 10$.",
+     "explain": "$8 \\times 180 = 1440$."
+    },
+    {
+     "type": "reveal",
+     "title": "Count the triangles in a hexagon",
+     "prompt": "Draw all diagonals from vertex $A$ of hexagon $ABCDEF$.",
+     "steps": [
+      "From $A$ you cannot draw a diagonal to $A$, $B$ or $F$; the diagonals go to $C$, $D$ and $E$: $3 = n - 3$ diagonals.",
+      "They cut the hexagon into triangles $ABC$, $ACD$, $ADE$, $AEF$: $4 = n - 2$ triangles.",
+      "Each triangle contributes $180^\\circ$, all inside the hexagon's angles.",
+      "Total: $4 \\times 180^\\circ = 720^\\circ$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Exterior angles add to 360 degrees",
+   "body": "At each vertex of a convex polygon, extend one side. The angle between the extension and the next side is the exterior angle. At every vertex, interior and exterior angles add to $180^\\circ$.\n\nThe key fact is\n\n$$\\text{sum of exterior angles} = 360^\\circ,$$\n\nfor every convex polygon, no matter how many sides. Picture walking around the polygon: at each corner you turn by the exterior angle, and when you are back where you started you face the same way, having made exactly one full turn. Algebra agrees: the $n$ interior plus exterior pairs total $180n$, and subtracting the interior sum $180n - 360$ leaves $360$.\n\nFor a regular $n$-gon each exterior angle is\n\n$$\\frac{360^\\circ}{n}, \\qquad \\text{so each interior angle is } 180^\\circ - \\frac{360^\\circ}{n}.$$\n\nThis is the fastest way to find $n$. Illustration: a regular polygon with interior angle $156^\\circ$ has exterior angle $24^\\circ$, so $n = \\frac{360}{24} = 15$. A regular polygon with exterior angle $20^\\circ$ has $18$ sides.\n\nA useful test: an angle can be the interior angle of a regular polygon only if $180^\\circ$ minus it divides $360^\\circ$ exactly. So $150^\\circ$ works ($n = 12$) but $130^\\circ$ does not ($\\frac{360}{50}$ is not a whole number).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Each interior angle of a regular polygon is $156^\\circ$. How many sides does it have?",
+     "answer": "15",
+     "hint": "Find the exterior angle first.",
+     "explain": "Exterior angle $= 180 - 156 = 24$, so $n = \\frac{360}{24} = 15$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these cannot be an interior angle of a regular polygon?",
+     "choices": [
+      "$150^\\circ$",
+      "$140^\\circ$",
+      "$130^\\circ$",
+      "$108^\\circ$"
+     ],
+     "answer": 2,
+     "explain": "The exterior angles would be $30^\\circ$, $40^\\circ$, $50^\\circ$, $72^\\circ$. Only $50$ does not divide $360$ ($\\frac{360}{50} = 7.2$), so $130^\\circ$ is impossible. The others give $n = 12$, $9$ and $5$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting diagonals",
+   "body": "A diagonal joins two vertices that are not neighbours. How many does an $n$-gon have?\n\nFrom each vertex you can draw a diagonal to every other vertex except itself and its two neighbours: $n - 3$ diagonals. Doing this at all $n$ vertices gives $n(n - 3)$, but each diagonal has been drawn twice, once from each end. So\n\n$$\\text{number of diagonals} = \\frac{n(n - 3)}{2}.$$\n\nA second way to see it: there are $\\binom{n}{2}$ segments joining two vertices, and $n$ of them are sides, so the diagonals number $\\binom{n}{2} - n$, which simplifies to the same formula.\n\nIllustration: a hexagon has $\\frac{6 \\times 3}{2} = 9$ diagonals, an octagon $20$, a $20$-gon $\\frac{20 \\times 17}{2} = 170$. Working backwards: if a polygon has $35$ diagonals, then $n(n - 3) = 70$, and $n = 10$ fits.\n\nHow many points inside a convex polygon are crossings of two diagonals, if no three diagonals pass through one point? Every crossing comes from four vertices (the ends of the two diagonals), and any four vertices give exactly one crossing (the two diagonals of the quadrilateral they form). So the number of crossings is $\\binom{n}{4}$. A convex octagon has $\\binom{8}{4} = 70$ crossings.\n\nCommon slip: forgetting to divide by $2$, which counts each diagonal twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many diagonals does a $20$-sided polygon have?",
+     "answer": "170",
+     "hint": "$\\frac{n(n - 3)}{2}$.",
+     "explain": "$\\frac{20 \\times 17}{2} = 170$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Area of a regular polygon",
+   "body": "Every regular polygon has a centre $O$, equally far from all the vertices (the circumradius $R$) and equally far from all the sides (the apothem, the inradius). Joining $O$ to the vertices cuts the $n$-gon into $n$ congruent isosceles triangles, each with apex angle $\\frac{360^\\circ}{n}$ at $O$ (the central angle).\n\nEach triangle has base $s$ (a side) and height equal to the apothem $a$. So the area is\n\n$$K = n \\times \\frac{1}{2}sa = \\frac{1}{2} \\times \\text{perimeter} \\times \\text{apothem}.$$\n\nThe hexagon is the friendliest case: its central angle is $60^\\circ$, so the six triangles are equilateral with side $s$, and $R = s$. Its area is\n\n$$K = 6 \\times \\frac{\\sqrt{3}}{4}s^{2} = \\frac{3\\sqrt{3}}{2}s^{2}.$$\n\nIllustration: side $4$ gives $\\frac{3\\sqrt{3}}{2} \\times 16 = 24\\sqrt{3}$. Side $6$ gives $54\\sqrt{3}$; check with the apothem: $a = 3\\sqrt{3}$ (the height of an equilateral triangle of side $6$), perimeter $36$, $\\frac{1}{2} \\times 36 \\times 3\\sqrt{3} = 54\\sqrt{3}$.\n\nThe octagon is best done by cutting the corners off a square. A regular octagon with side $s$ fits in a square of side $s + s\\sqrt{2}$, with four isosceles right triangles (legs $\\frac{s}{\\sqrt{2}}$) removed. This gives $K = 2(1 + \\sqrt{2})s^{2}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A regular hexagon has side $4$. Its area is $k\\sqrt{3}$. Find $k$.",
+     "answer": "24",
+     "hint": "Six equilateral triangles of side $4$.",
+     "explain": "Each triangle has area $\\frac{\\sqrt{3}}{4} \\times 16 = 4\\sqrt{3}$, and $6 \\times 4\\sqrt{3} = 24\\sqrt{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Angles and diagonals inside regular polygons",
+   "body": "Regular polygons are full of isosceles triangles, and that is how to find almost any angle inside them.\n\nTake three consecutive vertices $A$, $B$, $C$. Triangle $ABC$ has $AB = BC$ (two sides) and apex angle equal to the interior angle. So its base angles are each $\\frac{180^\\circ - \\text{interior}}{2} = \\frac{180^\\circ}{n}$.\n\nIllustration, the pentagon: the interior angle is $108^\\circ$, so $\\angle BAC = \\frac{180^\\circ}{5} = 36^\\circ$. The diagonals from one vertex split the $108^\\circ$ angle into three equal parts of $36^\\circ$. In general, the diagonals from one vertex of a regular $n$-gon cut its interior angle into $n - 2$ equal angles of $\\frac{180^\\circ}{n}$ each, because all vertices lie on one circle and equal sides face equal inscribed angles.\n\nDiagonal lengths in a regular hexagon with side $s$: the short diagonal (skipping one vertex) is $s\\sqrt{3}$, the long diagonal (through the centre) is $2s$. In a regular pentagon with side $s$, every diagonal has length $\\varphi s$, where $\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618$ is the golden ratio. For side $2$ the diagonal is $1 + \\sqrt{5}$.\n\nCommon slip: assuming a diagonal of a regular polygon bisects the angles at its ends; only in special cases (like the long diagonal of a hexagon) does that happen.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Angles in a regular pentagon",
+     "prompt": "Regular pentagon $ABCDE$; diagonals $AC$ and $BD$ meet at $P$. Find $\\angle APB$.",
+     "steps": [
+      "Each interior angle is $\\frac{540^\\circ}{5} = 108^\\circ$.",
+      "Triangle $ABC$ is isosceles with apex $108^\\circ$, so $\\angle BAC = 36^\\circ$.",
+      "Triangle $BCD$ gives $\\angle CBD = 36^\\circ$, so $\\angle ABD = 108^\\circ - 36^\\circ = 72^\\circ$.",
+      "In triangle $ABP$: $\\angle APB = 180^\\circ - 36^\\circ - 72^\\circ = 72^\\circ$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "A regular hexagon has side $5$. How long is its longest diagonal?",
+     "choices": [
+      "$5$",
+      "$5\\sqrt{2}$",
+      "$5\\sqrt{3}$",
+      "$10$"
+     ],
+     "answer": 3,
+     "explain": "The longest diagonal passes through the centre and is made of two radii, and the radius of a regular hexagon equals its side. So it is $2 \\times 5 = 10$. The short diagonal is $5\\sqrt{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Fitting polygons around a point",
+   "body": "When polygons tile a floor without gaps or overlaps, the angles that meet at each corner point must add to exactly $360^\\circ$. This simple rule decides which regular polygons can tile.\n\nUsing copies of one regular polygon: the interior angle must divide $360^\\circ$. The interior angles are $60^\\circ$ (triangle), $90^\\circ$ (square), $108^\\circ$ (pentagon), $120^\\circ$ (hexagon), and then $128\\frac{4}{7}^\\circ$, $135^\\circ$, and so on, always less than $180^\\circ$. Six triangles, four squares or three hexagons make $360^\\circ$; $108^\\circ$ does not divide $360^\\circ$, and anything above $120^\\circ$ would need fewer than three copies, which is impossible. So exactly three regular polygons tile alone: the triangle, the square and the hexagon.\n\nMixing regular polygons: we still need the angles at a point to add to $360^\\circ$. Illustration: a square ($90^\\circ$) and two octagons ($135^\\circ$ each) give $90 + 135 + 135 = 360$; this is the familiar bathroom-floor pattern. A triangle and two dodecagons give $60 + 150 + 150 = 360$. A square and a hexagon leave $360 - 90 - 120 = 150$, which is a dodecagon's angle.\n\nHow to use it: subtract the known angles from $360^\\circ$, then ask which regular polygon has the leftover as its interior angle, using $n = \\frac{360}{180 - \\text{angle}}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A square, a regular hexagon and one more regular polygon fit exactly around a point. How many sides does the third polygon have?",
+     "answer": "12",
+     "hint": "Find the leftover angle, then its exterior angle.",
+     "explain": "$360 - 90 - 120 = 150$. Exterior angle $30$, so $n = \\frac{360}{30} = 12$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Polygon facts appear on almost every AMC 10 and 12, usually early, and in harder disguises later.\n\n- Angle sums: $(n - 2) \\times 180^\\circ$ for the interior, $360^\\circ$ for the exterior. For regular polygons always go through the exterior angle $\\frac{360^\\circ}{n}$.\n- Diagonals: $\\frac{n(n - 3)}{2}$; crossings $\\binom{n}{4}$.\n- Areas: hexagon $\\frac{3\\sqrt{3}}{2}s^{2}$; octagon $2(1 + \\sqrt{2})s^{2}$; a regular dodecagon inscribed in a circle of radius $R$ has area exactly $3R^{2}$ (twelve triangles with two sides $R$ and angle $30^\\circ$, each of area $\\frac{1}{2}R^{2} \\times \\frac{1}{2}$).\n- Equiangular hexagons (all angles $120^\\circ$, sides $a_{1}, \\dots, a_{6}$ in order): extending every other side gives an equilateral triangle whose side can be read three ways, $a_{6} + a_{1} + a_{2} = a_{2} + a_{3} + a_{4} = a_{4} + a_{5} + a_{6}$. The hexagon's area is that big triangle minus three small equilateral corner triangles.\n- A convex polygon has at most three acute interior angles, because each acute interior angle has an exterior angle over $90^\\circ$ and the exterior angles total only $360^\\circ$.\n\nDifficulty guide: angle sums and diagonals are AMC 10 problems 1 to 10; regular polygon areas and inside angles are 10 to 18; equiangular hexagons and polygon tilings appear in the AMC 12 middle and on the AIME. Olympiad problems use regular polygons with complex numbers or rotations, which you will meet later.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Area of an equiangular hexagon",
+     "prompt": "An equiangular hexagon has sides $4, 3, 5, 2, 5, 3$ in order. Find its area.",
+     "steps": [
+      "Extend sides $1$, $3$ and $5$: they form an equilateral triangle, with the three corner triangles also equilateral (their angles are $60^\\circ$).",
+      "The corner triangles have sides $a_{2} = 3$, $a_{4} = 2$, $a_{6} = 3$.",
+      "The big triangle's side is $a_{6} + a_{1} + a_{2} = 3 + 4 + 3 = 10$ (check: $a_{2} + a_{3} + a_{4} = 10$ and $a_{4} + a_{5} + a_{6} = 10$).",
+      "Area $= \\frac{\\sqrt{3}}{4}(10^{2} - 3^{2} - 2^{2} - 3^{2}) = \\frac{\\sqrt{3}}{4} \\times 78 = \\frac{39\\sqrt{3}}{2}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $n \\times 180^\\circ$ instead of $(n - 2) \\times 180^\\circ$ for the interior angle sum.",
+  "Calling a polygon regular because its sides are equal; its angles must be equal too.",
+  "Forgetting to divide by $2$ when counting diagonals, so every diagonal is counted twice.",
+  "Solving for $n$ from the interior angle directly with messy algebra instead of using the exterior angle $\\frac{360^\\circ}{n}$.",
+  "Accepting a non-whole value of $n$: if $\\frac{360}{\\text{exterior}}$ is not a whole number, no such regular polygon exists.",
+  "Taking the radius of a regular polygon to be its side; that is true only for the hexagon."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the interior angle sum of a $12$-gon and each interior angle of a regular $12$-gon.",
+   "solution": "The sum is $(12 - 2) \\times 180^\\circ = 1800^\\circ$. For the regular one each angle is $\\frac{1800^\\circ}{12} = 150^\\circ$; check with the exterior angle $\\frac{360^\\circ}{12} = 30^\\circ$ and $180^\\circ - 30^\\circ = 150^\\circ$.",
+   "steps": [
+    "$n - 2 = 10$ triangles.",
+    "Sum $= 10 \\times 180^\\circ = 1800^\\circ$.",
+    "Each angle $= \\frac{1800^\\circ}{12} = 150^\\circ$.",
+    "Check: $180^\\circ - \\frac{360^\\circ}{12} = 150^\\circ$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Each exterior angle of a regular polygon is $20^\\circ$. How many sides does it have, and what is each interior angle?",
+   "solution": "The exterior angles add to $360^\\circ$, so $n = \\frac{360}{20} = 18$. Each interior angle is $180^\\circ - 20^\\circ = 160^\\circ$.",
+   "steps": [
+    "Exterior sum: $n \\times 20^\\circ = 360^\\circ$.",
+    "$n = 18$.",
+    "Interior $= 180^\\circ - 20^\\circ = 160^\\circ$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "The interior angles of a convex polygon add to $2340^\\circ$. How many sides and how many diagonals does it have?",
+   "solution": "$(n - 2) \\times 180 = 2340$ gives $n - 2 = 13$ and $n = 15$. Diagonals: $\\frac{15 \\times 12}{2} = 90$.",
+   "steps": [
+    "$\\frac{2340}{180} = 13 = n - 2$.",
+    "$n = 15$.",
+    "Diagonals $= \\frac{n(n - 3)}{2} = \\frac{15 \\times 12}{2} = 90$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A regular polygon has $35$ diagonals. Find each interior angle.",
+   "solution": "$\\frac{n(n - 3)}{2} = 35$ means $n(n - 3) = 70 = 10 \\times 7$, so $n = 10$. Each exterior angle is $36^\\circ$, so each interior angle is $144^\\circ$.",
+   "steps": [
+    "$n(n - 3) = 70$.",
+    "Try factor pairs that differ by $3$: $10 \\times 7$.",
+    "$n = 10$, exterior $\\frac{360^\\circ}{10} = 36^\\circ$.",
+    "Interior $= 144^\\circ$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A regular hexagon has side $6$. Find its area, its short diagonal and its long diagonal.",
+   "solution": "Six equilateral triangles of side $6$ give area $6 \\times \\frac{\\sqrt{3}}{4} \\times 36 = 54\\sqrt{3}$. The long diagonal is two radii, $12$. The short diagonal spans two sides with a $120^\\circ$ angle between them; it is twice the height of an equilateral triangle of side $6$, so $2 \\times 3\\sqrt{3} = 6\\sqrt{3}$.",
+   "steps": [
+    "Hexagon $=$ six equilateral triangles with side $s = R = 6$.",
+    "Area $= \\frac{3\\sqrt{3}}{2} \\times 36 = 54\\sqrt{3}$.",
+    "Long diagonal $= 2s = 12$.",
+    "Short diagonal $= s\\sqrt{3} = 6\\sqrt{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the area of a regular octagon with side $2$.",
+   "solution": "Place the octagon in a square by restoring the four cut-off corners. Each corner is an isosceles right triangle with hypotenuse $2$, so its legs are $\\sqrt{2}$ and its area is $1$. The square's side is $\\sqrt{2} + 2 + \\sqrt{2} = 2 + 2\\sqrt{2}$, with area $(2 + 2\\sqrt{2})^{2} = 12 + 8\\sqrt{2}$. The octagon is $12 + 8\\sqrt{2} - 4 = 8 + 8\\sqrt{2}$, matching $2(1 + \\sqrt{2}) \\times 4$.",
+   "steps": [
+    "Corner triangles: hypotenuse $2$, legs $\\sqrt{2}$, area $1$ each.",
+    "Square side $= 2 + 2\\sqrt{2}$.",
+    "Square area $= 4 + 8\\sqrt{2} + 8 = 12 + 8\\sqrt{2}$.",
+    "Octagon $= 12 + 8\\sqrt{2} - 4 = 8 + 8\\sqrt{2} \\approx 19.31$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In regular pentagon $ABCDE$, diagonals $AC$ and $BD$ cross at $P$. Find $\\angle APB$ and $\\angle ACE$.",
+   "solution": "From the isosceles triangles, $\\angle BAC = 36^\\circ$ and $\\angle ABD = 108^\\circ - 36^\\circ = 72^\\circ$, so $\\angle APB = 180^\\circ - 36^\\circ - 72^\\circ = 72^\\circ$. The two diagonals from $C$ split the $108^\\circ$ angle at $C$ into three angles of $36^\\circ$, and $\\angle ACE$ is the middle one: $36^\\circ$.",
+   "steps": [
+    "Interior angle $108^\\circ$; base angles of triangle $ABC$ are $36^\\circ$.",
+    "$\\angle ABD = 108^\\circ - \\angle CBD = 72^\\circ$.",
+    "$\\angle APB = 72^\\circ$.",
+    "At $C$: $\\angle BCA = \\angle ACE = \\angle ECD = 36^\\circ$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Can regular pentagons and some other regular polygon fill the space around a point, using two pentagons?",
+   "solution": "Two pentagons use $2 \\times 108^\\circ = 216^\\circ$, leaving $144^\\circ$. That is the interior angle of a regular decagon ($180 - 144 = 36$ and $\\frac{360}{36} = 10$). So two pentagons and a decagon fit around a point.",
+   "steps": [
+    "Pentagon angle $108^\\circ$; two make $216^\\circ$.",
+    "Leftover $360^\\circ - 216^\\circ = 144^\\circ$.",
+    "Exterior angle $36^\\circ$ gives $n = 10$.",
+    "Answer: yes, with one regular decagon."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "An equiangular hexagon has sides $5, 2, 4, 3, x, y$ in that order. Find $x$, $y$ and the area.",
+   "solution": "In an equiangular hexagon, $a_{1} + a_{2} = a_{4} + a_{5}$ and $a_{2} + a_{3} = a_{5} + a_{6}$ (opposite directions must cancel). So $x = 5 + 2 - 3 = 4$ and $y = 2 + 4 - 4 = 2$. Extending sides $1, 3, 5$ makes an equilateral triangle of side $a_{6} + a_{1} + a_{2} = 2 + 5 + 2 = 9$, with corner triangles of sides $2$, $3$, $2$. Area $= \\frac{\\sqrt{3}}{4}(81 - 4 - 9 - 4) = 16\\sqrt{3}$.",
+   "steps": [
+    "Closing the hexagon: $a_{1} + a_{2} = a_{4} + a_{5}$ gives $x = 4$.",
+    "$a_{2} + a_{3} = a_{5} + a_{6}$ gives $y = 2$; check $a_{3} + a_{4} = a_{6} + a_{1} = 7$.",
+    "Big triangle side $2 + 5 + 2 = 9$.",
+    "Corners: sides $a_{2} = 2$, $a_{4} = 3$, $a_{6} = 2$.",
+    "Area $= \\frac{\\sqrt{3}}{4} \\times 64 = 16\\sqrt{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A regular dodecagon is inscribed in a circle of radius $R$. Show that its area is $3R^{2}$.",
+   "solution": "Join the centre to the $12$ vertices: twelve isosceles triangles with two sides $R$ and apex angle $30^\\circ$. Take one triangle with base along a radius $OA$: the height from the other vertex $B$ to line $OA$ is $R \\sin 30^\\circ = \\frac{R}{2}$ (a $30$-$60$-$90$ triangle). So each triangle has area $\\frac{1}{2} \\times R \\times \\frac{R}{2} = \\frac{R^{2}}{4}$, and twelve of them give $3R^{2}$.",
+   "steps": [
+    "Central angle $\\frac{360^\\circ}{12} = 30^\\circ$.",
+    "Use $OA$ as the base, length $R$.",
+    "Height from $B$: half of $OB$, that is $\\frac{R}{2}$.",
+    "One triangle: $\\frac{R^{2}}{4}$; twelve: $3R^{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the interior angle sum of a heptagon.",
+   "a": "$5 \\times 180^\\circ = 900^\\circ$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find each interior angle of a regular nonagon.",
+   "a": "Exterior $\\frac{360^\\circ}{9} = 40^\\circ$, interior $140^\\circ$.",
+   "hint": "Use the exterior angle."
+  },
+  {
+   "level": "Foundation",
+   "q": "Each exterior angle of a regular polygon is $30^\\circ$. How many sides?",
+   "a": "$\\frac{360}{30} = 12$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many diagonals does an octagon have?",
+   "a": "$\\frac{8 \\times 5}{2} = 20$."
+  },
+  {
+   "level": "Core",
+   "q": "The interior angles of a polygon add to $1980^\\circ$. How many sides does it have?",
+   "a": "$\\frac{1980}{180} = 11 = n - 2$, so $n = 13$."
+  },
+  {
+   "level": "Core",
+   "q": "Each interior angle of a regular polygon is $5$ times each exterior angle. How many sides does it have?",
+   "a": "Interior $+$ exterior $= 180^\\circ$ and interior $= 5 \\times$ exterior, so the exterior angle is $30^\\circ$ and $n = 12$.",
+   "hint": "Write $6e = 180^\\circ$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the area of a regular hexagon with side $10$.",
+   "a": "$\\frac{3\\sqrt{3}}{2} \\times 100 = 150\\sqrt{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "A convex polygon has $44$ diagonals. How many sides does it have?",
+   "a": "$n(n - 3) = 88 = 11 \\times 8$, so $n = 11$.",
+   "hint": "Look for two factors of $88$ that differ by $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In regular pentagon $ABCDE$, find $\\angle ACE$.",
+   "a": "The diagonals $CA$ and $CE$ split the $108^\\circ$ angle at $C$ into three angles of $36^\\circ$; $\\angle ACE$ is the middle one, $36^\\circ$.",
+   "hint": "Find the base angles of triangle $BCA$ first."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many points inside a convex heptagon are crossings of two diagonals, if no three diagonals meet at one point?",
+   "a": "$\\binom{7}{4} = 35$: each set of four vertices gives one crossing.",
+   "hint": "A crossing is decided by four vertices."
+  },
+  {
+   "level": "Advanced",
+   "q": "Regular hexagon $ABCDEF$ has side $2$. Find the area of triangle $ACE$.",
+   "a": "The hexagon has area $\\frac{3\\sqrt{3}}{2} \\times 4 = 6\\sqrt{3}$. Triangle $ACE$ is equilateral with side $2\\sqrt{3}$, area $\\frac{\\sqrt{3}}{4} \\times 12 = 3\\sqrt{3}$: exactly half the hexagon."
+  },
+  {
+   "level": "Advanced",
+   "q": "A convex polygon has one interior angle of $100^\\circ$ and all the others equal to $140^\\circ$. How many sides does it have?",
+   "a": "Exterior angles: one of $80^\\circ$ and the rest $40^\\circ$. $80 + 40(n - 1) = 360$ gives $n - 1 = 7$, so $n = 8$.",
+   "hint": "Work with exterior angles."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that a convex polygon has at most three acute interior angles.",
+   "a": "An acute interior angle has an exterior angle greater than $90^\\circ$. Four of them would make the exterior sum greater than $360^\\circ$, but the exterior angles of a convex polygon add to exactly $360^\\circ$ (and none is negative). So at most three interior angles are acute.",
+   "hint": "Translate acute interior angles into large exterior angles."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A regular dodecagon is inscribed in a circle of radius $2$. Find its area.",
+   "a": "Area $= 3R^{2} = 3 \\times 4 = 12$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "An equiangular hexagon has sides $4, 3, 5, 2, x, y$ in order. Find $x$, $y$ and the area.",
+   "a": "$x = 4 + 3 - 2 = 5$ and $y = 3 + 5 - 5 = 3$. Big triangle side $3 + 4 + 3 = 10$, corners $3, 2, 3$: area $\\frac{\\sqrt{3}}{4}(100 - 9 - 4 - 9) = \\frac{39\\sqrt{3}}{2}$.",
+   "hint": "Use $a_{1} + a_{2} = a_{4} + a_{5}$ and $a_{2} + a_{3} = a_{5} + a_{6}$."
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+{
+ "unit": "MIG21",
+ "title": "More coordinate geometry: distance to a line, areas and the shoelace formula",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Compute the distance from $(x_{0}, y_{0})$ to $ax + by + c = 0$ as $\\frac{|ax_{0} + by_{0} + c|}{\\sqrt{a^{2} + b^{2}}}$",
+  "Find the distance between parallel lines and the foot of the perpendicular from a point",
+  "Find the area of a triangle from coordinates by boxing it in a rectangle",
+  "Apply the shoelace formula to triangles and polygons, listing vertices in order",
+  "Use area to test collinearity and to find an unknown coordinate"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the last unit you met the coordinate plane: points as pairs $(x, y)$, the distance formula, slopes and equations of lines. This unit adds three tools that appear in almost every coordinate problem in AMC 10 and AMC 12: the distance from a point to a line, the area of a triangle from its corners, and the shoelace formula for any polygon.\n\nQuick recap. The distance between $(x_{1}, y_{1})$ and $(x_{2}, y_{2})$ is $\\sqrt{(x_{2} - x_{1})^{2} + (y_{2} - y_{1})^{2}}$; it is just Pythagoras on the horizontal and vertical gaps. The slope of a line is rise over run. Two lines are perpendicular when their slopes multiply to $-1$. Any line can be written in the general form $ax + by + c = 0$; for example $y = 2x + 1$ becomes $2x - y + 1 = 0$.\n\nThe general form matters in this unit, because the distance formula uses $a$, $b$ and $c$ directly. Practise turning lines into that form: move everything to one side so that the right side is $0$.\n\nSmall illustration: the line through $(0, 3)$ and $(4, 0)$ has slope $-\\frac{3}{4}$ and equation $y = -\\frac{3}{4}x + 3$. Multiply by $4$: $4y = -3x + 12$, so $3x + 4y - 12 = 0$. Clearing fractions like this makes later arithmetic much cleaner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $y = 3x - 5$ in the form $ax + by + c = 0$ with $a = 3$. What is $c$?",
+     "answer": "-5",
+     "hint": "Move $y$ to the right side.",
+     "explain": "$y = 3x - 5$ gives $0 = 3x - y - 5$, so $a = 3$, $b = -1$, $c = -5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Distance from a point to a line",
+   "body": "The distance from a point to a line always means the shortest distance. Picture dropping a stone from the point straight onto the line: the shortest path meets the line at a right angle. Any slanted path is the hypotenuse of a right triangle, so it is longer.\n\nFor a point $(x_{0}, y_{0})$ and a line $ax + by + c = 0$ there is a ready-made formula:\n\n$$d = \\frac{|ax_{0} + by_{0} + c|}{\\sqrt{a^{2} + b^{2}}}$$\n\nRead it in words: put the point into the left side of the line's equation, take the absolute value, and divide by the length $\\sqrt{a^{2} + b^{2}}$.\n\nIllustration: the distance from the origin to $3x + 4y - 10 = 0$ is $\\frac{|0 + 0 - 10|}{\\sqrt{9 + 16}} = \\frac{10}{5} = 2$.\n\nNotice two things. If the point is on the line, the top is $0$, so the distance is $0$, as it should be. And if you multiply the whole equation by $2$, both the top and the bottom double, so the answer does not change. That is a good sign the formula measures something about the line itself, not about how you wrote it.\n\nCommon slip: forgetting to put the line in the form with $0$ on one side. For $y = 2x + 1$ you must use $2x - y + 1 = 0$, not $2x - y = 1$ with $c = 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the distance from $(2, 3)$ to the line $3x + 4y - 8 = 0$.",
+     "answer": "2",
+     "hint": "Top: $3 \\times 2 + 4 \\times 3 - 8$. Bottom: $\\sqrt{3^{2} + 4^{2}}$.",
+     "explain": "$\\frac{|6 + 12 - 8|}{5} = \\frac{10}{5} = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the distance from $(1, 1)$ to the line $y = 2x + 4$?",
+     "choices": [
+      "$\\frac{5}{\\sqrt{5}} = \\sqrt{5}$",
+      "$\\frac{3}{\\sqrt{5}}$",
+      "$5$",
+      "$\\frac{7}{\\sqrt{5}}$"
+     ],
+     "answer": 0,
+     "explain": "Rewrite the line as $2x - y + 4 = 0$. Then $\\frac{|2 - 1 + 4|}{\\sqrt{4 + 1}} = \\frac{5}{\\sqrt{5}} = \\sqrt{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Why the formula works",
+   "body": "You should never use a formula you could not rebuild. Here is a short reason using areas, which also teaches a trick we use again later.\n\nTake the line $ax + by + c = 0$ with $a$ and $b$ both nonzero, and the point $P = (x_{0}, y_{0})$. Draw a horizontal line through $P$ and a vertical line through $P$. They hit the given line at points $H$ and $V$, making a right triangle $PHV$ with the right angle at $P$. The distance $d$ we want is the height of this triangle from $P$ onto the hypotenuse $HV$.\n\nThe horizontal gap from $P$ to $H$: on the line, $x = \\frac{-by_{0} - c}{a}$, so $PH = \\frac{|ax_{0} + by_{0} + c|}{|a|}$. In the same way $PV = \\frac{|ax_{0} + by_{0} + c|}{|b|}$. Call $k = |ax_{0} + by_{0} + c|$.\n\nTwice the area of the right triangle equals leg times leg, and also hypotenuse times height. So $d \\times HV = PH \\times PV$. Using Pythagoras, $HV = k\\sqrt{\\frac{1}{a^{2}} + \\frac{1}{b^{2}}} = \\frac{k\\sqrt{a^{2} + b^{2}}}{|ab|}$. Divide: $d = \\frac{k^{2}/|ab|}{k\\sqrt{a^{2} + b^{2}}/|ab|} = \\frac{k}{\\sqrt{a^{2} + b^{2}}}$.\n\nSmall check: the point $(4, 4)$ and the line $x + y - 4 = 0$. Here $PH = PV = 4$, the hypotenuse is $4\\sqrt{2}$, and the height is $\\frac{16}{4\\sqrt{2}} = 2\\sqrt{2}$. The formula gives $\\frac{|4 + 4 - 4|}{\\sqrt{2}} = 2\\sqrt{2}$. They agree.\n\nWhen $a$ or $b$ is $0$ the line is vertical or horizontal and the distance is just a difference of coordinates, which the formula also gives.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Rebuild the proof",
+     "prompt": "Point $P = (x_{0}, y_{0})$, line $ax + by + c = 0$. Try to say each step before you open it.",
+     "steps": [
+      "Draw a horizontal and a vertical line through $P$; they meet the given line at $H$ and $V$.",
+      "Triangle $PHV$ has a right angle at $P$, and the distance $d$ is its height onto $HV$.",
+      "With $k = |ax_{0} + by_{0} + c|$, the legs are $PH = \\frac{k}{|a|}$ and $PV = \\frac{k}{|b|}$.",
+      "By Pythagoras, $HV = \\frac{k\\sqrt{a^{2} + b^{2}}}{|ab|}$.",
+      "Twice the area two ways: $d \\times HV = PH \\times PV$.",
+      "Solve: $d = \\frac{k}{\\sqrt{a^{2} + b^{2}}}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A horizontal line and a vertical line through $P$ meet a line at $H$ and $V$ with $PH = 6$ and $PV = 8$. How far is $P$ from that line?",
+     "answer": "4.8",
+     "hint": "Hypotenuse first, then height = leg times leg over hypotenuse.",
+     "explain": "$HV = 10$, so $d = \\frac{6 \\times 8}{10} = 4.8$.",
+     "accept": [
+      "24/5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Parallel lines and the foot of the perpendicular",
+   "body": "Two parallel lines can always be written with the same $a$ and $b$: $ax + by + c_{1} = 0$ and $ax + by + c_{2} = 0$. Pick any point on the first line and measure its distance to the second. The answer is always\n\n$$d = \\frac{|c_{1} - c_{2}|}{\\sqrt{a^{2} + b^{2}}}$$\n\nWhy: a point on the first line has $ax_{0} + by_{0} = -c_{1}$, so the top of the distance formula becomes $|-c_{1} + c_{2}|$.\n\nIllustration: $5x - 12y + 3 = 0$ and $5x - 12y - 23 = 0$ are $\\frac{|3 - (-23)|}{13} = \\frac{26}{13} = 2$ apart. Warning: first make $a$ and $b$ match. The lines $x + y = 1$ and $2x + 2y = 7$ must be written as $2x + 2y - 2 = 0$ and $2x + 2y - 7 = 0$, giving $\\frac{5}{\\sqrt{8}}$.\n\nSometimes you need the foot of the perpendicular itself, not just its distance. The vector $(a, b)$ points straight across the line $ax + by + c = 0$, at right angles to it. So the foot is found by walking from $P$ in the direction $(a, b)$:\n\n$$F = (x_{0}, y_{0}) - t(a, b), \\quad t = \\frac{ax_{0} + by_{0} + c}{a^{2} + b^{2}}$$\n\nExample: from $P = (5, 5)$ to $x + 2y - 5 = 0$: $t = \\frac{5 + 10 - 5}{5} = 2$, so $F = (5 - 2, 5 - 4) = (3, 1)$. Check: $3 + 2 - 5 = 0$, so $F$ is on the line. The distance $PF = \\sqrt{4 + 16} = 2\\sqrt{5}$, and the formula gives $\\frac{10}{\\sqrt{5}} = 2\\sqrt{5}$ too.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How far apart are the parallel lines $3x + 4y + 7 = 0$ and $3x + 4y - 8 = 0$?",
+     "answer": "3",
+     "hint": "Same $a$ and $b$ already. Use $\\frac{|c_{1} - c_{2}|}{\\sqrt{a^{2} + b^{2}}}$.",
+     "explain": "$\\frac{|7 - (-8)|}{5} = \\frac{15}{5} = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Area of a triangle from coordinates",
+   "body": "Before any formula, here is a method you can always fall back on: box the triangle. Draw the smallest rectangle with horizontal and vertical sides that contains the triangle. Its area is easy. Around the triangle you then see up to three right triangles, each with horizontal and vertical legs, whose areas are also easy. Subtract them.\n\nIllustration: $A = (1, 2)$, $B = (7, 4)$, $C = (3, 9)$. The box runs from $x = 1$ to $x = 7$ and from $y = 2$ to $y = 9$, so its area is $6 \\times 7 = 42$. The three corner triangles have legs $6, 2$ (area $6$), $4, 5$ (area $10$) and $2, 7$ (area $7$). The triangle's area is $42 - 6 - 10 - 7 = 19$.\n\nWhen one side is horizontal or vertical, it is even easier: use base times height over two. For $(0, 0)$, $(6, 0)$, $(2, 5)$ the base is $6$ along the $x$-axis and the height is $5$, so the area is $15$.\n\nBoxing is slow but almost impossible to get wrong, which makes it the perfect way to check the faster formula in the next section. The common slip is to subtract the wrong pieces; sketch the box and shade what you remove.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Box a triangle",
+     "prompt": "Find the area of the triangle with vertices $(0, 1)$, $(5, 0)$ and $(4, 4)$.",
+     "steps": [
+      "The box runs from $x = 0$ to $5$ and $y = 0$ to $4$: area $5 \\times 4 = 20$.",
+      "Corner triangle at the bottom, between $(0, 1)$ and $(5, 0)$: legs $5$ and $1$, area $2.5$.",
+      "Right side, between $(5, 0)$ and $(4, 4)$: legs $1$ and $4$, area $2$.",
+      "Top-left, between $(4, 4)$ and $(0, 1)$: legs $4$ and $3$, area $6$.",
+      "Triangle area $= 20 - 2.5 - 2 - 6 = 9.5$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "The triangle with vertices $(0, 0)$, $(8, 0)$ and $(3, 6)$ has area:",
+     "choices": [
+      "$48$",
+      "$24$",
+      "$18$",
+      "$30$"
+     ],
+     "answer": 1,
+     "explain": "The base along the $x$-axis is $8$ and the height is $6$, so the area is $\\frac{8 \\times 6}{2} = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The shoelace formula",
+   "body": "List the vertices of a polygon in order around it: $(x_{1}, y_{1}), (x_{2}, y_{2}), \\dots, (x_{n}, y_{n})$, and then repeat the first one at the end. Multiply diagonally: each $x$ with the next $y$, minus each $y$ with the next $x$. Add up, take the absolute value and halve:\n\n$$\\text{Area} = \\frac{1}{2}\\left|\\sum_{i=1}^{n} (x_{i}y_{i+1} - x_{i+1}y_{i})\\right|$$\n\nThe name comes from writing the coordinates in two columns: the criss-cross lines look like laces on a shoe.\n\nIllustration with the triangle from section 5, $(1, 2)$, $(7, 4)$, $(3, 9)$: the three terms are $1 \\times 4 - 7 \\times 2 = -10$, $7 \\times 9 - 3 \\times 4 = 51$ and $3 \\times 2 - 1 \\times 9 = -3$. The sum is $38$, and the area is $19$, matching the boxing method.\n\nWhy it works: each term $x_{i}y_{i+1} - x_{i+1}y_{i}$ is twice the signed area of the triangle formed by the origin and one edge. Going all the way round, the pieces outside the polygon are counted once positive and once negative, so they cancel, and only the polygon's area remains.\n\nThe rule that matters most: go around the polygon in order, either direction. If you jump across, the shape you are measuring crosses itself and the answer is wrong. Going clockwise instead of anticlockwise only changes the sign, which the absolute value removes.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Shoelace a quadrilateral",
+     "prompt": "Find the area of the quadrilateral with vertices $(0, 0)$, $(5, 1)$, $(6, 6)$, $(1, 4)$ in that order.",
+     "steps": [
+      "Write the list again with $(0, 0)$ repeated at the end.",
+      "$0 \\times 1 - 5 \\times 0 = 0$.",
+      "$5 \\times 6 - 6 \\times 1 = 24$.",
+      "$6 \\times 4 - 1 \\times 6 = 18$.",
+      "$1 \\times 0 - 0 \\times 4 = 0$.",
+      "Sum $= 42$, so the area is $\\frac{42}{2} = 21$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Use the shoelace formula to find the area of the triangle with vertices $(2, 1)$, $(6, 3)$, $(4, 7)$.",
+     "answer": "10",
+     "hint": "Terms: $x_{1}y_{2} - x_{2}y_{1}$, then $x_{2}y_{3} - x_{3}y_{2}$, then $x_{3}y_{1} - x_{1}y_{3}$.",
+     "explain": "$2 \\times 3 - 6 \\times 1 = 0$, $6 \\times 7 - 4 \\times 3 = 30$, $4 \\times 1 - 2 \\times 7 = -10$. Sum $20$, area $10$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Zero area, unknown corners and contest corner",
+   "body": "Three points lie on one line exactly when the triangle they form has area $0$. So the shoelace sum gives a quick collinearity test. For $(1, 2)$, $(3, 6)$, $(5, 10)$: $1 \\times 6 - 3 \\times 2 = 0$, $3 \\times 10 - 5 \\times 6 = 0$, $5 \\times 2 - 1 \\times 10 = 0$. The sum is $0$, so the points are collinear (indeed all lie on $y = 2x$).\n\nWith one vertex at the origin the triangle formula is tiny: for $O$, $(a, b)$, $(c, d)$ the area is $\\frac{1}{2}|ad - bc|$. That makes unknowns easy. If $O$, $(4, 1)$ and $(k, 5)$ form a triangle of area $9$, then $|20 - k| = 18$, so $k = 2$ or $k = 38$. Remember both signs of the absolute value.\n\nA nice consequence: if all corners have integer coordinates, the shoelace sum is an integer, so the area is a whole number or a half. A lattice triangle can never have area $\\frac{1}{3}$.\n\nIn contests these tools show up in three ways. AMC 10 often asks for the area of a polygon given by coordinates, or for a region cut out by lines: find the corners, then shoelace. AMC 12 adds distance to a line inside circle problems, such as a circle tangent to a line, where the radius equals the distance from the centre to the line. AIME problems combine them with algebra, for example a point moving on a line so that an area or distance takes a given value. Difficulty: the first kind is early AMC 10, the last kind is mid AIME.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $k$ so that $(0, 1)$, $(2, 5)$ and $(4, k)$ are collinear.",
+     "answer": "9",
+     "hint": "Set the shoelace sum equal to $0$, or match slopes.",
+     "explain": "The slope from $(0, 1)$ to $(2, 5)$ is $2$, so the next point two steps on is $(4, 9)$. Shoelace: $0 \\times 5 - 2 \\times 1 = -2$, $2k - 20$, $4 \\times 1 - 0 \\times k = 4$; sum $2k - 18 = 0$ gives $k = 9$."
+    },
+    {
+     "type": "mcq",
+     "q": "A circle has centre $(2, 1)$ and touches the line $3x - 4y + 8 = 0$. Its radius is:",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$\\frac{10}{3}$",
+      "$10$"
+     ],
+     "answer": 1,
+     "explain": "The radius is the distance from the centre to the tangent line: $\\frac{|6 - 4 + 8|}{5} = \\frac{10}{5} = 2$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $c$ from a line still written as $ax + by = c$ instead of moving everything to one side first.",
+  "Forgetting the absolute value in the distance formula and reporting a negative distance.",
+  "Comparing parallel lines whose $a$ and $b$ have not been made equal before using $\\frac{|c_{1} - c_{2}|}{\\sqrt{a^{2} + b^{2}}}$.",
+  "Listing polygon vertices out of order in the shoelace formula, which measures a crossed shape instead.",
+  "Forgetting to halve the shoelace sum.",
+  "Solving $|20 - k| = 18$ and keeping only one of the two answers."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the distance from $(2, 3)$ to the line $3x + 4y - 8 = 0$.",
+   "solution": "The line is already in the form $ax + by + c = 0$ with $a = 3$, $b = 4$, $c = -8$. Substituting the point gives $6 + 12 - 8 = 10$. The bottom is $\\sqrt{9 + 16} = 5$. So the distance is $\\frac{10}{5} = 2$.",
+   "steps": [
+    "Identify $a = 3$, $b = 4$, $c = -8$.",
+    "Top: $|3 \\times 2 + 4 \\times 3 - 8| = 10$.",
+    "Bottom: $\\sqrt{3^{2} + 4^{2}} = 5$.",
+    "Distance $= 2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the area of the triangle with vertices $(0, 0)$, $(6, 0)$ and $(2, 5)$.",
+   "solution": "The side from $(0, 0)$ to $(6, 0)$ lies on the $x$-axis, so take it as the base, length $6$. The third vertex is $5$ units above the axis, so the height is $5$. Area $= \\frac{6 \\times 5}{2} = 15$.",
+   "steps": [
+    "Base on the $x$-axis: length $6$.",
+    "Height: the $y$-coordinate of $(2, 5)$, which is $5$.",
+    "Area $= \\frac{1}{2} \\times 6 \\times 5 = 15$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the distance from $(1, -2)$ to the line $y = 4$.",
+   "solution": "The line $y = 4$ is horizontal, so the shortest path is vertical. The gap in $y$ is $4 - (-2) = 6$. The formula agrees: the line is $0x + 1y - 4 = 0$, giving $\\frac{|-2 - 4|}{1} = 6$.",
+   "steps": [
+    "A horizontal line: measure straight up.",
+    "Gap $= 4 - (-2) = 6$.",
+    "Check with the formula: $\\frac{|0 - 2 - 4|}{\\sqrt{0 + 1}} = 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the distance between the parallel lines $5x - 12y + 3 = 0$ and $5x - 12y - 23 = 0$.",
+   "solution": "Both lines have $a = 5$ and $b = -12$, so the parallel-line formula applies directly: $\\frac{|3 - (-23)|}{\\sqrt{25 + 144}} = \\frac{26}{13} = 2$.",
+   "steps": [
+    "Check that $a$ and $b$ match: $5$ and $-12$ in both.",
+    "$|c_{1} - c_{2}| = |3 + 23| = 26$.",
+    "$\\sqrt{5^{2} + 12^{2}} = 13$.",
+    "Distance $= 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area of the triangle with vertices $(1, 2)$, $(7, 4)$, $(3, 9)$ by the shoelace formula.",
+   "solution": "Going round in the given order: $1 \\times 4 - 7 \\times 2 = -10$, then $7 \\times 9 - 3 \\times 4 = 51$, then $3 \\times 2 - 1 \\times 9 = -3$. The sum is $38$, so the area is $19$. The boxing method in section 5 gave the same answer.",
+   "steps": [
+    "Repeat $(1, 2)$ at the end of the list.",
+    "First term: $1 \\times 4 - 7 \\times 2 = -10$.",
+    "Second: $7 \\times 9 - 3 \\times 4 = 51$.",
+    "Third: $3 \\times 2 - 1 \\times 9 = -3$.",
+    "Area $= \\frac{|38|}{2} = 19$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the distance from $(3, -1)$ to the line $y = 2x + 1$.",
+   "solution": "Rewrite the line as $2x - y + 1 = 0$. Then the top is $|2 \\times 3 - (-1) + 1| = 8$ and the bottom is $\\sqrt{4 + 1} = \\sqrt{5}$. The distance is $\\frac{8}{\\sqrt{5}} = \\frac{8\\sqrt{5}}{5} \\approx 3.58$.",
+   "steps": [
+    "General form: $2x - y + 1 = 0$.",
+    "Top: $|6 + 1 + 1| = 8$.",
+    "Bottom: $\\sqrt{5}$.",
+    "Distance $= \\frac{8\\sqrt{5}}{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the foot of the perpendicular from $(5, 5)$ to the line $x + 2y - 5 = 0$, and the distance.",
+   "solution": "The direction $(1, 2)$ is perpendicular to the line. Walk from $P$ by $t(1, 2)$ with $t = \\frac{5 + 10 - 5}{1 + 4} = 2$. So the foot is $(5 - 2, 5 - 4) = (3, 1)$, which satisfies $3 + 2 - 5 = 0$. The distance is $\\sqrt{2^{2} + 4^{2}} = 2\\sqrt{5}$, matching $\\frac{10}{\\sqrt{5}}$.",
+   "steps": [
+    "Perpendicular direction: $(a, b) = (1, 2)$.",
+    "$t = \\frac{ax_{0} + by_{0} + c}{a^{2} + b^{2}} = \\frac{10}{5} = 2$.",
+    "Foot $= (5, 5) - 2(1, 2) = (3, 1)$.",
+    "Check it lies on the line, then $PF = 2\\sqrt{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The triangle with vertices $O = (0, 0)$, $A = (4, 1)$ and $B = (k, 5)$ has area $9$. Find all possible $k$.",
+   "solution": "With one vertex at the origin, the area is $\\frac{1}{2}|4 \\times 5 - k \\times 1| = \\frac{1}{2}|20 - k|$. Setting this equal to $9$ gives $|20 - k| = 18$, so $20 - k = 18$ or $20 - k = -18$. Hence $k = 2$ or $k = 38$.",
+   "steps": [
+    "Area with a vertex at $O$: $\\frac{1}{2}|ad - bc|$.",
+    "Here $\\frac{1}{2}|20 - k| = 9$.",
+    "$|20 - k| = 18$.",
+    "$k = 2$ or $k = 38$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A point $P = (t, t)$ lies on the line $y = x$. For which $t$ does triangle $PAB$ with $A = (1, 0)$ and $B = (5, 3)$ have area $6$?",
+   "solution": "Shoelace with $A$, $B$, $P$: $1 \\times 3 - 5 \\times 0 = 3$, then $5t - 3t = 2t$, then $t \\times 0 - 1 \\times t = -t$. The sum is $3 + t$, so the area is $\\frac{|3 + t|}{2}$. Setting it to $6$ gives $|t + 3| = 12$, so $t = 9$ or $t = -15$.",
+   "steps": [
+    "Order $A$, $B$, $P$ and apply the shoelace formula.",
+    "Terms: $3$, $2t$, $-t$.",
+    "Area $= \\frac{|t + 3|}{2}$.",
+    "$|t + 3| = 12$, so $t = 9$ or $t = -15$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the centre and radius of the circle inscribed in the triangle with vertices $(0, 0)$, $(8, 0)$ and $(0, 6)$.",
+   "solution": "The incircle touches both axes, so its centre is $(r, r)$. The third side runs through $(8, 0)$ and $(0, 6)$, which is $3x + 4y - 24 = 0$. The centre must also be $r$ away from this line: $\\frac{|3r + 4r - 24|}{5} = r$, so $|7r - 24| = 5r$. Either $7r - 24 = 5r$, giving $r = 12$, or $24 - 7r = 5r$, giving $r = 2$. The centre $(12, 12)$ lies outside the triangle (it is an excircle centre), so the incircle has centre $(2, 2)$ and radius $2$. Check with $r = \\frac{\\text{area}}{s} = \\frac{24}{12} = 2$.",
+   "steps": [
+    "Touching both axes means centre $(r, r)$.",
+    "Third side: $3x + 4y - 24 = 0$.",
+    "Distance condition: $|7r - 24| = 5r$.",
+    "Solutions $r = 2$ or $r = 12$; only $r = 2$ is inside.",
+    "Check with area over semi-perimeter: $\\frac{24}{12} = 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that a triangle whose three vertices have integer coordinates has area at least $\\frac{1}{2}$, unless the points are collinear.",
+   "solution": "Shift the triangle so that one vertex is the origin; shifting by whole numbers keeps all coordinates integers and does not change the area. The other vertices are $(a, b)$ and $(c, d)$ with integers, and the area is $\\frac{1}{2}|ad - bc|$. The number $ad - bc$ is an integer. If it is $0$ the points are collinear. Otherwise its absolute value is at least $1$, so the area is at least $\\frac{1}{2}$. The triangle $(0, 0)$, $(1, 0)$, $(0, 1)$ shows that $\\frac{1}{2}$ is reached.",
+   "steps": [
+    "Translate one vertex to the origin.",
+    "Area $= \\frac{1}{2}|ad - bc|$ with integers.",
+    "$ad - bc$ is a nonzero integer, so $|ad - bc| \\ge 1$.",
+    "Hence area $\\ge \\frac{1}{2}$, with equality for $(0,0), (1,0), (0,1)$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the distance from $(0, 0)$ to the line $6x + 8y - 30 = 0$.",
+   "a": "$\\frac{|-30|}{\\sqrt{36 + 64}} = \\frac{30}{10} = 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the area of the triangle with vertices $(0, 0)$, $(10, 0)$, $(4, 7)$.",
+   "a": "Base $10$ on the $x$-axis, height $7$: area $= 35$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the distance from $(5, 2)$ to the line $x = -1$.",
+   "a": "The line is vertical; the gap in $x$ is $5 - (-1) = 6$.",
+   "hint": "Vertical line: compare $x$-coordinates."
+  },
+  {
+   "level": "Core",
+   "q": "Find the distance from $(4, 1)$ to $y = \\frac{3}{4}x + 2$.",
+   "a": "Multiply by $4$: $3x - 4y + 8 = 0$. Distance $= \\frac{|12 - 4 + 8|}{5} = \\frac{16}{5}$.",
+   "hint": "Clear the fraction first."
+  },
+  {
+   "level": "Core",
+   "q": "Find the distance between the lines $x + y = 1$ and $2x + 2y = 7$.",
+   "a": "Write them as $2x + 2y - 2 = 0$ and $2x + 2y - 7 = 0$. Distance $= \\frac{5}{\\sqrt{8}} = \\frac{5\\sqrt{2}}{4}$.",
+   "hint": "Make $a$ and $b$ equal first."
+  },
+  {
+   "level": "Core",
+   "q": "Find the area of the quadrilateral with vertices $(0, 0)$, $(4, 0)$, $(5, 3)$, $(1, 4)$ in order.",
+   "a": "Shoelace: $0$, $4 \\times 3 - 5 \\times 0 = 12$, $5 \\times 4 - 1 \\times 3 = 17$, $1 \\times 0 - 0 \\times 4 = 0$. Sum $29$, area $14.5$."
+  },
+  {
+   "level": "Core",
+   "q": "Are $(-1, 4)$, $(2, 1)$, $(6, -3)$ collinear?",
+   "a": "Shoelace: $-1 \\times 1 - 2 \\times 4 = -9$, $2 \\times (-3) - 6 \\times 1 = -12$, $6 \\times 4 - (-1)(-3) = 21$. Sum $0$, so yes; all lie on $y = 3 - x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the foot of the perpendicular from $(7, 1)$ to the line $2x - y - 3 = 0$.",
+   "a": "$t = \\frac{14 - 1 - 3}{5} = 2$, so the foot is $(7, 1) - 2(2, -1) = (3, 3)$. Check: $6 - 3 - 3 = 0$.",
+   "hint": "Walk from the point along $(a, b) = (2, -1)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A circle with centre $(1, 2)$ is tangent to the line $5x + 12y + c = 0$ and has radius $3$. Find all possible $c$.",
+   "a": "$\\frac{|5 + 24 + c|}{13} = 3$, so $|29 + c| = 39$ and $c = 10$ or $c = -68$.",
+   "hint": "Radius equals distance from centre to tangent line."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the area of the pentagon with vertices $(0, 0)$, $(6, 0)$, $(8, 4)$, $(4, 7)$, $(0, 5)$ in order.",
+   "a": "Shoelace terms: $0$, $24$, $56 - 16 = 40$, $20 - 0 = 20$, $0$. Sum $84$, area $42$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Points $A = (0, 0)$ and $B = (6, 8)$ are fixed. How many points $P$ with integer coordinates on the line $y = 1$ make triangle $ABP$ have area at most $12$?",
+   "a": "For $P = (x, 1)$: area $= \\frac{1}{2}|6 \\times 1 - 8x| = |3 - 4x|$. Need $|4x - 3| \\le 12$, so $-\\frac{9}{4} \\le x \\le \\frac{15}{4}$, giving $x = -2, -1, 0, 1, 2, 3$: $6$ points.",
+   "hint": "Write the area as a function of $x$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the point on the line $x + y = 10$ closest to $(1, 2)$, and the least distance.",
+   "a": "$t = \\frac{1 + 2 - 10}{2} = -\\frac{7}{2}$, so the foot is $(1, 2) + \\frac{7}{2}(1, 1) = (4.5, 5.5)$. Distance $= \\frac{7}{\\sqrt{2}} = \\frac{7\\sqrt{2}}{2}$.",
+   "hint": "The closest point is the foot of the perpendicular."
+  }
+ ]
+}
