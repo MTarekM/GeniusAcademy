@@ -4,8 +4,9 @@ from .aime_2024 import W as _aime_2024
 from .problems_aime import P as _p_aime
 from .aime_2023 import W as _a23_w, P as _a23_p
 from .imo_2019_2024 import W as _imo_w, P as _imo_p
+from .aime_2022 import W as _a22_w, P as _a22_p
 
-WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w}
+WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w, **_a22_w}
 
 # Our own restatements of past problems, keyed by record id.
-PROBLEMS = {**_p_aime, **_imo_p, **_a23_p}
+PROBLEMS = {**_p_aime, **_imo_p, **_a23_p, **_a22_p}
