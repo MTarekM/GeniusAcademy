@@ -7,14 +7,14 @@ Counts per year are provisional and marked unverified until checked against
 each organiser's archive.
 """
 
-def _rec(rid, track, comp, year, rnd, num, level, url, fmt, topics=None):
+def _rec(rid, track, comp, year, rnd, num, level, url, fmt, topics=None, source_id=None, title=None):
     return {
         "id": rid, "track": track, "competition": comp, "level": level,
         "topics": topics or [], "format": fmt, "full_text": False,
         "statement": None, "hints": [], "solution": None, "answer": None, "has_solution": False,
-        "title": f"{comp} {year} {rnd + ' ' if rnd else ''}{num}".strip(),
+        "title": title or f"{comp} {year} {rnd + ' ' if rnd else ''}{num}".strip(),
         "source": {"type": "official_index", "competition": comp, "year": year, "round": rnd,
-                   "problem_number": num, "canonical_url": url, "source_id": comp.lower()},
+                   "problem_number": num, "canonical_url": url, "source_id": source_id or comp.lower()},
         "rights": {"status": "link_only", "license": None, "redistribution_allowed": False,
                    "attribution": f"{comp} organisers", "notes": "Metadata and official link only. Open the organiser's archive for the statement."},
         "review": {"status": "metadata_unverified"},
@@ -23,7 +23,7 @@ def _rec(rid, track, comp, year, rnd, num, level, url, fmt, topics=None):
 def imo():
     url = "https://www.imo-official.org/problems.aspx"
     out = []
-    for y in range(1959, 2026):
+    for y in range(1959, 2027):
         if y == 1980:
             continue  # no IMO held in 1980
         n = 7 if y in (1960, 1962) else 6
@@ -36,7 +36,7 @@ def imo():
 
 def egmo():
     out = []
-    for y in range(2012, 2026):
+    for y in range(2012, 2027):
         for p in range(1, 7):
             lvl = {0: 4, 1: 5, 2: 6}[(p - 1) % 3]
             out.append(_rec(f"OFF-EGMO-{y}-P{p}", "mathematics", "EGMO", y, "Day 1" if p <= 3 else "Day 2", f"P{p}", lvl, "https://www.egmo.org/", "proof"))
@@ -44,7 +44,7 @@ def egmo():
 
 def apmo():
     out = []
-    for y in range(1989, 2026):
+    for y in range(1989, 2027):
         for p in range(1, 6):
             lvl = 4 if p == 1 else (5 if p <= 3 else 6)
             out.append(_rec(f"OFF-APMO-{y}-P{p}", "mathematics", "APMO", y, None, f"P{p}", lvl, "https://www.apmo-official.org/", "proof"))
@@ -67,7 +67,6 @@ def papers():
         ("IPhO", "physics", "https://www.ipho-new.org/documentations/", ["Theory", "Experiment"], {2020}),
         ("IChO", "chemistry", "https://www.icho.sk/", ["Theoretical", "Practical"], {2020}),
         ("IBO", "biology", "https://www.ibo-info.org/", ["Theory", "Practical"], {2020}),
-        ("IOI", "informatics", "https://ioinformatics.org/page/contests/10", ["Day 1", "Day 2"], set()),
     ]
     for comp, track, url, rounds, skip in spec:
         for y in range(2000, 2026):
@@ -81,4 +80,5 @@ def papers():
     return out
 
 def all_records():
-    return imo() + egmo() + apmo() + putnam() + papers()
+    from official_more import more_records
+    return imo() + egmo() + apmo() + putnam() + papers() + more_records(_rec)
