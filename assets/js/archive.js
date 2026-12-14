@@ -54,6 +54,23 @@
     out.innerHTML = matches.slice(0, 30).map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
   }
 
+  // Visible counts: per track (past problems vs academy originals) and per competition and year.
+  const countsHtml = c => {
+    const n = x => (x || 0).toLocaleString();
+    const tk = c.by_track_and_kind || {};
+    const rows = Object.keys(c.by_track).map(t => "<tr><td>" + esc(NAMES[t] || t) + "</td><td>" + n(tk[t] && tk[t].official) + "</td><td>" + n(tk[t] && tk[t].original) + "</td><td><b>" + n(c.by_track[t]) + "</b></td></tr>").join("");
+    const cy = c.by_competition_year || {}, ct = c.by_competition_track || {};
+    const comps = Object.keys(cy).sort((a, b) => (ct[a] || "").localeCompare(ct[b] || "") || a.localeCompare(b)).map(k => {
+      const ys = Object.entries(cy[k]); const tot = ys.length ? ys.reduce((s, [, v]) => s + v, 0) : (c.by_competition || {})[k];
+      const span = ys.length ? ", " + esc(ys[0][0]) + "–" + esc(ys[ys.length - 1][0]) : "";
+      return "<details><summary><b>" + esc(k) + "</b> · " + esc(NAMES[ct[k]] || ct[k] || "") + " · " + n(tot) + " problems" + span + "</summary><p class=\"muted\">" +
+        (ys.length ? ys.map(([y, v]) => esc(y) + ": " + n(v)).join(" · ") : "Problem set without years") + "</p></details>";
+    }).join("");
+    return '<div class="archive-counts"><table><thead><tr><th>Track</th><th>Past problems</th><th>Academy originals</th><th>Total</th></tr></thead><tbody>' + rows +
+      "</tbody></table><p class=\"muted\">" + n(c.with_solution) + " problems have a full worked solution. Past problems link to the organisers' statements; our own step-by-step solutions for them are being added.</p>" +
+      "<details><summary><b>Past problems by competition and year</b> (" + Object.keys(cy).length + " competitions)</summary>" + comps + "</details></div>";
+  };
+
   async function mount(host) {
     if (!host) return;
     if (!manifest) {
@@ -69,6 +86,7 @@
       '<select id="archive-track" aria-label="Track"><option value="all">All tracks</option>' + Object.entries(c.by_track).map(([t, n]) => '<option value="' + esc(t) + '">' + esc(NAMES[t] || t) + " (" + n.toLocaleString() + ")</option>").join("") + "</select>" +
       '<select id="archive-level" aria-label="Level"><option value="all">All levels</option>' + ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"].map((l, i) => '<option value="' + i + '">' + l + "</option>").join("") + "</select>" +
       '<select id="archive-kind" aria-label="Source"><option value="all">All sources</option><option value="full">Full text</option><option value="original">Academy originals</option><option value="link">Official papers (link)</option></select></div>' +
+      countsHtml(c) +
       '<p class="muted" id="archive-count">Choose a track or search to browse.</p><div id="archive-list"></div>';
     let t;
     host.querySelector("#archive-search").addEventListener("input", () => { clearTimeout(t); t = setTimeout(draw, 250); });
