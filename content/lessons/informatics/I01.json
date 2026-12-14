@@ -1,0 +1,149 @@
+{
+ "unit": "I01",
+ "title": "Computational thinking and programming",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Turn a problem statement into precise input, output and constraints",
+  "Write correct programs with variables, types, loops, conditions and functions in C++ or Python",
+  "Avoid overflow, off-by-one and precision bugs",
+  "Test with edge cases and a brute-force checker",
+  "Read and trace code by hand with loop invariants"
+ ],
+ "sections": [
+  {
+   "heading": "1. From statement to plan",
+   "body": "Every contest problem has the same parts: input format, output format, constraints and examples. Before coding:\n- restate the task in one sentence\n- read the limits (n up to 10⁵? values up to 10⁹?), which tell you the speed and the types you need\n- solve the examples by hand\n- write the plan in steps.\nMost wrong answers come from misreading the statement, not from hard algorithms."
+  },
+  {
+   "heading": "2. Language choice and set-up",
+   "body": "Olympiads (IOI, national rounds) mostly use C++, because it is fast and has the Standard Template Library (vector, sort, map, set, priority_queue). Python is fine for learning and for many national rounds but is 10 to 50 times slower.\n\nFast C++ input: ios::sync_with_stdio(false); cin.tie(nullptr);. In Python, read everything with sys.stdin.buffer.read().split()."
+  },
+  {
+   "heading": "3. Types and their limits",
+   "body": "A 32-bit int holds up to about 2.1 × 10⁹; a 64-bit long long up to about 9.2 × 10¹⁸. If you multiply two values up to 10⁹, or sum 10⁵ values up to 10⁹, use long long. Working modulo M = 10⁹ + 7: reduce after every addition and multiplication, and add M before taking the remainder of a subtraction.\n\nFloating point is inexact: compare with a tolerance (|a − b| < 1e−9) and prefer integer arithmetic where possible."
+  },
+  {
+   "heading": "4. Control flow and functions",
+   "body": "Sequence, selection (if) and iteration (for, while) are enough for any program. A loop invariant is a statement true before and after every iteration; it is how you convince yourself a loop is correct. For example, when finding a maximum, 'best is the largest of the elements seen so far'.\n\nSplit long programs into functions with one clear job, and pass large containers by reference in C++ to avoid copies."
+  },
+  {
+   "heading": "5. Common bugs",
+   "body": "- Off-by-one: loops running n + 1 times or missing the last element; mixing 0- and 1-based indexing.\n- Overflow: int where long long is needed.\n- Uninitialised variables and arrays not reset between test cases.\n- Integer division: 7 / 2 = 3 in C++; in Python use // for integers.\n- Reading the wrong number of inputs."
+  },
+  {
+   "heading": "6. Testing like a contestant",
+   "body": "Test the examples, then the edge cases: smallest n, largest n, all equal values, sorted and reverse-sorted input, negative numbers, zeros. Write a slow brute-force solution you are sure of, generate random small inputs, and compare outputs automatically (stress testing). When they differ, you have a small failing case to debug."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "The free Competitive Programmer's Handbook by Antti Laaksonen (chapters 1 to 3); the CSES problem set's Introductory Problems; USACO Guide's Bronze section; cp-algorithms for reference."
+  }
+ ],
+ "traps": [
+  "Using int for sums or products that exceed 2 × 10⁹.",
+  "Forgetting to reset global arrays between test cases.",
+  "Printing debug output that the judge reads as wrong answer.",
+  "Comparing floating-point numbers with ==.",
+  "Testing only the given examples.",
+  "Taking a negative number modulo M in C++ and getting a negative result."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Read n and n integers; print their sum. n ≤ 2 × 10⁵, values ≤ 10⁹ in absolute value. Which type for the sum?",
+   "solution": "The sum can reach 2 × 10¹⁴, beyond int, so use long long (Python ints are unbounded)."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "What does this print: int s = 0; for (int i = 1; i < 10; i += 2) s += i;",
+   "solution": "i = 1, 3, 5, 7, 9, so s = 25."
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute (a − b) mod M correctly in C++ when a and b are already reduced mod M.",
+   "solution": "((a − b) % M + M) % M, because a − b may be negative and % keeps the sign in C++."
+  },
+  {
+   "level": "Core",
+   "prompt": "Give a loop invariant for counting how many elements of a[0..n−1] are even.",
+   "solution": "After processing i elements, cnt equals the number of even values among a[0..i−1]. It holds at i = 0 (cnt = 0) and each step keeps it; at i = n it gives the answer."
+  },
+  {
+   "level": "National",
+   "prompt": "Weird algorithm (Collatz): from n, print n, then n/2 if even or 3n + 1 if odd, until 1. For n ≤ 10⁶, what type must hold the values?",
+   "solution": "Values can exceed 2³¹ for some starting n below 10⁶ (for n = 113383 the sequence passes 2.4 × 10⁹), so use long long."
+  },
+  {
+   "level": "National",
+   "prompt": "Describe a stress test for a fast solution to 'count pairs with sum k'.",
+   "solution": "Write an O(n²) brute force over all pairs; generate random arrays with n ≤ 8 and small values; run both and stop at the first mismatch, printing the input."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Missing number: given n and n − 1 distinct numbers from 1 to n, find the missing one using O(1) extra memory, without overflow worries.",
+   "solution": "XOR all numbers 1..n and all given numbers; equal values cancel, leaving the missing one. (Summing also works with long long: n(n + 1)/2 minus the sum.)"
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is 17 / 5 and 17 % 5 in C++ integer arithmetic?",
+   "hint": "Integer division.",
+   "a": "3 and 2."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the largest value an int (32-bit, signed) can hold, roughly?",
+   "hint": "2³¹ − 1.",
+   "a": "About 2.1 × 10⁹ (2147483647)."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many times does for (int i = 0; i <= n; i++) run?",
+   "hint": "Count both ends.",
+   "a": "n + 1 times."
+  },
+  {
+   "level": "Core",
+   "q": "Why add ios::sync_with_stdio(false) in C++?",
+   "hint": "Speed.",
+   "a": "It unlinks C++ streams from C stdio, making cin and cout much faster."
+  },
+  {
+   "level": "Core",
+   "q": "What does −7 % 3 give in C++ and in Python?",
+   "hint": "Sign rules differ.",
+   "a": "−1 in C++ and 2 in Python."
+  },
+  {
+   "level": "Core",
+   "q": "Values up to 10⁹, n up to 10⁵. Can the product of two values fit in long long?",
+   "hint": "10¹⁸.",
+   "a": "Yes: 10¹⁸ < 9.2 × 10¹⁸."
+  },
+  {
+   "level": "National",
+   "q": "Give three edge cases to test for 'find the second largest distinct value'.",
+   "hint": "Duplicates.",
+   "a": "For example n = 1, all values equal, the largest repeated, negative values."
+  },
+  {
+   "level": "National",
+   "q": "The Collatz sequence from 27 reaches what maximum value?",
+   "hint": "Simulate.",
+   "a": "9232."
+  },
+  {
+   "level": "National",
+   "q": "How many steps does the Collatz sequence from 27 take to reach 1?",
+   "hint": "Count transitions.",
+   "a": "111 steps."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the missing number among 1..10 when given 3 1 9 4 6 2 10 8 5.",
+   "hint": "Sum is 55.",
+   "a": "Sum given = 48, so 7."
+  }
+ ]
+}
