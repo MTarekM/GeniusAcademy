@@ -4,7 +4,8 @@ import path from "node:path";
 const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
 const curriculum = readJson("../content/curriculum.v1.json");
 const questions = readJson("../content/diagnostic-questions.v1.json");
-const lessonData = readJson("../content/lessons.v1.json");
+const lessonIndex = readJson("../content/lessons.v1.json");
+const lessonData = {lessons: (lessonIndex.lessons || []).map(e => e.file ? readJson("../" + e.file) : e)};
 const resourceData = readJson("../content/resources.v1.json");
 const advancedData = readJson("../content/advanced-modules.v1.json");
 

@@ -1,0 +1,149 @@
+{
+ "unit": "I02",
+ "title": "Complexity, sorting, searching and prefix sums",
+ "estimatedMinutes": 165,
+ "goals": [
+  "Estimate running time with big-O and match it to the constraints",
+  "Use sorting and the standard library well, and know how sorting algorithms work",
+  "Apply binary search on arrays and on the answer",
+  "Answer range queries with prefix sums and difference arrays",
+  "Use two pointers and sliding windows"
+ ],
+ "sections": [
+  {
+   "heading": "1. Big-O and the 10⁸ rule",
+   "body": "Big-O counts how the number of operations grows with the input size, ignoring constants. A judge runs about 10⁸ simple operations per second. So the limit on n tells you the complexity you need:\n- n ≤ 10: O(n!)\n- n ≤ 20: O(2ⁿ)\n- n ≤ 500: O(n³)\n- n ≤ 5000: O(n²)\n- n ≤ 10⁶: O(n log n) or O(n)\n- n ≤ 10¹⁸: O(log n) or O(1)\nNested loops multiply; consecutive loops add."
+  },
+  {
+   "heading": "2. Sorting",
+   "body": "Comparison sorting needs Ω(n log n) comparisons. Merge sort (divide, sort halves, merge) is O(n log n) always; quicksort is O(n log n) on average. Counting sort is O(n + k) for values below k.\n\nIn contests use std::sort (or sorted in Python), with a custom comparator when needed. Sorting is often the first step: it brings equal or close values together, enables binary search and greedy choices."
+  },
+  {
+   "heading": "3. Binary search",
+   "body": "On a sorted array, binary search finds a value in O(log n). In C++, lower_bound gives the first element ≥ x and upper_bound the first > x; their difference counts copies of x.\n\nBinary search on the answer: if a predicate P(x) is false then true as x grows (monotone), find the smallest true x by halving the range. Example: the minimum time for k machines to make t products, since 'can finish by time T' is monotone in T. Write the loop with a clear invariant (lo false, hi true) to avoid off-by-one errors."
+  },
+  {
+   "heading": "4. Prefix sums",
+   "body": "Let P[0] = 0 and P[i] = a[1] + … + a[i]. Then the sum of a[l..r] is P[r] − P[l − 1], in O(1) after O(n) preparation. In two dimensions, P[i][j] = a[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1], and a rectangle sum uses inclusion–exclusion.\n\nDifference arrays do the reverse: to add v to a[l..r] many times, set D[l] += v and D[r + 1] −= v, then take prefix sums once at the end."
+  },
+  {
+   "heading": "5. Two pointers and sliding windows",
+   "body": "When the array is sorted, or when a window condition is monotone, move two indices forward together instead of nesting loops. Example: count subarrays of positive numbers with sum ≤ S. For each right end r, advance l while the window sum exceeds S; then add r − l + 1. Each pointer moves at most n times, so O(n)."
+  },
+  {
+   "heading": "6. Choosing a method",
+   "body": "Ask: does sorting help? Is there a monotone yes/no question (binary search on the answer)? Are there many range sum queries (prefix sums)? Is there a contiguous window with a monotone condition (two pointers)? Check your idea's complexity against the limits before writing code."
+  },
+  {
+   "heading": "7. Further reading",
+   "body": "Competitive Programmer's Handbook chapters 2 and 3 and 9 (range queries); CSES Sorting and Searching problems; USACO Guide Silver (prefix sums, binary search, two pointers)."
+  }
+ ],
+ "traps": [
+  "Using O(n²) for n = 2 × 10⁵ (4 × 10¹⁰ operations).",
+  "Infinite loops in binary search from lo = mid without +1.",
+  "Binary searching on a predicate that is not monotone.",
+  "Prefix arrays indexed from 0 with off-by-one errors in P[r] − P[l − 1].",
+  "Overflow in prefix sums; use long long.",
+  "Two pointers on arrays with negative numbers, where the window condition is not monotone."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "n ≤ 2 × 10⁵. Is an O(n²) solution fast enough?",
+   "solution": "No: 4 × 10¹⁰ operations, about 400 seconds. Aim for O(n log n)."
+  },
+  {
+   "level": "Foundation",
+   "prompt": "a = [3, 1, 4, 1, 5]. Build the prefix sums P and find the sum of a[2..4] (1-based).",
+   "solution": "P = [0, 3, 4, 8, 9, 14]. Sum = P[4] − P[1] = 9 − 3 = 6 (1 + 4 + 1)."
+  },
+  {
+   "level": "Core",
+   "prompt": "Sorted array [1, 2, 2, 2, 5, 7]. What do lower_bound(2) and upper_bound(2) return, and how many 2s are there?",
+   "solution": "Indices 1 and 4 (0-based); 4 − 1 = 3 twos."
+  },
+  {
+   "level": "Core",
+   "prompt": "Apply +5 to positions 2..4 and +3 to 3..5 on an array of 5 zeros with a difference array.",
+   "solution": "D: D[2] += 5, D[5] −= 5, D[3] += 3, D[6] −= 3. Prefix sums give [0, 5, 8, 8, 3]."
+  },
+  {
+   "level": "National",
+   "prompt": "Factory machines take 3, 2 and 5 seconds per product. Find the minimum time to make 10 products.",
+   "solution": "Products by time T = ⌊T/3⌋ + ⌊T/2⌋ + ⌊T/5⌋, monotone in T. T = 9 gives 3 + 4 + 1 = 8; T = 10 gives 3 + 5 + 2 = 10. Answer 10."
+  },
+  {
+   "level": "National",
+   "prompt": "Count subarrays of [2, 1, 3, 2, 1] with sum ≤ 4 using two pointers.",
+   "solution": "Move l forward whenever the window sum exceeds 4, then add the window length r − l + 1:\n- r = 0: window [2], count 1\n- r = 1: [2, 1], count 2\n- r = 2: [1, 3], count 2\n- r = 3: [2] (since 3 + 2 > 4), count 1\n- r = 4: [2, 1], count 2\nTotal 8."
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Given n ≤ 2 × 10⁵ positive integers and S, find the number of pairs (i < j) with a_i + a_j = S, in O(n log n).",
+   "solution": "Sort, then two pointers from both ends: if the sum is less than S move left up, if more move right down; when equal, count runs of equal values (handle the case a_i = a_j = S/2 with k(k − 1)/2). Or use a hash map counting previous values in O(n)."
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the complexity of two nested loops each running n times?",
+   "hint": "Multiply.",
+   "a": "O(n²)."
+  },
+  {
+   "level": "Foundation",
+   "q": "About how many steps does binary search need on 10⁶ elements?",
+   "hint": "log₂.",
+   "a": "About 20."
+  },
+  {
+   "level": "Foundation",
+   "q": "For n ≤ 20, which complexity is usually allowed?",
+   "hint": "Subsets.",
+   "a": "O(2ⁿ) (or O(2ⁿ · n))."
+  },
+  {
+   "level": "Core",
+   "q": "a = [5, −2, 7, 1]. Give the sum of a[2..3] (1-based) using prefix sums.",
+   "hint": "P = [0, 5, 3, 10, 11].",
+   "a": "P[3] − P[1] = 10 − 5 = 5."
+  },
+  {
+   "level": "Core",
+   "q": "Why is merge sort O(n log n)?",
+   "hint": "Levels.",
+   "a": "There are log n levels of halving, and merging at each level costs O(n)."
+  },
+  {
+   "level": "Core",
+   "q": "Machines take 2 and 3 seconds; find the minimum time for 5 products.",
+   "hint": "⌊T/2⌋ + ⌊T/3⌋.",
+   "a": "T = 6 gives 3 + 2 = 5; T = 5 gives 2 + 1 = 3. Answer 6."
+  },
+  {
+   "level": "National",
+   "q": "In a 2D prefix array, give the formula for the sum of rows r1..r2 and columns c1..c2.",
+   "hint": "Inclusion–exclusion.",
+   "a": "P[r2][c2] − P[r1−1][c2] − P[r2][c1−1] + P[r1−1][c1−1]."
+  },
+  {
+   "level": "National",
+   "q": "Count pairs summing to 6 in [1, 5, 3, 3, 2, 4].",
+   "hint": "Pairs (1,5), (3,3), (2,4).",
+   "a": "3."
+  },
+  {
+   "level": "National",
+   "q": "Count subarrays of [1, 1, 1, 1] with sum ≤ 2.",
+   "hint": "Lengths 1 and 2.",
+   "a": "4 + 3 = 7."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why does two pointers fail for 'subarrays with sum exactly S' when negatives are allowed, and what works instead?",
+   "hint": "Monotone condition.",
+   "a": "Extending a window can lower the sum, so the window condition is not monotone. Use prefix sums with a hash map counting earlier P values equal to P[r] − S, in O(n)."
+  }
+ ]
+}

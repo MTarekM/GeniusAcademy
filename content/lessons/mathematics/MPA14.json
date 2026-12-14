@@ -1,0 +1,370 @@
+{
+ "unit": "MPA14",
+ "title": "Counting",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Count the integers from a to b, and the multiples of k up to N, correctly",
+  "Make organised lists and tree diagrams that miss nothing and repeat nothing",
+  "Multiply the numbers of choices for steps done one after another",
+  "Split a problem into separate cases and add the counts",
+  "Count arrangements with factorials, and groups by dividing out repeated orders",
+  "Count the opposite of what you want, and correct for overlaps"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "Counting sounds like the first thing you ever learned in maths, but contest counting is a different skill. The questions ask things like \"how many three-digit numbers have no 7 in them?\" and the answer is in the hundreds. You cannot write them all out; you need methods that count without listing.\n\nWhat you need from earlier: confident multiplication and division, the idea of a multiple (12 is a multiple of 4 because $12 = 4 \\times 3$), and the habit from statistics of organising data carefully. Nothing else.\n\nThree questions will guide every problem in this unit:\n\nDoes order matter? Choosing a president and a secretary is different from choosing a two-person team.\nIs it \"and\" or \"or\"? Steps done one after another (choose a shirt and then trousers) multiply. Separate cases (travel by bus or by train) add.\nIs it easier to count what I do not want? Sometimes the opposite is much simpler.\n\nA tiny example to set the tone: how many outfits can you make from 3 shirts and 2 pairs of trousers? For each of the 3 shirts there are 2 choices of trousers, so $3 \\times 2 = 6$. Listing them would also give 6, but multiplying is faster and scales to large numbers.\n\nThe unit moves one idea per section, from counting a simple list up to contest-style tricks. Counting is one of the four big areas of AMC 8 and MATHCOUNTS, so these skills pay off quickly."
+  },
+  {
+   "heading": "2. Counting a list of numbers",
+   "body": "How many whole numbers are there from 23 to 89, including both ends? It is tempting to say $89 - 23 = 66$, but that is one short. Think of a small case: from 3 to 5 there are three numbers (3, 4, 5), but $5 - 3 = 2$. Subtracting counts the gaps between numbers, and there is always one more number than gaps. So\n\n$$\\text{count from } a \\text{ to } b = b - a + 1.$$\n\nFrom 23 to 89 there are $89 - 23 + 1 = 67$ numbers. This is called the fencepost rule: a fence 10 metres long with a post every metre needs 11 posts, not 10.\n\nCounting multiples. How many multiples of 7 are there from 1 to 100? The multiples are $7 \\times 1, 7 \\times 2, \\dots$ up to the largest one not above 100. Since $100 \\div 7 = 14.28\\dots$, the last one is $7 \\times 14 = 98$. So there are 14. In general, the number of multiples of $k$ from 1 to $N$ is $N \\div k$ rounded down.\n\nLists that go up in steps can be turned into a simple 1, 2, 3 list. How many numbers in 5, 8, 11, ..., 62? Subtract 2 from each to get 3, 6, 9, ..., 60, then divide by 3 to get 1, 2, 3, ..., 20. So there are 20.\n\nCommon slip: forgetting the $+1$, or including an end that the question excludes. Words like \"between\" can mean with or without the ends, so read carefully.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many whole numbers are there from 23 to 89, including both?",
+     "answer": "67",
+     "hint": "Use $b - a + 1$.",
+     "explain": "$89 - 23 + 1 = 67$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many multiples of 7 are there from 1 to 100?",
+     "choices": [
+      "13",
+      "14",
+      "15",
+      "16"
+     ],
+     "answer": 1,
+     "explain": "$100 \\div 7 \\approx 14.3$, so the last multiple is $7 \\times 14 = 98$: there are 14."
+    }
+   ]
+  },
+  {
+   "heading": "3. Organised lists and tree diagrams",
+   "body": "When the numbers are small, careful listing is the safest method, and it also shows you the pattern you will later multiply. The secret is to list in a fixed order so that you cannot miss or repeat anything.\n\nExample: how many two-digit numbers have digits that add to 5? Go through the tens digit in order: 1 gives 14, 2 gives 23, 3 gives 32, 4 gives 41, 5 gives 50. The tens digit cannot be 0 (then it would not be a two-digit number) or more than 5. So there are 5.\n\nA tree diagram does the same thing as a picture. Each level of the tree is one decision; each branch is one choice. To arrange the digits 1, 2 and 3 into three-digit numbers, the first level has 3 branches (the first digit), each of those has 2 branches (the second digit), and each of those has 1 branch. At the bottom there are $3 \\times 2 \\times 1 = 6$ leaves: 123, 132, 213, 231, 312, 321.\n\nNotice something important: every branch at one level splits into the same number of branches. That is exactly why we can multiply instead of drawing the tree, which is the subject of the next section.\n\nHow to remember it: list in alphabetical or numerical order, and fix the first choice before moving to the next. Common slip: listing randomly, which almost always leads to a missing or repeated case.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "All the arrangements of A, B, C",
+     "prompt": "List them in alphabetical order using a tree.",
+     "steps": [
+      "Start with A: then B, C or C, B. That gives ABC and ACB.",
+      "Start with B: BAC and BCA.",
+      "Start with C: CAB and CBA.",
+      "Each first letter gives 2 arrangements, so $3 \\times 2 = 6$ in all."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many two-digit numbers have digits that add up to 9?",
+     "answer": "9",
+     "hint": "Go through the tens digits 1 to 9 in order.",
+     "explain": "18, 27, 36, 45, 54, 63, 72, 81, 90: for each tens digit 1 to 9 there is exactly one ones digit. So 9."
+    }
+   ]
+  },
+  {
+   "heading": "4. The multiplication principle",
+   "body": "If a task is done in steps, and step 1 can be done in $m$ ways and step 2 in $n$ ways no matter what happened in step 1, then the whole task can be done in\n\n$$m \\times n$$\n\nways. It extends to more steps: multiply all the numbers of choices. This works because the tree diagram has $m$ branches, each splitting into $n$, giving $m \\times n$ leaves.\n\nSmall illustration: 4 shirts, 3 pairs of trousers and 2 hats give $4 \\times 3 \\times 2 = 24$ outfits.\n\nDigits are the classic application. How many three-digit numbers are there? The hundreds digit can be 1 to 9 (9 choices, as it cannot be 0), and the tens and ones digits can each be 0 to 9 (10 choices). So $9 \\times 10 \\times 10 = 900$. (Check: from 100 to 999 there are $999 - 100 + 1 = 900$.)\n\nWith a restriction, deal with the most restricted position first. How many three-digit even numbers? The ones digit must be 0, 2, 4, 6 or 8 (5 choices); the hundreds digit has 9 choices and the tens 10. Total $9 \\times 10 \\times 5 = 450$.\n\nCodes: a code made of 2 letters followed by 3 digits has $26 \\times 26 \\times 10 \\times 10 \\times 10 = 676{,}000$ possibilities, because letters and digits may repeat.\n\nCommon slip: letting the first digit be 0. And if digits must all be different, the choices shrink as you go: $9 \\times 9 \\times 8 = 648$ three-digit numbers with distinct digits (the tens digit may now be 0, but not the digit already used).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many three-digit numbers are odd?",
+     "answer": "450",
+     "hint": "The ones digit has 5 choices; the hundreds digit cannot be 0.",
+     "explain": "$9 \\times 10 \\times 5 = 450$."
+    },
+    {
+     "type": "mcq",
+     "q": "A lunch deal has 5 sandwiches, 3 drinks and 4 desserts. You choose one of each. How many different lunches are possible?",
+     "choices": [
+      "12",
+      "20",
+      "60",
+      "120"
+     ],
+     "answer": 2,
+     "explain": "$5 \\times 3 \\times 4 = 60$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The addition principle and casework",
+   "body": "Multiplication is for steps done one after another. Addition is for separate cases that cannot both happen. If you can travel by one of 3 buses or one of 2 trains, you have $3 + 2 = 5$ ways to travel, because each journey is either a bus or a train, never both.\n\nThe addition principle: if the things you are counting split into separate groups with no overlap, count each group and add.\n\nThis is the idea behind casework: break a hard problem into easy cases. Example: how many whole numbers from 1 to 999 have digits that add to 3? Split by number of digits.\n\nOne digit: just 3. That is 1 number.\nTwo digits: 12, 21, 30. That is 3 numbers.\nThree digits: 102, 111, 120, 201, 210, 300. That is 6 numbers.\n\nTotal $1 + 3 + 6 = 10$.\n\nGood cases have two properties: they cover everything, and they do not overlap. Choosing cases by \"number of digits\" or \"value of the first digit\" usually guarantees both.\n\nInside each case you may multiply. Example: how many two-digit numbers are there with both digits odd, or both digits even? Both odd: $5 \\times 5 = 25$. Both even: the tens digit is 2, 4, 6 or 8 (not 0), so $4 \\times 5 = 20$. Total $25 + 20 = 45$.\n\nCommon slip: multiplying when you should add. Ask yourself: am I making several choices together (multiply) or choosing one route out of several (add)?",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many two-digit numbers have both digits odd or both digits even?",
+     "answer": "45",
+     "hint": "Count the two cases separately. The tens digit cannot be 0.",
+     "explain": "Both odd: $5 \\times 5 = 25$. Both even: $4 \\times 5 = 20$. Total $45$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Arrangements and factorials",
+   "body": "How many ways can 5 people stand in a line? Fill the positions one at a time: 5 choices for the first, then 4 people remain for the second, then 3, then 2, then 1. By the multiplication principle the answer is $5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$.\n\nThis product is so common that it has a name and a symbol: $5!$, read \"5 factorial\".\n\n$$n! = n \\times (n - 1) \\times \\dots \\times 2 \\times 1.$$\n\nSome values to know: $3! = 6$, $4! = 24$, $5! = 120$, $6! = 720$. They grow very fast, so a \"small\" question can have a big answer: 10 people can line up in $3{,}628{,}800$ ways.\n\nSometimes we arrange only some of the objects. How many ways can gold, silver and bronze be awarded among 8 runners? 8 choices for gold, then 7 for silver, then 6 for bronze: $8 \\times 7 \\times 6 = 336$. Stop multiplying when the positions run out.\n\nRestrictions again come first. How many ways can 5 people sit in a row if Ana and Ben must sit together? Glue them into one block. Now arrange 4 units (the block and 3 others): $4! = 24$ ways. Inside the block, Ana and Ben can be in 2 orders. Total $24 \\times 2 = 48$.\n\nCommon slip: in the gluing trick, forgetting to multiply by the orders inside the block.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Ana and Ben not together",
+     "prompt": "In how many ways can 5 people sit in a row if Ana and Ben must NOT sit next to each other?",
+     "steps": [
+      "All arrangements: $5! = 120$.",
+      "Arrangements with Ana and Ben together: glue them, $4! \\times 2 = 48$.",
+      "Every arrangement either has them together or not, so subtract.",
+      "$120 - 48 = 72$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can 4 different books be arranged on a shelf?",
+     "answer": "24",
+     "hint": "Choose the first book, then the second, and so on.",
+     "explain": "$4! = 4 \\times 3 \\times 2 \\times 1 = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "7. When order does not matter: groups",
+   "body": "Choosing a team of 2 from 4 people A, B, C, D is different from awarding first and second place. For places, AB and BA are different results; for a team, they are the same team.\n\nCount with order first, then remove the repeats. Ordered pairs: $4 \\times 3 = 12$. But every team has been counted twice (AB and BA), so there are $12 \\div 2 = 6$ teams: AB, AC, AD, BC, BD, CD.\n\nHandshakes work the same way. If 8 people each shake hands once with everyone else, each person shakes 7 hands, giving $8 \\times 7 = 56$. But each handshake involves 2 people and was counted twice, so there are $56 \\div 2 = 28$ handshakes. In general, pairs from $n$ things number\n\n$$\\frac{n(n - 1)}{2}.$$\n\nFor groups of 3, each group has been counted in $3! = 6$ orders. Choosing 3 toppings from 7: ordered choices $7 \\times 6 \\times 5 = 210$, divided by 6, gives 35 groups.\n\nThis \"divide by the overcount\" idea is one of the most powerful in counting. You will meet it later with the notation $\\binom{n}{k}$, read \"n choose k\". For now: count in order, then divide by the number of orders each group was counted in.\n\nCommon slip: forgetting to divide, which gives an answer that is 2 times or 6 times too big. Ask: if I swapped the people, would it be a different outcome? If not, order does not matter.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Ten people each shake hands once with every other person. How many handshakes are there?",
+     "answer": "45",
+     "hint": "Each person shakes 9 hands, but each handshake is counted twice.",
+     "explain": "$\\frac{10 \\times 9}{2} = 45$."
+    },
+    {
+     "type": "mcq",
+     "q": "In how many ways can a committee of 3 be chosen from 6 students?",
+     "choices": [
+      "18",
+      "20",
+      "120",
+      "216"
+     ],
+     "answer": 1,
+     "explain": "In order: $6 \\times 5 \\times 4 = 120$. Each committee appears in $3! = 6$ orders, so $120 \\div 6 = 20$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: count the opposite, fix the overlap",
+   "body": "Two tricks turn many hard-looking contest questions into easy ones.\n\nComplementary counting. To count numbers with \"at least one\" of something, count those with none and subtract from the total. How many three-digit numbers contain at least one 7? Directly, you would have to handle one 7, two 7s and three 7s. Instead: three-digit numbers with no 7 have $8 \\times 9 \\times 9 = 648$ options (hundreds digit: not 0 or 7; others: not 7). So $900 - 648 = 252$ have at least one 7. Any time you see \"at least one\", think of the complement. This is a medium-difficulty favourite.\n\nOverlap correction. How many numbers from 1 to 100 are divisible by 4 or 6? Multiples of 4: 25. Multiples of 6: 16. But numbers divisible by both (the multiples of 12) were counted twice: there are 8 of them. So the answer is $25 + 16 - 8 = 33$. Adding two groups that overlap always double-counts the overlap, so subtract it once.\n\nPaths on a grid (medium to hard). To walk from one corner of a grid to the opposite corner moving only right or up, a route with 4 rights and 3 ups is a sequence of 7 moves; you just choose which 3 of the 7 moves are ups. That is a group of 3 from 7, so $\\frac{7 \\times 6 \\times 5}{6} = 35$ routes.\n\nDiagonals of a polygon: each of the $n$ corners joins to $n - 3$ non-neighbours, and each diagonal is counted twice, giving $\\frac{n(n - 3)}{2}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many three-digit numbers contain at least one digit 7?",
+     "answer": "252",
+     "hint": "Count the three-digit numbers with no 7, then subtract from 900.",
+     "explain": "No 7: $8 \\times 9 \\times 9 = 648$. At least one 7: $900 - 648 = 252$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many whole numbers from 1 to 100 are divisible by 4 or by 6?",
+     "choices": [
+      "41",
+      "33",
+      "25",
+      "8"
+     ],
+     "answer": 1,
+     "explain": "$25 + 16 - 8 = 33$: multiples of 12 were counted in both groups, so subtract them once."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the $+1$ when counting the numbers from $a$ to $b$.",
+  "Allowing 0 as the first digit of a multi-digit number.",
+  "Multiplying the counts of separate cases that should be added, or adding steps that should be multiplied.",
+  "Counting ordered pairs when order does not matter, as in giving 56 handshakes for 8 people instead of 28.",
+  "Double-counting the overlap when adding two groups, such as numbers divisible by both 4 and 6.",
+  "In the gluing trick, forgetting the orders inside the glued block."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many whole numbers are there from 15 to 62, inclusive?",
+   "solution": "$62 - 15 + 1 = 48$.",
+   "steps": [
+    "Subtracting counts gaps: $62 - 15 = 47$.",
+    "There is one more number than gaps.",
+    "So $47 + 1 = 48$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many outfits can be made from 4 shirts, 3 pairs of trousers and 2 hats?",
+   "solution": "$4 \\times 3 \\times 2 = 24$.",
+   "steps": [
+    "Choose a shirt: 4 ways.",
+    "For each shirt, choose trousers: 3 ways, giving 12 pairs.",
+    "For each pair, choose a hat: 2 ways, giving $12 \\times 2 = 24$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many three-digit numbers are even?",
+   "solution": "$9 \\times 10 \\times 5 = 450$.",
+   "steps": [
+    "Ones digit: 0, 2, 4, 6 or 8, so 5 choices.",
+    "Hundreds digit: 1 to 9, so 9 choices.",
+    "Tens digit: 10 choices.",
+    "Total $9 \\times 10 \\times 5 = 450$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Eight runners race. In how many ways can gold, silver and bronze be awarded?",
+   "solution": "$8 \\times 7 \\times 6 = 336$.",
+   "steps": [
+    "Gold: any of 8 runners.",
+    "Silver: any of the 7 left.",
+    "Bronze: any of the 6 left.",
+    "Total $8 \\times 7 \\times 6 = 336$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Eight people each shake hands once with every other person. How many handshakes take place?",
+   "solution": "$\\frac{8 \\times 7}{2} = 28$.",
+   "steps": [
+    "Each person shakes $7$ hands: $8 \\times 7 = 56$ counted.",
+    "Each handshake was counted by both people.",
+    "Divide by 2: $28$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many three-digit numbers have three different digits?",
+   "solution": "$9 \\times 9 \\times 8 = 648$.",
+   "steps": [
+    "Hundreds digit: 1 to 9, so 9 choices.",
+    "Tens digit: any of 0 to 9 except the hundreds digit, so 9 choices.",
+    "Ones digit: any digit except the two used, so 8 choices.",
+    "Total $9 \\times 9 \\times 8 = 648$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many four-digit numbers contain at least one 0?",
+   "solution": "Total 9,000; with no 0, $9^{4} = 6{,}561$; so $9{,}000 - 6{,}561 = 2{,}439$.",
+   "steps": [
+    "Four-digit numbers: $9{,}999 - 1{,}000 + 1 = 9{,}000$.",
+    "With no 0, each digit is 1 to 9: $9 \\times 9 \\times 9 \\times 9 = 6{,}561$.",
+    "At least one 0: $9{,}000 - 6{,}561 = 2{,}439$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A committee of 2 boys and 2 girls is chosen from 5 boys and 4 girls. How many committees are possible?",
+   "solution": "Boys: $\\frac{5 \\times 4}{2} = 10$; girls: $\\frac{4 \\times 3}{2} = 6$; together $10 \\times 6 = 60$.",
+   "steps": [
+    "Pairs of boys from 5: $\\frac{5 \\times 4}{2} = 10$.",
+    "Pairs of girls from 4: $\\frac{4 \\times 3}{2} = 6$.",
+    "Choosing the boys and then the girls are two steps, so multiply.",
+    "$10 \\times 6 = 60$ committees."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many positive whole numbers less than 1,000 are multiples of 3 or of 5?",
+   "solution": "Multiples of 3: 333; of 5: 199; of both (of 15): 66. Answer $333 + 199 - 66 = 466$.",
+   "steps": [
+    "Multiples of 3 below 1,000: $999 \\div 3 = 333$.",
+    "Multiples of 5 below 1,000: $995 \\div 5 = 199$.",
+    "Multiples of both are multiples of 15: $990 \\div 15 = 66$.",
+    "They were counted twice, so subtract once: $333 + 199 - 66 = 466$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A robot moves on a grid from the bottom-left corner to a point 4 squares right and 3 squares up, moving only right or up one square at a time. How many different routes are there?",
+   "solution": "Every route has 7 moves, 3 of them up. Choosing which 3 of the 7 moves are ups: $\\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35$.",
+   "steps": [
+    "Every route has exactly $4 + 3 = 7$ moves.",
+    "A route is decided by which of the 7 moves are the 3 ups.",
+    "In order: $7 \\times 6 \\times 5 = 210$ ways to pick the up-moves.",
+    "Each set of 3 was counted $3! = 6$ times.",
+    "Routes: $210 \\div 6 = 35$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many whole numbers are there from 100 to 250, inclusive?",
+   "a": "$250 - 100 + 1 = 151$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many multiples of 6 are there from 1 to 200?",
+   "a": "$200 \\div 6 \\approx 33.3$, so 33 (the last is $6 \\times 33 = 198$).",
+   "hint": "Divide and round down."
+  },
+  {
+   "level": "Foundation",
+   "q": "A cafe offers 5 sandwiches and 3 drinks. How many sandwich-and-drink meals are possible?",
+   "a": "$5 \\times 3 = 15$."
+  },
+  {
+   "level": "Foundation",
+   "q": "In how many ways can 4 different books be arranged on a shelf?",
+   "a": "$4! = 24$."
+  },
+  {
+   "level": "Core",
+   "q": "How many three-digit numbers are odd?",
+   "a": "$9 \\times 10 \\times 5 = 450$.",
+   "hint": "Fill the ones digit first."
+  },
+  {
+   "level": "Core",
+   "q": "A code is 2 letters followed by 3 digits; repeats are allowed. How many codes are possible?",
+   "a": "$26 \\times 26 \\times 10 \\times 10 \\times 10 = 676{,}000$."
+  },
+  {
+   "level": "Core",
+   "q": "Ten people each shake hands once with everyone else. How many handshakes?",
+   "a": "$\\frac{10 \\times 9}{2} = 45$."
+  },
+  {
+   "level": "Core",
+   "q": "A pizza place has 7 toppings. How many pizzas with exactly 3 different toppings can be made?",
+   "a": "$\\frac{7 \\times 6 \\times 5}{6} = 35$.",
+   "hint": "Count in order, then divide by the 6 orders of each set of 3."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many three-digit numbers contain at least one digit 5?",
+   "a": "With no 5: $8 \\times 9 \\times 9 = 648$. At least one 5: $900 - 648 = 252$.",
+   "hint": "Count the opposite first."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can 5 people sit in a row if two of them refuse to sit next to each other?",
+   "a": "All: $5! = 120$. Together: $4! \\times 2 = 48$. Not together: $120 - 48 = 72$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many whole numbers from 1 to 100 are divisible by 4 or by 6?",
+   "a": "$25 + 16 - 8 = 33$, subtracting the 8 multiples of 12 that were counted twice.",
+   "hint": "Which numbers are in both groups?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many diagonals does an octagon have?",
+   "a": "Each of the 8 corners joins to $8 - 3 = 5$ non-neighbours: $8 \\times 5 = 40$, and each diagonal is counted twice, so $20$.",
+   "hint": "A corner does not join to itself or to its two neighbours."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Moving only right or up, how many routes go from one corner of a grid to a point 5 squares right and 2 squares up?",
+   "a": "7 moves, choose which 2 are ups: $\\frac{7 \\times 6}{2} = 21$."
+  }
+ ]
+}
