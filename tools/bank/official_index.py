@@ -81,4 +81,5 @@ def papers():
 
 def all_records():
     from official_more import more_records
-    return imo() + egmo() + apmo() + putnam() + papers() + more_records(_rec)
+    from official_world import world_records, science_records
+    return imo() + egmo() + apmo() + putnam() + papers() + more_records(_rec) + world_records(_rec) + science_records(_rec)
