@@ -109,6 +109,11 @@ def build():
             "full_text": sum(1 for r in records if r["full_text"]),
             "link_only": sum(1 for r in records if not r["full_text"]),
             "with_solution": sum(1 for r in records if r["has_solution"]),
+            "by_competition_year": {c: {str(y): n for y, n in sorted(Counter(r["source"]["year"] for r in records
+                                                                          if r["source"]["competition"] == c and r["source"]["year"]).items())}
+                                    for c in sorted({r["source"]["competition"] for r in records if r["source"]["type"] == "official_index"})},
+            "by_competition_track": {c: next(r["track"] for r in records if r["source"]["competition"] == c)
+                                     for c in sorted({r["source"]["competition"] for r in records if r["source"]["type"] == "official_index"})},
             "by_track_and_kind": {t: dict(sorted(Counter(("official" if r["source"]["type"] == "official_index" else "original")
                                                           for r in records if r["track"] == t).items())) for t in TRACKS},
         },
