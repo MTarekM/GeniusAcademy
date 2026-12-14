@@ -26,6 +26,7 @@ async function loadCore() {
     json("content/curriculum.v1.json"), json("content/lessons.v1.json"), json("content/diagnostic-questions.v1.json"),
     json("content/advanced-modules.v1.json"), json("content/academy.v1.json")]);
   D.subjects = cur.subjects; D.lessons = les.lessons; D.questions = q; D.modules = adv.modules; D.academy = aca;
+  D.bank = await json("content/bank/manifest.v1.json").catch(() => null);
   D.units = new Map(); for (const s of D.subjects) for (const u of s.units) D.units.set(u[0], {id: u[0], title: u[1], stage: u[2], prereq: u[3], objectives: u[4], description: u[5], subject: s.id});
 }
 const subject = id => D.subjects.find(s => s.id === id);
@@ -56,11 +57,12 @@ function ladder(active) {
 /* ---------- views ---------- */
 function home() {
   const units = D.units.size, lessons = D.lessons.length, probs = D.modules.reduce((n, m) => n + m.problems.length, 0) + D.questions.length;
+  const bank = probs + (D.bank ? D.bank.total_records : 0);
   return `<section class="hero"><div class="container"><div class="kicker">From zero to olympiad</div>
 <h1>Start with <em>nothing.</em><br>Build toward anything.</h1>
 <p class="lead">A mastery-first academy that takes a student with no background to olympiad level in mathematics, the sciences, informatics, chess and reasoning. Every step is earned, measured and visible.</p>
 <div class="actions"><a class="btn" href="#/placement">Find my starting level →</a><a class="btn ghost" href="#/tracks">Explore the tracks</a></div>
-<div class="stats"><div><b>${D.subjects.length}</b><span>tracks</span></div><div><b>${units}</b><span>units in the map</span></div><div><b>${lessons}</b><span>written lessons</span></div><div><b>${probs}</b><span>checkpoint and olympiad problems</span></div></div></div></section>
+<div class="stats"><div><b>${D.subjects.length}</b><span>tracks</span></div><div><b>${units}</b><span>units in the map</span></div><div><b>${lessons}</b><span>written lessons</span></div><div><b>${bank.toLocaleString()}</b><span><a href="#/problems">problems and past papers in the bank</a></span></div></div></div></section>
 <section class="block"><div class="container"><div class="head"><div><div class="kicker">Seven tracks</div><h2>Choose your <em>frontier.</em></h2></div><p class="muted">Each track runs from L0 to L6 on the same ladder, so progress means the same thing in every subject.</p></div>
 <div class="grid g3">${D.subjects.map(trackCard).join("")}</div></div></section>
 <section class="block alt"><div class="container"><div class="head"><div><div class="kicker">The level ladder</div><h2>Seven levels. <em>No skipped steps.</em></h2></div><p class="muted">Students move up by passing gates, not by time served. L4 to L6 line up with national finals, team selection and international medal level.</p></div>${ladder("L0")}</div></section>
