@@ -1,0 +1,399 @@
+{
+ "unit": "MIN12",
+ "title": "Number sense applications",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Find missing digits so that a number such as $\\overline{7A2B}$ is divisible by $36$",
+  "Work out the day of the week far in the future using remainders on division by 7",
+  "Count the integers up to $N$ divisible by $a$ or $b$ using $\\lfloor N/a \\rfloor$",
+  "Translate gear, light and tiling problems into gcd or lcm",
+  "Solve 'remainder puzzles' quickly with the one-less-than trick",
+  "Count the digits of numbers like powers of 2 times powers of 5"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit is a toolbox unit. You have already learned the main tools of elementary number theory: divisibility and primes, gcd and lcm, the divisibility tests, modular arithmetic and the Chinese remainder theorem. Now we use them on the kind of problems that appear again and again on AMC 8, AMC 10 and similar contests.\n\nHere is a quick recap of what you need. The remainder when $n$ is divided by $m$ is written $n \\bmod m$. Two numbers are congruent modulo $m$, written $a \\equiv b \\pmod{m}$, when they leave the same remainder. A number is divisible by $9$ exactly when its digit sum is, and divisible by $11$ exactly when its alternating digit sum is. The lcm of two numbers is the smallest number that both divide; the gcd is the largest number dividing both.\n\nIllustration: $2026 = 7 \\times 289 + 3$, so $2026 \\equiv 3 \\pmod{7}$. That single fact will tell us what day of the week it is $2026$ days from now.\n\nHow the unit is organised: each section takes one kind of everyday-looking problem and shows which number-theory idea is hiding inside it. The skill you are building is recognition. Once you see that a calendar question is really a remainder question, or that two blinking lights are really an lcm, the arithmetic becomes short.\n\nA habit for the whole unit: after you get an answer, test it on a small case or check it directly. Number sense means knowing roughly what the answer should look like before you compute it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $2026$ is divided by $7$?",
+     "answer": "3",
+     "hint": "$7 \\times 289 = 2023$.",
+     "explain": "$2026 - 2023 = 3$, so $2026 \\equiv 3 \\pmod{7}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Missing digits",
+   "body": "A classic puzzle gives a number with some digits hidden and asks which digits make it divisible by something. The idea is to split the divisor into pieces that each have an easy test, and use one test per piece.\n\nWhy splitting works: if $m = p \\times q$ with $\\gcd(p, q) = 1$, then a number is divisible by $m$ exactly when it is divisible by both $p$ and $q$. So $36 = 4 \\times 9$, $72 = 8 \\times 9$ and $99 = 9 \\times 11$ all split nicely. Note that $36 = 6 \\times 6$ does not work, because $6$ and $6$ share a factor.\n\nIllustration: find all digits $A$ and $B$ such that $\\overline{7A2B}$ is divisible by $36$.\n\nFirst use the test for $4$: the last two digits $\\overline{2B}$ must be divisible by $4$, so $B$ is $0$, $4$ or $8$.\n\nThen use the test for $9$: the digit sum $7 + A + 2 + B = 9 + A + B$ must be a multiple of $9$, so $A + B$ is $0$, $9$ or $18$.\n\nCombine. If $B = 0$, then $A = 0$ or $9$. If $B = 4$, then $A = 5$. If $B = 8$, then $A = 1$. So there are four numbers: $7020$, $7128$, $7524$ and $7920$. Each is $36$ times a whole number, for example $7524 = 36 \\times 209$.\n\nOrder matters: start with the test that pins a digit down most tightly (usually the last-digits test), then use the digit-sum test. Common slip: forgetting that $A + B$ can be $0$ or $18$ as well as $9$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Which digit $A$ makes $\\overline{4A8}$ divisible by $9$?",
+     "answer": "6",
+     "hint": "The digit sum $12 + A$ must be a multiple of $9$.",
+     "explain": "$12 + A = 18$ gives $A = 6$, and indeed $468 = 9 \\times 52$. No other digit works, since $12 + A = 27$ would need $A = 15$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which digit $A$ makes $\\overline{3A5}$ divisible by $11$?",
+     "choices": [
+      "$2$",
+      "$5$",
+      "$8$",
+      "$9$"
+     ],
+     "answer": 2,
+     "explain": "The alternating sum $3 - A + 5 = 8 - A$ must be a multiple of $11$, so $A = 8$. Check: $385 = 11 \\times 35$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Calendars and clocks",
+   "body": "Days of the week repeat every $7$ days, so the day of the week depends only on the number of days modulo $7$. Hours on a clock repeat every $12$ (or $24$), so clock times depend on hours modulo $12$ (or $24$). This turns long counting into one division.\n\nThe rule: to find the day $n$ days after a known day, compute $n \\bmod 7$ and move forward that many days.\n\nIllustration: 1 January 2026 is a Thursday. Which day is $100$ days later? Since $100 = 7 \\times 14 + 2$, we move $2$ days forward: Saturday. (The date is 11 April 2026.)\n\nYears work the same way. A normal year has $365 = 7 \\times 52 + 1$ days, so the same date moves forward by $1$ weekday the next year. A leap year has $366$ days and moves it forward by $2$. A year is a leap year when it is divisible by $4$, except century years, which must be divisible by $400$.\n\nFor example, 1 January 2026 is a Thursday, so 1 January 2027 is a Friday, and 1 January 2028 is a Saturday. But 2028 is a leap year, so 1 January 2029 is a Monday, two steps later.\n\nClocks: $1000$ hours after 3 o'clock? Since $1000 = 12 \\times 83 + 4$, it will be $7$ o'clock on a $12$-hour clock.\n\nCommon slip: counting the starting day itself. \"Three days after Monday\" is Thursday, not Wednesday. Moving $n$ days forward means adding $n$, not $n - 1$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Today is Tuesday. What day is it $1000$ days from today?",
+     "choices": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday"
+     ],
+     "answer": 1,
+     "explain": "$1000 = 7 \\times 142 + 6$, so move $6$ days forward from Tuesday: Monday. Moving $6$ forward is the same as moving $1$ back."
+    },
+    {
+     "type": "check",
+     "q": "It is 3 o'clock. What time will a $12$-hour clock show $50$ hours later? (Give the hour as a number.)",
+     "answer": "5",
+     "hint": "Find $50 \\bmod 12$.",
+     "explain": "$50 = 12 \\times 4 + 2$, so move $2$ hours forward from 3 o'clock: 5 o'clock."
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting multiples",
+   "body": "How many whole numbers from $1$ to $N$ are divisible by $k$? They are $k, 2k, 3k, \\dots$, and the last one is at most $N$. So the count is the largest whole number $q$ with $qk \\le N$, which is written\n\n$$\\left\\lfloor \\frac{N}{k} \\right\\rfloor.$$\n\nThe symbol $\\lfloor x \\rfloor$ means \"round $x$ down to a whole number\". Illustration: from $1$ to $200$ there are $\\lfloor 200/7 \\rfloor = 28$ multiples of $7$, since $7 \\times 28 = 196$.\n\nFor a range from $a$ to $b$, count up to $b$ and subtract the count up to $a - 1$. The multiples of $13$ from $100$ to $999$ number $\\lfloor 999/13 \\rfloor - \\lfloor 99/13 \\rfloor = 76 - 7 = 69$.\n\nNow the important twist: divisible by $3$ or $5$. If you add $\\lfloor 1000/3 \\rfloor = 333$ and $\\lfloor 1000/5 \\rfloor = 200$, the multiples of both, which are the multiples of $15$, have been counted twice. So subtract them once:\n\n$$333 + 200 - 66 = 467.$$\n\nThis is the inclusion-exclusion principle. With three numbers you add the three single counts, subtract the three pair counts, and add back the triple count.\n\nWhy \"both\" means the lcm: a number divisible by $4$ and by $6$ is divisible by $\\operatorname{lcm}(4, 6) = 12$, not by $24$. Common slip: subtracting the multiples of $4 \\times 6$ instead of the multiples of the lcm.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Divisible by none of 2, 3, 5",
+     "prompt": "How many integers from $1$ to $1000$ are divisible by none of $2$, $3$ and $5$?",
+     "steps": [
+      "Single counts: $\\lfloor 1000/2 \\rfloor = 500$, $\\lfloor 1000/3 \\rfloor = 333$, $\\lfloor 1000/5 \\rfloor = 200$. Sum $1033$.",
+      "Pairs (use lcms $6$, $10$, $15$): $166 + 100 + 66 = 332$.",
+      "Triple (lcm $30$): $\\lfloor 1000/30 \\rfloor = 33$.",
+      "Divisible by at least one: $1033 - 332 + 33 = 734$.",
+      "Divisible by none: $1000 - 734 = 266$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many integers from $1$ to $500$ are divisible by $4$ or $6$?",
+     "answer": "167",
+     "hint": "The lcm of $4$ and $6$ is $12$.",
+     "explain": "$125 + 83 - 41 = 167$, where $41 = \\lfloor 500/12 \\rfloor$."
+    }
+   ]
+  },
+  {
+   "heading": "5. gcd and lcm in disguise",
+   "body": "Many word problems are gcd or lcm problems wearing a costume. A useful rule of thumb:\n\n- When things repeat and you ask \"when do they line up again?\", you want the lcm.\n- When you cut or share something into equal pieces and ask \"what is the largest piece?\", you want the gcd.\n\nIllustration with gears: two gears mesh, one with $18$ teeth and one with $24$ teeth. A marked pair of teeth touch now. When do they touch again? Each tooth that passes counts the same for both gears, so we need a number of teeth that is a multiple of $18$ and of $24$. The smallest is $\\operatorname{lcm}(18, 24) = 72$. So the small gear makes $72/18 = 4$ turns and the large gear makes $72/24 = 3$ turns.\n\nIllustration with tiles: a floor is $84$ cm by $120$ cm and we want to cover it with equal square tiles, as large as possible, without cutting. The tile side must divide both $84$ and $120$, and the largest such side is $\\gcd(84, 120) = 12$. That needs $7 \\times 10 = 70$ tiles.\n\nLights: one light blinks every $12$ seconds, another every $18$ seconds, and they blink together at time $0$. They blink together again every $\\operatorname{lcm}(12, 18) = 36$ seconds.\n\nA helpful identity: $\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = a \\times b$. For $18$ and $24$: $6 \\times 72 = 432 = 18 \\times 24$.\n\nCommon slip: using the product $a \\times b$ as \"when they line up\". It is a time when they line up, but usually not the first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two lights blink every $12$ and $18$ seconds and blink together at time $0$. How many more times do they blink together in the first $600$ seconds?",
+     "answer": "16",
+     "hint": "They coincide every $36$ seconds.",
+     "explain": "The times are $36, 72, \\dots, 576$, that is $36k$ for $k = 1, \\dots, 16$, since $36 \\times 17 = 612 > 600$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Remainder puzzles",
+   "body": "Puzzles of the form \"when counted in threes one is left over, when counted in fours one is left over...\" are systems of congruences. You know the Chinese remainder theorem guarantees a solution when the moduli are coprime. In practice, two tricks solve most contest versions fast.\n\nTrick 1, the same remainder: if $n$ leaves remainder $1$ on division by $2$, $3$, $4$, $5$ and $6$, then $n - 1$ is divisible by all of them, so $n - 1$ is a multiple of $\\operatorname{lcm}(2, 3, 4, 5, 6) = 60$. The solutions are $1, 61, 121, \\dots$\n\nTrick 2, one less than a multiple: if $n$ leaves remainders $1, 2, 3, 4, 5$ on division by $2, 3, 4, 5, 6$, then each remainder is one less than the divisor. So $n + 1$ is divisible by all of them, and $n + 1$ is a multiple of $60$. The smallest such $n$ is $59$.\n\nIllustration combining both: a basket of eggs leaves $1$ egg over when counted in $2$s, $3$s, $4$s, $5$s or $6$s, but none over when counted in $7$s. By Trick 1, $n = 60k + 1$. Now test $k = 1, 2, \\dots$ for divisibility by $7$: $61, 121, 181, 241$ fail and $301 = 7 \\times 43$ works. Faster: $60 \\equiv 4 \\pmod{7}$, so we need $4k + 1 \\equiv 0$, that is $k \\equiv 5 \\pmod{7}$.\n\nWhen the remainders have no pattern, solve one congruence at a time: list numbers fitting the first condition and test them against the next. Common slip: multiplying the divisors instead of using their lcm.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the smallest positive integer that leaves remainder $1$ when divided by $3$, $4$, $5$ and $6$, other than $1$ itself?",
+     "choices": [
+      "$31$",
+      "$61$",
+      "$121$",
+      "$361$"
+     ],
+     "answer": 1,
+     "explain": "$n - 1$ must be a multiple of $\\operatorname{lcm}(3, 4, 5, 6) = 60$, so $n = 61$. The choice $361$ comes from using $3 \\times 4 \\times 5 \\times 6 = 360$ instead of the lcm."
+    }
+   ]
+  },
+  {
+   "heading": "7. How big is that number?",
+   "body": "Number sense also means estimating size. A number has $d$ digits exactly when $10^{d-1} \\le n < 10^{d}$. Powers of $2$ and $5$ are special, because every $2$ paired with a $5$ makes a $10$.\n\nIllustration: how many digits does $4^{12} \\times 5^{20}$ have? Rewrite $4^{12} = 2^{24}$. Pair twenty $2$s with the twenty $5$s:\n\n$$2^{24} \\times 5^{20} = 2^{4} \\times 10^{20} = 16 \\times 10^{20}.$$\n\nThat is $16$ followed by $20$ zeros, so it has $22$ digits.\n\nThe same pairing tells you the trailing zeros: here there are exactly $20$, because only twenty pairs can be made.\n\nAnother size trick: numbers just below a power of $10$ are mostly nines. For example $10^{20} - 2026 = 99999999999999997974$: sixteen $9$s followed by $7974$. Why $7974$? Because $10000 - 2026 = 7974$, and the remaining higher places all become $9$ after borrowing. Its digit sum is $16 \\times 9 + 7 + 9 + 7 + 4 = 171$.\n\nA memory aid: $2^{10} = 1024$ is just over $10^{3}$, so $2^{20}$ is about a million and $2^{30}$ is about a billion. That lets you guess the size of powers of $2$ in your head.\n\nCommon slip: forgetting the leftover factor. $2^{24} \\times 5^{20}$ is not $10^{24}$ or $10^{20}$; the extra $2^{4} = 16$ adds two digits in front of the zeros.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Digit count with extra 2s",
+     "prompt": "How many digits does $2^{15} \\times 5^{12}$ have?",
+     "steps": [
+      "Pair twelve $2$s with the twelve $5$s: $2^{12} \\times 5^{12} = 10^{12}$.",
+      "Three $2$s are left over: $2^{3} = 8$.",
+      "So the number is $8 \\times 10^{12}$: an $8$ followed by $12$ zeros.",
+      "It has $13$ digits."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the digit sum of $10^{10} - 7$?",
+     "answer": "84",
+     "hint": "Write it out: $9999999993$.",
+     "explain": "Nine $9$s and a $3$: $81 + 3 = 84$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "On AMC 8 these ideas appear as problems 5 to 15: a missing-digit question, a calendar question, or \"how many numbers from 1 to 500 are divisible by ...\". On AMC 10 they appear as the first step of a longer problem, often combined: count numbers satisfying two remainder conditions, or find which year a calendar repeats.\n\nHere is a typical combined idea. The calendar of 2026 (a normal year starting on Thursday) can be reused in a later year only if that year is also normal and also starts on Thursday. Track the shift: each normal year moves 1 January forward $1$ day and each leap year moves it $2$. From 2026 the shifts are $1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2$ for the years 2026 to 2036. Their total is $14 \\equiv 0 \\pmod{7}$, so 1 January 2037 is again a Thursday, and 2037 is a normal year. The calendar of 2026 repeats in 2037.\n\nStrategy checklist for these problems:\n\n1. Name the hidden structure: remainder, multiple, lcm, gcd or size.\n2. Translate into one equation or congruence.\n3. Use the smallest numbers possible (reduce mod $7$ or mod $9$ early).\n4. Check the answer directly, for example by multiplying back or listing a few cases.\n\nDifficulty guide: missing digits and basic calendars are AMC 8 level. Inclusion-exclusion with three sets and remainder puzzles with a twist are early AMC 10. Combining several ideas, such as the calendar-repeat question, is mid AMC 10.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest positive integer that leaves remainder $2$ on division by $3$, remainder $3$ on division by $5$ and remainder $4$ on division by $7$?",
+     "answer": "53",
+     "hint": "Numbers that are $4 \\bmod 7$: $4, 11, 18, 25, 32, 39, 46, 53$. Test each.",
+     "explain": "$53 = 3 \\times 17 + 2 = 5 \\times 10 + 3 = 7 \\times 7 + 4$. No smaller number works: among $4, 11, 18, 25, 32, 39, 46$ none leaves remainder $3$ on division by $5$ and $2$ on division by $3$ together."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these numbers of days after a Friday lands on a Friday again?",
+     "choices": [
+      "$100$",
+      "$150$",
+      "$203$",
+      "$365$"
+     ],
+     "answer": 2,
+     "explain": "A Friday comes back after a multiple of $7$ days. $203 = 7 \\times 29$, while $100$, $150$ and $365$ leave remainders $2$, $3$ and $1$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Counting the multiples of $k$ from $a$ to $b$ as $\\lfloor b/k \\rfloor - \\lfloor a/k \\rfloor$, which drops $a$ itself when $a$ is a multiple of $k$.",
+  "Adding the counts for 'divisible by 3' and 'divisible by 5' without subtracting the overlap.",
+  "Using the product of two numbers where the lcm is needed, for example 24 instead of 12 for 4 and 6.",
+  "Counting the starting day when moving forward on a calendar.",
+  "Forgetting that a hidden digit must be from 0 to 9, or that a leading digit cannot be 0.",
+  "Splitting a divisor into factors that are not coprime, such as testing 6 and 6 for 36."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many integers from $1$ to $200$ are multiples of $7$?",
+   "solution": "The multiples are $7, 14, \\dots, 7q$ with $7q \\le 200$. Since $7 \\times 28 = 196$ and $7 \\times 29 = 203$, the count is $\\lfloor 200/7 \\rfloor = 28$.",
+   "steps": [
+    "Multiples of $7$ up to $200$ are $7 \\times 1, \\dots, 7 \\times q$.",
+    "Largest $q$ with $7q \\le 200$: $q = 28$.",
+    "Answer $28$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Today is Monday. What day will it be in $2026$ days?",
+   "solution": "$2026 = 7 \\times 289 + 3$, so we move $3$ days forward from Monday: Thursday.",
+   "steps": [
+    "Only the remainder mod $7$ matters.",
+    "$2026 \\equiv 3 \\pmod{7}$.",
+    "Monday plus $3$ days is Thursday."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the digit $A$ so that $\\overline{4A8}$ is divisible by $9$.",
+   "solution": "The digit sum $4 + A + 8 = 12 + A$ must be a multiple of $9$. Since $A$ is between $0$ and $9$, $12 + A$ is between $12$ and $21$, and the only multiple of $9$ there is $18$. So $A = 6$, giving $468 = 9 \\times 52$.",
+   "steps": [
+    "Use the digit-sum test for $9$.",
+    "$12 + A \\in \\{18\\}$ since it lies between $12$ and $21$.",
+    "$A = 6$.",
+    "Check: $468 = 9 \\times 52$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many integers from $1$ to $1000$ are divisible by $3$ or $5$?",
+   "solution": "There are $333$ multiples of $3$ and $200$ multiples of $5$. The $66$ multiples of $15$ were counted twice, so the answer is $333 + 200 - 66 = 467$.",
+   "steps": [
+    "$\\lfloor 1000/3 \\rfloor = 333$.",
+    "$\\lfloor 1000/5 \\rfloor = 200$.",
+    "Both means divisible by $15$: $\\lfloor 1000/15 \\rfloor = 66$.",
+    "$333 + 200 - 66 = 467$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Gears with $18$ and $24$ teeth mesh. After how many turns of each gear does a marked pair of teeth meet again?",
+   "solution": "The number of teeth passing must be a common multiple of $18$ and $24$; the first is $\\operatorname{lcm}(18, 24) = 72$. The small gear turns $72/18 = 4$ times and the large one $72/24 = 3$ times.",
+   "steps": [
+    "$18 = 2 \\times 3^{2}$ and $24 = 2^{3} \\times 3$.",
+    "$\\operatorname{lcm} = 2^{3} \\times 3^{2} = 72$.",
+    "Turns: $72/18 = 4$ and $72/24 = 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all four-digit numbers $\\overline{7A2B}$ divisible by $36$.",
+   "solution": "Divisible by $4$: $\\overline{2B}$ is $20$, $24$ or $28$, so $B \\in \\{0, 4, 8\\}$. Divisible by $9$: $9 + A + B$ is a multiple of $9$, so $A + B \\in \\{0, 9, 18\\}$. The pairs are $(A, B) = (0, 0), (9, 0), (5, 4), (1, 8)$, giving $7020$, $7920$, $7524$ and $7128$.",
+   "steps": [
+    "$36 = 4 \\times 9$ with $\\gcd(4, 9) = 1$.",
+    "Test for $4$: $B \\in \\{0, 4, 8\\}$.",
+    "Test for $9$: $A + B \\in \\{0, 9, 18\\}$.",
+    "Combine: four numbers.",
+    "Check one: $7128 = 36 \\times 198$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the smallest positive integer that leaves remainders $1, 2, 3, 4, 5$ when divided by $2, 3, 4, 5, 6$ respectively.",
+   "solution": "Each remainder is one less than its divisor, so $n + 1$ is divisible by $2, 3, 4, 5, 6$, hence by their lcm $60$. The smallest is $n = 59$.",
+   "steps": [
+    "Notice remainder $=$ divisor $- 1$ each time.",
+    "So $n + 1$ is a common multiple.",
+    "$\\operatorname{lcm}(2, 3, 4, 5, 6) = 60$.",
+    "$n = 59$; check $59 = 6 \\times 9 + 5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Eggs counted in $2$s, $3$s, $4$s, $5$s or $6$s leave $1$ over, but counted in $7$s leave none. What is the smallest possible number of eggs?",
+   "solution": "From the first conditions $n = 60k + 1$. Since $60 \\equiv 4 \\pmod{7}$, we need $4k + 1 \\equiv 0 \\pmod{7}$, so $4k \\equiv 6$, and multiplying by $2$ (the inverse of $4$) gives $k \\equiv 12 \\equiv 5$. So $n = 301 = 7 \\times 43$.",
+   "steps": [
+    "$n - 1$ is a multiple of $60$: $n = 60k + 1$.",
+    "Reduce mod $7$: $4k + 1 \\equiv 0$.",
+    "$k \\equiv 5 \\pmod{7}$.",
+    "$n = 301$, and $301 = 7 \\times 43$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many digits does $4^{12} \\times 5^{20}$ have, and how many trailing zeros?",
+   "solution": "$4^{12} \\times 5^{20} = 2^{24} \\times 5^{20} = 2^{4} \\times 10^{20} = 16 \\times 10^{20}$. That is $16$ followed by $20$ zeros: $22$ digits and $20$ trailing zeros.",
+   "steps": [
+    "Write $4^{12} = 2^{24}$.",
+    "Pair twenty $2$s with twenty $5$s.",
+    "Leftover $2^{4} = 16$.",
+    "$22$ digits, $20$ trailing zeros."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the digit sum of $10^{20} - 2026$.",
+   "solution": "$10^{20} - 2026 = 99999999999999997974$, sixteen $9$s followed by $7974$ (since $10^{4} - 2026 = 7974$). The digit sum is $144 + 27 = 171$.",
+   "steps": [
+    "Subtracting from $10^{20}$ turns the higher places into $9$s.",
+    "The last four digits: $10000 - 2026 = 7974$.",
+    "There are $20 - 4 = 16$ nines.",
+    "Digit sum $16 \\times 9 + 7 + 9 + 7 + 4 = 171$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many integers from $1$ to $1000$ are divisible by none of $2$, $3$ and $5$?",
+   "solution": "By inclusion-exclusion the count divisible by at least one is $(500 + 333 + 200) - (166 + 100 + 66) + 33 = 734$. So $1000 - 734 = 266$ are divisible by none.",
+   "steps": [
+    "Singles: $500, 333, 200$.",
+    "Pairs, using lcms $6, 10, 15$: $166, 100, 66$.",
+    "Triple, lcm $30$: $33$.",
+    "At least one: $1033 - 332 + 33 = 734$.",
+    "None: $266$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "The year 2026 starts on a Thursday and is not a leap year. In which later year can the 2026 calendar first be reused?",
+   "solution": "We need a normal year starting on Thursday. The weekday of 1 January shifts by $1$ after a normal year and $2$ after a leap year. Adding shifts from 2026: after 2026 to 2036 the total is $1+1+2+1+1+1+2+1+1+1+2 = 14 \\equiv 0 \\pmod{7}$, and 2037 is normal. Earlier Thursdays: 2032 starts on Thursday (total shift $7$) but is a leap year. So the answer is 2037.",
+   "steps": [
+    "Rule: normal year shifts $1$, leap year shifts $2$.",
+    "Running totals mod $7$ for the starts of 2027 to 2037: $1, 2, 4, 5, 6, 0, 2, 3, 4, 5, 0$.",
+    "Total $0$ means Thursday: years 2032 and 2037.",
+    "2032 is a leap year, so it fails.",
+    "Answer: 2037."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many multiples of $6$ are there from $1$ to $100$?",
+   "a": "$\\lfloor 100/6 \\rfloor = 16$, since $6 \\times 16 = 96$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Today is Wednesday. What day is it in $50$ days?",
+   "a": "$50 = 7 \\times 7 + 1$, so one day forward: Thursday.",
+   "hint": "Find $50 \\bmod 7$."
+  },
+  {
+   "level": "Foundation",
+   "q": "For how many digits $A$ is $\\overline{5A2}$ divisible by $3$?",
+   "a": "The digit sum $7 + A$ must be a multiple of $3$, so $A = 2, 5$ or $8$: three digits."
+  },
+  {
+   "level": "Core",
+   "q": "How many three-digit numbers are multiples of $13$?",
+   "a": "$\\lfloor 999/13 \\rfloor - \\lfloor 99/13 \\rfloor = 76 - 7 = 69$.",
+   "hint": "Count up to $999$ and subtract the count up to $99$."
+  },
+  {
+   "level": "Core",
+   "q": "Two lights blink every $12$ and $18$ seconds, together at time $0$. How many more times do they blink together in the first $600$ seconds?",
+   "a": "Together every $\\operatorname{lcm}(12, 18) = 36$ seconds. $36k \\le 600$ gives $k \\le 16$, so $16$ times.",
+   "hint": "Find the lcm first."
+  },
+  {
+   "level": "Core",
+   "q": "A floor $84$ cm by $120$ cm is covered with equal square tiles, as large as possible. How many tiles are needed?",
+   "a": "Tile side $\\gcd(84, 120) = 12$, so $7 \\times 10 = 70$ tiles."
+  },
+  {
+   "level": "Core",
+   "q": "How many integers from $1$ to $500$ are divisible by $4$ or $6$?",
+   "a": "$125 + 83 - 41 = 167$, subtracting the multiples of $\\operatorname{lcm}(4, 6) = 12$.",
+   "hint": "Both $4$ and $6$ means divisible by $12$, not $24$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the smallest integer greater than $1$ that leaves remainder $1$ on division by $3$, $4$, $5$ and $6$.",
+   "a": "$n - 1$ is a multiple of $\\operatorname{lcm}(3, 4, 5, 6) = 60$, so $n = 61$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many digits does $2^{15} \\times 5^{12}$ have?",
+   "a": "$2^{15} \\times 5^{12} = 8 \\times 10^{12}$, so $13$ digits.",
+   "hint": "Pair each $5$ with a $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the digit $A$ so that $\\overline{3A5}$ is divisible by $11$.",
+   "a": "$3 - A + 5 = 8 - A$ must be a multiple of $11$, so $A = 8$; $385 = 11 \\times 35$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the digit sum of $10^{10} - 7$.",
+   "a": "$10^{10} - 7 = 9999999993$, so $9 \\times 9 + 3 = 84$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many integers from $1$ to $1000$ are divisible by exactly one of $2$ and $3$?",
+   "a": "Divisible by $2$: $500$; by $3$: $333$; by both: $166$. Exactly one: $500 + 333 - 2 \\times 166 = 501$.",
+   "hint": "Numbers divisible by both are in both counts and must be removed from each."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the smallest positive integer that leaves remainder $2$ on division by $3$, $3$ on division by $5$ and $4$ on division by $7$.",
+   "a": "List numbers $\\equiv 4 \\pmod 7$: $4, 11, 18, 25, 32, 39, 46, 53$. Those $\\equiv 3 \\pmod 5$ are $18$ and $53$; of these only $53$ is $\\equiv 2 \\pmod 3$. Answer $53$.",
+   "hint": "Start from the largest modulus and test."
+  }
+ ]
+}

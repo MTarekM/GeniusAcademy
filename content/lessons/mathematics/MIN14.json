@@ -1,0 +1,372 @@
+{
+ "unit": "MIN14",
+ "title": "Repeating decimals and fractions",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Decide that $\\frac{7}{40}$ terminates and $\\frac{2}{15}$ repeats just by factoring the denominator",
+  "Convert $0.\\overline{27}$ and $0.2\\overline{45}$ into fractions in lowest terms",
+  "Explain why $0.\\overline{9} = 1$",
+  "Find the period of $\\frac{1}{n}$ as the smallest $k$ with $n \\mid 10^{k} - 1$",
+  "Find the $100$th digit after the decimal point of $\\frac{1}{7}$",
+  "Write fractions as repeating expansions in base $b$ and back"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "Every fraction can be written as a decimal by long division: to write $\\frac{3}{8}$, divide $3$ by $8$ and get $0.375$. Sometimes the division stops, as here. Sometimes it never stops but falls into a loop, as with $\\frac{1}{3} = 0.333\\dots$ We write a repeating block with a bar: $\\frac{1}{3} = 0.\\overline{3}$ and $\\frac{3}{11} = 0.\\overline{27}$.\n\nWhy must the division either stop or loop? When you divide by $q$, each step leaves a remainder from $0$ to $q - 1$. If a remainder is ever $0$, the division stops. Otherwise there are only $q - 1$ possible remainders, so within $q$ steps some remainder repeats, and from then on the digits repeat too. This also shows that the repeating block of $\\frac{p}{q}$ has length at most $q - 1$.\n\nFrom earlier units you need prime factorisation, the fact that $10 = 2 \\times 5$, and modular arithmetic, especially the idea of the smallest power of a number that is $1$ modulo $n$.\n\nThis unit answers four natural questions. Which fractions terminate? How do we turn a repeating decimal back into a fraction? How long is the repeating block? And how can we find a digit far along without writing all of them? At the end we see that the same ideas work in any base, which links back to the start of this course.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $\\frac{3}{8}$ as a decimal.",
+     "answer": "0.375",
+     "hint": "$\\frac{3}{8} = \\frac{375}{1000}$.",
+     "explain": "$8 \\times 125 = 1000$, so $\\frac{3}{8} = \\frac{375}{1000} = 0.375$.",
+     "accept": [
+      ".375"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Which fractions terminate?",
+   "body": "A terminating decimal such as $0.175$ is a fraction with a power of $10$ underneath: $0.175 = \\frac{175}{1000}$. Since $10^{k} = 2^{k} \\times 5^{k}$, after simplifying, the denominator can only contain the primes $2$ and $5$.\n\nThe reverse is also true. If the denominator is $2^{a} \\times 5^{b}$, multiply top and bottom by enough $2$s or $5$s to make a power of $10$. Illustration: $\\frac{7}{40}$ has $40 = 2^{3} \\times 5$. Multiply by $5^{2}$: $\\frac{7 \\times 25}{1000} = \\frac{175}{1000} = 0.175$.\n\n$$\\frac{p}{q} \\text{ in lowest terms terminates} \\iff q = 2^{a} \\times 5^{b}.$$\n\nIt then has exactly $\\max(a, b)$ digits after the decimal point, since $10^{\\max(a,b)}$ is the smallest power of $10$ that $q$ divides. For $\\frac{3}{160}$, $160 = 2^{5} \\times 5$, so it has $5$ digits: $0.01875$.\n\nThe words \"in lowest terms\" matter. $\\frac{3}{12}$ has a $3$ in the denominator, but it simplifies to $\\frac{1}{4} = 0.25$, which terminates. Always cancel first.\n\nWhy do other primes force repetition? If $3$ divides the denominator in lowest terms, the fraction can never equal something over a power of $10$, because $3$ never divides a power of $10$. So the long division never stops, and by Section 1 it must loop.\n\nCommon slip: judging by the original denominator. Simplify, then factor.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which fraction has a terminating decimal?",
+     "choices": [
+      "$\\frac{1}{6}$",
+      "$\\frac{3}{12}$",
+      "$\\frac{2}{15}$",
+      "$\\frac{5}{7}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{3}{12} = \\frac{1}{4} = 0.25$. In lowest terms, $\\frac{1}{6}$ and $\\frac{2}{15}$ have a factor $3$ below, and $\\frac{5}{7}$ has a $7$."
+    },
+    {
+     "type": "check",
+     "q": "How many digits after the decimal point does $\\frac{3}{160}$ have?",
+     "answer": "5",
+     "hint": "$160 = 2^{5} \\times 5$.",
+     "explain": "The larger exponent is $5$, so $\\frac{3}{160} = \\frac{1875}{100000} = 0.01875$: five digits."
+    }
+   ]
+  },
+  {
+   "heading": "3. Pure repeating decimals to fractions",
+   "body": "Take $x = 0.\\overline{27} = 0.272727\\dots$ The block has $2$ digits, so multiply by $10^{2} = 100$, which shifts the decimal two places:\n\n$$100x = 27.272727\\dots$$\n\nThe parts after the decimal point are identical, so subtracting removes them: $100x - x = 27$, so $99x = 27$ and $x = \\frac{27}{99} = \\frac{3}{11}$.\n\nThe pattern is general. A block of $k$ digits that repeats from the decimal point is the block over $k$ nines:\n\n$$0.\\overline{a_{1} a_{2} \\dots a_{k}} = \\frac{a_{1} a_{2} \\dots a_{k}}{99\\dots9} \\quad (k \\text{ nines}).$$\n\nSo $0.\\overline{7} = \\frac{7}{9}$, $0.\\overline{45} = \\frac{45}{99} = \\frac{5}{11}$ and $0.\\overline{142857} = \\frac{142857}{999999} = \\frac{1}{7}$.\n\nWhy it works, in words: multiplying by $10^{k}$ slides the decimal one full block to the right, so the endless tails line up exactly and cancel.\n\nA famous consequence: $0.\\overline{9} = \\frac{9}{9} = 1$. This is not an approximation. The two expressions name the same number; there is no gap between them, because any gap would have to be smaller than $0.1$, $0.01$, $0.001$ and so on forever, and the only such non-negative number is $0$.\n\nCommon slip: forgetting to simplify, or using the wrong number of nines. The number of nines equals the length of the repeating block, not the number of digits you happen to have written.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $0.\\overline{36}$ as a fraction in lowest terms.",
+     "answer": "4/11",
+     "hint": "$0.\\overline{36} = \\frac{36}{99}$.",
+     "explain": "$\\frac{36}{99}$, dividing top and bottom by $9$, is $\\frac{4}{11}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Mixed repeating decimals",
+   "body": "Some decimals have a few digits before the loop starts, such as $\\frac{1}{6} = 0.1\\overline{6}$. These are called mixed (or delayed) repeating decimals. The trick is to use two shifts: one that moves past the non-repeating part, and one that moves past one more block.\n\nIllustration: $x = 0.1\\overline{6}$. Then $10x = 1.666\\dots$ and $100x = 16.666\\dots$ Their tails match, so $100x - 10x = 16 - 1 = 15$, and $x = \\frac{15}{90} = \\frac{1}{6}$.\n\nA shortcut rule comes out of this. Write the digits up to the end of the first block as a whole number, subtract the digits before the loop, and divide by as many $9$s as the block length followed by as many $0$s as the non-repeating digits:\n\n$$0.2\\overline{45} = \\frac{245 - 2}{990} = \\frac{243}{990} = \\frac{27}{110}.$$\n\nWhy the denominator ends in zeros: each non-repeating digit is one extra division by $10$, and each repeating digit contributes a $9$ as in Section 3. In fact $990 = 99 \\times 10$.\n\nWhole-number parts just add on. For $1.2\\overline{3}$, the decimal part is $\\frac{23 - 2}{90} = \\frac{21}{90} = \\frac{7}{30}$, so the number is $1 + \\frac{7}{30} = \\frac{37}{30}$.\n\nConnection with Section 2: a fraction in lowest terms whose denominator has both $2$s or $5$s and other primes gives a mixed repeating decimal. The number of non-repeating digits is the larger of the exponents of $2$ and $5$. For $\\frac{1}{12}$, $12 = 2^{2} \\times 3$, so there are $2$ digits before the loop: $0.08\\overline{3}$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Convert a mixed repeating decimal",
+     "prompt": "Write $0.3\\overline{18}$ as a fraction in lowest terms.",
+     "steps": [
+      "One digit ($3$) before the loop, a block of two digits ($18$).",
+      "Numerator: $318 - 3 = 315$.",
+      "Denominator: two $9$s and one $0$: $990$.",
+      "$\\frac{315}{990}$; divide by $45$ to get $\\frac{7}{22}$.",
+      "Check: $7 \\div 22 = 0.31818\\dots$"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. How long is the repeating block?",
+   "body": "Take a fraction $\\frac{1}{n}$ where $n$ has no factor $2$ or $5$. From Section 3, if its block has length $k$, then $\\frac{1}{n} = \\frac{A}{10^{k} - 1}$ for a whole number $A$, so $n$ divides $10^{k} - 1$. The block length is the smallest such $k$:\n\n$$\\text{period of } \\tfrac{1}{n} = \\text{smallest } k \\ge 1 \\text{ with } 10^{k} \\equiv 1 \\pmod{n}.$$\n\nThis number is called the order of $10$ modulo $n$.\n\nIllustration: for $n = 7$, the powers of $10$ mod $7$ are $3, 2, 6, 4, 5, 1$. The first $1$ appears at $k = 6$, so $\\frac{1}{7} = 0.\\overline{142857}$ has period $6$. For $n = 37$, $10^{3} - 1 = 999 = 27 \\times 37$, so the period is $3$: $\\frac{1}{37} = 0.\\overline{027}$. For $n = 11$, $99 = 9 \\times 11$ gives period $2$.\n\nUseful factorisations of nines to remember: $9 = 3^{2}$, $99 = 3^{2} \\times 11$, $999 = 3^{3} \\times 37$, $9999 = 3^{2} \\times 11 \\times 101$, $99999 = 3^{2} \\times 41 \\times 271$. From these, $\\frac{1}{41}$ has period $5$ and $\\frac{1}{101}$ has period $4$.\n\nFor a product of coprime numbers, the period is the lcm of the periods: $\\frac{1}{21}$ has period $\\operatorname{lcm}(1, 6) = 6$. And by Fermat's little theorem, for a prime $p$ other than $2$, $3$ and $5$, the period of $\\frac{1}{p}$ divides $p - 1$.\n\nCommon slip: thinking the period of $\\frac{1}{n}$ is always $n - 1$. That happens for $7$, but $\\frac{1}{13}$ has period $6$, not $12$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the length of the repeating block of $\\frac{1}{27}$?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$9$",
+      "$26$"
+     ],
+     "answer": 1,
+     "explain": "$999 = 27 \\times 37$, so $27 \\mid 10^{3} - 1$, while $27$ divides neither $9$ nor $99$. So the period is $3$: $\\frac{1}{27} = 0.\\overline{037}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Finding a far-away digit",
+   "body": "Because the digits repeat in blocks, the digit in position $m$ depends only on where $m$ falls inside a block, that is, on $m$ modulo the period. This is the same remainder idea as the calendar problems in the number sense unit.\n\nIllustration: the $100$th digit after the decimal point of $\\frac{1}{7} = 0.\\overline{142857}$. The period is $6$ and $100 = 6 \\times 16 + 4$. After $16$ full blocks we are at the $4$th digit of the block $142857$, which is $8$.\n\nThe rule:\n\n$$\\text{digit } m = \\text{digit number } (m \\bmod k) \\text{ of the block, using } k \\text{ when the remainder is } 0.$$\n\nSo for $\\frac{3}{11} = 0.\\overline{27}$, odd positions show $2$ and even positions show $7$; the $2026$th digit is $7$.\n\nFor a mixed decimal, first skip the non-repeating digits. In $\\frac{1}{12} = 0.08\\overline{3}$, every digit from position $3$ on is $3$.\n\nWhy careful counting matters: a remainder of $0$ means you are at the end of a block, not at the start. For $\\frac{1}{7}$, the $6$th, $12$th and $600$th digits are all $7$, the last digit of $142857$.\n\nBefore computing, make sure you have the correct block by doing the long division far enough to see the loop close; a wrong block gives a confidently wrong answer. A quick check: $\\frac{5}{13} = 0.\\overline{384615}$, and the period $6$ agrees with Section 5.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the $100$th digit after the decimal point of $\\frac{1}{13} = 0.\\overline{076923}$?",
+     "answer": "9",
+     "hint": "$100 = 6 \\times 16 + 4$.",
+     "explain": "The $4$th digit of the block $076923$ is $9$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the $50$th digit after the decimal point of $\\frac{5}{13} = 0.\\overline{384615}$?",
+     "choices": [
+      "$3$",
+      "$8$",
+      "$4$",
+      "$5$"
+     ],
+     "answer": 1,
+     "explain": "$50 = 6 \\times 8 + 2$, so we want the $2$nd digit of $384615$, which is $8$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Repeating expansions in other bases",
+   "body": "Nothing in this unit really depended on the number ten. In base $b$, a number like $0.d_{1} d_{2} \\dots$ means $\\frac{d_{1}}{b} + \\frac{d_{2}}{b^{2}} + \\dots$, and the same shift-and-subtract argument works with $b^{k}$ in place of $10^{k}$.\n\nThe base-$b$ version of the main rule: a repeating block of length $k$ equals the block (read in base $b$) over $b^{k} - 1$.\n\nIllustration: $0.\\overline{12}_{5}$. The block $12_{5}$ is $1 \\times 5 + 2 = 7$, and $5^{2} - 1 = 24$, so $0.\\overline{12}_{5} = \\frac{7}{24}$.\n\nIllustration: $0.\\overline{23}_{6} = \\frac{2 \\times 6 + 3}{35} = \\frac{15}{35} = \\frac{3}{7}$.\n\nThe largest digit plays the role of $9$: in base $b$, $0.\\overline{(b-1)}_{b} = \\frac{b - 1}{b - 1} = 1$. In binary, $0.\\overline{1}_{2} = 1$.\n\nTerminating expansions also change with the base. In base $b$, $\\frac{p}{q}$ in lowest terms terminates exactly when every prime factor of $q$ divides $b$. So $\\frac{1}{3}$ repeats in base ten but terminates in base six: since $\\frac{1}{3} = \\frac{2}{6}$, it is $0.2_{6}$. And $\\frac{1}{10} = 0.1$ in base ten repeats forever in binary, which is why computers store $0.1$ only approximately.\n\nCommon slip: using $b^{k}$ instead of $b^{k} - 1$ in the denominator, or reading the block as a base-ten number.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A base-three repeating expansion",
+     "prompt": "Write $0.\\overline{1}_{3}$ as a fraction, and check it.",
+     "steps": [
+      "Let $x = 0.\\overline{1}_{3} = 0.111\\dots_{3}$.",
+      "Multiply by $3$ (one shift in base three): $3x = 1.111\\dots_{3}$.",
+      "Subtract: $3x - x = 1$, so $x = \\frac{1}{2}$.",
+      "Check: $\\frac{1}{3} + \\frac{1}{9} + \\frac{1}{27} + \\dots$ is a geometric series with sum $\\frac{1/3}{1 - 1/3} = \\frac{1}{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Repeating decimals show up on AMC 8 and AMC 10 as quick conversion problems, as \"find the $n$th digit\" problems, and in counting questions about which fractions terminate. On AIME they appear as counting problems about all fractions of the form $0.\\overline{abc}$, which combine this unit with gcd ideas.\n\nPattern 1, adding repeating decimals: convert first. $0.\\overline{3} + 0.\\overline{12} = \\frac{33}{99} + \\frac{12}{99} = \\frac{45}{99} = \\frac{5}{11}$. Using the same denominator, $99$, avoids messy work.\n\nPattern 2, digits as unknowns: $0.\\overline{ab} + 0.\\overline{ba} = \\frac{(10a + b) + (10b + a)}{99} = \\frac{11(a + b)}{99} = \\frac{a + b}{9}$.\n\nPattern 3, counting terminating fractions: for how many $n$ from $2$ to $50$ does $\\frac{1}{n}$ terminate? We need $n = 2^{a} 5^{b}$: $2, 4, 5, 8, 10, 16, 20, 25, 32, 40, 50$, which is $11$ values.\n\nPattern 4, designing a period: the smallest $n$ for which $\\frac{1}{n}$ has period exactly $4$ must have its $2$-and-$5$-free part divide $9999 = 3^{2} \\times 11 \\times 101$ with order $4$. The divisors $3, 9, 11, 33, 99$ give periods $1$ or $2$, so the answer is $101$.\n\nChecklist: (1) simplify the fraction; (2) factor the denominator into $2$s, $5$s and the rest; (3) use nines for the rest; (4) use remainders for positions.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $0.\\overline{3} + 0.\\overline{12}$ as a fraction in lowest terms.",
+     "answer": "5/11",
+     "hint": "Write both over $99$.",
+     "explain": "$\\frac{33}{99} + \\frac{12}{99} = \\frac{45}{99} = \\frac{5}{11}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Deciding whether a fraction terminates before reducing it to lowest terms.",
+  "Using the wrong number of nines: it must equal the length of the repeating block.",
+  "Forgetting the trailing zeros in the denominator for a mixed repeating decimal.",
+  "Assuming the period of $\\frac{1}{n}$ is always $n - 1$.",
+  "Treating a remainder of 0 as the first digit of a block instead of the last.",
+  "Believing $0.\\overline{9}$ is slightly less than $1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Write $0.\\overline{7}$ as a fraction.",
+   "solution": "Let $x = 0.777\\dots$ Then $10x = 7.777\\dots$, so $9x = 7$ and $x = \\frac{7}{9}$.",
+   "steps": [
+    "Block length $1$: multiply by $10$.",
+    "$10x - x = 7$.",
+    "$x = \\frac{7}{9}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Does $\\frac{9}{24}$ have a terminating decimal? If so, find it.",
+   "solution": "In lowest terms $\\frac{9}{24} = \\frac{3}{8}$, and $8 = 2^{3}$, so it terminates with $3$ digits: $\\frac{375}{1000} = 0.375$.",
+   "steps": [
+    "Simplify: $\\frac{9}{24} = \\frac{3}{8}$.",
+    "Denominator $2^{3}$: only $2$s.",
+    "Multiply by $\\frac{125}{125}$: $0.375$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write $0.\\overline{45}$ as a fraction in lowest terms.",
+   "solution": "A block of two digits over two nines: $\\frac{45}{99} = \\frac{5}{11}$.",
+   "steps": [
+    "Block $45$, length $2$.",
+    "$\\frac{45}{99}$.",
+    "Divide by $9$: $\\frac{5}{11}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write $0.3\\overline{18}$ as a fraction in lowest terms.",
+   "solution": "Using the mixed rule: $\\frac{318 - 3}{990} = \\frac{315}{990} = \\frac{7}{22}$.",
+   "steps": [
+    "Let $x = 0.3\\overline{18}$: $10x = 3.\\overline{18}$ and $1000x = 318.\\overline{18}$.",
+    "Subtract: $990x = 315$.",
+    "Simplify by $45$: $\\frac{7}{22}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write $1.2\\overline{3}$ as a fraction.",
+   "solution": "The decimal part is $\\frac{23 - 2}{90} = \\frac{21}{90} = \\frac{7}{30}$, so the number is $1 + \\frac{7}{30} = \\frac{37}{30}$.",
+   "steps": [
+    "Split off the whole part $1$.",
+    "$0.2\\overline{3} = \\frac{23 - 2}{90}$.",
+    "$= \\frac{7}{30}$.",
+    "Total $\\frac{37}{30}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the $50$th digit after the decimal point of $\\frac{5}{13}$.",
+   "solution": "$\\frac{5}{13} = 0.\\overline{384615}$ with period $6$. Since $50 = 6 \\times 8 + 2$, the answer is the $2$nd digit of the block, $8$.",
+   "steps": [
+    "Long division: $\\frac{5}{13} = 0.384615384615\\dots$",
+    "Period $6$.",
+    "$50 \\bmod 6 = 2$.",
+    "Second digit of $384615$: $8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What is the period of the decimal of $\\frac{1}{41}$?",
+   "solution": "We need the smallest $k$ with $41 \\mid 10^{k} - 1$. Since $41$ is prime, $k$ divides $40$. The factorisations $9$, $99$, $999$, $9999$ do not contain $41$, but $99999 = 3^{2} \\times 41 \\times 271$ does. So the period is $5$: $\\frac{1}{41} = 0.\\overline{02439}$.",
+   "steps": [
+    "Period is the order of $10$ mod $41$.",
+    "Check $10^{1}, 10^{2}, 10^{3}, 10^{4}$: none is $1$ mod $41$.",
+    "$10^{5} - 1 = 99999 = 41 \\times 2439$.",
+    "Period $5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Describe the decimal of $\\frac{1}{12}$.",
+   "solution": "$12 = 2^{2} \\times 3$. The $2^{2}$ gives $2$ non-repeating digits and the $3$ gives period $1$. Indeed $\\frac{1}{12} = 0.08\\overline{3}$.",
+   "steps": [
+    "Factor: $12 = 2^{2} \\times 3$.",
+    "Non-repeating digits: $\\max(2, 0) = 2$.",
+    "Period from $3$: order of $10$ mod $3$ is $1$.",
+    "$\\frac{1}{12} = 0.08\\overline{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Write $0.\\overline{23}_{6}$ as a base-ten fraction.",
+   "solution": "The block $23_{6} = 15$ and $6^{2} - 1 = 35$, so the value is $\\frac{15}{35} = \\frac{3}{7}$.",
+   "steps": [
+    "Block length $2$ in base $6$: denominator $6^{2} - 1 = 35$.",
+    "Block value $2 \\times 6 + 3 = 15$.",
+    "$\\frac{15}{35} = \\frac{3}{7}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $0.\\overline{3} + 0.\\overline{12}$ as a fraction.",
+   "solution": "$0.\\overline{3} = 0.\\overline{33} = \\frac{33}{99}$ and $0.\\overline{12} = \\frac{12}{99}$, so the sum is $\\frac{45}{99} = \\frac{5}{11}$.",
+   "steps": [
+    "Use the common denominator $99$.",
+    "$0.\\overline{3} = \\frac{33}{99}$.",
+    "Sum $\\frac{45}{99}$.",
+    "Simplify: $\\frac{5}{11}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For how many integers $n$ with $2 \\le n \\le 50$ does $\\frac{1}{n}$ have a terminating decimal?",
+   "solution": "We need $n = 2^{a} \\times 5^{b}$. Listing: powers of $2$ ($2, 4, 8, 16, 32$), powers of $5$ ($5, 25$), and mixed ($10, 20, 40, 50$). That is $11$ values.",
+   "steps": [
+    "Terminating means only primes $2$ and $5$.",
+    "Pure powers of $2$ up to $50$: $5$ numbers.",
+    "Pure powers of $5$: $2$ numbers.",
+    "Mixed: $10, 20, 40, 50$.",
+    "Total $11$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the smallest positive integer $n$ for which the repeating block of $\\frac{1}{n}$ has length exactly $4$.",
+   "solution": "Remove the factors $2$ and $5$ from $n$ to get $m$; the period depends only on $m$, and we need $m \\mid 9999 = 3^{2} \\times 11 \\times 101$ but $m \\nmid 99$. The divisors of $9999$ below $101$ are $1, 3, 9, 11, 33, 99$, which all divide $99$. So $m \\ge 101$, and $n = 101$ works: $\\frac{1}{101} = 0.\\overline{0099}$.",
+   "steps": [
+    "Period $4$ means $10^{4} \\equiv 1$ but $10^{2} \\not\\equiv 1$ mod $m$.",
+    "$9999 = 3^{2} \\times 11 \\times 101$.",
+    "Small divisors $3, 9, 11, 33, 99$ have period $1$ or $2$.",
+    "So the smallest is $101$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Write $0.\\overline{8}$ as a fraction.",
+   "a": "$\\frac{8}{9}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write $0.\\overline{12}$ as a fraction in lowest terms.",
+   "a": "$\\frac{12}{99} = \\frac{4}{33}$.",
+   "hint": "Two-digit block over $99$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write $\\frac{7}{20}$ as a decimal.",
+   "a": "$\\frac{7}{20} = \\frac{35}{100} = 0.35$."
+  },
+  {
+   "level": "Core",
+   "q": "Write $0.1\\overline{3}$ as a fraction in lowest terms.",
+   "a": "$\\frac{13 - 1}{90} = \\frac{12}{90} = \\frac{2}{15}$.",
+   "hint": "One non-repeating digit, block of one: denominator $90$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $0.\\overline{142857} = \\frac{1}{7}$.",
+   "a": "$\\frac{142857}{999999}$, and $999999 = 7 \\times 142857$, so it equals $\\frac{1}{7}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the $100$th digit after the decimal point of $\\frac{1}{13}$.",
+   "a": "$\\frac{1}{13} = 0.\\overline{076923}$ and $100 = 6 \\times 16 + 4$, so the digit is the $4$th one of the block: $9$.",
+   "hint": "Find $100 \\bmod 6$."
+  },
+  {
+   "level": "Core",
+   "q": "How many digits after the decimal point does $\\frac{3}{160}$ have?",
+   "a": "$160 = 2^{5} \\times 5$, so $5$ digits: $0.01875$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the period of $\\frac{1}{37}$.",
+   "a": "$999 = 27 \\times 37$, and $37$ does not divide $9$ or $99$, so the period is $3$: $0.\\overline{027}$.",
+   "hint": "Look at $999$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Write $0.\\overline{1}_{3}$ as a fraction.",
+   "a": "$3x - x = 1$, so $x = \\frac{1}{2}$. In general $0.\\overline{1}_{b} = \\frac{1}{b - 1}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Write $0.4\\overline{6}$ as a fraction in lowest terms.",
+   "a": "$\\frac{46 - 4}{90} = \\frac{42}{90} = \\frac{7}{15}$.",
+   "hint": "Use the mixed rule."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $0.\\overline{ab} + 0.\\overline{ba} = \\frac{a + b}{9}$ for digits $a$ and $b$.",
+   "a": "The sum is $\\frac{10a + b + 10b + a}{99} = \\frac{11(a + b)}{99} = \\frac{a + b}{9}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the period of $\\frac{1}{21}$.",
+   "a": "$21 = 3 \\times 7$. The period for $3$ is $1$ and for $7$ is $6$, so the period is $\\operatorname{lcm}(1, 6) = 6$: $\\frac{1}{21} = 0.\\overline{047619}$.",
+   "hint": "Combine the periods of coprime factors with an lcm."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Write $0.\\overline{037}$ as a fraction in lowest terms.",
+   "a": "$\\frac{37}{999} = \\frac{37}{27 \\times 37} = \\frac{1}{27}$.",
+   "hint": "Factor $999$."
+  }
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "unit": "MIN13",
+ "title": "Algebra with integers",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Know that $ax + by = c$ has integer solutions exactly when $\\gcd(a, b)$ divides $c$",
+  "Find all solutions of an equation like $4x + 7y = 50$ from one solution",
+  "Solve $x^{2} - y^{2} = N$ using factor pairs of the same parity",
+  "Turn $xy + 2x + 3y = 29$ into $(x + 3)(y + 2) = 35$",
+  "Count solutions of $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{n}$",
+  "Show that equations such as $x^{2} + y^{2} = 2027$ have no solutions by working mod $4$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In ordinary algebra an equation like $x + y = 10$ has infinitely many solutions, and that is the end of the story. But if $x$ and $y$ must be whole numbers, and maybe positive, the question becomes interesting: which solutions are there, and how many? Equations where we only want integer solutions are called Diophantine equations, after the ancient mathematician Diophantus.\n\nYou need three things from earlier units. First, the gcd and the fact that the gcd of $a$ and $b$ divides every combination $ax + by$. Second, remainders and congruences, so you can say things like \"every square leaves remainder $0$ or $1$ on division by $4$\". Third, basic factoring: $x^{2} - y^{2} = (x - y)(x + y)$ and expanding brackets such as $(x + 3)(y + 2) = xy + 2x + 3y + 6$.\n\nWhy integers make equations easier, not harder: integers have structure. If a product of two integers equals $35$, the factors must come from the short list $1, 5, 7, 35$ (and their negatives). One equation in two unknowns usually has infinitely many real solutions, but only a handful of integer ones, and we can list them.\n\nThe big strategy of this unit: rewrite the equation as (something) $\\times$ (something) $=$ (a known number), then use the factor pairs of that number. When that fails, use remainders to show there are no solutions, or use inequalities to make the list finite.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Expand $(x + 3)(y + 2)$. What is the constant term?",
+     "answer": "6",
+     "hint": "Multiply each term of the first bracket by each term of the second.",
+     "explain": "$(x + 3)(y + 2) = xy + 2x + 3y + 6$, so the constant term is $6$. This expansion is the heart of Section 5."
+    }
+   ]
+  },
+  {
+   "heading": "2. Linear equations: is there any solution?",
+   "body": "Start with the simplest case, $ax + by = c$ with integer unknowns $x$ and $y$.\n\nThe key fact: if $d = \\gcd(a, b)$, then $d$ divides $a$ and $d$ divides $b$, so $d$ divides $ax + by$ for every choice of integers. So if $d$ does not divide $c$, there is no solution at all. The reverse is also true (this is Bezout's identity, which you met with the Euclidean algorithm): if $d$ divides $c$, there are integer solutions.\n\n$$ax + by = c \\text{ has integer solutions} \\iff \\gcd(a, b) \\mid c.$$\n\nIllustration: $6x + 9y = 20$. Here $\\gcd(6, 9) = 3$, and $3$ does not divide $20$. The left side is always a multiple of $3$, so it can never equal $20$. No solutions.\n\nIllustration: $4x + 7y = 50$. Here $\\gcd(4, 7) = 1$, which divides $50$, so solutions exist. To find one, try small values of $y$ and see when $50 - 7y$ is divisible by $4$: $y = 0$ gives $50$ (no), $y = 1$ gives $43$ (no), $y = 2$ gives $36 = 4 \\times 9$ (yes). So $x = 9, y = 2$ is a solution.\n\nA faster search: work mod the smaller coefficient. Mod $4$ the equation says $7y \\equiv 50$, that is $3y \\equiv 2 \\pmod{4}$, so $y \\equiv 2 \\pmod{4}$. This is exactly the linear congruence skill from earlier units.\n\nCommon slip: concluding \"no solution\" because the first few guesses fail. Always check the gcd first; if it divides $c$, keep searching, because a solution exists.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which equation has integer solutions?",
+     "choices": [
+      "$4x + 6y = 9$",
+      "$6x + 10y = 7$",
+      "$9x + 12y = 15$",
+      "$8x + 12y = 2$"
+     ],
+     "answer": 2,
+     "explain": "$\\gcd(9, 12) = 3$ divides $15$; for example $x = -1, y = 2$ gives $-9 + 24 = 15$. The others fail: $\\gcd(4, 6) = 2 \\nmid 9$, $\\gcd(6, 10) = 2 \\nmid 7$, $\\gcd(8, 12) = 4 \\nmid 2$."
+    },
+    {
+     "type": "check",
+     "q": "Find the positive integer $x$ with $3x + 5y = 22$ for some positive integer $y$.",
+     "answer": "4",
+     "hint": "Try $y = 1, 2, 3, 4$.",
+     "explain": "$y = 2$ gives $3x = 12$, so $x = 4$. Other values of $y$ make $22 - 5y$ not a positive multiple of $3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Finding all solutions and counting them",
+   "body": "Once you have one solution, you can get all of them. Suppose $4x + 7y = 50$ and we know $4 \\times 9 + 7 \\times 2 = 50$. If we increase $x$ by $7$, the left side grows by $28$; to compensate, decrease $y$ by $4$, which takes away $28$. So $(9 - 7, 2 + 4) = (2, 6)$ also works, and in general\n\n$$x = 9 - 7t, \\quad y = 2 + 4t \\quad \\text{for any integer } t.$$\n\nWhy these are all the solutions: if $(x, y)$ is any solution, subtract the known one to get $4(x - 9) = -7(y - 2)$. Since $\\gcd(4, 7) = 1$, the number $7$ must divide $x - 9$, so $x - 9 = -7t$, and then $y - 2 = 4t$. In general, when $\\gcd(a, b) = 1$, the steps are $b$ in $x$ and $a$ in $y$, in opposite directions. If $\\gcd(a, b) = d > 1$, divide the whole equation by $d$ first.\n\nCounting non-negative solutions is now a matter of inequalities. We need $9 - 7t \\ge 0$ and $2 + 4t \\ge 0$, so $t \\le 1$ and $t \\ge 0$. Two solutions: $(9, 2)$ and $(2, 6)$.\n\nThis is the maths behind \"stamps\" and \"coins\" problems: in how many ways can you make $50$ cents from $4$-cent and $7$-cent stamps? Exactly $2$.\n\nCommon slip: using the wrong step sizes. In $4x + 7y$, $x$ moves in steps of $7$ (the other coefficient), not $4$. A quick check: plug $t = 1$ back in and confirm the sum is unchanged.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Stamps of 5 and 8 cents",
+     "prompt": "In how many ways can you pay exactly $61$ cents with $5$-cent and $8$-cent stamps?",
+     "steps": [
+      "We need non-negative solutions of $5a + 8b = 61$.",
+      "Mod $5$: $8b \\equiv 61$, i.e. $3b \\equiv 1 \\pmod{5}$, so $b \\equiv 2 \\pmod{5}$.",
+      "Try $b = 2$: $5a = 45$, $a = 9$. Try $b = 7$: $5a = 5$, $a = 1$. Try $b = 12$: $8b = 96 > 61$, too big.",
+      "So there are $2$ ways: $(a, b) = (9, 2)$ and $(1, 7)$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many solutions in positive integers does $2x + 3y = 100$ have?",
+     "answer": "16",
+     "hint": "$y$ must be even; write $y = 2k$.",
+     "explain": "$y = 2k$ gives $x = 50 - 3k$. We need $k \\ge 1$ and $50 - 3k \\ge 1$, so $1 \\le k \\le 16$: $16$ solutions."
+    }
+   ]
+  },
+  {
+   "heading": "4. Difference of squares",
+   "body": "The identity $x^{2} - y^{2} = (x - y)(x + y)$ turns a square equation into a factoring problem. To solve $x^{2} - y^{2} = N$ in positive integers, set\n\n$$x - y = p, \\quad x + y = q, \\quad p \\times q = N.$$\n\nThen $x = \\frac{p + q}{2}$ and $y = \\frac{q - p}{2}$. For these to be whole numbers, $p$ and $q$ must have the same parity (both odd or both even). For $y$ to be positive, we need $p < q$.\n\nIllustration: $x^{2} - y^{2} = 45$. The factor pairs with $p < q$ are $(1, 45)$, $(3, 15)$ and $(5, 9)$, all odd, so all allowed. They give $(x, y) = (23, 22)$, $(9, 6)$ and $(7, 2)$. Check one: $81 - 36 = 45$.\n\nIllustration: $x^{2} - y^{2} = 40$. The pairs are $(1, 40)$, $(2, 20)$, $(4, 10)$, $(5, 8)$. Only $(2, 20)$ and $(4, 10)$ have the same parity, giving $(11, 9)$ and $(7, 3)$.\n\nA powerful consequence: $x - y$ and $x + y$ always have the same parity, since they differ by $2y$. If both are odd, the product is odd. If both are even, the product is a multiple of $4$. So a number that is $2$ more than a multiple of $4$, such as $2$, $6$, $10$ or $2026$, is never a difference of two squares.\n\nCommon slip: forgetting the parity condition and producing \"solutions\" with halves, such as $x = 4.5$ from the pair $(1, 8)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many pairs of positive integers $(x, y)$ satisfy $x^{2} - y^{2} = 21$?",
+     "answer": "2",
+     "hint": "Factor pairs of $21$: $(1, 21)$ and $(3, 7)$.",
+     "explain": "$(1, 21)$ gives $(11, 10)$ and $(3, 7)$ gives $(5, 2)$. Both pairs are odd, so both work."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number can NOT be written as $x^{2} - y^{2}$ with integers $x, y$?",
+     "choices": [
+      "$15$",
+      "$16$",
+      "$17$",
+      "$18$"
+     ],
+     "answer": 3,
+     "explain": "$18$ is $2$ more than a multiple of $4$, so it is impossible. The others work: $15 = 4^{2} - 1^{2}$, $16 = 5^{2} - 3^{2}$, $17 = 9^{2} - 8^{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The add-a-constant factoring trick",
+   "body": "Equations such as $xy + 2x + 3y = 29$ have a product term and single terms. They do not factor as written, but they almost do. Look at\n\n$$(x + 3)(y + 2) = xy + 2x + 3y + 6.$$\n\nThat is our left side plus $6$. So add $6$ to both sides: $(x + 3)(y + 2) = 35$. This trick is so common in contests that it has nicknames, but the idea is simply \"complete the rectangle\".\n\nHow to choose the numbers: in $xy + ax + by$, the bracket with $x$ gets the coefficient of $y$, and the bracket with $y$ gets the coefficient of $x$. So $xy + ax + by = (x + b)(y + a) - ab$.\n\nNow solve in positive integers. Since $x \\ge 1$, $x + 3 \\ge 4$; since $y \\ge 1$, $y + 2 \\ge 3$. Factor pairs of $35$ are $1 \\times 35$, $5 \\times 7$, $7 \\times 5$, $35 \\times 1$. Only $5 \\times 7$ and $7 \\times 5$ satisfy both lower bounds, giving $(x, y) = (2, 5)$ and $(4, 3)$. Check: $10 + 4 + 15 = 29$ and $12 + 8 + 9 = 29$.\n\nWhen the $xy$ term has a coefficient, or there are minus signs, the same idea works. For $xy = 3x + 2y$, move everything to one side: $xy - 3x - 2y = 0$, then $(x - 2)(y - 3) = 6$.\n\nCommon slip: forgetting negative factor pairs when the variables can be negative or when the brackets can be negative. Always write the lower bounds for each bracket before listing factor pairs.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve xy = 3x + 2y",
+     "prompt": "Find all positive integer solutions of $xy = 3x + 2y$.",
+     "steps": [
+      "Rearrange: $xy - 3x - 2y = 0$.",
+      "Add $6$: $(x - 2)(y - 3) = 6$.",
+      "Bounds: $x - 2 \\ge -1$ and $y - 3 \\ge -2$. Negative pairs like $(-1, -6)$ or $(-2, -3)$ break a bound, so both factors are positive.",
+      "Pairs $(1, 6), (2, 3), (3, 2), (6, 1)$ give $(x, y) = (3, 9), (4, 6), (5, 5), (8, 4)$.",
+      "Check: $5 \\times 5 = 25 = 15 + 10$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Fractions, bounding and divisibility",
+   "body": "Two more tools make the list of candidates finite.\n\nTool 1, clearing fractions and factoring. The equation $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{4}$ becomes, after multiplying by $4xy$, $4y + 4x = xy$. That is $xy - 4x - 4y = 0$, and adding $16$ gives $(x - 4)(y - 4) = 16$. For positive $x, y$ both brackets must be positive (if one were negative, then say $x < 4$ and $\\frac{1}{x} > \\frac{1}{4}$ already, which is too big). So we use the positive factor pairs of $16$: $(1, 16), (2, 8), (4, 4), (8, 2), (16, 1)$. That gives $5$ ordered solutions, such as $(5, 20)$ and $(8, 8)$. In general $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{n}$ has as many ordered positive solutions as $n^{2}$ has divisors.\n\nTool 2, polynomial division. For which integers $n$ is $\\frac{n + 7}{n - 2}$ an integer? Write $n + 7 = (n - 2) + 9$, so\n\n$$\\frac{n + 7}{n - 2} = 1 + \\frac{9}{n - 2}.$$\n\nThis is an integer exactly when $n - 2$ divides $9$, so $n - 2 \\in \\{\\pm 1, \\pm 3, \\pm 9\\}$, giving six integers: $n = -7, -1, 1, 3, 5, 11$.\n\nTool 3, bounding. If $x \\le y$ in $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{4}$, then $\\frac{1}{4} \\le \\frac{2}{x}$, so $x \\le 8$. Bounding shrinks the search to a few values you can test by hand.\n\nCommon slip: forgetting the negative divisors in Tool 2. The problem says \"integers\", not \"positive integers\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ordered pairs of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{6}$?",
+     "answer": "9",
+     "hint": "$(x - 6)(y - 6) = 36$.",
+     "explain": "$36$ has $9$ positive divisors ($1, 2, 3, 4, 6, 9, 12, 18, 36$), and each gives one ordered pair, from $(7, 42)$ to $(42, 7)$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Proving there is no solution",
+   "body": "Sometimes the answer is \"no solutions\", and the proof uses remainders. The idea: if the two sides of an equation leave different remainders when divided by some $m$, they cannot be equal.\n\nThe most useful fact: every square leaves remainder $0$ or $1$ on division by $4$. Why? An even number is $2k$ and $(2k)^{2} = 4k^{2}$; an odd number is $2k + 1$ and $(2k + 1)^{2} = 4k^{2} + 4k + 1$.\n\nSo $x^{2} + y^{2}$ leaves remainder $0$, $1$ or $2$ on division by $4$, never $3$. Illustration: $x^{2} + y^{2} = 2027$ has no integer solutions, because $2027 = 4 \\times 506 + 3$.\n\nOther handy facts, each proved by checking all remainders:\n\n- Squares mod $3$ are $0$ or $1$.\n- Squares mod $8$ are $0$, $1$ or $4$; odd squares are always $1$ mod $8$.\n- Cubes mod $9$ are $0$, $1$ or $8$.\n\nIllustration: $x^{2} = 3y + 2$ has no solution, since the right side is $2$ mod $3$ and squares are $0$ or $1$ mod $3$.\n\nHow to choose $m$: look at the coefficients. If you see a $3y$, try mod $3$, because that term disappears. With sums of squares, try mod $4$ or mod $8$. With cubes, try mod $9$ or mod $7$.\n\nCommon slip: checking only a few values of $x$ and $y$ and declaring \"no solution\". A finite search is not a proof; the remainder argument covers every integer at once.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which equation has no integer solutions because of remainders mod $4$?",
+     "choices": [
+      "$x^{2} + y^{2} = 25$",
+      "$x^{2} + y^{2} = 1003$",
+      "$x^{2} + y^{2} = 50$",
+      "$x^{2} + y^{2} = 2$"
+     ],
+     "answer": 1,
+     "explain": "$1003 = 4 \\times 250 + 3$, and a sum of two squares is never $3$ mod $4$. The others have solutions: $3^{2} + 4^{2} = 25$, $1^{2} + 7^{2} = 50$, $1^{2} + 1^{2} = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "These techniques are everywhere in AMC 10 and AMC 12, often in problems 10 to 20, and they are the first step in many AIME number theory problems. The equation is usually disguised. It might be \"a rectangle has integer sides and its area equals its perimeter\", which is $xy = 2x + 2y$, or \"a number is a perfect square when $20$ is added to ...\".\n\nA typical harder pattern: find all positive $n$ with $n^{2} + 20n$ a perfect square. Complete the square: $n^{2} + 20n = (n + 10)^{2} - 100$. If this equals $k^{2}$, then\n\n$$(n + 10)^{2} - k^{2} = 100, \\quad (n + 10 - k)(n + 10 + k) = 100.$$\n\nBoth factors have the same parity and their product is even, so both are even: $(2, 50)$ or $(10, 10)$. The first gives $n + 10 = 26$, so $n = 16$, and indeed $16^{2} + 320 = 576 = 24^{2}$. The second gives $n = 0$, which is not positive. So $n = 16$ is the only answer.\n\nAnother pattern is factoring out a common power: $2^{a} - 2^{b} = 48$ becomes $2^{b}(2^{a - b} - 1) = 48 = 2^{4} \\times 3$. The bracket is odd, so $2^{b} = 16$ and $2^{a - b} - 1 = 3$, giving $b = 4, a = 6$.\n\nChecklist: (1) look for a product form; (2) add a constant to complete the rectangle or the square; (3) list factor pairs with sign and parity conditions; (4) if nothing works, try a modulus to prove impossibility.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the positive integer $n$ for which $n^{2} + 12n$ is a perfect square.",
+     "answer": "4",
+     "hint": "$(n + 6)^{2} - k^{2} = 36$.",
+     "explain": "$(n + 6 - k)(n + 6 + k) = 36$ with both factors even: $(2, 18)$ gives $n + 6 = 10$, so $n = 4$, and $16 + 48 = 64 = 8^{2}$. The pair $(6, 6)$ gives $n = 0$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Declaring $ax + by = c$ impossible after a few failed guesses, without checking whether $\\gcd(a, b)$ divides $c$.",
+  "Using the wrong step sizes in the general solution: x moves by the coefficient of y, and y by the coefficient of x.",
+  "Using factor pairs of different parity in $x^{2} - y^{2} = N$, which give non-integer $x$ and $y$.",
+  "Forgetting the constant you added when completing the rectangle, so the right side is wrong.",
+  "Dropping negative factor pairs when the problem allows any integers.",
+  "Treating a finite search as a proof that no solution exists."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all positive integer solutions of $3x + 5y = 22$.",
+   "solution": "Try $y = 1, 2, 3, 4$ (since $5y < 22$). Only $y = 2$ gives a multiple of $3$: $22 - 10 = 12$, so $x = 4$. The single solution is $(4, 2)$.",
+   "steps": [
+    "$y$ can only be $1, 2, 3$ or $4$.",
+    "$22 - 5y$ is $17, 12, 7, 2$.",
+    "Only $12$ is divisible by $3$.",
+    "Solution $(x, y) = (4, 2)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Does $10x + 15y = 7$ have integer solutions?",
+   "solution": "$\\gcd(10, 15) = 5$ divides every value of $10x + 15y$, but $5$ does not divide $7$. So there are no integer solutions.",
+   "steps": [
+    "Compute $\\gcd(10, 15) = 5$.",
+    "The left side is always a multiple of $5$.",
+    "$7$ is not, so no solutions."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Factor $xy + x + y + 1$.",
+   "solution": "Group as $x(y + 1) + (y + 1) = (x + 1)(y + 1)$. This is the simplest case of the add-a-constant trick: $xy + x + y = (x + 1)(y + 1) - 1$.",
+   "steps": [
+    "Take $x$ out of the first two terms: $x(y + 1)$.",
+    "The rest is $y + 1$.",
+    "So the expression is $(x + 1)(y + 1)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can $61$ cents be made from $5$-cent and $8$-cent stamps?",
+   "solution": "We need $5a + 8b = 61$ with $a, b \\ge 0$. Mod $5$, $3b \\equiv 1$, so $b \\equiv 2 \\pmod 5$. $b = 2$ gives $a = 9$, $b = 7$ gives $a = 1$, and $b = 12$ is too large. So $2$ ways.",
+   "steps": [
+    "Equation: $5a + 8b = 61$.",
+    "Mod $5$: $b \\equiv 2$.",
+    "$b = 2 \\Rightarrow a = 9$; $b = 7 \\Rightarrow a = 1$.",
+    "Two ways."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x^{2} - y^{2} = 40$ in positive integers.",
+   "solution": "$(x - y)(x + y) = 40$ with both factors of the same parity, hence both even: $(2, 20)$ and $(4, 10)$. These give $(x, y) = (11, 9)$ and $(7, 3)$.",
+   "steps": [
+    "Factor pairs $p < q$: $(1, 40), (2, 20), (4, 10), (5, 8)$.",
+    "Keep same parity: $(2, 20), (4, 10)$.",
+    "$x = \\frac{p + q}{2}$, $y = \\frac{q - p}{2}$.",
+    "Solutions $(11, 9)$ and $(7, 3)$; check $49 - 9 = 40$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all positive integer solutions of $xy + 2x + 3y = 29$.",
+   "solution": "Add $6$: $(x + 3)(y + 2) = 35$. With $x + 3 \\ge 4$ and $y + 2 \\ge 3$, the usable pairs are $5 \\times 7$ and $7 \\times 5$, giving $(2, 5)$ and $(4, 3)$.",
+   "steps": [
+    "$(x + 3)(y + 2) = xy + 2x + 3y + 6$.",
+    "So $(x + 3)(y + 2) = 35$.",
+    "Bounds rule out $1 \\times 35$ and $35 \\times 1$.",
+    "Solutions $(2, 5)$ and $(4, 3)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For how many integers $n$ is $\\frac{n + 7}{n - 2}$ an integer?",
+   "solution": "$\\frac{n + 7}{n - 2} = 1 + \\frac{9}{n - 2}$, so $n - 2$ must divide $9$: $n - 2 \\in \\{\\pm 1, \\pm 3, \\pm 9\\}$. That gives $n = 3, 1, 5, -1, 11, -7$: six integers.",
+   "steps": [
+    "Rewrite $n + 7 = (n - 2) + 9$.",
+    "Need $(n - 2) \\mid 9$.",
+    "Six divisors including negatives.",
+    "Six values of $n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many solutions in positive integers does $2x + 3y = 100$ have?",
+   "solution": "$3y$ must be even, so $y = 2k$, and then $x = 50 - 3k$. Positivity gives $1 \\le k \\le 16$, so there are $16$ solutions.",
+   "steps": [
+    "$100 - 3y$ must be even, so $y$ is even.",
+    "Let $y = 2k$: $x = 50 - 3k$.",
+    "$k \\ge 1$ and $50 - 3k \\ge 1$ give $k \\le 16$.",
+    "$16$ solutions."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many ordered pairs of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{6}$?",
+   "solution": "Clearing denominators gives $xy - 6x - 6y = 0$, so $(x - 6)(y - 6) = 36$. Both factors must be positive, and $36$ has $9$ positive divisors, so there are $9$ ordered pairs.",
+   "steps": [
+    "Multiply by $6xy$: $6y + 6x = xy$.",
+    "Add $36$: $(x - 6)(y - 6) = 36$.",
+    "Negative factors would make $x < 6$, too big a fraction.",
+    "$9$ divisors of $36$, so $9$ pairs."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ for which $n^{2} + 20n$ is a perfect square.",
+   "solution": "Write $n^{2} + 20n = (n + 10)^{2} - 100 = k^{2}$, so $(n + 10 - k)(n + 10 + k) = 100$. The factors have the same parity and an even product, so both are even: $(2, 50)$ or $(10, 10)$. The first gives $n = 16$; the second gives $n = 0$. Answer $n = 16$, with $576 = 24^{2}$.",
+   "steps": [
+    "Complete the square: $(n + 10)^{2} - 100$.",
+    "Set equal to $k^{2}$ and factor a difference of squares.",
+    "Both factors even: $(2, 50)$ or $(10, 10)$.",
+    "$(2, 50)$: $n + 10 = 26$, $n = 16$.",
+    "Check: $256 + 320 = 576 = 24^{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Solve $2^{a} - 2^{b} = 48$ in non-negative integers.",
+   "solution": "Clearly $a > b$. Factor: $2^{b}(2^{a - b} - 1) = 48 = 2^{4} \\times 3$. The bracket is odd (since $a - b \\ge 1$), so it must be the odd part $3$, and $2^{b} = 16$. Then $2^{a - b} = 4$, so $b = 4$ and $a = 6$: $64 - 16 = 48$.",
+   "steps": [
+    "Factor out the smaller power: $2^{b}(2^{a - b} - 1)$.",
+    "$2^{a - b} - 1$ is odd.",
+    "Match with $48 = 16 \\times 3$.",
+    "$b = 4$, $a - b = 2$, so $a = 6$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find all positive integer solutions of $2x + 5y = 17$.",
+   "a": "$y$ must be odd: $y = 1$ gives $x = 6$; $y = 3$ gives $x = 1$. Solutions $(6, 1)$ and $(1, 3)$.",
+   "hint": "$17 - 5y$ must be even and positive."
+  },
+  {
+   "level": "Foundation",
+   "q": "Does $12x + 18y = 33$ have integer solutions?",
+   "a": "No: $\\gcd(12, 18) = 6$ does not divide $33$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Factor $ab + 2a + b + 2$.",
+   "a": "$a(b + 2) + (b + 2) = (a + 1)(b + 2)$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x^{2} - y^{2} = 21$ in positive integers.",
+   "a": "Pairs $(1, 21)$ and $(3, 7)$ give $(11, 10)$ and $(5, 2)$.",
+   "hint": "Both factors odd here."
+  },
+  {
+   "level": "Core",
+   "q": "Find all positive integer solutions of $xy + 2x + y = 10$.",
+   "a": "$(x + 1)(y + 2) = 12$ with $x + 1 \\ge 2$ and $y + 2 \\ge 3$: pairs $2 \\times 6$, $3 \\times 4$, $4 \\times 3$ give $(1, 4)$, $(2, 2)$, $(3, 1)$.",
+   "hint": "Add $2$ to both sides."
+  },
+  {
+   "level": "Core",
+   "q": "Find all non-negative integer solutions of $7x + 11y = 100$.",
+   "a": "Mod $7$: $4y \\equiv 2$, so $y \\equiv 4 \\pmod 7$. $y = 4$ gives $x = 8$; $y = 11$ is too big. Only $(8, 4)$."
+  },
+  {
+   "level": "Core",
+   "q": "For how many integers $n$ is $\\frac{n + 5}{n + 1}$ an integer?",
+   "a": "$\\frac{n + 5}{n + 1} = 1 + \\frac{4}{n + 1}$, so $n + 1 \\in \\{\\pm 1, \\pm 2, \\pm 4\\}$: six integers $n = 0, -2, 1, -3, 3, -5$.",
+   "hint": "Do not forget negative divisors."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ordered pairs of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{5}$?",
+   "a": "$(x - 5)(y - 5) = 25$ has $3$ positive divisor pairs: $(6, 30)$, $(10, 10)$, $(30, 6)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{2} + y^{2} = 1003$ has no integer solutions.",
+   "a": "Squares are $0$ or $1$ mod $4$, so a sum of two squares is $0$, $1$ or $2$ mod $4$. But $1003 \\equiv 3 \\pmod 4$.",
+   "hint": "Work mod $4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many solutions in positive integers does $3x + 4y = 120$ have?",
+   "a": "$x$ must be a multiple of $4$: $x = 4k$, $y = 30 - 3k$, with $1 \\le k \\le 9$. So $9$ solutions."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $2^{m} - 2^{n} = 112$ in non-negative integers.",
+   "a": "$2^{n}(2^{m - n} - 1) = 112 = 16 \\times 7$, so $2^{n} = 16$ and $2^{m - n} = 8$: $n = 4$, $m = 7$.",
+   "hint": "Factor out $2^{n}$; the bracket is odd."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $x^{2} - y^{2} = 2026$ has no integer solutions.",
+   "a": "$x - y$ and $x + y$ have the same parity. If both are odd the product is odd; if both are even it is a multiple of $4$. But $2026$ is even and $2026 = 4 \\times 506 + 2$, so neither case works.",
+   "hint": "What are the possible remainders of a difference of squares mod $4$?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $n$ for which $n^{2} + 12n$ is a perfect square.",
+   "a": "$(n + 6)^{2} - k^{2} = 36$, so $(n + 6 - k)(n + 6 + k) = 36$ with both factors even: $(2, 18)$ gives $n = 4$; $(6, 6)$ gives $n = 0$. So $n = 4$ only."
+  }
+ ]
+}

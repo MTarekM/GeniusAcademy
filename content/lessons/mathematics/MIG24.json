@@ -1,0 +1,363 @@
+{
+ "unit": "MIG24",
+ "title": "Mixed geometry problems II",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Compute a triangle's area from its sides with $K = \\sqrt{s(s - a)(s - b)(s - c)}$",
+  "Find $r$ from $K = rs$ and $R$ from $K = \\frac{abc}{4R}$",
+  "Split a side with the angle bisector theorem $\\frac{BD}{DC} = \\frac{AB}{AC}$",
+  "Write the power of a point twice to find unknown chord, secant and tangent lengths",
+  "Find space diagonals and shortest surface paths in boxes by unfolding"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit continues the mixed practice of MIG23 but adds tools that turn up in harder AMC 10, AMC 12 and AIME problems. You need: Pythagoras, similar triangles, area ratios, inscribed angles and tangents (MIG23), and the basic trigonometry of MIG22, especially $K = \\frac{1}{2}ab\\sin C$ for the area $K$.\n\nNew tools in this unit: Heron's formula for an area from three sides, the inradius $r$ and circumradius $R$ formulas, the angle bisector theorem, the power of a point, and distances in three dimensions.\n\nNotation used throughout: in triangle $ABC$, the sides opposite $A$, $B$, $C$ are $a$, $b$, $c$; the semi-perimeter is $s = \\frac{a + b + c}{2}$; the area is $K$.\n\nThe famous $13$, $14$, $15$ triangle will be our running example. You saw in MIG23 that the altitude to the side $14$ is $12$ and the area is $84$. Contest writers love it because $r$, $R$, its altitudes and many other quantities come out as nice numbers. Keep its numbers in mind: $s = 21$, $K = 84$, $r = 4$ and $R = \\frac{65}{8}$, all derived below.\n\nWarm-up: the semi-perimeter of a triangle with sides $7$, $8$, $9$ is $\\frac{24}{2} = 12$. Many formulas in this unit use $s - a$, $s - b$, $s - c$, which here are $5$, $4$, $3$. In MIG23 you met these as the tangent lengths from the vertices to the incircle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the semi-perimeter of the triangle with sides $13$, $14$, $15$.",
+     "answer": "21",
+     "hint": "Half of the perimeter.",
+     "explain": "$\\frac{13 + 14 + 15}{2} = \\frac{42}{2} = 21$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Heron's formula and the inradius",
+   "body": "When you know all three sides but no angle or height, Heron's formula gives the area directly:\n\n$$K = \\sqrt{s(s - a)(s - b)(s - c)}$$\n\nIllustration: for $13$, $14$, $15$, $K = \\sqrt{21 \\times 8 \\times 7 \\times 6} = \\sqrt{7056} = 84$, agreeing with the altitude method. For an isosceles triangle $5$, $5$, $6$: $s = 8$ and $K = \\sqrt{8 \\times 3 \\times 3 \\times 2} = \\sqrt{144} = 12$; the altitude to the base is $4$, so $\\frac{6 \\times 4}{2} = 12$ confirms it.\n\nWhy it is believable: if the three sides could not form a triangle, say $1$, $2$, $5$, then one factor $s - c$ is negative and the square root fails. If the triangle is flat, such as $3$, $4$, $7$, then $s - c = 0$ and the area is $0$. The formula knows when a triangle exists. (A full proof uses the law of cosines to find $\\sin C$ and then $\\frac{1}{2}ab\\sin C$; it is a good algebra exercise.)\n\nThe inradius. Join the incentre $I$ to the three vertices. This splits the triangle into three triangles with bases $a$, $b$, $c$ and the same height $r$. Adding their areas:\n\n$$K = \\frac{1}{2}ra + \\frac{1}{2}rb + \\frac{1}{2}rc = rs$$\n\nSo $r = \\frac{K}{s}$. For $13$, $14$, $15$, $r = \\frac{84}{21} = 4$. For a right triangle with legs $a$, $b$ and hypotenuse $c$ there is also the shortcut $r = \\frac{a + b - c}{2}$.\n\nTip for the arithmetic: factor before multiplying. $21 \\times 8 \\times 7 \\times 6 = (3 \\times 7)(2^{3})(7)(2 \\times 3) = 2^{4} \\times 3^{2} \\times 7^{2}$, whose square root is $4 \\times 3 \\times 7 = 84$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use Heron's formula to find the area of the triangle with sides $9$, $10$, $17$.",
+     "answer": "36",
+     "hint": "$s = 18$, so the factors are $18$, $9$, $8$, $1$.",
+     "explain": "$\\sqrt{18 \\times 9 \\times 8 \\times 1} = \\sqrt{1296} = 36$."
+    },
+    {
+     "type": "mcq",
+     "q": "A triangle has area $30$ and perimeter $30$. Its inradius is:",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$\\frac{1}{2}$",
+      "$15$"
+     ],
+     "answer": 1,
+     "explain": "$s = 15$ and $K = rs$, so $r = \\frac{30}{15} = 2$. (The $5$, $12$, $13$ triangle is an example.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. The circumradius",
+   "body": "The circumcircle passes through all three vertices; its radius is $R$. Two formulas connect it to the triangle.\n\nFrom the law of sines (MIG22), $\\frac{a}{\\sin A} = 2R$. Combine it with $K = \\frac{1}{2}bc\\sin A$: since $\\sin A = \\frac{a}{2R}$, we get $K = \\frac{1}{2}bc \\times \\frac{a}{2R}$, that is\n\n$$K = \\frac{abc}{4R}, \\quad R = \\frac{abc}{4K}$$\n\nIllustration: for $13$, $14$, $15$, $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2730}{336} = \\frac{65}{8} = 8.125$.\n\nFor a right triangle, the hypotenuse is a diameter (the angle in a semicircle is $90^{\\circ}$, read backwards), so $R = \\frac{c}{2}$. The $5$, $12$, $13$ triangle has $R = 6.5$; the formula agrees: $\\frac{5 \\times 12 \\times 13}{4 \\times 30} = \\frac{780}{120} = 6.5$.\n\nAn equilateral triangle with side $a$ has $K = \\frac{\\sqrt{3}}{4}a^{2}$, so $R = \\frac{a^{3}}{\\sqrt{3}a^{2}} = \\frac{a}{\\sqrt{3}}$, and $r = \\frac{K}{s} = \\frac{a}{2\\sqrt{3}}$. So $R = 2r$ there, a useful check.\n\nWhere the circumcentre sits: inside for an acute triangle, at the midpoint of the hypotenuse for a right triangle, outside for an obtuse one. Common slip: using $K = \\frac{abc}{4R}$ with the perimeter instead of the product of the sides.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A right triangle has legs $8$ and $15$. Find its circumradius.",
+     "answer": "8.5",
+     "hint": "The hypotenuse is a diameter.",
+     "explain": "The hypotenuse is $\\sqrt{64 + 225} = 17$, so $R = \\frac{17}{2} = 8.5$.",
+     "accept": [
+      "17/2"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Find r and R for the 7, 8, 9 triangle",
+     "prompt": "Sides $7$, $8$, $9$.",
+     "steps": [
+      "$s = 12$; $s - a$, $s - b$, $s - c$ are $5$, $4$, $3$.",
+      "Heron: $K = \\sqrt{12 \\times 5 \\times 4 \\times 3} = \\sqrt{720} = 12\\sqrt{5}$.",
+      "Inradius: $r = \\frac{K}{s} = \\sqrt{5}$.",
+      "Circumradius: $R = \\frac{7 \\times 8 \\times 9}{4 \\times 12\\sqrt{5}} = \\frac{504}{48\\sqrt{5}} = \\frac{21}{2\\sqrt{5}} = \\frac{21\\sqrt{5}}{10} \\approx 4.70$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The angle bisector theorem",
+   "body": "Let the bisector of angle $A$ meet side $BC$ at $D$. Then $D$ splits $BC$ in the same ratio as the two sides next to $A$:\n\n$$\\frac{BD}{DC} = \\frac{AB}{AC}$$\n\nWhy: triangles $ABD$ and $ACD$ share the height from $A$ onto $BC$, so their areas are in the ratio $BD : DC$. But they also have equal angles at $A$, so by $\\frac{1}{2}xy\\sin\\theta$ their areas are in the ratio $\\frac{1}{2}AB \\times AD\\sin\\frac{A}{2} : \\frac{1}{2}AC \\times AD\\sin\\frac{A}{2} = AB : AC$. Two expressions for the same ratio must be equal.\n\nIllustration: $AB = 6$, $AC = 9$, $BC = 10$. The ratio is $6 : 9 = 2 : 3$, so $BD = \\frac{2}{5} \\times 10 = 4$ and $DC = 6$. The longer neighbouring side gets the longer piece.\n\nA bonus formula for the length of the bisector: $AD^{2} = AB \\times AC - BD \\times DC$. In the illustration, $AD^{2} = 54 - 24 = 30$, so $AD = \\sqrt{30}$. (It follows from Stewart's theorem, which you will meet later; you can check it here with the law of cosines.)\n\nMemory aid: the bisector is fair to the two sides. Each side gets a share of $BC$ in proportion to its own length. Common slip: writing $\\frac{BD}{DC} = \\frac{AC}{AB}$, the ratio upside down; check that the piece next to the shorter side is shorter.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 4$, $AC = 6$, $BC = 5$. The bisector of angle $A$ meets $BC$ at $D$. Find $BD$.",
+     "answer": "2",
+     "hint": "$BD : DC = 4 : 6$.",
+     "explain": "$BD = \\frac{4}{10} \\times 5 = 2$ and $DC = 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "In triangle $ABC$ with $AB = 6$, $AC = 9$, $BC = 10$, the bisector from $A$ has length:",
+     "choices": [
+      "$\\sqrt{24}$",
+      "$\\sqrt{30}$",
+      "$\\sqrt{54}$",
+      "$6$"
+     ],
+     "answer": 1,
+     "explain": "$BD = 4$ and $DC = 6$, so $AD^{2} = 6 \\times 9 - 4 \\times 6 = 30$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Power of a point in mixed problems",
+   "body": "Recall from the unit on circles: through a point $P$, every line that meets a circle at two points $A$ and $B$ gives the same product $PA \\times PB$. For two chords through an inside point, $PA \\times PB = PC \\times PD$. For two secants from an outside point, the same equation holds with lengths measured from $P$. For a tangent $PT$, $PT^{2} = PA \\times PB$.\n\nIn mixed problems the skill is to notice the point. Wherever two lines meet and both cut the same circle, write the power twice.\n\nIllustration 1 (chords): $PA = 3$, $PB = 8$, $PC = 4$. Then $3 \\times 8 = 4 \\times PD$, so $PD = 6$.\n\nIllustration 2 (tangent and secant): from $P$, a secant meets the circle at $A$ then $B$ with $PA = 4$ and chord $AB = 5$, so $PB = 9$. The tangent from $P$ has $PT^{2} = 4 \\times 9 = 36$, so $PT = 6$.\n\nThe power also connects to coordinates and the radius: $PA \\times PB = |OP^{2} - r^{2}|$. If two perpendicular chords meet at $P$ with pieces $2, 6$ and $3, 4$, put $P$ at the origin with the chords on the axes. The centre is above the midpoint of each chord, at $(2, -\\frac{1}{2})$, and the radius follows from the distance to an endpoint.\n\nCommon slip: multiplying $PA$ by the chord $AB$ instead of by $PB$. Always measure both lengths from $P$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "From an outside point $P$, the tangent has length $8$. A secant through $P$ meets the circle first at $A$ with $PA = 4$, then at $B$. Find the chord $AB$.",
+     "answer": "12",
+     "hint": "$PT^{2} = PA \\times PB$.",
+     "explain": "$64 = 4 \\times PB$, so $PB = 16$ and $AB = 16 - 4 = 12$."
+    },
+    {
+     "type": "reveal",
+     "title": "Radius from two perpendicular chords",
+     "prompt": "Chords $AB$ and $CD$ are perpendicular and meet at $P$, with $PA = 2$, $PB = 6$, $PC = 3$, $PD = 4$. Find the radius.",
+     "steps": [
+      "Check the power: $2 \\times 6 = 12 = 3 \\times 4$.",
+      "Coordinates: $P = (0, 0)$, $A = (-2, 0)$, $B = (6, 0)$, $C = (0, 3)$, $D = (0, -4)$.",
+      "The centre lies above the midpoint of each chord: $x = 2$ and $y = -\\frac{1}{2}$.",
+      "$R^{2} = (2 - 6)^{2} + \\left(-\\frac{1}{2}\\right)^{2} = 16 + \\frac{1}{4} = \\frac{65}{4}$.",
+      "$R = \\frac{\\sqrt{65}}{2} \\approx 4.03$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. First steps in three dimensions",
+   "body": "Many solid-geometry problems reduce to the plane: find the right flat triangle inside the solid, then use Pythagoras.\n\nThe space diagonal of a box. A box with edges $a$, $b$, $c$ has a floor diagonal $\\sqrt{a^{2} + b^{2}}$. That floor diagonal and the vertical edge $c$ form a right triangle whose hypotenuse is the space diagonal:\n\n$$d = \\sqrt{a^{2} + b^{2} + c^{2}}$$\n\nIllustration: a $3 \\times 4 \\times 12$ box has floor diagonal $5$ and space diagonal $\\sqrt{25 + 144} = 13$. A cube of side $s$ has space diagonal $s\\sqrt{3}$.\n\nCoordinates in space work like the plane, with three numbers: the distance between $(x_{1}, y_{1}, z_{1})$ and $(x_{2}, y_{2}, z_{2})$ is $\\sqrt{(x_{2} - x_{1})^{2} + (y_{2} - y_{1})^{2} + (z_{2} - z_{1})^{2}}$.\n\nShortest paths on a surface. An ant walking on the outside of a box cannot go through it. Unfold the box flat so that the two faces it crosses lie in one plane; then the shortest path is a straight segment. For a $1 \\times 2 \\times 4$ box, from a corner to the opposite corner, the three possible unfoldings give $\\sqrt{(1 + 2)^{2} + 4^{2}} = 5$, $\\sqrt{(1 + 4)^{2} + 2^{2}} = \\sqrt{29}$ and $\\sqrt{(2 + 4)^{2} + 1^{2}} = \\sqrt{37}$. The shortest is $5$: add the two smaller edges and pair them with the largest. Compare with the space diagonal $\\sqrt{21} \\approx 4.58$, which only a fly could use.\n\nCommon slip: checking only one unfolding. Always compare all of them.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the space diagonal of a box with edges $2$, $3$, $6$.",
+     "answer": "7",
+     "hint": "$\\sqrt{a^{2} + b^{2} + c^{2}}$.",
+     "explain": "$\\sqrt{4 + 9 + 36} = \\sqrt{49} = 7$."
+    },
+    {
+     "type": "mcq",
+     "q": "An ant walks on the surface of a $2 \\times 3 \\times 6$ box from one corner to the opposite corner. Which is the shortest possible length?",
+     "choices": [
+      "$7$",
+      "$\\sqrt{61}$",
+      "$\\sqrt{73}$",
+      "$\\sqrt{85}$"
+     ],
+     "answer": 1,
+     "explain": "Unfoldings give $\\sqrt{(2 + 3)^{2} + 6^{2}} = \\sqrt{61}$, $\\sqrt{(2 + 6)^{2} + 3^{2}} = \\sqrt{73}$, $\\sqrt{(3 + 6)^{2} + 2^{2}} = \\sqrt{85}$. The least is $\\sqrt{61}$. The value $7$ is the space diagonal through the inside, which the ant cannot use."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: choosing the tool",
+   "body": "With the toolkit of MIG23 and this unit, a mixed problem usually signals its tool.\n\nThree sides given, area or radius asked: Heron, then $r = \\frac{K}{s}$ or $R = \\frac{abc}{4K}$. A bisector: the angle bisector theorem, and the length formula if the bisector itself is asked. Two lines through a point and a circle: power of a point. Two sides and an angle: the law of cosines, or $\\frac{1}{2}ab\\sin C$ for area. A solid: find the flat right triangle, or put coordinates on the corners. Several quantities at once in a triangle with awkward numbers: coordinates with one side on the $x$-axis.\n\nThe $13$, $14$, $15$ triangle shows how far coordinates can go. Put $B = (0, 0)$, $C = (14, 0)$ and $A = (5, 12)$. The incentre is the weighted average of the vertices with weights $a$, $b$, $c$: here $I = (6, 4)$, matching $r = 4$. The circumcentre lies on $x = 7$, above the midpoint of $BC$; equal distances to $B$ and $A$ give $O = (7, \\frac{33}{8})$ and $R = \\frac{65}{8}$. Then $OI^{2} = 1 + \\frac{1}{64} = \\frac{65}{64}$.\n\nDifficulty guide: Heron and $r = \\frac{K}{s}$ are mid AMC 10. The bisector theorem and power of a point are AMC 10 and 12 regulars. Shortest surface paths and $R = \\frac{abc}{4K}$ appear across AMC 12 and early AIME; distances between triangle centres are mid to late AIME.\n\nFinal habit: after finding an answer, check its size against the diagram. A bisector longer than both neighbouring sides, or an inradius bigger than half the shortest altitude, means an arithmetic slip.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the $13$, $14$, $15$ triangle with $B = (0, 0)$ and incentre $I = (6, 4)$, find $BI^{2}$.",
+     "answer": "52",
+     "hint": "Distance squared from the origin.",
+     "explain": "$6^{2} + 4^{2} = 52$, so $BI = 2\\sqrt{13}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using the perimeter instead of the semi-perimeter $s$ in Heron's formula or in $K = rs$.",
+  "Using $K = \\frac{abc}{4R}$ with a sum of sides instead of the product.",
+  "Writing the angle bisector ratio upside down, $\\frac{BD}{DC} = \\frac{AC}{AB}$.",
+  "Multiplying a secant's outside part by the chord instead of by the whole secant.",
+  "Checking only one unfolding for a shortest path on a box.",
+  "Forgetting that the hypotenuse of a right triangle is a diameter of its circumcircle."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the area of the triangle with sides $5$, $5$, $6$ by Heron's formula, and check with an altitude.",
+   "solution": "$s = 8$, so $K = \\sqrt{8 \\times 3 \\times 3 \\times 2} = \\sqrt{144} = 12$. Check: the altitude to the base $6$ bisects it, so it is $\\sqrt{25 - 9} = 4$, and $\\frac{6 \\times 4}{2} = 12$.",
+   "steps": [
+    "$s = \\frac{5 + 5 + 6}{2} = 8$.",
+    "$K = \\sqrt{8 \\times 3 \\times 3 \\times 2} = 12$.",
+    "Check: altitude $4$, area $12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the space diagonal of a $3 \\times 4 \\times 12$ box.",
+   "solution": "The floor diagonal is $\\sqrt{9 + 16} = 5$. With the height $12$ it forms a right triangle, so the space diagonal is $\\sqrt{25 + 144} = 13$.",
+   "steps": [
+    "Floor diagonal: $\\sqrt{3^{2} + 4^{2}} = 5$.",
+    "Right triangle with legs $5$ and $12$.",
+    "Space diagonal $= 13$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "In triangle $ABC$, $AB = 6$, $AC = 9$, $BC = 10$. The bisector of angle $A$ meets $BC$ at $D$. Find $BD$ and $DC$.",
+   "solution": "$BD : DC = 6 : 9 = 2 : 3$. Splitting $10$ in the ratio $2 : 3$ gives $BD = 4$ and $DC = 6$.",
+   "steps": [
+    "Bisector theorem: $\\frac{BD}{DC} = \\frac{AB}{AC} = \\frac{2}{3}$.",
+    "$BD = \\frac{2}{5} \\times 10 = 4$.",
+    "$DC = 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the inradius and circumradius of the $13$, $14$, $15$ triangle.",
+   "solution": "$s = 21$ and $K = \\sqrt{21 \\times 8 \\times 7 \\times 6} = 84$. Then $r = \\frac{84}{21} = 4$ and $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2730}{336} = \\frac{65}{8}$.",
+   "steps": [
+    "$s = 21$.",
+    "Heron: $K = 84$.",
+    "$r = \\frac{K}{s} = 4$.",
+    "$R = \\frac{abc}{4K} = \\frac{65}{8}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Chords $AB$ and $CD$ meet at $P$ inside a circle. $PA = 3$, $PB = 8$, $PC = 4$. Find $PD$ and the length of chord $CD$.",
+   "solution": "Power of $P$: $PA \\times PB = PC \\times PD$, so $24 = 4 \\times PD$ and $PD = 6$. The chord $CD = PC + PD = 10$.",
+   "steps": [
+    "$PA \\times PB = 24$.",
+    "$4 \\times PD = 24$, so $PD = 6$.",
+    "$CD = 4 + 6 = 10$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "From $P$, a secant meets a circle at $A$ then $B$, with $PA = 4$ and $AB = 5$. Find the length of a tangent from $P$.",
+   "solution": "$PB = PA + AB = 9$. The tangent satisfies $PT^{2} = PA \\times PB = 36$, so $PT = 6$.",
+   "steps": [
+    "Whole secant: $PB = 9$.",
+    "$PT^{2} = 4 \\times 9 = 36$.",
+    "$PT = 6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the area, inradius and circumradius of the triangle with sides $7$, $8$, $9$.",
+   "solution": "$s = 12$ and $K = \\sqrt{12 \\times 5 \\times 4 \\times 3} = \\sqrt{720} = 12\\sqrt{5}$. Then $r = \\frac{12\\sqrt{5}}{12} = \\sqrt{5}$ and $R = \\frac{504}{48\\sqrt{5}} = \\frac{21\\sqrt{5}}{10}$.",
+   "steps": [
+    "$s = 12$; factors $12$, $5$, $4$, $3$.",
+    "$K = \\sqrt{720} = 12\\sqrt{5}$.",
+    "$r = \\sqrt{5}$.",
+    "$R = \\frac{7 \\times 8 \\times 9}{4 \\times 12\\sqrt{5}} = \\frac{21\\sqrt{5}}{10}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "An ant walks on the surface of a $1 \\times 2 \\times 4$ box from one corner to the opposite corner. Find the shortest path.",
+   "solution": "Unfold the two faces the ant crosses into one rectangle. The three possible unfoldings give straight-line lengths $\\sqrt{(1 + 2)^{2} + 4^{2}} = 5$, $\\sqrt{(1 + 4)^{2} + 2^{2}} = \\sqrt{29}$ and $\\sqrt{(2 + 4)^{2} + 1^{2}} = \\sqrt{37}$. The shortest is $5$.",
+   "steps": [
+    "Unfold two faces into a flat rectangle.",
+    "Option 1: sides $1 + 2$ and $4$: length $5$.",
+    "Options 2 and 3: $\\sqrt{29}$ and $\\sqrt{37}$.",
+    "Minimum $= 5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cube has side $6$. $M$ is the midpoint of one edge. Find the distance from $M$ to the farthest vertex of the cube.",
+   "solution": "Use coordinates with the cube from $(0, 0, 0)$ to $(6, 6, 6)$ and $M = (3, 0, 0)$. The $x$-gap to any vertex is $3$; the $y$- and $z$-gaps are at most $6$. The farthest vertex is $(0, 6, 6)$ or $(6, 6, 6)$, at distance $\\sqrt{9 + 36 + 36} = 9$.",
+   "steps": [
+    "Coordinates: $M = (3, 0, 0)$.",
+    "Every vertex has $x$-gap $3$.",
+    "Maximise the $y$- and $z$-gaps: both $6$.",
+    "Distance $= \\sqrt{81} = 9$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In the $13$, $14$, $15$ triangle, find the distance between the incentre and the circumcentre.",
+   "solution": "Place $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$. The incentre is $\\frac{aA + bB + cC}{a + b + c}$ with $a = 14$, $b = 15$, $c = 13$: $x = \\frac{70 + 182}{42} = 6$, $y = \\frac{168}{42} = 4$. The circumcentre has $x = 7$; from $OB = OA$, $49 + y^{2} = 4 + (y - 12)^{2}$, so $y = \\frac{33}{8}$. Then $OI^{2} = 1 + \\frac{1}{64} = \\frac{65}{64}$ and $OI = \\frac{\\sqrt{65}}{8}$.",
+   "steps": [
+    "Coordinates $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$.",
+    "Incentre $I = (6, 4)$, consistent with $r = 4$.",
+    "Circumcentre $O = (7, \\frac{33}{8})$, consistent with $R = \\frac{65}{8}$.",
+    "$OI^{2} = (7 - 6)^{2} + \\left(\\frac{33}{8} - 4\\right)^{2} = \\frac{65}{64}$.",
+    "$OI = \\frac{\\sqrt{65}}{8}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Perpendicular chords $AB$ and $CD$ meet at $P$ with $PA = 2$, $PB = 6$, $PC = 3$, $PD = 4$. Find the radius of the circle.",
+   "solution": "Put $P$ at the origin with $A = (-2, 0)$, $B = (6, 0)$, $C = (0, 3)$, $D = (0, -4)$. The centre is on the perpendicular bisector of each chord: $x = 2$ and $y = -\\frac{1}{2}$. Then $R^{2} = (6 - 2)^{2} + \\frac{1}{4} = \\frac{65}{4}$, so $R = \\frac{\\sqrt{65}}{2}$. Check another endpoint: $C$ gives $4 + \\frac{49}{4} = \\frac{65}{4}$.",
+   "steps": [
+    "Coordinates with $P$ at the origin.",
+    "Centre at the midpoints' perpendiculars: $(2, -\\frac{1}{2})$.",
+    "$R^{2} = 16 + \\frac{1}{4} = \\frac{65}{4}$.",
+    "Check with $C$: $2^{2} + \\left(\\frac{7}{2}\\right)^{2} = \\frac{65}{4}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Use Heron's formula for the triangle $6$, $8$, $10$.",
+   "a": "$s = 12$, $K = \\sqrt{12 \\times 6 \\times 4 \\times 2} = \\sqrt{576} = 24$, which matches $\\frac{6 \\times 8}{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the space diagonal of a cube with side $5$.",
+   "a": "$\\sqrt{25 \\times 3} = 5\\sqrt{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "In triangle $ABC$, $AB = 5$, $AC = 7$, $BC = 6$. The bisector from $A$ meets $BC$ at $D$. Find $BD$.",
+   "a": "$BD = \\frac{5}{12} \\times 6 = 2.5$.",
+   "hint": "Split $6$ in the ratio $5 : 7$."
+  },
+  {
+   "level": "Core",
+   "q": "Chords meet at $P$ with $PA = 5$, $PB = 4$, $PC = 2$. Find $PD$.",
+   "a": "$5 \\times 4 = 2 \\times PD$, so $PD = 10$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the inradius and circumradius of the $5$, $12$, $13$ triangle.",
+   "a": "Area $30$, $s = 15$, so $r = 2$. Right triangle, so $R = \\frac{13}{2} = 6.5$.",
+   "hint": "Right triangle shortcuts."
+  },
+  {
+   "level": "Core",
+   "q": "A secant from $P$ meets a circle at $A$ and $B$ with $PA = 3$ and $PB = 12$. A second secant from $P$ meets it at $C$ and $D$ with $PC = 4$. Find $CD$.",
+   "a": "$PD = \\frac{36}{4} = 9$, so $CD = 9 - 4 = 5$.",
+   "hint": "Measure everything from $P$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the inradius of the triangle with sides $9$, $10$, $17$.",
+   "a": "$K = 36$ and $s = 18$, so $r = 2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In a $3$, $4$, $5$ right triangle, find the length of the bisector of the right angle.",
+   "a": "It splits the hypotenuse into $\\frac{15}{7}$ and $\\frac{20}{7}$. Then $d^{2} = 3 \\times 4 - \\frac{15}{7} \\times \\frac{20}{7} = 12 - \\frac{300}{49} = \\frac{288}{49}$, so $d = \\frac{12\\sqrt{2}}{7}$.",
+   "hint": "Bisector theorem, then $AD^{2} = bc - mn$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A box has edges $2$, $3$, $6$. Find its surface area, space diagonal and the shortest surface path between opposite corners.",
+   "a": "Surface area $2(6 + 12 + 18) = 72$; diagonal $7$; shortest path $\\sqrt{(2 + 3)^{2} + 6^{2}} = \\sqrt{61}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A triangle has sides $10$, $10$, $12$. Find $r$ and $R$.",
+   "a": "$s = 16$, $K = \\sqrt{16 \\times 6 \\times 6 \\times 4} = 48$. $r = 3$ and $R = \\frac{1200}{192} = \\frac{25}{4}$.",
+   "hint": "Heron first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the height of a regular tetrahedron with edge $6$ (distance from a vertex to the opposite face).",
+   "a": "The foot of the height is the centre of the opposite equilateral face, at distance $\\frac{6}{\\sqrt{3}} = 2\\sqrt{3}$ from each of its vertices. So $h = \\sqrt{36 - 12} = 2\\sqrt{6}$.",
+   "hint": "The foot is the circumcentre of the base triangle."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In triangle $ABC$ with sides $13$, $14$, $15$ (with $BC = 14$), find the distance from vertex $A$ to the incentre.",
+   "a": "With $A = (5, 12)$ and $I = (6, 4)$: $AI^{2} = 1 + 64 = 65$, so $AI = \\sqrt{65}$. (Also $AI^{2} = r^{2} + (s - a)^{2} = 16 + 49$.)",
+   "hint": "Use the coordinates from the contest corner."
+  }
+ ]
+}
