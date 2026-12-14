@@ -44,11 +44,20 @@ function trackStats(id) {
   return {total: us.length, done, pct: us.length ? Math.round(100 * done / us.length) : 0, level, placed};
 }
 
+function trackCounts(id) {
+  const ids = new Set(unitsOf(id).map(u => u.id));
+  const written = D.lessons.filter(l => ids.has(l.unit)).length, planned = Math.max(meta(id).plannedLessons || 0, written);
+  const own = D.modules.filter(m => ids.has(m.unit)).reduce((n, m) => n + m.problems.length, 0) + D.questions.filter(q => ids.has(q.unit)).length;
+  const bank = D.bank ? D.bank.shards.filter(x => x.track === id).reduce((n, x) => n + x.count, 0) : 0;
+  return {written, planned, pct: planned ? Math.round(100 * written / planned) : 0, problems: own + bank};
+}
+const MAP_URL = "https://github.com/MTarekM/GeniusAcademy/blob/main/docs/curriculum-map.md";
+
 /* ---------- shared pieces ---------- */
 const pageHead = (kicker, title, text, crumbs = "") => `<section class="page-head"><div class="container">${crumbs ? `<div class="crumbs">${crumbs}</div>` : ""}<div class="kicker">${kicker}</div><h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
 function trackCard(s) {
-  const m = meta(s.id), st = trackStats(s.id);
-  return `<a class="card track-card" href="#/track/${s.id}"><div class="icon" aria-hidden="true">${esc(m.icon)}</div><h3>${esc(s.name)}</h3><p class="muted">${esc(m.blurb)}</p><div class="tags">${(s.tracks || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="bar" aria-label="${st.pct}% complete"><i style="width:${st.pct}%"></i></div><small class="muted">${st.done}/${st.total} units mastered · ${st.level}</small></a>`;
+  const m = meta(s.id), st = trackStats(s.id), c = trackCounts(s.id);
+  return `<a class="card track-card" href="#/track/${s.id}"><div class="icon" aria-hidden="true">${esc(m.icon)}</div><h3>${esc(s.name)}</h3><p class="muted">${esc(m.blurb)}</p><div class="tags">${(s.tracks || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="bar" aria-label="${st.pct}% complete"><i style="width:${st.pct}%"></i></div><small class="muted">${st.done}/${st.total} units mastered · ${st.level}</small><small class="muted counts">${c.written} of ${c.planned} lessons written · ${c.problems.toLocaleString()} problems</small></a>`;
 }
 function ladder(active) {
   return `<div class="ladder">${D.academy.levels.map((l, i) => `<div class="rung ${active && active === l.id ? "on" : ""}" style="min-height:${90 + i * 22}px"><b>${l.id}</b><strong>${esc(l.name)}</strong><small>${esc(l.about)}</small></div>`).join("")}</div>`;
@@ -58,11 +67,12 @@ function ladder(active) {
 function home() {
   const units = D.units.size, lessons = D.lessons.length, probs = D.modules.reduce((n, m) => n + m.problems.length, 0) + D.questions.length;
   const bank = probs + (D.bank ? D.bank.total_records : 0);
+  const planned = D.subjects.reduce((n, x) => n + trackCounts(x.id).planned, 0);
   return `<section class="hero"><div class="container"><div class="kicker">From zero to olympiad</div>
 <h1>Start with <em>nothing.</em><br>Build toward anything.</h1>
 <p class="lead">A mastery-first academy that takes a student with no background to olympiad level in mathematics, the sciences, informatics, chess and reasoning. Every step is earned, measured and visible.</p>
 <div class="actions"><a class="btn" href="#/placement">Find my starting level →</a><a class="btn ghost" href="#/tracks">Explore the tracks</a></div>
-<div class="stats"><div><b>${D.subjects.length}</b><span>tracks</span></div><div><b>${units}</b><span>units in the map</span></div><div><b>${lessons}</b><span>written lessons</span></div><div><b>${bank.toLocaleString()}</b><span><a href="#/problems">problems and past papers in the bank</a></span></div><div><b>${(probs + (D.bank ? D.bank.counts.with_solution : 0)).toLocaleString()}</b><span>with full worked solutions</span></div></div></div></section>
+<div class="stats"><div><b>${D.subjects.length}</b><span>tracks</span></div><div><b>${units}</b><span>units in the map</span></div><div><b>${lessons} / ${planned}</b><span><a href="${MAP_URL}" target="_blank" rel="noopener">lessons written of planned</a></span></div><div><b>${bank.toLocaleString()}</b><span><a href="#/problems">problems and past papers in the bank</a></span></div><div><b>${(probs + (D.bank ? D.bank.counts.with_solution : 0)).toLocaleString()}</b><span>with full worked solutions</span></div></div></div></section>
 <section class="block"><div class="container"><div class="head"><div><div class="kicker">Seven tracks</div><h2>Choose your <em>frontier.</em></h2></div><p class="muted">Each track runs from L0 to L6 on the same ladder, so progress means the same thing in every subject.</p></div>
 <div class="grid g3">${D.subjects.map(trackCard).join("")}</div></div></section>
 <section class="block alt"><div class="container"><div class="head"><div><div class="kicker">The level ladder</div><h2>Seven levels. <em>No skipped steps.</em></h2></div><p class="muted">Students move up by passing gates, not by time served. L4 to L6 line up with national finals, team selection and international medal level.</p></div>${ladder("L0")}</div></section>
@@ -81,13 +91,13 @@ async function track(id) {
   if (!RES) RES = await json("content/resources.v1.json").catch(() => ({resources: []}));
   const reading = RES.resources.filter(x => x.subject === id);
   const train = reading.length ? `<div class="card"><div class="kicker">Train with the best sources</div><p class="muted" style="font-size:.9rem">What top competitors use. Our lessons follow their syllabus and link to them.</p><ul class="reading">${reading.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a><br><small class="muted">${esc(x.level)} · ${esc(x.type)}</small></li>`).join("")}</ul></div>` : "";
-  const m = meta(id), st = trackStats(id), us = unitsOf(id);
+  const m = meta(id), st = trackStats(id), us = unitsOf(id), tc = trackCounts(id);
   const stages = STAGES.filter(x => us.some(u => u.stage === x));
   const bench = m.benchmarks.length ? `<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Level</th><th>Benchmark</th><th>Planned hours</th></tr></thead><tbody>${["L0→L2","L2→L3","L3→L4","L4→L5","L5→L6"].map((l, i) => `<tr><td>${l}</td><td>${i === 0 ? "School foundations" : esc(m.benchmarks[i - 1] || "")}</td><td>${m.hours[i] ?? "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
   return pageHead(esc(s.competition || "Track"), `${esc(m.icon)} ${esc(s.name)}`, esc(m.blurb), `<a href="#/tracks">Tracks</a> / ${esc(s.name)}`) +
   `<section class="block" style="padding-top:36px"><div class="container"><div class="layout"><div>
   ${stages.map(stage => `<div class="stage-title"><h2 style="margin:0">${stage}</h2><span class="tag lime">${STAGE_LEVEL[stage]}</span></div><div class="grid g2">${us.filter(u => u.stage === stage).map(unitCard).join("")}</div>`).join("")}
-  </div><aside class="side"><div class="card"><div class="kicker">Your progress</div><h3>${st.done} of ${st.total} units</h3><div class="bar"><i style="width:${st.pct}%"></i></div><p class="muted" style="margin-top:10px">Current level: <b>${st.level}</b>${st.placed ? `<br>Placement: start at <b>${esc(st.placed.start)}</b>` : ""}</p><a class="btn small" href="#/placement/${id}">${st.placed ? "Retake placement" : "Take placement"}</a></div>
+  </div><aside class="side"><div class="card"><div class="kicker">Your progress</div><h3>${st.done} of ${st.total} units</h3><div class="bar"><i style="width:${st.pct}%"></i></div><p class="muted" style="margin-top:10px">Current level: <b>${st.level}</b>${st.placed ? `<br>Placement: start at <b>${esc(st.placed.start)}</b>` : ""}</p><a class="btn small" href="#/placement/${id}">${st.placed ? "Retake placement" : "Take placement"}</a></div><div class="card"><div class="kicker">Track coverage</div><h3>${tc.written} of ${tc.planned} lessons written</h3><div class="bar"><i style="width:${tc.pct}%"></i></div><p class="muted" style="margin-top:10px"><b>${tc.problems.toLocaleString()}</b> problems for this track<br><a href="${MAP_URL}" target="_blank" rel="noopener">See every planned lesson ↗</a></p></div>
   <div class="card"><div class="kicker">Benchmarks and hours</div>${bench}<p class="muted" style="font-size:.85rem;margin-top:10px">Planning estimates, to be replaced by pilot data.</p></div>${train}</aside></div></div></section>`;
 }
 function unitCard(u) {
@@ -101,16 +111,16 @@ function unit(id) {
   const next = [...D.units.values()].filter(x => x.prereq.includes(id));
   const lesson = l ? `<h2>Lesson: ${esc(l.title)}</h2><p class="muted">About ${l.estimatedMinutes} minutes · ${l.sections.length} theory sections · ${l.examples.length} worked examples · ${l.exercises.length} exercises</p>
   ${l.goals ? `<div class="card"><div class="kicker">By the end you can</div><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
-  ${l.sections.map(x => `<h3>${esc(x.heading)}</h3>${rich(x.body)}`).join("")}
+  ${l.sections.map(x => `<h3>${esc(x.heading)}</h3>${rich(x.body)}${window.GAIX ? GAIX.render(x.blocks) : ""}`).join("")}
   ${l.traps ? `<h2>Common traps</h2><ul>${l.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-  <h2>Worked examples</h2>${l.examples.map(x => `<div class="ex">${lvl(x.level)}<p class="q"><b>Problem.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary>${rich(x.solution)}</details></div>`).join("")}
+  <h2>Worked examples</h2>${l.examples.map(x => `<div class="ex">${lvl(x.level)}<p class="q"><b>Problem.</b> ${esc(x.prompt)}</p>${x.steps && window.GAIX ? GAIX.render([{type: "reveal", title: "Work through it", steps: x.steps}]) : ""}<details><summary>Show full solution</summary>${rich(x.solution)}</details></div>`).join("")}
   <h2>Practice</h2><p class="muted">Try each one before opening the hint, and open the hint before the solution.</p>${l.exercises.map((x, i) => `<div class="ex">${lvl(x.level)}<p class="q"><b>${i + 1}.</b> ${esc(x.q)}</p>${x.hint ? `<details><summary>Hint</summary><p>${esc(x.hint)}</p></details>` : ""}<details><summary>Show solution</summary>${rich(x.a)}</details></div>`).join("")}`
   : `<div class="notice">The full lesson for this unit is being written. Its objectives are listed on the right, and the olympiad module below (if any) is ready to use.</div>`;
   const mod = m ? `<h2 style="margin-top:2em">Olympiad module: ${esc(m.title)}</h2><p class="muted">${esc(m.standard)} · about ${m.minutes} minutes</p>${m.sections.map(x => `<h3>${esc(x.heading)}</h3><p>${esc(x.body)}</p>`).join("")}
   ${m.examples.map(x => `<div class="ex"><p class="q"><b>Example.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary><p>${esc(x.solution)}</p></details></div>`).join("")}
   <h3>Problems</h3>${m.problems.map(p => `<div class="ex"><div class="tags" style="margin:0 0 8px"><span class="tag">${esc(p.level)}</span><span class="tag">${esc(p.format)}</span><span class="tag">${esc(p.id)}</span></div><p class="q">${esc(p.prompt)}</p><details><summary>Hint</summary><p>${esc(p.hint)}</p></details><details><summary>Full solution</summary><p>${esc(p.solution)}</p></details></div>`).join("")}` : "";
   const quiz = qs.length ? `<h2 style="margin-top:2em">Checkpoint</h2><form class="quiz" id="quiz">${qs.map((q, qi) => `<fieldset style="border:0;padding:0;margin:0 0 18px"><legend><b>${qi + 1}.</b> ${esc(q.prompt)}</legend>${q.choices.map((c, ci) => `<label class="opt"><input type="radio" name="q${qi}" value="${ci}" required> <span>${esc(c)}</span></label>`).join("")}<p class="muted explain" hidden>${esc(q.explanation)}</p></fieldset>`).join("")}<button class="btn" type="submit">Check answers</button><div id="quizResult"></div></form>` : "";
-  setTimeout(() => bindQuiz(id, qs));
+  setTimeout(() => { bindQuiz(id, qs); if (window.GAIX) GAIX.bind(main); });
   return pageHead(`${esc(s.name)} · ${u.stage} · ${STAGE_LEVEL[u.stage]}`, `${esc(u.id)} · ${esc(u.title)}`, esc(u.description), `<a href="#/tracks">Tracks</a> / <a href="#/track/${s.id}">${esc(s.name)}</a> / ${esc(u.id)}`) +
   `<section class="block" style="padding-top:36px"><div class="container"><div class="layout"><article class="prose">${lesson}${mod}${quiz}</article>
   <aside class="side"><div class="card"><div class="kicker">Status</div><h3>${isDone(id) ? "✓ Mastered" : "Not yet mastered"}</h3>${isDone(id) && progress()[id].score != null ? `<p class="muted">Checkpoint score ${progress()[id].score}%</p>` : ""}${!qs.length && !isDone(id) ? `<button class="btn small quiet" id="markDone">Mark as reviewed</button>` : ""}</div>
