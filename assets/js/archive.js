@@ -18,7 +18,7 @@
   };
 
   // Shards are split by track and by kind (official links, academy originals, licensed imports) so a filter loads only what it needs.
-  const KIND_SHARDS = { all: null, link: ["official"], original: ["original"], full: ["original", "licensed"] };
+  const KIND_SHARDS = { all: null, link: ["official"], walk: ["official"], original: ["original"], full: ["original", "licensed"] };
   const shardsFor = (track, kind) => [...manifest.shards, ...(manifest.imported_shards || [])].filter(s =>
     (track === "all" || s.track === track) && (!KIND_SHARDS[kind] || KIND_SHARDS[kind].includes(s.kind || "original")));
 
@@ -27,8 +27,10 @@
     const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
     const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
     if (!p.full_text) {
-      return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">The statement is on the organiser\'s site.</p>' +
-        (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">Open official archive ↗</a>' : "") + "</div>";
+      return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">' + (p.walkthrough ? "Read the statement on the official archive and try it before opening our solution." : "The statement is on the organiser's site.") + "</p>" +
+        (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">Open the statement ↗</a>' : "") +
+        (p.walkthrough ? "<details><summary>Our step-by-step solution</summary><ol>" + p.walkthrough.steps.map(st => "<li>" + esc(st) + "</li>").join("") +
+          "</ol><p><b>Answer:</b> " + esc(p.walkthrough.answer) + '</p><p class="muted">' + esc(p.walkthrough.check || "") + "</p></details>" : "") + "</div>";
     }
     const stmt = p.chess ? '<p class="q">' + esc(p.statement.split(" Position")[0]) + "</p>" + board(p.chess.fen) : '<p class="q">' + esc(p.statement) + "</p>";
     const hints = p.hints && p.hints.length ? "<details><summary>Hint</summary><p>" + esc(p.hints.join(" ")) + "</p></details>" : "";
@@ -48,7 +50,7 @@
     catch (e) { count.textContent = e.message; return; }
     const matches = records.filter(p =>
       (level === "all" || String(p.level) === level) &&
-      (kind === "all" || (kind === "full" && p.full_text) || (kind === "link" && !p.full_text) || (kind === "original" && p.source.type.startsWith("academy"))) &&
+      (kind === "all" || (kind === "full" && p.full_text) || (kind === "link" && !p.full_text) || (kind === "walk" && p.walkthrough) || (kind === "original" && p.source.type.startsWith("academy"))) &&
       (!q || [p.id, p.title, p.statement, p.competition, p.competition_style, p.source.competition, p.source.year, ...(p.topics || [])].filter(Boolean).join(" ").toLowerCase().includes(q)));
     count.textContent = matches.length.toLocaleString() + " matching · " + manifest.total_records.toLocaleString() + " in the archive" + (matches.length > 30 ? " · showing the first 30" : "");
     out.innerHTML = matches.slice(0, 30).map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
@@ -67,7 +69,7 @@
         (ys.length ? ys.map(([y, v]) => esc(y) + ": " + n(v)).join(" · ") : "Problem set without years") + "</p></details>";
     }).join("");
     return '<div class="archive-counts"><table><thead><tr><th>Track</th><th>Past problems</th><th>Academy originals</th><th>Total</th></tr></thead><tbody>' + rows +
-      "</tbody></table><p class=\"muted\">" + n(c.with_solution) + " problems have a full worked solution. Past problems link to the organisers' statements; our own step-by-step solutions for them are being added.</p>" +
+      "</tbody></table><p class=\"muted\">" + n(c.with_solution) + " problems have a full worked solution, and " + n(c.with_walkthrough) + " past problems have our own step-by-step solution. Past problems link to the organisers' statements; more solutions are being added.</p>" +
       "<details><summary><b>Past problems by competition and year</b> (" + Object.keys(cy).length + " competitions)</summary>" + comps + "</details></div>";
   };
 
@@ -85,7 +87,7 @@
       '<div class="filters"><input id="archive-search" type="search" placeholder="Try: IMO 2019, AIME, USACO Gold, dynamic programming, mate in 2" aria-label="Search the competition archive">' +
       '<select id="archive-track" aria-label="Track"><option value="all">All tracks</option>' + Object.entries(c.by_track).map(([t, n]) => '<option value="' + esc(t) + '">' + esc(NAMES[t] || t) + " (" + n.toLocaleString() + ")</option>").join("") + "</select>" +
       '<select id="archive-level" aria-label="Level"><option value="all">All levels</option>' + ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"].map((l, i) => '<option value="' + i + '">' + l + "</option>").join("") + "</select>" +
-      '<select id="archive-kind" aria-label="Source"><option value="all">All sources</option><option value="full">Full text</option><option value="original">Academy originals</option><option value="link">Official papers (link)</option></select></div>' +
+      '<select id="archive-kind" aria-label="Source"><option value="all">All sources</option><option value="full">Full text</option><option value="original">Academy originals</option><option value="link">Official papers (link)</option><option value="walk">Past problems with our solutions</option></select></div>' +
       countsHtml(c) +
       '<p class="muted" id="archive-count">Choose a track or search to browse.</p><div id="archive-list"></div>';
     let t;

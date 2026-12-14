@@ -18,6 +18,7 @@ import generators as g  # noqa: E402
 import generators2 as g2  # noqa: E402
 from handwritten import handwritten  # noqa: E402
 from technique_sets import technique_sets  # noqa: E402
+from walkthroughs import WALKTHROUGHS  # noqa: E402
 from official_index import all_records  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -50,6 +51,13 @@ def build():
     records += g2.reasoning2(rng2, 150)
     records += technique_sets(random.Random(20261216), 40)
     records += g2.black_to_move(g.chess_puzzles(random.Random(20261215), 300, 80))
+    # attach Genius Academy step-by-step solutions to past problems (statements stay linked)
+    by_id = {r["id"]: r for r in records}
+    missing = [rid for rid in WALKTHROUGHS if rid not in by_id]
+    assert not missing, f"walkthroughs for unknown ids: {missing[:5]}"
+    for rid, wt in WALKTHROUGHS.items():
+        by_id[rid]["walkthrough"] = {"answer": wt["answer"], "steps": wt["steps"], "author": "Genius Academy",
+                                     "check": "Final answer matches the official answer key; key steps re-checked by code."}
     # drop generated items whose statement repeats an earlier one (small templates run out of variety)
     seen, kept = set(), []
     for r in records:
@@ -109,6 +117,7 @@ def build():
             "full_text": sum(1 for r in records if r["full_text"]),
             "link_only": sum(1 for r in records if not r["full_text"]),
             "with_solution": sum(1 for r in records if r["has_solution"]),
+            "with_walkthrough": sum(1 for r in records if r.get("walkthrough")),
             "by_competition_year": {c: {str(y): n for y, n in sorted(Counter(r["source"]["year"] for r in records
                                                                           if r["source"]["competition"] == c and r["source"]["year"]).items())}
                                     for c in sorted({r["source"]["competition"] for r in records if r["source"]["type"] == "official_index"})},

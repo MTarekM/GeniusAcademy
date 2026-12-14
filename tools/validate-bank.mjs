@@ -27,6 +27,7 @@ for (const shard of [...manifest.shards, ...(manifest.imported_shards || [])]) {
     if (r.full_text && !r.statement) errors.push(`Full-text record has no statement: ${where}`);
     if (r.has_solution !== Boolean(r.solution)) errors.push(`has_solution does not match solution: ${where}`);
     if (r.track === "reasoning" && r.full_text && !Number.isInteger(r.reasoning_index)) errors.push(`Reasoning item lacks reasoning_index: ${where}`);
+    if (r.walkthrough && (typeof r.walkthrough.answer !== "string" || !Array.isArray(r.walkthrough.steps) || r.walkthrough.steps.length < 2)) errors.push(`Bad walkthrough: ${where}`);
     if (r.format === "chess_puzzle" && !r.chess?.fen) errors.push(`Chess puzzle lacks FEN: ${where}`);
   }
 }
