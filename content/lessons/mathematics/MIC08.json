@@ -1,0 +1,373 @@
+{
+ "unit": "MIC08",
+ "title": "Basic probability techniques",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Turn an 'at least one' question into a quick complement calculation",
+  "Use the addition rule, including the overlap correction, for 'or' questions",
+  "Decide when two events are independent and multiply their probabilities",
+  "Find probabilities when objects are drawn without replacement",
+  "Count favourable and total outcomes with combinations",
+  "Split a harder problem into cases or a tree diagram and add the branches"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In MIC07 you met the basic definition. When all outcomes of an experiment are equally likely,\n\n$$P(\\text{event}) = \\frac{\\text{number of favourable outcomes}}{\\text{total number of outcomes}}.$$\n\nA probability is always between 0 and 1. A probability of 0 means the event cannot happen; 1 means it must happen. For one fair die, $P(\\text{even}) = \\frac{3}{6} = \\frac{1}{2}$, because 2, 4 and 6 are three of the six equally likely faces.\n\nThat definition is enough in principle, but listing every outcome quickly becomes painful. Three dice already have $6^{3} = 216$ outcomes. This lesson gives you five tools that save the listing: the complement, the addition rule, the multiplication rule, careful handling of draws without replacement, and casework with tree diagrams.\n\nYou also need the counting ideas from earlier units: the multiplication principle (if one choice has $m$ options and the next has $n$, together there are $m \\times n$), and combinations, $\\binom{n}{k}$, the number of ways to choose $k$ things from $n$ when order does not matter. For example $\\binom{5}{2} = 10$.\n\nEach section below teaches one tool: the idea, why it works, a small example, and the usual slip. At the end you will see how AMC 10 and 12 problems mix them.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A fair die is rolled. What is the probability of rolling a number greater than 4?",
+     "choices": [
+      "$\\frac{1}{6}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{1}{2}$",
+      "$\\frac{2}{3}$"
+     ],
+     "answer": 1,
+     "explain": "Only 5 and 6 are greater than 4: two of six faces, so $\\frac{2}{6} = \\frac{1}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The complement: count what you do not want",
+   "body": "The complement of an event A is \"A does not happen\", written $\\overline{A}$ or \"not A\". Every outcome is in exactly one of A and not A, so the two probabilities add to 1:\n\n$$P(\\text{not } A) = 1 - P(A).$$\n\nWhy is this useful? Questions that say \"at least one\" have many favourable cases (exactly one, exactly two, exactly three, ...), but their complement, \"none at all\", is a single case.\n\nSmall illustration: roll three dice. What is the probability of at least one six? Counting directly means handling one six, two sixes and three sixes. Instead, count \"no sixes\": each die has 5 non-six faces, so there are $5^{3} = 125$ such outcomes out of $6^{3} = 216$. Then\n\n$$P(\\text{at least one six}) = 1 - \\frac{125}{216} = \\frac{91}{216}.$$\n\nThe complement trick works whenever the opposite event is simpler. Words to watch for: \"at least one\", \"not all the same\", \"some\", \"is not\". When you see them, ask: is the opposite easier to count?\n\nCommon slip: thinking that \"at least one six in three rolls\" is $\\frac{1}{6} + \\frac{1}{6} + \\frac{1}{6} = \\frac{1}{2}$. That adds probabilities of overlapping events (you could roll two sixes) and counts those outcomes more than once. With six rolls it would even give 1, which is clearly wrong since you could roll no six at all.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A fair coin is flipped 4 times. What is the probability of at least one head? Give a fraction.",
+     "answer": "15/16",
+     "hint": "Find the probability of no heads at all first.",
+     "explain": "No heads means TTTT, one outcome out of $2^{4} = 16$. So the answer is $1 - \\frac{1}{16} = \\frac{15}{16}$.",
+     "accept": [
+      "0.9375"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "At least one six in three rolls",
+     "prompt": "Find the probability of at least one six when three fair dice are rolled.",
+     "steps": [
+      "The direct way has three cases (one, two or three sixes). The opposite event, no sixes, is one case.",
+      "Each die avoids six in 5 ways, so 'no sixes' has $5 \\times 5 \\times 5 = 125$ outcomes.",
+      "All outcomes: $6 \\times 6 \\times 6 = 216$.",
+      "$P(\\text{no sixes}) = \\frac{125}{216}$, so $P(\\text{at least one six}) = 1 - \\frac{125}{216} = \\frac{91}{216}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The addition rule for 'or'",
+   "body": "If two events cannot happen together, they are called mutually exclusive, and then\n\n$$P(A \\text{ or } B) = P(A) + P(B).$$\n\nFor one die, \"roll a 1\" and \"roll a 6\" cannot both happen, so $P(1 \\text{ or } 6) = \\frac{1}{6} + \\frac{1}{6} = \\frac{1}{3}$.\n\nWhen the events can overlap, adding counts the overlap twice, so we subtract it once:\n\n$$P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B).$$\n\nThis is the same inclusion-exclusion you used for counting, divided by the total.\n\nSmall illustration: a card is drawn from cards numbered 1 to 20. What is the probability that its number is a multiple of 2 or of 3? There are 10 multiples of 2 and 6 multiples of 3. The numbers that are multiples of both are the multiples of 6: 6, 12 and 18, so 3 of them. Favourable cards: $10 + 6 - 3 = 13$. The probability is $\\frac{13}{20}$.\n\nA picture helps: draw two overlapping circles (a Venn diagram). The overlap region is inside both circles, so when you add the two circles you have painted it twice.\n\nCommon slip: forgetting the overlap and getting $\\frac{16}{20}$. Always ask, \"can both happen at once?\" If yes, subtract the 'both' part.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For two events, $P(A) = \\frac{1}{2}$, $P(B) = \\frac{2}{5}$ and $P(A \\text{ and } B) = \\frac{1}{5}$. What is $P(A \\text{ or } B)$?",
+     "choices": [
+      "$\\frac{9}{10}$",
+      "$\\frac{7}{10}$",
+      "$\\frac{1}{5}$",
+      "$\\frac{3}{5}$"
+     ],
+     "answer": 1,
+     "explain": "$P(A \\text{ or } B) = \\frac{1}{2} + \\frac{2}{5} - \\frac{1}{5} = \\frac{5}{10} + \\frac{4}{10} - \\frac{2}{10} = \\frac{7}{10}$. The answer $\\frac{9}{10}$ forgets to remove the overlap."
+    }
+   ]
+  },
+  {
+   "heading": "4. The multiplication rule for independent events",
+   "body": "Two events are independent when knowing that one happened does not change the chance of the other. Separate coin flips, separate dice, and spins of a spinner are independent. For independent events,\n\n$$P(A \\text{ and } B) = P(A) \\times P(B).$$\n\nWhy multiply? Think of a die and a coin together: there are $6 \\times 2 = 12$ equally likely pairs. The event \"die shows 5 and coin shows heads\" is exactly one of those 12 pairs, so its probability is $\\frac{1}{12}$, which equals $\\frac{1}{6} \\times \\frac{1}{2}$. In general, the favourable pairs form a rectangle of size (favourable for A) times (favourable for B) inside the full rectangle of all pairs, and the fraction of a rectangle is the product of the two fractions.\n\nSmall illustration: a basketball player makes each free throw with probability $\\frac{2}{3}$, independently. The chance she makes all three is $\\left(\\frac{2}{3}\\right)^{3} = \\frac{8}{27}$. Combining with the complement, the chance she misses at least one is $1 - \\frac{8}{27} = \\frac{19}{27}$.\n\nHow to remember: \"and\" for independent events means multiply; \"or\" for exclusive events means add.\n\nCommon slip: multiplying when the events are not independent. If you draw two cards from a pile without putting the first back, the second draw depends on the first. The next section deals with that.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two fair dice are rolled. What is the probability that both show 5 or 6? Give a fraction.",
+     "answer": "1/9",
+     "hint": "Each die separately shows 5 or 6 with probability 2/6.",
+     "explain": "Each die: $\\frac{2}{6} = \\frac{1}{3}$. The dice are independent, so $\\frac{1}{3} \\times \\frac{1}{3} = \\frac{1}{9}$."
+    },
+    {
+     "type": "reveal",
+     "title": "Three free throws",
+     "prompt": "A player makes each free throw with probability 2/3, independently. Find the probability that she makes all three, and the probability that she misses at least one.",
+     "steps": [
+      "Each throw is a success with probability $\\frac{2}{3}$, and the throws are independent.",
+      "All three succeed: $\\frac{2}{3} \\times \\frac{2}{3} \\times \\frac{2}{3} = \\frac{8}{27}$.",
+      "'Misses at least one' is the complement of 'makes all three'.",
+      "So it has probability $1 - \\frac{8}{27} = \\frac{19}{27}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Drawing without replacement",
+   "body": "When you take an object from a bag and do not put it back, the bag changes. The second draw has one fewer object, and one fewer of the colour you drew. The draws are not independent, but you can still multiply, as long as each factor uses the bag as it is at that moment:\n\n$$P(A \\text{ then } B) = P(A) \\times P(B \\text{ given that } A \\text{ happened}).$$\n\nSmall illustration: a bag holds 5 red and 3 blue marbles. Two are drawn without replacement. For both red: the first is red with probability $\\frac{5}{8}$. Now the bag has 4 red out of 7, so the second is red with probability $\\frac{4}{7}$. Together:\n\n$$\\frac{5}{8} \\times \\frac{4}{7} = \\frac{20}{56} = \\frac{5}{14}.$$\n\nYou can check this by counting unordered pairs: there are $\\binom{8}{2} = 28$ pairs of marbles and $\\binom{5}{2} = 10$ pairs of red ones, so $\\frac{10}{28} = \\frac{5}{14}$. Two methods, one answer: a good sign.\n\nFor \"one of each colour\", be careful about order. Red then blue has probability $\\frac{5}{8} \\times \\frac{3}{7} = \\frac{15}{56}$, and blue then red has $\\frac{3}{8} \\times \\frac{5}{7} = \\frac{15}{56}$. Both orders count, so the total is $\\frac{30}{56} = \\frac{15}{28}$.\n\nCommon slips: using $\\frac{5}{8}$ for both draws (that would be with replacement), or counting only one order for a mixed result.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A bag has 5 red and 3 blue marbles. Two are drawn without replacement. What is the probability of one red and one blue? Give a fraction in lowest terms.",
+     "answer": "15/28",
+     "hint": "Add the two orders: red-blue and blue-red.",
+     "explain": "Red then blue: $\\frac{5}{8} \\times \\frac{3}{7} = \\frac{15}{56}$. Blue then red: $\\frac{3}{8} \\times \\frac{5}{7} = \\frac{15}{56}$. Total $\\frac{30}{56} = \\frac{15}{28}$. Check: $\\frac{5 \\times 3}{\\binom{8}{2}} = \\frac{15}{28}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting with combinations",
+   "body": "When a group is chosen all at once and order does not matter, combinations give the numerator and the denominator directly. The total number of equally likely groups of $k$ from $n$ is $\\binom{n}{k}$, and you build the favourable count with the multiplication principle.\n\nSmall illustration: a team of 3 is chosen at random from 4 boys and 5 girls. What is the probability that it has exactly 2 girls? Total teams: $\\binom{9}{3} = 84$. Favourable teams: choose 2 of the 5 girls, $\\binom{5}{2} = 10$ ways, and 1 of the 4 boys, 4 ways, giving $10 \\times 4 = 40$. So\n\n$$P(\\text{exactly 2 girls}) = \\frac{40}{84} = \\frac{10}{21}.$$\n\nWhy are all $\\binom{9}{3}$ teams equally likely? Because the choice is random: no group of three is favoured. This is the key condition, and you should check it each time you divide counts.\n\nCombinations combine well with the complement. For \"at least one boy\", count teams with no boys: $\\binom{5}{3} = 10$. Then $P(\\text{at least one boy}) = 1 - \\frac{10}{84} = \\frac{74}{84} = \\frac{37}{42}$.\n\nHow to remember: numerator and denominator must count the same kind of object. If the bottom counts unordered groups, the top must count unordered groups too. Mixing ordered and unordered counting is the most common error in this kind of problem.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Exactly two girls",
+     "prompt": "A team of 3 is chosen at random from 4 boys and 5 girls. Find the probability of exactly 2 girls.",
+     "steps": [
+      "Total teams (unordered): $\\binom{9}{3} = 84$.",
+      "Choose the 2 girls: $\\binom{5}{2} = 10$ ways.",
+      "Choose the 1 boy: $\\binom{4}{1} = 4$ ways.",
+      "Favourable: $10 \\times 4 = 40$, so the probability is $\\frac{40}{84} = \\frac{10}{21}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Same group: 4 boys and 5 girls, a team of 3 chosen at random. What is the probability that the team has at least one boy?",
+     "answer": "37/42",
+     "hint": "Count the teams with no boy at all.",
+     "explain": "Teams of 3 girls: $\\binom{5}{3} = 10$. So $1 - \\frac{10}{84} = \\frac{74}{84} = \\frac{37}{42}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Casework and tree diagrams",
+   "body": "Some experiments happen in stages, and the second stage depends on the first. A tree diagram draws each stage as branches, with the probability written on each branch. To find the probability of one whole path, multiply along it. To find the probability of an event made of several paths, add those paths.\n\nSmall illustration: bag A has 2 red and 1 blue ball; bag B has 1 red and 3 blue. Flip a fair coin: heads, draw from A; tails, draw from B. What is the probability of red? The tree has two paths that end in red:\n\nHeads then red: $\\frac{1}{2} \\times \\frac{2}{3} = \\frac{1}{3}$.\n\nTails then red: $\\frac{1}{2} \\times \\frac{1}{4} = \\frac{1}{8}$.\n\nAdd: $\\frac{1}{3} + \\frac{1}{8} = \\frac{11}{24}$.\n\nA common wrong idea is to pour both bags together: 3 red out of 7 gives $\\frac{3}{7}$, which is not $\\frac{11}{24}$. The bags have different sizes, and the coin picks a bag, not a ball.\n\nCasework is the same idea without a drawing: split the event into cases that do not overlap, find each, and add. For two dice, \"sum is 10 or more\" splits into sum 10 (3 outcomes), sum 11 (2) and sum 12 (1): $\\frac{6}{36} = \\frac{1}{6}$.\n\nHow to remember: multiply along a branch, add across branches. And check that the probabilities on the branches leaving any point add to 1.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Two fair dice are rolled. What is the probability that the sum is 10 or more?",
+     "choices": [
+      "$\\frac{1}{12}$",
+      "$\\frac{1}{6}$",
+      "$\\frac{1}{4}$",
+      "$\\frac{5}{36}$"
+     ],
+     "answer": 1,
+     "explain": "Sum 10: (4,6), (5,5), (6,4). Sum 11: (5,6), (6,5). Sum 12: (6,6). That is $3 + 2 + 1 = 6$ outcomes, and $\\frac{6}{36} = \\frac{1}{6}$."
+    },
+    {
+     "type": "check",
+     "q": "Bag A has 2 red and 1 blue ball; bag B has 1 red and 3 blue. A fair coin chooses the bag (heads A, tails B) and one ball is drawn. What is the probability it is red?",
+     "answer": "11/24",
+     "hint": "Multiply along each branch that ends in red, then add.",
+     "explain": "$\\frac{1}{2} \\times \\frac{2}{3} + \\frac{1}{2} \\times \\frac{1}{4} = \\frac{1}{3} + \\frac{1}{8} = \\frac{11}{24}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: choosing the right tool",
+   "body": "On the AMC 10 and 12, easy probability questions (problems 5 to 12) usually need one tool: a complement, a careful count, or a product of independent probabilities. Middle problems (13 to 20) combine two tools, such as combinations with a complement, or a tree diagram with drawing without replacement. Hard problems need a clever choice of what to count, which the next lesson (MIC09) works on.\n\nA quick guide to choosing:\n\n\"At least one\", \"not all\": try the complement first.\n\n\"A or B\": add, then subtract the overlap if both can happen.\n\nSeparate coins, dice, spinners: independent, so multiply.\n\n\"Without replacement\", \"two are chosen\": either multiply step by step with the changing bag, or count with combinations. Doing both is a free check.\n\nStages that depend on each other: draw a tree.\n\nSmall illustration that mixes tools: a three-digit number (100 to 999) is chosen at random. What is the probability that its digits are all different? Total: 900 numbers. Favourable: the hundreds digit has 9 choices (not 0), the tens digit 9 choices (not the first), the units digit 8 choices. So $9 \\times 9 \\times 8 = 648$, and the probability is $\\frac{648}{900} = \\frac{18}{25}$.\n\nAlways finish by asking whether the answer is sensible: is it between 0 and 1, and is it about the size you expected?",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "All different digits",
+     "prompt": "A whole number from 100 to 999 is chosen at random. Find the probability that its three digits are all different.",
+     "steps": [
+      "There are 900 numbers from 100 to 999, all equally likely.",
+      "Hundreds digit: 1 to 9, so 9 choices.",
+      "Tens digit: any of 0 to 9 except the hundreds digit, so 9 choices. Units digit: 8 choices.",
+      "Favourable: $9 \\times 9 \\times 8 = 648$. Probability $\\frac{648}{900} = \\frac{18}{25}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Adding the probabilities of overlapping events, such as saying at least one six in three rolls has probability one half.",
+  "Forgetting to subtract the overlap when using the addition rule for 'or'.",
+  "Multiplying probabilities of events that are not independent without updating the bag.",
+  "Counting only one order, such as red then blue, when the question asks for one of each colour.",
+  "Using ordered counts on top and unordered counts on the bottom of a fraction.",
+  "Pooling several bags together instead of following the branches of a tree diagram."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A fair die is rolled. What is the probability of rolling a prime number?",
+   "solution": "The primes on a die are 2, 3 and 5, so the probability is $\\frac{3}{6} = \\frac{1}{2}$.",
+   "steps": [
+    "List the faces: 1, 2, 3, 4, 5, 6.",
+    "The primes are 2, 3 and 5 (1 is not prime).",
+    "Probability: $\\frac{3}{6} = \\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A fair coin is flipped three times. What is the probability of at least one head?",
+   "solution": "The only outcome with no heads is TTT, so the answer is $1 - \\frac{1}{8} = \\frac{7}{8}$.",
+   "steps": [
+    "There are $2^{3} = 8$ outcomes.",
+    "The complement of 'at least one head' is 'no heads', which is only TTT.",
+    "$P = 1 - \\frac{1}{8} = \\frac{7}{8}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A card is drawn from cards numbered 1 to 30. What is the probability that the number is a multiple of 3 or of 5?",
+   "solution": "There are 10 multiples of 3, 6 multiples of 5 and 2 multiples of 15. So $10 + 6 - 2 = 14$ cards, and the probability is $\\frac{14}{30} = \\frac{7}{15}$.",
+   "steps": [
+    "Multiples of 3 up to 30: 10.",
+    "Multiples of 5 up to 30: 6.",
+    "Both means multiples of 15: 15 and 30, so 2.",
+    "$\\frac{10 + 6 - 2}{30} = \\frac{14}{30} = \\frac{7}{15}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two fair dice are rolled. What is the probability that the product of the numbers is even?",
+   "solution": "The product is odd only if both dice are odd, with probability $\\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$. So the product is even with probability $\\frac{3}{4}$.",
+   "steps": [
+    "A product is even if at least one factor is even, so use the complement.",
+    "Odd product needs both dice odd: $\\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$.",
+    "Even product: $1 - \\frac{1}{4} = \\frac{3}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A bag has 4 red and 6 green counters. Two are drawn without replacement. What is the probability that both are green?",
+   "solution": "$\\frac{6}{10} \\times \\frac{5}{9} = \\frac{30}{90} = \\frac{1}{3}$.",
+   "steps": [
+    "First green: $\\frac{6}{10}$.",
+    "Now 5 green of 9 remain, so the second is green with probability $\\frac{5}{9}$.",
+    "Multiply: $\\frac{30}{90} = \\frac{1}{3}$.",
+    "Check: $\\binom{6}{2} \\div \\binom{10}{2} = 15 \\div 45 = \\frac{1}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Three people are chosen at random from 10, including Ana and Ben. What is the probability that both Ana and Ben are chosen?",
+   "solution": "There are $\\binom{10}{3} = 120$ groups. Groups with both need one more person from the other 8: 8 groups. The probability is $\\frac{8}{120} = \\frac{1}{15}$.",
+   "steps": [
+    "Total groups: $\\binom{10}{3} = 120$.",
+    "If Ana and Ben are both in, the third member is one of the other 8 people.",
+    "So 8 favourable groups: $\\frac{8}{120} = \\frac{1}{15}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Four fair dice are rolled. What is the probability of at least one six?",
+   "solution": "$1 - \\left(\\frac{5}{6}\\right)^{4} = 1 - \\frac{625}{1296} = \\frac{671}{1296}$.",
+   "steps": [
+    "Use the complement: no sixes on any die.",
+    "Each die avoids six with probability $\\frac{5}{6}$; the dice are independent.",
+    "$P(\\text{no sixes}) = \\frac{625}{1296}$.",
+    "$P(\\text{at least one}) = \\frac{671}{1296}$, a little more than one half."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Two different cards are drawn from cards numbered 1 to 9. What is the probability that their sum is even?",
+   "solution": "An even sum needs two odds or two evens: $\\binom{5}{2} + \\binom{4}{2} = 10 + 6 = 16$ of the $\\binom{9}{2} = 36$ pairs. The probability is $\\frac{4}{9}$.",
+   "steps": [
+    "There are 5 odd cards (1, 3, 5, 7, 9) and 4 even cards.",
+    "An even sum needs both odd or both even.",
+    "Both odd: $\\binom{5}{2} = 10$; both even: $\\binom{4}{2} = 6$.",
+    "$\\frac{16}{36} = \\frac{4}{9}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Three fair dice are rolled. What is the probability that the three numbers are all different? What is the probability that they come out in strictly increasing order (first < second < third)?",
+   "solution": "All different: $\\frac{6 \\times 5 \\times 4}{216} = \\frac{5}{9}$. Strictly increasing: each set of three different numbers appears in exactly one increasing order, so $\\frac{\\binom{6}{3}}{216} = \\frac{20}{216} = \\frac{5}{54}$.",
+   "steps": [
+    "Total ordered outcomes: $6^{3} = 216$.",
+    "All different: $6 \\times 5 \\times 4 = 120$ outcomes, so $\\frac{120}{216} = \\frac{5}{9}$.",
+    "Each set of 3 different numbers can be arranged in $3! = 6$ orders, only one increasing.",
+    "So increasing outcomes number $\\frac{120}{6} = 20 = \\binom{6}{3}$, giving $\\frac{20}{216} = \\frac{5}{54}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Five people, including Ana and Ben, sit in a row of five chairs in random order. What is the probability that Ana and Ben sit next to each other?",
+   "solution": "Glue Ana and Ben into one block: $4!$ arrangements of the block and the other three, times 2 orders inside the block, gives 48 of the $5! = 120$ orders. The probability is $\\frac{2}{5}$.",
+   "steps": [
+    "Total orders: $5! = 120$.",
+    "Treat Ana and Ben as one block, so there are 4 units to arrange: $4! = 24$ ways.",
+    "Inside the block they can be AB or BA: multiply by 2 to get 48.",
+    "$\\frac{48}{120} = \\frac{2}{5}$. Check: there are 4 adjacent pairs of chairs out of $\\binom{5}{2} = 10$ pairs, and $\\frac{4}{10} = \\frac{2}{5}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A fair die is rolled. What is the probability of a number greater than 4?",
+   "a": "5 and 6 work: $\\frac{2}{6} = \\frac{1}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two fair coins are flipped. What is the probability that both land tails?",
+   "a": "$\\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$.",
+   "hint": "The coins are independent."
+  },
+  {
+   "level": "Foundation",
+   "q": "The probability of rain tomorrow is $\\frac{3}{10}$. What is the probability of no rain?",
+   "a": "$1 - \\frac{3}{10} = \\frac{7}{10}$."
+  },
+  {
+   "level": "Core",
+   "q": "Two fair dice are rolled. What is the probability of at least one six?",
+   "a": "No sixes: $\\frac{25}{36}$. So at least one six: $1 - \\frac{25}{36} = \\frac{11}{36}$.",
+   "hint": "Use the complement."
+  },
+  {
+   "level": "Core",
+   "q": "A whole number from 1 to 50 is chosen at random. What is the probability that it is a multiple of 4 or of 6?",
+   "a": "12 multiples of 4, 8 multiples of 6, 4 multiples of 12: $\\frac{12 + 8 - 4}{50} = \\frac{16}{50} = \\frac{8}{25}$.",
+   "hint": "The overlap is the multiples of 12."
+  },
+  {
+   "level": "Core",
+   "q": "A bag has 3 red and 2 blue balls. Two are drawn without replacement. What is the probability that both are blue?",
+   "a": "$\\frac{2}{5} \\times \\frac{1}{4} = \\frac{1}{10}$."
+  },
+  {
+   "level": "Core",
+   "q": "Two fair dice are rolled. What is the probability that the sum is 8?",
+   "a": "(2,6), (3,5), (4,4), (5,3), (6,2): $\\frac{5}{36}$.",
+   "hint": "List the ordered pairs carefully."
+  },
+  {
+   "level": "Advanced",
+   "q": "A committee of 3 is chosen at random from 5 boys and 3 girls. Find the probability that it is all girls, and the probability that it has at least one girl.",
+   "a": "All girls: $\\frac{\\binom{3}{3}}{\\binom{8}{3}} = \\frac{1}{56}$. No girls: $\\frac{\\binom{5}{3}}{56} = \\frac{10}{56}$, so at least one girl: $\\frac{46}{56} = \\frac{23}{28}$.",
+   "hint": "Total committees: 56."
+  },
+  {
+   "level": "Advanced",
+   "q": "A fair coin is flipped 5 times. What is the probability of at least 2 heads?",
+   "a": "Complement: 0 heads (1 way) or 1 head (5 ways), so $\\frac{6}{32}$. Answer: $1 - \\frac{6}{32} = \\frac{26}{32} = \\frac{13}{16}$.",
+   "hint": "Count the outcomes with 0 or 1 head."
+  },
+  {
+   "level": "Advanced",
+   "q": "Two fair dice are rolled. What is the probability that they show different numbers?",
+   "a": "They match with probability $\\frac{6}{36} = \\frac{1}{6}$, so they differ with probability $\\frac{5}{6}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A spinner lands on red with probability $\\frac{1}{3}$. It is spun 3 times. What is the probability of exactly one red?",
+   "a": "The red can be on spin 1, 2 or 3; each pattern has probability $\\frac{1}{3} \\times \\left(\\frac{2}{3}\\right)^{2} = \\frac{4}{27}$. Total $\\frac{12}{27} = \\frac{4}{9}$.",
+   "hint": "Count the positions of the single red."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Six people, including Ana and Ben, line up in random order. Find the probability that Ana stands somewhere to the left of Ben, and the probability that Ana and Ben occupy the two end places.",
+   "a": "By symmetry, Ana is left of Ben in exactly half the orders: $\\frac{1}{2}$. Ends: $2 \\times 4! = 48$ orders out of $6! = 720$, so $\\frac{1}{15}$.",
+   "hint": "Swap Ana and Ben in any order to pair up the cases."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Three different numbers are chosen at random from 1 to 10. What is the probability that no two of them are consecutive?",
+   "a": "Choosing $a < b < c$ with gaps of at least 2 matches choosing $a < b - 1 < c - 2$ from 1 to 8, so there are $\\binom{8}{3} = 56$ such sets out of $\\binom{10}{3} = 120$. The probability is $\\frac{56}{120} = \\frac{7}{15}$.",
+   "hint": "Shift the second number down by 1 and the third by 2."
+  }
+ ]
+}
