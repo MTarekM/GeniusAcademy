@@ -17,11 +17,14 @@
     return cache.get(file);
   };
 
-  const shardsFor = track => [...manifest.shards, ...(manifest.imported_shards || [])].filter(s => track === "all" || s.track === track);
+  // Shards are split by track and by kind (official links, academy originals, licensed imports) so a filter loads only what it needs.
+  const KIND_SHARDS = { all: null, link: ["official"], original: ["original"], full: ["original", "licensed"] };
+  const shardsFor = (track, kind) => [...manifest.shards, ...(manifest.imported_shards || [])].filter(s =>
+    (track === "all" || s.track === track) && (!KIND_SHARDS[kind] || KIND_SHARDS[kind].includes(s.kind || "original")));
 
   const card = p => {
     const src = p.source || {};
-    const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? p.competition_style + " style" : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
+    const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
     const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
     if (!p.full_text) {
       return '<div class="ex">' + tagHtml + '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">The statement is on the organiser\'s site.</p>' +
@@ -41,13 +44,13 @@
     const out = document.getElementById("archive-list"), count = document.getElementById("archive-count");
     count.textContent = "Loading…";
     let records;
-    try { records = (await Promise.all(shardsFor(track).map(s => loadShard(s.file)))).flatMap(d => d.records); }
+    try { records = (await Promise.all(shardsFor(track, kind).map(s => loadShard(s.file)))).flatMap(d => d.records); }
     catch (e) { count.textContent = e.message; return; }
     const matches = records.filter(p =>
       (level === "all" || String(p.level) === level) &&
       (kind === "all" || (kind === "full" && p.full_text) || (kind === "link" && !p.full_text) || (kind === "original" && p.source.type.startsWith("academy"))) &&
       (!q || [p.id, p.title, p.statement, p.competition, p.competition_style, p.source.competition, p.source.year, ...(p.topics || [])].filter(Boolean).join(" ").toLowerCase().includes(q)));
-    count.textContent = matches.length + " matching · " + manifest.total_records + " in the archive" + (matches.length > 30 ? " · showing the first 30" : "");
+    count.textContent = matches.length.toLocaleString() + " matching · " + manifest.total_records.toLocaleString() + " in the archive" + (matches.length > 30 ? " · showing the first 30" : "");
     out.innerHTML = matches.slice(0, 30).map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
   }
 
@@ -62,8 +65,8 @@
     host.innerHTML = '<div class="kicker">Competition archive</div><h2>' + manifest.total_records.toLocaleString() + " problems and past papers across seven tracks</h2>" +
       '<p class="muted">' + c.full_text.toLocaleString() + " full problems with hints and solutions, and " + c.link_only.toLocaleString() +
       " official past problems and papers linked to the organisers' archives. Academy originals await subject review. Reasoning items use a practice index, not an IQ score.</p>" +
-      '<div class="filters"><input id="archive-search" type="search" placeholder="Try: IMO 2019, dynamic programming, mate in 2" aria-label="Search the competition archive">' +
-      '<select id="archive-track" aria-label="Track"><option value="all">All tracks</option>' + manifest.shards.map(s => '<option value="' + esc(s.track) + '">' + esc(NAMES[s.track]) + " (" + s.count + ")</option>").join("") + "</select>" +
+      '<div class="filters"><input id="archive-search" type="search" placeholder="Try: IMO 2019, AIME, USACO Gold, dynamic programming, mate in 2" aria-label="Search the competition archive">' +
+      '<select id="archive-track" aria-label="Track"><option value="all">All tracks</option>' + Object.entries(c.by_track).map(([t, n]) => '<option value="' + esc(t) + '">' + esc(NAMES[t] || t) + " (" + n.toLocaleString() + ")</option>").join("") + "</select>" +
       '<select id="archive-level" aria-label="Level"><option value="all">All levels</option>' + ["L0 Start", "L1 Foundation", "L2 Core", "L3 Advanced", "L4 Olympiad", "L5 Competition", "L6 Elite"].map((l, i) => '<option value="' + i + '">' + l + "</option>").join("") + "</select>" +
       '<select id="archive-kind" aria-label="Source"><option value="all">All sources</option><option value="full">Full text</option><option value="original">Academy originals</option><option value="link">Official papers (link)</option></select></div>' +
       '<p class="muted" id="archive-count">Choose a track or search to browse.</p><div id="archive-list"></div>';

@@ -31,10 +31,22 @@ def rec(rid, track, level, topics, statement, answer, solution, hints, fmt="shor
     return r
 
 
+_SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
 def sig(x, n=3):
+    """Round to n significant figures; plain digits for 0.001 to 999,999, otherwise a × 10ⁿ."""
     if x == 0:
         return "0"
-    return f"{x:.{n}g}" if abs(x) >= 1e-3 and abs(x) < 1e5 else f"{x:.{n - 1}e}"
+    e = math.floor(math.log10(abs(x)))
+    r = round(x, n - 1 - e)
+    if 1e-3 <= abs(r) < 1e6:
+        d = max(0, n - 1 - e)
+        return f"{r:.{d}f}"
+    m = r / 10 ** e
+    if abs(round(m, n - 1)) >= 10:
+        e += 1; m /= 10
+    return f"{m:.{n - 1}f} × 10{str(e).translate(_SUP)}"
 
 
 # ---------------------------------------------------------------- mathematics

@@ -7,7 +7,7 @@ The competition archive sits beside the core bank (`content/problem-bank.v1.json
 | File | What it is |
 |---|---|
 | `content/bank/manifest.v1.json` | Counts and the list of shards. The site reads this first. |
-| `content/bank/<track>.json` | One shard per track: mathematics, physics, chemistry, biology, informatics, chess, reasoning. |
+| `content/bank/<track>.<kind>.<n>.json` | Shards split by track and kind (`official` links or academy `original`s), at most 2,500 records each, so the site loads only what a filter needs. |
 | `content/bank/imported/*.json` | Shards made by the importers (not committed yet). |
 | `content/bank/sources.v1.json` | Every source, its archive link and its reuse terms as understood. |
 | `schemas/bank-record.v1.schema.json` | The record format. |
@@ -27,7 +27,9 @@ The competition archive sits beside the core bank (`content/problem-bank.v1.json
 ## Growing the archive
 
 - `python3 tools/bank/build_bank.py` then `node tools/validate-bank.mjs`.
-- Add templates in `tools/bank/generators.py` or hand-written items in `tools/bank/handwritten.py`.
+- Add templates in `tools/bank/generators.py` or `tools/bank/generators2.py`, or hand-written items in `tools/bank/handwritten.py`. Generated items with a repeated statement are dropped at build time.
+- `tools/bank/technique_sets.py` holds our own problems organised by the chapters of classic olympiad training books (Andreescu-type). No book text is copied: each family drills the technique with new set-ups and numbers, answers are computed and cross-checked by brute force or numerics, and each record carries `technique` and `competition_style`.
+- Official indexes live in `tools/bank/official_index.py` and `tools/bank/official_more.py`. IOI task names and CSES titles come from `tools/bank/data/`, read from the organisers' pages on 14 Dec 2026; other contests use each contest's usual problem count and stay marked `metadata_unverified` until checked.
 - Lichess: download `lichess_db_puzzle.csv.zst` from database.lichess.org, decompress, run `python3 tools/bank/import_lichess.py lichess_db_puzzle.csv 3000`, then rebuild.
 - Codeforces: `python3 tools/bank/import_codeforces.py` indexes about 10 000 rated problems by name, rating, tags and link (no statements), then rebuild.
 - To store an official statement as full text, first confirm the organiser's terms and record them in `sources.v1.json` with `terms_checked: true`.
