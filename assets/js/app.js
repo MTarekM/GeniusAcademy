@@ -73,8 +73,12 @@ function tracks() {
   return pageHead("All tracks", "Seven tracks, one ladder", "Pick a track to see its full unit map from L0 to L6.") + `<section class="block"><div class="container"><div class="grid g3">${D.subjects.map(trackCard).join("")}</div></div></section>`;
 }
 
-function track(id) {
+let RES = null;
+async function track(id) {
   const s = subject(id); if (!s) return notFound();
+  if (!RES) RES = await json("content/resources.v1.json").catch(() => ({resources: []}));
+  const reading = RES.resources.filter(x => x.subject === id);
+  const train = reading.length ? `<div class="card"><div class="kicker">Train with the best sources</div><p class="muted" style="font-size:.9rem">What top competitors use. Our lessons follow their syllabus and link to them.</p><ul class="reading">${reading.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a><br><small class="muted">${esc(x.level)} · ${esc(x.type)}</small></li>`).join("")}</ul></div>` : "";
   const m = meta(id), st = trackStats(id), us = unitsOf(id);
   const stages = STAGES.filter(x => us.some(u => u.stage === x));
   const bench = m.benchmarks.length ? `<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Level</th><th>Benchmark</th><th>Planned hours</th></tr></thead><tbody>${["L0→L2","L2→L3","L3→L4","L4→L5","L5→L6"].map((l, i) => `<tr><td>${l}</td><td>${i === 0 ? "School foundations" : esc(m.benchmarks[i - 1] || "")}</td><td>${m.hours[i] ?? "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -82,7 +86,7 @@ function track(id) {
   `<section class="block" style="padding-top:36px"><div class="container"><div class="layout"><div>
   ${stages.map(stage => `<div class="stage-title"><h2 style="margin:0">${stage}</h2><span class="tag lime">${STAGE_LEVEL[stage]}</span></div><div class="grid g2">${us.filter(u => u.stage === stage).map(unitCard).join("")}</div>`).join("")}
   </div><aside class="side"><div class="card"><div class="kicker">Your progress</div><h3>${st.done} of ${st.total} units</h3><div class="bar"><i style="width:${st.pct}%"></i></div><p class="muted" style="margin-top:10px">Current level: <b>${st.level}</b>${st.placed ? `<br>Placement: start at <b>${esc(st.placed.start)}</b>` : ""}</p><a class="btn small" href="#/placement/${id}">${st.placed ? "Retake placement" : "Take placement"}</a></div>
-  <div class="card"><div class="kicker">Benchmarks and hours</div>${bench}<p class="muted" style="font-size:.85rem;margin-top:10px">Planning estimates, to be replaced by pilot data.</p></div></aside></div></div></section>`;
+  <div class="card"><div class="kicker">Benchmarks and hours</div>${bench}<p class="muted" style="font-size:.85rem;margin-top:10px">Planning estimates, to be replaced by pilot data.</p></div>${train}</aside></div></div></section>`;
 }
 function unitCard(u) {
   const done = isDone(u.id), has = !!lessonOf(u.id), mod = !!moduleOf(u.id);
@@ -153,12 +157,14 @@ function placementDone() {
 
 function progressView() {
   const p = progress(), any = Object.keys(p).length;
-  return pageHead("My progress", "Where you stand", "Progress is saved in this browser only. Export it to keep a copy or move it to another device.") +
+  return pageHead("My progress", "Where you stand", "Progress is saved in this browser. Sync it to your Google Drive, or export it to keep a copy or move it to another device.") +
   `<section class="block" style="padding-top:36px"><div class="container"><div class="grid g3">${D.subjects.map(s => { const st = trackStats(s.id); return `<a class="card" href="#/track/${s.id}"><h3>${esc(meta(s.id).icon)} ${esc(s.name)}</h3><p class="muted" style="margin:0">Level <b>${st.level}</b> · ${st.done}/${st.total} units${st.placed ? ` · placed at ${esc(st.placed.level)}` : ""}</p><div class="bar"><i style="width:${st.pct}%"></i></div></a>`; }).join("")}</div>
+  <div id="gsync" style="margin-top:30px"></div>
   <h2 style="margin-top:44px">Ladder</h2>${ladder(null)}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px"><button class="btn quiet" id="exp">Export progress</button><label class="btn quiet">Import progress<input type="file" id="imp" accept="application/json" hidden></label>${any ? '<button class="btn quiet" id="rst">Reset progress</button>' : ""}</div></div></section>`;
 }
 function bindProgress() {
+  if (window.GASync) window.GASync.mount($("#gsync"));
   const e = $("#exp"); if (!e) return;
   e.onclick = () => { const blob = new Blob([JSON.stringify({progress: progress(), placement: read(PLACE), exportedAt: new Date().toISOString()}, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "genius-academy-progress.json"; a.click(); URL.revokeObjectURL(a.href); };
   $("#imp").onchange = async ev => { try { const d = JSON.parse(await ev.target.files[0].text()); if (typeof d.progress !== "object") throw 0; write(STORE, d.progress); write(PLACE, d.placement || {}); toast("Progress imported"); route(); } catch { toast("That file is not a Genius Academy export"); } };
