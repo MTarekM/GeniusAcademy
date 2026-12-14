@@ -2,7 +2,14 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rich = s => String(s ?? "").split(/\n\n+/).map(b => { const ls = b.split("\n"); return ls.every(x => x.startsWith("- ")) ? `<ul>${ls.map(x => `<li>${esc(x.slice(2))}</li>`).join("")}</ul>` : `<p>${ls.map(esc).join("<br>")}</p>`; }).join("");
+const rich = s => String(s ?? "").split(/\n\n+/).map(b => { const ls = b.split("\n"); if (/^\$\$[\s\S]*\$\$$/.test(b.trim())) return `<div class="math-display">${esc(b.trim())}</div>`; return ls.every(x => x.startsWith("- ")) ? `<ul>${ls.map(x => `<li>${esc(x.slice(2))}</li>`).join("")}</ul>` : `<p>${ls.map(esc).join("<br>")}</p>`; }).join("");
+const TEX = {delimiters: [{left: "$$", right: "$$", display: true}, {left: "\\[", right: "\\]", display: true}, {left: "$", right: "$", display: false}, {left: "\\(", right: "\\)", display: false}], ignoredClasses: ["no-tex"], throwOnError: false};
+const typeset = el => { if (el && window.renderMathInElement) try { renderMathInElement(el, TEX); } catch (e) { console.warn(e); } };
+window.GATeX = typeset;
+/* typeset maths in anything drawn later (placement, problems, tutor, archive) */
+let texQ = null; const texPending = new Set();
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.closest(".katex") && n.textContent.includes("$")) texPending.add(n);
+  if (texPending.size && !texQ) texQ = (window.requestAnimationFrame || setTimeout)(() => { texQ = null; const ns = [...texPending]; texPending.clear(); ns.forEach(n => n.isConnected && typeset(n)); }); }).observe(document.body, {childList: true, subtree: true});
 const lvl = v => v ? `<span class="tag${v === "Olympiad" ? " lime" : ""}">${esc(v)}</span>` : "";
 const main = $("#main");
 const STORE = "genius-academy-progress-v1";
@@ -15,6 +22,11 @@ const cache = {};
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const progress = () => read(STORE);
+const ACT = "genius-academy-activity-v1";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const logAct = fn => { const a = read(ACT); a.days = a.days || {}; a.quiz = a.quiz || {}; a.ix = a.ix || {}; a.seen = a.seen || {}; a.days[today()] = (a.days[today()] || 0) + 1; fn(a); write(ACT, a); };
+const curUnit = () => { const m = /^#\/unit\/([^/]+)/.exec(location.hash); return m && m[1]; };
+document.addEventListener("ga:answer", e => { const u = curUnit(); if (u) logAct(a => { const r = a.ix[u] || {r: 0, t: 0}; r.t++; if (e.detail.ok) r.r++; a.ix[u] = r; }); });
 const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.role = "status"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); };
 
 async function json(path) {
@@ -105,28 +117,52 @@ function unitCard(u) {
   return `<a class="card unit ${done ? "done" : ""}" href="#/unit/${u.id}"><span class="id">${u.id}</span><h3 style="margin:0">${esc(u.title)}</h3><span class="muted" style="font-size:.93rem">${esc(u.description)}</span><div class="tags">${has ? '<span class="tag">Lesson</span>' : ""}${mod ? '<span class="tag lime">Olympiad module</span>' : ""}${questionsOf(u.id).length ? '<span class="tag">Checkpoint</span>' : ""}</div><span class="status">${done ? "✓ Mastered" : u.prereq.length ? "Needs " + u.prereq.join(", ") : "Start here"}</span></a>`;
 }
 
+const secNum = h => { const m = /^(\d+)\.\s+(.*)$/.exec(h); return m ? [m[1], m[2]] : ["", h]; };
 function unit(id) {
   const u = D.units.get(id); if (!u) return notFound();
   const s = subject(u.subject), l = lessonOf(id), m = moduleOf(id), qs = questionsOf(id);
   const next = [...D.units.values()].filter(x => x.prereq.includes(id));
-  const lesson = l ? `<h2>Lesson: ${esc(l.title)}</h2><p class="muted">About ${l.estimatedMinutes} minutes · ${l.sections.length} theory sections · ${l.examples.length} worked examples · ${l.exercises.length} exercises</p>
-  ${l.goals ? `<div class="card"><div class="kicker">By the end you can</div><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
-  ${l.sections.map(x => `<h3>${esc(x.heading)}</h3>${rich(x.body)}${window.GAIX ? GAIX.render(x.blocks) : ""}`).join("")}
-  ${l.traps ? `<h2>Common traps</h2><ul>${l.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-  <h2>Worked examples</h2>${l.examples.map(x => `<div class="ex">${lvl(x.level)}<p class="q"><b>Problem.</b> ${esc(x.prompt)}</p>${x.steps && window.GAIX ? GAIX.render([{type: "reveal", title: "Work through it", steps: x.steps}]) : ""}<details><summary>Show full solution</summary>${rich(x.solution)}</details></div>`).join("")}
-  <h2>Practice</h2><p class="muted">Try each one before opening the hint, and open the hint before the solution.</p>${l.exercises.map((x, i) => `<div class="ex">${lvl(x.level)}<p class="q"><b>${i + 1}.</b> ${esc(x.q)}</p>${x.hint ? `<details><summary>Hint</summary><p>${esc(x.hint)}</p></details>` : ""}<details><summary>Show solution</summary>${rich(x.a)}</details></div>`).join("")}`
-  : `<div class="notice">The full lesson for this unit is being written. Its objectives are listed on the right, and the olympiad module below (if any) is ready to use.</div>`;
-  const mod = m ? `<h2 style="margin-top:2em">Olympiad module: ${esc(m.title)}</h2><p class="muted">${esc(m.standard)} · about ${m.minutes} minutes</p>${m.sections.map(x => `<h3>${esc(x.heading)}</h3><p>${esc(x.body)}</p>`).join("")}
-  ${m.examples.map(x => `<div class="ex"><p class="q"><b>Example.</b> ${esc(x.prompt)}</p><details><summary>Show solution</summary><p>${esc(x.solution)}</p></details></div>`).join("")}
-  <h3>Problems</h3>${m.problems.map(p => `<div class="ex"><div class="tags" style="margin:0 0 8px"><span class="tag">${esc(p.level)}</span><span class="tag">${esc(p.format)}</span><span class="tag">${esc(p.id)}</span></div><p class="q">${esc(p.prompt)}</p><details><summary>Hint</summary><p>${esc(p.hint)}</p></details><details><summary>Full solution</summary><p>${esc(p.solution)}</p></details></div>`).join("")}` : "";
-  const quiz = qs.length ? `<h2 style="margin-top:2em">Checkpoint</h2><form class="quiz" id="quiz">${qs.map((q, qi) => `<fieldset style="border:0;padding:0;margin:0 0 18px"><legend><b>${qi + 1}.</b> ${esc(q.prompt)}</legend>${q.choices.map((c, ci) => `<label class="opt"><input type="radio" name="q${qi}" value="${ci}" required> <span>${esc(c)}</span></label>`).join("")}<p class="muted explain" hidden>${esc(q.explanation)}</p></fieldset>`).join("")}<button class="btn" type="submit">Check answers</button><div id="quizResult"></div></form>` : "";
-  setTimeout(() => { bindQuiz(id, qs); if (window.GAIX) GAIX.bind(main); });
-  return pageHead(`${esc(s.name)} · ${u.stage} · ${STAGE_LEVEL[u.stage]}`, `${esc(u.id)} · ${esc(u.title)}`, esc(u.description), `<a href="#/tracks">Tracks</a> / <a href="#/track/${s.id}">${esc(s.name)}</a> / ${esc(u.id)}`) +
-  `<section class="block" style="padding-top:36px"><div class="container"><div class="layout"><article class="prose">${lesson}${mod}${quiz}</article>
-  <aside class="side"><div class="card"><div class="kicker">Status</div><h3>${isDone(id) ? "✓ Mastered" : "Not yet mastered"}</h3>${isDone(id) && progress()[id].score != null ? `<p class="muted">Checkpoint score ${progress()[id].score}%</p>` : ""}${!qs.length && !isDone(id) ? `<button class="btn small quiet" id="markDone">Mark as reviewed</button>` : ""}</div>
-  <div class="card"><div class="kicker">Objectives</div><ul style="margin:0;padding-left:18px">${u.objectives.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
-  ${u.prereq.length ? `<div class="card"><div class="kicker">Before this</div>${u.prereq.map(p => `<a href="#/unit/${p}" style="display:block">${isDone(p) ? "✓" : "○"} ${esc(p)} · ${esc(D.units.get(p)?.title)}</a>`).join("")}</div>` : ""}
-  ${next.length ? `<div class="card"><div class="kicker">Unlocks</div>${next.map(p => `<a href="#/unit/${p.id}" style="display:block">${esc(p.id)} · ${esc(p.title)}</a>`).join("")}</div>` : ""}</aside></div></div></section>`;
+  const order = unitsOf(u.subject), at = order.findIndex(x => x.id === id), prev = order[at - 1], after = order[at + 1];
+  const toc = [];
+  const add = (anchor, label, num = "") => { toc.push({anchor, label, num}); return anchor; };
+  let body = "";
+  if (l) {
+    if (l.goals) body += `<section class="lx-goals" id="${add("goals", "Goals")}"><div class="kicker">By the end of this lesson you can</div><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></section>`;
+    body += l.sections.map((x, i) => { const [n, h] = secNum(x.heading); const a = add("s" + (i + 1), h, n || String(i + 1));
+      return `<section class="lx-sec" id="${a}"><header><span class="lx-num">${esc(n || i + 1)}</span><h2>${esc(h)}</h2></header>${rich(x.body)}${window.GAIX ? GAIX.render(x.blocks) : ""}</section>`; }).join("");
+    if (l.traps?.length) body += `<section class="lx-block" id="${add("traps", "Common traps")}"><h2>Common traps</h2><div class="lx-traps">${l.traps.map(t => `<div class="lx-trap"><span aria-hidden="true">!</span><p>${esc(t)}</p></div>`).join("")}</div></section>`;
+    body += `<section class="lx-block" id="${add("examples", "Worked examples")}"><h2>Worked examples</h2>${l.examples.map((x, i) => `<div class="lx-card"><div class="lx-card-head"><b>Example ${i + 1}</b>${lvl(x.level)}</div><div class="lx-prompt">${rich(x.prompt)}</div>${x.steps && window.GAIX ? GAIX.render([{type: "reveal", title: "Work through it", steps: x.steps}]) : ""}<details class="lx-toggle"><summary>Full solution</summary>${rich(x.solution)}</details></div>`).join("")}</section>`;
+    body += `<section class="lx-block" id="${add("practice", "Practice")}"><h2>Practice</h2><p class="muted">Try each one before opening the hint, and open the hint before the solution.</p><div class="lx-grid">${l.exercises.map((x, i) => `<div class="lx-card"><div class="lx-card-head"><b>${i + 1}</b>${lvl(x.level)}</div><div class="lx-prompt">${rich(x.q)}</div><div class="lx-toggles">${x.hint ? `<details class="lx-toggle"><summary>Hint</summary>${rich(x.hint)}</details>` : ""}<details class="lx-toggle"><summary>Solution</summary>${rich(x.a)}</details></div></div>`).join("")}</div></section>`;
+  } else body += `<div class="notice">The full lesson for this unit is being written. Its objectives are listed below, and the olympiad module (if any) is ready to use.</div>`;
+  if (m) body += `<section class="lx-block" id="${add("module", "Olympiad module")}"><h2>Olympiad module: ${esc(m.title)}</h2><p class="muted">${esc(m.standard)} · about ${m.minutes} minutes</p>${m.sections.map(x => `<h3>${esc(x.heading)}</h3>${rich(x.body)}`).join("")}
+  ${m.examples.map(x => `<div class="lx-card"><div class="lx-card-head"><b>Example</b></div><div class="lx-prompt">${rich(x.prompt)}</div><details class="lx-toggle"><summary>Solution</summary>${rich(x.solution)}</details></div>`).join("")}
+  <h3>Problems</h3>${m.problems.map(p => `<div class="lx-card"><div class="lx-card-head"><b>${esc(p.id)}</b><span class="tag">${esc(p.level)}</span><span class="tag">${esc(p.format)}</span></div><div class="lx-prompt">${rich(p.prompt)}</div><div class="lx-toggles"><details class="lx-toggle"><summary>Hint</summary>${rich(p.hint)}</details><details class="lx-toggle"><summary>Full solution</summary>${rich(p.solution)}</details></div></div>`).join("")}</section>`;
+  if (qs.length) body += `<section class="lx-block" id="${add("checkpoint", "Checkpoint")}"><h2>Checkpoint</h2><p class="muted">Score 80% or more to master this unit.</p><form class="quiz lx-quiz" id="quiz">${qs.map((q, qi) => `<fieldset><legend><span class="lx-qn">${qi + 1}</span>${esc(q.prompt)}</legend>${q.choices.map((c, ci) => `<label class="opt"><input type="radio" name="q${qi}" value="${ci}" required> <span>${esc(c)}</span></label>`).join("")}<p class="muted explain" hidden>${esc(q.explanation)}</p></fieldset>`).join("")}<button class="btn" type="submit">Check answers</button><div id="quizResult"></div></form></section>`;
+  body += `<nav class="lx-pager">${prev ? `<a href="#/unit/${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : "<span></span>"}${after ? `<a class="next" href="#/unit/${after.id}"><small>Next</small>${esc(after.title)}</a>` : ""}</nav>`;
+  const chips = l ? [`${l.estimatedMinutes} min`, `${l.sections.length} sections`, `${l.examples.length} examples`, `${l.exercises.length} exercises`, qs.length ? `${qs.length}-question checkpoint` : ""].filter(Boolean) : [];
+  logAct(a => { a.seen[id] = new Date().toISOString(); });
+  setTimeout(() => { bindQuiz(id, qs); try { if (window.GAIX) GAIX.bind(main); } catch (e) { console.warn(e); } bindLesson(); const lb = $("#lecBtn"); if (lb) lb.onclick = () => window.GALecture.open(l, u, rich, typeset); });
+  return `<section class="lx-hero"><div class="container"><div class="crumbs"><a href="#/tracks">Tracks</a> / <a href="#/track/${s.id}">${esc(s.name)}</a> / ${esc(u.id)}</div>
+  <div class="lx-hero-tags"><span class="tag lime">${esc(u.stage)} · ${STAGE_LEVEL[u.stage]}</span><span class="tag">${esc(s.name)}</span>${isDone(id) ? `<span class="tag good">✓ Mastered</span>` : ""}</div>
+  <h1>${esc(u.title)}</h1><p class="lx-lead">${esc(u.description)}</p>${chips.length ? `<div class="lx-chips">${chips.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+  ${l && window.GALecture ? `<div class="lx-actions"><button class="btn" id="lecBtn">▶ Watch the lecture</button><a class="btn ghost" href="#s1" onclick="event.preventDefault();document.getElementById('s1').scrollIntoView({behavior:'smooth'})">Read the lesson</a><span class="muted">${GALecture.build(l, u).length} slides with narration</span></div>` : ""}
+  <div class="lx-progress" aria-hidden="true"><i id="lxBar"></i></div></div></section>
+  <div class="container lx"><aside class="lx-side"><nav class="lx-toc" aria-label="In this lesson"><div class="kicker">In this lesson</div><ol>${toc.map(t => `<li><a href="#${t.anchor}" data-a="${t.anchor}">${t.num ? `<span>${esc(t.num)}</span>` : "<span>•</span>"}${esc(t.label)}</a></li>`).join("")}</ol></nav>
+  <div class="lx-meta"><div class="kicker">Objectives</div><ul>${u.objectives.map(o => `<li>${esc(o)}</li>`).join("")}</ul>
+  ${u.prereq.length ? `<div class="kicker">Before this</div>${u.prereq.map(p => `<a href="#/unit/${p}">${isDone(p) ? "✓" : "○"} ${esc(D.units.get(p)?.title)}</a>`).join("")}` : ""}
+  ${next.length ? `<div class="kicker">Unlocks</div>${next.map(p => `<a href="#/unit/${p.id}">${esc(p.title)}</a>`).join("")}` : ""}
+  ${!qs.length && !isDone(id) ? `<button class="btn small quiet" id="markDone">Mark as reviewed</button>` : ""}</div></aside>
+  <article class="lx-main prose tex">${body}</article></div>`;
+}
+function bindLesson() {
+  const links = [...main.querySelectorAll(".lx-toc a")], bar = $("#lxBar");
+  links.forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.a)?.scrollIntoView({behavior: "smooth", block: "start"}); });
+  const onScroll = () => { const art = main.querySelector(".lx-main"); if (!art) return window.removeEventListener("scroll", onScroll);
+    const r = art.getBoundingClientRect(), pct = Math.min(100, Math.max(0, 100 * (innerHeight - r.top) / (r.height || 1)));
+    if (bar) bar.style.width = pct + "%";
+    let cur = links[0]; for (const a of links) { const el = document.getElementById(a.dataset.a); if (el && el.getBoundingClientRect().top < 140) cur = a; }
+    links.forEach(a => a.classList.toggle("on", a === cur)); };
+  window.addEventListener("scroll", onScroll, {passive: true}); onScroll();
 }
 function bindQuiz(id, qs) {
   const md = $("#markDone"); if (md) md.onclick = () => { const p = progress(); p[id] = {mastered: true, reviewed: true, completedAt: new Date().toISOString()}; write(STORE, p); toast("Marked as reviewed"); route(); };
@@ -135,6 +171,7 @@ function bindQuiz(id, qs) {
     e.preventDefault(); let right = 0;
     qs.forEach((q, qi) => { const pick = +new FormData(f).get("q" + qi); f.querySelectorAll(`input[name=q${qi}]`).forEach(inp => { const lab = inp.closest(".opt"); lab.classList.toggle("right", +inp.value === q.answer); lab.classList.toggle("wrong", +inp.value === pick && pick !== q.answer); }); if (pick === q.answer) right++; f.querySelectorAll(".explain")[qi].hidden = false; });
     const pct = Math.round(100 * right / qs.length), pass = pct >= 80;
+    logAct(a => { (a.quiz[id] = a.quiz[id] || []).push({s: pct, at: new Date().toISOString()}); });
     if (pass) { const p = progress(); p[id] = {mastered: true, score: pct, completedAt: new Date().toISOString()}; write(STORE, p); }
     $("#quizResult").innerHTML = `<div class="result ${pass ? "good" : "bad"}">${pct}% · ${pass ? "Checkpoint passed. Unit mastered." : "Not yet. Review the lesson and try again (80% needed)."}</div>`;
   };
@@ -167,10 +204,35 @@ function placementDone() {
   box.innerHTML = `<div class="card"><div class="kicker">Your result</div><h2>Level <em>${level}</em></h2><p>${start ? `Start with the <b>${start}</b> units of ${esc(subject(PL.id).name)}. Earlier units are still worth a quick review.` : "You passed every stage with questions. Move on to the olympiad modules and timed papers."}</p><a class="btn" href="#/unit/${first.id}">Go to ${esc(first.id)} · ${esc(first.title)} →</a> <a class="btn quiet" href="#/track/${PL.id}">See the track</a></div>`;
 }
 
+function streaks(days) {
+  const has = d => days[d] > 0, key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const d = new Date(); if (!has(key(d))) d.setDate(d.getDate() - 1); let cur = 0; while (has(key(d))) { cur++; d.setDate(d.getDate() - 1); }
+  const ks = Object.keys(days).filter(k => days[k] > 0).sort(); let best = 0, run = 0, prev = null;
+  for (const k of ks) { const t = new Date(k + "T12:00:00"); run = prev && (t - prev) / 864e5 < 1.5 ? run + 1 : 1; best = Math.max(best, run); prev = t; }
+  return {cur, best, key};
+}
+function dashboard(p) {
+  const a = read(ACT), days = a.days || {}, quiz = a.quiz || {}, ix = a.ix || {}, seen = a.seen || {};
+  const mastered = Object.keys(p).filter(k => p[k]?.mastered).length;
+  const best = Object.fromEntries(Object.entries(quiz).map(([u, xs]) => [u, Math.max(...xs.map(x => x.s))]));
+  const bs = Object.values(best), avg = bs.length ? Math.round(bs.reduce((x, y) => x + y, 0) / bs.length) : null;
+  let r = 0, t = 0; for (const v of Object.values(ix)) { r += v.r; t += v.t; }
+  const st = streaks(days);
+  const weak = [...new Set([...Object.keys(best), ...Object.keys(ix)])].map(u => { const q = best[u], v = ix[u], acc = v && v.t >= 3 ? Math.round(100 * v.r / v.t) : null;
+    const score = Math.min(q ?? 101, acc ?? 101); return {u, q, acc, score}; }).filter(w => w.score < 80 && D.units.get(w.u)).sort((x, y) => x.score - y.score).slice(0, 8);
+  const cells = []; const d0 = new Date(); d0.setDate(d0.getDate() - 83);
+  for (let k = 0; k < 84; k++) { const d = new Date(d0); d.setDate(d0.getDate() + k); const n = days[st.key(d)] || 0; cells.push(`<i class="h${n ? Math.min(4, 1 + Math.floor(n / 5)) : 0}" title="${st.key(d)}: ${n} activities"></i>`); }
+  const recent = Object.entries(seen).sort((x, y) => y[1].localeCompare(x[1])).slice(0, 6).map(([u]) => D.units.get(u)).filter(Boolean);
+  const tile = (v, l, sub = "") => `<div class="db-tile"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  return `<div class="db"><div class="db-tiles">${tile(mastered, "units mastered")}${tile(Object.keys(seen).length, "lessons studied")}${tile(avg === null ? "–" : avg + "%", "checkpoint average", bs.length ? `best scores in ${bs.length} units` : "take a checkpoint")}${tile(t ? Math.round(100 * r / t) + "%" : "–", "practice accuracy", t ? `${r} of ${t} first tries right` : "answer the in-lesson questions")}${tile(st.cur + (st.cur === 1 ? " day" : " days"), "current streak", `best ${st.best}`)}</div>
+  <div class="db-row"><div class="card"><div class="kicker">Last 12 weeks</div><div class="db-heat" aria-label="Activity over the last 12 weeks">${cells.join("")}</div><p class="muted" style="margin:8px 0 0">Each square is a day. Darker means more questions, lessons and checkpoints.</p></div>
+  <div class="card"><div class="kicker">Weak topics</div>${weak.length ? `<ul class="db-weak">${weak.map(w => { const u = D.units.get(w.u); return `<li><a href="#/unit/${u.id}"><span>${esc(u.id)} · ${esc(u.title)}</span><em>${w.q !== undefined ? `checkpoint ${w.q}%` : ""}${w.q !== undefined && w.acc !== null ? " · " : ""}${w.acc !== null ? `practice ${w.acc}%` : ""}</em></a></li>`; }).join("")}</ul><p class="muted" style="margin:8px 0 0">Below 80%. Rewatch the lecture, redo the worked examples, then retake the checkpoint.</p>` : `<p class="muted">Nothing weak yet. Topics show here when a checkpoint or the in-lesson questions come in under 80%.</p>`}</div></div>
+  ${recent.length ? `<div class="card" style="margin-top:18px"><div class="kicker">Continue where you left off</div><div class="db-recent">${recent.map(u => `<a href="#/unit/${u.id}"><span class="id">${esc(u.id)}</span>${esc(u.title)}${p[u.id]?.mastered ? " ✓" : ""}</a>`).join("")}</div></div>` : ""}</div>`;
+}
 function progressView() {
   const p = progress(), any = Object.keys(p).length;
   return pageHead("My progress", "Where you stand", "Progress is saved in this browser. Sync it to your Google Drive, or export it to keep a copy or move it to another device.") +
-  `<section class="block" style="padding-top:36px"><div class="container"><div class="grid g3">${D.subjects.map(s => { const st = trackStats(s.id); return `<a class="card" href="#/track/${s.id}"><h3>${esc(meta(s.id).icon)} ${esc(s.name)}</h3><p class="muted" style="margin:0">Level <b>${st.level}</b> · ${st.done}/${st.total} units${st.placed ? ` · placed at ${esc(st.placed.level)}` : ""}</p><div class="bar"><i style="width:${st.pct}%"></i></div></a>`; }).join("")}</div>
+  `<section class="block" style="padding-top:36px"><div class="container">${dashboard(p)}<h2 style="margin-top:44px">By track</h2><div class="grid g3">${D.subjects.map(s => { const st = trackStats(s.id); return `<a class="card" href="#/track/${s.id}"><h3>${esc(meta(s.id).icon)} ${esc(s.name)}</h3><p class="muted" style="margin:0">Level <b>${st.level}</b> · ${st.done}/${st.total} units${st.placed ? ` · placed at ${esc(st.placed.level)}` : ""}</p><div class="bar"><i style="width:${st.pct}%"></i></div></a>`; }).join("")}</div>
   <div id="gsync" style="margin-top:30px"></div>
   <h2 style="margin-top:44px">Ladder</h2>${ladder(null)}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px"><button class="btn quiet" id="exp">Export progress</button><label class="btn quiet">Import progress<input type="file" id="imp" accept="application/json" hidden></label>${any ? '<button class="btn quiet" id="rst">Reset progress</button>' : ""}</div></div></section>`;
@@ -226,6 +288,7 @@ async function route() {
     const views = {"": home, tracks, track, unit, placement, progress: progressView, problems, evidence, resources};
     const html = await (views[view] || notFound)(arg);
     main.innerHTML = html;
+    typeset(main);
     if (view === "progress") bindProgress();
     const t = main.querySelector("h1"); document.title = (view ? (t?.textContent || "") + " | " : "") + "Genius Academy";
     window.scrollTo(0, 0);
