@@ -1,4 +1,4 @@
-"""Genius Academy step-by-step solutions for AIME 2024 I.
+"""Genius Academy step-by-step solutions for AIME 2024 I and II.
 
 The statements belong to the MAA and stay linked (AoPS wiki); these walkthroughs are written by
 Genius Academy in its own words. Every final answer matches the official answer key, and the
@@ -95,3 +95,80 @@ w(I + "15", "721",
   "At the extreme two sides are equal: a = b gives a³ − 27a + 46 = 0, i.e. (a − 2)(a² + 2a − 23) = 0.",
   "a = 2, c = 23/4 gives sum 39/4; the other root gives a smaller sum. So the largest a² + b² + c² = (39/4)² − 54 = 657/16.",
   "r² = 657/64, so p + q = 721.")
+
+J = "OFF-AIMEII-2024-Q"
+
+w(J + "1", "73",
+  "Everyone owns candy hearts, so 'exactly two things' means candy plus one other item, and 'exactly three' means candy plus two others.",
+  "Let x be the number who own all four. Count item-ownerships of the three other items: 437·1 + 234·2 + 3x.",
+  "That count must equal 195 + 367 + 562 = 1124, so 905 + 3x = 1124.",
+  "x = 73.")
+w(J + "2", "236",
+  "The mode 9 must appear at least twice, and the median is not in the list, so the list has an even number of terms.",
+  "Two terms are too few (9, 9 has median 9). Try four terms a < b < 9 = 9 with a + b = 12.",
+  "The median (b + 9)/2 must be a whole number not in the list, so b is odd: b = 7, a = 5 gives median 8, which works (b = 11 is too big).",
+  "Six or more terms cannot reach a sum of 30 under these rules, so the list is 5, 7, 9, 9 and the sum of squares is 25 + 49 + 81 + 81 = 236.")
+w(J + "3", "45",
+  "Call the top row a b c and the bottom row d e f. The two row numbers add to 999, and with no carries this forces a + d = b + e = c + f = 9.",
+  "The column numbers 10a + d, 10b + e, 10c + f add to 99, so 10(a + b + c) + (d + e + f) = 99.",
+  "Since d + e + f = 27 − (a + b + c), this gives 9(a + b + c) = 72, so a + b + c = 8.",
+  "Choose the top row as three digits summing to 8: C(10,2) = 45 ways, and the bottom row is then fixed.")
+w(J + "4", "33",
+  "Let a = log₂x, b = log₂y, c = log₂z. The equations become a − b − c = 1/2, b − a − c = 1/3, c − a − b = 1/4.",
+  "Adding pairs: −2c = 5/6, −2b = 3/4, −2a = 7/12, so a = −7/24, b = −3/8, c = −5/12.",
+  "Then log₂(x⁴y³z²) = 4a + 3b + 2c = −7/6 − 9/8 − 5/6 = −25/8.",
+  "The absolute value is 25/8, so m + n = 33.")
+w(J + "5", "80",
+  "Extending AB, CD, EF gives a big triangle; the three corners cut off outside the hexagon are small triangles similar to it, each with one side equal to the hexagon's side s.",
+  "Because opposite sides are parallel, each side of the big triangle is made of pieces whose proportions add up: s/200 + s/240 + s/300 = 1.",
+  "So s·(6 + 5 + 4)/1200 = 1, giving s = 80.")
+w(J + "6", "55",
+  "For each a in A, the sets B with largest element a are a together with any subset of {1, …, a − 1}: that is 2^(a−1) sets.",
+  "So the total is the sum of 2^(a−1) over a in A, which must equal 2024.",
+  "In binary 2024 = 11111101000, i.e. 2^10 + 2^9 + 2^8 + 2^7 + 2^6 + 2^5 + 2^3.",
+  "So A = {11, 10, 9, 8, 7, 6, 4} and its sum is 55.")
+w(J + "7", "699",
+  "Write N = 1000a + 100b + 10c + d. Changing a digit to 1 changes N by (1 − digit) times 1000, 100, 10 or 1, and each result must be 0 mod 7.",
+  "So 1000(a − 1), 100(b − 1), 10(c − 1) and (d − 1) are all congruent to N mod 7, which ties each digit to the others.",
+  "Search from 9999 downward, or solve the congruences digit by digit: the largest solution is N = 5694 (check 1694, 5194, 5614, 5691 are all multiples of 7).",
+  "Q = 5 and R = 694, so Q + R = 699.")
+w(J + "8", "127",
+  "The torus is made by a circle of radius 3 whose centre runs around a circle of radius 6. The sphere has radius 11.",
+  "Inside tangency: the sphere's centre is 11 − 3 = 8 from the tube's centre circle, and the touching points lie on the line from the sphere's centre through it, at distance 11.",
+  "By similar triangles r_i = 6 · 11/8 = 33/4. Outside tangency uses distance 11 + 3 = 14, so r_o = 6 · 11/14 = 33/7.",
+  "r_i − r_o = 33/4 − 33/7 = 99/28, so m + n = 127.")
+w(J + "9", "902",
+  "Each nonempty row has one colour and each nonempty column has one colour; a chip can sit only where its row colour equals its column colour.",
+  "Maximality means no row or column is left empty (otherwise a chip could be added there), so every row and every column gets a colour, and a cell is filled exactly when they match.",
+  "If rows use both colours, columns must too (each column needs a matching row), giving (2⁵ − 2)² = 900 grids.",
+  "Add the two grids that are completely white or completely black: 900 + 2 = 902.")
+w(J + "10", "468",
+  "Euler's formula gives OI² = R(R − 2r) = 13. Since IA ⊥ OI, triangle OIA is right-angled at I, so IA² = 169 − 13 = 156.",
+  "IA = r / sin(A/2), so sin²(A/2) = 36/156 = 3/13.",
+  "Use AB·AC·(s − a)/s = IA² together with r = (s − a)·tan(A/2) and the area formulas; equivalently compute B and C from r = 4R sin(A/2) sin(B/2) sin(C/2).",
+  "Either route gives AB·AC = 468 (we checked it numerically with the law of sines, AB·AC = (2R sin B)(2R sin C)).")
+w(J + "11", "601",
+  "With a + b + c = 300, the sum a²b + a²c + … equals (a + b + c)(ab + bc + ca) − 3abc = 300(ab + bc + ca) − 3abc.",
+  "Setting it to 6,000,000 and rearranging gives (a − 100)(b − 100)(c − 100) = 0.",
+  "So at least one number is 100. If a = 100 then b + c = 200: 201 ordered pairs; the same for b and c.",
+  "Inclusion–exclusion: 3·201 − 3·1 + 1 = 601 triples (the triple (100,100,100) is counted once).")
+w(J + "12", "23",
+  "The unit segments from (cos t, 0) to (0, sin t) sweep out the region under the astroid x^(2/3) + y^(2/3) = 1; each segment touches the astroid at (cos³t, sin³t).",
+  "AB is the segment with t = 60°, and the only point of AB not covered by any other segment is where AB touches the astroid.",
+  "So C = (cos³60°, sin³60°) = (1/8, 3√3/8).",
+  "OC² = 1/64 + 27/64 = 7/16, so p + q = 23.")
+w(J + "13", "321",
+  "Each factor is (ω^k − 1)² + 1 = (ω^k − 1 − i)(ω^k − 1 + i).",
+  "Since ∏(x − ω^k) = x¹³ − 1 over all 13th roots, ∏(ω^k − z) = 1 − z¹³ for any z.",
+  "The product is (1 − (1+i)¹³)(1 − (1−i)¹³). Now (1+i)¹³ = −64 − 64i and (1−i)¹³ = −64 + 64i.",
+  "(65 + 64i)(65 − 64i) = 65² + 64² = 8321, so the remainder mod 1000 is 321.")
+w(J + "14", "211",
+  "A two-digit base-b number n = xb + y is b-eautiful when x + y = √n. Put s = x + y, so s² = xb + y and s² − s = x(b − 1).",
+  "So b − 1 must divide s(s − 1), with s between 2 and 2b − 2 and the digits valid; the count depends on how many such s work.",
+  "For s(s − 1) ≡ 0 mod (b − 1), the number of solutions grows with the number of prime factors of b − 1: each way of splitting b − 1 into coprime parts gives one s.",
+  "We need more than ten, so b − 1 needs at least four distinct prime factors: the smallest is 210 = 2·3·5·7, giving b = 211 (checked by direct count).")
+w(J + "15", "315",
+  "Every side or diagonal points in one of 12 directions (multiples of 15°). A rectangle uses two perpendicular directions, so there are 6 perpendicular pairs.",
+  "Three pairs are parallel to the sides: each direction has 6 chord lines. The other three pairs have 5 chord lines per direction.",
+  "Pick two lines from each direction; the rectangle counts when all four corners lie inside (or on) the dodecagon.",
+  "Counting the allowed choices gives 54 rectangles for each side-parallel pair and 51 for each other pair: 3·54 + 3·51 = 315.")
