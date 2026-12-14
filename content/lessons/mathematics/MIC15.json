@@ -1,0 +1,398 @@
+{
+ "unit": "MIC15",
+ "title": "More challenging counting and probability problems",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Turn an 'at least one' count into total minus 'none', for example $9{,}000 - 8 \\times 9^{3}$",
+  "Apply inclusion-exclusion $|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$",
+  "Count solutions of equations whose variables have lower and upper limits",
+  "Write and run a recursion for strings that avoid a pattern",
+  "Use $P(A \\mid B) = \\frac{|A \\cap B|}{|B|}$ when outcomes are equally likely",
+  "Find expected values by adding the probabilities of many small events"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit pulls together everything from the counting units so far and adds a few strong new tools. You should be comfortable with the multiplication principle (if one choice has $m$ options and the next has $n$, together they have $m \\times n$), with $\\binom{n}{k}$, and with stars and bars: the number of ways to write $n$ as an ordered sum of $k$ non-negative whole numbers is $\\binom{n+k-1}{k-1}$.\n\nYou also need basic probability: when all outcomes are equally likely,\n\n$$P(\\text{event}) = \\frac{\\text{number of good outcomes}}{\\text{number of all outcomes}}.$$\n\nFor example, rolling one fair die, $P(\\text{even}) = \\frac{3}{6} = \\frac{1}{2}$.\n\nHarder contest problems rarely need a brand new idea. They need you to choose the right tool. The tools in this unit are: count the opposite (complement), correct for overlaps (inclusion-exclusion), shift and trim the variables (restricted stars and bars), build answers from smaller answers (recursion), shrink the sample space (conditional probability), and add up small expectations (linearity). Each section teaches one tool with a small example, and the contest corner shows how they combine.\n\nA good habit for the whole unit: before you compute, test your method on a tiny case you can list by hand. If the method gives the right answer for $n = 2$ or $n = 3$, you can trust it for $n = 100$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can $6$ be written as $a + b + c$ with $a, b, c$ non-negative whole numbers (order matters)?",
+     "answer": "28",
+     "hint": "Stars and bars: $\\binom{6+2}{2}$.",
+     "explain": "$\\binom{8}{2} = 28$. Six stars and two bars in a row of $8$ places."
+    }
+   ]
+  },
+  {
+   "heading": "2. Count the opposite: complements",
+   "body": "Problems that say \"at least one\" are usually messy to count directly, because \"at least one\" splits into many cases: exactly one, exactly two, and so on. The opposite event, \"none\", is usually a single clean case.\n\nThe rule is simple: (number with at least one) $=$ (total) $-$ (number with none). In probability the same idea reads\n\n$$P(\\text{at least one}) = 1 - P(\\text{none}).$$\n\nIllustration: how many four-digit numbers contain at least one digit $7$? There are $9{,}000$ four-digit numbers ($1{,}000$ to $9{,}999$). Numbers with no $7$: the first digit has $8$ choices (not $0$, not $7$) and each other digit has $9$ choices, so $8 \\times 9 \\times 9 \\times 9 = 5{,}832$. The answer is $9{,}000 - 5{,}832 = 3{,}168$.\n\nCompare doing it directly: you would need to count numbers with a $7$ in one place, two places, three places and four places, and be careful not to count any number twice. The complement does all of that in one subtraction.\n\nHow to spot it: the words \"at least\", \"not all\", \"some\" or \"no two alike\" are signals. A common slip is to compute the \"none\" count with the wrong number of choices for a leading digit. Leading digits cannot be $0$, so a four-digit number with no $7$ has $8$ choices, not $9$, in its first place.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many three-letter strings (using the $26$ letters, repeats allowed) contain at least one of the $5$ vowels?",
+     "answer": "8315",
+     "hint": "Total $26^{3}$, minus strings with only the $21$ consonants.",
+     "explain": "$26^{3} - 21^{3} = 17{,}576 - 9{,}261 = 8{,}315$."
+    },
+    {
+     "type": "mcq",
+     "q": "A fair die is rolled $4$ times. What is the probability of at least one six?",
+     "choices": [
+      "$\\frac{2}{3}$",
+      "$\\frac{625}{1296}$",
+      "$\\frac{671}{1296}$",
+      "$\\frac{1}{6}$"
+     ],
+     "answer": 2,
+     "explain": "$P(\\text{no six}) = \\left(\\frac{5}{6}\\right)^{4} = \\frac{625}{1296}$, so $P(\\text{at least one}) = 1 - \\frac{625}{1296} = \\frac{671}{1296}$. The tempting $\\frac{4}{6}$ counts rolls with two sixes more than once."
+    }
+   ]
+  },
+  {
+   "heading": "3. Correct for overlaps: inclusion-exclusion",
+   "body": "Suppose you want to count numbers from $1$ to $100$ that are divisible by $2$ or by $3$. There are $50$ multiples of $2$ and $33$ multiples of $3$, but $50 + 33 = 83$ is too big. Multiples of $6$ were counted twice, once in each list. There are $16$ of them, so the correct answer is $50 + 33 - 16 = 67$.\n\nThat is inclusion-exclusion for two sets:\n\n$$|A \\cup B| = |A| + |B| - |A \\cap B|.$$\n\nWith three sets you subtract every pair overlap, but then the items in all three sets have been added three times and subtracted three times, so they are not counted at all. Add them back once:\n\n$$|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|.$$\n\nIllustration: numbers from $1$ to $1{,}000$ divisible by $3$, $5$ or $7$. Singles: $333 + 200 + 142 = 675$. Pairs (multiples of $15$, $21$, $35$): $66 + 47 + 28 = 141$. Triple (multiples of $105$): $9$. Total $675 - 141 + 9 = 543$.\n\nThe pattern continues for more sets: add singles, subtract pairs, add triples, subtract quadruples, and so on. Why it works: an item that lies in exactly $j$ of the sets is counted $\\binom{j}{1} - \\binom{j}{2} + \\binom{j}{3} - \\dots = 1$ time, by the alternating sum you met with the binomial theorem. Common slip: forgetting the last term, or using $a \\times b$ for the overlap when the right number is the lowest common multiple.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Divisible by 4 or 6",
+     "prompt": "How many whole numbers from $1$ to $200$ are divisible by $4$ or by $6$?",
+     "steps": [
+      "Multiples of $4$: $\\lfloor 200/4 \\rfloor = 50$.",
+      "Multiples of $6$: $\\lfloor 200/6 \\rfloor = 33$.",
+      "Numbers in both lists are multiples of the lowest common multiple, $12$ (not $24$): $\\lfloor 200/12 \\rfloor = 16$.",
+      "Inclusion-exclusion: $50 + 33 - 16 = 67$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many whole numbers from $1$ to $60$ are divisible by $3$ or $5$?",
+     "answer": "28",
+     "hint": "Subtract the multiples of $15$ once.",
+     "explain": "$20 + 12 - 4 = 28$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Stars and bars with limits",
+   "body": "Plain stars and bars counts solutions with every variable at least $0$. Contest problems often add limits. There are two kinds, and each has its own trick.\n\nLower limits: shift. To solve $x + y + z = 10$ with each variable at least $1$, give each variable its $1$ first. Write $x = x' + 1$ and so on. Then $x' + y' + z' = 7$ with no limits, which has $\\binom{9}{2} = 36$ solutions. The idea: hand out the compulsory amounts first, then share what is left freely.\n\nUpper limits: complement plus inclusion-exclusion. To solve $x + y + z = 10$ with each variable between $0$ and $4$, start from all $\\binom{12}{2} = 66$ solutions. Remove the bad ones, where some variable is $5$ or more. If $x \\ge 5$, shift $x = x' + 5$ to get $x' + y + z = 5$, which has $\\binom{7}{2} = 21$ solutions; the same for $y$ and $z$, so remove $3 \\times 21 = 63$. But solutions where two variables are both at least $5$ were removed twice. Those need $x' + y' + z = 0$, which has $1$ solution, for each of $3$ pairs. Add back $3$. The answer is $66 - 63 + 3 = 6$.\n\nCheck by listing: the solutions are the arrangements of $(4, 4, 2)$ and $(4, 3, 3)$, three of each, so $6$. The check is worth doing, because upper-limit problems are where students most often slip.\n\nHow to remember: lower limits are a gift you hand out first; upper limits are rules you break on purpose, count, and subtract.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Each variable at most 4",
+     "prompt": "Count solutions of $x + y + z = 10$ in whole numbers with $0 \\le x, y, z \\le 4$.",
+     "steps": [
+      "All solutions without limits: $\\binom{12}{2} = 66$.",
+      "Bad because $x \\ge 5$: put $x = x' + 5$, so $x' + y + z = 5$: $\\binom{7}{2} = 21$. Same for $y$ and $z$.",
+      "Bad because two variables are at least $5$: the rest must be $0$, so $1$ solution for each of the $3$ pairs.",
+      "Three variables at least $5$ would need a total of at least $15$: impossible.",
+      "Inclusion-exclusion: $66 - 3 \\times 21 + 3 \\times 1 = 6$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many solutions in positive whole numbers does $a + b + c + d = 12$ have?",
+     "answer": "165",
+     "hint": "Give each variable $1$ first.",
+     "explain": "Shift to $a' + b' + c' + d' = 8$ with no limits: $\\binom{11}{3} = 165$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Build from smaller cases: recursion",
+   "body": "Some counts have no neat formula but are easy to build step by step. A recursion expresses the answer for size $n$ using answers for smaller sizes.\n\nExample: how many strings of length $n$ made of $H$ and $T$ have no two $H$ next to each other? Call the number $a_{n}$. Look at the last letter. If it is $T$, the first $n - 1$ letters can be any good string of length $n - 1$: $a_{n-1}$ ways. If it is $H$, the letter before it must be $T$, and the first $n - 2$ letters can be any good string: $a_{n-2}$ ways. So\n\n$$a_{n} = a_{n-1} + a_{n-2}.$$\n\nStart values: $a_{1} = 2$ ($H$ or $T$) and $a_{2} = 3$ ($HT$, $TH$, $TT$). Then $a_{3} = 5$, $a_{4} = 8$, $a_{5} = 13$, $a_{6} = 21$, and so on. These are Fibonacci numbers.\n\nSo the probability that $10$ fair coin flips never show two heads in a row is $\\frac{a_{10}}{2^{10}} = \\frac{144}{1{,}024} = \\frac{9}{64}$.\n\nWhy it works: splitting by the last letter (or first letter, or last block) breaks every string into exactly one of a few cases, and each case is a smaller version of the same problem. How to remember: ask \"how can a good string end?\" and make one term for each way. Common slip: wrong start values. Always check $a_{1}$ and $a_{2}$ by listing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many strings of length $6$ made of $0$ and $1$ have no two $1$s next to each other?",
+     "answer": "21",
+     "hint": "Use $a_{n} = a_{n-1} + a_{n-2}$ with $a_{1} = 2$, $a_{2} = 3$.",
+     "explain": "$2, 3, 5, 8, 13, 21$: so $a_{6} = 21$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which recursion counts strings of $A$ and $B$ of length $n$ that never have three $A$s in a row?",
+     "choices": [
+      "$a_{n} = a_{n-1} + a_{n-2}$",
+      "$a_{n} = a_{n-1} + a_{n-2} + a_{n-3}$",
+      "$a_{n} = 2a_{n-1}$",
+      "$a_{n} = 2a_{n-1} - a_{n-3}$"
+     ],
+     "answer": 1,
+     "explain": "A good string ends in $B$, $BA$ or $BAA$ (a block before which anything good can stand). That gives $a_{n-1} + a_{n-2} + a_{n-3}$. Check with $a_{1} = 2$, $a_{2} = 4$, $a_{3} = 7$: the formula gives $a_{4} = 7 + 4 + 2 = 13$, which matches a direct count. The other choices fail on these small cases."
+    }
+   ]
+  },
+  {
+   "heading": "6. Shrink the sample space: conditional probability",
+   "body": "Sometimes you are told something about the outcome before you are asked a probability. \"Two dice are rolled and the sum is $8$. What is the probability that both dice are even?\" The extra information changes the answer, because it rules out many outcomes.\n\nThe rule for equally likely outcomes is to throw away everything that did not happen and count again inside what is left:\n\n$$P(A \\mid B) = \\frac{|A \\cap B|}{|B|}.$$\n\nRead $P(A \\mid B)$ as \"the probability of $A$ given $B$\".\n\nIllustration: the rolls with sum $8$ are $(2,6), (3,5), (4,4), (5,3), (6,2)$, five outcomes. Both dice are even in $(2,6), (4,4), (6,2)$, three outcomes. So the answer is $\\frac{3}{5}$. Without the information, the probability that both dice are even is only $\\frac{1}{4}$.\n\nA famous trap: two dice are rolled and at least one shows a $6$. What is the probability both show $6$? The new sample space has $36 - 25 = 11$ outcomes (complement again), and only $(6,6)$ is good, so the answer is $\\frac{1}{11}$, not $\\frac{1}{6}$. The phrase \"at least one\" lets the $6$ be on either die, which is why the space has $11$ outcomes and not $6$.\n\nHow to remember: list or count the new sample space first, before looking at the event. Common slip: dividing by the old total $36$ instead of the new total.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Two fair dice are rolled and the sum is $7$. What is the probability that one of the dice shows $3$?",
+     "choices": [
+      "$\\frac{1}{6}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{1}{18}$",
+      "$\\frac{2}{7}$"
+     ],
+     "answer": 1,
+     "explain": "Sum $7$ has $6$ outcomes; $(3,4)$ and $(4,3)$ contain a $3$. So $\\frac{2}{6} = \\frac{1}{3}$."
+    },
+    {
+     "type": "check",
+     "q": "A family has two children, each equally likely to be a boy or a girl. Given that at least one is a girl, what is the probability both are girls? Answer as a fraction.",
+     "answer": "1/3",
+     "hint": "List $BB, BG, GB, GG$ and remove what the information rules out.",
+     "explain": "The information removes $BB$, leaving $BG, GB, GG$. Only $GG$ is good: $\\frac{1}{3}$.",
+     "accept": [
+      "0.333"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Add small expectations: linearity",
+   "body": "The expected value of a random number is its long-run average. For a count, there is a powerful shortcut. Write the count as a sum of indicators: little variables that are $1$ when something happens and $0$ when it does not. The expected value of an indicator is just the probability that its event happens. And the expected value of a sum is the sum of the expected values, always, even when the parts depend on each other. This is linearity of expectation:\n\n$$E[X_{1} + X_{2} + \\dots + X_{n}] = E[X_{1}] + E[X_{2}] + \\dots + E[X_{n}].$$\n\nIllustration: shuffle $5$ red and $5$ blue cards into a row. On average, how many neighbouring pairs have different colours? There are $9$ neighbouring pairs. For one pair, the chance its two cards differ is $\\frac{5 \\times 5 \\times 2}{10 \\times 9} = \\frac{5}{9}$. So the expected number is $9 \\times \\frac{5}{9} = 5$. We never had to find the probability of exactly $3$ or exactly $7$ changes, which would be much harder.\n\nAnother classic: $n$ people throw their hats in a pile and each takes one at random. Person $i$ gets their own hat with probability $\\frac{1}{n}$. Adding $n$ of these gives an expected $1$ person with their own hat, whatever $n$ is.\n\nHow to remember: \"expected count $=$ sum of probabilities\". Common slip: thinking you need the parts to be independent. You do not; linearity always holds.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A fair coin is flipped $8$ times. What is the expected number of times the pattern $HT$ appears in consecutive flips? Answer as a fraction.",
+     "answer": "7/4",
+     "hint": "There are $7$ places a two-flip pattern can start.",
+     "explain": "Each of the $7$ starting places shows $HT$ with probability $\\frac{1}{4}$. Expected count $7 \\times \\frac{1}{4} = \\frac{7}{4}$.",
+     "accept": [
+      "1.75"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Expected number of different faces",
+     "prompt": "Four fair dice are rolled. Find the expected number of different values that appear.",
+     "steps": [
+      "Let $X_{v} = 1$ if value $v$ appears, for $v = 1, \\dots, 6$. The number of different values is $X_{1} + \\dots + X_{6}$.",
+      "$P(v \\text{ appears}) = 1 - \\left(\\frac{5}{6}\\right)^{4} = 1 - \\frac{625}{1296} = \\frac{671}{1296}$.",
+      "By linearity the expected value is $6 \\times \\frac{671}{1296}$.",
+      "Simplify: $\\frac{671}{216} \\approx 3.11$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "In AMC 10 and 12 problems, these tools usually appear one or two at a time. A typical AMC 10 problem asks for an \"at least one\" probability (complement) or a count of numbers with a divisibility property (inclusion-exclusion). AMC 12 problems more often need restricted stars and bars, a short recursion, or a conditional probability with a trap in the wording.\n\nAt AIME level the tools are combined. A classic combination is inclusion-exclusion over many sets, which gives the derangement count: the number of ways to arrange $n$ items so that none is in its own place. For $n$ items,\n\n$$D_{n} = n! - \\binom{n}{1}(n-1)! + \\binom{n}{2}(n-2)! - \\dots + (-1)^{n}\\binom{n}{n}0!.$$\n\nFor $n = 4$: $24 - 24 + 12 - 4 + 1 = 9$. For $n = 5$: $120 - 120 + 60 - 20 + 5 - 1 = 44$. So if $5$ people take hats at random, the chance that nobody gets their own is $\\frac{44}{120} = \\frac{11}{30}$.\n\nAnother favourite is linearity hidden inside a story: expected numbers of runs, of fixed points, of pairs that are in the wrong order. Whenever the question asks for an average count, reach for indicators before anything else.\n\nA last piece of strategy: when a count looks hard, ask which of the six tools fits the shape of the question. \"At least\" means complement; \"or\" with overlaps means inclusion-exclusion; limits on parts mean shifted stars and bars; a forbidden pattern means recursion; \"given that\" means conditional probability; \"expected number\" means linearity.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Five letters are put at random into five addressed envelopes, one per envelope. What is the probability that no letter is in its correct envelope?",
+     "choices": [
+      "$\\frac{1}{e}$ exactly",
+      "$\\frac{11}{30}$",
+      "$\\frac{44}{125}$",
+      "$\\frac{3}{8}$"
+     ],
+     "answer": 1,
+     "explain": "$D_{5} = 44$ arrangements out of $5! = 120$, so $\\frac{44}{120} = \\frac{11}{30}$. This is close to $\\frac{1}{e} \\approx 0.368$ but not equal to it; $\\frac{3}{8}$ is the answer for $4$ letters."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Computing 'at least one' as a sum of single cases, which counts outcomes with two or more successes several times.",
+  "Forgetting to add back the triple overlap in three-set inclusion-exclusion.",
+  "Using $a \\times b$ instead of the lowest common multiple when counting numbers divisible by both $a$ and $b$.",
+  "Starting a recursion with wrong initial values; always list the first two cases by hand.",
+  "Dividing by the original total instead of the size of the reduced sample space in a conditional probability.",
+  "Believing linearity of expectation needs independent parts; it holds for any parts."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many three-digit numbers contain at least one digit $5$?",
+   "solution": "There are $900$ three-digit numbers. Those with no $5$ have $8$ choices for the first digit and $9$ for each of the others: $8 \\times 9 \\times 9 = 648$. So $900 - 648 = 252$ contain a $5$.",
+   "steps": [
+    "Total three-digit numbers: $999 - 100 + 1 = 900$.",
+    "No $5$: first digit from $\\{1,2,3,4,6,7,8,9\\}$, $8$ choices.",
+    "Other digits: $9$ choices each.",
+    "$900 - 8 \\times 81 = 900 - 648 = 252$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A coin is flipped $5$ times. Find the probability of at least one head.",
+   "solution": "The only outcome with no head is $TTTTT$, with probability $\\frac{1}{32}$. So the answer is $1 - \\frac{1}{32} = \\frac{31}{32}$.",
+   "steps": [
+    "Complement: no head at all.",
+    "$P(\\text{no head}) = \\left(\\frac{1}{2}\\right)^{5} = \\frac{1}{32}$.",
+    "$P(\\text{at least one}) = \\frac{31}{32}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many whole numbers from $1$ to $200$ are divisible by $4$ or $6$?",
+   "solution": "There are $50$ multiples of $4$, $33$ of $6$, and $16$ of their lowest common multiple $12$. Inclusion-exclusion gives $50 + 33 - 16 = 67$.",
+   "steps": [
+    "$\\lfloor 200/4 \\rfloor = 50$.",
+    "$\\lfloor 200/6 \\rfloor = 33$.",
+    "Both: multiples of $12$, $\\lfloor 200/12 \\rfloor = 16$.",
+    "$50 + 33 - 16 = 67$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many solutions in positive whole numbers does $a + b + c + d = 12$ have?",
+   "solution": "Give each variable $1$ first; the remaining $8$ is shared freely among $4$ variables in $\\binom{11}{3} = 165$ ways.",
+   "steps": [
+    "Write $a = a' + 1$ and so on, with $a', b', c', d' \\ge 0$.",
+    "Then $a' + b' + c' + d' = 8$.",
+    "Stars and bars: $\\binom{8+3}{3} = \\binom{11}{3}$.",
+    "$\\binom{11}{3} = 165$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two dice are rolled and at least one shows a $6$. What is the probability that both show $6$?",
+   "solution": "The outcomes with at least one $6$ number $36 - 25 = 11$. Only $(6,6)$ has two sixes, so the probability is $\\frac{1}{11}$.",
+   "steps": [
+    "New sample space: outcomes with at least one $6$.",
+    "Complement count: $36 - 5 \\times 5 = 11$.",
+    "Good outcomes: just $(6,6)$.",
+    "$P = \\frac{1}{11}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many whole numbers from $1$ to $1{,}000$ are divisible by none of $2$, $3$, $5$?",
+   "solution": "By inclusion-exclusion the count divisible by at least one is $(500 + 333 + 200) - (166 + 100 + 66) + 33 = 734$. So $1{,}000 - 734 = 266$ are divisible by none.",
+   "steps": [
+    "Singles: $500 + 333 + 200 = 1{,}033$.",
+    "Pairs (multiples of $6$, $10$, $15$): $166 + 100 + 66 = 332$.",
+    "Triple (multiples of $30$): $33$.",
+    "At least one: $1{,}033 - 332 + 33 = 734$.",
+    "None: $1{,}000 - 734 = 266$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Count solutions of $x + y + z = 15$ in whole numbers with each variable at most $6$.",
+   "solution": "All solutions: $\\binom{17}{2} = 136$. One variable at least $7$: $3 \\times \\binom{10}{2} = 135$. Two variables at least $7$: $3 \\times \\binom{3}{2} = 9$. Three is impossible. So $136 - 135 + 9 = 10$.",
+   "steps": [
+    "No limits: $\\binom{17}{2} = 136$.",
+    "$x \\ge 7$: $x' + y + z = 8$, $\\binom{10}{2} = 45$; times $3$ gives $135$.",
+    "$x, y \\ge 7$: $x' + y' + z = 1$, $\\binom{3}{2} = 3$; times $3$ pairs gives $9$.",
+    "All three $\\ge 7$ needs $21 > 15$.",
+    "$136 - 135 + 9 = 10$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Five red and five blue cards are shuffled into a row. Find the expected number of neighbouring pairs with different colours.",
+   "solution": "Each of the $9$ neighbouring pairs has different colours with probability $\\frac{2 \\times 5 \\times 5}{10 \\times 9} = \\frac{5}{9}$. By linearity the expected number is $9 \\times \\frac{5}{9} = 5$.",
+   "steps": [
+    "Let $X_{i} = 1$ if cards $i$ and $i+1$ differ, for $i = 1, \\dots, 9$.",
+    "Any two positions hold an ordered pair of distinct cards, all $10 \\times 9$ equally likely.",
+    "Different colours: $5 \\times 5$ ways red-then-blue, and $5 \\times 5$ blue-then-red.",
+    "$P = \\frac{50}{90} = \\frac{5}{9}$.",
+    "Expected total $9 \\times \\frac{5}{9} = 5$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Five people each take a random hat from a pile of their five hats. What is the probability that nobody gets their own hat?",
+   "solution": "By inclusion-exclusion the number of arrangements with no fixed point is $D_{5} = 120 - 120 + 60 - 20 + 5 - 1 = 44$. So the probability is $\\frac{44}{120} = \\frac{11}{30}$.",
+   "steps": [
+    "Let $A_{i}$ be the arrangements where person $i$ gets their own hat.",
+    "Any $j$ chosen people all get their own hats in $(5 - j)!$ arrangements.",
+    "Inclusion-exclusion: $\\sum_{j} (-1)^{j}\\binom{5}{j}(5 - j)! = 120 - 120 + 60 - 20 + 5 - 1$.",
+    "$D_{5} = 44$.",
+    "$P = \\frac{44}{120} = \\frac{11}{30}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A fair coin is flipped $10$ times. What is the probability that no two heads are consecutive?",
+   "solution": "Strings with no two adjacent heads satisfy $a_{n} = a_{n-1} + a_{n-2}$ with $a_{1} = 2$, $a_{2} = 3$, so $a_{10} = 144$. The probability is $\\frac{144}{1{,}024} = \\frac{9}{64}$.",
+   "steps": [
+    "Split by the last flip: ending in $T$ gives $a_{n-1}$; ending in $H$ forces $TH$ at the end and gives $a_{n-2}$.",
+    "Start: $a_{1} = 2$, $a_{2} = 3$.",
+    "Run it: $5, 8, 13, 21, 34, 55, 89, 144$.",
+    "$P = \\frac{144}{1{,}024} = \\frac{9}{64}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many four-letter strings using the letters $A, B, C, D, E$ (repeats allowed) contain at least one $A$?",
+   "a": "Total $5^{4} = 625$; with no $A$, $4^{4} = 256$. Answer $625 - 256 = 369$.",
+   "hint": "Count the strings with no $A$ first."
+  },
+  {
+   "level": "Foundation",
+   "q": "A die is rolled $3$ times. What is the probability of at least one six?",
+   "a": "$1 - \\left(\\frac{5}{6}\\right)^{3} = 1 - \\frac{125}{216} = \\frac{91}{216}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many whole numbers from $1$ to $60$ are divisible by $3$ or $5$?",
+   "a": "$20 + 12 - 4 = 28$."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions in positive whole numbers does $a + b + c = 10$ have?",
+   "a": "Shift to $a' + b' + c' = 7$: $\\binom{9}{2} = 36$.",
+   "hint": "Give each variable $1$ first."
+  },
+  {
+   "level": "Core",
+   "q": "How many whole numbers from $1$ to $500$ are divisible by $3$, $5$ or $7$?",
+   "a": "Singles $166 + 100 + 71 = 337$; pairs $33 + 23 + 14 = 70$; triple $\\lfloor 500/105 \\rfloor = 4$. Total $337 - 70 + 4 = 271$.",
+   "hint": "Pairs use multiples of $15$, $21$ and $35$."
+  },
+  {
+   "level": "Core",
+   "q": "Two dice are rolled and the sum is $7$. What is the probability that one die shows $3$?",
+   "a": "The $6$ outcomes with sum $7$ include $(3,4)$ and $(4,3)$, so the probability is $\\frac{2}{6} = \\frac{1}{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "A die is rolled $12$ times. What is the expected number of sixes?",
+   "a": "Each roll is a six with probability $\\frac{1}{6}$; by linearity the expected number is $12 \\times \\frac{1}{6} = 2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Count solutions of $x + y + z = 12$ in whole numbers with each variable at most $5$.",
+   "a": "$\\binom{14}{2} - 3\\binom{8}{2} + 3\\binom{2}{2} = 91 - 84 + 3 = 10$. (These are the arrangements of $(5,5,2)$, $(5,4,3)$ and $(4,4,4)$: $3 + 6 + 1 = 10$.)",
+   "hint": "Subtract solutions where some variable is $6$ or more, then add back pairs."
+  },
+  {
+   "level": "Advanced",
+   "q": "Four letters go at random into their four envelopes. What is the probability that none is in the right envelope?",
+   "a": "$D_{4} = 24 - 24 + 12 - 4 + 1 = 9$, so the probability is $\\frac{9}{24} = \\frac{3}{8}$.",
+   "hint": "Inclusion-exclusion over the letters that land correctly."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many strings of $0$s and $1$s of length $8$ have no two $1$s next to each other?",
+   "a": "$a_{n} = a_{n-1} + a_{n-2}$ with $a_{1} = 2$, $a_{2} = 3$ gives $2, 3, 5, 8, 13, 21, 34, 55$. So $55$.",
+   "hint": "Split by the last digit."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many $5$-card hands from a standard $52$-card deck contain at least one card of every suit?",
+   "a": "One suit must appear twice. Choose it ($4$ ways), choose its two cards ($\\binom{13}{2} = 78$), and one card of each other suit ($13^{3} = 2{,}197$). Total $4 \\times 78 \\times 2{,}197 = 685{,}464$. Inclusion-exclusion over missing suits gives the same: $\\binom{52}{5} - 4\\binom{39}{5} + 6\\binom{26}{5} - 4\\binom{13}{5} = 685{,}464$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Four fair dice are rolled. Find the expected number of different values shown.",
+   "a": "For each value $v$, $P(v \\text{ appears}) = 1 - \\left(\\frac{5}{6}\\right)^{4} = \\frac{671}{1296}$. Adding over $6$ values: $6 \\times \\frac{671}{1296} = \\frac{671}{216}$.",
+   "hint": "Use one indicator for each of the six values."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Six people sit down at random in six seats with name cards. What is the probability that nobody sits in their own seat?",
+   "a": "$D_{6} = 720 - 720 + 360 - 120 + 30 - 6 + 1 = 265$. The probability is $\\frac{265}{720} = \\frac{53}{144}$.",
+   "hint": "Use $D_{n} = \\sum_{j=0}^{n} (-1)^{j}\\binom{n}{j}(n - j)!$."
+  }
+ ]
+}

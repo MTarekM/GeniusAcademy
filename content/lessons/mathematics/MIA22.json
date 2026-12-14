@@ -1,0 +1,372 @@
+{
+ "unit": "MIA22",
+ "title": "Special manipulations",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Write expressions such as $x^{2} + y^{2}$ and $x^{3} + y^{3}$ using only $x + y$ and $xy$",
+  "Compute $x^{n} + \\frac{1}{x^{n}}$ from $x + \\frac{1}{x}$ step by step",
+  "Use difference of squares and the rectangle trick for fast arithmetic and integer equations",
+  "Solve a quartic equation by spotting a repeated chunk and substituting",
+  "Solve a symmetric system by adding or multiplying all its equations",
+  "Recognise which trick a contest problem is inviting"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit is about working smarter, not harder. Many contest algebra problems look like they need you to find every unknown. Very often they do not: the question only asks for a combination of the unknowns, and there is a short road straight to it.\n\nYou need these tools from earlier units: expanding brackets such as $(a + b)^{2} = a^{2} + 2ab + b^{2}$, factorising quadratics, and solving simple linear systems. If $(a + b)^{2}$ still makes you hesitate, expand $(a + b)(a + b)$ by hand once now; everything below grows out of that one identity.\n\nHere is a taste. Suppose $x + y = 7$ and $xy = 10$, and you want $x^{2} + y^{2}$. The slow way is to find $x$ and $y$ (they are $2$ and $5$) and then compute $4 + 25 = 29$. The fast way uses $x^{2} + y^{2} = (x + y)^{2} - 2xy = 49 - 20 = 29$. Same answer, no solving.\n\nWhy does the fast way matter if the slow way works? Because in contests the numbers are chosen so that $x$ and $y$ are ugly, like $3 + \\sqrt{7}$, or not even real. The fast way does not care.\n\nThe unit has five tools: symmetric sums, the $x + \\frac{1}{x}$ ladder, factoring tricks, substitution, and whole-system moves. Each section introduces one, shows why it works, and gives you a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + y = 6$ and $xy = 5$, what is $x^{2} + y^{2}$?",
+     "answer": "26",
+     "hint": "Use $x^{2} + y^{2} = (x + y)^{2} - 2xy$.",
+     "explain": "$(x + y)^{2} - 2xy = 36 - 10 = 26$. (Check: the numbers are $1$ and $5$, and $1 + 25 = 26$.)"
+    }
+   ]
+  },
+  {
+   "heading": "2. Symmetric sums: the sum and the product are enough",
+   "body": "An expression is symmetric in $x$ and $y$ if swapping $x$ and $y$ leaves it unchanged. Examples: $x + y$, $xy$, $x^{2} + y^{2}$, $\\frac{1}{x} + \\frac{1}{y}$. A beautiful fact is that every symmetric polynomial in $x$ and $y$ can be written using only $s = x + y$ and $p = xy$.\n\nThe most used identities are\n\n$$x^{2} + y^{2} = s^{2} - 2p, \\qquad (x - y)^{2} = s^{2} - 4p, \\qquad \\frac{1}{x} + \\frac{1}{y} = \\frac{s}{p}.$$\n\nWhy do they work? Expanding $(x + y)^{2}$ gives $x^{2} + 2xy + y^{2}$, which is the thing we want plus $2xy$ too much; so subtract $2p$. For $(x - y)^{2} = x^{2} - 2xy + y^{2}$, take $x^{2} + y^{2} = s^{2} - 2p$ and subtract another $2p$. For the reciprocals, add the fractions: $\\frac{1}{x} + \\frac{1}{y} = \\frac{y + x}{xy}$.\n\nSmall illustration: $x + y = 10$ and $xy = 21$. Then $(x - y)^{2} = 100 - 84 = 16$, so $x - y = \\pm 4$. The numbers are $3$ and $7$, and indeed their difference is $4$.\n\nYou can also run the identities backwards. If $a + b = 5$ and $a^{2} + b^{2} = 13$, then $25 = 13 + 2ab$, so $ab = 6$.\n\nCommon slip: writing $x^{2} + y^{2} = (x + y)^{2}$. Test it with $x = y = 1$: the left is $2$ and the right is $4$. The middle term $2xy$ never disappears by itself.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "If $a + b = 5$ and $a^{2} + b^{2} = 13$, what is $ab$?",
+     "choices": [
+      "$4$",
+      "$6$",
+      "$8$",
+      "$12$"
+     ],
+     "answer": 1,
+     "explain": "$(a + b)^{2} = a^{2} + b^{2} + 2ab$, so $25 = 13 + 2ab$ and $ab = 6$. The numbers are $2$ and $3$."
+    },
+    {
+     "type": "check",
+     "q": "If $x + y = 9$ and $xy = 18$, what is $\\frac{1}{x} + \\frac{1}{y}$? Give a fraction.",
+     "answer": "1/2",
+     "hint": "Add the fractions over the common denominator $xy$.",
+     "explain": "$\\frac{1}{x} + \\frac{1}{y} = \\frac{x + y}{xy} = \\frac{9}{18} = \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Cubes and the x + 1/x ladder",
+   "body": "For cubes there is a matching identity. Expand $(x + y)^{3} = x^{3} + 3x^{2}y + 3xy^{2} + y^{3}$. The two middle terms are $3xy(x + y)$, so\n\n$$x^{3} + y^{3} = s^{3} - 3ps.$$\n\nIllustration: $x + y = 4$ and $xy = 1$ give $x^{3} + y^{3} = 64 - 12 = 52$.\n\nA special case appears again and again: $y = \\frac{1}{x}$. Then the product $xy$ is $1$, and the identities become very clean. If $t = x + \\frac{1}{x}$, then\n\n$$x^{2} + \\frac{1}{x^{2}} = t^{2} - 2, \\qquad x^{3} + \\frac{1}{x^{3}} = t^{3} - 3t.$$\n\nFor instance, if $x + \\frac{1}{x} = 3$ then $x^{2} + \\frac{1}{x^{2}} = 9 - 2 = 7$ and $x^{3} + \\frac{1}{x^{3}} = 27 - 9 = 18$.\n\nYou can keep climbing the ladder. Write $a_{n} = x^{n} + \\frac{1}{x^{n}}$. Multiplying $a_{1}$ by $a_{n}$ gives $a_{n + 1} + a_{n - 1}$, because the cross terms are $x^{n - 1}$ and $\\frac{1}{x^{n - 1}}$. So $a_{n + 1} = a_{1}a_{n} - a_{n - 1}$. With $a_{1} = 3$: $a_{2} = 7$, $a_{3} = 3 \\times 7 - 3 = 18$, $a_{4} = 3 \\times 18 - 7 = 47$.\n\nAnother way to reach $a_{4}$ is to square $a_{2}$: $(x^{2} + \\frac{1}{x^{2}})^{2} = x^{4} + 2 + \\frac{1}{x^{4}}$, so $a_{4} = a_{2}^{2} - 2 = 49 - 2 = 47$. Two routes, same answer: a good habit is to check one with the other.\n\nCommon slip: forgetting that the middle term of $(x + \\frac{1}{x})^{2}$ is $2 \\times x \\times \\frac{1}{x} = 2$, not $2x$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + \\frac{1}{x} = 4$, what is $x^{2} + \\frac{1}{x^{2}}$?",
+     "answer": "14",
+     "hint": "Square both sides; the middle term is $2$.",
+     "explain": "$(x + \\frac{1}{x})^{2} = x^{2} + 2 + \\frac{1}{x^{2}} = 16$, so $x^{2} + \\frac{1}{x^{2}} = 14$."
+    },
+    {
+     "type": "reveal",
+     "title": "Climbing to the fifth power",
+     "prompt": "If $x + \\frac{1}{x} = 3$, find $x^{5} + \\frac{1}{x^{5}}$.",
+     "steps": [
+      "Let $a_{n} = x^{n} + \\frac{1}{x^{n}}$. We know $a_{1} = 3$, and $a_{2} = 3^{2} - 2 = 7$.",
+      "Cube rule: $a_{3} = a_{1}^{3} - 3a_{1} = 27 - 9 = 18$.",
+      "Multiply $a_{2}$ by $a_{3}$: $(x^{2} + \\frac{1}{x^{2}})(x^{3} + \\frac{1}{x^{3}}) = x^{5} + \\frac{1}{x^{5}} + x + \\frac{1}{x}$.",
+      "So $a_{5} = a_{2}a_{3} - a_{1} = 7 \\times 18 - 3 = 123$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Factoring tricks for numbers and equations",
+   "body": "Factoring is not only for algebra homework; it is a calculation shortcut. The difference of squares $a^{2} - b^{2} = (a - b)(a + b)$ turns products of numbers that sit evenly around a round number into easy subtractions.\n\nIllustration: $47 \\times 53 = (50 - 3)(50 + 3) = 2{,}500 - 9 = 2{,}491$. Going the other way, $2025^{2} - 2024^{2} = (1)(4049) = 4{,}049$, with no squaring at all.\n\nThe cube versions are worth knowing by heart:\n\n$$a^{3} + b^{3} = (a + b)(a^{2} - ab + b^{2}), \\qquad a^{3} - b^{3} = (a - b)(a^{2} + ab + b^{2}).$$\n\nThe second big trick is for equations like $xy + x + y = 23$ where $x$ and $y$ must be positive integers. The left side is almost a product. Add $1$ to both sides: $xy + x + y + 1 = 24$, and the left factorises as $(x + 1)(y + 1)$. Now you only need to split $24$ into two factors, each at least $2$. The splits are $2 \\times 12$, $3 \\times 8$, $4 \\times 6$, $6 \\times 4$, $8 \\times 3$, $12 \\times 2$, giving $6$ ordered pairs $(x, y)$.\n\nThis is often called the rectangle trick (some books call it Simon's Favourite Factoring Trick). The recipe: for $xy + ax + by$, add $ab$ to both sides to get $(x + b)(y + a)$. Check by expanding: $(x + b)(y + a) = xy + ax + by + ab$.\n\nCommon slip: adding the constant to only one side. Whatever you add to complete the rectangle must be added to the other side too.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ordered pairs of positive integers $(x, y)$ satisfy $xy + x + y = 23$?",
+     "answer": "6",
+     "hint": "Add $1$ to both sides and factorise.",
+     "explain": "$(x + 1)(y + 1) = 24$ with both factors at least $2$: $2 \\times 12$, $3 \\times 8$, $4 \\times 6$ and their reverses, so $6$ pairs."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $1001 \\times 999$?",
+     "choices": [
+      "$999{,}999$",
+      "$1{,}000{,}001$",
+      "$999{,}001$",
+      "$1{,}000{,}999$"
+     ],
+     "answer": 0,
+     "explain": "$(1000 + 1)(1000 - 1) = 1000^{2} - 1 = 999{,}999$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Substitution: give the repeated chunk a name",
+   "body": "Sometimes an equation looks frightening only because the same chunk appears several times. Give that chunk a new name and the equation shrinks.\n\nLook at $(x^{2} + 3x)^{2} - 2(x^{2} + 3x) - 8 = 0$. Expanding gives a degree-$4$ polynomial, which is hard to factor directly. Instead let $u = x^{2} + 3x$. The equation becomes $u^{2} - 2u - 8 = 0$, which factors as $(u - 4)(u + 2) = 0$. So $u = 4$ or $u = -2$.\n\nNow go back to $x$. From $x^{2} + 3x = 4$: $(x + 4)(x - 1) = 0$, so $x = -4$ or $x = 1$. From $x^{2} + 3x = -2$: $(x + 1)(x + 2) = 0$, so $x = -1$ or $x = -2$. Four solutions in all, found with only quadratics.\n\nThe chunk is not always visible at first. In $x(x + 1)(x + 2)(x + 3) + 1$, pair the outer factors and the inner factors: $x(x + 3) = x^{2} + 3x$ and $(x + 1)(x + 2) = x^{2} + 3x + 2$. With $u = x^{2} + 3x$ the expression is $u(u + 2) + 1 = u^{2} + 2u + 1 = (u + 1)^{2}$. So the product of four consecutive integers plus one is always a perfect square:\n\n$$x(x + 1)(x + 2)(x + 3) + 1 = (x^{2} + 3x + 1)^{2}.$$\n\nCheck with $x = 1$: $1 \\times 2 \\times 3 \\times 4 + 1 = 25 = 5^{2}$, and $1 + 3 + 1 = 5$.\n\nCommon slip: stopping at $u = 4$ or $u = -2$. The question asks for $x$, so always substitute back.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Four consecutive numbers",
+     "prompt": "Find $\\sqrt{10 \\times 11 \\times 12 \\times 13 + 1}$ without a calculator.",
+     "steps": [
+      "This is $x(x + 1)(x + 2)(x + 3) + 1$ with $x = 10$.",
+      "It equals $(x^{2} + 3x + 1)^{2}$.",
+      "$x^{2} + 3x + 1 = 100 + 30 + 1 = 131$.",
+      "So the square root is $131$. (Check: $131^{2} = 17{,}161 = 17{,}160 + 1$.)"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "How many real solutions does $(x^{2} - 5x)^{2} + 10(x^{2} - 5x) + 24 = 0$ have?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$3$",
+      "$4$"
+     ],
+     "answer": 3,
+     "explain": "With $u = x^{2} - 5x$: $u^{2} + 10u + 24 = 0$, so $u = -4$ or $u = -6$. These give $x = 1, 4$ and $x = 2, 3$: four real solutions."
+    }
+   ]
+  },
+  {
+   "heading": "6. Whole-system moves: add everything, multiply everything",
+   "body": "When a system of equations treats the unknowns in a balanced, cyclic way, look at all the equations together before solving them one by one.\n\nAdding: suppose $x + y = 5$, $y + z = 7$ and $z + x = 8$. Adding all three gives $2(x + y + z) = 20$, so $x + y + z = 10$. Now subtract each original equation from this total: $z = 10 - 5 = 5$, $x = 10 - 7 = 3$, $y = 10 - 8 = 2$. Each unknown pops out in one step.\n\nMultiplying: suppose $xy = 6$, $yz = 12$ and $zx = 8$, with $x, y, z$ positive. Multiplying gives $(xyz)^{2} = 6 \\times 12 \\times 8 = 576$, so $xyz = 24$. Divide by each equation: $z = \\frac{24}{6} = 4$, $x = \\frac{24}{12} = 2$, $y = \\frac{24}{8} = 3$.\n\nWhy does this work? Each unknown appears the same number of times across the system, so the combined equation is symmetric and simple. Then each original equation is missing exactly one unknown, so comparing it with the combined one isolates that unknown.\n\nThe same idea works with three numbers and the symmetric sums $a + b + c$, $ab + bc + ca$ and $abc$. For example\n\n$$a^{2} + b^{2} + c^{2} = (a + b + c)^{2} - 2(ab + bc + ca).$$\n\nSo if $a + b + c = 6$ and $ab + bc + ca = 11$, then $a^{2} + b^{2} + c^{2} = 36 - 22 = 14$.\n\nCommon slip: in the product trick, $(xyz)^{2} = 576$ also allows $xyz = -24$. Use the problem's conditions (here, positive numbers) to choose the sign, and say why.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + y = 7$, $y + z = 9$ and $z + x = 10$, what is $z$?",
+     "answer": "6",
+     "hint": "Add all three equations first.",
+     "explain": "Adding: $2(x + y + z) = 26$, so $x + y + z = 13$. Then $z = 13 - 7 = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Putting it together: contest corner",
+   "body": "How do these tricks appear in competitions? At AMC 10 level, symmetric-sum questions are usually in the first half of the paper: you are told $x + y$ and $xy$ (or values that lead to them) and asked for $x^{2} + y^{2}$, $x^{3} + y^{3}$ or $\\frac{1}{x} + \\frac{1}{y}$. The trap answer is the one you get by forgetting the $-2xy$ term.\n\nInteger equations like $xy - 3x + 2y = 10$ appear in the middle of AMC papers and on many olympiad entrance tests. The signal is a product $xy$ mixed with single $x$ and $y$ terms and a demand for integer solutions. Complete the rectangle, then count factor pairs carefully, keeping track of signs and of which factors are allowed.\n\nSubstitution problems often hide the chunk. Ask yourself: do two pieces of the expression differ only by a constant? Can I pair factors so that their products share the same $x^{2} + bx$ part?\n\nA quick habit list for any messy algebra question:\n- Read what is actually asked. If it is a symmetric expression, aim for $s$ and $p$.\n- Look for the $x + \\frac{1}{x}$ shape, including $x - \\frac{1}{x}$, where squaring gives $x^{2} + \\frac{1}{x^{2}} - 2$.\n- Look for products of numbers near a round number: difference of squares.\n- Look for repeated chunks, and for balanced systems you can add or multiply.\n\nFinally, test your identity with small numbers such as $x = 1$, $y = 2$ before trusting it. Thirty seconds of checking prevents most errors.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A long alternating sum",
+     "prompt": "Find $2025^{2} - 2024^{2} + 2023^{2} - 2022^{2} + \\dots + 3^{2} - 2^{2} + 1^{2}$.",
+     "steps": [
+      "Group in pairs: $(2025^{2} - 2024^{2}) + (2023^{2} - 2022^{2}) + \\dots + (3^{2} - 2^{2}) + 1^{2}$.",
+      "Each pair is a difference of squares: $(n + 1)^{2} - n^{2} = (n + 1) + n$.",
+      "So the sum is $2025 + 2024 + 2023 + \\dots + 3 + 2 + 1$.",
+      "That is $\\frac{2025 \\times 2026}{2} = 2{,}051{,}325$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing (x + y) squared as x squared plus y squared, forgetting the 2xy term.",
+  "Forgetting that the middle term of (x + 1/x) squared is 2, not 2x.",
+  "Completing the rectangle on one side of an equation but not the other.",
+  "Stopping after solving for the substituted letter u instead of going back to x.",
+  "Taking only the positive square root when a product trick gives (xyz) squared, without checking the conditions.",
+  "Counting only one order of each factor pair when the question asks for ordered pairs."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "If $x + y = 6$ and $xy = 8$, find $x^{2} + y^{2}$.",
+   "solution": "$x^{2} + y^{2} = (x + y)^{2} - 2xy = 36 - 16 = 20$.",
+   "steps": [
+    "Recall $x^{2} + y^{2} = (x + y)^{2} - 2xy$.",
+    "$(x + y)^{2} = 36$ and $2xy = 16$.",
+    "$36 - 16 = 20$.",
+    "Check: the numbers are $2$ and $4$, and $4 + 16 = 20$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Compute $47 \\times 53$ in your head.",
+   "solution": "$47 \\times 53 = (50 - 3)(50 + 3) = 2{,}500 - 9 = 2{,}491$.",
+   "steps": [
+    "Both numbers are $3$ away from $50$.",
+    "Use $(a - b)(a + b) = a^{2} - b^{2}$ with $a = 50$, $b = 3$.",
+    "$2{,}500 - 9 = 2{,}491$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "If $x + y = 9$ and $xy = 18$, find $\\frac{1}{x} + \\frac{1}{y}$.",
+   "solution": "$\\frac{1}{x} + \\frac{1}{y} = \\frac{x + y}{xy} = \\frac{9}{18} = \\frac{1}{2}$.",
+   "steps": [
+    "Add the fractions: $\\frac{1}{x} + \\frac{1}{y} = \\frac{y + x}{xy}$.",
+    "Substitute: $\\frac{9}{18}$.",
+    "Simplify to $\\frac{1}{2}$. (Check with $3$ and $6$: $\\frac{1}{3} + \\frac{1}{6} = \\frac{1}{2}$.)"
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "If $x + \\frac{1}{x} = 5$, find $x^{2} + \\frac{1}{x^{2}}$ and $x^{4} + \\frac{1}{x^{4}}$.",
+   "solution": "Squaring gives $x^{2} + \\frac{1}{x^{2}} = 25 - 2 = 23$; squaring again gives $x^{4} + \\frac{1}{x^{4}} = 529 - 2 = 527$.",
+   "steps": [
+    "Square: $x^{2} + 2 + \\frac{1}{x^{2}} = 25$.",
+    "So $x^{2} + \\frac{1}{x^{2}} = 23$.",
+    "Square again: $x^{4} + 2 + \\frac{1}{x^{4}} = 529$.",
+    "So $x^{4} + \\frac{1}{x^{4}} = 527$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "If $x + y = 4$ and $xy = 1$, find $x^{3} + y^{3}$.",
+   "solution": "$x^{3} + y^{3} = (x + y)^{3} - 3xy(x + y) = 64 - 12 = 52$.",
+   "steps": [
+    "Use $x^{3} + y^{3} = s^{3} - 3ps$.",
+    "$s^{3} = 4^{3} = 64$.",
+    "$3ps = 3 \\times 1 \\times 4 = 12$.",
+    "Answer: $64 - 12 = 52$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all ordered pairs of positive integers with $xy + 2x + 3y = 29$.",
+   "solution": "Adding $6$ gives $(x + 3)(y + 2) = 35$. With $x + 3 \\ge 4$ and $y + 2 \\ge 3$, the only splits are $5 \\times 7$ and $7 \\times 5$, giving $(x, y) = (2, 5)$ and $(4, 3)$.",
+   "steps": [
+    "Rectangle trick: $(x + 3)(y + 2) = xy + 2x + 3y + 6$.",
+    "So add $6$: $(x + 3)(y + 2) = 35$.",
+    "Factor pairs of $35$: $1 \\times 35$, $5 \\times 7$, $7 \\times 5$, $35 \\times 1$.",
+    "Need $x + 3 \\ge 4$ and $y + 2 \\ge 3$: only $5 \\times 7$ and $7 \\times 5$ work.",
+    "Solutions: $(2, 5)$ and $(4, 3)$. Check: $10 + 4 + 15 = 29$ and $12 + 8 + 9 = 29$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $(x^{2} - 5x)^{2} + 10(x^{2} - 5x) + 24 = 0$.",
+   "solution": "With $u = x^{2} - 5x$ the equation is $(u + 4)(u + 6) = 0$. Then $x^{2} - 5x + 4 = 0$ gives $x = 1, 4$ and $x^{2} - 5x + 6 = 0$ gives $x = 2, 3$.",
+   "steps": [
+    "Let $u = x^{2} - 5x$.",
+    "$u^{2} + 10u + 24 = (u + 4)(u + 6) = 0$.",
+    "$u = -4$: $x^{2} - 5x + 4 = (x - 1)(x - 4) = 0$.",
+    "$u = -6$: $x^{2} - 5x + 6 = (x - 2)(x - 3) = 0$.",
+    "Solutions: $x = 1, 2, 3, 4$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive numbers satisfy $xy = 6$, $yz = 12$, $zx = 8$. Find $x$, $y$ and $z$.",
+   "solution": "Multiplying gives $(xyz)^{2} = 576$, so $xyz = 24$ (positive). Then $z = 4$, $x = 2$, $y = 3$.",
+   "steps": [
+    "Multiply all three: $(xyz)^{2} = 6 \\times 12 \\times 8 = 576$.",
+    "Numbers are positive, so $xyz = 24$.",
+    "$z = \\frac{xyz}{xy} = 4$, $x = \\frac{xyz}{yz} = 2$, $y = \\frac{xyz}{zx} = 3$.",
+    "Check: $2 \\times 3 = 6$, $3 \\times 4 = 12$, $4 \\times 2 = 8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Numbers $a, b, c$ satisfy $a + b + c = 6$, $ab + bc + ca = 11$ and $abc = 6$. Find $a^{2} + b^{2} + c^{2}$ and $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}$.",
+   "solution": "$a^{2} + b^{2} + c^{2} = 36 - 22 = 14$, and $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} = \\frac{ab + bc + ca}{abc} = \\frac{11}{6}$.",
+   "steps": [
+    "Square the sum: $(a + b + c)^{2} = a^{2} + b^{2} + c^{2} + 2(ab + bc + ca)$.",
+    "$36 = a^{2} + b^{2} + c^{2} + 22$, so the sum of squares is $14$.",
+    "Common denominator $abc$: $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} = \\frac{bc + ca + ab}{abc}$.",
+    "That is $\\frac{11}{6}$. (Check with $1, 2, 3$.)"
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $2025^{2} - 2024^{2} + 2023^{2} - 2022^{2} + \\dots + 3^{2} - 2^{2} + 1^{2}$.",
+   "solution": "Each bracket $(n + 1)^{2} - n^{2}$ equals $2n + 1 = (n + 1) + n$, so the whole sum is $1 + 2 + \\dots + 2025 = \\frac{2025 \\times 2026}{2} = 2{,}051{,}325$.",
+   "steps": [
+    "Pair the terms: $(2025^{2} - 2024^{2}) + \\dots + (3^{2} - 2^{2}) + 1^{2}$.",
+    "Difference of squares: $(n + 1)^{2} - n^{2} = (n + 1) + n$.",
+    "The sum becomes $2025 + 2024 + \\dots + 2 + 1$.",
+    "Use $1 + 2 + \\dots + m = \\frac{m(m + 1)}{2}$: $\\frac{2025 \\times 2026}{2} = 2{,}051{,}325$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "If $x + \\frac{1}{x} = 3$, find $x^{5} + \\frac{1}{x^{5}}$.",
+   "solution": "With $a_{n} = x^{n} + \\frac{1}{x^{n}}$: $a_{2} = 7$, $a_{3} = 18$, and $a_{5} = a_{2}a_{3} - a_{1} = 126 - 3 = 123$.",
+   "steps": [
+    "$a_{1} = 3$.",
+    "$a_{2} = a_{1}^{2} - 2 = 7$.",
+    "$a_{3} = a_{1}^{3} - 3a_{1} = 18$.",
+    "$a_{2}a_{3} = a_{5} + a_{1}$, so $a_{5} = 126 - 3 = 123$.",
+    "Cross-check with the ladder: $a_{4} = 3 \\times 18 - 7 = 47$ and $a_{5} = 3 \\times 47 - 18 = 123$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "If $x + y = 8$ and $xy = 15$, find $x^{2} + y^{2}$.",
+   "a": "$x^{2} + y^{2} = 64 - 30 = 34$. (The numbers are $3$ and $5$.)",
+   "hint": "Use $(x + y)^{2} - 2xy$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $98 \\times 102$ without long multiplication.",
+   "a": "$(100 - 2)(100 + 2) = 10{,}000 - 4 = 9{,}996$.",
+   "hint": "Both numbers are $2$ away from $100$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $75^{2} - 25^{2}$.",
+   "a": "$(75 - 25)(75 + 25) = 50 \\times 100 = 5{,}000$."
+  },
+  {
+   "level": "Core",
+   "q": "If $a - b = 3$ and $ab = 10$, find $a^{2} + b^{2}$.",
+   "a": "$(a - b)^{2} = a^{2} + b^{2} - 2ab$, so $a^{2} + b^{2} = 9 + 20 = 29$.",
+   "hint": "Square $a - b$ and look at the middle term."
+  },
+  {
+   "level": "Core",
+   "q": "If $x + \\frac{1}{x} = 6$, find $x^{2} + \\frac{1}{x^{2}}$.",
+   "a": "Squaring: $x^{2} + 2 + \\frac{1}{x^{2}} = 36$, so the answer is $34$."
+  },
+  {
+   "level": "Core",
+   "q": "If $x + y = 5$ and $xy = 3$, find $x^{3} + y^{3}$.",
+   "a": "$x^{3} + y^{3} = 125 - 3 \\times 3 \\times 5 = 125 - 45 = 80$.",
+   "hint": "Use $s^{3} - 3ps$."
+  },
+  {
+   "level": "Core",
+   "q": "How many ordered pairs of positive integers satisfy $xy + x + y = 34$?",
+   "a": "$(x + 1)(y + 1) = 35$ with both factors at least $2$: only $5 \\times 7$ and $7 \\times 5$, so $2$ pairs: $(4, 6)$ and $(6, 4)$.",
+   "hint": "Add $1$ to both sides."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $(x^{2} + x)^{2} - 8(x^{2} + x) + 12 = 0$.",
+   "a": "Let $u = x^{2} + x$: $(u - 2)(u - 6) = 0$. Then $x^{2} + x - 2 = 0$ gives $x = 1, -2$, and $x^{2} + x - 6 = 0$ gives $x = 2, -3$. Solutions: $-3, -2, 1, 2$.",
+   "hint": "Substitute $u = x^{2} + x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $x + y = 7$, $y + z = 9$, $z + x = 10$.",
+   "a": "Adding: $x + y + z = 13$. Then $x = 13 - 9 = 4$, $y = 13 - 10 = 3$, $z = 13 - 7 = 6$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\sqrt{20 \\times 21 \\times 22 \\times 23 + 1}$.",
+   "a": "It equals $x^{2} + 3x + 1$ with $x = 20$: $400 + 60 + 1 = 461$.",
+   "hint": "Product of four consecutive integers plus one."
+  },
+  {
+   "level": "Olympiad",
+   "q": "If $x - \\frac{1}{x} = 2$, find $x^{2} + \\frac{1}{x^{2}}$ and $x^{4} + \\frac{1}{x^{4}}$.",
+   "a": "Squaring: $x^{2} - 2 + \\frac{1}{x^{2}} = 4$, so $x^{2} + \\frac{1}{x^{2}} = 6$. Squaring again: $x^{4} + 2 + \\frac{1}{x^{4}} = 36$, so $x^{4} + \\frac{1}{x^{4}} = 34$.",
+   "hint": "The middle term is now $-2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Numbers $a, b, c$ satisfy $a + b + c = 0$ and $abc = 5$. Find $a^{3} + b^{3} + c^{3}$.",
+   "a": "Use $a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca)$. The right side is $0$, so $a^{3} + b^{3} + c^{3} = 3abc = 15$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ordered pairs of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{4}$?",
+   "a": "Clear denominators: $4y + 4x = xy$, so $xy - 4x - 4y + 16 = 16$ and $(x - 4)(y - 4) = 16$. Both factors must be positive (each factor is at least $-3$, so two negative factors multiply to at most $9$), so they are a divisor pair of $16$: $1, 2, 4, 8, 16$. That gives $5$ ordered pairs.",
+   "hint": "Multiply by $4xy$, then complete the rectangle."
+  }
+ ]
+}

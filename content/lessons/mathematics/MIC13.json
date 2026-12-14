@@ -1,0 +1,366 @@
+{
+ "unit": "MIC13",
+ "title": "The hockey stick identity",
+ "estimatedMinutes": 110,
+ "goals": [
+  "State the hockey stick identity $\\binom{r}{r} + \\binom{r+1}{r} + \\dots + \\binom{n}{r} = \\binom{n+1}{r+1}$ and draw it in Pascal's triangle",
+  "Prove it by repeatedly applying Pascal's rule",
+  "Prove it by a counting argument that sorts choices by their largest element",
+  "Use the identity in both diagonal directions",
+  "Add sums of squares, cubes and products of consecutive numbers by rewriting them as binomial coefficients",
+  "Solve counting and expected-value problems whose answers are hockey stick sums"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit builds directly on Pascal's triangle. You need to know what $\\binom{n}{k}$ means: the number of ways to choose $k$ objects from $n$ objects when order does not matter. For example $\\binom{5}{2} = 10$, because there are ten pairs you can pick from five people.\n\nYou also need Pascal's rule, which is the reason the triangle is built by adding the two numbers above:\n\n$$\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}.$$\n\nIn words: to choose $k$ people from $n$, either a particular person is chosen (then pick $k-1$ more from the other $n-1$) or that person is not chosen (then pick all $k$ from the other $n-1$).\n\nRemember that rows start at row $0$ and positions in a row also start at $0$. So row $4$ is $1, 4, 6, 4, 1$, and $\\binom{4}{2} = 6$ is position $2$ in row $4$.\n\nIn this unit we add numbers down a slanted line of the triangle and discover that the total is always one single entry. The picture of the slanted line plus the one extra entry looks like a hockey stick, which gives the identity its name. The identity turns sums with many terms into a single binomial coefficient, and that is a huge time saver in AMC and AIME problems.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{6}{2}$.",
+     "answer": "15",
+     "hint": "Use $\\frac{6 \\times 5}{2 \\times 1}$.",
+     "explain": "$\\binom{6}{2} = \\frac{6 \\times 5}{2} = 15$. It is position $2$ in row $6$: $1, 6, 15, 20, 15, 6, 1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Seeing the stick in Pascal's triangle",
+   "body": "Write out the first rows of Pascal's triangle:\n\nrow $0$: $1$; row $1$: $1, 1$; row $2$: $1, 2, 1$; row $3$: $1, 3, 3, 1$; row $4$: $1, 4, 6, 4, 1$; row $5$: $1, 5, 10, 10, 5, 1$; row $6$: $1, 6, 15, 20, 15, 6, 1$.\n\nNow walk down the diagonal that holds position $2$ in each row: $\\binom{2}{2} = 1$, $\\binom{3}{2} = 3$, $\\binom{4}{2} = 6$, $\\binom{5}{2} = 10$. Add them: $1 + 3 + 6 + 10 = 20$. Look one row further down and one step to the right of the last number, and you find $\\binom{6}{3} = 20$. The diagonal is the handle of the stick and the $20$ is the blade.\n\nTry it with another diagonal. The ones: $1 + 1 + 1 + 1 = 4 = \\binom{4}{1}$. The counting numbers: $1 + 2 + 3 + 4 + 5 = 15 = \\binom{6}{2}$. That last one is the famous formula for $1 + 2 + \\dots + n$ in disguise.\n\nThe general statement is\n\n$$\\binom{r}{r} + \\binom{r+1}{r} + \\binom{r+2}{r} + \\dots + \\binom{n}{r} = \\binom{n+1}{r+1}.$$\n\nHow to remember it: the bottom numbers stay fixed at $r$ while the top numbers climb from $r$ to $n$. The answer has top $n+1$ (one more than the last top) and bottom $r+1$ (one more than the fixed bottom). A common slip is to start the sum in the middle of a diagonal. The identity needs the sum to start at the very edge, at $\\binom{r}{r} = 1$. If it starts later, subtract the missing beginning.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\binom{2}{2} + \\binom{3}{2} + \\binom{4}{2} + \\binom{5}{2} + \\binom{6}{2}$ as a single number.",
+     "answer": "35",
+     "hint": "The answer is $\\binom{7}{3}$.",
+     "explain": "By the hockey stick, the sum is $\\binom{7}{3} = 35$. Check: $1 + 3 + 6 + 10 + 15 = 35$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which single entry equals $\\binom{4}{4} + \\binom{5}{4} + \\dots + \\binom{9}{4}$?",
+     "choices": [
+      "$\\binom{9}{5}$",
+      "$\\binom{10}{4}$",
+      "$\\binom{10}{5}$",
+      "$\\binom{10}{6}$"
+     ],
+     "answer": 2,
+     "explain": "The tops run from $4$ to $9$ and the bottom stays $4$. Add one to the last top and one to the bottom: $\\binom{10}{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Proof one: let Pascal's rule telescope",
+   "body": "Why should the diagonal add up so neatly? The secret is that the blade entry can be broken apart again and again by Pascal's rule.\n\nStart with the blade, $\\binom{6}{3}$. Pascal's rule splits it into the two entries above it: $\\binom{6}{3} = \\binom{5}{2} + \\binom{5}{3}$. Keep the first piece, which is on our diagonal, and split the second piece again: $\\binom{5}{3} = \\binom{4}{2} + \\binom{4}{3}$. Again: $\\binom{4}{3} = \\binom{3}{2} + \\binom{3}{3}$. Finally $\\binom{3}{3} = 1 = \\binom{2}{2}$.\n\nPut the pieces together:\n\n$$\\binom{6}{3} = \\binom{5}{2} + \\binom{4}{2} + \\binom{3}{2} + \\binom{2}{2}.$$\n\nThat is exactly the hockey stick. Each split peels off one diagonal entry and leaves a smaller blade, until the blade reaches the edge of the triangle where every entry is $1$.\n\nThe same argument works for any $n$ and $r$. Mathematicians call this a telescoping argument, because the expression collapses like a folding telescope.\n\nA useful way to remember the direction: you always split the blade into one piece that lies on the handle diagonal and one piece that lies straight above the blade. The piece straight above becomes the new blade. If you split the wrong way, the pieces wander off the diagonal and the proof gets stuck.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Telescoping, step by step",
+     "prompt": "Show that $\\binom{1}{1} + \\binom{2}{1} + \\binom{3}{1} + \\binom{4}{1} = \\binom{5}{2}$ using only Pascal's rule.",
+     "steps": [
+      "Split the blade: $\\binom{5}{2} = \\binom{4}{1} + \\binom{4}{2}$.",
+      "Split the new blade: $\\binom{4}{2} = \\binom{3}{1} + \\binom{3}{2}$.",
+      "Split again: $\\binom{3}{2} = \\binom{2}{1} + \\binom{2}{2}$.",
+      "Now $\\binom{2}{2} = 1 = \\binom{1}{1}$, so the blade has reached the edge.",
+      "Collect the pieces: $\\binom{5}{2} = \\binom{4}{1} + \\binom{3}{1} + \\binom{2}{1} + \\binom{1}{1}$, that is $10 = 4 + 3 + 2 + 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Proof two: count by the largest number",
+   "body": "A second proof explains the identity by counting one thing in two ways. This style of proof is extremely common in olympiads, so it is worth learning well.\n\nQuestion: how many ways can you choose $r+1$ numbers from $\\{1, 2, \\dots, n+1\\}$? The direct answer is $\\binom{n+1}{r+1}$.\n\nNow count the same choices by sorting them according to their largest number, call it $m$. If the largest number is $m$, then the other $r$ chosen numbers must all come from $\\{1, 2, \\dots, m-1\\}$. There are $\\binom{m-1}{r}$ ways to do that. The largest number can be anything from $r+1$ (we need room for $r$ smaller numbers) up to $n+1$. So the total is\n\n$$\\binom{r}{r} + \\binom{r+1}{r} + \\dots + \\binom{n}{r}.$$\n\nBoth counts describe the same set of choices, so they are equal. That is the hockey stick identity again.\n\nSmall illustration: choose $3$ numbers from $\\{1, 2, 3, 4, 5\\}$. There are $\\binom{5}{3} = 10$ choices. Exactly $1$ has largest number $3$, namely $\\{1,2,3\\}$. Exactly $\\binom{3}{2} = 3$ have largest number $4$. Exactly $\\binom{4}{2} = 6$ have largest number $5$. And $1 + 3 + 6 = 10$.\n\nThe key habit: when a problem talks about the largest (or smallest) chosen number, sort by it. Each group is a simple binomial coefficient, and the total is a hockey stick sum.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Count by the largest element",
+     "prompt": "How many $3$-element subsets of $\\{1, 2, \\dots, 20\\}$ have largest element exactly $15$?",
+     "steps": [
+      "If the largest element is $15$, then $15$ is in the subset.",
+      "The other $2$ elements must come from $\\{1, 2, \\dots, 14\\}$.",
+      "The number of ways is $\\binom{14}{2} = \\frac{14 \\times 13}{2} = 91$.",
+      "Adding such counts for largest element $3, 4, \\dots, 20$ gives $\\binom{2}{2} + \\dots + \\binom{19}{2} = \\binom{20}{3}$, the total number of $3$-element subsets."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many $4$-element subsets of $\\{1, 2, \\dots, 10\\}$ have largest element $8$?",
+     "answer": "35",
+     "hint": "The other three come from $\\{1, \\dots, 7\\}$.",
+     "explain": "Choose the other $3$ elements from the $7$ numbers below $8$: $\\binom{7}{3} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The other diagonal",
+   "body": "Pascal's triangle is symmetric: $\\binom{n}{k} = \\binom{n}{n-k}$. So every diagonal going down to the right has a mirror image going down to the left, and the hockey stick works on both.\n\nOn the left-leaning diagonals the bottom number grows by one each time along with the top. The mirror version reads\n\n$$\\binom{r}{0} + \\binom{r+1}{1} + \\binom{r+2}{2} + \\dots + \\binom{r+m}{m} = \\binom{r+m+1}{m}.$$\n\nSmall illustration with $r = 5$ and $m = 3$: $\\binom{5}{0} + \\binom{6}{1} + \\binom{7}{2} + \\binom{8}{3} = 1 + 6 + 21 + 56 = 84$, and $\\binom{9}{3} = 84$. The blade is one row below the last term, directly underneath it in the same position.\n\nYou do not need to memorise this as a second formula. Just flip each term with $\\binom{n}{k} = \\binom{n}{n-k}$: $\\binom{6}{1} = \\binom{6}{5}$, $\\binom{7}{2} = \\binom{7}{5}$, $\\binom{8}{3} = \\binom{8}{5}$, and $\\binom{5}{0} = \\binom{5}{5}$. Now the bottoms are all $5$, and the first version gives $\\binom{9}{6} = \\binom{9}{3}$.\n\nThe common slip is mixing the two directions: a sum like $\\binom{5}{2} + \\binom{6}{3} + \\binom{7}{4}$ is on a left-leaning diagonal but does not start at the edge. Fill in the missing start, $\\binom{3}{0} + \\binom{4}{1}$, apply the identity, then subtract what you added.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\binom{3}{0} + \\binom{4}{1} + \\binom{5}{2} + \\binom{6}{3}$?",
+     "choices": [
+      "$\\binom{6}{3} = 20$",
+      "$\\binom{7}{2} = 21$",
+      "$\\binom{7}{3} = 35$",
+      "$\\binom{8}{3} = 56$"
+     ],
+     "answer": 2,
+     "explain": "The sum starts at the edge of a left-leaning diagonal, so it equals the entry just below the last term: $\\binom{7}{3} = 35$. Directly: $1 + 4 + 10 + 20 = 35$."
+    },
+    {
+     "type": "check",
+     "q": "Compute $\\binom{5}{2} + \\binom{6}{3} + \\binom{7}{4}$ using the identity.",
+     "answer": "65",
+     "hint": "Add $\\binom{3}{0} + \\binom{4}{1} = 5$ so the sum starts at the edge, then subtract $5$ at the end.",
+     "explain": "$\\binom{3}{0} + \\binom{4}{1} + \\binom{5}{2} + \\binom{6}{3} + \\binom{7}{4} = \\binom{8}{4} = 70$. Subtract the $5$ we added: $65$. Direct check: $10 + 20 + 35 = 65$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Adding powers with the hockey stick",
+   "body": "Here is where the identity earns its keep. Many sums of powers become easy once you write each term as binomial coefficients.\n\nTriangular numbers are $\\binom{k+1}{2}$: $1, 3, 6, 10, \\dots$. So the sum of the first $n$ triangular numbers is $\\binom{2}{2} + \\dots + \\binom{n+1}{2} = \\binom{n+2}{3}$. For $n = 10$ that is $\\binom{12}{3} = 220$.\n\nFor squares, notice $k^{2} = k(k-1) + k = 2\\binom{k}{2} + \\binom{k}{1}$. Each part is a diagonal, so\n\n$$1^{2} + 2^{2} + \\dots + n^{2} = 2\\binom{n+1}{3} + \\binom{n+1}{2}.$$\n\nFor $n = 10$: $2 \\times 165 + 55 = 385$. You can check this against the formula $\\frac{n(n+1)(2n+1)}{6}$, which also gives $385$.\n\nProducts of consecutive numbers are even nicer: $k(k+1) = 2\\binom{k+1}{2}$ and $k(k+1)(k+2) = 6\\binom{k+2}{3}$. So $\\sum k(k+1)$ and $\\sum k(k+1)(k+2)$ are single binomial coefficients times a constant.\n\nWhy it works: a binomial coefficient $\\binom{k}{j}$ is a polynomial in $k$ of degree $j$, so any polynomial can be written as a combination of $\\binom{k}{3}, \\binom{k}{2}, \\binom{k}{1}, \\dots$. Each of those adds up by the hockey stick. Common slip: forgetting the factor. $k(k+1)$ is twice $\\binom{k+1}{2}$, not equal to it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $1 \\times 2 + 2 \\times 3 + 3 \\times 4 + \\dots + 10 \\times 11$.",
+     "answer": "440",
+     "hint": "$k(k+1) = 2\\binom{k+1}{2}$.",
+     "explain": "The sum is $2\\left(\\binom{2}{2} + \\dots + \\binom{11}{2}\\right) = 2\\binom{12}{3} = 2 \\times 220 = 440$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which expression equals $1^{2} + 2^{2} + \\dots + 12^{2}$?",
+     "choices": [
+      "$\\binom{13}{3}$",
+      "$2\\binom{13}{3} + \\binom{13}{2}$",
+      "$2\\binom{12}{3} + \\binom{12}{2}$",
+      "$\\binom{14}{3}$"
+     ],
+     "answer": 1,
+     "explain": "Each $k^{2} = 2\\binom{k}{2} + \\binom{k}{1}$, and both parts add by the hockey stick up to top $13$. The value is $2 \\times 286 + 78 = 650$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "The hockey stick appears in contests in three main disguises.\n\nFirst, sums written out in full. A problem may list $\\binom{4}{4} + \\binom{5}{4} + \\dots$ or a sum of triangular or tetrahedral numbers. Recognise the diagonal, check that it starts at the edge, and write the single answer. This is AMC 10 level.\n\nSecond, counting with an inequality. The number of non-negative integer solutions to $a + b + c \\le 10$ is a sum over the total $s = 0, 1, \\dots, 10$ of the stars-and-bars count $\\binom{s+2}{2}$. That sum is a hockey stick, $\\binom{13}{3} = 286$. A neater view: add a slack variable $d = 10 - (a+b+c) \\ge 0$, so you are counting solutions of $a + b + c + d = 10$, which is $\\binom{13}{3}$ directly. Both views agreeing is a good check. This is AMC 12 level.\n\nThird, expected values of the largest or smallest chosen number. Sorting by the largest element gives a sum like $\\sum m\\binom{m-1}{r}$. The trick $m\\binom{m-1}{r} = (r+1)\\binom{m}{r+1}$ turns it into a hockey stick. This is AIME level and is a favourite of problem writers because the final answer is often a clean fraction.\n\nWhen you meet a long sum in a counting problem, ask yourself: can each term be a binomial coefficient on one diagonal? If yes, the hockey stick finishes the problem in one line.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Expected largest number",
+     "prompt": "Four different numbers are chosen at random from $\\{1, 2, \\dots, 12\\}$. What is the expected value of the largest?",
+     "steps": [
+      "There are $\\binom{12}{4} = 495$ equally likely choices.",
+      "The largest is $m$ in $\\binom{m-1}{3}$ of them, for $m = 4, \\dots, 12$.",
+      "Total of the largest values: $\\sum m\\binom{m-1}{3}$. Use $m\\binom{m-1}{3} = 4\\binom{m}{4}$.",
+      "So the total is $4\\left(\\binom{4}{4} + \\dots + \\binom{12}{4}\\right) = 4\\binom{13}{5} = 4 \\times 1{,}287 = 5{,}148$.",
+      "Expected value $= \\frac{5{,}148}{495} = 10.4$, which is $\\frac{4 \\times 13}{5}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many non-negative integer solutions does $a + b + c \\le 10$ have?",
+     "answer": "286",
+     "hint": "Add a slack variable $d$ so that $a + b + c + d = 10$.",
+     "explain": "Stars and bars with $4$ variables and total $10$: $\\binom{13}{3} = 286$. Or add $\\binom{s+2}{2}$ for $s = 0$ to $10$ with the hockey stick."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Starting the sum in the middle of a diagonal and still using the formula; the identity needs the first term to be $\\binom{r}{r} = 1$.",
+  "Raising only one of the two numbers in the answer: both the top and the bottom go up by one.",
+  "Mixing the two diagonal directions in one sum without flipping terms by symmetry first.",
+  "Forgetting constant factors, such as writing $k(k+1) = \\binom{k+1}{2}$ instead of $2\\binom{k+1}{2}$.",
+  "In largest-element counts, letting the largest element be too small to leave room for the others."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\binom{3}{3} + \\binom{4}{3} + \\binom{5}{3} + \\binom{6}{3} + \\binom{7}{3}$.",
+   "solution": "The bottom is fixed at $3$ and the tops run from $3$ to $7$, starting at the edge. So the sum is $\\binom{8}{4} = 70$. Directly: $1 + 4 + 10 + 20 + 35 = 70$.",
+   "steps": [
+    "Check that the sum starts at the edge: $\\binom{3}{3} = 1$.",
+    "Last top is $7$, fixed bottom is $3$.",
+    "Answer: $\\binom{8}{4}$.",
+    "$\\binom{8}{4} = 70$; direct check $1 + 4 + 10 + 20 + 35 = 70$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Use the hockey stick to find $1 + 2 + 3 + \\dots + 20$.",
+   "solution": "Each $k = \\binom{k}{1}$, so the sum is $\\binom{1}{1} + \\dots + \\binom{20}{1} = \\binom{21}{2} = 210$.",
+   "steps": [
+    "Write each term as $\\binom{k}{1}$.",
+    "The diagonal runs from $\\binom{1}{1}$ to $\\binom{20}{1}$.",
+    "Hockey stick: $\\binom{21}{2}$.",
+    "$\\binom{21}{2} = \\frac{21 \\times 20}{2} = 210$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the sum of the first $8$ triangular numbers, $1 + 3 + 6 + \\dots + 36$.",
+   "solution": "The $k$-th triangular number is $\\binom{k+1}{2}$, so the sum is $\\binom{2}{2} + \\dots + \\binom{9}{2} = \\binom{10}{3} = 120$.",
+   "steps": [
+    "The $8$th triangular number is $\\frac{8 \\times 9}{2} = 36 = \\binom{9}{2}$.",
+    "So the terms are $\\binom{2}{2}, \\binom{3}{2}, \\dots, \\binom{9}{2}$.",
+    "Hockey stick: $\\binom{10}{3}$.",
+    "$\\binom{10}{3} = 120$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\binom{5}{0} + \\binom{6}{1} + \\binom{7}{2} + \\binom{8}{3}$.",
+   "solution": "This is a left-leaning diagonal starting at the edge. Its sum is the entry below the last term: $\\binom{9}{3} = 84$. Directly $1 + 6 + 21 + 56 = 84$.",
+   "steps": [
+    "Flip by symmetry: the terms are $\\binom{5}{5}, \\binom{6}{5}, \\binom{7}{5}, \\binom{8}{5}$.",
+    "Now the bottom is fixed at $5$, tops from $5$ to $8$.",
+    "Hockey stick: $\\binom{9}{6} = \\binom{9}{3}$.",
+    "$\\binom{9}{3} = 84$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $1 \\times 2 + 2 \\times 3 + \\dots + 10 \\times 11$.",
+   "solution": "Since $k(k+1) = 2\\binom{k+1}{2}$, the sum is $2\\binom{12}{3} = 440$.",
+   "steps": [
+    "Rewrite: $k(k+1) = 2 \\times \\frac{(k+1)k}{2} = 2\\binom{k+1}{2}$.",
+    "Terms run from $2\\binom{2}{2}$ to $2\\binom{11}{2}$.",
+    "Hockey stick: $2\\binom{12}{3}$.",
+    "$2 \\times 220 = 440$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $1^{2} + 2^{2} + \\dots + 12^{2}$ without the usual formula.",
+   "solution": "Write $k^{2} = 2\\binom{k}{2} + \\binom{k}{1}$. Summing each part with the hockey stick gives $2\\binom{13}{3} + \\binom{13}{2} = 572 + 78 = 650$.",
+   "steps": [
+    "$k^{2} = k(k-1) + k = 2\\binom{k}{2} + \\binom{k}{1}$.",
+    "$\\sum_{k=1}^{12} \\binom{k}{2} = \\binom{13}{3} = 286$.",
+    "$\\sum_{k=1}^{12} \\binom{k}{1} = \\binom{13}{2} = 78$.",
+    "Total $2 \\times 286 + 78 = 650$.",
+    "Check: $\\frac{12 \\times 13 \\times 25}{6} = 650$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many ordered triples of non-negative integers $(a, b, c)$ satisfy $a + b + c \\le 8$?",
+   "solution": "For each total $s$ there are $\\binom{s+2}{2}$ triples, so the count is $\\sum_{s=0}^{8} \\binom{s+2}{2} = \\binom{11}{3} = 165$.",
+   "steps": [
+    "Fix the total $s = a + b + c$.",
+    "Stars and bars: $\\binom{s+2}{2}$ triples.",
+    "Add for $s = 0$ to $8$: $\\binom{2}{2} + \\dots + \\binom{10}{2}$.",
+    "Hockey stick: $\\binom{11}{3} = 165$.",
+    "Check with a slack variable: $a + b + c + d = 8$ has $\\binom{11}{3}$ solutions."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $1 \\times 2 \\times 3 + 2 \\times 3 \\times 4 + \\dots + 8 \\times 9 \\times 10$.",
+   "solution": "Each term is $6\\binom{k+2}{3}$, so the sum is $6\\binom{11}{4} = 6 \\times 330 = 1{,}980$.",
+   "steps": [
+    "$k(k+1)(k+2) = 6\\binom{k+2}{3}$.",
+    "Terms run from $6\\binom{3}{3}$ to $6\\binom{10}{3}$.",
+    "Hockey stick: $6\\binom{11}{4}$.",
+    "$6 \\times 330 = 1{,}980$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Four different numbers are chosen at random from $\\{1, \\dots, 12\\}$. Find the expected value of the largest.",
+   "solution": "The total of the largest values over all $495$ choices is $\\sum_{m=4}^{12} m\\binom{m-1}{3} = 4\\sum \\binom{m}{4} = 4\\binom{13}{5} = 5{,}148$, so the expected value is $\\frac{5{,}148}{495} = \\frac{52}{5} = 10.4$.",
+   "steps": [
+    "Count choices with largest $m$: $\\binom{m-1}{3}$.",
+    "Use $m\\binom{m-1}{3} = 4\\binom{m}{4}$ (both equal $\\frac{m!}{3!(m-4)!}$).",
+    "Sum: $4\\left(\\binom{4}{4} + \\dots + \\binom{12}{4}\\right) = 4\\binom{13}{5} = 5{,}148$.",
+    "Divide by $\\binom{12}{4} = 495$: $10.4$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $1^{3} + 2^{3} + \\dots + 10^{3}$ using binomial coefficients.",
+   "solution": "Write $k^{3} = 6\\binom{k}{3} + 6\\binom{k}{2} + \\binom{k}{1}$. Summing gives $6\\binom{11}{4} + 6\\binom{11}{3} + \\binom{11}{2} = 1{,}980 + 990 + 55 = 3{,}025$, which is $55^{2}$.",
+   "steps": [
+    "Check the rewrite at $k = 2$: $0 + 6 + 2 = 8$. At $k = 3$: $6 + 18 + 3 = 27$.",
+    "Sum each part: $\\binom{11}{4} = 330$, $\\binom{11}{3} = 165$, $\\binom{11}{2} = 55$.",
+    "Total $6 \\times 330 + 6 \\times 165 + 55 = 3{,}025$.",
+    "Notice $3{,}025 = 55^{2} = (1 + \\dots + 10)^{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\binom{4}{4} + \\binom{5}{4} + \\dots + \\binom{10}{4}$.",
+   "a": "The sum starts at the edge, so it is $\\binom{11}{5} = 462$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use the identity to find $1 + 2 + \\dots + 50$.",
+   "a": "$\\binom{1}{1} + \\dots + \\binom{50}{1} = \\binom{51}{2} = 1{,}275$.",
+   "hint": "Each number $k$ is $\\binom{k}{1}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which entry of Pascal's triangle equals $1 + 3 + 6 + 10 + 15 + 21$?",
+   "a": "These are $\\binom{2}{2}$ to $\\binom{7}{2}$, so the sum is $\\binom{8}{3} = 56$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\binom{3}{0} + \\binom{4}{1} + \\binom{5}{2} + \\binom{6}{3} + \\binom{7}{4} + \\binom{8}{5}$.",
+   "a": "A left-leaning diagonal from the edge: the sum is $\\binom{9}{5} = 126$.",
+   "hint": "Flip each term so the bottoms are all $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the sum of the first $20$ triangular numbers.",
+   "a": "$\\binom{2}{2} + \\dots + \\binom{21}{2} = \\binom{22}{3} = 1{,}540$.",
+   "hint": "The $k$-th triangular number is $\\binom{k+1}{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "How many $3$-element subsets of $\\{1, \\dots, 20\\}$ have largest element $15$?",
+   "a": "The other two come from $\\{1, \\dots, 14\\}$: $\\binom{14}{2} = 91$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{k=1}^{15} k(k-1)$.",
+   "a": "$k(k-1) = 2\\binom{k}{2}$, so the sum is $2\\binom{16}{3} = 2 \\times 560 = 1{,}120$.",
+   "hint": "Write $k(k-1)$ as a multiple of a binomial coefficient."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $1^{2} + 2^{2} + \\dots + 20^{2}$ using $k^{2} = 2\\binom{k}{2} + \\binom{k}{1}$.",
+   "a": "$2\\binom{21}{3} + \\binom{21}{2} = 2 \\times 1{,}330 + 210 = 2{,}870$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ordered $4$-tuples of non-negative integers satisfy $a + b + c + d \\le 12$?",
+   "a": "Add a slack variable $e$: $a + b + c + d + e = 12$ has $\\binom{16}{4} = 1{,}820$ solutions. Equivalently $\\sum_{s=0}^{12} \\binom{s+3}{3} = \\binom{16}{4}$.",
+   "hint": "Either sum over the total or add a slack variable."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $\\binom{10}{10} + \\binom{11}{10} + \\binom{12}{10} + \\binom{13}{10} + \\binom{14}{10}$.",
+   "a": "Hockey stick: $\\binom{15}{11} = \\binom{15}{4} = 1{,}365$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\sum_{k=1}^{10} k(k+1)(k+2)$.",
+   "a": "$6\\binom{13}{4} = 6 \\times 715 = 4{,}290$.",
+   "hint": "$k(k+1)(k+2) = 6\\binom{k+2}{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Three different numbers are chosen at random from $\\{1, \\dots, 10\\}$. Find the expected value of the smallest.",
+   "a": "Write the smallest value $m$ as $1 + 1 + \\dots + 1$ ($m$ ones), one for each $j \\le m$. Then the total of the smallest values over all choices equals the sum over $j = 1, \\dots, 8$ of the number of choices whose smallest is at least $j$, which is $\\binom{11-j}{3}$. So the total is $\\binom{10}{3} + \\binom{9}{3} + \\dots + \\binom{3}{3} = \\binom{11}{4} = 330$. There are $\\binom{10}{3} = 120$ choices, so the expected smallest is $\\frac{330}{120} = \\frac{11}{4}$.",
+   "hint": "Count the choices whose smallest element is at least $j$, for each $j$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\binom{n}{2} + \\binom{n+1}{2}$ is always a perfect square, and use the hockey stick to find $\\sum_{k=1}^{n} k^{2}$ in closed form.",
+   "a": "$\\binom{n}{2} + \\binom{n+1}{2} = \\frac{n(n-1) + (n+1)n}{2} = n^{2}$. So $\\sum_{k=1}^{n} k^{2} = \\sum \\left(\\binom{k}{2} + \\binom{k+1}{2}\\right) = \\binom{n+1}{3} + \\binom{n+2}{3}$, which simplifies to $\\frac{n(n+1)(2n+1)}{6}$.",
+   "hint": "Write each square as the sum of two consecutive triangular numbers."
+  }
+ ]
+}

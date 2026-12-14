@@ -1,0 +1,386 @@
+{
+ "unit": "MIC06",
+ "title": "Some harder counting problems",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Count line-ups where certain people are never side by side, using the gap method",
+  "Explain why sharing $n$ identical sweets among $k$ children can be done in $\\binom{n + k - 1}{k - 1}$ ways",
+  "Turn conditions like at least $2$ each or at most $5$ each into ordinary stars and bars problems",
+  "Decide whether the objects and the boxes are distinguishable, and count each of the four cases",
+  "Count grid paths that avoid a point, and committees with an at-least-one condition, without double counting"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit does not bring a brand new formula. Instead it shows how the tools you already own, used carefully, crack problems that look much harder. You need four things from earlier units.\n\nThe multiplication principle: independent choices multiply. Factorials: $n$ different objects line up in $n!$ ways. Combinations: choosing $k$ objects from $n$, with order ignored, can be done in $\\binom{n}{k}$ ways, for example $\\binom{6}{2} = 15$. Complements: sometimes it is easier to count what you do not want and subtract it from the total.\n\nHere is a quick warm-up that uses all of them. How many $3$-letter strings made from A, B, C contain at least one A? The total is $3^{3} = 27$. The strings with no A use only B and C: $2^{3} = 8$. So $27 - 8 = 19$ contain an A. Counting the strings with an A directly would need three cases (one A, two As, three As), and the complement saved the work.\n\nThe plan for this unit: keeping objects apart or together, then stars and bars, then limits on each box, then the four balls-in-boxes cases, then grid paths and committees with conditions, and finally how all this looks in contests. One idea per section; each one ends with a quick check so you can test yourself before moving on.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can you choose $3$ books from a shelf of $7$ different books?",
+     "answer": "35",
+     "hint": "Use $\\binom{7}{3}$.",
+     "explain": "$\\binom{7}{3} = \\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Keeping people apart: the gap method",
+   "body": "Problem: $4$ boys and $2$ girls stand in a row. In how many line-ups are the two girls not next to each other?\n\nThe trick is to place the people with no restriction first. Line up the $4$ boys: $4! = 24$ ways. Now look at the gaps they create, including the two ends:\n\n$$\\_\\ B\\ \\_\\ B\\ \\_\\ B\\ \\_\\ B\\ \\_$$\n\nThere are $5$ gaps. If each girl goes into a different gap, the girls can never touch, because there is always at least one boy between two different gaps. Choose $2$ of the $5$ gaps in $\\binom{5}{2} = 10$ ways, and put the girls in them in $2! = 2$ orders. Total: $24 \\times 10 \\times 2 = 480$.\n\nCheck with the complement. All line-ups: $6! = 720$. Line-ups where the girls are together: glue them into one block, so there are $5$ units to arrange, $5! = 120$ ways, times $2$ for the order inside the block, giving $240$. Then $720 - 240 = 480$. The two methods agree.\n\nWhy does the gap method beat the complement here? With three or more people to keep apart, the complement needs many overlapping cases, while the gap method stays one line long. In general, with $m$ unrestricted objects and $r$ objects to keep apart, there are $m + 1$ gaps, so you need $r \\le m + 1$.\n\nCommon slip: forgetting the two end gaps. With $4$ boys there are $5$ gaps, not $3$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$5$ boys and $3$ girls stand in a row with no two girls next to each other. How many line-ups are there?",
+     "answer": "14400",
+     "hint": "Line up the boys, then choose $3$ of the $6$ gaps and order the girls.",
+     "explain": "$5! \\times \\binom{6}{3} \\times 3! = 120 \\times 20 \\times 6 = 14{,}400$.",
+     "accept": [
+      "14,400"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$6$ friends sit in a row of $6$ chairs. In how many seatings are Ali and Bea side by side?",
+     "choices": [
+      "$120$",
+      "$240$",
+      "$480$",
+      "$720$"
+     ],
+     "answer": 1,
+     "explain": "Glue Ali and Bea into one block: $5$ units give $5! = 120$ orders, and the block can be Ali-Bea or Bea-Ali, so $120 \\times 2 = 240$. The answer $120$ forgets the order inside the block."
+    }
+   ]
+  },
+  {
+   "heading": "3. Choosing with no two neighbours",
+   "body": "A cousin of the gap method: how many ways are there to choose $3$ numbers from $1, 2, \\dots, 10$ so that no two chosen numbers are consecutive?\n\nThink of the $10$ numbers as $10$ seats. We choose $3$ seats (call them X) and leave $7$ seats empty (call them O). No two Xs may touch. Lay out the $7$ Os first. They make $8$ gaps, including both ends. Put each X in a different gap: $\\binom{8}{3} = 56$ ways. Each such choice gives exactly one valid set of numbers, and every valid set comes from exactly one choice of gaps. So the answer is $56$.\n\nIn general, choosing $k$ numbers from $1, \\dots, n$ with no two consecutive can be done in\n\n$$\\binom{n - k + 1}{k}$$\n\nways: the $n - k$ unchosen numbers make $n - k + 1$ gaps.\n\nSmall illustration you can list by hand: choose $2$ from $1, 2, 3, 4$ with no two consecutive. The formula gives $\\binom{3}{2} = 3$, and indeed the sets are $\\{1, 3\\}$, $\\{1, 4\\}$, $\\{2, 4\\}$.\n\nWhy it works: we built a perfect matching between the things we want (sets with gaps) and things we can count easily (choices of gaps). Building such a matching, called a bijection, is one of the most powerful habits in counting.\n\nCommon slip: using $n - k$ gaps instead of $n - k + 1$. Always count both ends.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Seats with elbow room",
+     "prompt": "$8$ chairs stand in a row. $3$ people sit down so that no two sit side by side. In how many ways can this happen if the people are different?",
+     "steps": [
+      "First choose which chairs are used. The $5$ empty chairs make $6$ gaps.",
+      "Choose $3$ of the $6$ gaps: $\\binom{6}{3} = 20$ sets of chairs.",
+      "The $3$ different people can fill the chosen chairs in $3! = 6$ orders.",
+      "Total: $20 \\times 6 = 120$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many ways are there to choose $4$ numbers from $1, 2, \\dots, 12$ with no two consecutive?",
+     "answer": "126",
+     "hint": "Use $\\binom{n - k + 1}{k}$ with $n = 12$, $k = 4$.",
+     "explain": "$\\binom{12 - 4 + 1}{4} = \\binom{9}{4} = 126$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Stars and bars: sharing identical things",
+   "body": "Problem: $7$ identical sweets are shared among $3$ children, Ali, Bea and Cai. A child may get none. In how many ways can this be done?\n\nThe sweets are identical, so all that matters is how many each child gets. Draw the $7$ sweets as stars and use $2$ bars to cut the row into $3$ parts: the first part is Ali's, the second Bea's, the third Cai's. For example\n\n$$\\star\\star \\mid \\star\\star\\star\\star \\mid \\star$$\n\nmeans $2$, $4$, $1$, and $\\mid \\star\\star\\star\\star\\star\\star\\star \\mid$ means $0$, $7$, $0$. Every sharing gives exactly one picture and every picture gives exactly one sharing.\n\nSo we count pictures: a row of $7 + 2 = 9$ symbols, of which $2$ are bars. Choose where the bars go: $\\binom{9}{2} = 36$.\n\nThe general rule: the number of ways to share $n$ identical objects among $k$ labelled boxes, empty boxes allowed, equals the number of whole-number solutions of $x_{1} + x_{2} + \\dots + x_{k} = n$ with every $x_{i} \\ge 0$, and it is\n\n$$\\binom{n + k - 1}{k - 1}.$$\n\nYou need $k - 1$ bars for $k$ boxes, not $k$. Tiny illustration: $2$ sweets, $2$ children gives $\\binom{3}{1} = 3$, namely $2 + 0$, $1 + 1$, $0 + 2$.\n\nCommon slip: using this formula when the objects are different. Seven different toys for $3$ children is $3^{7}$, because each toy picks its owner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions in non-negative whole numbers does $x + y + z + w = 10$ have?",
+     "answer": "286",
+     "hint": "$n = 10$ stars, $k - 1 = 3$ bars.",
+     "explain": "$\\binom{10 + 3}{3} = \\binom{13}{3} = 286$."
+    },
+    {
+     "type": "mcq",
+     "q": "$5$ identical apples are shared among $3$ children (a child may get none). How many ways?",
+     "choices": [
+      "$243$",
+      "$10$",
+      "$21$",
+      "$15$"
+     ],
+     "answer": 2,
+     "explain": "$5$ stars and $2$ bars: $\\binom{7}{2} = 21$. The answer $243 = 3^{5}$ would be right only if the apples were all different."
+    }
+   ]
+  },
+  {
+   "heading": "5. Limits on each box",
+   "body": "Real problems often say every child gets at least one, or no child gets more than five. Both reduce to plain stars and bars.\n\nLower limits: hand them out first. Share $10$ identical sweets among $3$ children so that each gets at least $1$. Give each child $1$ sweet now. That leaves $7$ sweets with no restriction: $\\binom{9}{2} = 36$. The same idea says that $x_{1} + \\dots + x_{k} = n$ has $\\binom{n - 1}{k - 1}$ solutions in positive whole numbers. If each child must get at least $2$, give out $6$ first, leaving $4$: $\\binom{6}{2} = 15$.\n\nUpper limits: use the complement. How many solutions does $x + y + z = 10$ have with each of $x, y, z$ between $0$ and $5$?\n\nStep 1, no upper limit: $\\binom{12}{2} = 66$.\nStep 2, remove the bad ones. If $x \\ge 6$, give $x$ six now: $4$ left, $\\binom{6}{2} = 15$ solutions. The same holds for $y$ and for $z$, so $3 \\times 15 = 45$ bad solutions.\nStep 3, can two variables both be at least $6$? That needs at least $12 > 10$, so no; nothing was removed twice.\nAnswer: $66 - 45 = 21$.\n\nIf two variables could be too big at once, you would have removed those solutions twice and would need to add them back. That is the start of inclusion-exclusion, which you will meet later.\n\nCommon slip: after handing out the minimums, forgetting to reduce $n$. The new total is $n$ minus everything already given.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Three dice that sum to 10",
+     "prompt": "In how many ordered ways can three dice show a total of $10$?",
+     "steps": [
+      "Each die shows $a, b, c$ with $1 \\le a, b, c \\le 6$ and $a + b + c = 10$.",
+      "Positive solutions with no upper limit: $\\binom{9}{2} = 36$.",
+      "Bad ones: some die shows $7$ or more. If $a \\ge 7$, write $a = 6 + a'$ with $a' \\ge 1$, so $a' + b + c = 4$ in positive numbers: $\\binom{3}{2} = 3$ ways. Times $3$ dice: $9$.",
+      "Two dice both at least $7$ would need $14 > 10$, impossible.",
+      "Answer: $36 - 9 = 27$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$12$ identical pens are shared among $4$ students so that each gets at least $2$. How many ways?",
+     "answer": "35",
+     "hint": "Hand out $8$ pens first.",
+     "explain": "After giving $2$ each, $4$ pens remain for $4$ students: $\\binom{4 + 3}{3} = \\binom{7}{3} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Balls in boxes: four different questions",
+   "body": "Put $4$ balls into $3$ boxes. The answer depends on two questions: can you tell the balls apart, and can you tell the boxes apart? Here are all four cases with $4$ balls and $3$ boxes, empty boxes allowed.\n\nDifferent balls, different boxes: each ball chooses its box, so $3^{4} = 81$.\n\nIdentical balls, different boxes: only the numbers in each box matter. Stars and bars: $\\binom{6}{2} = 15$.\n\nIdentical balls, identical boxes: only the list of box sizes matters, in any order. List them from largest: $4$; $3 + 1$; $2 + 2$; $2 + 1 + 1$. That is $4$ ways. These are partitions of $4$ into at most $3$ parts.\n\nDifferent balls, identical boxes: only which balls share a box matters. Count by the pattern of sizes. Pattern $4$: $1$ way. Pattern $3 + 1$: choose the lonely ball, $4$ ways. Pattern $2 + 2$: split $4$ balls into two unlabeled pairs, $\\frac{1}{2}\\binom{4}{2} = 3$ ways. Pattern $2 + 1 + 1$: choose the pair, $\\binom{4}{2} = 6$ ways. Total $1 + 4 + 3 + 6 = 14$.\n\nThe two cases with identical boxes have no neat general formula, so for small numbers we list patterns carefully, from the largest part down, so that nothing is missed or repeated.\n\nHow to remember it: before counting, say out loud which things have names. Names on the boxes mean order of boxes matters; names on the balls mean you track which ball went where.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$5$ different books are packed into $2$ identical boxes, and neither box may be empty. How many ways?",
+     "choices": [
+      "$30$",
+      "$32$",
+      "$16$",
+      "$15$"
+     ],
+     "answer": 3,
+     "explain": "With labelled boxes there are $2^{5} - 2 = 30$ ways with no empty box. Swapping the two identical boxes gives the same packing, so divide by $2$: $15$."
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can $6$ identical balls go into $3$ identical boxes (empty boxes allowed)?",
+     "answer": "7",
+     "hint": "List partitions of $6$ into at most $3$ parts, largest part first.",
+     "explain": "$6$; $5 + 1$; $4 + 2$; $4 + 1 + 1$; $3 + 3$; $3 + 2 + 1$; $2 + 2 + 2$. That is $7$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Paths and committees: subtract what you must avoid",
+   "body": "Grid paths. A bug walks from the corner $(0, 0)$ to $(4, 4)$ using only steps right (R) or up (U). Every path is a word with $4$ Rs and $4$ Us, so there are $\\binom{8}{4} = 70$ paths. Now suppose the point $(2, 2)$ is blocked. Paths through $(2, 2)$: $\\binom{4}{2} = 6$ ways to get there and $\\binom{4}{2} = 6$ ways to continue, so $36$. Paths avoiding it: $70 - 36 = 34$. The rule: paths through a point equal (paths to it) times (paths from it).\n\nCommittees with at least one. From $6$ men and $5$ women choose a committee of $4$ with at least one woman. A tempting count: pick one woman ($5$ ways), then any $3$ of the other $10$ people ($\\binom{10}{3} = 120$), giving $600$. This is far too big, because a committee with two women is counted once for each of them as the chosen woman. Use the complement: all committees $\\binom{11}{4} = 330$, minus committees with no woman $\\binom{6}{4} = 15$. Answer: $315$.\n\nCheck by cases: one woman $5 \\times 20 = 100$, two $10 \\times 15 = 150$, three $10 \\times 6 = 60$, four $5 \\times 1 = 5$. Total $315$.\n\nHow to remember it: when you see at least one, think complement first. When you see must pass through or must avoid, split the path at that point.\n\nCommon slip: picking a special member first and then picking the rest freely. That counts the same group several times.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many committees of $3$ can be chosen from $5$ men and $4$ women if at least one woman must serve?",
+     "answer": "74",
+     "hint": "Total minus all-male committees.",
+     "explain": "$\\binom{9}{3} - \\binom{5}{3} = 84 - 10 = 74$."
+    },
+    {
+     "type": "mcq",
+     "q": "A bug walks from $(0, 0)$ to $(3, 3)$ with unit steps right or up. How many paths go through $(1, 1)$?",
+     "choices": [
+      "$20$",
+      "$12$",
+      "$6$",
+      "$8$"
+     ],
+     "answer": 1,
+     "explain": "Paths to $(1, 1)$: $\\binom{2}{1} = 2$. Paths from $(1, 1)$ to $(3, 3)$: $\\binom{4}{2} = 6$. Multiply: $12$. The answer $20$ is all paths."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "On AMC 10 and AMC 12 papers, problems of this unit usually sit in the middle third: questions $10$ to $18$. They rarely say use stars and bars. Instead they hide it: how many ways can you buy $10$ doughnuts from $4$ flavours, or how many non-decreasing digit strings are there, or how many outcomes give a certain dice total.\n\nA strong routine for any such problem:\n\nFirst, translate. Write the problem as an equation like $x_{1} + x_{2} + x_{3} = n$, or as a row of objects with gaps, or as a path on a grid.\n\nSecond, ask which things are distinguishable. That decides between $k^{n}$, stars and bars, or listing patterns.\n\nThird, deal with limits: hand out minimums, subtract maximums.\n\nFourth, check with a small case you can list by hand. If your method says $3$ for a tiny case and you can list $4$, find the mistake before going on.\n\nExample of hidden stars and bars: how many $3$-digit numbers have digits that never decrease from left to right, such as $113$ or $259$? The first digit cannot be $0$, so no digit is $0$ (later digits are at least the first). A non-decreasing string is fixed by how many times each digit $1$ to $9$ is used, and those counts add up to $3$. So we share $3$ identical slots among $9$ digits: $\\binom{3 + 8}{8} = \\binom{11}{3} = 165$.\n\nAt olympiad level the same tools appear inside bigger arguments, for example circular versions of the gap method, or bijections between paths and sequences. The habit you are building, finding a picture that is easy to count, is exactly what those problems reward.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many $4$-digit numbers have digits that strictly increase from left to right, such as $1357$?",
+     "answer": "126",
+     "hint": "Each such number is just a choice of $4$ different digits; which digit can never appear?",
+     "explain": "$0$ cannot appear (it would have to be first). Any $4$ digits from $1$ to $9$ can be written in increasing order in exactly one way: $\\binom{9}{4} = 126$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the two end gaps when placing objects between others, so using $m - 1$ gaps instead of $m + 1$.",
+  "Using $k$ bars instead of $k - 1$ bars when sharing among $k$ boxes.",
+  "Using stars and bars for different objects, where the right count is $k^{n}$.",
+  "Handing out the minimum to each box but forgetting to reduce the number of objects left to share.",
+  "Counting at least one by choosing a special member first and then anyone, which counts groups several times.",
+  "Treating identical boxes as labelled, so that the same packing is counted once for each order of the boxes."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "$3$ boys and $2$ girls stand in a row so that the girls are not side by side. How many line-ups?",
+   "solution": "Line up the boys in $3! = 6$ ways. They make $4$ gaps. Choose $2$ gaps for the girls, $\\binom{4}{2} = 6$, and order the girls, $2$. Total $6 \\times 6 \\times 2 = 72$. Check: $5! - 4! \\times 2 = 120 - 48 = 72$.",
+   "steps": [
+    "Arrange the unrestricted people first: $3! = 6$.",
+    "Count gaps including the ends: $4$.",
+    "Choose and fill $2$ gaps: $\\binom{4}{2} \\times 2! = 12$.",
+    "Multiply: $6 \\times 12 = 72$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "In how many ways can $6$ identical marbles be shared between $3$ children if a child may get none?",
+   "solution": "Stars and bars with $6$ stars and $2$ bars: $\\binom{8}{2} = 28$.",
+   "steps": [
+    "Only the number each child gets matters.",
+    "Draw $6$ stars and $2$ bars in a row of $8$ symbols.",
+    "Choose the bar positions: $\\binom{8}{2} = 28$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many solutions in positive whole numbers does $a + b + c = 10$ have?",
+   "solution": "Give each variable $1$ first, leaving $7$ to share freely among $3$: $\\binom{9}{2} = 36$.",
+   "steps": [
+    "Positive means each is at least $1$.",
+    "Set $a = a' + 1$, and similarly for $b$ and $c$.",
+    "Then $a' + b' + c' = 7$ with $a', b', c' \\ge 0$.",
+    "Stars and bars: $\\binom{7 + 2}{2} = 36$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "From $6$ men and $5$ women, how many committees of $4$ include at least one woman?",
+   "solution": "All committees minus all-male ones: $\\binom{11}{4} - \\binom{6}{4} = 330 - 15 = 315$.",
+   "steps": [
+    "At least one suggests the complement.",
+    "All committees: $\\binom{11}{4} = 330$.",
+    "Committees with no woman: $\\binom{6}{4} = 15$.",
+    "Subtract: $315$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many paths with unit steps right or up go from $(0, 0)$ to $(4, 4)$ without passing through $(2, 2)$?",
+   "solution": "All paths $\\binom{8}{4} = 70$; paths through $(2, 2)$ are $\\binom{4}{2}^{2} = 36$; so $70 - 36 = 34$.",
+   "steps": [
+    "Each path is a word of $4$ Rs and $4$ Us: $\\binom{8}{4} = 70$.",
+    "To $(2, 2)$: $\\binom{4}{2} = 6$; from $(2, 2)$: $6$.",
+    "Through $(2, 2)$: $36$.",
+    "Avoiding: $70 - 36 = 34$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many solutions does $x + y + z = 10$ have in whole numbers with $0 \\le x, y, z \\le 5$?",
+   "solution": "Without the upper limit: $\\binom{12}{2} = 66$. If $x \\ge 6$: $\\binom{6}{2} = 15$, likewise for $y$ and $z$, so $45$ bad. Two variables cannot both be at least $6$. Answer $66 - 45 = 21$.",
+   "steps": [
+    "Count with no upper limit: $66$.",
+    "Remove solutions with $x \\ge 6$: give $x$ six, share $4$: $15$.",
+    "Same for $y$ and $z$: $45$ in total.",
+    "No overlaps since $12 > 10$.",
+    "Answer: $21$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ordered ways can three dice show a total of $10$?",
+   "solution": "Positive solutions of $a + b + c = 10$: $36$. Remove those with a die at least $7$: $3 \\times 3 = 9$. Answer $27$.",
+   "steps": [
+    "Write $a + b + c = 10$ with $1 \\le a, b, c \\le 6$.",
+    "Ignore the upper limit: $\\binom{9}{2} = 36$.",
+    "If $a \\ge 7$: $a' + b + c = 4$ in positives, $\\binom{3}{2} = 3$; times $3$ dice gives $9$.",
+    "Answer: $36 - 9 = 27$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can $4$ different balls be put into $3$ identical boxes (empty boxes allowed)?",
+   "solution": "Count by size pattern: $4$ gives $1$; $3 + 1$ gives $4$; $2 + 2$ gives $3$; $2 + 1 + 1$ gives $6$. Total $14$.",
+   "steps": [
+    "Boxes have no names, so only the grouping matters.",
+    "List size patterns: $4$, $3 + 1$, $2 + 2$, $2 + 1 + 1$.",
+    "Count groupings: $1$, $\\binom{4}{1} = 4$, $\\frac{1}{2}\\binom{4}{2} = 3$, $\\binom{4}{2} = 6$.",
+    "Add: $14$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In how many ways can $5$ different toys be given to $3$ children so that every child gets at least one toy?",
+   "solution": "All ways $3^{5} = 243$. Subtract those missing a given child, $2^{5} = 32$ each, so $96$. Ways missing two given children ($1$ each, $3$ pairs) were subtracted twice, so add back $3$. Answer $243 - 96 + 3 = 150$.",
+   "steps": [
+    "Each toy picks a child: $3^{5} = 243$.",
+    "Missing child A: $2^{5} = 32$; three children give $96$.",
+    "A distribution missing both A and B (all toys to C) was removed twice; there are $3$ such.",
+    "Add them back: $243 - 96 + 3 = 150$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$10$ chairs stand in a circle. In how many ways can $3$ chairs be chosen so that no two chosen chairs are next to each other?",
+   "solution": "Split on chair $1$. If chair $1$ is chosen, chairs $2$ and $10$ are not, and we pick $2$ non-adjacent chairs from the row $3, \\dots, 9$ of $7$ chairs: $\\binom{6}{2} = 15$. If chair $1$ is not chosen, pick $3$ non-adjacent from the row $2, \\dots, 10$ of $9$ chairs: $\\binom{7}{3} = 35$. Total $50$.",
+   "steps": [
+    "A circle has no ends, so break it by asking about chair $1$.",
+    "Chair $1$ chosen: $2$ more from a row of $7$, no neighbours: $\\binom{6}{2} = 15$.",
+    "Chair $1$ not chosen: $3$ from a row of $9$, no neighbours: $\\binom{7}{3} = 35$.",
+    "Total: $15 + 35 = 50$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many solutions in non-negative whole numbers does $x + y + z = 6$ have?",
+   "a": "$6$ stars and $2$ bars: $\\binom{8}{2} = 28$.",
+   "hint": "Use $\\binom{n + k - 1}{k - 1}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "$7$ people sit in a row. In how many seatings are Ali and Bea side by side?",
+   "a": "Glue them into a block: $6! \\times 2 = 1{,}440$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many ways can you put $4$ different letters into $3$ different mailboxes?",
+   "a": "Each letter picks a mailbox: $3^{4} = 81$."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions in positive whole numbers does $a + b + c + d = 8$ have?",
+   "a": "Give each $1$, share $4$ among $4$: $\\binom{7}{3} = 35$.",
+   "hint": "Hand out the minimum first."
+  },
+  {
+   "level": "Core",
+   "q": "How many arrangements of $3$ As and $5$ Bs in a row have no two As next to each other?",
+   "a": "The $5$ Bs make $6$ gaps; choose $3$ for the As: $\\binom{6}{3} = 20$.",
+   "hint": "The As are identical, so do not multiply by $3!$."
+  },
+  {
+   "level": "Core",
+   "q": "$6$ identical balls are put into $4$ different boxes with no box empty. How many ways?",
+   "a": "Give each box $1$ ball, share $2$ among $4$: $\\binom{5}{3} = 10$."
+  },
+  {
+   "level": "Core",
+   "q": "How many committees of $3$ can be chosen from $4$ teachers and $6$ students if at least one teacher must serve?",
+   "a": "$\\binom{10}{3} - \\binom{6}{3} = 120 - 20 = 100$.",
+   "hint": "Count committees with no teacher and subtract."
+  },
+  {
+   "level": "Advanced",
+   "q": "$10$ identical sweets are shared among $4$ children so that the first child gets at least $3$. How many ways?",
+   "a": "Give the first child $3$, share $7$ among $4$: $\\binom{10}{3} = 120$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$8$ chairs stand in a row. $3$ different people sit with no two side by side. How many ways?",
+   "a": "The $5$ empty chairs make $6$ gaps: $\\binom{6}{3} = 20$ chair sets, times $3! = 6$ orders: $120$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many $3$-digit numbers have digits that never decrease from left to right?",
+   "a": "No digit can be $0$. Share $3$ slots among the $9$ digits $1$ to $9$: $\\binom{11}{3} = 165$.",
+   "hint": "A non-decreasing string is fixed by how many of each digit it uses."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can $4$ identical balls go into $3$ identical boxes?",
+   "a": "Partitions of $4$ into at most $3$ parts: $4$, $3 + 1$, $2 + 2$, $2 + 1 + 1$. So $4$ ways."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ways are there to choose $4$ numbers from $1, 2, \\dots, 20$ with no two consecutive?",
+   "a": "The $16$ unchosen numbers make $17$ gaps: $\\binom{17}{4} = 2{,}380$.",
+   "hint": "Use $\\binom{n - k + 1}{k}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many solutions does $x + y + z = 12$ have in whole numbers with $0 \\le x, y, z \\le 6$?",
+   "a": "No limit: $\\binom{14}{2} = 91$. If $x \\ge 7$: share $5$, $\\binom{7}{2} = 21$; times $3$ gives $63$. Two at least $7$ needs $14 > 12$, impossible. Answer $91 - 63 = 28$.",
+   "hint": "Subtract solutions where one variable is $7$ or more."
+  }
+ ]
+}

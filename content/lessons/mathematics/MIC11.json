@@ -1,0 +1,348 @@
+{
+ "unit": "MIC11",
+ "title": "Expected value: a first look",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Describe expected value as the average result over many repeats",
+  "Compute expected values from a table of values and probabilities",
+  "Decide whether a game is fair by its expected gain",
+  "Use linearity of expectation to split a quantity into simple parts",
+  "Write a count as a sum of indicator variables and add their probabilities",
+  "Find the expected number of tries until a first success"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You know how to find probabilities (MIC07 to MIC10). Expected value answers a different question: if I repeat an experiment many times, what is the average result?\n\nPicture rolling a fair die 600 times. Each face shows up about 100 times, so the total is about $100 \\times (1 + 2 + 3 + 4 + 5 + 6) = 2{,}100$, and the average roll is about $2{,}100 \\div 600 = 3.5$. That number, 3.5, is the expected value of a die roll.\n\nNotice two things straight away. First, 3.5 is not a possible roll: the expected value is an average, not a prediction of one result. Second, the 600 cancelled out. We could have written the same calculation as\n\n$$3.5 = 1 \\cdot \\frac{1}{6} + 2 \\cdot \\frac{1}{6} + \\dots + 6 \\cdot \\frac{1}{6},$$\n\nwhich is each value times its probability, added up. That is the definition we will use.\n\nA quantity that takes a number value depending on chance is called a random variable, usually written with a capital letter like $X$. Its expected value is written $E[X]$. In this lesson you will learn the definition, then two powerful tools, linearity and indicator variables, that let you find expected values without listing every outcome, and finally expected waiting times. You need fractions and the basic probability rules from MIC08.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A fair coin is flipped. You get 2 points for heads and 0 points for tails. What is the expected number of points?",
+     "choices": [
+      "0",
+      "1",
+      "2",
+      "$\\frac{1}{2}$"
+     ],
+     "answer": 1,
+     "explain": "$2 \\cdot \\frac{1}{2} + 0 \\cdot \\frac{1}{2} = 1$. Over many flips you average one point per flip."
+    }
+   ]
+  },
+  {
+   "heading": "2. The definition: value times probability",
+   "body": "If $X$ can take the values $x_{1}, x_{2}, \\dots, x_{n}$ with probabilities $p_{1}, p_{2}, \\dots, p_{n}$, then\n\n$$E[X] = x_{1} p_{1} + x_{2} p_{2} + \\dots + x_{n} p_{n}.$$\n\nWhy? Imagine $N$ repeats. Value $x_{1}$ appears about $p_{1} N$ times, value $x_{2}$ about $p_{2} N$ times, and so on. The total is about $(x_{1} p_{1} + \\dots + x_{n} p_{n}) N$, and dividing by $N$ gives the formula.\n\nSmall illustration: a spinner has four equal sectors marked 0, 0, 2 and 10. The values are 0 with probability $\\frac{1}{2}$, 2 with probability $\\frac{1}{4}$ and 10 with probability $\\frac{1}{4}$. So\n\n$$E = 0 \\cdot \\frac{1}{2} + 2 \\cdot \\frac{1}{4} + 10 \\cdot \\frac{1}{4} = 3.$$\n\nWhen all outcomes are equally likely, the expected value is just the ordinary average of the values: add them up and divide by how many there are. For the spinner: $(0 + 0 + 2 + 10) \\div 4 = 3$, the same answer.\n\nHow to set it out: make a small table with one row per value, write its probability next to it, check that the probabilities add up to 1, then multiply across and add. The check that probabilities add to 1 catches most mistakes.\n\nCommon slip: averaging the different values without weighting them, such as averaging 0, 2 and 10 to get 4. The value 0 appears twice as often, so it must count twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A die has faces 1, 1, 2, 2, 3, 9. It is rolled once. What is the expected value of the roll?",
+     "answer": "3",
+     "hint": "All six faces are equally likely, so take the ordinary average of the six faces.",
+     "explain": "$(1 + 1 + 2 + 2 + 3 + 9) \\div 6 = 18 \\div 6 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Fair games and expected gain",
+   "body": "Expected value is the natural way to judge a game of chance. Work out the expected gain: what you win on average, minus what you pay. If the expected gain is 0 the game is called fair; if it is negative, you lose in the long run.\n\nExample: you pay 3 dollars to roll a die and win as many dollars as the number shown. Your average winnings are $E[\\text{roll}] = 3.5$ dollars, so your expected gain is $3.5 - 3 = 0.5$ dollars per game. Good for you, bad for the organiser.\n\nExample with rare big prizes: a ticket costs 2 dollars. One ticket in 100 wins 50 dollars and one in $1{,}000$ wins 500 dollars (no ticket wins both). Expected winnings are\n\n$$50 \\cdot \\frac{1}{100} + 500 \\cdot \\frac{1}{1000} = 0.5 + 0.5 = 1 \\text{ dollar},$$\n\nso the expected gain is $1 - 2 = -1$ dollar per ticket. The organiser keeps about half of all money spent.\n\nWhy does this matter even though one game is unpredictable? Because over many games the average result gets close to the expected value. That is why casinos, insurers and lotteries can plan on it.\n\nCommon slip: forgetting the cost, or subtracting it only in the winning case. Treat the gain as one random number, winnings minus cost, and the cost comes off every time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "You win 4 dollars if a fair coin shows heads and lose 1 dollar if it shows tails. What is your expected gain in dollars? Give a fraction or decimal.",
+     "answer": "3/2",
+     "hint": "Value times probability for both outcomes; a loss is a negative value.",
+     "explain": "$4 \\cdot \\frac{1}{2} + (-1) \\cdot \\frac{1}{2} = \\frac{3}{2}$, so 1.5 dollars per game.",
+     "accept": [
+      "1.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Linearity: expected values add",
+   "body": "Here is the most useful fact in the lesson. For any two random variables $X$ and $Y$,\n\n$$E[X + Y] = E[X] + E[Y].$$\n\nAlso $E[cX] = c \\, E[X]$ for any fixed number $c$. Together these are called linearity of expectation.\n\nIllustration: roll two dice. The expected sum is $3.5 + 3.5 = 7$. Without linearity you would list 36 outcomes and 11 possible sums; with it, one line. For three dice the expected sum is $3 \\times 3.5 = 10.5$.\n\nWhy is it true? Think of many repeats. The sum of all the $X + Y$ values equals the sum of all the $X$ values plus the sum of all the $Y$ values. Divide by the number of repeats and the averages add the same way.\n\nThe surprise is that linearity needs no independence. Draw two cards from a deck without replacement and let $X$ and $Y$ be the numbers of hearts on the first and second cards. These are dependent, yet $E[X + Y] = \\frac{1}{4} + \\frac{1}{4} = \\frac{1}{2}$ still holds, since by symmetry each card is a heart with probability $\\frac{1}{4}$.\n\nDo not stretch the rule to products. In general $E[XY] \\ne E[X] \\cdot E[Y]$ unless $X$ and $Y$ are independent. And $E[X^{2}]$ is usually not $(E[X])^{2}$: for a die, $E[X^{2}] = \\frac{91}{6} \\approx 15.17$, while $3.5^{2} = 12.25$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Five fair dice are rolled. What is the expected value of their sum?",
+     "choices": [
+      "15",
+      "17.5",
+      "21",
+      "30"
+     ],
+     "answer": 1,
+     "explain": "By linearity: $5 \\times 3.5 = 17.5$."
+    },
+    {
+     "type": "mcq",
+     "q": "For one fair die roll $X$, which statement is true?",
+     "choices": [
+      "$E[X^{2}] = 12.25$",
+      "$E[X^{2}] = \\frac{91}{6}$",
+      "$E[X^{2}] = 7$",
+      "$E[X^{2}] = 3.5$"
+     ],
+     "answer": 1,
+     "explain": "$E[X^{2}] = \\frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \\frac{91}{6}$. The value 12.25 is $(E[X])^{2}$, which is a different number."
+    }
+   ]
+  },
+  {
+   "heading": "5. Indicator variables: counting by adding",
+   "body": "Many questions ask for the expected number of times something happens: the expected number of sixes, of people in the right seat, of adjacent pairs that match. The trick is to split the count into many tiny pieces.\n\nAn indicator variable $I$ for an event $A$ equals 1 if $A$ happens and 0 if not. Its expected value is $1 \\cdot P(A) + 0 \\cdot (1 - P(A)) = P(A)$. So the expected value of an indicator is just a probability.\n\nNow any count is a sum of indicators: one for each thing that might be counted. By linearity,\n\n$$E[\\text{count}] = P(A_{1}) + P(A_{2}) + \\dots + P(A_{n}).$$\n\nExample: roll a die 12 times. Let $I_{k}$ be 1 if roll $k$ is a six. The number of sixes is $I_{1} + \\dots + I_{12}$, so its expected value is $12 \\cdot \\frac{1}{6} = 2$.\n\nExample where the events depend on each other: five letters are put at random into five addressed envelopes. Each letter lands in its own envelope with probability $\\frac{1}{5}$, so the expected number of correct letters is $5 \\cdot \\frac{1}{5} = 1$. The events are dependent (if four are right, the fifth must be), but linearity does not care. The answer is 1 for any number of letters.\n\nHow to remember it: \"expected count = sum of probabilities\". The hard part is only choosing what each indicator should count.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Matching pairs in coin flips",
+     "prompt": "A fair coin is flipped 10 times. What is the expected number of places where two neighbouring flips are both heads?",
+     "steps": [
+      "There are 9 neighbouring pairs: flips 1 and 2, flips 2 and 3, up to flips 9 and 10.",
+      "Let $I_{k}$ be 1 if flips $k$ and $k+1$ are both heads; $P = \\frac{1}{4}$.",
+      "The count is the sum of the 9 indicators, even though neighbouring pairs overlap.",
+      "Expected count: $9 \\cdot \\frac{1}{4} = \\frac{9}{4}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Twenty multiple-choice questions each have 5 choices. A student guesses every answer at random. What is the expected number of correct answers?",
+     "answer": "4",
+     "hint": "One indicator per question.",
+     "explain": "Each question is right with probability $\\frac{1}{5}$, so the expected number is $20 \\cdot \\frac{1}{5} = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Expected waiting time",
+   "body": "How many times must you roll a die, on average, to get the first six? Each roll succeeds with probability $\\frac{1}{6}$, and the answer turns out to be 6. Here is a neat way to see it that works in many problems.\n\nLet $E$ be the expected number of rolls. Make the first roll. With probability $\\frac{1}{6}$ it is a six and you are done after 1 roll. With probability $\\frac{5}{6}$ it is not, and you are back where you started, having used 1 roll. So\n\n$$E = 1 + \\frac{5}{6} E.$$\n\nSolve: $\\frac{1}{6} E = 1$, so $E = 6$.\n\nThe same argument with success probability $p$ gives $E = 1 + (1 - p) E$, so\n\n$$E = \\frac{1}{p}.$$\n\nA fair coin needs 2 flips on average to show heads; a test that passes with probability $\\frac{1}{3}$ needs 3 tries on average; rolling until you get an even number needs 2 rolls.\n\nWhy can we say \"back where you started\"? Because the die has no memory. Earlier failures do not change later rolls, so after a failure the future looks exactly like the beginning. This is the key step, and it only works when the tries are independent with the same success probability.\n\nCommon slip: answering $\\frac{1}{p} - 1$. That is the expected number of failures before the first success, not the number of tries including the success.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Setting up the waiting equation",
+     "prompt": "A biased coin shows heads with probability $\\frac{1}{3}$. Find the expected number of flips until the first head.",
+     "steps": [
+      "Let $E$ be the expected number of flips.",
+      "The first flip is always used. With probability $\\frac{2}{3}$ it is tails and the situation restarts.",
+      "So $E = 1 + \\frac{2}{3} E$.",
+      "Then $\\frac{1}{3} E = 1$, so $E = 3$, which matches $\\frac{1}{p}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A fair die is rolled until an even number appears. What is the expected number of rolls?",
+     "answer": "2",
+     "hint": "What is the probability that one roll is even?",
+     "explain": "Each roll is even with probability $\\frac{1}{2}$, so $E = \\frac{1}{1/2} = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Expected value questions appear on almost every AMC 12 and on many AMC 10 papers. Linearity with indicators is the single most common trick, and it often makes an AMC 12 problem 15 to 20 a two-line solution. Signs that it applies: the question asks for an expected number of something (pairs, fixed points, distinct values, runs), and the full distribution of that number looks horrible.\n\nExample: three dice are rolled. What is the expected number of different values showing? Use one indicator for each face value $v$ from 1 to 6: it is 1 if $v$ appears on at least one die. By the complement rule from MIC08,\n\n$$P(v \\text{ appears}) = 1 - \\left(\\frac{5}{6}\\right)^{3} = \\frac{91}{216}.$$\n\nSo the expected number of different values is $6 \\cdot \\frac{91}{216} = \\frac{91}{36}$, about 2.53. Listing all 216 outcomes would give the same answer, much more slowly.\n\nAnother classic: in 10 coin flips, a run is a maximal block of equal flips, so HHTHH has 3 runs. The number of runs is 1 plus the number of places where a flip differs from the next. Each of the 9 places differs with probability $\\frac{1}{2}$, so the expected number of runs is $1 + \\frac{9}{2} = \\frac{11}{2}$.\n\nAt olympiad level expected values combine with the waiting-time equations into systems of equations (one unknown per state), and with symmetry arguments like those in MIC09. The skills here are exactly the foundations for those.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A fair coin is flipped 12 times. What is the expected number of times that a head is immediately followed by a tail?",
+     "choices": [
+      "$\\frac{11}{4}$",
+      "3",
+      "$\\frac{11}{2}$",
+      "6"
+     ],
+     "answer": 0,
+     "explain": "There are 11 neighbouring pairs, and each is HT with probability $\\frac{1}{4}$, so the expected count is $\\frac{11}{4}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating the expected value as the most likely result, even when it is not a possible value at all.",
+  "Averaging the possible values without weighting them by their probabilities.",
+  "Believing linearity needs the quantities to be independent, and so giving up on dependent counts.",
+  "Assuming E of a product or of a square equals the product or square of the expected values.",
+  "Subtracting the entry cost only in the winning case instead of every time.",
+  "Giving 1/p minus 1 for the expected number of tries until the first success."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A fair die is rolled. What is the expected value of the number shown?",
+   "solution": "Each face has probability $\\frac{1}{6}$, so $E = \\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \\frac{21}{6} = \\frac{7}{2}$.",
+   "steps": [
+    "The six faces are equally likely.",
+    "So the expected value is the plain average of 1 to 6.",
+    "$\\frac{21}{6} = \\frac{7}{2} = 3.5$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A spinner has four equal sectors marked 0, 0, 2 and 10 points. What is the expected score of one spin?",
+   "solution": "$E = \\frac{0 + 0 + 2 + 10}{4} = 3$.",
+   "steps": [
+    "The four sectors are equally likely.",
+    "Count the 0 twice, since it appears on two sectors.",
+    "$E = \\frac{12}{4} = 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two fair dice are rolled. What is the expected value of their sum?",
+   "solution": "By linearity, $E[X + Y] = 3.5 + 3.5 = 7$.",
+   "steps": [
+    "Let X and Y be the two dice.",
+    "$E[X] = E[Y] = 3.5$.",
+    "Linearity: $E[X + Y] = 7$, with no need to list the 36 outcomes."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A ticket costs 2 dollars. One ticket in 100 wins 50 dollars and one in 1,000 wins 500 dollars. What is the expected gain per ticket?",
+   "solution": "Expected winnings are $50 \\cdot \\frac{1}{100} + 500 \\cdot \\frac{1}{1000} = 1$ dollar, so the expected gain is $1 - 2 = -1$ dollar.",
+   "steps": [
+    "Small prize: $50 \\cdot \\frac{1}{100} = 0.5$.",
+    "Big prize: $500 \\cdot \\frac{1}{1000} = 0.5$.",
+    "Expected winnings: 1 dollar.",
+    "Subtract the cost: expected gain is minus 1 dollar per ticket."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A fair die is rolled 12 times. What is the expected number of sixes?",
+   "solution": "Each roll is a six with probability $\\frac{1}{6}$, so the expected number of sixes is $12 \\cdot \\frac{1}{6} = 2$.",
+   "steps": [
+    "Use one indicator for each roll: 1 if it is a six.",
+    "Each indicator has expected value $\\frac{1}{6}$.",
+    "Add 12 of them: $E = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A fair die is rolled until the first six. What is the expected number of rolls?",
+   "solution": "Let $E$ be the answer. After one roll, with probability $\\frac{5}{6}$ we start over, so $E = 1 + \\frac{5}{6} E$, giving $E = 6$.",
+   "steps": [
+    "Let $E$ be the expected number of rolls.",
+    "The first roll is always used.",
+    "With probability $\\frac{5}{6}$ it fails and the future looks like the start.",
+    "$E = 1 + \\frac{5}{6} E$, so $\\frac{1}{6} E = 1$ and $E = 6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Five letters are placed at random into five addressed envelopes, one letter per envelope. What is the expected number of letters in the correct envelope?",
+   "solution": "Each letter is correct with probability $\\frac{1}{5}$. By linearity the expected number is $5 \\cdot \\frac{1}{5} = 1$.",
+   "steps": [
+    "Use one indicator per letter: 1 if it is in its own envelope.",
+    "By symmetry each letter is equally likely to be in any envelope, so $P = \\frac{1}{5}$.",
+    "The indicators are dependent, but linearity still works.",
+    "$E = 5 \\cdot \\frac{1}{5} = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A fair coin is flipped 10 times. What is the expected number of places where two neighbouring flips are both heads?",
+   "solution": "There are 9 neighbouring pairs, each HH with probability $\\frac{1}{4}$, so the expected number is $\\frac{9}{4}$.",
+   "steps": [
+    "List the neighbouring pairs: 9 of them.",
+    "Each pair is HH with probability $\\frac{1}{4}$.",
+    "Linearity: $9 \\cdot \\frac{1}{4} = \\frac{9}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Three fair dice are rolled. What is the expected number of different values that show?",
+   "solution": "For each value $v$ from 1 to 6, $P(v \\text{ shows}) = 1 - \\left(\\frac{5}{6}\\right)^{3} = \\frac{91}{216}$. Adding six of these gives $\\frac{91}{36}$.",
+   "steps": [
+    "Use one indicator for each possible value 1 to 6.",
+    "A value fails to show with probability $\\left(\\frac{5}{6}\\right)^{3} = \\frac{125}{216}$.",
+    "So it shows with probability $\\frac{91}{216}$.",
+    "Expected number of values: $6 \\cdot \\frac{91}{216} = \\frac{91}{36} \\approx 2.53$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A bag has 3 red and 2 blue balls. They are drawn one at a time without replacement. What is the expected position of the first blue ball?",
+   "solution": "Each red ball comes before both blue balls with probability $\\frac{1}{3}$, so the expected number of reds before the first blue is $3 \\cdot \\frac{1}{3} = 1$, and the first blue is expected at position 2.",
+   "steps": [
+    "The position of the first blue is 1 plus the number of reds before it.",
+    "Use one indicator per red ball: 1 if it comes before both blues.",
+    "Among that red ball and the two blues, each is equally likely to be first, so $P = \\frac{1}{3}$.",
+    "Expected reds before the first blue: $3 \\cdot \\frac{1}{3} = 1$.",
+    "Expected position: 1 + 1 = 2."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A die has faces 1, 1, 2, 2, 3, 9. What is the expected value of one roll?",
+   "a": "$\\frac{1 + 1 + 2 + 2 + 3 + 9}{6} = \\frac{18}{6} = 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "You win 4 dollars if a fair coin shows heads and lose 1 dollar if it shows tails. What is your expected gain?",
+   "a": "$4 \\cdot \\frac{1}{2} - 1 \\cdot \\frac{1}{2} = \\frac{3}{2}$ dollars."
+  },
+  {
+   "level": "Foundation",
+   "q": "A number is chosen at random from 2, 4, 6, 8, 10. What is its expected value?",
+   "a": "The plain average: $\\frac{30}{5} = 6$."
+  },
+  {
+   "level": "Core",
+   "q": "Three fair dice are rolled. What is the expected value of their sum?",
+   "a": "By linearity, $3 \\times 3.5 = \\frac{21}{2}$.",
+   "hint": "Each die contributes 3.5."
+  },
+  {
+   "level": "Core",
+   "q": "Twenty multiple-choice questions each have 5 choices, and a student guesses each at random. What is the expected number of correct answers?",
+   "a": "$20 \\cdot \\frac{1}{5} = 4$.",
+   "hint": "One indicator per question."
+  },
+  {
+   "level": "Core",
+   "q": "A game costs 3 dollars. You roll a fair die and win as many dollars as the number shown. What is your expected gain?",
+   "a": "Expected winnings 3.5 dollars, so the expected gain is $3.5 - 3 = \\frac{1}{2}$ dollar."
+  },
+  {
+   "level": "Core",
+   "q": "A biased coin shows heads with probability $\\frac{1}{3}$. What is the expected number of flips until the first head?",
+   "a": "$E = 1 + \\frac{2}{3} E$, so $E = 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A fair die is rolled until an even number appears. What is the expected number of rolls?",
+   "a": "Success probability $\\frac{1}{2}$ per roll, so $E = 2$.",
+   "hint": "Use the waiting-time formula."
+  },
+  {
+   "level": "Advanced",
+   "q": "Six people throw their hats in a pile and each takes one at random. What is the expected number of people who get their own hat?",
+   "a": "Each person gets their own hat with probability $\\frac{1}{6}$, so the expected number is $6 \\cdot \\frac{1}{6} = 1$.",
+   "hint": "One indicator per person."
+  },
+  {
+   "level": "Advanced",
+   "q": "A fair coin is flipped 12 times. What is the expected number of times a head is immediately followed by a tail?",
+   "a": "11 neighbouring pairs, each HT with probability $\\frac{1}{4}$: $\\frac{11}{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Two fair dice are rolled. What is the expected value of the larger of the two numbers?",
+   "a": "The larger number is $k$ in $2k - 1$ of the 36 outcomes. So $E = \\frac{1 \\cdot 1 + 2 \\cdot 3 + 3 \\cdot 5 + 4 \\cdot 7 + 5 \\cdot 9 + 6 \\cdot 11}{36} = \\frac{161}{36} \\approx 4.47$.",
+   "hint": "Count the outcomes where the larger number is exactly k: both dice are at most k, but not both at most k minus 1."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A fair die is rolled 6 times. What is the expected number of different values that appear?",
+   "a": "Each value appears with probability $1 - \\left(\\frac{5}{6}\\right)^{6}$. So $E = 6\\left(1 - \\frac{15625}{46656}\\right) = \\frac{31031}{7776} \\approx 3.99$.",
+   "hint": "One indicator for each face value."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Four boys and four girls stand in a row in random order. What is the expected number of neighbouring pairs made of one boy and one girl?",
+   "a": "There are 7 neighbouring pairs. A given pair is mixed with probability $\\frac{4}{8} \\cdot \\frac{4}{7} \\cdot 2 = \\frac{4}{7}$. So $E = 7 \\cdot \\frac{4}{7} = 4$.",
+   "hint": "Find the probability that two given neighbouring places hold one boy and one girl."
+  }
+ ]
+}
