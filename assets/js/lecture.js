@@ -22,6 +22,8 @@ function build(lesson, unit) {
     (sec.blocks || []).forEach(b => {
       if (b.type === "reveal") S.push({kind: "steps", h: b.title || "Step by step", body: b.prompt || "", steps: b.steps || [], say: spoken(b.prompt || "")});
       if (b.type === "check") S.push({kind: "pause", h: "Pause and try", body: b.q, answer: (b.explain || "Answer: " + b.answer), say: "Pause the lecture and try this. " + spoken(b.q)});
+      if (b.type === "chess") S.push({kind: "pause", h: b.solution && b.solution.length ? "Find the move" : "Look at the position", body: b.prompt || "", fen: b.fen, orientation: b.orientation, arrows: b.arrows, highlight: b.highlight,
+        answer: b.solution && b.solution.length ? "Solution: " + b.solution.join(" ") + (b.explain ? ". " + b.explain : "") : (b.explain || "Now play it out on the board in the lesson."), say: "Pause and look at the board. " + spoken(b.prompt || "")});
       if (b.type === "mcq") S.push({kind: "pause", h: "Pause and choose", body: b.q, list: b.choices, answer: `Answer: ${b.choices[b.answer]}. ${b.explain || ""}`, say: "Pause and choose. " + spoken(b.q) + " " + b.choices.map((c, i) => `Option ${i + 1}: ${spoken(c)}.`).join(" ")});
     });
   });
@@ -47,10 +49,12 @@ function open(lesson, unit, rich, typeset) {
     const s = S[i]; let h = `<div class="lec-kicker">${esc(s.kind === "pause" ? "Your turn" : s.kind === "steps" ? "Work it through" : "Lecture")}</div><h2>${esc(s.h)}</h2>`;
     if (s.sub) h += `<p class="lec-sub">${esc(s.sub)}</p>`;
     if (s.body) h += `<div class="lec-body">${rich(s.body)}</div>`;
+    if (s.fen) h += `<div class="lec-board"></div>`;
     if (s.list) h += `<ul class="lec-list">${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     if (s.kind === "steps") h += `<ol class="lec-steps">${s.steps.map((x, k) => `<li ${k < step ? "" : "hidden"}>${esc(x)}</li>`).join("")}</ol>${step < s.steps.length ? `<p class="lec-hint">Press Next to see step ${step + 1} of ${s.steps.length}.</p>` : ""}`;
     if (s.kind === "pause") h += step ? `<div class="lec-ans">${esc(s.answer)}</div>` : `<p class="lec-hint">Try it, then press Next to see the answer.</p>`;
     slideEl.innerHTML = h; typeset(slideEl);
+    if (s.fen && window.GAChess) try { GAChess.render(slideEl.querySelector(".lec-board"), s.fen, {orientation: s.orientation, arrows: s.arrows, highlight: s.highlight}); } catch (e) { console.warn(e); }
     count.textContent = `${i + 1} / ${S.length}`; barI.style.width = (100 * (i + 1) / S.length) + "%";
   }
   const inner = () => { const s = S[i]; return s.kind === "steps" ? s.steps.length : s.kind === "pause" ? 1 : 0; };
