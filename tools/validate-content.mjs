@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
 const curriculum = readJson("../content/curriculum.v1.json");
@@ -9,6 +10,7 @@ const lessonData = {lessons: (lessonIndex.lessons || []).map(e => e.file ? readJ
 const resourceData = readJson("../content/resources.v1.json");
 const advancedData = readJson("../content/advanced-modules.v1.json");
 
+const { Game: ChessGame } = createRequire(import.meta.url)("../assets/js/chess-rules.js");
 const errors = [];
 const warn = [];
 const knownStages = new Set(["Foundation", "Core", "Advanced", "Olympiad", "Competition", "University"]);
@@ -104,6 +106,26 @@ if (!Array.isArray(lessons)) {
     }
     if (Array.isArray(lesson.sections) && lesson.sections.some(x => !x.heading || !x.body)) {
       errors.push(`Lesson ${lesson.unit} contains a section without a heading or body.`);
+    }
+    // Interactive blocks inside sections: check, mcq, reveal, widget and chess.
+    for (const section of Array.isArray(lesson.sections) ? lesson.sections : []) {
+      for (const block of section.blocks || []) {
+        const where = `Lesson ${lesson.unit} block (${block.type})`;
+        if (block.type === "check") { if (!block.q || block.answer === undefined || block.answer === "") errors.push(`${where} needs q and answer.`); }
+        else if (block.type === "mcq") { if (!block.q || !Array.isArray(block.choices) || block.choices.length < 2 || !Number.isInteger(block.answer) || block.answer < 0 || block.answer >= block.choices.length) errors.push(`${where} has invalid choices or answer index.`); }
+        else if (block.type === "reveal") { if (!Array.isArray(block.steps) || !block.steps.length) errors.push(`${where} needs steps.`); }
+        else if (block.type === "widget") { if (!block.name) errors.push(`${where} needs a widget name.`); }
+        else if (block.type === "chess") {
+          let game = null;
+          try { game = new ChessGame(block.fen); } catch (error) { errors.push(`${where} has an invalid FEN: ${error.message}`); }
+          if (game && block.solution !== undefined && !Array.isArray(block.solution)) errors.push(`${where} solution must be an array of moves.`);
+          if (game && Array.isArray(block.solution)) {
+            for (const move of block.solution) if (!game.move(move)) { errors.push(`${where}: move ${move} is not legal.`); break; }
+            if (block.mateIn && !game.isCheckmate()) errors.push(`${where}: solution does not end in checkmate.`);
+          }
+          if (block.orientation && !["white", "black"].includes(block.orientation)) errors.push(`${where} orientation must be white or black.`);
+        } else errors.push(`${where}: unknown block type.`);
+      }
     }
     if (Array.isArray(lesson.examples) && lesson.examples.some(x => !x.prompt || !x.solution)) {
       errors.push(`Lesson ${lesson.unit} contains an incomplete worked example.`);

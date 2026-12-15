@@ -12,6 +12,16 @@
     return '<pre class="archive-board" aria-label="Chess position">' + rows.map((r, i) => (8 - i) + " " + r).join("\n") + "\n  a b c d e f g h</pre>";
   };
 
+  // Interactive board when the chess module is loaded: a playable puzzle if the record has a solution line, else a static position.
+  const chessHost = (k) => window.GAChess && window.GAChessRules ? '<div class="archive-chess" data-k="' + k + '"></div>' : "";
+  const mountChess = (host, p) => {
+    const c = p.chess;
+    try {
+      if (p.has_solution && c.solution_uci && c.solution_uci.length) GAChess.puzzle(host, { fen: c.fen, solution: c.solution_uci, mateIn: c.mate_in, orientation: c.side_to_move === "black" ? "black" : "white" });
+      else GAChess.render(host, c.fen, { orientation: c.side_to_move === "black" ? "black" : "white" });
+    } catch (e) { console.warn(e); host.outerHTML = board(c.fen); }
+  };
+
   const loadShard = file => {
     if (!cache.has(file)) cache.set(file, fetch(file).then(r => { if (!r.ok) throw Error("Archive shard unavailable"); return r.json(); }));
     return cache.get(file);
@@ -30,7 +40,7 @@
     (w.check ? "<p><b>Check:</b> " + esc(w.check) + "</p>" : "") +
     (w.trap ? "<p><b>Common trap:</b> " + esc(w.trap) + "</p>" : "") + "</details>";
 
-  const card = p => {
+  const card = (p, k) => {
     const src = p.source || {};
     const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
     const tagHtml = '<div class="tags" style="margin:0 0 8px">' + tags.map(t => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>";
@@ -41,7 +51,7 @@
         (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">' + (own ? "Official wording ↗" : "Open the statement ↗") + "</a>" : "") +
         (p.walkthrough ? walk(p.walkthrough) : "") + "</div>";
     }
-    const stmt = p.chess ? '<p class="q">' + esc(p.statement.split(" Position")[0]) + "</p>" + board(p.chess.fen) : '<p class="q">' + esc(p.statement) + "</p>";
+    const stmt = p.chess ? '<p class="q">' + esc(p.statement.split(" Position")[0]) + "</p>" + (chessHost(k) || board(p.chess.fen)) : '<p class="q">' + esc(p.statement) + "</p>";
     const hints = p.hints && p.hints.length ? "<details><summary>Hint</summary><p>" + esc(p.hints.join(" ")) + "</p></details>" : "";
     const sol = p.has_solution ? "<details><summary>Solution</summary><p>" + (p.answer ? "<b>Answer:</b> " + esc(p.answer) + ". " : "") + esc(p.solution) + "</p></details>" : "";
     return '<div class="ex">' + tagHtml + stmt + hints + sol + "</div>";
@@ -62,7 +72,9 @@
       (kind === "all" || (kind === "full" && p.full_text) || (kind === "link" && !p.full_text) || (kind === "walk" && p.walkthrough) || (kind === "original" && p.source.type.startsWith("academy"))) &&
       (!q || [p.id, p.title, p.statement, p.competition, p.competition_style, p.source.competition, p.source.year, ...(p.topics || [])].filter(Boolean).join(" ").toLowerCase().includes(q)));
     count.textContent = matches.length.toLocaleString() + " matching · " + manifest.total_records.toLocaleString() + " in the archive" + (matches.length > 30 ? " · showing the first 30" : "");
-    out.innerHTML = matches.slice(0, 30).map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
+    const shown = matches.slice(0, 30);
+    out.innerHTML = shown.map(card).join("") || '<div class="empty">Nothing matches these filters.</div>';
+    out.querySelectorAll(".archive-chess").forEach(h => mountChess(h, shown[+h.dataset.k]));
   }
 
   // Visible counts: per track (past problems vs academy originals) and per competition and year.

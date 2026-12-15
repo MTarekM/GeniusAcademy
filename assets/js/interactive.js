@@ -1,5 +1,6 @@
 /* Genius Academy interactive lesson blocks.
-   A lesson section may carry "blocks": check, mcq, reveal and widget.
+   A lesson section may carry "blocks": check, mcq, reveal, widget and chess.
+   chess: {type:"chess", fen, prompt, solution:[SAN moves, optional], orientation, mateIn, highlight, arrows, explain}
    window.GAIX.render(blocks) returns HTML; window.GAIX.bind(root) wires it up. */
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -27,6 +28,7 @@
     reveal: b => `<div class="ix ix-reveal" data-ix="reveal" data-i="${n}"><div class="ix-kicker">${esc(b.title || "Step by step")}</div>
       ${b.prompt ? `<p class="ix-q">${esc(b.prompt)}</p>` : ""}<ol class="ix-steps">${b.steps.map((s, i) => `<li ${i ? "hidden" : ""}>${para(s)}</li>`).join("")}</ol>
       <button class="btn small" type="button">Next step (1 of ${b.steps.length})</button></div>`,
+    chess: b => `<div class="ix ix-chess" data-ix="chess" data-i="${n}"><div class="ix-kicker">${b.solution && b.solution.length ? "Your move" : "Position"}</div>${b.prompt ? `<p class="ix-q">${esc(b.prompt)}</p>` : ""}<div class="ix-board"></div>${b.explain ? `<div class="ix-explain" hidden>${para(b.explain)}</div>` : ""}</div>`,
     widget: b => `<div class="ix ix-widget" data-ix="widget" data-w="${esc(b.name)}" data-i="${n}"><div class="ix-kicker">Explore</div>${b.caption ? `<p class="ix-q">${esc(b.caption)}</p>` : ""}<div class="ix-stage"></div></div>`
   };
   const store = [];
@@ -54,6 +56,13 @@
       } else if (el.dataset.ix === "reveal") {
         const lis = [...el.querySelectorAll("li")], btn = el.querySelector("button"); let k = 1;
         btn.onclick = () => { if (k < lis.length) lis[k++].hidden = false; btn.textContent = k < lis.length ? `Next step (${k} of ${lis.length})` : "All steps shown"; btn.disabled = k >= lis.length; };
+      } else if (el.dataset.ix === "chess") {
+        const stage = el.querySelector(".ix-board");
+        if (!window.GAChess || !window.GAChessRules) { stage.textContent = "Position (FEN): " + b.fen; return; }
+        if (b.solution && b.solution.length) GAChess.puzzle(stage, {fen: b.fen, solution: b.solution, orientation: b.orientation, mateIn: b.mateIn, onResult: r => {
+          if (r.first) document.dispatchEvent(new CustomEvent("ga:answer", {detail: {ok: r.ok}}));
+          if (r.solved && ex) ex.hidden = false; }});
+        else { GAChess.render(stage, b.fen, {orientation: b.orientation, highlight: b.highlight, arrows: b.arrows}); if (ex) ex.hidden = false; }
       } else if (el.dataset.ix === "widget") {
         const w = WIDGETS[el.dataset.w]; if (w) w(el.querySelector(".ix-stage"), b); else el.querySelector(".ix-stage").textContent = "This diagram is not available.";
       }
