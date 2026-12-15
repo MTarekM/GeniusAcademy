@@ -1,0 +1,380 @@
+{
+ "unit": "MPC11",
+ "title": "Exponential form II",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Know that the $n$-th roots of unity $1, \\omega, \\dots, \\omega^{n-1}$ add to $0$ and that $z^{n} - 1 = \\prod_{k=0}^{n-1}(z - \\omega^{k})$",
+  "Use $\\cos\\theta = \\frac{z + z^{-1}}{2}$ with $z = e^{i\\theta}$ to reduce powers of cosine",
+  "Sum $\\sum \\cos k\\theta$ and $\\sum \\sin k\\theta$ as the real and imaginary parts of a geometric series",
+  "Find exact values such as $\\cos 72^{\\circ} = \\frac{\\sqrt{5} - 1}{4}$ from roots of unity",
+  "Apply the roots-of-unity filter to sums like $\\binom{n}{0} + \\binom{n}{3} + \\binom{n}{6} + \\dots$",
+  "Compute $\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$ and use rotations $c + (z - c)e^{i\\varphi}$ in geometry"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need everything from the previous unit: Euler's formula $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$, multiplication by adding angles, De Moivre's theorem, and the $n$-th roots of a complex number. You also need the geometric series formula\n\n$$1 + r + r^{2} + \\dots + r^{n-1} = \\frac{r^{n} - 1}{r - 1} \\quad (r \\ne 1)$$\n\nVieta's formulas (the sum of the roots of $z^{n} + a_{n-1}z^{n-1} + \\dots$ is $-a_{n-1}$), and the binomial theorem.\n\nThe previous unit showed how to compute with exponential form. This unit shows how contest problems use it. The star of the show is the set of $n$-th roots of unity, the solutions of $z^{n} = 1$:\n\n$$1, \\ \\omega, \\ \\omega^{2}, \\ \\dots, \\ \\omega^{n-1}, \\qquad \\omega = e^{2\\pi i/n}$$\n\nThey sit at the corners of a regular $n$-gon on the unit circle. Many questions about regular polygons, about sums of cosines, and even about binomial coefficients turn into short computations with these numbers.\n\nPlan: properties of roots of unity (section 2); cosine and sine as $z \\pm z^{-1}$ (section 3); trigonometric sums (section 4); exact values (section 5); the filter (section 6); products (section 7); geometry and contest problems (section 8).\n\nWarm-up: the cube roots of unity are $1$ and $-\\frac{1}{2} \\pm \\frac{\\sqrt{3}}{2}i$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions does $z^{8} = 1$ have?",
+     "answer": "8",
+     "hint": "Every nonzero number has $n$ different $n$-th roots.",
+     "explain": "The $8$ solutions are $e^{2\\pi ik/8}$ for $k = 0, \\dots, 7$, the corners of a regular octagon."
+    }
+   ]
+  },
+  {
+   "heading": "2. Roots of unity and their sum",
+   "body": "Let $\\omega = e^{2\\pi i/n}$. Its powers $\\omega^{k} = e^{2\\pi ik/n}$ are all the $n$-th roots of unity, and powers repeat with period $n$: $\\omega^{n} = 1$, so $\\omega^{m}$ depends only on the remainder of $m$ on division by $n$.\n\nFact 1: the roots of unity add to zero (for $n \\ge 2$):\n\n$$1 + \\omega + \\omega^{2} + \\dots + \\omega^{n-1} = 0$$\n\nWhy: by the geometric series formula the sum is $\\frac{\\omega^{n} - 1}{\\omega - 1} = \\frac{0}{\\omega - 1} = 0$. Picture: the corners of a regular polygon balance perfectly around the centre.\n\nFact 2: since the roots of $z^{n} - 1$ are exactly the $\\omega^{k}$,\n\n$$z^{n} - 1 = (z - 1)(z - \\omega)(z - \\omega^{2}) \\cdots (z - \\omega^{n-1})$$\n\nFact 1 is also Vieta: $z^{n} - 1$ has no $z^{n-1}$ term, so the roots add to $0$.\n\nFor $n = 3$ the facts give the identity every contest student must know. With $\\omega = e^{2\\pi i/3}$:\n\n$$\\omega^{3} = 1, \\qquad 1 + \\omega + \\omega^{2} = 0$$\n\nIllustration: $\\omega^{2026} + \\omega^{2027}$. Since $2025$ is a multiple of $3$, these are $\\omega^{1} + \\omega^{2} = -1$.\n\nA more general fact, used in section 6: $\\sum_{k=0}^{n-1}\\omega^{km}$ equals $n$ when $n$ divides $m$ (every term is $1$), and $0$ otherwise (it is a geometric series with ratio $\\omega^{m} \\ne 1$ whose $n$-th power is $1$).\n\nCommon slip: forgetting the root $1$ itself. The sum of the roots other than $1$ is $-1$, not $0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$\\omega$ is a cube root of unity other than $1$. Find $\\omega^{10} + \\omega^{20}$.",
+     "answer": "-1",
+     "hint": "Reduce the exponents modulo $3$.",
+     "explain": "$\\omega^{10} = \\omega$ and $\\omega^{20} = \\omega^{2}$, and $\\omega + \\omega^{2} = -1$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the sum of all the $6$th roots of unity?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$6$",
+      "$-1$"
+     ],
+     "answer": 0,
+     "explain": "For $n \\ge 2$ the $n$-th roots of unity add to $0$; equivalently, $z^{6} - 1$ has no $z^{5}$ term."
+    }
+   ]
+  },
+  {
+   "heading": "3. Cosine and sine as z plus or minus 1/z",
+   "body": "Put $z = e^{i\\theta}$. Then $\\frac{1}{z} = e^{-i\\theta} = \\cos\\theta - i\\sin\\theta$. Adding and subtracting:\n\n$$\\cos\\theta = \\frac{z + z^{-1}}{2}, \\qquad \\sin\\theta = \\frac{z - z^{-1}}{2i}$$\n\nand more generally $z^{n} + z^{-n} = 2\\cos n\\theta$. This turns trigonometry into algebra.\n\nUse 1, power reduction. Illustration:\n\n$$\\cos^{3}\\theta = \\frac{(z + z^{-1})^{3}}{8} = \\frac{z^{3} + 3z + 3z^{-1} + z^{-3}}{8} = \\frac{2\\cos 3\\theta + 6\\cos\\theta}{8}$$\n\nso $\\cos^{3}\\theta = \\frac{\\cos 3\\theta + 3\\cos\\theta}{4}$. Pairing terms symmetrically, $z^{k}$ with $z^{-k}$, is the whole trick. The same way, $\\cos^{4}\\theta = \\frac{\\cos 4\\theta + 4\\cos 2\\theta + 3}{8}$.\n\nUse 2, problems of the form \"$z + \\frac{1}{z} = c$\". If $c = 2\\cos\\theta$ for a nice angle $\\theta$, then $z = e^{\\pm i\\theta}$ and $z^{n} + z^{-n} = 2\\cos n\\theta$. Illustration: $z + \\frac{1}{z} = 1 = 2\\cos\\frac{\\pi}{3}$, so $z = e^{\\pm i\\pi/3}$ and $z^{6} = 1$. Then $z^{2026} + z^{-2026}$: since $2026$ leaves remainder $4$ on division by $6$, it equals $2\\cos\\frac{4\\pi}{3} = -1$.\n\nWhy it works even when $z$ is not on the unit circle: $z + \\frac{1}{z} = c$ is the quadratic $z^{2} - cz + 1 = 0$, whose roots multiply to $1$. When $-2 \\le c \\le 2$ the roots are exactly $e^{\\pm i\\theta}$ with $c = 2\\cos\\theta$.\n\nCommon slip: writing $\\sin\\theta = \\frac{z - z^{-1}}{2}$ without the $i$. Check at $\\theta = \\frac{\\pi}{2}$: $z = i$, and $\\frac{i - (-i)}{2i} = 1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Power reduction",
+     "prompt": "Write $\\sin^{3}\\theta$ using $\\sin\\theta$ and $\\sin 3\\theta$.",
+     "steps": [
+      "$\\sin^{3}\\theta = \\frac{(z - z^{-1})^{3}}{(2i)^{3}} = \\frac{z^{3} - 3z + 3z^{-1} - z^{-3}}{-8i}$.",
+      "Pair terms: $z^{3} - z^{-3} = 2i\\sin 3\\theta$ and $z - z^{-1} = 2i\\sin\\theta$.",
+      "So the top is $2i\\sin 3\\theta - 6i\\sin\\theta$.",
+      "Divide by $-8i$: $\\sin^{3}\\theta = \\frac{3\\sin\\theta - \\sin 3\\theta}{4}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "If $z + \\frac{1}{z} = \\sqrt{3}$, find $z^{10} + \\frac{1}{z^{10}}$.",
+     "answer": "1",
+     "hint": "$\\sqrt{3} = 2\\cos\\frac{\\pi}{6}$.",
+     "explain": "$z = e^{\\pm i\\pi/6}$, so the value is $2\\cos\\frac{10\\pi}{6} = 2\\cos\\frac{5\\pi}{3} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Trigonometric sums as geometric series",
+   "body": "A sum like $\\cos\\theta + \\cos 2\\theta + \\dots + \\cos n\\theta$ looks hopeless until you notice it is the real part of\n\n$$e^{i\\theta} + e^{2i\\theta} + \\dots + e^{in\\theta}$$\n\nwhich is a geometric series with ratio $e^{i\\theta}$. Sum it with the formula, then take the real or imaginary part. Doing this carefully (factor out half-angles, as below) gives\n\n$$\\sum_{k=1}^{n}\\sin k\\theta = \\frac{\\sin\\frac{n\\theta}{2}\\,\\sin\\frac{(n+1)\\theta}{2}}{\\sin\\frac{\\theta}{2}}, \\qquad \\sum_{k=1}^{n}\\cos k\\theta = \\frac{\\sin\\frac{n\\theta}{2}\\,\\cos\\frac{(n+1)\\theta}{2}}{\\sin\\frac{\\theta}{2}}$$\n\nThe half-angle trick: $e^{in\\theta} - 1 = e^{in\\theta/2}(e^{in\\theta/2} - e^{-in\\theta/2}) = e^{in\\theta/2} \\times 2i\\sin\\frac{n\\theta}{2}$, and the same for the denominator. The $2i$'s cancel and only a single exponential is left, whose real and imaginary parts are easy.\n\nIllustration: $\\sum_{k=1}^{5}\\sin\\frac{k\\pi}{6}$. Directly, $\\frac{1}{2} + \\frac{\\sqrt{3}}{2} + 1 + \\frac{\\sqrt{3}}{2} + \\frac{1}{2} = 2 + \\sqrt{3}$. By the formula, $\\frac{\\sin\\frac{5\\pi}{12}\\sin\\frac{\\pi}{2}}{\\sin\\frac{\\pi}{12}} = \\frac{\\sin 75^{\\circ}}{\\sin 15^{\\circ}} = 2 + \\sqrt{3}$. They agree.\n\nSums of odd multiples work the same way: $\\sum_{k=1}^{n}e^{i(2k-1)x} = \\frac{e^{2inx} - 1}{e^{ix} - e^{-ix}}$, whose real part is $\\frac{\\sin 2nx}{2\\sin x}$.\n\nHow to remember it: do not memorize the formulas; remember the method. Write the sum as part of a geometric series of exponentials, sum it, and pull out half-angles.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A famous cosine sum",
+     "prompt": "Show that $\\cos\\frac{\\pi}{7} + \\cos\\frac{3\\pi}{7} + \\cos\\frac{5\\pi}{7} = \\frac{1}{2}$.",
+     "steps": [
+      "It is the real part of $\\sum_{k=1}^{3}e^{i(2k-1)x}$ with $x = \\frac{\\pi}{7}$.",
+      "That sum is $\\frac{e^{6ix} - 1}{e^{ix} - e^{-ix}} = \\frac{e^{6ix} - 1}{2i\\sin x}$.",
+      "Its real part is $\\frac{\\sin 6x}{2\\sin x}$.",
+      "$\\sin\\frac{6\\pi}{7} = \\sin\\frac{\\pi}{7}$, so the sum is $\\frac{1}{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{6}\\cos\\frac{2\\pi k}{7}$.",
+     "answer": "-1",
+     "hint": "Add the term $k = 0$ and use the sum of the $7$th roots of unity.",
+     "explain": "$\\sum_{k=0}^{6}\\cos\\frac{2\\pi k}{7} = \\operatorname{Re}(0) = 0$, and the $k = 0$ term is $1$, so the answer is $-1$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Exact values from roots of unity",
+   "body": "Roots of unity give exact values of cosines that the usual triangles cannot reach, such as $\\cos 72^{\\circ}$.\n\nLet $\\omega = e^{2\\pi i/5}$, so $1 + \\omega + \\omega^{2} + \\omega^{3} + \\omega^{4} = 0$. Group the roots in conjugate pairs: $\\omega^{4} = \\bar{\\omega}$ and $\\omega^{3} = \\overline{\\omega^{2}}$. Let\n\n$$a = \\omega + \\omega^{4} = 2\\cos 72^{\\circ}, \\qquad b = \\omega^{2} + \\omega^{3} = 2\\cos 144^{\\circ}$$\n\nThen $a + b = -1$. Also\n\n$$ab = \\omega^{3} + \\omega^{4} + \\omega^{6} + \\omega^{7} = \\omega^{3} + \\omega^{4} + \\omega + \\omega^{2} = -1$$\n\nSo $a$ and $b$ are the roots of $t^{2} + t - 1 = 0$, namely $\\frac{-1 \\pm \\sqrt{5}}{2}$. Since $\\cos 72^{\\circ} > 0$, $a$ is the positive root:\n\n$$\\cos 72^{\\circ} = \\frac{\\sqrt{5} - 1}{4} \\approx 0.309$$\n\nWhy the method works: grouping roots into conjugate pairs produces real numbers, and the relations among roots of unity give their sum and product. This is a small case of a deep theory (Gauss used it to show that a regular $17$-gon can be built with ruler and compass).\n\nThe same approach, or the identity $\\cos 36^{\\circ} = \\cos 72^{\\circ} + \\frac{1}{2}$ that follows from it, gives $\\cos 36^{\\circ} = \\frac{1 + \\sqrt{5}}{4}$.\n\nCommon slip: choosing the wrong sign at the end. Decide by the sign of the cosine: $\\cos 144^{\\circ}$ is negative, so $b$ takes the minus sign.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\cos 72^{\\circ}$ exactly?",
+     "choices": [
+      "$\\frac{\\sqrt{5} + 1}{4}$",
+      "$\\frac{\\sqrt{5} - 1}{4}$",
+      "$\\frac{\\sqrt{5} - 1}{2}$",
+      "$\\frac{1 - \\sqrt{5}}{4}$"
+     ],
+     "answer": 1,
+     "explain": "$2\\cos 72^{\\circ}$ is the positive root of $t^{2} + t - 1 = 0$, namely $\\frac{\\sqrt{5} - 1}{2}$; halve it."
+    },
+    {
+     "type": "reveal",
+     "title": "Use the exact value",
+     "prompt": "Show that $\\cos 36^{\\circ}\\cos 72^{\\circ} = \\frac{1}{4}$.",
+     "steps": [
+      "Multiply by $\\sin 36^{\\circ}$: $\\sin 36^{\\circ}\\cos 36^{\\circ}\\cos 72^{\\circ} = \\frac{1}{2}\\sin 72^{\\circ}\\cos 72^{\\circ}$.",
+      "Again: $\\frac{1}{2}\\sin 72^{\\circ}\\cos 72^{\\circ} = \\frac{1}{4}\\sin 144^{\\circ}$.",
+      "$\\sin 144^{\\circ} = \\sin 36^{\\circ}$.",
+      "Divide by $\\sin 36^{\\circ}$: the product is $\\frac{1}{4}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The roots-of-unity filter",
+   "body": "Suppose you want $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9}$, the binomial coefficients whose index is a multiple of $3$. The roots-of-unity filter extracts exactly those terms.\n\nStart from $(1 + x)^{n} = \\sum_{k}\\binom{n}{k}x^{k}$ and plug in $x = 1$, $x = \\omega$ and $x = \\omega^{2}$, with $\\omega = e^{2\\pi i/3}$. Add the three results:\n\n$$(1 + 1)^{n} + (1 + \\omega)^{n} + (1 + \\omega^{2})^{n} = \\sum_{k}\\binom{n}{k}\\left(1 + \\omega^{k} + \\omega^{2k}\\right)$$\n\nBy section 2, $1 + \\omega^{k} + \\omega^{2k}$ is $3$ when $3$ divides $k$ and $0$ otherwise. So the right side is $3$ times the sum we want: the other terms are filtered out.\n\nNow compute the left side. Since $1 + \\omega + \\omega^{2} = 0$, we have $1 + \\omega = -\\omega^{2} = e^{i\\pi/3}$ and $1 + \\omega^{2} = e^{-i\\pi/3}$. So\n\n$$\\sum_{3 \\mid k}\\binom{n}{k} = \\frac{2^{n} + 2\\cos\\frac{n\\pi}{3}}{3}$$\n\nIllustration: $n = 6$ gives $\\frac{64 + 2}{3} = 22$, and indeed $1 + 20 + 1 = 22$. For $n = 10$: $\\cos\\frac{10\\pi}{3} = -\\frac{1}{2}$, so the answer is $\\frac{1024 - 1}{3} = 341$; directly, $1 + 120 + 210 + 10 = 341$.\n\nThe simplest case uses the square roots of unity $\\pm 1$: adding $(1 + 1)^{n}$ and $(1 - 1)^{n}$ shows that the even-index coefficients sum to $2^{n-1}$. With fourth roots $\\pm 1, \\pm i$ you can pick out indices that are multiples of $4$.\n\nHow to remember it: average $f(x)$ over all $m$-th roots of unity, and only the powers divisible by $m$ survive.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$ with the filter.",
+     "answer": "170",
+     "hint": "Use $\\frac{2^{n} + 2\\cos\\frac{n\\pi}{3}}{3}$ with $n = 9$.",
+     "explain": "$\\cos 3\\pi = -1$, so $\\frac{512 - 2}{3} = 170$. Check: $1 + 84 + 84 + 1 = 170$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Products over roots of unity",
+   "body": "Divide the factorization $z^{n} - 1 = \\prod_{k=0}^{n-1}(z - \\omega^{k})$ by the factor $z - 1$:\n\n$$1 + z + z^{2} + \\dots + z^{n-1} = \\prod_{k=1}^{n-1}(z - \\omega^{k})$$\n\nNow substitute numbers. At $z = 1$:\n\n$$\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$$\n\nGeometric meaning: $|1 - \\omega^{k}|$ is the distance from the vertex $1$ to the vertex $\\omega^{k}$ of the regular $n$-gon inscribed in the unit circle. So the product of the distances from one vertex to all the others is exactly $n$. Illustration: in a regular hexagon of circumradius $1$, the distances are $1, \\sqrt{3}, 2, \\sqrt{3}, 1$, with product $6$.\n\nA circumradius $R$ multiplies each of the $n - 1$ distances by $R$, giving $nR^{n-1}$.\n\nSince $|1 - e^{i\\alpha}| = 2\\sin\\frac{\\alpha}{2}$ for $0 < \\alpha < 2\\pi$, the same identity gives a famous product:\n\n$$\\prod_{k=1}^{n-1}\\sin\\frac{k\\pi}{n} = \\frac{n}{2^{n-1}}$$\n\nFor $n = 3$: $\\sin 60^{\\circ}\\sin 120^{\\circ} = \\frac{3}{4}$, and $\\frac{3}{2^{2}} = \\frac{3}{4}$.\n\nOther substitutions give other products. At $z = 2$: $\\prod_{k=1}^{n-1}(2 - \\omega^{k}) = 1 + 2 + \\dots + 2^{n-1} = 2^{n} - 1$.\n\nCommon slip: using the product over all $n$ roots, including $k = 0$, which contains the factor $1 - 1 = 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A regular octagon is inscribed in a circle of radius $1$. Find the product of the distances from one vertex to the other seven.",
+     "answer": "8",
+     "hint": "Use $\\prod_{k=1}^{n-1}|1 - \\omega^{k}| = n$.",
+     "explain": "With $n = 8$ the product is $8$."
+    },
+    {
+     "type": "mcq",
+     "q": "$\\omega = e^{2\\pi i/5}$. What is $(2 - \\omega)(2 - \\omega^{2})(2 - \\omega^{3})(2 - \\omega^{4})$?",
+     "choices": [
+      "$16$",
+      "$31$",
+      "$32$",
+      "$15$"
+     ],
+     "answer": 1,
+     "explain": "It equals $1 + 2 + 4 + 8 + 16 = 2^{5} - 1 = 31$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Geometry by rotation, and contest corner",
+   "body": "Exponential form makes rotations a single multiplication, which solves many geometry problems at once. Rotating $z$ about the point $c$ by the angle $\\varphi$ gives\n\n$$c + (z - c)e^{i\\varphi}$$\n\nSquares: if $ABCD$ is a square labelled anticlockwise, then $D = A + (B - A)i$ and $C = B + (D - A)$. Illustration: $A = 1 + 2i$, $B = 5 + 3i$ give $D = 1 + 2i + (4 + i)i = 6i$ and $C = 4 + 7i$.\n\nEquilateral triangles: on the segment from $0$ to $4$, the third vertex is $4e^{i\\pi/3} = 2 + 2\\sqrt{3}i$ (or its conjugate, on the other side).\n\nWhere these ideas appear and how hard they are:\n1. AMC 12, medium: cube roots of unity identities, $z + \\frac{1}{z}$ problems, rotations of points;\n2. AIME, medium: roots-of-unity filter counts, products over roots of unity, sums of cosines, regular polygons with vertices as roots of a polynomial;\n3. olympiad, harder: proving trigonometric identities, and geometry where a figure is built from rotated copies (the classic is a triangle with equilateral triangles on its sides).\n\nHabits that pay off: write the relevant roots of unity explicitly; use $\\omega^{n} = 1$ to reduce exponents and $1 + \\omega + \\dots + \\omega^{n-1} = 0$ to simplify sums; pair $z^{k}$ with $z^{-k}$ to get cosines; and check small cases numerically, as every illustration in this lesson does.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Rotate $2 + 3i$ by $90^{\\circ}$ clockwise about the point $1$. Type a+bi.",
+     "answer": "4-i",
+     "hint": "Clockwise by $90^{\\circ}$ means multiplying by $e^{-i\\pi/2} = -i$.",
+     "explain": "$1 + (1 + 3i)(-i) = 1 - i + 3 = 4 - i$.",
+     "accept": [
+      "4 - i",
+      "4-1i"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the root $1$, so that the other $n$-th roots of unity sum to $-1$, not $0$.",
+  "Writing $\\sin\\theta = \\frac{z - z^{-1}}{2}$ and losing the factor $i$.",
+  "Including the factor $k = 0$ in $\\prod(1 - \\omega^{k})$, which makes the product $0$.",
+  "Reducing exponents of $\\omega = e^{2\\pi i/n}$ modulo the wrong number instead of $n$.",
+  "Picking the wrong sign when solving for a cosine such as $\\cos 72^{\\circ}$ from a quadratic.",
+  "Rotating about the origin when the problem asks for rotation about another point $c$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Let $\\omega$ be a cube root of unity other than $1$. Find $\\omega^{2026} + \\omega^{2027}$.",
+   "solution": "$2025$ is a multiple of $3$, so $\\omega^{2026} = \\omega$ and $\\omega^{2027} = \\omega^{2}$. Their sum is $-1$, because $1 + \\omega + \\omega^{2} = 0$.",
+   "steps": [
+    "Use $\\omega^{3} = 1$ to reduce exponents mod $3$.",
+    "$2026 \\to 1$, $2027 \\to 2$.",
+    "Apply $1 + \\omega + \\omega^{2} = 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "List the sixth roots of unity and check that they sum to $0$.",
+   "solution": "They are $1$, $\\frac{1}{2} \\pm \\frac{\\sqrt{3}}{2}i$, $-\\frac{1}{2} \\pm \\frac{\\sqrt{3}}{2}i$ and $-1$. The imaginary parts cancel in conjugate pairs, and the real parts give $1 + \\frac{1}{2} + \\frac{1}{2} - \\frac{1}{2} - \\frac{1}{2} - 1 = 0$.",
+   "steps": [
+    "Angles $0, \\frac{\\pi}{3}, \\dots, \\frac{5\\pi}{3}$.",
+    "Convert with Euler's formula.",
+    "Imaginary parts cancel in pairs.",
+    "Real parts add to $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "If $z + \\frac{1}{z} = 1$, find $z^{2026} + \\frac{1}{z^{2026}}$.",
+   "solution": "$1 = 2\\cos\\frac{\\pi}{3}$, so $z = e^{\\pm i\\pi/3}$ and $z^{6} = 1$. Since $2026$ leaves remainder $4$ on division by $6$, the value is $z^{4} + z^{-4} = 2\\cos\\frac{4\\pi}{3} = -1$.",
+   "steps": [
+    "Write $1 = 2\\cos\\frac{\\pi}{3}$.",
+    "So $z = e^{\\pm i\\pi/3}$, a sixth root of unity.",
+    "Reduce $2026$ mod $6$: remainder $4$.",
+    "Evaluate $2\\cos\\frac{4\\pi}{3} = -1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Express $\\cos^{3}\\theta$ using $\\cos 3\\theta$ and $\\cos\\theta$.",
+   "solution": "$(z + z^{-1})^{3} = (z^{3} + z^{-3}) + 3(z + z^{-1}) = 2\\cos 3\\theta + 6\\cos\\theta$, and $\\cos^{3}\\theta$ is this divided by $8$: $\\frac{\\cos 3\\theta + 3\\cos\\theta}{4}$.",
+   "steps": [
+    "Write $\\cos\\theta = \\frac{z + z^{-1}}{2}$.",
+    "Cube with the binomial theorem.",
+    "Pair $z^{3}$ with $z^{-3}$ and $z$ with $z^{-1}$.",
+    "Divide by $8$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\sum_{k=1}^{5}\\sin\\frac{k\\pi}{6}$ in two ways.",
+   "solution": "Directly: $\\frac{1}{2} + \\frac{\\sqrt{3}}{2} + 1 + \\frac{\\sqrt{3}}{2} + \\frac{1}{2} = 2 + \\sqrt{3}$. By the formula: $\\frac{\\sin\\frac{5\\pi}{12}\\sin\\frac{\\pi}{2}}{\\sin\\frac{\\pi}{12}} = \\frac{\\sin 75^{\\circ}}{\\sin 15^{\\circ}} = 2 + \\sqrt{3}$.",
+   "steps": [
+    "List the five sines.",
+    "Add: $2 + \\sqrt{3}$.",
+    "Formula with $n = 5$, $\\theta = \\frac{\\pi}{6}$.",
+    "Both give $2 + \\sqrt{3} \\approx 3.732$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\cos 72^{\\circ}$ exactly.",
+   "solution": "With $\\omega = e^{2\\pi i/5}$, $a = \\omega + \\omega^{4} = 2\\cos 72^{\\circ}$ and $b = \\omega^{2} + \\omega^{3}$ satisfy $a + b = -1$ and $ab = -1$. So $a$ is the positive root of $t^{2} + t - 1 = 0$, $a = \\frac{\\sqrt{5} - 1}{2}$, and $\\cos 72^{\\circ} = \\frac{\\sqrt{5} - 1}{4}$.",
+   "steps": [
+    "Pair conjugate roots of unity.",
+    "Sum: $a + b = -1$.",
+    "Product: $ab = -1$.",
+    "Solve $t^{2} + t - 1 = 0$ and pick the positive root."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9}$.",
+   "solution": "By the filter, the sum is $\\frac{2^{10} + (1 + \\omega)^{10} + (1 + \\omega^{2})^{10}}{3} = \\frac{1024 + 2\\cos\\frac{10\\pi}{3}}{3} = \\frac{1024 - 1}{3} = 341$. Check: $1 + 120 + 210 + 10 = 341$.",
+   "steps": [
+    "Plug $x = 1, \\omega, \\omega^{2}$ into $(1 + x)^{10}$.",
+    "Add: only multiples of $3$ survive, tripled.",
+    "$1 + \\omega = e^{i\\pi/3}$, so the two complex terms give $2\\cos\\frac{10\\pi}{3} = -1$.",
+    "Divide by $3$: $341$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a regular hexagon of circumradius $1$, find the product of the distances from one vertex to the other five, in two ways.",
+   "solution": "Directly the distances are $1, \\sqrt{3}, 2, \\sqrt{3}, 1$, with product $6$. By roots of unity, $\\prod_{k=1}^{5}|1 - \\omega^{k}| = 6$ with $\\omega = e^{i\\pi/3}$.",
+   "steps": [
+    "Place the vertices at the sixth roots of unity.",
+    "Distances from $1$: $|1 - \\omega^{k}|$.",
+    "Direct values: $1, \\sqrt{3}, 2, \\sqrt{3}, 1$.",
+    "Product $6 = n$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\cos\\frac{\\pi}{7} + \\cos\\frac{3\\pi}{7} + \\cos\\frac{5\\pi}{7} = \\frac{1}{2}$.",
+   "solution": "With $x = \\frac{\\pi}{7}$, the sum is the real part of $e^{ix} + e^{3ix} + e^{5ix} = \\frac{e^{6ix} - 1}{e^{ix} - e^{-ix}} = \\frac{e^{6ix} - 1}{2i\\sin x}$. The real part is $\\frac{\\sin 6x}{2\\sin x}$, and $\\sin\\frac{6\\pi}{7} = \\sin\\frac{\\pi}{7}$, so the sum is $\\frac{1}{2}$.",
+   "steps": [
+    "Write the sum as a real part of exponentials.",
+    "Sum the geometric series with ratio $e^{2ix}$.",
+    "Simplify the denominator to $2i\\sin x$.",
+    "Take the real part: $\\frac{\\sin 6x}{2\\sin x}$.",
+    "Use $\\sin(\\pi - x) = \\sin x$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\prod_{k=1}^{n-1}\\sin\\frac{k\\pi}{n} = \\frac{n}{2^{n-1}}$, and check it for $n = 6$.",
+   "solution": "Take moduli in $\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$. Since $|1 - e^{2\\pi ik/n}| = 2\\sin\\frac{k\\pi}{n}$, we get $2^{n-1}\\prod\\sin\\frac{k\\pi}{n} = n$. For $n = 6$: $\\frac{1}{2} \\times \\frac{\\sqrt{3}}{2} \\times 1 \\times \\frac{\\sqrt{3}}{2} \\times \\frac{1}{2} = \\frac{3}{16} = \\frac{6}{32}$.",
+   "steps": [
+    "Start from $\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$.",
+    "Show $|1 - e^{i\\alpha}| = 2\\sin\\frac{\\alpha}{2}$ by factoring out $e^{i\\alpha/2}$.",
+    "Take moduli of both sides.",
+    "Check $n = 6$ numerically."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "$\\omega$ is a cube root of unity, $\\omega \\ne 1$. Find $\\omega^{100} + \\omega^{200}$.",
+   "a": "$100 \\to 1$ and $200 \\to 2$ modulo $3$, so the sum is $\\omega + \\omega^{2} = -1$.",
+   "hint": "Reduce exponents modulo $3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the sum and the product of the fourth roots of unity.",
+   "a": "They are $1, i, -1, -i$. Sum $0$; product $1 \\times i \\times (-1) \\times (-i) = i^{2} = -1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "With $z = e^{i\\theta}$, write $\\sin\\theta$ in terms of $z$.",
+   "a": "$\\sin\\theta = \\frac{z - z^{-1}}{2i}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{k=1}^{6}\\cos\\frac{2\\pi k}{7}$.",
+   "a": "All seven $7$th roots of unity sum to $0$, so the cosines from $k = 0$ to $6$ sum to $0$. Removing $\\cos 0 = 1$ leaves $-1$.",
+   "hint": "Include $k = 0$ first."
+  },
+  {
+   "level": "Core",
+   "q": "Express $\\cos^{4}\\theta$ with cosines of multiple angles.",
+   "a": "$\\frac{(z + z^{-1})^{4}}{16} = \\frac{2\\cos 4\\theta + 8\\cos 2\\theta + 6}{16} = \\frac{\\cos 4\\theta + 4\\cos 2\\theta + 3}{8}$.",
+   "hint": "Expand $(z + z^{-1})^{4}$ and pair terms."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\binom{9}{0} + \\binom{9}{2} + \\binom{9}{4} + \\binom{9}{6} + \\binom{9}{8}$.",
+   "a": "Even-index coefficients sum to $2^{n-1} = 2^{8} = 256$, by adding $(1 + 1)^{9}$ and $(1 - 1)^{9}$ and halving."
+  },
+  {
+   "level": "Core",
+   "q": "Find the third vertex of the equilateral triangle with vertices $0$, $4$ lying above the real axis.",
+   "a": "$4e^{i\\pi/3} = 2 + 2\\sqrt{3}i$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$ with the filter.",
+   "a": "$\\frac{2^{9} + 2\\cos 3\\pi}{3} = \\frac{510}{3} = 170$; check $1 + 84 + 84 + 1 = 170$.",
+   "hint": "Use $1 + \\omega = e^{i\\pi/3}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$\\omega = e^{2\\pi i/5}$. Compute $\\prod_{k=1}^{4}(2 - \\omega^{k})$.",
+   "a": "$\\prod_{k=1}^{4}(z - \\omega^{k}) = 1 + z + z^{2} + z^{3} + z^{4}$; at $z = 2$ this is $31$.",
+   "hint": "Substitute $z = 2$ into the divided factorization."
+  },
+  {
+   "level": "Advanced",
+   "q": "A regular octagon is inscribed in a circle of radius $2$. Find the product of the distances from one vertex to the other seven.",
+   "a": "Each distance doubles compared with radius $1$, so the product is $2^{7} \\times 8 = 1024$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Square $ABCD$ is labelled anticlockwise with $A = 1 + 2i$ and $B = 5 + 3i$. Find $C$ and $D$.",
+   "a": "$D = A + (B - A)i = 1 + 2i + (4 + i)i = 6i$, and $C = B + (D - A) = 5 + 3i + (-1 + 4i) = 4 + 7i$.",
+   "hint": "Turn $\\overrightarrow{AB}$ by $90^{\\circ}$ to get $\\overrightarrow{AD}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$\\omega = e^{2\\pi i/5}$. Find $\\sum_{k=1}^{4}\\frac{1}{1 - \\omega^{k}}$.",
+   "a": "Pair $k$ with $5 - k$: $\\frac{1}{1 - \\omega^{k}} + \\frac{1}{1 - \\omega^{-k}} = \\frac{1}{1 - \\omega^{k}} - \\frac{\\omega^{k}}{1 - \\omega^{k}} = 1$. Two pairs give $2$.",
+   "hint": "Pair each root with its conjugate."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\cos\\frac{\\pi}{5}\\cos\\frac{2\\pi}{5} = \\frac{1}{4}$.",
+   "a": "Multiply by $\\sin\\frac{\\pi}{5}$ and use $2\\sin x\\cos x = \\sin 2x$ twice: the product becomes $\\frac{1}{4}\\sin\\frac{4\\pi}{5} = \\frac{1}{4}\\sin\\frac{\\pi}{5}$. Divide by $\\sin\\frac{\\pi}{5}$.",
+   "hint": "Use the double-angle formula twice."
+  }
+ ]
+}

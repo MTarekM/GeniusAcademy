@@ -1,0 +1,371 @@
+{
+ "unit": "MPC15",
+ "title": "Vectors and matrices in 2D",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Compute $M\\mathbf{v}$ for a $2 \\times 2$ matrix $M$ and see its columns as $M\\mathbf{e}_{1}$ and $M\\mathbf{e}_{2}$",
+  "Write the rotation matrix $\\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$ and the matrices of reflections, shears and projections",
+  "Use $M(\\mathbf{u} + \\mathbf{v}) = M\\mathbf{u} + M\\mathbf{v}$ to find a matrix from two images",
+  "Compose maps: doing $B$ first and then $A$ is the product $AB$",
+  "Use $\\det M = ad - bc$ as the factor by which areas change, with sign for orientation",
+  "Solve $M\\mathbf{x} = \\mathbf{b}$ when $\\det M \\ne 0$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need vectors from the last unit: components, addition, scalar multiples, the dot product and the 2D cross product $x_{1}y_{2} - y_{1}x_{2}$. You also need the sine and cosine of the standard angles.\n\nTwo special vectors will be used all the time: $\\mathbf{e}_{1} = (1, 0)$ and $\\mathbf{e}_{2} = (0, 1)$. Every vector is built from them: $(x, y) = x\\,\\mathbf{e}_{1} + y\\,\\mathbf{e}_{2}$. A sum of scaled vectors like this is called a linear combination.\n\nThe idea of this lesson: many geometric moves of the plane (turning about the origin, reflecting in a line through the origin, stretching, shearing, flattening onto a line) share one property. They send sums to sums and multiples to multiples. Such moves are called linear maps, and each one is described completely by just four numbers arranged in a square, a matrix.\n\nWith matrices, \"do this move, then that move\" becomes multiplication, \"how much does area grow\" becomes one number called the determinant, and \"undo the move\" becomes the inverse matrix. These same tools solve pairs of linear equations.\n\nQuick recap with numbers: $2(1, 3) + 4(0, 1) = (2, 6) + (0, 4) = (2, 10)$.\n\nNotation: we write vectors as columns when a matrix acts on them, $\\begin{pmatrix} x \\\\ y \\end{pmatrix}$, but the numbers are the same as in $(x, y)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $(7, -3)$ as $x\\,\\mathbf{e}_{1} + y\\,\\mathbf{e}_{2}$. What is $x + y$?",
+     "answer": "4",
+     "hint": "The coefficients are just the components.",
+     "explain": "$(7, -3) = 7\\mathbf{e}_{1} - 3\\mathbf{e}_{2}$, so $x + y = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "2. A matrix is a machine that moves vectors",
+   "body": "A $2 \\times 2$ matrix is a square of four numbers. It acts on a vector by the rule\n\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} x \\\\ y \\end{pmatrix} = \\begin{pmatrix} ax + by \\\\ cx + dy \\end{pmatrix}$$\n\nEach output entry is a dot product: the first row with the vector, then the second row with the vector. \"Row times column\" is the rule to remember.\n\nIllustration: $\\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix} = \\begin{pmatrix} 2 + 2 \\\\ 1 + 6 \\end{pmatrix} = \\begin{pmatrix} 4 \\\\ 7 \\end{pmatrix}$.\n\nNow the key insight. Feed in $\\mathbf{e}_{1}$: the output is $(a, c)$, the first column. Feed in $\\mathbf{e}_{2}$: the output is $(b, d)$, the second column. So\n\nthe columns of a matrix are where $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$ go.\n\nAnd because $(x, y) = x\\mathbf{e}_{1} + y\\mathbf{e}_{2}$, the output is $x$ times the first column plus $y$ times the second. This \"column picture\" is often the fastest way to think: to build a matrix for a move, just ask where the two basis vectors land and write those as columns.\n\nPicture the unit square with corners $0$, $\\mathbf{e}_{1}$, $\\mathbf{e}_{1} + \\mathbf{e}_{2}$, $\\mathbf{e}_{2}$. The matrix sends it to the parallelogram spanned by its two columns. Everything else in the plane is dragged along with this grid.\n\nCommon slip: multiplying column by row, or writing images of $\\mathbf{e}_{1}, \\mathbf{e}_{2}$ as rows instead of columns.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\begin{pmatrix} 3 & -1 \\\\ 2 & 4 \\end{pmatrix}\\begin{pmatrix} 2 \\\\ 5 \\end{pmatrix}$, typed as $(x,y)$.",
+     "answer": "(1,24)",
+     "hint": "First row: $3 \\cdot 2 + (-1) \\cdot 5$.",
+     "explain": "$(6 - 5,\\ 4 + 20) = (1, 24)$.",
+     "accept": [
+      "(1, 24)",
+      "1,24"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. A gallery of transformations",
+   "body": "Using \"columns are images of $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$\", we can write down the matrix of any standard move.\n\nRotation by $\\theta$ about the origin: $\\mathbf{e}_{1}$ goes to $(\\cos\\theta, \\sin\\theta)$ and $\\mathbf{e}_{2}$ to $(-\\sin\\theta, \\cos\\theta)$, so\n\n$$R_{\\theta} = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$$\n\nFor $90^{\\circ}$ this is $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$, which sends $(3, 4)$ to $(-4, 3)$, exactly like multiplying $3 + 4i$ by $i$.\n\nReflections: in the $x$-axis, $\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$; in the $y$-axis, $\\begin{pmatrix} -1 & 0 \\\\ 0 & 1 \\end{pmatrix}$; in the line $y = x$, $\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$ (it swaps coordinates). In the line through $0$ at angle $\\alpha$: $\\begin{pmatrix} \\cos2\\alpha & \\sin2\\alpha \\\\ \\sin2\\alpha & -\\cos2\\alpha \\end{pmatrix}$.\n\nScalings: $\\begin{pmatrix} k & 0 \\\\ 0 & k \\end{pmatrix}$ enlarges by $k$; $\\begin{pmatrix} p & 0 \\\\ 0 & q \\end{pmatrix}$ stretches $x$ by $p$ and $y$ by $q$.\n\nShear: $\\begin{pmatrix} 1 & k \\\\ 0 & 1 \\end{pmatrix}$ slides each point sideways by $k$ times its height, like pushing a deck of cards.\n\nProjection onto the $x$-axis: $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$; onto the line $y = x$: $\\frac{1}{2}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$.\n\nIllustration: the shear with $k = 2$ sends $(1, 1)$ to $(3, 1)$: the point at height $1$ slides $2$ to the right.\n\nCommon slip: the minus sign in $R_{\\theta}$ belongs in the top right. Check with $\\theta = 90^{\\circ}$: $\\mathbf{e}_{2}$ must go to $(-1, 0)$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which matrix reflects the plane in the line $y = x$?",
+     "choices": [
+      "$\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+      "$\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$"
+     ],
+     "answer": 2,
+     "explain": "Reflection in $y = x$ swaps $x$ and $y$, so $\\mathbf{e}_{1} \\to \\mathbf{e}_{2}$ and $\\mathbf{e}_{2} \\to \\mathbf{e}_{1}$. The others are the reflection in the $x$-axis, a quarter turn, and a half turn."
+    },
+    {
+     "type": "reveal",
+     "title": "Derive the rotation matrix",
+     "prompt": "Find the matrix of the rotation by $60^{\\circ}$ and apply it to $(2, 0)$.",
+     "steps": [
+      "$\\mathbf{e}_{1}$ turns to $(\\cos60^{\\circ}, \\sin60^{\\circ}) = \\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)$.",
+      "$\\mathbf{e}_{2}$ turns to $(-\\sin60^{\\circ}, \\cos60^{\\circ}) = \\left(-\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)$.",
+      "Columns: $R_{60^{\\circ}} = \\begin{pmatrix} \\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\end{pmatrix}$.",
+      "$R_{60^{\\circ}}(2, 0) = 2 \\times$ first column $= (1, \\sqrt{3})$, still at distance $2$ from $0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Linearity: why two images decide everything",
+   "body": "Every matrix map obeys two rules:\n\n$$M(\\mathbf{u} + \\mathbf{v}) = M\\mathbf{u} + M\\mathbf{v}, \\qquad M(k\\mathbf{v}) = k\\,M\\mathbf{v}$$\n\nYou can check both straight from the row-times-column formula. They say: the map does not care whether you add first or move first.\n\nConsequences you can see: the origin stays put (since $M\\mathbf{0} = \\mathbf{0}$); straight lines go to straight lines (or collapse to a point); midpoints go to midpoints; parallel lines stay parallel; parallelograms go to parallelograms. Ratios along a line are kept, but lengths and angles generally are not.\n\nMoves that are not linear: a translation $\\mathbf{v} \\mapsto \\mathbf{v} + \\mathbf{c}$ moves the origin, so no matrix can do it. A rotation about a point other than the origin is also not linear for the same reason.\n\nThe big practical use: if you know where two non-parallel vectors go, you know the whole map. Illustration: suppose $M\\mathbf{e}_{1} = (2, 1)$ and $M\\mathbf{e}_{2} = (-1, 3)$. Then\n\n$$M(4, -2) = 4(2, 1) - 2(-1, 3) = (10, -2)$$\n\nwithout ever writing the matrix. And if instead you know the images of other vectors, say $(1, 1)$ and $(1, -1)$, you can recover $M\\mathbf{e}_{1}$ by noticing $\\mathbf{e}_{1} = \\frac{1}{2}\\left[(1, 1) + (1, -1)\\right]$.\n\nCommon slip: assuming a map that sends $(1, 1)$ to $(2, 2)$ must double everything. Linearity only says it doubles vectors along that one line.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A linear map sends $(1, 1)$ to $(3, 5)$ and $(1, -1)$ to $(1, -1)$. Where does it send $(1, 0)$? Type $(x,y)$.",
+     "answer": "(2,2)",
+     "hint": "$(1, 0) = \\frac{1}{2}(1, 1) + \\frac{1}{2}(1, -1)$.",
+     "explain": "$\\frac{1}{2}(3, 5) + \\frac{1}{2}(1, -1) = (2, 2)$.",
+     "accept": [
+      "(2, 2)",
+      "2,2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Doing one move after another: matrix multiplication",
+   "body": "Suppose we apply $B$ to a vector and then apply $A$ to the result: $\\mathbf{v} \\mapsto A(B\\mathbf{v})$. This combined move is linear, so it has a matrix, written $AB$. To find it, follow $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$: the first column of $AB$ is $A$ times the first column of $B$, and the second column is $A$ times the second column of $B$. In entries,\n\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} p & q \\\\ r & s \\end{pmatrix} = \\begin{pmatrix} ap + br & aq + bs \\\\ cp + dr & cq + ds \\end{pmatrix}$$\n\nEach entry is (row of $A$) dot (column of $B$).\n\nOrder matters, and it reads right to left: in $AB$, the move $B$ happens first. Illustration with the quarter turn $R = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ and the reflection $F = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$ in the $x$-axis:\n\n$$RF = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}, \\qquad FR = \\begin{pmatrix} 0 & -1 \\\\ -1 & 0 \\end{pmatrix}$$\n\nReflect then turn gives reflection in $y = x$; turn then reflect gives reflection in $y = -x$. Different! So in general $AB \\ne BA$.\n\nRotations do commute with each other: $R_{\\alpha}R_{\\beta} = R_{\\alpha + \\beta}$. Multiplying out and comparing entries gives exactly the addition formulas for sine and cosine, a neat way to remember them.\n\nCommon slip: writing the matrices in the order the moves happen. \"First $B$, then $A$\" is $AB$, like function notation $f(g(x))$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A rotation by $40^{\\circ}$ is followed by a rotation by $50^{\\circ}$ (both about the origin). The result is a rotation by how many degrees?",
+     "answer": "90",
+     "hint": "$R_{\\alpha}R_{\\beta} = R_{\\alpha + \\beta}$.",
+     "explain": "The angles add: $40^{\\circ} + 50^{\\circ} = 90^{\\circ}$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$?",
+     "choices": [
+      "$\\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 2 & 1 \\\\ 4 & 3 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 4 & 3 \\\\ 2 & 1 \\end{pmatrix}$"
+     ],
+     "answer": 1,
+     "explain": "Row $(1, 2)$ dotted with the columns $(0, 1)$ and $(1, 0)$ gives $2$ and $1$; row $(3, 4)$ gives $4$ and $3$. Multiplying on the right by the swap matrix swaps the columns; multiplying on the left would swap the rows instead."
+    }
+   ]
+  },
+  {
+   "heading": "6. The determinant: how areas change",
+   "body": "The matrix $M = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sends the unit square (area $1$) to the parallelogram spanned by its columns $(a, c)$ and $(b, d)$. By the cross product from the last unit, that parallelogram has signed area\n\n$$\\det M = ad - bc$$\n\nBecause the map is linear, it stretches every small square by the same factor, so every region has its area multiplied by $|\\det M|$. The sign carries orientation: $\\det M > 0$ means the map keeps anticlockwise as anticlockwise; $\\det M < 0$ means it flips the plane over, like a reflection.\n\nIllustrations: $\\det\\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix} = 5$, so a triangle of area $2$ becomes one of area $10$. Rotations have determinant $\\cos^{2}\\theta + \\sin^{2}\\theta = 1$: area kept, orientation kept. Reflections have determinant $-1$. A shear has determinant $1$: the deck of cards keeps its area. A projection has determinant $0$: the plane is flattened onto a line, and all areas become $0$.\n\nComposition multiplies area factors, so\n\n$$\\det(AB) = \\det A \\cdot \\det B$$\n\nwhich is very hard to see by algebra but obvious from the area picture.\n\nIllustration: a triangle of area $6$ under $\\begin{pmatrix} 3 & 1 \\\\ 1 & -1 \\end{pmatrix}$, whose determinant is $-3 - 1 = -4$, becomes a triangle of area $24$ with its orientation reversed.\n\nCommon slip: computing $ac - bd$ or $ad + bc$. It is \"down-right diagonal minus up-right diagonal\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\det\\begin{pmatrix} 4 & 7 \\\\ 2 & 5 \\end{pmatrix}$.",
+     "answer": "6",
+     "hint": "$ad - bc$.",
+     "explain": "$20 - 14 = 6$. Areas are multiplied by $6$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these maps reverses orientation?",
+     "choices": [
+      "$\\begin{pmatrix} 2 & 0 \\\\ 0 & 3 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 1 & 4 \\\\ 0 & 1 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$"
+     ],
+     "answer": 3,
+     "explain": "Its determinant is $4 - 6 = -2 < 0$. The others have determinants $6$, $1$ and $1$, all positive."
+    }
+   ]
+  },
+  {
+   "heading": "7. Undoing a map: linear systems and the inverse",
+   "body": "The pair of equations $ax + by = e$, $cx + dy = f$ is the single statement $M\\mathbf{x} = \\mathbf{b}$ with $M = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, $\\mathbf{x} = (x, y)$, $\\mathbf{b} = (e, f)$. In words: which vector does $M$ send to $\\mathbf{b}$?\n\nIf $\\det M \\ne 0$, the map does not flatten the plane, so every $\\mathbf{b}$ comes from exactly one $\\mathbf{x}$. The undo map is the inverse matrix\n\n$$M^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$\n\n(swap the diagonal, negate the other two, divide by the determinant), and $\\mathbf{x} = M^{-1}\\mathbf{b}$. You can check $M^{-1}M = I$, the identity matrix $\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.\n\nMultiplying out gives Cramer's rule:\n\n$$x = \\frac{ed - bf}{ad - bc}, \\qquad y = \\frac{af - ec}{ad - bc}$$\n\neach a determinant with one column replaced by $\\mathbf{b}$, over $\\det M$.\n\nIllustration: $2x + y = 5$ and $x + 3y = 5$. Here $\\det M = 6 - 1 = 5$, $x = \\frac{15 - 5}{5} = 2$ and $y = \\frac{10 - 5}{5} = 1$. Check: $4 + 1 = 5$ and $2 + 3 = 5$.\n\nIf $\\det M = 0$, the map squashes the plane onto a line (or a point). Then $M\\mathbf{x} = \\mathbf{b}$ has no solution when $\\mathbf{b}$ is off that line, and infinitely many when it is on it. Geometrically the two equations are parallel lines or the same line.\n\nCommon slip: forgetting to divide by the determinant, or negating the diagonal instead of the off-diagonal entries.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $3x + 2y = 7$, $x - y = -1$. What is $y$?",
+     "answer": "2",
+     "hint": "$\\det M = 3(-1) - 2(1) = -5$.",
+     "explain": "Cramer: $x = \\frac{7(-1) - 2(-1)}{-5} = 1$ and $y = \\frac{3(-1) - 7(1)}{-5} = 2$. Check: $3 + 4 = 7$ and $1 - 2 = -1$."
+    },
+    {
+     "type": "reveal",
+     "title": "A map that cannot be undone",
+     "prompt": "Show that $M = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ has no inverse, and describe what it does.",
+     "steps": [
+      "$\\det M = 4 - 4 = 0$.",
+      "$M(x, y) = (x + 2y,\\ 2x + 4y) = (x + 2y)(1, 2)$.",
+      "Every output lies on the line through $0$ in direction $(1, 2)$: the plane is flattened onto a line.",
+      "Different inputs such as $(2, 0)$ and $(0, 1)$ give the same output $(2, 4)$, so nothing can undo $M$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where do $2 \\times 2$ matrices and linear maps show up in competitions?\n\nAreas under stretching (AMC 12, AIME). The ellipse $\\frac{x^{2}}{a^{2}} + \\frac{y^{2}}{b^{2}} \\le 1$ is the unit disc stretched by $\\begin{pmatrix} a & 0 \\\\ 0 & b \\end{pmatrix}$, whose determinant is $ab$. So its area is $\\pi ab$. Illustration: $\\frac{x^{2}}{9} + \\frac{y^{2}}{4} \\le 1$ has area $6\\pi$. The same idea gives areas of parallelograms and triangles after any linear change of coordinates.\n\nCompositions of reflections (AMC 12, olympiad). Reflecting in a line at angle $\\alpha$ and then in a line at angle $\\beta$ (both through the origin) is the rotation by $2(\\beta - \\alpha)$. Two reflections make a rotation; this is the matrix version of a classic geometric fact.\n\nRepeated moves (AIME). Applying the same map $n$ times means computing $M^{n}$. For rotations $R_{\\theta}^{n} = R_{n\\theta}$, so a rotation by $\\frac{360^{\\circ}}{n}$ returns to the start after $n$ steps, just like roots of unity. The next unit computes $M^{n}$ for any matrix.\n\nLattices (olympiad). A matrix with whole-number entries and determinant $\\pm 1$ maps the grid of integer points onto itself; this is behind many problems about lattice triangles of area $\\frac{1}{2}$.\n\nSystems of equations (all levels). A $2 \\times 2$ system has a unique solution exactly when its determinant is nonzero, a quick test before any algebra.\n\nStrategy: when a problem stretches, shears, reflects or repeats a move, write the matrix, then use the determinant for areas and the product for compositions.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two reflections make a rotation",
+     "prompt": "Reflect in the $x$-axis ($\\alpha = 0^{\\circ}$), then in the line $y = x$ ($\\beta = 45^{\\circ}$). Find the combined matrix.",
+     "steps": [
+      "First map: $F_{0} = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$. Second map: $F_{45} = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$.",
+      "The first map acts first, so the product is $F_{45}F_{0}$.",
+      "$F_{45}F_{0} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$.",
+      "That is $R_{90^{\\circ}}$: a rotation by $2(45^{\\circ} - 0^{\\circ}) = 90^{\\circ}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing the images of $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$ as rows instead of columns.",
+  "Multiplying matrices in the order the moves happen; doing $B$ first and then $A$ is $AB$, not $BA$.",
+  "Assuming $AB = BA$; most pairs of matrices do not commute.",
+  "Putting the minus sign of the rotation matrix in the bottom-left corner, which rotates the wrong way.",
+  "Treating a translation, or a rotation about a point other than the origin, as a matrix map.",
+  "Forgetting to divide by $\\det M$ in the inverse, or trying to invert a matrix with determinant $0$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\begin{pmatrix} 1 & 2 \\\\ 3 & -1 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 1 \\end{pmatrix}$.",
+   "solution": "First row: $1 \\cdot 4 + 2 \\cdot 1 = 6$. Second row: $3 \\cdot 4 + (-1) \\cdot 1 = 11$. The result is $(6, 11)$.",
+   "steps": [
+    "Row $1$ dot $(4, 1)$: $4 + 2 = 6$.",
+    "Row $2$ dot $(4, 1)$: $12 - 1 = 11$.",
+    "Stack them: $(6, 11)$.",
+    "Column check: $4(1, 3) + 1(2, -1) = (6, 11)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write the matrix that doubles every $x$-coordinate and triples every $y$-coordinate, and find the image of $(1, 1)$.",
+   "solution": "$\\mathbf{e}_{1} \\to (2, 0)$ and $\\mathbf{e}_{2} \\to (0, 3)$, so the matrix is $\\begin{pmatrix} 2 & 0 \\\\ 0 & 3 \\end{pmatrix}$, and $(1, 1) \\to (2, 3)$.",
+   "steps": [
+    "Image of $\\mathbf{e}_{1}$: $(2, 0)$.",
+    "Image of $\\mathbf{e}_{2}$: $(0, 3)$.",
+    "These are the columns.",
+    "$(1, 1)$ goes to $(2, 3)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the matrix that sends $\\mathbf{e}_{1}$ to $(1, 2)$ and $\\mathbf{e}_{2}$ to $(3, -1)$, and the image of $(2, 1)$.",
+   "solution": "The matrix is $\\begin{pmatrix} 1 & 3 \\\\ 2 & -1 \\end{pmatrix}$. Then $(2, 1) \\to 2(1, 2) + 1(3, -1) = (5, 3)$.",
+   "steps": [
+    "Columns are the given images.",
+    "$M = \\begin{pmatrix} 1 & 3 \\\\ 2 & -1 \\end{pmatrix}$.",
+    "$M(2, 1) = 2 \\times \\text{col}_{1} + 1 \\times \\text{col}_{2}$.",
+    "$(2 + 3,\\ 4 - 1) = (5, 3)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Reflect in the $x$-axis and then rotate $90^{\\circ}$ anticlockwise. Find the matrix of the combined move and the image of $(2, 5)$.",
+   "solution": "The rotation happens second, so the matrix is $RF = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix} = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$, the reflection in $y = x$. So $(2, 5) \\to (5, 2)$.",
+   "steps": [
+    "Order: $F$ first, then $R$, so compute $RF$.",
+    "$RF = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$.",
+    "That swaps coordinates.",
+    "$(2, 5) \\to (5, 2)$; check step by step: $(2, -5)$, then $(5, 2)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Rotate $(2, 0)$ by $60^{\\circ}$ about the origin with a matrix.",
+   "solution": "$R_{60^{\\circ}} = \\begin{pmatrix} \\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\end{pmatrix}$, and $R_{60^{\\circ}}(2, 0) = (1, \\sqrt{3})$.",
+   "steps": [
+    "Write $R_{\\theta}$ with $\\theta = 60^{\\circ}$.",
+    "Multiply by $(2, 0)$: only the first column matters.",
+    "$2\\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right) = (1, \\sqrt{3})$.",
+    "Length check: $\\sqrt{1 + 3} = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The triangle with vertices $(0, 0)$, $(1, 0)$, $(0, 1)$ is mapped by $\\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix}$. Find the area of the image.",
+   "solution": "The original area is $\\frac{1}{2}$ and $\\det M = 12 - 2 = 10$, so the image has area $5$.",
+   "steps": [
+    "Original area: $\\frac{1}{2}$.",
+    "$\\det M = 3 \\cdot 4 - 1 \\cdot 2 = 10$.",
+    "Areas are multiplied by $10$.",
+    "Image area $= 5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $4x + 3y = 10$, $x + y = 3$ with the inverse matrix.",
+   "solution": "$\\det M = 4 - 3 = 1$, so $M^{-1} = \\begin{pmatrix} 1 & -3 \\\\ -1 & 4 \\end{pmatrix}$. Then $(x, y) = M^{-1}(10, 3) = (10 - 9,\\ -10 + 12) = (1, 2)$.",
+   "steps": [
+    "$M = \\begin{pmatrix} 4 & 3 \\\\ 1 & 1 \\end{pmatrix}$ with $\\det M = 1$.",
+    "Swap the diagonal, negate the rest: $\\begin{pmatrix} 1 & -3 \\\\ -1 & 4 \\end{pmatrix}$.",
+    "Multiply by $(10, 3)$.",
+    "$(x, y) = (1, 2)$; check $4 + 6 = 10$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the matrix of the reflection in the line $y = 2x$, and the image of $(1, 0)$.",
+   "solution": "The line makes angle $\\alpha$ with $\\tan\\alpha = 2$. Then $\\cos2\\alpha = \\frac{1 - \\tan^{2}\\alpha}{1 + \\tan^{2}\\alpha} = -\\frac{3}{5}$ and $\\sin2\\alpha = \\frac{2\\tan\\alpha}{1 + \\tan^{2}\\alpha} = \\frac{4}{5}$. The matrix is $\\begin{pmatrix} -\\frac{3}{5} & \\frac{4}{5} \\\\ \\frac{4}{5} & \\frac{3}{5} \\end{pmatrix}$ and $(1, 0) \\to \\left(-\\frac{3}{5}, \\frac{4}{5}\\right)$. Check: the midpoint $\\left(\\frac{1}{5}, \\frac{2}{5}\\right)$ lies on $y = 2x$.",
+   "steps": [
+    "Use $\\begin{pmatrix} \\cos2\\alpha & \\sin2\\alpha \\\\ \\sin2\\alpha & -\\cos2\\alpha \\end{pmatrix}$.",
+    "From $\\tan\\alpha = 2$: $\\cos2\\alpha = -\\frac{3}{5}$, $\\sin2\\alpha = \\frac{4}{5}$.",
+    "Image of $(1, 0)$ is the first column.",
+    "Midpoint check confirms the answer."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that reflecting in the line at angle $\\alpha$ and then in the line at angle $\\beta$ (through the origin) is the rotation by $2(\\beta - \\alpha)$.",
+   "solution": "Write $F_{\\alpha} = \\begin{pmatrix} \\cos2\\alpha & \\sin2\\alpha \\\\ \\sin2\\alpha & -\\cos2\\alpha \\end{pmatrix}$. The product $F_{\\beta}F_{\\alpha}$ has top-left entry $\\cos2\\beta\\cos2\\alpha + \\sin2\\beta\\sin2\\alpha = \\cos(2\\beta - 2\\alpha)$ and bottom-left entry $\\sin2\\beta\\cos2\\alpha - \\cos2\\beta\\sin2\\alpha = \\sin(2\\beta - 2\\alpha)$; the other two entries follow the same pattern. So $F_{\\beta}F_{\\alpha} = R_{2(\\beta - \\alpha)}$. For $\\alpha = 0^{\\circ}$, $\\beta = 45^{\\circ}$ this gives $R_{90^{\\circ}}$.",
+   "steps": [
+    "Write both reflection matrices.",
+    "The first reflection is on the right: $F_{\\beta}F_{\\alpha}$.",
+    "Multiply and use the subtraction formulas for $\\cos$ and $\\sin$.",
+    "Recognise $R_{2(\\beta - \\alpha)}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the area of the region $4x^{2} + 9y^{2} \\le 36$.",
+   "solution": "Divide by $36$: $\\frac{x^{2}}{9} + \\frac{y^{2}}{4} \\le 1$. This is the unit disc stretched by $\\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}$, with determinant $6$, so its area is $6\\pi$.",
+   "steps": [
+    "Rewrite as $\\left(\\frac{x}{3}\\right)^{2} + \\left(\\frac{y}{2}\\right)^{2} \\le 1$.",
+    "The point $\\left(\\frac{x}{3}, \\frac{y}{2}\\right)$ lies in the unit disc of area $\\pi$.",
+    "The stretch $\\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}$ has determinant $6$.",
+    "Area $= 6\\pi$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\begin{pmatrix} 2 & 0 \\\\ 1 & 1 \\end{pmatrix}\\begin{pmatrix} 3 \\\\ -1 \\end{pmatrix}$.",
+   "a": "$(6, 3 - 1) = (6, 2)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write the matrix of the rotation by $180^{\\circ}$ and apply it to $(3, -4)$.",
+   "a": "$\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$, giving $(-3, 4)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\det\\begin{pmatrix} 5 & 2 \\\\ 3 & 1 \\end{pmatrix}$.",
+   "a": "$5 - 6 = -1$: areas are kept but orientation is reversed.",
+   "hint": "$ad - bc$."
+  },
+  {
+   "level": "Core",
+   "q": "Write the matrix of the reflection in the $y$-axis.",
+   "a": "$\\mathbf{e}_{1} \\to (-1, 0)$ and $\\mathbf{e}_{2} \\to (0, 1)$: $\\begin{pmatrix} -1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.",
+   "hint": "Track $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "A linear map sends $\\mathbf{e}_{1}$ to $(2, -1)$ and $\\mathbf{e}_{2}$ to $(0, 3)$. Where does it send $(3, 2)$?",
+   "a": "$3(2, -1) + 2(0, 3) = (6, 3)$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$.",
+   "a": "$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$."
+  },
+  {
+   "level": "Core",
+   "q": "What single matrix is the rotation by $90^{\\circ}$ applied four times?",
+   "a": "$R_{360^{\\circ}} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$, the identity.",
+   "hint": "Angles add."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $5x - 2y = 1$, $3x + y = 5$.",
+   "a": "$\\det = 5 + 6 = 11$; $x = \\frac{1 \\cdot 1 - (-2) \\cdot 5}{11} = 1$ and $y = \\frac{5 \\cdot 5 - 1 \\cdot 3}{11} = 2$.",
+   "hint": "Use Cramer's rule."
+  },
+  {
+   "level": "Advanced",
+   "q": "A square of area $3$ is mapped by $\\begin{pmatrix} 2 & 5 \\\\ 1 & 4 \\end{pmatrix}$. What is the area of the image?",
+   "a": "$\\det = 8 - 5 = 3$, so the area is $3 \\times 3 = 9$."
+  },
+  {
+   "level": "Advanced",
+   "q": "For which $k$ is $\\begin{pmatrix} k & 2 \\\\ 3 & 6 \\end{pmatrix}$ not invertible?",
+   "a": "$6k - 6 = 0$, so $k = 1$.",
+   "hint": "Set the determinant to $0$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that a shear $\\begin{pmatrix} 1 & k \\\\ 0 & 1 \\end{pmatrix}$ keeps every area, and describe the image of the unit square for $k = 2$.",
+   "a": "Its determinant is $1 \\cdot 1 - k \\cdot 0 = 1$. The unit square goes to the parallelogram with corners $(0, 0)$, $(1, 0)$, $(3, 1)$, $(2, 1)$: same base $1$, same height $1$, area $1$.",
+   "hint": "Find the determinant and the images of the four corners."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $R_{\\alpha}R_{\\beta} = R_{\\alpha + \\beta}$ and deduce that $R_{\\alpha}R_{\\beta} = R_{\\beta}R_{\\alpha}$.",
+   "a": "The top-left entry of $R_{\\alpha}R_{\\beta}$ is $\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta = \\cos(\\alpha + \\beta)$ and the bottom-left is $\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta = \\sin(\\alpha + \\beta)$; the right column is the same with the pattern of a rotation. So the product is $R_{\\alpha + \\beta}$, which is symmetric in $\\alpha$ and $\\beta$, hence the two orders agree.",
+   "hint": "Use the addition formulas."
+  }
+ ]
+}

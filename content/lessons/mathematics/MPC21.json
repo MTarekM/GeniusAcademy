@@ -1,0 +1,357 @@
+{
+ "unit": "MPC21",
+ "title": "Cross product and determinant",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Compute $u \\times v$ for vectors in space and check the answer by two dot products",
+  "Explain why $|u \\times v| = |u||v|\\sin\\theta$ is the area of the parallelogram on $u$ and $v$",
+  "Use $u \\times v = -(v \\times u)$ and $u \\times u = 0$ correctly",
+  "Compute $u \\cdot (v \\times w) = \\det(u, v, w)$ and use it for volumes and coplanarity",
+  "Find the plane through three points with one cross product",
+  "Find the distance between two skew lines"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: 3D vectors and the dot product, the $2 \\times 2$ determinant as signed area, the $3 \\times 3$ determinant by cofactor expansion, and the equations of lines and planes from the previous unit (a plane is $\\mathbf{n} \\cdot P = d$ with normal $\\mathbf{n}$).\n\nQuick recap: in the last unit, to find a plane through three points we needed a normal perpendicular to two edge vectors, and we solved two dot-product equations by hand. That works, but it is slow and easy to get wrong.\n\nThe cross product solves exactly that problem. Given two vectors $u$ and $v$ in space, it produces a third vector $u \\times v$ that is perpendicular to both, and whose length is the area of the parallelogram they span. So in one computation it gives a direction (a normal) and a size (an area).\n\nThe cross product is also where the two halves of this course meet. Its formula is a pattern of $2 \\times 2$ determinants, and dotting it with a third vector gives the $3 \\times 3$ determinant. This explains, finally, why the $3 \\times 3$ determinant measures volume.\n\nA warning before we start: the cross product exists only in three dimensions (there is nothing like it in the plane, except as a number), it gives a vector not a number, and it is not commutative. Keep these three differences from the dot product in mind.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\begin{vmatrix} 2 & 3 \\\\ 5 & 1 \\end{vmatrix}$.",
+     "answer": "-13",
+     "hint": "$ad - bc$.",
+     "explain": "$2 - 15 = -13$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Definition and computation",
+   "body": "For $u = (u_{1}, u_{2}, u_{3})$ and $v = (v_{1}, v_{2}, v_{3})$,\n\n$$u \\times v = (u_{2}v_{3} - u_{3}v_{2},\\; u_{3}v_{1} - u_{1}v_{3},\\; u_{1}v_{2} - u_{2}v_{1})$$\n\nDo not memorise this as it stands. Use the determinant pattern: write the unit vectors $\\mathbf{i}, \\mathbf{j}, \\mathbf{k}$ in the top row, $u$ in the middle and $v$ at the bottom, and expand along the top row:\n\n$$u \\times v = \\begin{vmatrix} \\mathbf{i} & \\mathbf{j} & \\mathbf{k} \\\\ u_{1} & u_{2} & u_{3} \\\\ v_{1} & v_{2} & v_{3} \\end{vmatrix} = \\mathbf{i}\\begin{vmatrix} u_{2} & u_{3} \\\\ v_{2} & v_{3} \\end{vmatrix} - \\mathbf{j}\\begin{vmatrix} u_{1} & u_{3} \\\\ v_{1} & v_{3} \\end{vmatrix} + \\mathbf{k}\\begin{vmatrix} u_{1} & u_{2} \\\\ v_{1} & v_{2} \\end{vmatrix}$$\n\nThe minus sign on the middle term is the chessboard sign. (This is a memory device, since a determinant with vectors in one row is not a real determinant, but it gives the right answer every time.)\n\nIllustration: $u = (1, 2, 3)$, $v = (4, 5, 6)$. First coordinate: cover the first column, $2 \\cdot 6 - 3 \\cdot 5 = -3$. Second: cover the middle column and remember the minus, $-(1 \\cdot 6 - 3 \\cdot 4) = 6$. Third: cover the last column, $1 \\cdot 5 - 2 \\cdot 4 = -3$. So $u \\times v = (-3, 6, -3)$.\n\nAlways check: the answer must be perpendicular to both. $(-3, 6, -3) \\cdot (1, 2, 3) = -3 + 12 - 9 = 0$ and $(-3, 6, -3) \\cdot (4, 5, 6) = -12 + 30 - 18 = 0$. Two dot products catch almost every arithmetic slip.\n\nFor the basic unit vectors: $\\mathbf{i} \\times \\mathbf{j} = \\mathbf{k}$, $\\mathbf{j} \\times \\mathbf{k} = \\mathbf{i}$, $\\mathbf{k} \\times \\mathbf{i} = \\mathbf{j}$ (cyclic order gives plus), and reversing the order gives minus.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $(2, 1, -1) \\times (1, 3, 2)$. Type it as a,b,c.",
+     "answer": "5,-5,5",
+     "hint": "First coordinate $1 \\cdot 2 - (-1) \\cdot 3$.",
+     "explain": "$(2 + 3, -(4 + 1), 6 - 1) = (5, -5, 5)$. Check: $(5,-5,5) \\cdot (2,1,-1) = 10 - 5 - 5 = 0$.",
+     "accept": [
+      "(5,-5,5)",
+      "5, -5, 5",
+      "(5, -5, 5)"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Compute a cross product step by step",
+     "prompt": "Find $(3, -1, 2) \\times (1, 0, 4)$.",
+     "steps": [
+      "First coordinate (cover column 1): $(-1)(4) - (2)(0) = -4$.",
+      "Second coordinate (cover column 2, then change sign): $-(3 \\cdot 4 - 2 \\cdot 1) = -10$.",
+      "Third coordinate (cover column 3): $3 \\cdot 0 - (-1) \\cdot 1 = 1$.",
+      "Answer $(-4, -10, 1)$. Check: $(-4)(3) + (-10)(-1) + 1 \\cdot 2 = 0$ and $-4 + 0 + 4 = 0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. What the cross product means",
+   "body": "Three facts describe $u \\times v$ completely.\n\nDirection: it is perpendicular to both $u$ and $v$. You can verify this in general by expanding $u \\cdot (u \\times v)$: the terms cancel in pairs. (It is also a determinant with two equal rows, as we will see in section 5.)\n\nWhich of the two perpendicular directions? The right-hand rule: point the fingers of your right hand along $u$, curl them towards $v$, and your thumb points along $u \\times v$. This matches $\\mathbf{i} \\times \\mathbf{j} = \\mathbf{k}$: from the $x$-axis curling to the $y$-axis, the thumb points up the $z$-axis.\n\nLength:\n\n$$|u \\times v| = |u||v|\\sin\\theta$$\n\nwhere $\\theta$ is the angle between $u$ and $v$. This is exactly the area of the parallelogram spanned by $u$ and $v$ (base $|u|$, height $|v|\\sin\\theta$). Proof sketch: expanding coordinates gives Lagrange's identity\n\n$$|u \\times v|^{2} = |u|^{2}|v|^{2} - (u \\cdot v)^{2}$$\n\nand the right side is $|u|^{2}|v|^{2}(1 - \\cos^{2}\\theta) = |u|^{2}|v|^{2}\\sin^{2}\\theta$.\n\nIllustration: for $u = (1, 2, 3)$ and $v = (4, 5, 6)$ we found $u \\times v = (-3, 6, -3)$, with length $\\sqrt{54} = 3\\sqrt{6}$. Lagrange checks it: $|u|^{2}|v|^{2} - (u \\cdot v)^{2} = 14 \\times 77 - 32^{2} = 1078 - 1024 = 54$.\n\nConsequences. A triangle with two sides $u, v$ has area $\\frac{1}{2}|u \\times v|$. Two nonzero vectors are parallel exactly when $u \\times v = 0$ (zero area). And for vectors in the floor, $u = (a, c, 0)$ and $v = (b, d, 0)$, the cross product is $(0, 0, ad - bc)$: the $2 \\times 2$ determinant was the cross product all along, standing up as the $z$-component.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For nonzero vectors $u$ and $v$, when is $u \\times v = 0$?",
+     "choices": [
+      "When $u$ and $v$ are perpendicular",
+      "When $u$ and $v$ are parallel",
+      "When $|u| = |v|$",
+      "Never"
+     ],
+     "answer": 1,
+     "explain": "$|u \\times v| = |u||v|\\sin\\theta$ is zero exactly when $\\sin\\theta = 0$, that is $\\theta = 0^{\\circ}$ or $180^{\\circ}$. Perpendicular vectors give the largest cross product, not zero."
+    },
+    {
+     "type": "check",
+     "q": "Find the area of the parallelogram spanned by $(1, 2, 3)$ and $(4, 5, 6)$. Give the exact value squared.",
+     "answer": "54",
+     "hint": "Square the length of $(-3, 6, -3)$.",
+     "explain": "$9 + 36 + 9 = 54$, so the area is $\\sqrt{54} = 3\\sqrt{6}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Algebraic rules",
+   "body": "The cross product follows some familiar rules and breaks others, so it pays to know exactly which.\n\nRules that hold. Distributive: $u \\times (v + w) = u \\times v + u \\times w$. Scalars come out: $(ku) \\times v = k(u \\times v)$. These are what make the determinant pattern work.\n\nAnticommutative: $v \\times u = -(u \\times v)$. Swapping the order swaps two rows of the determinant pattern, which flips the sign; the right-hand rule agrees, since curling the other way points the thumb the other way. In particular $u \\times u = -(u \\times u)$, so $u \\times u = 0$.\n\nNot associative: in general $(u \\times v) \\times w \\ne u \\times (v \\times w)$. Example: $(\\mathbf{i} \\times \\mathbf{i}) \\times \\mathbf{j} = 0 \\times \\mathbf{j} = 0$, but $\\mathbf{i} \\times (\\mathbf{i} \\times \\mathbf{j}) = \\mathbf{i} \\times \\mathbf{k} = -\\mathbf{j}$. So brackets matter, and an expression like $u \\times v \\times w$ without brackets is meaningless.\n\nThere is a useful formula for the double product, often remembered as \"BAC minus CAB\":\n\n$$a \\times (b \\times c) = b(a \\cdot c) - c(a \\cdot b)$$\n\nCheck on the example: $a = \\mathbf{i}$, $b = \\mathbf{i}$, $c = \\mathbf{j}$ gives $\\mathbf{i}(\\mathbf{i} \\cdot \\mathbf{j}) - \\mathbf{j}(\\mathbf{i} \\cdot \\mathbf{i}) = 0 - \\mathbf{j} = -\\mathbf{j}$. Correct.\n\nNo cancellation: $u \\times v = u \\times w$ does not imply $v = w$. It only says $u \\times (v - w) = 0$, so $v - w$ is parallel to $u$. For instance $\\mathbf{i} \\times \\mathbf{j} = \\mathbf{i} \\times (\\mathbf{j} + 5\\mathbf{i})$.\n\nCommon slip: writing $u \\times v = v \\times u$ while rearranging an expression. Every swap costs a minus sign.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which identity is true for all vectors $u, v$ in space?",
+     "choices": [
+      "$u \\times v = v \\times u$",
+      "$(u \\times v) \\cdot u = 0$",
+      "$u \\times (u \\times v) = 0$",
+      "$|u \\times v| = |u||v|$"
+     ],
+     "answer": 1,
+     "explain": "$u \\times v$ is perpendicular to $u$, so its dot product with $u$ is $0$. The first is wrong by a sign, the third fails for $u = \\mathbf{i}, v = \\mathbf{j}$ (it gives $-\\mathbf{j}$), and the fourth needs $\\sin\\theta = 1$."
+    },
+    {
+     "type": "check",
+     "q": "Given $u \\times v = (2, -1, 4)$, find $(3v) \\times u$. Type it as a,b,c.",
+     "answer": "-6,3,-12",
+     "hint": "Pull out the $3$ and swap the order.",
+     "explain": "$(3v) \\times u = 3(v \\times u) = -3(u \\times v) = (-6, 3, -12)$.",
+     "accept": [
+      "(-6,3,-12)",
+      "-6, 3, -12",
+      "(-6, 3, -12)"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The triple product is the determinant",
+   "body": "Dot the cross product with a third vector $w$. Using the determinant pattern, dotting with $w$ just replaces the top row $\\mathbf{i}, \\mathbf{j}, \\mathbf{k}$ by the numbers $w_{1}, w_{2}, w_{3}$:\n\n$$w \\cdot (u \\times v) = \\begin{vmatrix} w_{1} & w_{2} & w_{3} \\\\ u_{1} & u_{2} & u_{3} \\\\ v_{1} & v_{2} & v_{3} \\end{vmatrix}$$\n\nThis scalar triple product has a clear geometric meaning. The box (parallelepiped) spanned by $u$, $v$, $w$ has base area $|u \\times v|$, and its height is the component of $w$ along the base's normal $u \\times v$. Base times height is $|w \\cdot (u \\times v)|$. So\n\n$$\\text{volume of the box} = |\\det(u, v, w)|$$\n\nThis is the promised reason why a $3 \\times 3$ determinant measures volume. The sign says whether $u, v, w$ form a right-handed set (positive) or left-handed (negative).\n\nRules follow from determinant rules: a cyclic shift does not change the value, $u \\cdot (v \\times w) = v \\cdot (w \\times u) = w \\cdot (u \\times v)$, while swapping two vectors flips the sign. And dot and cross can be exchanged: $u \\cdot (v \\times w) = (u \\times v) \\cdot w$.\n\nIllustration: $u = (1, 2, 0)$, $v = (0, 1, 3)$, $w = (2, 0, 1)$. The determinant with rows $u, v, w$ is $1(1 - 0) - 2(0 - 6) + 0 = 13$, so the box has volume $13$.\n\nA tetrahedron with edges $u, v, w$ from one corner is $\\frac{1}{6}$ of that box (a pyramid is $\\frac{1}{3}$ base times height, and its triangular base is half the parallelogram):\n\n$$V_{\\text{tetra}} = \\frac{1}{6}|\\det(u, v, w)|$$\n\nCoplanarity test: four points $A, B, C, D$ lie in one plane exactly when $\\det(B - A, C - A, D - A) = 0$ (the box is flat).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Volume of a tetrahedron",
+     "prompt": "Find the volume of the tetrahedron with vertices $O(0,0,0)$, $A(1,2,3)$, $B(2,3,1)$, $C(3,1,2)$.",
+     "steps": [
+      "Edges from $O$ are the position vectors themselves.",
+      "Determinant with rows $(1,2,3)$, $(2,3,1)$, $(3,1,2)$: $1(6 - 1) - 2(4 - 3) + 3(2 - 9)$.",
+      "That is $5 - 2 - 21 = -18$; the sign only records orientation.",
+      "Volume $= \\frac{18}{6} = 3$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For which $k$ are $(1, 2, 3)$, $(2, 1, k)$ and $(1, -1, 2)$ coplanar (with the origin)?",
+     "answer": "5",
+     "hint": "Set the determinant to zero.",
+     "explain": "$1(2 + k) - 2(4 - k) + 3(-2 - 1) = 3k - 15 = 0$, so $k = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Planes, areas and distances",
+   "body": "The cross product turns several 3D tasks into one-line computations.\n\nPlane through three points. A normal is $(B - A) \\times (C - A)$. For $A(1, 1, 0)$, $B(2, 0, 1)$, $C(0, 3, 2)$: $(1, -1, 1) \\times (-1, 2, 2) = (-4, -3, 1)$. Plugging in $A$ gives $-4x - 3y + z = -7$, the same plane $4x + 3y - z = 7$ that took a paragraph of algebra in the previous unit.\n\nArea of a triangle in space: $\\frac{1}{2}|(B - A) \\times (C - A)|$. For the vertices $(1, 0, 0)$, $(0, 2, 0)$, $(0, 0, 3)$ the edges are $(-1, 2, 0)$ and $(-1, 0, 3)$, the cross product is $(6, 3, 2)$ with length $7$, and the area is $\\frac{7}{2}$. Notice that $(6, 3, 2)$ is the normal of the intercept plane $6x + 3y + 2z = 6$, as it must be.\n\nDistance from a point $Q$ to the line $A + t\\mathbf{d}$: the parallelogram on $Q - A$ and $\\mathbf{d}$ has area $|(Q - A) \\times \\mathbf{d}|$ and base $|\\mathbf{d}|$, so its height is\n\n$$\\text{dist} = \\frac{|(Q - A) \\times \\mathbf{d}|}{|\\mathbf{d}|}$$\n\nExample: $Q = (4, 0, 1)$, line through the origin with $\\mathbf{d} = (1, 2, 2)$. $Q \\times \\mathbf{d} = (-2, -7, 8)$, length $\\sqrt{117}$, divided by $3$: $\\sqrt{13}$. This matches the projection method of earlier units, with less work.\n\nDirection of the line where two planes meet: it is perpendicular to both normals, so it is $\\mathbf{n}_{1} \\times \\mathbf{n}_{2}$. For $x + y + z = 6$ and $x - y + z = 2$: $(1, 1, 1) \\times (1, -1, 1) = (2, 0, -2)$, parallel to $(1, 0, -1)$, as found before by elimination.\n\nCommon slip: forgetting the $\\frac{1}{2}$ for a triangle, or using position vectors instead of edge vectors (subtract a vertex first).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the triangle with vertices $(1,1,1)$, $(2,3,1)$ and $(1,2,4)$. Give the exact value squared.",
+     "answer": "23/2",
+     "hint": "Edges $(1, 2, 0)$ and $(0, 1, 3)$; area is half the length of their cross product.",
+     "explain": "Cross product $(6, -3, 1)$ of length $\\sqrt{46}$; area $\\frac{\\sqrt{46}}{2}$, whose square is $\\frac{46}{4} = \\frac{23}{2}$.",
+     "accept": [
+      "11.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Skew lines and the contest corner",
+   "body": "Distance between skew lines. Lines $A + t\\mathbf{d}_{1}$ and $B + s\\mathbf{d}_{2}$ that are not parallel have a common perpendicular direction $\\mathbf{n} = \\mathbf{d}_{1} \\times \\mathbf{d}_{2}$. The shortest segment between them runs along $\\mathbf{n}$, and its length is the projection of $B - A$ onto $\\mathbf{n}$:\n\n$$\\text{dist} = \\frac{|(B - A) \\cdot (\\mathbf{d}_{1} \\times \\mathbf{d}_{2})|}{|\\mathbf{d}_{1} \\times \\mathbf{d}_{2}|}$$\n\nRead it as volume divided by area: the box on $B - A$, $\\mathbf{d}_{1}$, $\\mathbf{d}_{2}$ over the parallelogram on $\\mathbf{d}_{1}$, $\\mathbf{d}_{2}$. If the numerator is $0$, the lines meet.\n\nIllustration: $L_{1}: (1, 0, 0) + t(1, 1, 0)$ and $L_{2}: (0, 1, 3) + s(0, 1, 1)$, shown to be skew in the previous unit. $\\mathbf{d}_{1} \\times \\mathbf{d}_{2} = (1, -1, 1)$ and $B - A = (-1, 1, 3)$, whose dot product is $-1 - 1 + 3 = 1$. Distance $\\frac{1}{\\sqrt{3}}$.\n\nContest corner. Cross products and triple products give coordinate solutions to many 3D contest problems.\n\nVolumes of tetrahedra from coordinates, and the fact that a lattice tetrahedron has volume a multiple of $\\frac{1}{6}$.\n\nThe regular tetrahedron inside a unit cube, with vertices $(0,0,0)$, $(1,1,0)$, $(1,0,1)$, $(0,1,1)$: the determinant of the three edge vectors is $-2$, so the volume is $\\frac{2}{6} = \\frac{1}{3}$, the cube minus four corner pieces of $\\frac{1}{6}$ each.\n\nDistances between opposite edges of a tetrahedron, angles between faces (angle between normals), and heights (volume times $3$ divided by base area).\n\nIn the plane, the cross product idea survives as the number $ad - bc$, which olympiad geometers use to test orientation and collinearity and to compute areas of polygons.\n\nDifficulty guide: triangle areas and tetrahedron volumes from coordinates are AIME level; distances between skew edges and dihedral angles are hard AIME; vector identities such as BAC minus CAB appear in olympiad vector proofs and university courses.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Height of a tetrahedron",
+     "prompt": "The tetrahedron with vertices $(0,0,0)$, $(1,0,0)$, $(0,2,0)$, $(0,0,3)$ has volume $1$. Find the distance from the origin to the opposite face.",
+     "steps": [
+      "Volume $= \\frac{1}{6}|\\det| = \\frac{6}{6} = 1$.",
+      "The opposite face has area $\\frac{7}{2}$ (computed in section 6).",
+      "Volume $= \\frac{1}{3} \\times$ base $\\times$ height, so height $= \\frac{3 \\times 1}{7/2} = \\frac{6}{7}$.",
+      "Check with the plane $6x + 3y + 2z = 6$: distance from the origin is $\\frac{6}{7}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the minus sign on the middle ($\\mathbf{j}$) component of the cross product.",
+  "Swapping the order of a cross product without changing the sign.",
+  "Writing $u \\times v \\times w$ without brackets, as if the cross product were associative.",
+  "Using position vectors instead of edge vectors when finding areas, normals or volumes.",
+  "Forgetting the $\\frac{1}{2}$ for triangle areas or the $\\frac{1}{6}$ for tetrahedron volumes.",
+  "Expecting a number from $u \\times v$; the cross product is a vector, the dot product is the number."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\mathbf{j} \\times \\mathbf{i}$ and $\\mathbf{k} \\times \\mathbf{k}$.",
+   "solution": "$\\mathbf{i} \\times \\mathbf{j} = \\mathbf{k}$, so reversing gives $\\mathbf{j} \\times \\mathbf{i} = -\\mathbf{k}$. Any vector crossed with itself is $0$.",
+   "steps": [
+    "Cyclic order $\\mathbf{i}, \\mathbf{j}, \\mathbf{k}$ gives plus.",
+    "Reversed order gives minus: $-\\mathbf{k}$.",
+    "$\\mathbf{k} \\times \\mathbf{k} = 0$ (parallel vectors)."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Compute $(1, 2, 3) \\times (4, 5, 6)$ and check the answer.",
+   "solution": "$(2 \\cdot 6 - 3 \\cdot 5, 3 \\cdot 4 - 1 \\cdot 6, 1 \\cdot 5 - 2 \\cdot 4) = (-3, 6, -3)$. Dot products with both vectors are $0$.",
+   "steps": [
+    "First coordinate: $12 - 15 = -3$.",
+    "Second: $-(6 - 12) = 6$.",
+    "Third: $5 - 8 = -3$.",
+    "Check perpendicularity with two dot products."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area of the triangle with vertices $(1, 0, 0)$, $(0, 2, 0)$, $(0, 0, 3)$.",
+   "solution": "Edges $(-1, 2, 0)$ and $(-1, 0, 3)$. Cross product $(6, 3, 2)$, length $\\sqrt{36 + 9 + 4} = 7$. Area $\\frac{7}{2}$.",
+   "steps": [
+    "Subtract the first vertex.",
+    "Cross product $(6, 3, 2)$.",
+    "Length $7$.",
+    "Half: $3.5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the plane through $(1, 0, 1)$, $(2, 1, 0)$ and $(0, 2, 3)$.",
+   "solution": "Edges $(1, 1, -1)$ and $(-1, 2, 2)$. Cross product $(4, -1, 3)$. Plug in $(1, 0, 1)$: $4 + 0 + 3 = 7$. Plane $4x - y + 3z = 7$.",
+   "steps": [
+    "Edge vectors from the first point.",
+    "Normal $= (1,1,-1) \\times (-1,2,2) = (4, -1, 3)$.",
+    "Find $d$ from the first point: $7$.",
+    "Check $(2,1,0)$: $8 - 1 + 0 = 7$; $(0,2,3)$: $0 - 2 + 9 = 7$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the volume of the box spanned by $(2, 0, 0)$, $(1, 3, 0)$ and $(1, 1, 4)$.",
+   "solution": "The determinant with these rows is triangular: $2 \\times 3 \\times 4 = 24$. Volume $24$.",
+   "steps": [
+    "Write the vectors as rows.",
+    "The matrix is lower triangular.",
+    "Multiply the diagonal: $24$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the distance from $(4, 0, 1)$ to the line through the origin with direction $(1, 2, 2)$.",
+   "solution": "$(4, 0, 1) \\times (1, 2, 2) = (-2, -7, 8)$, length $\\sqrt{117}$. Divide by $|\\mathbf{d}| = 3$: $\\frac{\\sqrt{117}}{3} = \\sqrt{13}$.",
+   "steps": [
+    "Vector from a point of the line to $Q$: $(4, 0, 1)$.",
+    "Cross with $\\mathbf{d}$: $(-2, -7, 8)$.",
+    "Length $\\sqrt{4 + 49 + 64} = \\sqrt{117}$.",
+    "Divide by $3$: $\\sqrt{13}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Check that $(0,0,0)$, $(1,2,3)$, $(4,5,6)$ and $(7,8,9)$ are coplanar.",
+   "solution": "The determinant with rows $(1,2,3)$, $(4,5,6)$, $(7,8,9)$ is $0$, so the box on the three edge vectors is flat and the four points lie in one plane.",
+   "steps": [
+    "Edge vectors from the origin are the points themselves.",
+    "Compute the triple product as a determinant.",
+    "It is $0$ (rows in arithmetic progression).",
+    "Zero volume means coplanar."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the distance between the skew lines $(1, 0, 0) + t(1, 1, 0)$ and $(0, 1, 3) + s(0, 1, 1)$.",
+   "solution": "$\\mathbf{n} = (1, 1, 0) \\times (0, 1, 1) = (1, -1, 1)$; $B - A = (-1, 1, 3)$ and $(B - A) \\cdot \\mathbf{n} = 1$. Distance $\\frac{1}{\\sqrt{3}}$.",
+   "steps": [
+    "Common perpendicular $\\mathbf{n} = \\mathbf{d}_{1} \\times \\mathbf{d}_{2}$.",
+    "Connect the base points: $B - A$.",
+    "Project onto $\\mathbf{n}$: $\\frac{1}{|\\mathbf{n}|}$.",
+    "Answer $\\frac{\\sqrt{3}}{3} \\approx 0.577$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the volume of the regular tetrahedron with vertices $(0,0,0)$, $(1,1,0)$, $(1,0,1)$, $(0,1,1)$, and explain the answer with the cube.",
+   "solution": "The determinant of the edge vectors is $-2$, so the volume is $\\frac{2}{6} = \\frac{1}{3}$. The cube of volume $1$ minus four corner tetrahedra, each $\\frac{1}{6}$, also gives $1 - \\frac{4}{6} = \\frac{1}{3}$.",
+   "steps": [
+    "Edge vectors are the three nonzero vertices.",
+    "Determinant: $1(0 - 1) - 1(1 - 0) + 0 = -2$.",
+    "Volume $\\frac{1}{6} \\times 2 = \\frac{1}{3}$.",
+    "Each cut-off corner is a right tetrahedron with legs $1$: volume $\\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for any vectors, $|u \\times v|^{2} + (u \\cdot v)^{2} = |u|^{2}|v|^{2}$.",
+   "solution": "$|u \\times v| = |u||v|\\sin\\theta$ and $u \\cdot v = |u||v|\\cos\\theta$. Squaring and adding gives $|u|^{2}|v|^{2}(\\sin^{2}\\theta + \\cos^{2}\\theta) = |u|^{2}|v|^{2}$. (A coordinate proof expands both sides; it is a sum of squares identity for six numbers.)",
+   "steps": [
+    "Write both products with the angle $\\theta$.",
+    "Square each.",
+    "Add and use $\\sin^{2}\\theta + \\cos^{2}\\theta = 1$.",
+    "Check on $(1,2,3), (4,5,6)$: $54 + 1024 = 14 \\times 77$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $(1, 0, 0) \\times (0, 0, 1)$.",
+   "a": "$\\mathbf{i} \\times \\mathbf{k} = -\\mathbf{j} = (0, -1, 0)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $(2, 3, 0) \\times (1, 4, 0)$ and compare with $\\det\\begin{pmatrix} 2 & 1 \\\\ 3 & 4 \\end{pmatrix}$.",
+   "a": "$(0, 0, 8 - 3) = (0, 0, 5)$. The $z$-component is the $2 \\times 2$ determinant $5$.",
+   "hint": "Vectors in the floor have a vertical cross product."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $u \\times v = (1, 2, 3)$, find $v \\times u$ and $u \\times (2v)$.",
+   "a": "$(-1, -2, -3)$ and $(2, 4, 6)$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $(3, -1, 2) \\times (1, 0, 4)$ and check it.",
+   "a": "$(-4, -10, 1)$. Dot products: $-12 + 10 + 2 = 0$ and $-4 + 0 + 4 = 0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the area of the parallelogram with sides $(1, 1, 0)$ and $(0, 1, 1)$.",
+   "a": "Cross product $(1, -1, 1)$, length $\\sqrt{3}$.",
+   "hint": "Area is the length of the cross product."
+  },
+  {
+   "level": "Core",
+   "q": "Find a unit vector perpendicular to both $(1, 1, 0)$ and $(1, 0, 1)$.",
+   "a": "$(1,1,0) \\times (1,0,1) = (1, -1, -1)$, length $\\sqrt{3}$; unit vector $\\frac{1}{\\sqrt{3}}(1, -1, -1)$ (or its negative).",
+   "hint": "Cross, then divide by the length."
+  },
+  {
+   "level": "Core",
+   "q": "Find the volume of the tetrahedron with vertices $(0,0,0)$, $(1,0,0)$, $(0,2,0)$, $(0,0,3)$.",
+   "a": "$\\frac{1}{6} \\times 1 \\times 2 \\times 3 = 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $k$ so that $(1, 2, 3)$, $(2, 1, k)$, $(1, -1, 2)$ are coplanar.",
+   "a": "Determinant $3k - 15 = 0$, so $k = 5$.",
+   "hint": "Expand along the first row."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the direction of the line where $2x + y - z = 3$ meets $x - y + 2z = 1$.",
+   "a": "$(2, 1, -1) \\times (1, -1, 2) = (2 - 1, -(4 + 1), -2 - 1) = (1, -5, -3)$.",
+   "hint": "The line is perpendicular to both normals."
+  },
+  {
+   "level": "Advanced",
+   "q": "Verify $a \\times (b \\times c) = b(a \\cdot c) - c(a \\cdot b)$ for $a = (1, 0, 0)$, $b = (0, 1, 0)$, $c = (1, 1, 1)$.",
+   "a": "$b \\times c = (1, 0, -1)$, so $a \\times (b \\times c) = (0, 1, 0)$. Right side: $b \\times 1 - c \\times 0 = (0, 1, 0)$. Equal.",
+   "hint": "Compute the inner cross product first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the distance between the lines $(t, 0, 0)$ and $(0, 1 + s, 2 + s)$.",
+   "a": "$\\mathbf{d}_{1} \\times \\mathbf{d}_{2} = (1,0,0) \\times (0,1,1) = (0, -1, 1)$; $B - A = (0, 1, 2)$; dot product $1$; distance $\\frac{1}{\\sqrt{2}}$.",
+   "hint": "Use volume over area."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the area of a triangle with integer vertices in space is $\\frac{1}{2}\\sqrt{N}$ for some positive integer $N$ (when not degenerate).",
+   "a": "The cross product of two integer edge vectors is an integer vector $(p, q, r)$, so the area is $\\frac{1}{2}\\sqrt{p^{2} + q^{2} + r^{2}}$ with $N = p^{2} + q^{2} + r^{2}$ a positive integer.",
+   "hint": "Cross products of integer vectors have integer coordinates."
+  }
+ ]
+}

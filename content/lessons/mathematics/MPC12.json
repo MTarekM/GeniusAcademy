@@ -1,0 +1,383 @@
+{
+ "unit": "MPC12",
+ "title": "Roots of unity",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Solve $z^{n} = 1$ and write the answers as $\\omega^{k}$ with $\\omega = \\cos\\frac{2\\pi}{n} + i\\sin\\frac{2\\pi}{n}$",
+  "Simplify expressions in a cube root of unity using $\\omega^{3} = 1$ and $1 + \\omega + \\omega^{2} = 0$",
+  "Know that the $n$-th roots of unity add to $0$ and multiply to $(-1)^{n+1}$",
+  "Use $z^{n} - 1 = \\prod_{k=0}^{n-1}(z - \\omega^{k})$ to evaluate products such as $\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$",
+  "Pick out every third binomial coefficient with the roots-of-unity filter",
+  "Find the order of $\\omega^{k}$ and count primitive roots with $\\varphi(n)$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the polar form of a complex number from the previous unit: every nonzero $z$ can be written $z = r(\\cos\\theta + i\\sin\\theta)$, where $r = |z|$ is its distance from $0$ and $\\theta$ is its angle from the positive real axis. We shorten $\\cos\\theta + i\\sin\\theta$ to $\\operatorname{cis}\\theta$, or to $e^{i\\theta}$.\n\nThe key fact is De Moivre's rule: multiplying complex numbers multiplies their lengths and adds their angles. So\n\n$$\\left(r\\operatorname{cis}\\theta\\right)^{n} = r^{n}\\operatorname{cis}(n\\theta)$$\n\nQuick recap with numbers: $i = \\operatorname{cis}90^{\\circ}$, so $i^{2} = \\operatorname{cis}180^{\\circ} = -1$, and $i^{4} = \\operatorname{cis}360^{\\circ} = 1$. Turning a quarter turn four times brings you home.\n\nThat last observation is the whole subject of this lesson. A root of unity is a complex number that returns to $1$ after a whole number of multiplications by itself. They sit evenly spaced on the unit circle, they add up to zero, and they let us split sums into pieces in a way ordinary numbers cannot.\n\nYou will also use the geometric series $1 + x + x^{2} + \\dots + x^{n-1} = \\frac{x^{n} - 1}{x - 1}$ for $x \\ne 1$, binomial coefficients $\\binom{n}{k}$, and, near the end, Euler's function $\\varphi(n)$, the count of numbers from $1$ to $n$ that share no factor with $n$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using De Moivre's rule, compute $(\\operatorname{cis}45^{\\circ})^{8}$. Type a number.",
+     "answer": "1",
+     "hint": "Multiply the angle by $8$.",
+     "explain": "$8 \\times 45^{\\circ} = 360^{\\circ}$, and $\\operatorname{cis}360^{\\circ} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Solving z^n = 1: a regular polygon",
+   "body": "We want every complex $z$ with $z^{n} = 1$. Write $z = r\\operatorname{cis}\\theta$. Then $z^{n} = r^{n}\\operatorname{cis}(n\\theta)$, and this must equal $1 = 1\\operatorname{cis}0$.\n\nLengths must match, so $r^{n} = 1$, and since $r > 0$ that forces $r = 1$: every root of unity lies on the unit circle. Angles must match up to whole turns, so $n\\theta = 2\\pi k$ for some whole number $k$, which gives $\\theta = \\frac{2\\pi k}{n}$.\n\nTaking $k = 0, 1, \\dots, n-1$ gives $n$ different points; $k = n$ brings us back to angle $2\\pi$, the same as $k = 0$. Writing\n\n$$\\omega = \\operatorname{cis}\\frac{2\\pi}{n}$$\n\nthe $n$-th roots of unity are exactly $1, \\omega, \\omega^{2}, \\dots, \\omega^{n-1}$. Geometrically they are the vertices of a regular $n$-gon inscribed in the unit circle, with one vertex at $1$. Multiplying by $\\omega$ rotates the polygon onto itself by one step.\n\nIllustration, $n = 4$: angles $0^{\\circ}, 90^{\\circ}, 180^{\\circ}, 270^{\\circ}$ give $1, i, -1, -i$, a square. Illustration, $n = 6$: angles that are multiples of $60^{\\circ}$ give $\\pm 1$ and $\\pm\\frac{1}{2} \\pm \\frac{\\sqrt{3}}{2}i$, a regular hexagon.\n\nWhy exactly $n$ roots and no more? A polynomial of degree $n$ has at most $n$ roots, and we have found $n$ different ones, so the list is complete.\n\nCommon slip: forgetting that $r$ must be $1$, or listing $k = 1, \\dots, n$ and $k = 0$ together, which counts $1$ twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many of the $8$-th roots of unity are real numbers?",
+     "answer": "2",
+     "hint": "Which multiples of $45^{\\circ}$ land on the real axis?",
+     "explain": "Only angles $0^{\\circ}$ and $180^{\\circ}$, giving $1$ and $-1$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is a $6$-th root of unity?",
+     "choices": [
+      "$i$",
+      "$\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$",
+      "$\\frac{\\sqrt{3}}{2} + \\frac{1}{2}i$",
+      "$1 + i$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i = \\operatorname{cis}60^{\\circ}$, and $6 \\times 60^{\\circ} = 360^{\\circ}$. By contrast $i^{6} = -1$, $(\\operatorname{cis}30^{\\circ})^{6} = \\operatorname{cis}180^{\\circ} = -1$, and $|1 + i| = \\sqrt{2} \\ne 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The cube roots of unity",
+   "body": "The case $n = 3$ is used so often that its roots get a special name. Let\n\n$$\\omega = \\operatorname{cis}120^{\\circ} = -\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$$\n\nThe three cube roots of unity are $1$, $\\omega$ and $\\omega^{2} = -\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$, the corners of an equilateral triangle.\n\nThree rules do almost all the work. First, $\\omega^{3} = 1$, so powers of $\\omega$ repeat every $3$ steps: to find $\\omega^{m}$, reduce $m$ modulo $3$. Second, factor $z^{3} - 1 = (z - 1)(z^{2} + z + 1)$; since $\\omega \\ne 1$, it must be a root of the second factor:\n\n$$1 + \\omega + \\omega^{2} = 0$$\n\nThird, $\\omega^{2} = \\overline{\\omega} = \\frac{1}{\\omega}$, because $\\omega$ has length $1$ and $\\omega \\cdot \\omega^{2} = 1$.\n\nIllustration: $\\omega^{2026}$. Since $2026 = 3 \\times 675 + 1$, $\\omega^{2026} = \\omega$. Another: $1 + \\omega = -\\omega^{2}$ by the second rule, so $(1 + \\omega)^{6} = \\omega^{12} = 1$.\n\nWhy does the sum vanish geometrically? The three corners of an equilateral triangle centred at $0$ balance perfectly; their centre of mass is $0$, so their sum is $0$.\n\nHow to remember: whenever you see $\\omega$, reduce exponents mod $3$, then replace any $1 + \\omega + \\omega^{2}$ by $0$. Common slip: thinking $\\omega^{2} = -\\omega$. In fact $\\omega^{2} = -1 - \\omega$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $\\omega$ be a non-real cube root of unity. Compute $\\omega^{100} + \\omega^{200}$.",
+     "answer": "-1",
+     "hint": "Reduce $100$ and $200$ modulo $3$.",
+     "explain": "$100 \\equiv 1$ and $200 \\equiv 2 \\pmod{3}$, so the sum is $\\omega + \\omega^{2} = -1$."
+    },
+    {
+     "type": "reveal",
+     "title": "Simplify a product",
+     "prompt": "Compute $(1 + \\omega)(1 + \\omega^{2})$ for a non-real cube root of unity $\\omega$.",
+     "steps": [
+      "Expand: $1 + \\omega^{2} + \\omega + \\omega^{3}$.",
+      "Group: $(1 + \\omega + \\omega^{2}) + \\omega^{3}$.",
+      "Use $1 + \\omega + \\omega^{2} = 0$ and $\\omega^{3} = 1$.",
+      "The product is $0 + 1 = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Sums and products of all the roots",
+   "body": "Let $\\omega = \\operatorname{cis}\\frac{2\\pi}{n}$ with $n \\ge 2$. The sum of all $n$-th roots of unity is a geometric series:\n\n$$1 + \\omega + \\omega^{2} + \\dots + \\omega^{n-1} = \\frac{\\omega^{n} - 1}{\\omega - 1} = 0$$\n\nbecause $\\omega^{n} = 1$ and $\\omega \\ne 1$. Picture: the vertices of a regular polygon centred at $0$ balance, so their sum is $0$.\n\nThe same trick handles powers. Fix a whole number $j$ and add the $j$-th powers of all the roots, $\\sum_{k=0}^{n-1}\\omega^{jk}$. If $n$ divides $j$, every term is $1$ and the sum is $n$. Otherwise $\\omega^{j} \\ne 1$ and the geometric series gives $0$. This \"all or nothing\" rule is the engine of the roots-of-unity filter in section 6.\n\nFor the product, use Vieta's formulas on $z^{n} - 1$. The product of the roots of a monic polynomial of degree $n$ is $(-1)^{n}$ times its constant term, and here the constant term is $-1$. So the product is $(-1)^{n+1}$: it is $1$ for odd $n$ and $-1$ for even $n$.\n\nIllustration, $n = 4$: $1 + i + (-1) + (-i) = 0$, and $1 \\cdot i \\cdot (-1) \\cdot (-i) = i^{2} = -1 = (-1)^{5}$. Illustration with powers: the squares of the fifth roots of unity add to $0$, since $5$ does not divide $2$.\n\nCommon slip: the sum is $0$ only when $n \\ge 2$; for $n = 1$ the only root is $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Add the $6$-th powers of all six $6$-th roots of unity.",
+     "answer": "6",
+     "hint": "What is each $6$-th power?",
+     "explain": "Each root raised to the $6$-th power is $1$, so the sum is $6$. This is the case where $n$ divides $j$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the product of all seven $7$-th roots of unity?",
+     "choices": [
+      "$0$",
+      "$-1$",
+      "$1$",
+      "$7$"
+     ],
+     "answer": 2,
+     "explain": "The product is $(-1)^{n+1} = (-1)^{8} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Factoring z^n - 1 and the chord product",
+   "body": "Since $1, \\omega, \\dots, \\omega^{n-1}$ are the $n$ roots of $z^{n} - 1$, the polynomial factors completely:\n\n$$z^{n} - 1 = (z - 1)(z - \\omega)(z - \\omega^{2}) \\cdots (z - \\omega^{n-1})$$\n\nDivide both sides by $z - 1$. The left side becomes $1 + z + z^{2} + \\dots + z^{n-1}$, so\n\n$$1 + z + \\dots + z^{n-1} = \\prod_{k=1}^{n-1}(z - \\omega^{k})$$\n\nThis holds for every $z$, so we can substitute any number we like. Put $z = 1$: the left side is $n$ (that is, $n$ ones), so\n\n$$\\prod_{k=1}^{n-1}(1 - \\omega^{k}) = n$$\n\nNow take absolute values. $|1 - \\omega^{k}|$ is the distance from the vertex $1$ to the vertex $\\omega^{k}$ of the regular polygon. So: in a regular $n$-gon inscribed in a circle of radius $1$, the product of the distances from one vertex to all the others is exactly $n$. A beautiful fact that is very hard to see with ordinary geometry.\n\nIllustration, square: from $1$ the other vertices are at distances $\\sqrt{2}$, $2$, $\\sqrt{2}$, and $\\sqrt{2} \\times 2 \\times \\sqrt{2} = 4$. In a circle of radius $R$ every distance is multiplied by $R$, so the product becomes $nR^{n-1}$.\n\nSubstituting other values works too: $z = a$ gives $\\prod_{k=1}^{n-1}(a - \\omega^{k}) = \\frac{a^{n} - 1}{a - 1}$ for $a \\ne 1$.\n\nCommon slip: forgetting to drop the factor $(z - 1)$ before substituting $z = 1$, which gives the useless $0 = 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A regular hexagon is inscribed in a circle of radius $1$. Find the product of the distances from one vertex to the other five.",
+     "answer": "6",
+     "hint": "Use $\\prod (1 - \\omega^{k}) = n$.",
+     "explain": "The distances are $1, \\sqrt{3}, 2, \\sqrt{3}, 1$, with product $6 = n$."
+    },
+    {
+     "type": "reveal",
+     "title": "Where the primitive fifth roots live",
+     "prompt": "Show that the four $5$-th roots of unity other than $1$ are exactly the roots of $z^{4} + z^{3} + z^{2} + z + 1$.",
+     "steps": [
+      "Factor $z^{5} - 1 = (z - 1)(z^{4} + z^{3} + z^{2} + z + 1)$.",
+      "Each $5$-th root of unity makes the left side $0$.",
+      "For $z \\ne 1$ the factor $z - 1$ is nonzero, so the quartic must vanish.",
+      "A quartic has at most $4$ roots, so these four are all of them."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The roots-of-unity filter",
+   "body": "Here is the most famous contest use. Suppose you want $\\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6}$, the binomial coefficients whose index is a multiple of $3$. Start from\n\n$$(1 + x)^{n} = \\sum_{k=0}^{n}\\binom{n}{k}x^{k}$$\n\nand substitute $x = 1$, $x = \\omega$ and $x = \\omega^{2}$, where $\\omega$ is a cube root of unity. Add the three equations. On the right, the coefficient of $\\binom{n}{k}$ becomes $1 + \\omega^{k} + \\omega^{2k}$, which by section 4 is $3$ when $3$ divides $k$ and $0$ otherwise. So every unwanted term is filtered out:\n\n$$\\sum_{3 \\mid k}\\binom{n}{k} = \\frac{2^{n} + (1 + \\omega)^{n} + (1 + \\omega^{2})^{n}}{3}$$\n\nTo finish, note $1 + \\omega = \\operatorname{cis}60^{\\circ}$ and $1 + \\omega^{2} = \\operatorname{cis}(-60^{\\circ})$, so their $n$-th powers are easy.\n\nIllustration, $n = 6$: $(\\operatorname{cis}60^{\\circ})^{6} = 1$ and likewise the other, so the sum is $\\frac{64 + 1 + 1}{3} = 22$. Check directly: $1 + 20 + 1 = 22$.\n\nThe simplest version uses square roots of unity, $x = 1$ and $x = -1$: adding gives twice the even-index sum, so $\\sum_{k \\text{ even}}\\binom{n}{k} = 2^{n-1}$ for $n \\ge 1$. For indices that are multiples of $4$, use $1, i, -1, -i$.\n\nWhy it works, in one line: averaging $x^{k}$ over all $m$-th roots of unity gives $1$ if $m \\mid k$ and $0$ otherwise.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$.",
+     "answer": "170",
+     "hint": "Use the filter: $(1 + \\omega)^{9} = (\\operatorname{cis}60^{\\circ})^{9}$.",
+     "explain": "$(\\operatorname{cis}60^{\\circ})^{9} = \\operatorname{cis}540^{\\circ} = -1$, and the conjugate term is also $-1$. So the sum is $\\frac{512 - 2}{3} = 170$. Directly: $1 + 84 + 84 + 1 = 170$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\binom{10}{0} + \\binom{10}{2} + \\binom{10}{4} + \\dots + \\binom{10}{10}$?",
+     "choices": [
+      "$1024$",
+      "$256$",
+      "$512$",
+      "$341$"
+     ],
+     "answer": 2,
+     "explain": "Filter with $x = \\pm 1$: the even-index sum is $2^{10-1} = 512$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Primitive roots and order",
+   "body": "Not every $n$-th root of unity \"needs\" all $n$ steps to get back to $1$. Among the $12$-th roots, $\\omega^{3} = i$ already returns after $4$ steps. The order of a root of unity is the smallest positive $m$ with $z^{m} = 1$. With $\\omega = \\operatorname{cis}\\frac{2\\pi}{n}$,\n\n$$\\text{order of } \\omega^{k} = \\frac{n}{\\gcd(n, k)}$$\n\nWhy: $(\\omega^{k})^{m} = 1$ exactly when $n$ divides $km$, and the smallest such $m$ is $\\frac{n}{\\gcd(n,k)}$.\n\nA primitive $n$-th root of unity is one of order exactly $n$. By the formula these are the $\\omega^{k}$ with $\\gcd(n, k) = 1$, so there are $\\varphi(n)$ of them. Illustration, $n = 12$: $k = 1, 5, 7, 11$, so $\\varphi(12) = 4$ primitive roots. Each primitive root alone generates all $n$ roots by taking powers, just as $\\omega$ does.\n\nEvery $n$-th root of unity is a primitive $d$-th root for exactly one divisor $d$ of $n$, namely its order. Counting the $12$ roots this way: $\\varphi(1) + \\varphi(2) + \\varphi(3) + \\varphi(4) + \\varphi(6) + \\varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$.\n\nThe polynomial whose roots are the primitive $n$-th roots is called the cyclotomic polynomial $\\Phi_{n}(z)$. Small cases: $\\Phi_{3} = z^{2} + z + 1$, $\\Phi_{4} = z^{2} + 1$, $\\Phi_{6} = z^{2} - z + 1$. Grouping roots by order gives $z^{n} - 1 = \\prod_{d \\mid n}\\Phi_{d}(z)$.\n\nCommon slip: calling every root other than $1$ primitive. That is true only when $n$ is prime.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $\\omega = \\operatorname{cis}\\frac{2\\pi}{12}$. What is the order of $\\omega^{8}$?",
+     "answer": "3",
+     "hint": "Order $= \\frac{n}{\\gcd(n,k)}$.",
+     "explain": "$\\gcd(12, 8) = 4$, so the order is $\\frac{12}{4} = 3$. Indeed $\\omega^{8} = \\operatorname{cis}240^{\\circ}$, a cube root of unity."
+    },
+    {
+     "type": "mcq",
+     "q": "How many primitive $10$-th roots of unity are there?",
+     "choices": [
+      "$10$",
+      "$9$",
+      "$5$",
+      "$4$"
+     ],
+     "answer": 3,
+     "explain": "They are $\\omega^{k}$ with $\\gcd(k, 10) = 1$: $k = 1, 3, 7, 9$. So $\\varphi(10) = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Roots of unity appear at every level from AMC 12 to the IMO. Here are the patterns to recognise.\n\nPowers of $\\omega$ or $i$ (AMC 10/12, easy to medium): reduce the exponent modulo the order, then use $1 + \\omega + \\omega^{2} = 0$.\n\nTrigonometric sums (AMC 12 to AIME): the real parts of the roots add to $0$. For $n = 5$ this gives $1 + 2\\cos72^{\\circ} + 2\\cos144^{\\circ} = 0$, so $\\cos72^{\\circ} + \\cos144^{\\circ} = -\\frac{1}{2}$. Sums like this are almost impossible by triangle geometry and immediate with roots of unity.\n\nProducts (AIME): substitute into $\\prod_{k=1}^{n-1}(z - \\omega^{k}) = 1 + z + \\dots + z^{n-1}$. A classic consequence is $\\prod_{k=1}^{n-1}\\sin\\frac{k\\pi}{n} = \\frac{n}{2^{n-1}}$, since $|1 - \\omega^{k}| = 2\\sin\\frac{k\\pi}{n}$.\n\nPolynomial divisibility (olympiad): $z^{2} + z + 1$ divides $p(z)$ exactly when $p(\\omega) = 0$. Because $\\omega^{3} = 1$, the remainder of $z^{m}$ on division by $z^{2} + z + 1$ depends only on $m \\bmod 3$.\n\nCounting with filters (AIME and olympiad): whenever a problem asks how many subsets, sequences or coefficients have a sum or index divisible by $m$, try averaging over the $m$-th roots of unity.\n\nSums of reciprocals: if $P(z) = z^{n} - 1$ then $\\sum_{k}\\frac{1}{a - \\omega^{k}} = \\frac{P'(a)}{P(a)} = \\frac{na^{n-1}}{a^{n} - 1}$, which turns a messy sum into one fraction.\n\nStrategy: when a problem has a hidden period of $m$, or regular polygons, or \"divisible by $m$\", think of $m$-th roots of unity first.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A trigonometric sum",
+     "prompt": "Show that $\\cos\\frac{2\\pi}{5} + \\cos\\frac{4\\pi}{5} = -\\frac{1}{2}$.",
+     "steps": [
+      "The fifth roots of unity add to $0$: $1 + \\omega + \\omega^{2} + \\omega^{3} + \\omega^{4} = 0$.",
+      "Take real parts. $\\omega^{4} = \\overline{\\omega}$ and $\\omega^{3} = \\overline{\\omega^{2}}$ have the same real parts as $\\omega$ and $\\omega^{2}$.",
+      "So $1 + 2\\cos\\frac{2\\pi}{5} + 2\\cos\\frac{4\\pi}{5} = 0$.",
+      "Rearrange: $\\cos\\frac{2\\pi}{5} + \\cos\\frac{4\\pi}{5} = -\\frac{1}{2}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Listing $k = 0, 1, \\dots, n$ for the $n$-th roots, which counts the root $1$ twice.",
+  "Writing $\\omega^{2} = -\\omega$ for a cube root of unity; the correct rule is $\\omega^{2} = -1 - \\omega$.",
+  "Saying the product of the $n$-th roots of unity is always $1$; it is $(-1)^{n+1}$, which is $-1$ for even $n$.",
+  "Substituting $z = 1$ into $z^{n} - 1 = \\prod(z - \\omega^{k})$ instead of into the quotient by $z - 1$.",
+  "Calling every root except $1$ primitive; for composite $n$ only the $\\varphi(n)$ roots with $\\gcd(k, n) = 1$ are.",
+  "Forgetting to divide by $m$ (the number of roots used) at the end of a roots-of-unity filter."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all complex $z$ with $z^{3} = 1$, in the form $a + bi$.",
+   "solution": "The cube roots of unity have length $1$ and angles $0^{\\circ}, 120^{\\circ}, 240^{\\circ}$. They are $1$, $-\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ and $-\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$.",
+   "steps": [
+    "Write $z = r\\operatorname{cis}\\theta$; then $r^{3} = 1$ so $r = 1$.",
+    "$3\\theta = 360^{\\circ}k$ gives $\\theta = 0^{\\circ}, 120^{\\circ}, 240^{\\circ}$.",
+    "$\\operatorname{cis}120^{\\circ} = -\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ and $\\operatorname{cis}240^{\\circ} = -\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$.",
+    "Together with $1$ these are all three roots."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Let $\\omega$ be a non-real cube root of unity. Compute $\\omega^{2026} + \\omega^{2027}$.",
+   "solution": "$2026 \\equiv 1$ and $2027 \\equiv 2 \\pmod{3}$, so the sum is $\\omega + \\omega^{2} = -1$.",
+   "steps": [
+    "Powers of $\\omega$ repeat every $3$.",
+    "$2026 = 3 \\times 675 + 1$, so $\\omega^{2026} = \\omega$.",
+    "$2027 \\equiv 2$, so $\\omega^{2027} = \\omega^{2}$.",
+    "$\\omega + \\omega^{2} = -1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Let $\\zeta = \\operatorname{cis}\\frac{2\\pi}{7}$. Compute $\\sum_{k=0}^{6}\\zeta^{3k}$.",
+   "solution": "This is the sum of the cubes of all seven $7$-th roots of unity. Since $7$ does not divide $3$, $\\zeta^{3} \\ne 1$ and the geometric series gives $\\frac{\\zeta^{21} - 1}{\\zeta^{3} - 1} = 0$.",
+   "steps": [
+    "Recognise a geometric series with ratio $\\zeta^{3}$.",
+    "$\\zeta^{3} \\ne 1$ because $7 \\nmid 3$.",
+    "The sum is $\\frac{(\\zeta^{3})^{7} - 1}{\\zeta^{3} - 1}$ and $\\zeta^{21} = 1$.",
+    "So the sum is $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Let $\\omega$ be a non-real cube root of unity. Compute $(1 + \\omega)^{9}$.",
+   "solution": "From $1 + \\omega + \\omega^{2} = 0$ we get $1 + \\omega = -\\omega^{2}$. Then $(1 + \\omega)^{9} = (-1)^{9}\\omega^{18} = -1$.",
+   "steps": [
+    "Rewrite $1 + \\omega = -\\omega^{2}$.",
+    "Raise to the $9$-th power: $(-1)^{9}(\\omega^{2})^{9}$.",
+    "$\\omega^{18} = (\\omega^{3})^{6} = 1$.",
+    "The answer is $-1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A regular octagon is inscribed in a circle of radius $2$. Find the product of the distances from one vertex to the other seven.",
+   "solution": "In the unit circle the product is $n = 8$. Scaling by $2$ multiplies each of the $7$ distances by $2$, so the product is $8 \\times 2^{7} = 1024$.",
+   "steps": [
+    "Unit circle: $\\prod_{k=1}^{7}|1 - \\omega^{k}| = 8$.",
+    "Radius $2$ doubles each distance.",
+    "There are $7$ distances, so multiply by $2^{7} = 128$.",
+    "Product $= 1024$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9}$.",
+   "solution": "By the filter the sum is $\\frac{2^{10} + (1 + \\omega)^{10} + (1 + \\omega^{2})^{10}}{3}$. Now $(\\operatorname{cis}60^{\\circ})^{10} = \\operatorname{cis}600^{\\circ} = \\operatorname{cis}240^{\\circ}$ and the other term is its conjugate, so together they give $2\\cos240^{\\circ} = -1$. The sum is $\\frac{1024 - 1}{3} = 341$. Check: $1 + 120 + 210 + 10 = 341$.",
+   "steps": [
+    "Set up the filter with $1, \\omega, \\omega^{2}$.",
+    "$1 + \\omega = \\operatorname{cis}60^{\\circ}$ and $1 + \\omega^{2} = \\operatorname{cis}(-60^{\\circ})$.",
+    "Tenth powers: $\\operatorname{cis}240^{\\circ}$ and $\\operatorname{cis}120^{\\circ}$, which add to $-1$.",
+    "$\\frac{1024 - 1}{3} = 341$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the remainder when $z^{100}$ is divided by $z^{2} + z + 1$.",
+   "solution": "Since $z^{3} - 1 = (z - 1)(z^{2} + z + 1)$, we have $z^{3} \\equiv 1$ modulo $z^{2} + z + 1$. So $z^{100} = (z^{3})^{33}z \\equiv z$. The remainder is $z$.",
+   "steps": [
+    "$z^{2} + z + 1$ divides $z^{3} - 1$.",
+    "So $z^{3}$ leaves remainder $1$.",
+    "$100 = 3 \\times 33 + 1$.",
+    "Remainder $z$. Check at $z = \\omega$: $\\omega^{100} = \\omega$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $\\zeta$ be a primitive $6$-th root of unity. Compute $\\prod_{k=1}^{5}(2 - \\zeta^{k})$.",
+   "solution": "Using $\\prod_{k=1}^{n-1}(a - \\zeta^{k}) = \\frac{a^{n} - 1}{a - 1}$ with $a = 2$, $n = 6$: $\\frac{64 - 1}{1} = 63$.",
+   "steps": [
+    "The $\\zeta^{k}$, $k = 1, \\dots, 5$, are all $6$-th roots except $1$.",
+    "$\\prod_{k=1}^{5}(z - \\zeta^{k}) = 1 + z + \\dots + z^{5}$.",
+    "Substitute $z = 2$: $1 + 2 + 4 + 8 + 16 + 32$.",
+    "The product is $63$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\sin30^{\\circ}\\sin60^{\\circ}\\sin90^{\\circ}\\sin120^{\\circ}\\sin150^{\\circ}$ using roots of unity.",
+   "solution": "With $n = 6$ and $\\omega = \\operatorname{cis}60^{\\circ}$, $|1 - \\omega^{k}| = 2\\sin\\frac{k\\pi}{6}$. The chord product gives $\\prod_{k=1}^{5}2\\sin\\frac{k\\pi}{6} = 6$, so the product of sines is $\\frac{6}{2^{5}} = \\frac{3}{16}$. Direct check: $\\frac{1}{2} \\cdot \\frac{\\sqrt{3}}{2} \\cdot 1 \\cdot \\frac{\\sqrt{3}}{2} \\cdot \\frac{1}{2} = \\frac{3}{16}$.",
+   "steps": [
+    "The angles are $\\frac{k\\pi}{6}$ for $k = 1, \\dots, 5$.",
+    "A chord with central angle $\\alpha$ in the unit circle has length $2\\sin\\frac{\\alpha}{2}$, so $|1 - \\omega^{k}| = 2\\sin\\frac{k\\pi}{6}$.",
+    "$\\prod|1 - \\omega^{k}| = 6$.",
+    "Divide by $2^{5}$: $\\frac{3}{16}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $\\omega = \\operatorname{cis}\\frac{2\\pi}{12}$. Find $S = \\sum_{k=0}^{11}\\frac{1}{2 - \\omega^{k}}$.",
+   "solution": "With $P(z) = z^{12} - 1 = \\prod(z - \\omega^{k})$, the logarithmic derivative gives $\\frac{P'(z)}{P(z)} = \\sum\\frac{1}{z - \\omega^{k}}$. At $z = 2$: $S = \\frac{12 \\cdot 2^{11}}{2^{12} - 1} = \\frac{24576}{4095} = \\frac{8192}{1365}$.",
+   "steps": [
+    "$P(z) = \\prod_{k}(z - \\omega^{k})$.",
+    "Differentiate the product: $\\frac{P'}{P} = \\sum_{k}\\frac{1}{z - \\omega^{k}}$.",
+    "$P'(2) = 12 \\cdot 2^{11} = 24576$ and $P(2) = 4095$.",
+    "Reduce: $\\frac{24576}{4095} = \\frac{8192}{1365}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List the six $6$-th roots of unity in the form $a + bi$.",
+   "a": "$1$, $\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$, $-\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$, $-1$, $-\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$, $\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$ (angles that are multiples of $60^{\\circ}$).",
+   "hint": "Use angles $0^{\\circ}, 60^{\\circ}, \\dots, 300^{\\circ}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "For a non-real cube root of unity $\\omega$, simplify $\\omega^{50}$.",
+   "a": "$50 = 3 \\times 16 + 2$, so $\\omega^{50} = \\omega^{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the sum of all nine $9$-th roots of unity?",
+   "a": "$0$, since the sum of the $n$-th roots of unity is $0$ for $n \\ge 2$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the product of all five $5$-th roots of unity?",
+   "a": "$(-1)^{5+1} = 1$.",
+   "hint": "Use Vieta on $z^{5} - 1$."
+  },
+  {
+   "level": "Core",
+   "q": "How many primitive $9$-th roots of unity are there?",
+   "a": "$\\varphi(9) = 6$: the $\\omega^{k}$ with $k = 1, 2, 4, 5, 7, 8$.",
+   "hint": "Count $k$ from $1$ to $9$ coprime to $9$."
+  },
+  {
+   "level": "Core",
+   "q": "For a non-real cube root of unity $\\omega$, compute $(1 + \\omega^{2})^{3}$.",
+   "a": "$1 + \\omega^{2} = -\\omega$, so the cube is $-\\omega^{3} = -1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the order of $\\operatorname{cis}\\frac{2\\pi \\cdot 6}{15}$.",
+   "a": "This is $\\omega^{6}$ with $\\omega = \\operatorname{cis}\\frac{2\\pi}{15}$; the order is $\\frac{15}{\\gcd(15, 6)} = 5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $\\binom{8}{0} + \\binom{8}{4} + \\binom{8}{8}$ with a filter over the $4$-th roots of unity, and check directly.",
+   "a": "$\\frac{2^{8} + (1 + i)^{8} + 0^{8} + (1 - i)^{8}}{4} = \\frac{256 + 16 + 0 + 16}{4} = 72$. Directly $1 + 70 + 1 = 72$.",
+   "hint": "$(1 + i)^{2} = 2i$, so $(1 + i)^{8} = 16$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $\\zeta$ be a primitive $5$-th root of unity. Compute $\\prod_{k=1}^{4}(3 - \\zeta^{k})$.",
+   "a": "$\\frac{3^{5} - 1}{3 - 1} = \\frac{242}{2} = 121$.",
+   "hint": "Substitute $z = 3$ into $1 + z + z^{2} + z^{3} + z^{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$.",
+   "a": "The seven $7$-th roots add to $0$. Their real parts are $1$ and each cosine twice (conjugate pairs), so $1 + 2(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}) = 0$.",
+   "hint": "Pair each root with its conjugate."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the remainder when $x^{2026} + x^{2025} + 1$ is divided by $x^{2} + x + 1$.",
+   "a": "Modulo $x^{2} + x + 1$, $x^{3} \\equiv 1$. Since $2026 \\equiv 1$ and $2025 \\equiv 0 \\pmod{3}$, the remainder is $x + 1 + 1 = x + 2$.",
+   "hint": "Reduce exponents modulo $3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many complex numbers $z$ satisfy both $z^{12} = 1$ and $z^{18} = 1$?",
+   "a": "Such $z$ has order dividing both $12$ and $18$, hence dividing $\\gcd(12, 18) = 6$. So $z$ is a $6$-th root of unity, and all six work. Answer $6$.",
+   "hint": "Think about the order of $z$."
+  }
+ ]
+}
