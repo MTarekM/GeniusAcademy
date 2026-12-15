@@ -22,6 +22,14 @@
   const shardsFor = (track, kind) => [...manifest.shards, ...(manifest.imported_shards || [])].filter(s =>
     (track === "all" || s.track === track) && (!KIND_SHARDS[kind] || KIND_SHARDS[kind].includes(s.kind || "original")));
 
+  // A solution opens in layers: the key idea as a hint, then every step with its reason, the answer, a check and the usual trap.
+  const walk = w => (w.choices ? '<ol type="A" class="choices">' + w.choices.map(c => "<li>" + esc(c) + "</li>").join("") + "</ol>" : "") +
+    (w.idea ? "<details><summary>Hint: the key idea</summary><p>" + esc(w.idea) + "</p></details>" : "") +
+    "<details><summary>Our step-by-step solution</summary>" + (w.idea ? "<p><b>Key idea:</b> " + esc(w.idea) + "</p>" : "") +
+    "<ol>" + w.steps.map(st => "<li>" + esc(st) + "</li>").join("") + "</ol><p><b>Answer:</b> " + esc(w.answer) + "</p>" +
+    (w.check ? "<p><b>Check:</b> " + esc(w.check) + "</p>" : "") +
+    (w.trap ? "<p><b>Common trap:</b> " + esc(w.trap) + "</p>" : "") + "</details>";
+
   const card = p => {
     const src = p.source || {};
     const tags = [NAMES[p.track], p.level_label, p.reasoning_index != null ? "index " + p.reasoning_index : "", src.competition ? src.competition + (src.year ? " " + src.year : "") : (p.competition_style ? "In the style of " + p.competition_style : "Academy original"), ...(p.topics || []).slice(0, 3), p.id].filter(Boolean);
@@ -31,8 +39,7 @@
       return '<div class="ex">' + tagHtml + (own ? '<p class="muted" style="margin:0">' + esc(p.title || p.id) + '</p><p class="q">' + esc(own) + '</p><p class="muted">Problem in our own words. Try it before opening the solution.</p>' :
         '<p class="q">' + esc(p.title || p.id) + '</p><p class="muted">' + (p.walkthrough ? "Read the statement on the official archive and try it before opening our solution." : "Our own version of this problem is still being written; the official wording is on the organiser's site.") + "</p>") +
         (src.canonical_url ? '<a class="btn small quiet" href="' + esc(src.canonical_url) + '" target="_blank" rel="noopener noreferrer">' + (own ? "Official wording ↗" : "Open the statement ↗") + "</a>" : "") +
-        (p.walkthrough ? "<details><summary>Our step-by-step solution</summary><ol>" + p.walkthrough.steps.map(st => "<li>" + esc(st) + "</li>").join("") +
-          "</ol><p><b>Answer:</b> " + esc(p.walkthrough.answer) + '</p><p class="muted">' + esc(p.walkthrough.check || "") + "</p></details>" : "") + "</div>";
+        (p.walkthrough ? walk(p.walkthrough) : "") + "</div>";
     }
     const stmt = p.chess ? '<p class="q">' + esc(p.statement.split(" Position")[0]) + "</p>" + board(p.chess.fen) : '<p class="q">' + esc(p.statement) + "</p>";
     const hints = p.hints && p.hints.length ? "<details><summary>Hint</summary><p>" + esc(p.hints.join(" ")) + "</p></details>" : "";
