@@ -1,0 +1,382 @@
+{
+ "unit": "MPC16",
+ "title": "2x2 matrices",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Multiply $2 \\times 2$ matrices and remember that $AB \\ne BA$ in general",
+  "Invert with $A^{-1} = \\frac{1}{\\det A}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$ and use $(AB)^{-1} = B^{-1}A^{-1}$",
+  "Use $\\det(AB) = \\det A \\det B$, $\\det(kA) = k^{2}\\det A$ and $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$",
+  "Reduce powers with the Cayley-Hamilton identity $A^{2} = (\\operatorname{tr}A)A - (\\det A)I$",
+  "Solve $\\lambda^{2} - (\\operatorname{tr}A)\\lambda + \\det A = 0$ for eigenvalues and find eigenvectors",
+  "Compute $A^{n}$ and solve recurrences like $a_{n+1} = pa_{n} + qa_{n-1}$ with matrices"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the previous unit: a $2 \\times 2$ matrix acts on vectors, its columns are the images of $\\mathbf{e}_{1}$ and $\\mathbf{e}_{2}$, the product $AB$ means \"do $B$, then $A$\", and $\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$ is the area scale factor. You also need to solve quadratic equations.\n\nLast unit was about what a matrix does to the plane. This unit is about matrices as objects you can calculate with, almost like numbers. You can add them, multiply them, sometimes divide by them, and raise them to powers. Some familiar rules survive (the order of brackets in a product does not matter), and some break (the order of factors does matter, and two nonzero matrices can multiply to zero).\n\nWhy do contest students need this? Because many sequences, such as the Fibonacci numbers, are secretly powers of a matrix. Once you can compute $A^{n}$ quickly, you get closed formulas and identities for those sequences almost for free.\n\nQuick recap with numbers: $\\det\\begin{pmatrix} 2 & 3 \\\\ 1 & 4 \\end{pmatrix} = 8 - 3 = 5$.\n\nNotation: $I = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$ is the identity matrix (the \"do nothing\" map), $O$ is the zero matrix, and the trace $\\operatorname{tr}A = a + d$ is the sum of the diagonal entries.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the trace of $\\begin{pmatrix} 7 & -2 \\\\ 5 & 3 \\end{pmatrix}$.",
+     "answer": "10",
+     "hint": "Add the two diagonal entries.",
+     "explain": "$7 + 3 = 10$. The off-diagonal entries do not count."
+    }
+   ]
+  },
+  {
+   "heading": "2. Matrix arithmetic and its surprises",
+   "body": "Addition and scalar multiplication are entry by entry: $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} + \\begin{pmatrix} p & q \\\\ r & s \\end{pmatrix} = \\begin{pmatrix} a + p & b + q \\\\ c + r & d + s \\end{pmatrix}$ and $k\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = \\begin{pmatrix} ka & kb \\\\ kc & kd \\end{pmatrix}$. Multiplication is row times column, as in the last unit.\n\nRules that still hold: $(AB)C = A(BC)$, because doing $C$, then $B$, then $A$ does not depend on how you group the steps. Also $A(B + C) = AB + AC$ and $(A + B)C = AC + BC$. And $AI = IA = A$.\n\nRule that fails: commutativity. Illustration with $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 3 & 0 \\\\ 1 & 2 \\end{pmatrix}$:\n\n$$AB = \\begin{pmatrix} 5 & 4 \\\\ 1 & 2 \\end{pmatrix}, \\qquad BA = \\begin{pmatrix} 3 & 6 \\\\ 1 & 4 \\end{pmatrix}$$\n\nSo algebra must keep track of order. For example $(A + B)^{2} = A^{2} + AB + BA + B^{2}$, which is not $A^{2} + 2AB + B^{2}$ unless $AB = BA$.\n\nA second surprise: $AB = O$ is possible with $A \\ne O$ and $B \\ne O$. A matrix that flattens the plane onto a line can send everything $B$ produces to zero. So you may not cancel: from $AB = AC$ you cannot conclude $B = C$ unless $A$ is invertible.\n\nHow to remember: matrices are moves, and putting on socks then shoes is not the same as shoes then socks.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $A = \\begin{pmatrix} 2 & -1 \\\\ 3 & 0 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 4 \\\\ 2 & 1 \\end{pmatrix}$, what is the bottom-right entry of $AB$?",
+     "answer": "12",
+     "hint": "Row $2$ of $A$ dotted with column $2$ of $B$.",
+     "explain": "$(3, 0) \\cdot (4, 1) = 12$. The full product is $AB = \\begin{pmatrix} 0 & 7 \\\\ 3 & 12 \\end{pmatrix}$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which product equals the zero matrix?",
+     "choices": [
+      "$\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & -1 \\\\ -1 & 1 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$",
+      "$\\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$"
+     ],
+     "answer": 0,
+     "explain": "Each row $(1, 1)$ dotted with $(1, -1)$ or $(-1, 1)$ gives $0$. The second product is $\\begin{pmatrix} 2 & 2 \\\\ 2 & 2 \\end{pmatrix}$, the third is $I$, and the fourth is the swap matrix."
+    }
+   ]
+  },
+  {
+   "heading": "3. Inverses",
+   "body": "A matrix $B$ is the inverse of $A$ if $AB = BA = I$: it undoes $A$. For a $2 \\times 2$ matrix with $\\det A = ad - bc \\ne 0$,\n\n$$A^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$\n\nRecipe: swap the two diagonal entries, change the sign of the other two, divide by the determinant. Check by multiplying: $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} = \\begin{pmatrix} ad - bc & 0 \\\\ 0 & ad - bc \\end{pmatrix}$.\n\nIf $\\det A = 0$ there is no inverse: the map flattens the plane, and a flattened plane cannot be unflattened.\n\nIllustration: $A = \\begin{pmatrix} 3 & 5 \\\\ 1 & 2 \\end{pmatrix}$ has $\\det A = 1$, so $A^{-1} = \\begin{pmatrix} 2 & -5 \\\\ -1 & 3 \\end{pmatrix}$. Matrices with whole-number entries and determinant $\\pm 1$ have whole-number inverses, which makes them pleasant in contest problems.\n\nInverses let you solve matrix equations, but on the correct side. From $AX = C$, multiply on the left by $A^{-1}$ to get $X = A^{-1}C$. From $XA = C$ you need $X = CA^{-1}$ instead.\n\nThe inverse of a product reverses the order:\n\n$$(AB)^{-1} = B^{-1}A^{-1}$$\n\nSocks and shoes again: to undo \"socks then shoes\", take off the shoes first.\n\nCommon slip: negating the diagonal instead of the off-diagonal entries, or forgetting the factor $\\frac{1}{\\det A}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the top-right entry of the inverse of $\\begin{pmatrix} 4 & 7 \\\\ 1 & 2 \\end{pmatrix}$.",
+     "answer": "-7",
+     "hint": "The determinant is $8 - 7 = 1$.",
+     "explain": "$A^{-1} = \\begin{pmatrix} 2 & -7 \\\\ -1 & 4 \\end{pmatrix}$, so the top-right entry is $-7$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why the order reverses",
+     "prompt": "Show that $B^{-1}A^{-1}$ is the inverse of $AB$.",
+     "steps": [
+      "Multiply: $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1}$, using that brackets can move.",
+      "$BB^{-1} = I$, so this is $AIA^{-1} = AA^{-1}$.",
+      "$AA^{-1} = I$.",
+      "The same works in the other order, so $(AB)^{-1} = B^{-1}A^{-1}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Trace and determinant rules",
+   "body": "Two numbers summarise a $2 \\times 2$ matrix: the trace $\\operatorname{tr}A = a + d$ and the determinant $\\det A = ad - bc$. They obey neat rules.\n\nDeterminant rules. Because areas scale by $\\det$, and doing two maps multiplies the scale factors,\n\n$$\\det(AB) = \\det A \\cdot \\det B$$\n\nConsequences: $\\det(A^{n}) = (\\det A)^{n}$ and $\\det(A^{-1}) = \\frac{1}{\\det A}$. Scaling a matrix by $k$ scales both columns, so $\\det(kA) = k^{2}\\det A$ (in two dimensions the factor is $k^{2}$, not $k$). But beware: $\\det(A + B)$ is usually not $\\det A + \\det B$.\n\nTrace rules. The trace is additive, $\\operatorname{tr}(A + B) = \\operatorname{tr}A + \\operatorname{tr}B$, and, surprisingly, $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$ even when $AB \\ne BA$. Check with the matrices of section 2: $\\operatorname{tr}\\begin{pmatrix} 5 & 4 \\\\ 1 & 2 \\end{pmatrix} = 7 = \\operatorname{tr}\\begin{pmatrix} 3 & 6 \\\\ 1 & 4 \\end{pmatrix}$.\n\nWhy care? These two numbers are exactly what the next sections need: the Cayley-Hamilton identity and the eigenvalue equation use only $\\operatorname{tr}A$ and $\\det A$. And they do not change under a change of coordinates, $\\det(PAP^{-1}) = \\det A$ and $\\operatorname{tr}(PAP^{-1}) = \\operatorname{tr}A$, so they describe the map itself, not the way we wrote it.\n\nIllustration: if $\\det A = 3$ and $\\det B = -2$, then $\\det(AB) = -6$, $\\det(A^{2}) = 9$ and $\\det(2A) = 12$.\n\nCommon slip: $\\det(2A) = 2\\det A$. Each of the two columns doubles, so the area quadruples.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $\\det A = 2$, what is $\\det(3A)$?",
+     "answer": "18",
+     "hint": "$\\det(kA) = k^{2}\\det A$ for $2 \\times 2$ matrices.",
+     "explain": "$3^{2} \\times 2 = 18$."
+    },
+    {
+     "type": "mcq",
+     "q": "If $\\det A = -2$, then $\\det(A^{5})$ is:",
+     "choices": [
+      "$-10$",
+      "$32$",
+      "$-32$",
+      "$10$"
+     ],
+     "answer": 2,
+     "explain": "$\\det(A^{5}) = (\\det A)^{5} = (-2)^{5} = -32$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Powers and patterns",
+   "body": "Powers mean repeating a move: $A^{n} = A \\cdot A \\cdots A$. For small $n$ just multiply, but look for a pattern.\n\nShears: $\\begin{pmatrix} 1 & k \\\\ 0 & 1 \\end{pmatrix}^{n} = \\begin{pmatrix} 1 & nk \\\\ 0 & 1 \\end{pmatrix}$, because sliding by $k$ times the height, $n$ times over, slides by $nk$ times the height.\n\nRotations: $R_{\\theta}^{n} = R_{n\\theta}$. For example a rotation by $60^{\\circ}$ satisfies $R^{6} = I$.\n\nDiagonal matrices: $\\begin{pmatrix} p & 0 \\\\ 0 & q \\end{pmatrix}^{n} = \\begin{pmatrix} p^{n} & 0 \\\\ 0 & q^{n} \\end{pmatrix}$; each axis is stretched independently.\n\nThe Fibonacci matrix is the star example. Let $Q = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}$ and $F_{0} = 0$, $F_{1} = 1$, $F_{n+1} = F_{n} + F_{n-1}$. Then\n\n$$Q^{n} = \\begin{pmatrix} F_{n+1} & F_{n} \\\\ F_{n} & F_{n-1} \\end{pmatrix}$$\n\nWhy: $Q\\begin{pmatrix} F_{n} \\\\ F_{n-1} \\end{pmatrix} = \\begin{pmatrix} F_{n} + F_{n-1} \\\\ F_{n} \\end{pmatrix} = \\begin{pmatrix} F_{n+1} \\\\ F_{n} \\end{pmatrix}$, so each multiplication by $Q$ moves one step along the sequence. Illustration: $Q^{5} = \\begin{pmatrix} 8 & 5 \\\\ 5 & 3 \\end{pmatrix}$, and indeed $F_{6} = 8$, $F_{5} = 5$, $F_{4} = 3$.\n\nSpeed trick: $A^{16}$ needs only four squarings, $A^{2}, A^{4}, A^{8}, A^{16}$. Any power $A^{n}$ takes about $\\log_{2}n$ squarings, which is how computers find huge Fibonacci numbers.\n\nCommon slip: raising each entry to the $n$-th power. That works only for diagonal matrices.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the top-right entry of $\\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix}^{10}$.",
+     "answer": "30",
+     "hint": "Use the shear pattern.",
+     "explain": "$\\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix}^{10} = \\begin{pmatrix} 1 & 30 \\\\ 0 & 1 \\end{pmatrix}$."
+    },
+    {
+     "type": "reveal",
+     "title": "Cassini's identity from a determinant",
+     "prompt": "Show that $F_{n+1}F_{n-1} - F_{n}^{2} = (-1)^{n}$.",
+     "steps": [
+      "Take determinants of $Q^{n} = \\begin{pmatrix} F_{n+1} & F_{n} \\\\ F_{n} & F_{n-1} \\end{pmatrix}$.",
+      "The right side gives $F_{n+1}F_{n-1} - F_{n}^{2}$.",
+      "The left side gives $(\\det Q)^{n} = (-1)^{n}$, since $\\det Q = 0 - 1 = -1$.",
+      "Check $n = 6$: $F_{7}F_{5} - F_{6}^{2} = 13 \\times 5 - 64 = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The Cayley-Hamilton identity",
+   "body": "Here is a fact that makes $2 \\times 2$ powers easy. For every $2 \\times 2$ matrix $A$,\n\n$$A^{2} = (\\operatorname{tr}A)\\,A - (\\det A)\\,I$$\n\nor equivalently $A^{2} - (\\operatorname{tr}A)A + (\\det A)I = O$. In words: $A$ satisfies its own quadratic $x^{2} - tx + d = 0$, where $t$ is the trace and $d$ the determinant.\n\nWhy it is true: multiply out. With $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, the top-left entry of $A^{2}$ is $a^{2} + bc$, and the top-left entry of $(a + d)A - (ad - bc)I$ is $a^{2} + ad - ad + bc = a^{2} + bc$. The other three entries match the same way.\n\nUse 1, powers. Every power of $A$ can be written as $pA + qI$. Illustration: $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ has trace $4$ and determinant $3$, so $A^{2} = 4A - 3I = \\begin{pmatrix} 5 & 4 \\\\ 4 & 5 \\end{pmatrix}$, and $A^{3} = 4A^{2} - 3A = 4(4A - 3I) - 3A = 13A - 12I = \\begin{pmatrix} 14 & 13 \\\\ 13 & 14 \\end{pmatrix}$.\n\nUse 2, inverses. Rearranging, $A\\left((\\operatorname{tr}A)I - A\\right) = (\\det A)I$, so\n\n$$A^{-1} = \\frac{(\\operatorname{tr}A)I - A}{\\det A}$$\n\nwhich is the inverse formula of section 3 in disguise.\n\nUse 3, matrices with $A^{n} = I$. If $\\operatorname{tr}A = 0$ and $\\det A = 1$ then $A^{2} = -I$ and $A^{4} = I$; if $\\operatorname{tr}A = -1$ and $\\det A = 1$ then $A^{3} = I$.\n\nCommon slip: forgetting the $I$ and writing $A^{2} = tA - d$, which adds a number to a matrix.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$, Cayley-Hamilton gives $A^{2} = pA + qI$. Find $q$.",
+     "answer": "2",
+     "hint": "$q = -\\det A$.",
+     "explain": "$\\operatorname{tr}A = 5$ and $\\det A = 4 - 6 = -2$, so $A^{2} = 5A + 2I$. Check: $A^{2} = \\begin{pmatrix} 7 & 10 \\\\ 15 & 22 \\end{pmatrix}$ and $5A + 2I$ is the same."
+    }
+   ]
+  },
+  {
+   "heading": "7. Eigenvalues and eigenvectors",
+   "body": "Most vectors are turned by a matrix. A few special directions are only stretched. A nonzero vector $\\mathbf{v}$ with\n\n$$A\\mathbf{v} = \\lambda\\mathbf{v}$$\n\nis an eigenvector of $A$, and the stretch factor $\\lambda$ (lambda) is its eigenvalue. \"Eigen\" is German for \"own\": these are the matrix's own directions.\n\nFinding them. $A\\mathbf{v} = \\lambda\\mathbf{v}$ means $(A - \\lambda I)\\mathbf{v} = \\mathbf{0}$ with $\\mathbf{v} \\ne \\mathbf{0}$, so $A - \\lambda I$ flattens the plane and its determinant is $0$:\n\n$$\\lambda^{2} - (\\operatorname{tr}A)\\lambda + \\det A = 0$$\n\nthe characteristic equation, the same quadratic as in Cayley-Hamilton. Solve it for $\\lambda$, then solve $(A - \\lambda I)\\mathbf{v} = \\mathbf{0}$ for the direction.\n\nIllustration: $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ gives $\\lambda^{2} - 4\\lambda + 3 = 0$, so $\\lambda = 3$ or $\\lambda = 1$. For $\\lambda = 3$: $A - 3I = \\begin{pmatrix} -1 & 1 \\\\ 1 & -1 \\end{pmatrix}$, so $\\mathbf{v} = (1, 1)$. For $\\lambda = 1$: $\\mathbf{v} = (1, -1)$. Check: $A(1, 1) = (3, 3)$.\n\nWhy it pays off. Along an eigenvector, powers are trivial: $A^{n}\\mathbf{v} = \\lambda^{n}\\mathbf{v}$. Write any vector as a combination of two eigenvectors and you can compute $A^{n}$ of it at once. For the example, $(1, 0) = \\frac{1}{2}(1, 1) + \\frac{1}{2}(1, -1)$, so $A^{n}(1, 0) = \\frac{3^{n}}{2}(1, 1) + \\frac{1}{2}(1, -1)$, giving\n\n$$A^{n} = \\frac{1}{2}\\begin{pmatrix} 3^{n} + 1 & 3^{n} - 1 \\\\ 3^{n} - 1 & 3^{n} + 1 \\end{pmatrix}$$\n\nFor $n = 3$ this gives $\\begin{pmatrix} 14 & 13 \\\\ 13 & 14 \\end{pmatrix}$, matching section 6. Note also: the eigenvalues add to $\\operatorname{tr}A$ and multiply to $\\det A$ (Vieta).\n\nCommon slip: a rotation by $90^{\\circ}$ has no real eigenvectors (every direction turns), and its characteristic equation $\\lambda^{2} + 1 = 0$ has roots $\\pm i$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the larger eigenvalue of $\\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$.",
+     "answer": "5",
+     "hint": "Solve $\\lambda^{2} - 7\\lambda + 10 = 0$.",
+     "explain": "$(\\lambda - 2)(\\lambda - 5) = 0$, so the eigenvalues are $2$ and $5$. They add to the trace $7$ and multiply to the determinant $10$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which vector is an eigenvector of $\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ with eigenvalue $3$?",
+     "choices": [
+      "$(1, 0)$",
+      "$(1, -1)$",
+      "$(1, 2)$",
+      "$(2, 2)$"
+     ],
+     "answer": 3,
+     "explain": "$A(2, 2) = (6, 6) = 3(2, 2)$. Any nonzero multiple of an eigenvector is an eigenvector. $(1, -1)$ has eigenvalue $1$; $(1, 0)$ and $(1, 2)$ are not eigenvectors."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: recurrences and identities",
+   "body": "The main contest use of $2 \\times 2$ matrices is linear recurrences. A sequence with $a_{n+1} = pa_{n} + qa_{n-1}$ satisfies\n\n$$\\begin{pmatrix} a_{n+1} \\\\ a_{n} \\end{pmatrix} = \\begin{pmatrix} p & q \\\\ 1 & 0 \\end{pmatrix}\\begin{pmatrix} a_{n} \\\\ a_{n-1} \\end{pmatrix}$$\n\nso $\\begin{pmatrix} a_{n+1} \\\\ a_{n} \\end{pmatrix} = M^{n}\\begin{pmatrix} a_{1} \\\\ a_{0} \\end{pmatrix}$ with $M = \\begin{pmatrix} p & q \\\\ 1 & 0 \\end{pmatrix}$. The characteristic equation of $M$ is $\\lambda^{2} - p\\lambda - q = 0$, exactly the \"characteristic equation\" of the recurrence. When its roots $r, s$ are different, $a_{n} = \\alpha r^{n} + \\beta s^{n}$ for constants fixed by $a_{0}$ and $a_{1}$.\n\nWhere it appears: AIME problems on sequences defined by two-term recurrences; Fibonacci identities (Cassini, $F_{m+n} = F_{m+1}F_{n} + F_{m}F_{n-1}$ from $Q^{m+n} = Q^{m}Q^{n}$); periodic sequences (if $M^{k} = I$ the sequence repeats every $k$ steps); and olympiad problems on divisibility of terms, where reducing $M^{n}$ modulo a prime shows periodicity.\n\nDifficulty: matrix powers for a recurrence are an AIME-level tool; Cayley-Hamilton and eigenvalue arguments appear in olympiad algebra and in university entrance and Putnam-style problems.\n\nStrategy: when a sequence uses the previous two terms linearly, write its step as a matrix; to get a closed formula, find the eigenvalues; to prove an identity, compare entries or determinants of matrix powers.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A recurrence by eigenvalues",
+     "prompt": "Solve $a_{0} = 0$, $a_{1} = 1$, $a_{n+1} = 5a_{n} - 6a_{n-1}$.",
+     "steps": [
+      "The step matrix $\\begin{pmatrix} 5 & -6 \\\\ 1 & 0 \\end{pmatrix}$ has characteristic equation $\\lambda^{2} - 5\\lambda + 6 = 0$, roots $2$ and $3$.",
+      "So $a_{n} = \\alpha 3^{n} + \\beta 2^{n}$.",
+      "$a_{0} = 0$ gives $\\alpha + \\beta = 0$; $a_{1} = 1$ gives $3\\alpha + 2\\beta = 1$. So $\\alpha = 1$, $\\beta = -1$.",
+      "$a_{n} = 3^{n} - 2^{n}$. Check: $a_{2} = 5$ and $a_{3} = 25 - 6 = 19 = 27 - 8$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Assuming $AB = BA$, or expanding $(A + B)^{2}$ as $A^{2} + 2AB + B^{2}$.",
+  "Cancelling $A$ from $AB = AC$ when $A$ is not invertible.",
+  "Writing $\\det(kA) = k\\det A$ for a $2 \\times 2$ matrix; the correct factor is $k^{2}$.",
+  "Writing $(AB)^{-1} = A^{-1}B^{-1}$ instead of $B^{-1}A^{-1}$.",
+  "Raising each entry to the $n$-th power to compute $A^{n}$, which only works for diagonal matrices.",
+  "Dropping the identity in Cayley-Hamilton and writing $A^{2} = tA - d$ instead of $A^{2} = tA - dI$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "For $A = \\begin{pmatrix} 2 & -1 \\\\ 3 & 0 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 4 \\\\ 2 & 1 \\end{pmatrix}$, find $A + B$, $2A$ and $AB$.",
+   "solution": "$A + B = \\begin{pmatrix} 3 & 3 \\\\ 5 & 1 \\end{pmatrix}$, $2A = \\begin{pmatrix} 4 & -2 \\\\ 6 & 0 \\end{pmatrix}$, and $AB = \\begin{pmatrix} 0 & 7 \\\\ 3 & 12 \\end{pmatrix}$.",
+   "steps": [
+    "Add entry by entry.",
+    "Double every entry of $A$.",
+    "Row $1$ of $A$, $(2, -1)$, with the columns $(1, 2)$ and $(4, 1)$: $0$ and $7$.",
+    "Row $2$, $(3, 0)$: $3$ and $12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the inverse of $\\begin{pmatrix} 5 & 3 \\\\ 3 & 2 \\end{pmatrix}$.",
+   "solution": "$\\det = 10 - 9 = 1$, so the inverse is $\\begin{pmatrix} 2 & -3 \\\\ -3 & 5 \\end{pmatrix}$.",
+   "steps": [
+    "Determinant $10 - 9 = 1$.",
+    "Swap the diagonal: $2$ and $5$.",
+    "Negate the off-diagonal: $-3$ and $-3$.",
+    "Divide by $1$: $\\begin{pmatrix} 2 & -3 \\\\ -3 & 5 \\end{pmatrix}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$ do not commute, but $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$.",
+   "solution": "$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ and $BA = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$ are different, but both have trace $3$.",
+   "steps": [
+    "Compute $AB$ row by column.",
+    "Compute $BA$.",
+    "Compare: the top-left entries differ.",
+    "Both traces equal $3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}^{7}$.",
+   "solution": "This is a shear with $k = 2$, so the $7$-th power has top-right entry $7 \\times 2 = 14$: $\\begin{pmatrix} 1 & 14 \\\\ 0 & 1 \\end{pmatrix}$.",
+   "steps": [
+    "Square it: $\\begin{pmatrix} 1 & 4 \\\\ 0 & 1 \\end{pmatrix}$.",
+    "The top-right entry grows by $2$ each time.",
+    "After $7$ factors it is $14$.",
+    "Answer $\\begin{pmatrix} 1 & 14 \\\\ 0 & 1 \\end{pmatrix}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $AX = C$ for $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$, $C = \\begin{pmatrix} 3 & 1 \\\\ 2 & 0 \\end{pmatrix}$.",
+   "solution": "$\\det A = 1$ and $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$. Then $X = A^{-1}C = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$. Check: $AX = \\begin{pmatrix} 3 & 1 \\\\ 2 & 0 \\end{pmatrix}$.",
+   "steps": [
+    "Invert $A$.",
+    "Multiply on the left: $X = A^{-1}C$.",
+    "Row $(1, -1)$ with columns $(3, 2)$, $(1, 0)$: $1, 1$; row $(-1, 2)$: $1, -1$.",
+    "Verify by computing $AX$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Use Cayley-Hamilton to compute $A^{3}$ for $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$.",
+   "solution": "$\\operatorname{tr}A = 4$, $\\det A = 3$, so $A^{2} = 4A - 3I$ and $A^{3} = 4A^{2} - 3A = 13A - 12I = \\begin{pmatrix} 14 & 13 \\\\ 13 & 14 \\end{pmatrix}$.",
+   "steps": [
+    "$A^{2} = 4A - 3I$.",
+    "Multiply by $A$: $A^{3} = 4A^{2} - 3A$.",
+    "Substitute again: $4(4A - 3I) - 3A = 13A - 12I$.",
+    "$13A - 12I = \\begin{pmatrix} 14 & 13 \\\\ 13 & 14 \\end{pmatrix}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $A^{-1}$ for $A = \\begin{pmatrix} 3 & 1 \\\\ 2 & 1 \\end{pmatrix}$ using Cayley-Hamilton.",
+   "solution": "$\\operatorname{tr}A = 4$, $\\det A = 1$, so $A^{-1} = 4I - A = \\begin{pmatrix} 1 & -1 \\\\ -2 & 3 \\end{pmatrix}$.",
+   "steps": [
+    "$A^{-1} = \\frac{(\\operatorname{tr}A)I - A}{\\det A}$.",
+    "$\\operatorname{tr}A = 4$ and $\\det A = 3 - 2 = 1$.",
+    "$4I - A = \\begin{pmatrix} 1 & -1 \\\\ -2 & 3 \\end{pmatrix}$.",
+    "Check: $A \\cdot A^{-1} = I$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the eigenvalues and eigenvectors of $\\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$.",
+   "solution": "$\\lambda^{2} - 7\\lambda + 10 = 0$ gives $\\lambda = 5$ and $\\lambda = 2$. For $5$: $A - 5I = \\begin{pmatrix} -1 & 1 \\\\ 2 & -2 \\end{pmatrix}$, so $\\mathbf{v} = (1, 1)$. For $2$: $A - 2I = \\begin{pmatrix} 2 & 1 \\\\ 2 & 1 \\end{pmatrix}$, so $\\mathbf{v} = (1, -2)$.",
+   "steps": [
+    "Characteristic equation $\\lambda^{2} - 7\\lambda + 10 = 0$.",
+    "Roots $5$ and $2$.",
+    "Solve $(A - \\lambda I)\\mathbf{v} = \\mathbf{0}$ for each.",
+    "Check: $A(1, -2) = (2, -4) = 2(1, -2)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $Q^{10}$ for the Fibonacci matrix $Q = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}$.",
+   "solution": "$Q^{10} = \\begin{pmatrix} F_{11} & F_{10} \\\\ F_{10} & F_{9} \\end{pmatrix} = \\begin{pmatrix} 89 & 55 \\\\ 55 & 34 \\end{pmatrix}$.",
+   "steps": [
+    "Use $Q^{n} = \\begin{pmatrix} F_{n+1} & F_{n} \\\\ F_{n} & F_{n-1} \\end{pmatrix}$.",
+    "Fibonacci: $0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89$.",
+    "$F_{9} = 34$, $F_{10} = 55$, $F_{11} = 89$.",
+    "Determinant check: $89 \\times 34 - 55^{2} = 1 = (-1)^{10}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$, find a formula for $A^{n}$ and compute $A^{5}$.",
+   "solution": "Eigenvalues $3$ and $1$ with eigenvectors $(1, 1)$ and $(1, -1)$ give $A^{n} = \\frac{1}{2}\\begin{pmatrix} 3^{n} + 1 & 3^{n} - 1 \\\\ 3^{n} - 1 & 3^{n} + 1 \\end{pmatrix}$. For $n = 5$: $\\begin{pmatrix} 122 & 121 \\\\ 121 & 122 \\end{pmatrix}$.",
+   "steps": [
+    "Eigenpairs: $3$ with $(1, 1)$, $1$ with $(1, -1)$.",
+    "Split $\\mathbf{e}_{1} = \\frac{1}{2}(1, 1) + \\frac{1}{2}(1, -1)$ and $\\mathbf{e}_{2} = \\frac{1}{2}(1, 1) - \\frac{1}{2}(1, -1)$.",
+    "Apply $A^{n}$: each eigenvector is multiplied by $\\lambda^{n}$.",
+    "$n = 5$: $\\frac{243 + 1}{2} = 122$ and $\\frac{243 - 1}{2} = 121$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $A = \\begin{pmatrix} 1 & -2 \\\\ 1 & -1 \\end{pmatrix}$ satisfies $A^{4} = I$, and find $A^{2026}$.",
+   "solution": "$\\operatorname{tr}A = 0$ and $\\det A = -1 + 2 = 1$, so Cayley-Hamilton gives $A^{2} = -I$ and $A^{4} = I$. Since $2026 = 4 \\times 506 + 2$, $A^{2026} = A^{2} = -I$.",
+   "steps": [
+    "$\\operatorname{tr}A = 0$, $\\det A = 1$.",
+    "$A^{2} = 0 \\cdot A - 1 \\cdot I = -I$.",
+    "$A^{4} = (-I)^{2} = I$.",
+    "$2026 \\equiv 2 \\pmod{4}$, so $A^{2026} = -I$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix} + \\begin{pmatrix} 0 & -1 \\\\ 2 & 5 \\end{pmatrix}$.",
+   "a": "$\\begin{pmatrix} 1 & 1 \\\\ 5 & 9 \\end{pmatrix}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 2 & 0 \\\\ 1 & 1 \\end{pmatrix}$.",
+   "a": "$\\begin{pmatrix} 4 & 2 \\\\ 10 & 4 \\end{pmatrix}$.",
+   "hint": "Row times column."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the inverse of $\\begin{pmatrix} 2 & 1 \\\\ 3 & 2 \\end{pmatrix}$.",
+   "a": "$\\det = 1$, so $\\begin{pmatrix} 2 & -1 \\\\ -3 & 2 \\end{pmatrix}$."
+  },
+  {
+   "level": "Core",
+   "q": "$\\det A = 3$ and $\\det B = -2$. Find $\\det(AB)$ and $\\det(A^{-1})$.",
+   "a": "$\\det(AB) = -6$ and $\\det(A^{-1}) = \\frac{1}{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the trace and determinant of $\\begin{pmatrix} 5 & -2 \\\\ 4 & 1 \\end{pmatrix}$.",
+   "a": "Trace $6$, determinant $5 + 8 = 13$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\begin{pmatrix} 1 & 0 \\\\ 3 & 1 \\end{pmatrix}^{5}$.",
+   "a": "$\\begin{pmatrix} 1 & 0 \\\\ 15 & 1 \\end{pmatrix}$, a vertical shear repeated $5$ times.",
+   "hint": "Multiply twice and look for the pattern."
+  },
+  {
+   "level": "Core",
+   "q": "For which real $x$ is $\\begin{pmatrix} x & 4 \\\\ 1 & x \\end{pmatrix}$ not invertible?",
+   "a": "$x^{2} - 4 = 0$, so $x = 2$ or $x = -2$.",
+   "hint": "Set the determinant to $0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use Cayley-Hamilton to write $A^{2}$ for $A = \\begin{pmatrix} 1 & 1 \\\\ -2 & 4 \\end{pmatrix}$, then compute it.",
+   "a": "$\\operatorname{tr}A = 5$, $\\det A = 4 + 2 = 6$, so $A^{2} = 5A - 6I = \\begin{pmatrix} -1 & 5 \\\\ -10 & 14 \\end{pmatrix}$.",
+   "hint": "$A^{2} = (\\operatorname{tr}A)A - (\\det A)I$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the eigenvalues of $\\begin{pmatrix} 5 & 4 \\\\ 1 & 2 \\end{pmatrix}$.",
+   "a": "$\\lambda^{2} - 7\\lambda + 6 = 0$, so $\\lambda = 1$ or $\\lambda = 6$.",
+   "hint": "Trace $7$, determinant $6$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Using $Q^{12}$, find $F_{12}$.",
+   "a": "The top-right entry of $Q^{12}$ is $F_{12} = 144$.",
+   "hint": "$Q^{12} = \\begin{pmatrix} F_{13} & F_{12} \\\\ F_{12} & F_{11} \\end{pmatrix}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $A = \\begin{pmatrix} 0 & -1 \\\\ 1 & -1 \\end{pmatrix}$ satisfies $A^{3} = I$.",
+   "a": "$\\operatorname{tr}A = -1$ and $\\det A = 1$, so $A^{2} = -A - I$. Then $A^{3} = -A^{2} - A = (A + I) - A = I$.",
+   "hint": "Apply Cayley-Hamilton and multiply by $A$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Using $Q^{m+n} = Q^{m}Q^{n}$, prove $F_{m+n} = F_{m+1}F_{n} + F_{m}F_{n-1}$ for $m, n \\ge 1$, and check it for $m = 3$, $n = 4$.",
+   "a": "The top-right entry of $Q^{m}Q^{n}$ is $F_{m+1}F_{n} + F_{m}F_{n-1}$ (row $(F_{m+1}, F_{m})$ times column $(F_{n}, F_{n-1})$), and the top-right entry of $Q^{m+n}$ is $F_{m+n}$. Check: $F_{7} = 13$ and $F_{4}F_{4} + F_{3}F_{3} = 9 + 4 = 13$.",
+   "hint": "Compare top-right entries."
+  }
+ ]
+}

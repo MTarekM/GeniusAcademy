@@ -1,0 +1,350 @@
+{
+ "unit": "MPC19",
+ "title": "3x3 matrices",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Multiply $3 \\times 3$ matrices and explain why $AB \\ne BA$ in general",
+  "Expand a $3 \\times 3$ determinant along any row or column with the sign pattern",
+  "Simplify a determinant with row operations before expanding",
+  "Interpret $|\\det A|$ as the volume factor of the transformation",
+  "Compute $A^{-1} = \\frac{1}{\\det A}\\operatorname{adj} A$",
+  "Solve a system of three equations and decide when it has no unique solution"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need everything about $2 \\times 2$ matrices: multiplying (row times column), the determinant $ad - bc$ as a signed area factor, the inverse formula, and the rules from the previous unit (swapping rows flips the sign, adding a multiple of one row to another changes nothing, $\\det(AB) = \\det A \\det B$). You also need 3D coordinates and vectors.\n\nQuick recap: $\\det\\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix} = 12 - 2 = 10$, so this matrix multiplies areas by $10$ and has an inverse.\n\nA $3 \\times 3$ matrix is a square table with three rows and three columns. We name the entry in row $i$ and column $j$ as $a_{ij}$. It acts on column vectors $\\begin{pmatrix} x \\\\ y \\\\ z \\end{pmatrix}$ in space exactly as a $2 \\times 2$ matrix acts on the plane: the three columns are the images of the three unit arrows $(1,0,0)$, $(0,1,0)$ and $(0,0,1)$.\n\nEverything in this lesson is a direct upgrade of something you already know. Multiplication follows the same row-times-column rule. The determinant measures signed volume instead of signed area. The inverse formula becomes \"adjugate over determinant\". The new difficulty is only the amount of arithmetic, so we will learn how to organise it and how to save work with row operations.\n\nWhere it leads: the next two units use $3 \\times 3$ determinants to describe planes and to define the cross product, the main tool for 3D geometry.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\det\\begin{pmatrix} 5 & 2 \\\\ 3 & 4 \\end{pmatrix}$.",
+     "answer": "14",
+     "hint": "$ad - bc$.",
+     "explain": "$20 - 6 = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Multiplying 3x3 matrices",
+   "body": "To multiply $A$ by $B$, the entry in row $i$, column $j$ of $AB$ is the dot product of row $i$ of $A$ with column $j$ of $B$. Each entry is a sum of three products, and there are nine entries.\n\nIllustration: let $A = \\begin{pmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 3 \\\\ 1 & 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 & 2 \\\\ 2 & 1 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$. The top-left entry of $AB$ is row $(1, 2, 0)$ dotted with column $(1, 2, 0)$, which is $1 + 4 + 0 = 5$. Working all nine out,\n\n$$AB = \\begin{pmatrix} 5 & 2 & 2 \\\\ 2 & 4 & 3 \\\\ 1 & 1 & 3 \\end{pmatrix}, \\qquad BA = \\begin{pmatrix} 3 & 2 & 2 \\\\ 2 & 5 & 3 \\\\ 1 & 1 & 4 \\end{pmatrix}$$\n\nThey are different. Order matters, because $AB$ means \"first do $B$, then do $A$\", and in space as in the plane, doing two moves in a different order usually gives a different result. (Try it with a book: turn it a quarter turn about a vertical axis then about a horizontal one, and compare with the opposite order.)\n\nWhat does still hold: $(AB)C = A(BC)$, so we can write $ABC$ without brackets; $A(B + C) = AB + AC$; and the identity $I = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}$ satisfies $AI = IA = A$.\n\nSome useful transformations. Rotation by $90^{\\circ}$ about the $z$-axis keeps $(0,0,1)$ and turns the floor as in 2D: $\\begin{pmatrix} 0 & -1 & 0 \\\\ 1 & 0 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}$, sending $(2, 3, 4)$ to $(-3, 2, 4)$. Reflection in the floor $z = 0$ is $\\operatorname{diag}(1, 1, -1)$.\n\nOrganising tip: write $B$ above and to the right of $A$; each entry of the product sits where a row of $A$ meets a column of $B$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $A$ and $B$ as above, find the entry in row $2$, column $3$ of $AB$.",
+     "answer": "3",
+     "hint": "Row $2$ of $A$ is $(0, 1, 3)$; column $3$ of $B$ is $(2, 0, 1)$.",
+     "explain": "$0 \\cdot 2 + 1 \\cdot 0 + 3 \\cdot 1 = 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement is true for all $3 \\times 3$ matrices $A, B, C$?",
+     "choices": [
+      "$AB = BA$",
+      "$(AB)C = A(BC)$",
+      "$AB = 0$ forces $A = 0$ or $B = 0$",
+      "$(A + B)^{2} = A^{2} + 2AB + B^{2}$"
+     ],
+     "answer": 1,
+     "explain": "Matrix multiplication is associative. It is not commutative, so the square of a sum is $A^{2} + AB + BA + B^{2}$, and nonzero matrices can multiply to $0$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The 3x3 determinant",
+   "body": "We want a number that measures how $A$ scales volume. The formula is built from $2 \\times 2$ determinants. Expand along the first row:\n\n$$\\det A = a_{11}\\begin{vmatrix} a_{22} & a_{23} \\\\ a_{32} & a_{33} \\end{vmatrix} - a_{12}\\begin{vmatrix} a_{21} & a_{23} \\\\ a_{31} & a_{33} \\end{vmatrix} + a_{13}\\begin{vmatrix} a_{21} & a_{22} \\\\ a_{31} & a_{32} \\end{vmatrix}$$\n\nEach small determinant is the minor you get by deleting the row and column of that entry. The signs follow a chessboard pattern starting with plus in the top-left:\n\n$$\\begin{pmatrix} + & - & + \\\\ - & + & - \\\\ + & - & + \\end{pmatrix}$$\n\nIllustration: $A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 1 & 3 & 1 \\\\ 0 & 1 & 4 \\end{pmatrix}$. Then $\\det A = 2(12 - 1) - 1(4 - 0) + 0 = 22 - 4 = 18$.\n\nYou may expand along any row or any column (with the chessboard signs), and you always get the same answer. So choose the row or column with the most zeros. In our example the first column has a zero too: $2(11) - 1(4 - 0) + 0 = 18$.\n\nFully expanded, the determinant has six terms, three with plus and three with minus. Sarrus's rule is a memory trick for these six: copy the first two columns to the right of the matrix, add the three down-right diagonal products and subtract the three up-right ones. It works only for $3 \\times 3$, so do not try it on bigger matrices.\n\nWhy does this measure volume? The determinant is the unique rule that is linear in each row, flips sign when two rows swap, and gives $1$ for $I$. Those are exactly the properties of signed volume of the box spanned by three vectors, which we will see again in the cross product unit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\det\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 10 \\end{pmatrix}$.",
+     "answer": "-3",
+     "hint": "First row: $1(50 - 48) - 2(40 - 42) + 3(32 - 35)$.",
+     "explain": "$2 + 4 - 9 = -3$."
+    },
+    {
+     "type": "reveal",
+     "title": "Expand along the best column",
+     "prompt": "Compute $\\det\\begin{pmatrix} 3 & 1 & 2 \\\\ 0 & 2 & 5 \\\\ 0 & 0 & 4 \\end{pmatrix}$ with as little work as possible.",
+     "steps": [
+      "The first column is $(3, 0, 0)$: two zeros, so expand down it.",
+      "Only the top entry contributes: $3 \\times \\begin{vmatrix} 2 & 5 \\\\ 0 & 4 \\end{vmatrix}$.",
+      "The minor is $8 - 0 = 8$.",
+      "$\\det = 24$, which is just $3 \\times 2 \\times 4$, the product of the diagonal. This is true for every triangular matrix."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Rules and row reduction",
+   "body": "All the $2 \\times 2$ rules survive in $3 \\times 3$, with the same pictures (now about boxes instead of parallelograms):\n\nSwapping two rows flips the sign. Multiplying one row by $k$ multiplies the determinant by $k$, so $\\det(kA) = k^{3}\\det A$. Adding a multiple of one row to another changes nothing. Two equal rows, or a row of zeros, give determinant $0$. And $\\det(AB) = \\det A \\det B$, $\\det A^{T} = \\det A$.\n\nThese rules give a faster method than expansion for larger numbers: use row operations to create zeros below the diagonal, then multiply the diagonal.\n\nIllustration: $\\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 3 \\\\ 1 & 3 & 4 \\end{pmatrix}$. Subtract $2 \\times$ row 1 from row 2 to get $(0, 1, 1)$; subtract row 1 from row 3 to get $(0, 1, 3)$. Then subtract the new row 2 from row 3 to get $(0, 0, 2)$. None of these steps changed the determinant, and the result is triangular with diagonal $1, 1, 2$, so the determinant is $2$.\n\nThe meaning of zero. $\\det A = 0$ exactly when the three columns lie in one plane through the origin (the box is flat). Then $A$ squashes space onto a plane or a line, and no inverse exists. For example $\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 9 \\end{pmatrix}$ has determinant $0$: its rows go up in equal steps, so row 3 minus row 2 equals row 2 minus row 1, a hidden dependency.\n\nCommon slip: scaling a row to make arithmetic easier and forgetting that this scales the determinant. If you divide a row by $2$, multiply your final answer by $2$.\n\nA famous determinant: the Vandermonde determinant $\\begin{vmatrix} 1 & 1 & 1 \\\\ a & b & c \\\\ a^{2} & b^{2} & c^{2} \\end{vmatrix} = (b - a)(c - a)(c - b)$. With $a, b, c = 1, 2, 3$ it gives $1 \\cdot 2 \\cdot 1 = 2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$A$ is $3 \\times 3$ with $\\det A = 2$. What is $\\det(-A)$?",
+     "choices": [
+      "$2$",
+      "$-2$",
+      "$-6$",
+      "$-8$"
+     ],
+     "answer": 1,
+     "explain": "$\\det(kA) = k^{3}\\det A$, and $(-1)^{3} = -1$, so $\\det(-A) = -2$."
+    },
+    {
+     "type": "check",
+     "q": "For which $k$ is $\\det\\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 3 \\\\ 1 & 3 & k \\end{pmatrix} = 0$?",
+     "answer": "5",
+     "hint": "Subtract row 1 from rows 2 and 3 first.",
+     "explain": "Rows become $(0, 1, 2)$ and $(0, 2, k - 1)$. The determinant is $1 \\times (k - 1 - 4) = k - 5$, zero when $k = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The inverse of a 3x3 matrix",
+   "body": "Recall the $2 \\times 2$ inverse: swap the diagonal, negate the off-diagonal, divide by the determinant. The $3 \\times 3$ version has the same shape:\n\n$$A^{-1} = \\frac{1}{\\det A}\\operatorname{adj} A$$\n\nThe adjugate $\\operatorname{adj} A$ is built in three steps. First, replace each entry by its minor (the $2 \\times 2$ determinant left when you delete its row and column). Second, apply the chessboard signs; these signed minors are the cofactors. Third, transpose (swap rows and columns).\n\nWhy does it work? Multiply row $i$ of $A$ by the cofactors of row $i$ and you get the expansion of $\\det A$. Multiply row $i$ by the cofactors of a different row and you get the expansion of a determinant with two equal rows, which is $0$. So $A \\cdot \\operatorname{adj} A = (\\det A)I$.\n\nIllustration: $A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 1 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$, with $\\det A = 2(1 - 0) - 0 + 1(1 - 0) = 3$. The cofactor matrix works out to $\\begin{pmatrix} 1 & -1 & 1 \\\\ 1 & 2 & -2 \\\\ -1 & 1 & 2 \\end{pmatrix}$, and transposing gives\n\n$$\\operatorname{adj} A = \\begin{pmatrix} 1 & 1 & -1 \\\\ -1 & 2 & 1 \\\\ 1 & -2 & 2 \\end{pmatrix}, \\qquad A^{-1} = \\frac{1}{3}\\operatorname{adj} A$$\n\nCheck one entry of $AA^{-1}$: row $(2, 0, 1)$ times column $\\frac{1}{3}(1, -1, 1)$ is $\\frac{2 + 0 + 1}{3} = 1$. Good.\n\nWhen $\\det A = 0$ there is no inverse; the formula would divide by zero, and geometrically a flattening move cannot be undone.\n\nFor bigger matrices or messy numbers, row reduction of $[A \\mid I]$ to $[I \\mid A^{-1}]$ is faster. The adjugate formula is best for theory and for small integer matrices. A useful corollary: if $A$ has integer entries and $\\det A = \\pm 1$, then $A^{-1}$ also has integer entries.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "One cofactor at a time",
+     "prompt": "Find the cofactor in row 1, column 2 of $A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 1 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$.",
+     "steps": [
+      "Delete row 1 and column 2: what is left is $\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.",
+      "Its determinant (the minor) is $1 \\cdot 1 - 0 \\cdot 0 = 1$.",
+      "Position $(1, 2)$ has a minus sign on the chessboard.",
+      "Cofactor $= -1$. After transposing it sits in row 2, column 1 of the adjugate."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Solving three equations in three unknowns",
+   "body": "A system such as\n\n$$x + y + z = 6, \\qquad x - y + 2z = 5, \\qquad 2x + y - z = 1$$\n\ncan be written as $A\\mathbf{x} = \\mathbf{b}$ with $A = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & -1 & 2 \\\\ 2 & 1 & -1 \\end{pmatrix}$ and $\\mathbf{b} = (6, 5, 1)$. If $\\det A \\ne 0$ there is exactly one solution, $\\mathbf{x} = A^{-1}\\mathbf{b}$.\n\nMethod 1, elimination. Use the first equation to remove $x$ from the others: subtracting gives $-2y + z = -1$ and $-y - 3z = -11$. Now it is a $2 \\times 2$ system; solving gives $y = 2$, $z = 3$, then $x = 1$. Elimination is the same as the row operations of section 4.\n\nMethod 2, Cramer's rule. Replace the column of the unknown you want by $\\mathbf{b}$ and divide determinants:\n\n$$x = \\frac{\\det A_{x}}{\\det A}, \\quad y = \\frac{\\det A_{y}}{\\det A}, \\quad z = \\frac{\\det A_{z}}{\\det A}$$\n\nHere $\\det A = 7$, and the three replaced determinants are $7$, $14$ and $21$, giving $(1, 2, 3)$ again. Cramer's rule is elegant and useful in proofs (for example to see that the solution of an integer system is a fraction with denominator $\\det A$), but elimination is usually faster by hand.\n\nWhen $\\det A = 0$, the three equations describe three planes that do not meet in a single point. Either they share a whole line (infinitely many solutions) or there is no common point at all. Elimination tells you which: you reach an equation like $0 = 0$ (infinitely many) or $0 = 5$ (none).\n\nAlways check your answer by substituting into all three original equations; it takes ten seconds.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the system above, Cramer's rule gives $z = \\frac{\\det A_{z}}{\\det A}$ with $\\det A = 7$. Find $\\det A_{z}$.",
+     "answer": "21",
+     "hint": "You already know $z = 3$.",
+     "explain": "$\\det A_{z} = 7 \\times 3 = 21$. You can confirm by replacing the third column of $A$ by $(6, 5, 1)$ and expanding."
+    },
+    {
+     "type": "mcq",
+     "q": "A $3 \\times 3$ system $A\\mathbf{x} = \\mathbf{b}$ has $\\det A = 0$. Which is true?",
+     "choices": [
+      "It has exactly one solution",
+      "It has no solution or infinitely many",
+      "It always has infinitely many solutions",
+      "It always has no solution"
+     ],
+     "answer": 1,
+     "explain": "With $\\det A = 0$ the solution is not unique: depending on $\\mathbf{b}$ there is no solution or a whole line or plane of them."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Determinants of $3 \\times 3$ matrices appear in contests in three main ways.\n\nSpecial determinants with a pattern. The circulant $\\begin{vmatrix} a & b & c \\\\ c & a & b \\\\ b & c & a \\end{vmatrix} = a^{3} + b^{3} + c^{3} - 3abc$, which connects to the famous factorisation $a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca)$. To see the factor $a + b + c$ in the determinant, add all columns to the first: every entry of the first column becomes $a + b + c$, which can be pulled out. With $a, b, c = 1, 2, 3$ the value is $1 + 8 + 27 - 18 = 18$.\n\nThe Vandermonde determinant and polynomials. The determinant with rows $1$, $a$, $a^{2}$ (and so on) vanishes when two of $a, b, c$ are equal, which is why it factors as a product of differences. This is the engine behind \"a polynomial of degree $2$ is fixed by its values at $3$ points\": the system for the coefficients has a Vandermonde matrix, nonzero when the points are distinct.\n\nVolumes and lattice points. A tetrahedron with vertices at the origin and at $u, v, w$ has volume $\\frac{1}{6}|\\det(u, v, w)|$. With integer vertices the volume is a multiple of $\\frac{1}{6}$. We develop this in the cross product unit.\n\nParity and divisibility tricks. Since the determinant is a sum of products of entries, you can compute it modulo $2$ or modulo $p$. If a matrix of integers has determinant odd, it is invertible over the rationals. University competitions such as the Putnam often ask for determinants of patterned $n \\times n$ matrices, using row reduction exactly as in section 4.\n\nDifficulty guide: a direct $3 \\times 3$ determinant or system is AIME warm-up level; circulant and Vandermonde identities appear in national olympiad algebra; determinant arguments modulo $p$ are olympiad and Putnam level.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Factor the circulant",
+     "prompt": "Show that $a + b + c$ divides $\\begin{vmatrix} a & b & c \\\\ c & a & b \\\\ b & c & a \\end{vmatrix}$.",
+     "steps": [
+      "Add columns 2 and 3 to column 1; this does not change the determinant.",
+      "Every entry of the new first column is $a + b + c$.",
+      "Factor $a + b + c$ out of that column (linearity in one column).",
+      "What remains is a determinant of integers in $a, b, c$, so $a + b + c$ is a factor."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the chessboard signs, especially the minus on the middle term of the first row.",
+  "Using Sarrus's diagonal trick on a $4 \\times 4$ matrix, where it does not work.",
+  "Writing $\\det(kA) = k\\det A$ for a $3 \\times 3$ matrix instead of $k^{3}\\det A$.",
+  "Forgetting to transpose the cofactor matrix when forming the adjugate.",
+  "Assuming $AB = BA$ when simplifying products of matrices.",
+  "Scaling a row during row reduction and not correcting the determinant."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\det\\begin{pmatrix} 2 & 0 & 0 \\\\ 5 & 3 & 0 \\\\ 1 & 4 & 6 \\end{pmatrix}$.",
+   "solution": "The matrix is triangular, so the determinant is the product of the diagonal: $2 \\times 3 \\times 6 = 36$.",
+   "steps": [
+    "Notice all entries above the diagonal are $0$.",
+    "Expand along the first row: only $2 \\times \\begin{vmatrix} 3 & 0 \\\\ 4 & 6 \\end{vmatrix}$ survives.",
+    "$2 \\times 18 = 36$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the image of $(2, 3, 4)$ under rotation by $90^{\\circ}$ about the $z$-axis.",
+   "solution": "$\\begin{pmatrix} 0 & -1 & 0 \\\\ 1 & 0 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}\\begin{pmatrix} 2 \\\\ 3 \\\\ 4 \\end{pmatrix} = \\begin{pmatrix} -3 \\\\ 2 \\\\ 4 \\end{pmatrix}$.",
+   "steps": [
+    "The $z$-coordinate is unchanged.",
+    "The floor rotates as in 2D: $(x, y) \\mapsto (-y, x)$.",
+    "Result $(-3, 2, 4)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\det\\begin{pmatrix} 2 & 1 & 0 \\\\ 1 & 3 & 1 \\\\ 0 & 1 & 4 \\end{pmatrix}$.",
+   "solution": "Along the first row: $2(12 - 1) - 1(4 - 0) + 0 = 18$.",
+   "steps": [
+    "Minor of $a_{11}$: $3 \\cdot 4 - 1 \\cdot 1 = 11$.",
+    "Minor of $a_{12}$: $1 \\cdot 4 - 1 \\cdot 0 = 4$, with a minus sign.",
+    "$a_{13} = 0$, so skip it.",
+    "$22 - 4 = 18$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\det\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 9 \\end{pmatrix} = 0$ without expanding.",
+   "solution": "Replace row 3 by row 3 minus row 2 and row 2 by row 2 minus row 1: both become $(3, 3, 3)$. Two equal rows give determinant $0$.",
+   "steps": [
+    "Row operations of this type do not change the determinant.",
+    "Row 2 becomes $(3,3,3)$.",
+    "Row 3 becomes $(3,3,3)$.",
+    "Equal rows: determinant $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x + y + z = 6$, $x - y + 2z = 5$, $2x + y - z = 1$.",
+   "solution": "Eliminating $x$ gives $-2y + z = -1$ and $-y - 3z = -11$. From the first, $z = 2y - 1$; then $-y - 6y + 3 = -11$, so $y = 2$, $z = 3$, $x = 1$.",
+   "steps": [
+    "Subtract equation 1 from equation 2.",
+    "Subtract twice equation 1 from equation 3.",
+    "Solve the $2 \\times 2$ system.",
+    "Back-substitute and check all three equations."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the inverse of $A = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & 1 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix}$.",
+   "solution": "$\\det A = 3$. Cofactors (with signs) give $\\begin{pmatrix} 1 & -1 & 1 \\\\ 1 & 2 & -2 \\\\ -1 & 1 & 2 \\end{pmatrix}$; transpose and divide by $3$: $A^{-1} = \\frac{1}{3}\\begin{pmatrix} 1 & 1 & -1 \\\\ -1 & 2 & 1 \\\\ 1 & -2 & 2 \\end{pmatrix}$.",
+   "steps": [
+    "Compute $\\det A = 3$.",
+    "Find the nine minors.",
+    "Apply the chessboard signs.",
+    "Transpose.",
+    "Divide by $3$ and check $AA^{-1} = I$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Use row reduction to compute $\\det\\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 3 \\\\ 1 & 3 & 4 \\end{pmatrix}$.",
+   "solution": "$R_{2} - 2R_{1} = (0, 1, 1)$, $R_{3} - R_{1} = (0, 1, 3)$, then $R_{3} - R_{2} = (0, 0, 2)$. Triangular with diagonal $1, 1, 2$: determinant $2$.",
+   "steps": [
+    "Clear the first column below the top.",
+    "Clear the second column below the diagonal.",
+    "No row swaps or scalings were used.",
+    "Multiply the diagonal: $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which $k$ does the system $x + y + z = 1$, $x + 2y + 3z = 2$, $x + 3y + kz = 3$ fail to have a unique solution? What happens then?",
+   "solution": "The coefficient determinant is $k - 5$, so the trouble value is $k = 5$. Then the third equation minus the second gives $y + 2z = 1$, the same as the second minus the first, so the system reduces to two equations: infinitely many solutions, a whole line.",
+   "steps": [
+    "Compute the determinant: $k - 5$.",
+    "$k = 5$ is the only bad value.",
+    "Eliminate: both reduced equations are $y + 2z = 1$.",
+    "Consistent, so infinitely many solutions."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\begin{vmatrix} 1 & 2 & 3 \\\\ 3 & 1 & 2 \\\\ 2 & 3 & 1 \\end{vmatrix}$ using the circulant identity and check it directly.",
+   "solution": "With $a, b, c = 1, 2, 3$: $a^{3} + b^{3} + c^{3} - 3abc = 36 - 18 = 18$. Directly along row 1: $1(1 - 6) - 2(3 - 4) + 3(9 - 2) = -5 + 2 + 21 = 18$.",
+   "steps": [
+    "Recognise the cyclic pattern of rows.",
+    "Apply $a^{3} + b^{3} + c^{3} - 3abc$.",
+    "$1 + 8 + 27 - 18 = 18$.",
+    "Confirm by cofactor expansion."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\begin{vmatrix} 1 & 1 & 1 \\\\ a & b & c \\\\ a^{2} & b^{2} & c^{2} \\end{vmatrix} = (b - a)(c - a)(c - b)$.",
+   "solution": "Subtract column 1 from columns 2 and 3: the first row becomes $(1, 0, 0)$, so the determinant is $(b - a)(c^{2} - a^{2}) - (c - a)(b^{2} - a^{2})$. Factor out $(b - a)(c - a)$: what is left is $(c + a) - (b + a) = c - b$.",
+   "steps": [
+    "Column operations keep the determinant.",
+    "Expand along the new first row.",
+    "Use $c^{2} - a^{2} = (c - a)(c + a)$.",
+    "Factor and simplify to $(b - a)(c - a)(c - b)$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\det\\begin{pmatrix} 3 & 0 & 0 \\\\ 0 & -2 & 0 \\\\ 0 & 0 & 5 \\end{pmatrix}$.",
+   "a": "Diagonal matrix: $3 \\times (-2) \\times 5 = -30$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute the product $\\begin{pmatrix} 1 & 0 & 2 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 \\\\ 2 \\\\ 3 \\end{pmatrix}$.",
+   "a": "$(1 + 6, 2, 3) = (7, 2, 3)$.",
+   "hint": "Each output coordinate is a row dotted with the vector."
+  },
+  {
+   "level": "Foundation",
+   "q": "$\\det A = 4$ for a $3 \\times 3$ matrix. Find $\\det(2A)$ and $\\det(A^{-1})$.",
+   "a": "$2^{3} \\times 4 = 32$ and $\\frac{1}{4}$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\det\\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 4 \\\\ 5 & 6 & 0 \\end{pmatrix}$.",
+   "a": "Along row 1: $1(0 - 24) - 2(0 - 20) + 3(0 - 5) = -24 + 40 - 15 = 1$.",
+   "hint": "Expand along the first column instead to use the zero."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\begin{vmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{vmatrix}$.",
+   "a": "It is a Vandermonde determinant (transposed) with $1, 2, 3$: $(2 - 1)(3 - 1)(3 - 2) = 2$.",
+   "hint": "Transposing does not change a determinant."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x + 2y = 5$, $y + 3z = 7$, $x + z = 2$.",
+   "a": "From the third, $x = 2 - z$; first gives $2 - z + 2y = 5$, so $2y - z = 3$; with $y + 3z = 7$: $y = 7 - 3z$, $14 - 6z - z = 3$, $z = \\frac{11}{7}$, $y = \\frac{16}{7}$, $x = \\frac{3}{7}$.",
+   "hint": "Express $x$ and $y$ in terms of $z$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $AB \\ne BA$ for $A = \\operatorname{diag}(1, 2, 3)$ and $B = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix}$.",
+   "a": "$AB$ scales the rows of $B$, so its $(1,2)$ entry is $1$. $BA$ scales the columns of $B$, so its $(1,2)$ entry is $2$. They differ."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the inverse of $\\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 4 \\\\ 5 & 6 & 0 \\end{pmatrix}$, whose determinant is $1$.",
+   "a": "Cofactors transposed: $\\begin{pmatrix} -24 & 18 & 5 \\\\ 20 & -15 & -4 \\\\ -5 & 4 & 1 \\end{pmatrix}$. Since the determinant is $1$, this is the inverse; integer entries, as expected.",
+   "hint": "Determinant $1$ means the inverse is the adjugate itself."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all $t$ for which $\\begin{pmatrix} t & 1 & 0 \\\\ 1 & t & 1 \\\\ 0 & 1 & t \\end{pmatrix}$ has no inverse.",
+   "a": "$\\det = t(t^{2} - 1) - 1(t - 0) = t^{3} - 2t = t(t^{2} - 2)$. Zero for $t = 0$ and $t = \\pm\\sqrt{2}$.",
+   "hint": "Expand along the first row."
+  },
+  {
+   "level": "Advanced",
+   "q": "$A$ and $B$ are $3 \\times 3$ with $\\det A = 2$ and $\\det B = -3$. Find $\\det(A^{2}B^{-1}A^{T})$.",
+   "a": "$\\det A^{2} = 4$, $\\det B^{-1} = -\\frac{1}{3}$, $\\det A^{T} = 2$. Product $4 \\times (-\\frac{1}{3}) \\times 2 = -\\frac{8}{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca)$ using the circulant determinant.",
+   "a": "The circulant equals the left side. Adding all columns to the first makes that column $(a + b + c)(1, 1, 1)$; pull out $a + b + c$ and expand the rest along the new first column to get $a^{2} + b^{2} + c^{2} - ab - bc - ca$.",
+   "hint": "Add columns, factor, then expand."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A $3 \\times 3$ matrix has integer entries and odd determinant. Show it cannot be written as $2B$ with $B$ an integer matrix.",
+   "a": "If $A = 2B$ then $\\det A = 8\\det B$, an even number. This contradicts the odd determinant.",
+   "hint": "Use $\\det(kA) = k^{3}\\det A$."
+  }
+ ]
+}

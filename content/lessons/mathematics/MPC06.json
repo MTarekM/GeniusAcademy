@@ -1,0 +1,345 @@
+{
+ "unit": "MPC06",
+ "title": "Geometry with trigonometry",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Use chord $= 2R\\sin\\theta$ where $\\theta$ is an inscribed angle on the chord",
+  "Split a side with the angle bisector theorem $\\frac{BD}{DC} = \\frac{AB}{AC}$ and find cevian lengths with Stewart's theorem",
+  "Use tangent lengths $s - a$, $r = (s - a)\\tan\\frac{A}{2}$ and Euler's $OI^{2} = R(R - 2r)$",
+  "Apply Ptolemy's theorem $AC \\cdot BD = AB \\cdot CD + BC \\cdot DA$ and Brahmagupta's area formula",
+  "Use trigonometric Ceva to test concurrency and to find a hidden angle"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need MPC05: the law of sines with circumradius, $\\frac{a}{\\sin A} = 2R$; the law of cosines; the area formulas $\\frac{1}{2}ab\\sin C$, Heron, $rs$ and $\\frac{abc}{4R}$; and the semiperimeter $s = \\frac{a + b + c}{2}$. You also need two facts from circle geometry: inscribed angles on the same arc are equal, and opposite angles of a cyclic quadrilateral add to $180^{\\circ}$.\n\nPure geometry proofs often need a clever extra line. Trigonometry offers a different route: name a few angles and sides, write the laws, and compute. Contest solvers call this \"trig bashing\". It is not always the most elegant path, but it is reliable, and when the angles are nice the algebra is short.\n\nThe lesson adds one tool per section:\n1. chords and polygon diagonals (section 2);\n2. angle bisectors (section 3);\n3. Stewart's theorem for any cevian, a segment from a vertex to the opposite side (section 4);\n4. the incircle and the distance from incentre to circumcentre (section 5);\n5. cyclic quadrilaterals: Ptolemy and Brahmagupta (section 6);\n6. trigonometric Ceva for three cevians through one point (section 7).\n\nWarm-up: in the $13$-$14$-$15$ triangle from MPC05 the area is $84$, so $r = \\frac{84}{21} = 4$ and $R = \\frac{65}{8}$. We will meet it again.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has $a = 7$ and $A = 30^{\\circ}$. Find its circumradius.",
+     "answer": "7",
+     "hint": "$2R = \\frac{a}{\\sin A}$.",
+     "explain": "$2R = \\frac{7}{1/2} = 14$, so $R = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Chords and regular polygons",
+   "body": "The extended law of sines says something about circles even before triangles. Take a chord $XY$ of a circle with radius $R$, and any point $Z$ on the circle. In triangle $XYZ$, whose circumcircle is our circle, $\\frac{XY}{\\sin Z} = 2R$. So\n\n$$XY = 2R\\sin\\theta$$\n\nwhere $\\theta$ is any inscribed angle standing on the chord. Equivalently, if the chord's central angle is $2\\theta$, its length is $2R\\sin\\theta$. (Picture: the radius to the midpoint of the chord cuts the central angle in half and makes two right triangles with hypotenuse $R$ and opposite side half the chord.)\n\nIllustration: in a circle of radius $10$, a chord seen at $30^{\\circ}$ from the circle has length $2 \\times 10 \\times \\frac{1}{2} = 10$.\n\nRegular polygons: the vertices of a regular $n$-gon lie on a circle of radius $R$, and consecutive vertices subtend a central angle $\\frac{2\\pi}{n}$. So the segment joining vertices $k$ steps apart is\n\n$$d_{k} = 2R\\sin\\frac{k\\pi}{n}$$\n\nIllustration: a regular hexagon with $R = 1$ has side $2\\sin\\frac{\\pi}{6} = 1$, short diagonal $2\\sin\\frac{\\pi}{3} = \\sqrt{3}$, and long diagonal $2\\sin\\frac{\\pi}{2} = 2$.\n\nWhy this helps: it turns every length in a regular polygon into a sine, and then the identities of MPC03 and MPC04 apply. Relations between diagonals become trig identities.\n\nCommon slip: using the central angle instead of half of it. With central angle $2\\theta$ the chord is $2R\\sin\\theta$, not $2R\\sin 2\\theta$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A regular octagon has circumradius $1$. How long is the diagonal joining vertices two steps apart?",
+     "choices": [
+      "$\\sqrt{2}$",
+      "$2\\sin\\frac{\\pi}{8}$",
+      "$1$",
+      "$2$"
+     ],
+     "answer": 0,
+     "explain": "$d_{2} = 2\\sin\\frac{2\\pi}{8} = 2\\sin\\frac{\\pi}{4} = \\sqrt{2}$. These two vertices and the centre form a right angle, so this is the diagonal of a unit square."
+    },
+    {
+     "type": "check",
+     "q": "A chord of a circle with radius $6$ has central angle $120^{\\circ}$. Its length is $k\\sqrt{3}$. Type $k$.",
+     "answer": "6",
+     "hint": "Half the central angle is $60^{\\circ}$.",
+     "explain": "$2 \\times 6 \\times \\sin 60^{\\circ} = 6\\sqrt{3}$, so $k = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Angle bisectors",
+   "body": "Let the bisector of angle $A$ meet $BC$ at $D$. The angle bisector theorem says\n\n$$\\frac{BD}{DC} = \\frac{AB}{AC} = \\frac{c}{b}$$\n\nProof by the law of sines: in triangle $ABD$, $\\frac{BD}{\\sin\\frac{A}{2}} = \\frac{c}{\\sin\\angle ADB}$, and in triangle $ACD$, $\\frac{DC}{\\sin\\frac{A}{2}} = \\frac{b}{\\sin\\angle ADC}$. The angles $ADB$ and $ADC$ are supplementary, so they have the same sine. Dividing the two equations gives the theorem.\n\nSo the bisector splits the opposite side in the ratio of the adjacent sides: the longer neighbour gets the longer piece. Illustration: $AB = 6$, $AC = 9$, $BC = 10$. Then $BD : DC = 6 : 9 = 2 : 3$, so $BD = 4$ and $DC = 6$.\n\nThe bisector's length comes from areas. Triangle $ABC$ is the union of $ABD$ and $ACD$, so with $t = AD$,\n\n$\\frac{1}{2}bc\\sin A = \\frac{1}{2}ct\\sin\\frac{A}{2} + \\frac{1}{2}bt\\sin\\frac{A}{2}$. Using $\\sin A = 2\\sin\\frac{A}{2}\\cos\\frac{A}{2}$ and cancelling:\n\n$$t = \\frac{2bc\\cos\\frac{A}{2}}{b + c}$$\n\nIllustration: $b = 6$, $c = 3$, $A = 60^{\\circ}$ gives $t = \\frac{36\\cos 30^{\\circ}}{9} = 4 \\times \\frac{\\sqrt{3}}{2} = 2\\sqrt{3} \\approx 3.46$.\n\nThe external bisector divides $BC$ externally in the same ratio $c : b$. Common slip: writing $\\frac{BD}{DC} = \\frac{b}{c}$, attaching each piece to the far side. Each piece goes with the side it touches: $BD$ touches $c = AB$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 4$, $AC = 6$ and $BC = 5$. The bisector of angle $A$ meets $BC$ at $D$. Find $BD$.",
+     "answer": "2",
+     "hint": "$BD : DC = AB : AC$.",
+     "explain": "$BD : DC = 4 : 6 = 2 : 3$, so $BD = \\frac{2}{5} \\times 5 = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Stewart's theorem",
+   "body": "For any cevian there is a formula for its length. Let $D$ be on $BC$ with $BD = m$, $DC = n$ (so $a = m + n$) and $AD = d$. Then\n\n$$b^{2}m + c^{2}n = a(d^{2} + mn)$$\n\nA memory line: \"a man and his dad put a bomb in the sink\" reads $man + dad = bmb + cnc$.\n\nProof with the law of cosines: let $\\theta = \\angle ADB$, so $\\angle ADC = 180^{\\circ} - \\theta$ and its cosine is $-\\cos\\theta$. In triangle $ABD$: $c^{2} = m^{2} + d^{2} - 2md\\cos\\theta$. In triangle $ADC$: $b^{2} = n^{2} + d^{2} + 2nd\\cos\\theta$. Multiply the first by $n$, the second by $m$ and add; the cosine terms cancel, leaving $c^{2}n + b^{2}m = mn(m + n) + d^{2}(m + n)$, which is the theorem.\n\nIllustration: $AB = 5$, $AC = 7$, $BC = 8$, $BD = 3$, $DC = 5$. Then $49 \\times 3 + 25 \\times 5 = 8(d^{2} + 15)$, so $272 = 8d^{2} + 120$, $d^{2} = 19$ and $AD = \\sqrt{19} \\approx 4.36$.\n\nSpecial cases you already know: with $m = n = \\frac{a}{2}$ it becomes the median formula of MPC05, and with $m : n = c : b$ it gives the bisector length.\n\nWhy the cosines cancel: the two angles at $D$ are supplementary. This \"supplementary angles at a point on a line\" trick is worth remembering on its own; it solves many problems where Stewart is not quoted by name.\n\nCommon slip: pairing $b$ with $n$. In $b^{2}m$, side $b = CA$ is multiplied by the piece $m = BD$ on the opposite end, away from $C$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Bisector length by Stewart",
+     "prompt": "In triangle $ABC$, $b = AC = 6$, $c = AB = 3$ and $A = 60^{\\circ}$. Find the bisector $AD$ with Stewart's theorem.",
+     "steps": [
+      "Law of cosines: $a^{2} = 36 + 9 - 2 \\times 6 \\times 3 \\times \\frac{1}{2} = 27$, so $a = 3\\sqrt{3}$.",
+      "Bisector theorem: $BD : DC = 3 : 6$, so $BD = \\sqrt{3}$ and $DC = 2\\sqrt{3}$.",
+      "Stewart: $36\\sqrt{3} + 9 \\times 2\\sqrt{3} = 3\\sqrt{3}(d^{2} + 6)$, that is $54\\sqrt{3} = 3\\sqrt{3}d^{2} + 18\\sqrt{3}$.",
+      "So $d^{2} = 12$ and $AD = 2\\sqrt{3}$, matching the formula of section 3."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 5$, $AC = 7$, $BC = 8$ and $D$ is on $BC$ with $BD = 3$. Find $AD^{2}$.",
+     "answer": "19",
+     "hint": "Use $b^{2}m + c^{2}n = a(d^{2} + mn)$ with $b = 7$, $m = 3$, $c = 5$, $n = 5$, $a = 8$.",
+     "explain": "$147 + 125 = 8(d^{2} + 15)$, so $d^{2} = 19$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Incircle, circumcircle and Euler's distance",
+   "body": "The incircle touches each side once. From a vertex, the two tangent segments to a circle are equal, so call them $x$ at $A$, $y$ at $B$, $z$ at $C$. Then $y + z = a$, $z + x = b$, $x + y = c$. Adding, $x + y + z = s$, so\n\n$$x = s - a, \\qquad y = s - b, \\qquad z = s - c$$\n\nIllustration: sides $13, 14, 15$, $s = 21$: the tangent lengths are $21 - 13 = 8$ from the vertex opposite the side $13$, then $7$ and $6$.\n\nAt vertex $A$ the incentre $I$, the touch point and $A$ form a right triangle with angle $\\frac{A}{2}$ at $A$, legs $r$ and $s - a$. So\n\n$$r = (s - a)\\tan\\frac{A}{2}$$\n\nCheck on $13$-$14$-$15$: the angle facing $13$ has $\\cos A = \\frac{196 + 225 - 169}{420} = \\frac{3}{5}$, so $\\tan\\frac{A}{2} = \\frac{\\sin A}{1 + \\cos A} = \\frac{4/5}{8/5} = \\frac{1}{2}$, and $r = 8 \\times \\frac{1}{2} = 4$, as before.\n\nHow far apart are the incentre $I$ and the circumcentre $O$? Euler's formula answers:\n\n$$OI^{2} = R(R - 2r) = R^{2} - 2Rr$$\n\nFor $13$-$14$-$15$: $OI^{2} = \\frac{65}{8}\\left(\\frac{65}{8} - 8\\right) = \\frac{65}{64}$, so $OI = \\frac{\\sqrt{65}}{8} \\approx 1.008$. (A proof uses the power of the point $I$ with respect to the circumcircle; it is a good exercise after MG16.)\n\nA famous corollary: since $OI^{2} \\ge 0$, every triangle has $R \\ge 2r$, with equality only when $O = I$, which happens only for an equilateral triangle.\n\nCommon slip: using the full perimeter for the tangent lengths; they come from the semiperimeter.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a right triangle with legs $6$ and $8$, what is $OI$?",
+     "choices": [
+      "$1$",
+      "$\\sqrt{5}$",
+      "$5$",
+      "$\\sqrt{3}$"
+     ],
+     "answer": 1,
+     "explain": "$R = 5$ (half the hypotenuse) and $r = \\frac{24}{12} = 2$ (area $24$, $s = 12$). $OI^{2} = 5(5 - 4) = 5$, so $OI = \\sqrt{5}$."
+    },
+    {
+     "type": "check",
+     "q": "Find the inradius of the triangle with sides $5$, $12$, $13$.",
+     "answer": "2",
+     "hint": "Area $\\div$ semiperimeter, or the tangent length at the right angle.",
+     "explain": "Area $= 30$, $s = 15$, so $r = 2$. Also: the tangent length at the right angle is $s - 13 = 2$, and there the incircle makes a square of side $r$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Cyclic quadrilaterals: Ptolemy and Brahmagupta",
+   "body": "In a cyclic quadrilateral $ABCD$ (all four corners on one circle), the opposite angles $B$ and $D$ add to $180^{\\circ}$, so $\\cos D = -\\cos B$. That single fact lets the law of cosines find a diagonal: write $AC^{2}$ from triangle $ABC$ and from triangle $ACD$ and equate.\n\nTwo big theorems:\n\n$$AC \\cdot BD = AB \\cdot CD + BC \\cdot DA \\qquad \\text{(Ptolemy)}$$\n\n$$\\text{Area} = \\sqrt{(s - p)(s - q)(s - u)(s - v)} \\qquad \\text{(Brahmagupta)}$$\n\nwhere $p, q, u, v$ are the four sides and $s$ is half their sum. Ptolemy says: the product of the diagonals equals the sum of the products of opposite sides. Brahmagupta is Heron's formula for four sides; letting one side shrink to $0$ gives Heron back.\n\nSanity check of Ptolemy on a $3$-by-$4$ rectangle: diagonals $5$ and $5$, and $3 \\times 3 + 4 \\times 4 = 25$. Good.\n\nPtolemy can be proved with trig: by section 2, every side and diagonal is $2R$ times the sine of an inscribed angle, and the theorem becomes the identity $\\sin(\\alpha + \\beta)\\sin(\\beta + \\gamma) = \\sin\\alpha\\sin\\gamma + \\sin\\beta\\sin(\\alpha + \\beta + \\gamma)$, which follows from product-to-sum (MPC04).\n\nIllustration: the cyclic quadrilateral with $AB = 3$, $BC = 4$, $CD = 5$, $DA = 6$ has $s = 9$ and area $\\sqrt{6 \\times 5 \\times 4 \\times 3} = \\sqrt{360} = 6\\sqrt{10} \\approx 18.97$, and Ptolemy gives $AC \\cdot BD = 15 + 24 = 39$.\n\nCommon slip: using Ptolemy or Brahmagupta on a quadrilateral that is not cyclic. For a general quadrilateral Ptolemy becomes an inequality, $AC \\cdot BD \\le AB \\cdot CD + BC \\cdot DA$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A diagonal of a cyclic quadrilateral",
+     "prompt": "$ABCD$ is cyclic with $AB = 3$, $BC = 4$, $CD = 5$, $DA = 6$. Find $AC^{2}$.",
+     "steps": [
+      "Let $c = \\cos B$; since $B + D = 180^{\\circ}$, $\\cos D = -c$.",
+      "Triangle $ABC$: $AC^{2} = 9 + 16 - 24c = 25 - 24c$.",
+      "Triangle $ACD$: $AC^{2} = 25 + 36 + 60c = 61 + 60c$.",
+      "Equate: $25 - 24c = 61 + 60c$, so $c = -\\frac{3}{7}$.",
+      "$AC^{2} = 25 + \\frac{72}{7} = \\frac{247}{7} \\approx 35.29$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A cyclic quadrilateral has sides $2$, $3$, $4$, $5$ in order. Find the product of its diagonals.",
+     "answer": "23",
+     "hint": "Ptolemy: multiply opposite sides and add.",
+     "explain": "$2 \\times 4 + 3 \\times 5 = 23$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: trigonometric Ceva",
+   "body": "Three cevians $AD$, $BE$, $CF$ of triangle $ABC$ pass through one point exactly when\n\n$$\\frac{\\sin\\angle BAD}{\\sin\\angle DAC} \\cdot \\frac{\\sin\\angle ACF}{\\sin\\angle FCB} \\cdot \\frac{\\sin\\angle CBE}{\\sin\\angle EBA} = 1$$\n\nGo round the triangle: at each vertex, divide the sine of the angle on one side of the cevian by the sine of the angle on the other side, always turning in the same direction ($A$ to $C$ to $B$ here).\n\nWhy it is true: the ordinary Ceva theorem says $\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1$. By the law of sines in triangles $ABD$ and $ADC$ (as in the bisector proof), $\\frac{BD}{DC} = \\frac{c\\sin\\angle BAD}{b\\sin\\angle DAC}$. Doing this at all three vertices, the side lengths $a, b, c$ cancel, leaving only the sines.\n\nIllustration: in an equilateral triangle, cevians that split the $60^{\\circ}$ angles as $20^{\\circ} + 40^{\\circ}$ at $A$, $40^{\\circ} + 20^{\\circ}$ at the next vertex and $30^{\\circ} + 30^{\\circ}$ at the last give $\\frac{\\sin 20^{\\circ}}{\\sin 40^{\\circ}} \\cdot \\frac{\\sin 40^{\\circ}}{\\sin 20^{\\circ}} \\cdot 1 = 1$, so they meet at one point. Splitting all three as $20^{\\circ} + 40^{\\circ}$ in the same direction gives $\\left(\\frac{\\sin 20^{\\circ}}{\\sin 40^{\\circ}}\\right)^{3} \\ne 1$: no common point.\n\nIts best use is finding an unknown angle at a point inside a triangle, the \"adventitious angle\" problems that are famous for resisting synthetic attack. Write the equation with one unknown $x$, notice that $\\frac{\\sin x}{\\sin(A - x)}$ increases with $x$ (so there is only one solution), and guess-and-check nice values.\n\nDifficulty: AIME and national olympiad level; a standard tool in the first rounds of the IMO selection in many countries.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In an equilateral triangle, which splits of the three $60^{\\circ}$ angles (each written as the part met first going round in the same direction, then the rest) give three concurrent cevians?",
+     "choices": [
+      "$20 + 40$, $20 + 40$, $20 + 40$",
+      "$10 + 50$, $10 + 50$, $30 + 30$",
+      "$20 + 40$, $40 + 20$, $30 + 30$",
+      "$15 + 45$, $15 + 45$, $15 + 45$"
+     ],
+     "answer": 2,
+     "explain": "Trig Ceva: $\\frac{\\sin 20^{\\circ}}{\\sin 40^{\\circ}} \\cdot \\frac{\\sin 40^{\\circ}}{\\sin 20^{\\circ}} \\cdot \\frac{\\sin 30^{\\circ}}{\\sin 30^{\\circ}} = 1$. The other choices give products of the form $\\frac{\\sin x}{\\sin(60^{\\circ} - x)}$ with $x < 30^{\\circ}$ each time, so every factor (other than $1$) is below $1$ and the product cannot be $1$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using the central angle instead of half of it in chord $= 2R\\sin\\theta$.",
+  "Writing $\\frac{BD}{DC} = \\frac{AC}{AB}$; each piece goes with the side it touches.",
+  "Pairing $b^{2}$ with the wrong piece in Stewart's theorem.",
+  "Computing tangent lengths from the perimeter instead of the semiperimeter.",
+  "Applying Ptolemy or Brahmagupta to a quadrilateral that is not cyclic.",
+  "Mixing directions in trigonometric Ceva, so the ratios do not go round the triangle consistently."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In triangle $ABC$, $AB = 6$, $AC = 9$, $BC = 10$, and the bisector of $A$ meets $BC$ at $D$. Find $BD$ and $DC$.",
+   "solution": "$BD : DC = 6 : 9 = 2 : 3$, and $BD + DC = 10$, so $BD = 4$ and $DC = 6$.",
+   "steps": [
+    "Bisector theorem: $\\frac{BD}{DC} = \\frac{AB}{AC}$.",
+    "Ratio $2 : 3$.",
+    "Split $10$ into $4$ and $6$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A circle has radius $10$. A chord is seen at an angle of $30^{\\circ}$ from a point on the circle. How long is it?",
+   "solution": "Chord $= 2R\\sin\\theta = 20\\sin 30^{\\circ} = 10$.",
+   "steps": [
+    "Use chord $= 2R\\sin\\theta$ with an inscribed angle $\\theta$.",
+    "$2 \\times 10 \\times \\frac{1}{2}$.",
+    "Answer $10$ (it is the side of a regular hexagon in this circle)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In triangle $ABC$, $AB = 5$, $AC = 7$, $BC = 8$ and $BD = 3$ with $D$ on $BC$. Find $AD$.",
+   "solution": "Stewart with $a = 8$, $m = BD = 3$, $n = DC = 5$, $b = 7$, $c = 5$: $49 \\times 3 + 25 \\times 5 = 8(d^{2} + 15)$, so $272 = 8d^{2} + 120$, $d^{2} = 19$ and $AD = \\sqrt{19}$.",
+   "steps": [
+    "Label $m = 3$, $n = 5$.",
+    "$b^{2}m + c^{2}n = 147 + 125 = 272$.",
+    "$a(d^{2} + mn) = 8d^{2} + 120$.",
+    "$d = \\sqrt{19} \\approx 4.36$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the length of the bisector from $A$ when $AC = 6$, $AB = 3$ and $A = 60^{\\circ}$.",
+   "solution": "$t = \\frac{2bc\\cos\\frac{A}{2}}{b + c} = \\frac{2 \\times 6 \\times 3 \\times \\frac{\\sqrt{3}}{2}}{9} = 2\\sqrt{3}$.",
+   "steps": [
+    "Use the bisector length formula.",
+    "$\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$.",
+    "$\\frac{18\\sqrt{3}}{9} = 2\\sqrt{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the triangle with sides $13$, $14$, $15$, find the three tangent lengths and check $r = (s - a)\\tan\\frac{A}{2}$ at the angle facing $13$.",
+   "solution": "$s = 21$, so the tangent lengths are $8, 7, 6$. At the angle facing $13$, $\\cos A = \\frac{3}{5}$, $\\sin A = \\frac{4}{5}$, $\\tan\\frac{A}{2} = \\frac{4/5}{1 + 3/5} = \\frac{1}{2}$, so $r = 8 \\times \\frac{1}{2} = 4$, matching $\\frac{84}{21}$.",
+   "steps": [
+    "Tangent lengths $s - a$: $8, 7, 6$.",
+    "Law of cosines: $\\cos A = \\frac{3}{5}$.",
+    "Half-angle tangent: $\\frac{1}{2}$.",
+    "$r = 4$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the distance between the incentre and the circumcentre of the $13$-$14$-$15$ triangle.",
+   "solution": "$R = \\frac{65}{8}$ and $r = 4$. Euler: $OI^{2} = R(R - 2r) = \\frac{65}{8} \\times \\frac{1}{8} = \\frac{65}{64}$, so $OI = \\frac{\\sqrt{65}}{8} \\approx 1.008$.",
+   "steps": [
+    "Area $84$, so $r = 4$ and $R = \\frac{65}{8}$.",
+    "Euler's formula $OI^{2} = R(R - 2r)$.",
+    "$R - 2r = \\frac{1}{8}$.",
+    "$OI = \\frac{\\sqrt{65}}{8}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cyclic quadrilateral has sides $3, 4, 5, 6$ in order. Find its area and the product of its diagonals.",
+   "solution": "$s = 9$, so Brahmagupta gives $\\sqrt{6 \\times 5 \\times 4 \\times 3} = 6\\sqrt{10}$. Ptolemy gives $AC \\cdot BD = 3 \\times 5 + 4 \\times 6 = 39$.",
+   "steps": [
+    "Half-perimeter $s = 9$.",
+    "Brahmagupta: $\\sqrt{360} = 6\\sqrt{10}$.",
+    "Opposite sides: $3$ with $5$, $4$ with $6$.",
+    "Ptolemy: $39$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that in a regular pentagon the ratio of diagonal to side is $\\frac{1 + \\sqrt{5}}{2}$.",
+   "solution": "Take four consecutive vertices $ABCD$: a cyclic quadrilateral with $AB = BC = CD = s$, $DA = d$ and diagonals $AC = BD = d$. Ptolemy: $d^{2} = s^{2} + sd$. With $x = \\frac{d}{s}$: $x^{2} - x - 1 = 0$, so $x = \\frac{1 + \\sqrt{5}}{2}$ (the positive root). Check: $\\frac{2\\sin 72^{\\circ}}{2\\sin 36^{\\circ}} \\approx 1.618$.",
+   "steps": [
+    "Choose four vertices of the pentagon: they are concyclic.",
+    "Identify which lengths are sides and which are diagonals.",
+    "Ptolemy: $d^{2} = s^{2} + sd$.",
+    "Solve the quadratic in $\\frac{d}{s}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A regular heptagon has side $a$, short diagonal $b$ and long diagonal $c$. Prove that $\\frac{1}{a} = \\frac{1}{b} + \\frac{1}{c}$.",
+   "solution": "Number the vertices $0$ to $6$ and take the cyclic quadrilateral with vertices $0, 1, 2, 4$. Its sides are $a$ ($0$ to $1$), $a$ ($1$ to $2$), $b$ ($2$ to $4$) and $c$ ($4$ to $0$, three steps the short way); its diagonals are $b$ ($0$ to $2$) and $c$ ($1$ to $4$). Ptolemy: $bc = a \\cdot b + a \\cdot c$. Divide by $abc$: $\\frac{1}{a} = \\frac{1}{c} + \\frac{1}{b}$. Numerically with $R = 1$: $\\frac{1}{2\\sin\\frac{\\pi}{7}} \\approx 1.1524$ equals $\\frac{1}{2\\sin\\frac{2\\pi}{7}} + \\frac{1}{2\\sin\\frac{3\\pi}{7}}$.",
+   "steps": [
+    "Every length is $a$, $b$ or $c$ (one, two or three steps).",
+    "Pick vertices $0, 1, 2, 4$.",
+    "Read off sides $a, a, b, c$ and diagonals $b, c$.",
+    "Ptolemy: $bc = ab + ac$, then divide by $abc$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In triangle $ABC$, $A = 40^{\\circ}$ and $B = C = 70^{\\circ}$. Point $P$ inside has $\\angle PBA = 30^{\\circ}$, $\\angle PBC = 40^{\\circ}$, $\\angle PCB = 20^{\\circ}$, $\\angle PCA = 50^{\\circ}$. Find $\\angle BAP$.",
+   "solution": "Let $\\angle BAP = x$, so $\\angle PAC = 40^{\\circ} - x$. Trig Ceva: $\\frac{\\sin x}{\\sin(40^{\\circ} - x)} \\cdot \\frac{\\sin 50^{\\circ}}{\\sin 20^{\\circ}} \\cdot \\frac{\\sin 40^{\\circ}}{\\sin 30^{\\circ}} = 1$. Try $x = 10^{\\circ}$: $\\frac{\\sin 10^{\\circ}\\sin 50^{\\circ}\\sin 40^{\\circ}}{\\sin 30^{\\circ}\\sin 20^{\\circ}\\sin 30^{\\circ}}$. Since $\\sin 50^{\\circ}\\sin 40^{\\circ} = \\sin 50^{\\circ}\\cos 50^{\\circ} = \\frac{1}{2}\\sin 100^{\\circ} = \\frac{1}{2}\\cos 10^{\\circ}$, the top is $\\frac{1}{2}\\sin 10^{\\circ}\\cos 10^{\\circ} = \\frac{1}{4}\\sin 20^{\\circ}$, and the bottom is $\\frac{1}{4}\\sin 20^{\\circ}$. So $x = 10^{\\circ}$ works, and it is the only solution because $\\frac{\\sin x}{\\sin(40^{\\circ} - x)}$ increases with $x$.",
+   "steps": [
+    "Name $\\angle BAP = x$.",
+    "Write trig Ceva going round $A$, $C$, $B$.",
+    "Test $x = 10^{\\circ}$ and simplify with $\\sin 40^{\\circ} = \\cos 50^{\\circ}$ and double angles.",
+    "Uniqueness: the left factor increases with $x$.",
+    "Answer $10^{\\circ}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In a regular hexagon with circumradius $1$, how long is a diagonal joining vertices two steps apart?",
+   "a": "$2\\sin\\frac{2\\pi}{6} = 2\\sin 60^{\\circ} = \\sqrt{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "In triangle $ABC$, $AB = 8$, $AC = 12$, $BC = 15$. The bisector of $A$ meets $BC$ at $D$. Find $BD$.",
+   "a": "$BD : DC = 8 : 12 = 2 : 3$, so $BD = \\frac{2}{5} \\times 15 = 6$.",
+   "hint": "The piece next to $B$ goes with $AB$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the three tangent lengths of the $5$-$12$-$13$ triangle.",
+   "a": "$s = 15$: they are $15 - 5 = 10$, $15 - 12 = 3$ and $15 - 13 = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Derive the median formula from Stewart's theorem.",
+   "a": "Put $m = n = \\frac{a}{2}$: $\\frac{a}{2}(b^{2} + c^{2}) = a\\left(d^{2} + \\frac{a^{2}}{4}\\right)$, so $d^{2} = \\frac{2b^{2} + 2c^{2} - a^{2}}{4}$.",
+   "hint": "A median splits the side into equal halves."
+  },
+  {
+   "level": "Core",
+   "q": "Find the inradius of the right triangle with legs $6$ and $8$ in two ways.",
+   "a": "Area $24$ and $s = 12$ give $r = 2$. Also, at the right angle the tangent length $s - c = 12 - 10 = 2$ equals $r$."
+  },
+  {
+   "level": "Core",
+   "q": "A cyclic quadrilateral has sides $2, 3, 4, 5$ in order. Find its area.",
+   "a": "$s = 7$: $\\sqrt{5 \\times 4 \\times 3 \\times 2} = \\sqrt{120} = 2\\sqrt{30} \\approx 10.95$.",
+   "hint": "Brahmagupta's formula."
+  },
+  {
+   "level": "Core",
+   "q": "A chord of length $8$ lies in a circle of radius $8$. What inscribed angle does it subtend (the acute one)?",
+   "a": "$8 = 2 \\times 8 \\times \\sin\\theta$, so $\\sin\\theta = \\frac{1}{2}$ and $\\theta = 30^{\\circ}$ (from the other arc it is $150^{\\circ}$)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $OI$ for the $5$-$12$-$13$ triangle.",
+   "a": "$R = \\frac{13}{2}$, $r = 2$, so $OI^{2} = \\frac{13}{2}\\left(\\frac{13}{2} - 4\\right) = \\frac{65}{4}$ and $OI = \\frac{\\sqrt{65}}{2}$.",
+   "hint": "$R$ is half the hypotenuse."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that every triangle has area $2R^{2}\\sin A\\sin B\\sin C$.",
+   "a": "Area $= \\frac{1}{2}ab\\sin C$ with $a = 2R\\sin A$ and $b = 2R\\sin B$ gives $\\frac{1}{2} \\times 4R^{2}\\sin A\\sin B\\sin C = 2R^{2}\\sin A\\sin B\\sin C$.",
+   "hint": "Replace two sides by $2R$ times sines."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove the bisector length formula $t = \\frac{2bc\\cos\\frac{A}{2}}{b + c}$.",
+   "a": "Split triangle $ABC$ along $AD$: $\\frac{1}{2}bc\\sin A = \\frac{1}{2}ct\\sin\\frac{A}{2} + \\frac{1}{2}bt\\sin\\frac{A}{2}$. Write $\\sin A = 2\\sin\\frac{A}{2}\\cos\\frac{A}{2}$ and divide by $\\frac{1}{2}\\sin\\frac{A}{2}$: $2bc\\cos\\frac{A}{2} = t(b + c)$.",
+   "hint": "Add the areas of the two smaller triangles."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Use Euler's formula to show that $R \\ge 2r$ for every triangle, with equality only for equilateral triangles.",
+   "a": "$R(R - 2r) = OI^{2} \\ge 0$ and $R > 0$, so $R \\ge 2r$. Equality means $OI = 0$: the incentre is the circumcentre. Then the incircle and circumcircle share a centre. Each side is a chord of the circumcircle at distance $r$ from the centre, so each side has length $2\\sqrt{R^{2} - r^{2}}$. All three sides are equal: the triangle is equilateral. Conversely an equilateral triangle has $R = 2r$.",
+   "hint": "A square is never negative."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In triangle $ABC$ with $B = C = 70^{\\circ}$, the point $P$ has $\\angle PBC = 40^{\\circ}$ and $\\angle PCB = 20^{\\circ}$. Show that $AP$ makes $30^{\\circ}$ with $AC$.",
+   "a": "Then $\\angle PBA = 30^{\\circ}$ and $\\angle PCA = 50^{\\circ}$, the configuration of the last worked example, where trig Ceva gave $\\angle BAP = 10^{\\circ}$. So $\\angle PAC = 40^{\\circ} - 10^{\\circ} = 30^{\\circ}$.",
+   "hint": "Fill in the remaining angles at $B$ and $C$ first."
+  }
+ ]
+}
