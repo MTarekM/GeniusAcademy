@@ -26,7 +26,7 @@
   const walk = w => (w.choices ? '<ol type="A" class="choices">' + w.choices.map(c => "<li>" + esc(c) + "</li>").join("") + "</ol>" : "") +
     (w.idea ? "<details><summary>Hint: the key idea</summary><p>" + esc(w.idea) + "</p></details>" : "") +
     "<details><summary>Our step-by-step solution</summary>" + (w.idea ? "<p><b>Key idea:</b> " + esc(w.idea) + "</p>" : "") +
-    "<ol>" + w.steps.map(st => "<li>" + esc(st) + "</li>").join("") + "</ol><p><b>Answer:</b> " + esc(w.answer) + "</p>" +
+    "<ol>" + w.steps.map(st => "<li>" + esc(st) + "</li>").join("") + "</ol>" + (w.code ? '<pre class="code"><code>' + esc(w.code) + "</code></pre>" : "") + "<p><b>Answer:</b> " + esc(w.answer) + "</p>" +
     (w.check ? "<p><b>Check:</b> " + esc(w.check) + "</p>" : "") +
     (w.trap ? "<p><b>Common trap:</b> " + esc(w.trap) + "</p>" : "") + "</details>";
 

@@ -79,7 +79,7 @@ def build():
     for rid, wt in WALKTHROUGHS.items():
         by_id[rid]["walkthrough"] = {"answer": wt["answer"], "steps": wt["steps"], "author": "Genius Academy",
                                      "check": wt.get("check", "Final answer matches the official answer key; key steps re-checked by code.")}
-        for extra in ("idea", "trap", "choices"):
+        for extra in ("idea", "trap", "choices", "code"):
             if wt.get(extra):
                 by_id[rid]["walkthrough"][extra] = wt[extra]
         if rid in PROBLEMS:
