@@ -36,8 +36,9 @@ from .amc12_2000 import W as _m00_w, P as _m00_p
 from .amc12_2001 import W as _m01_w, P as _m01_p
 from .amc12_2002a import W as _m02a_w, P as _m02a_p
 from .amc12_2002b import W as _m02b_w, P as _m02b_p
+from .amc12_2003a import W as _m03a_w, P as _m03a_p
 
-WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w, **_a22_w, **_a21_w, **_a20_w, **_a19_w, **_a18_w, **_a17_w, **_a16_w, **_a15_w, **_a14_w, **_a13_w, **_a12_w, **_a11_w, **_a10_w, **_a09_w, **_a08_w, **_a07_w, **_a06_w, **_a05_w, **_a04_w, **_a03_w, **_a02_w, **_a01_w, **_a00_w, **_a99_w, **_a98_w, **_a97_w, **_a96_w, **_a95_w, **_m00_w, **_m01_w, **_m02a_w, **_m02b_w}
+WALKTHROUGHS = {**_aime_2025, **_aime_2024, **_imo_w, **_a23_w, **_a22_w, **_a21_w, **_a20_w, **_a19_w, **_a18_w, **_a17_w, **_a16_w, **_a15_w, **_a14_w, **_a13_w, **_a12_w, **_a11_w, **_a10_w, **_a09_w, **_a08_w, **_a07_w, **_a06_w, **_a05_w, **_a04_w, **_a03_w, **_a02_w, **_a01_w, **_a00_w, **_a99_w, **_a98_w, **_a97_w, **_a96_w, **_a95_w, **_m00_w, **_m01_w, **_m02a_w, **_m02b_w, **_m03a_w}
 
 # Our own restatements of past problems, keyed by record id.
-PROBLEMS = {**_p_aime, **_imo_p, **_a23_p, **_a22_p, **_a21_p, **_a20_p, **_a19_p, **_a18_p, **_a17_p, **_a16_p, **_a15_p, **_a14_p, **_a13_p, **_a12_p, **_a11_p, **_a10_p, **_a09_p, **_a08_p, **_a07_p, **_a06_p, **_a05_p, **_a04_p, **_a03_p, **_a02_p, **_a01_p, **_a00_p, **_a99_p, **_a98_p, **_a97_p, **_a96_p, **_a95_p, **_m00_p, **_m01_p, **_m02a_p, **_m02b_p}
+PROBLEMS = {**_p_aime, **_imo_p, **_a23_p, **_a22_p, **_a21_p, **_a20_p, **_a19_p, **_a18_p, **_a17_p, **_a16_p, **_a15_p, **_a14_p, **_a13_p, **_a12_p, **_a11_p, **_a10_p, **_a09_p, **_a08_p, **_a07_p, **_a06_p, **_a05_p, **_a04_p, **_a03_p, **_a02_p, **_a01_p, **_a00_p, **_a99_p, **_a98_p, **_a97_p, **_a96_p, **_a95_p, **_m00_p, **_m01_p, **_m02a_p, **_m02b_p, **_m03a_p}
