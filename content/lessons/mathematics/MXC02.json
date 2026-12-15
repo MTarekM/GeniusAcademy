@@ -1,0 +1,338 @@
+{
+ "unit": "MXC02",
+ "title": "Inclusion-exclusion",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Use $|A \\cup B| = |A| + |B| - |A \\cap B|$ and explain why the subtraction is needed",
+  "Use the three-set formula and check that every region is counted exactly once",
+  "Count numbers up to $N$ divisible by $a$ or $b$ using $\\left\\lfloor \\frac{N}{a} \\right\\rfloor$ and the lcm",
+  "Find how many objects have none, exactly one or exactly two of the properties",
+  "Count permutations and strings that avoid forbidden patterns",
+  "Use $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basic counting tools from the previous unit (the multiplication principle, permutations $n!$, and $\\binom{n}{k}$), and some set language. A set is a collection of objects; $|A|$ means the number of objects in $A$.\n\nThe union $A \\cup B$ is everything in $A$ or $B$ (or both). The intersection $A \\cap B$ is everything in both. A Venn diagram draws each set as a circle; overlapping parts are the intersections.\n\nMany counting problems say \"or\", \"at least one\", or \"none of\". Those are union questions, and the obvious approach (add up the sizes) overcounts the objects that belong to several sets. Inclusion-exclusion is the systematic way to fix that: include, then exclude what was counted twice, then include again what was excluded too often.\n\nWe also use the floor function: $\\left\\lfloor \\frac{N}{a} \\right\\rfloor$ is the number of multiples of $a$ among $1, 2, \\dots, N$. For example, the multiples of $4$ up to $60$ are $4, 8, \\dots, 60$, which is $\\frac{60}{4} = 15$ numbers; up to $62$ there are still $\\left\\lfloor \\frac{62}{4} \\right\\rfloor = 15$.\n\nThis unit stays with two and three sets. The next unit extends the same idea to any number of sets. One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many of the numbers $1, 2, \\dots, 100$ are multiples of $7$?",
+     "answer": "14",
+     "hint": "$\\left\\lfloor \\frac{100}{7} \\right\\rfloor$.",
+     "explain": "$7 \\times 14 = 98 \\le 100 < 105$, so there are $14$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Two sets: fixing the double count",
+   "body": "A class has $30$ students. $18$ play football, $15$ play chess and $7$ play both. How many play at least one?\n\nAdding $18 + 15 = 33$ is too many: it is more than the class! The $7$ who play both were counted once among the footballers and again among the chess players. Subtract them once:\n\n$$|A \\cup B| = |A| + |B| - |A \\cap B|$$\n\nSo $18 + 15 - 7 = 26$ play at least one, and $30 - 26 = 4$ play neither.\n\nWhy it is exactly right: an object in only one set is counted once in $|A| + |B|$ and never subtracted, so once in total. An object in both is counted twice and subtracted once, so once in total. Every object in the union is counted exactly once, which is what a count should do.\n\nThe formula also runs backwards. If you know the union, you can find the overlap: $|A \\cap B| = |A| + |B| - |A \\cup B|$. With $|A| = 12$, $|B| = 9$ and $|A \\cup B| = 17$, the overlap is $4$.\n\nA Venn diagram makes it visual: the \"football only\" region has $18 - 7 = 11$, \"chess only\" has $15 - 7 = 8$, and the middle has $7$; and $11 + 8 + 7 = 26$.\n\nHow to remember it: \"add the sets, subtract the overlap\". Common slip: forgetting the students outside both circles when the question asks about the whole class.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a group of $50$, $30$ drink tea, $25$ drink coffee and $12$ drink both. How many drink neither?",
+     "choices": [
+      "$5$",
+      "$7$",
+      "$12$",
+      "$17$"
+     ],
+     "answer": 1,
+     "explain": "At least one: $30 + 25 - 12 = 43$. Neither: $50 - 43 = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Counting the complement and counting multiples",
+   "body": "Often the question is \"how many have none of the properties?\". Count the union and subtract from the total:\n\n$$\\text{none} = \\text{total} - |A \\cup B|$$\n\nThe classic setting is divisibility. Let $A$ be the multiples of $2$ in $1, \\dots, 100$, and $B$ the multiples of $3$. Then $|A| = 50$ and $|B| = 33$. A number is in both exactly when it is a multiple of $6$, so $|A \\cap B| = \\left\\lfloor \\frac{100}{6} \\right\\rfloor = 16$. Divisible by $2$ or $3$: $50 + 33 - 16 = 67$. Divisible by neither: $100 - 67 = 33$.\n\nCareful with the intersection. \"Divisible by $a$ and by $b$\" means divisible by $\\operatorname{lcm}(a, b)$, which is $ab$ only when $a$ and $b$ share no factor. Multiples of $4$ and of $6$ together are the multiples of $12$, not $24$: the number $12$ is a multiple of both. Up to $120$: $30 + 20 - 10 = 40$ numbers are divisible by $4$ or $6$.\n\nWhy the complement helps: \"none\" sounds hard to count directly (you would check every number), but the union is built from simple floor counts.\n\nHow to remember it: \"and means lcm; none means total minus union\". Common slip: using $\\frac{N}{a}$ without rounding down, or rounding to the nearest whole number; always round down.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many of $1, 2, \\dots, 120$ are divisible by $4$ or by $6$?",
+     "answer": "40",
+     "hint": "The overlap is the multiples of $12$.",
+     "explain": "$30 + 20 - 10 = 40$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Three sets",
+   "body": "For three sets the overlaps overlap. The formula is\n\n$$|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |B \\cap C| - |C \\cap A| + |A \\cap B \\cap C|$$\n\nWhy the last term is added back: think about one object that is in all three sets. It is counted $3$ times in the first group, subtracted $3$ times in the pair group, so after two steps it has been counted $0$ times. Adding the triple intersection brings it back to exactly $1$. An object in exactly two sets is counted $2$ times, then subtracted once (only one pair contains it): total $1$. An object in exactly one set is counted once and never subtracted. Every region is counted once.\n\nIllustration: how many of $1, \\dots, 1000$ are divisible by $2$, $3$ or $5$?\n\nSingles: $500 + 333 + 200 = 1033$.\n\nPairs (lcm $6$, $15$, $10$): $166 + 66 + 100 = 332$.\n\nTriple (lcm $30$): $33$.\n\nUnion: $1033 - 332 + 33 = 734$. So $1000 - 734 = 266$ numbers are divisible by none of $2, 3, 5$.\n\nHow to remember it: \"plus singles, minus pairs, plus the triple\", signs alternating. Common slip: stopping after the pairs, which leaves every triple-member uncounted.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Divisible by $2$, $3$ or $5$",
+     "prompt": "Count the numbers in $1, \\dots, 1000$ divisible by at least one of $2, 3, 5$.",
+     "steps": [
+      "Singles: $\\left\\lfloor \\frac{1000}{2} \\right\\rfloor + \\left\\lfloor \\frac{1000}{3} \\right\\rfloor + \\left\\lfloor \\frac{1000}{5} \\right\\rfloor = 500 + 333 + 200 = 1033$.",
+      "Pairs: $\\left\\lfloor \\frac{1000}{6} \\right\\rfloor + \\left\\lfloor \\frac{1000}{15} \\right\\rfloor + \\left\\lfloor \\frac{1000}{10} \\right\\rfloor = 166 + 66 + 100 = 332$.",
+      "Triple: $\\left\\lfloor \\frac{1000}{30} \\right\\rfloor = 33$.",
+      "Union: $1033 - 332 + 33 = 734$.",
+      "None of them: $1000 - 734 = 266$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the three-set formula, the term $|A \\cap B \\cap C|$ is:",
+     "choices": [
+      "subtracted once",
+      "added once",
+      "subtracted three times",
+      "not used"
+     ],
+     "answer": 1,
+     "explain": "After adding the singles and subtracting the pairs, a triple-member has been counted $3 - 3 = 0$ times, so the triple intersection is added once."
+    }
+   ]
+  },
+  {
+   "heading": "5. Venn regions: exactly one, exactly two",
+   "body": "A three-circle Venn diagram has $8$ regions: inside all three, in exactly two ($3$ regions), in exactly one ($3$ regions), and outside. Contest questions often ask about \"exactly\" counts. Fill the diagram from the middle outwards.\n\nIllustration: $100$ students; $60$ like algebra ($A$), $50$ like geometry ($G$), $40$ like number theory ($N$); $25$ like $A$ and $G$, $20$ like $G$ and $N$, $15$ like $A$ and $N$; $5$ like all three.\n\nMiddle: $5$. Exactly $A$ and $G$ (not $N$): $25 - 5 = 20$. Exactly $G$ and $N$: $20 - 5 = 15$. Exactly $A$ and $N$: $15 - 5 = 10$. Only $A$: $60 - 20 - 10 - 5 = 25$. Only $G$: $50 - 20 - 15 - 5 = 10$. Only $N$: $40 - 15 - 10 - 5 = 10$.\n\nSo exactly two: $20 + 15 + 10 = 45$. Exactly one: $25 + 10 + 10 = 45$. Union: $45 + 45 + 5 = 95$, which matches the formula $150 - 60 + 5 = 95$. Outside: $5$.\n\nThere are also formulas. With $S_{1}$ the sum of the singles, $S_{2}$ the sum of the pairs and $S_{3}$ the triple:\n\n$$\\text{exactly two} = S_{2} - 3S_{3}, \\qquad \\text{exactly one} = S_{1} - 2S_{2} + 3S_{3}$$\n\nCheck: $60 - 3 \\times 5 = 45$ and $150 - 120 + 15 = 45$. How to remember it: \"fill from the middle out\". Common slip: treating \"$25$ like $A$ and $G$\" as \"exactly $A$ and $G$\"; it includes the $5$ in the middle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the survey above, how many students like exactly one subject?",
+     "answer": "45",
+     "hint": "Only $A$, only $G$, only $N$.",
+     "explain": "$25 + 10 + 10 = 45$, or $S_{1} - 2S_{2} + 3S_{3} = 150 - 120 + 15$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Arrangements with forbidden positions",
+   "body": "Inclusion-exclusion is not only for surveys and divisibility. Whenever you must avoid several \"bad\" things, let each bad thing define a set, count the arrangements that do the bad things, and subtract.\n\nIllustration: how many orderings of $1, 2, 3, 4, 5$ have $1$ not in the first place and $2$ not in the second place? Let $A$ = orderings with $1$ first, $B$ = orderings with $2$ second.\n\n$|A| = 4! = 24$ (fix $1$, arrange the rest). $|B| = 24$. $|A \\cap B| = 3! = 6$ (fix both). Bad: $24 + 24 - 6 = 42$. Good: $120 - 42 = 78$.\n\nStrings work the same way. How many $4$-digit strings (digits $0$ to $9$, leading zeros allowed) contain at least one $0$ and at least one $1$? Count the complement: strings missing $0$ or missing $1$. Missing $0$: $9^{4}$. Missing $1$: $9^{4}$. Missing both: $8^{4}$. So missing at least one is $2 \\times 6561 - 4096 = 9026$, and the answer is $10000 - 9026 = 974$.\n\nWhy it helps: \"at least one $0$ and at least one $1$\" is messy to count directly (where are they? how many?), but \"missing a digit\" is a single power.\n\nHow to remember it: \"name the bad events, count them with overlaps, subtract from the total\". Common slip: computing the \"both bad\" count as if the two events were the same, for example $4!$ instead of $3!$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "At least one $0$ and one $1$",
+     "prompt": "How many $3$-digit strings (digits $0$ to $9$, leading zeros allowed) contain at least one $0$ and at least one $1$?",
+     "steps": [
+      "Total: $10^{3} = 1000$.",
+      "No $0$: $9^{3} = 729$. No $1$: $729$. Neither $0$ nor $1$: $8^{3} = 512$.",
+      "Missing $0$ or $1$: $729 + 729 - 512 = 946$.",
+      "Answer: $1000 - 946 = 54$.",
+      "Check directly: the strings use $0$, $1$ and one more digit $d$. If $d \\notin \\{0, 1\\}$ there are $8 \\times 6 = 48$; if $d$ repeats $0$ or $1$ there are $2 \\times 3 = 6$; total $54$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Inclusion-exclusion for probability",
+   "body": "Probability is counting divided by the total, so the same formula holds:\n\n$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$\n\nIllustration: draw one card from a standard $52$-card deck. $P(\\text{heart}) = \\frac{13}{52}$, $P(\\text{king}) = \\frac{4}{52}$, $P(\\text{king of hearts}) = \\frac{1}{52}$. So $P(\\text{heart or king}) = \\frac{13 + 4 - 1}{52} = \\frac{16}{52} = \\frac{4}{13}$.\n\nThree events work the same way. Roll three fair dice; what is the probability of at least one six? Let $A_{i}$ be \"die $i$ shows six\". Each single has probability $\\frac{1}{6}$, each pair $\\frac{1}{36}$, the triple $\\frac{1}{216}$:\n\n$$3 \\times \\frac{1}{6} - 3 \\times \\frac{1}{36} + \\frac{1}{216} = \\frac{108 - 18 + 1}{216} = \\frac{91}{216}$$\n\nThe complement gives the same: $1 - \\left(\\frac{5}{6}\\right)^{3} = 1 - \\frac{125}{216} = \\frac{91}{216}$. Two methods agreeing is the best check there is.\n\nWhen the events are independent the complement is usually faster, but inclusion-exclusion works even when the events are not independent, which is why it is worth knowing.\n\nHow to remember it: \"probabilities obey the same plus-minus pattern as counts\". Common slip: adding $P(A) + P(B)$ and getting a probability bigger than $1$, a sure sign the overlap was forgotten.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "One card is drawn from a standard deck. What is the probability that it is a heart or a face card (jack, queen, king)?",
+     "answer": "11/26",
+     "hint": "$13$ hearts, $12$ face cards, $3$ heart face cards.",
+     "explain": "$\\frac{13 + 12 - 3}{52} = \\frac{22}{52} = \\frac{11}{26}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Inclusion-exclusion appears at every level, often disguised.\n\nAMC 8 and AMC 10: survey and Venn problems (\"how many like neither?\"), and divisibility counts such as \"how many numbers up to $1000$ are divisible by $3$ or $5$ but not $15$?\". These are one-formula problems; the danger is a careless intersection.\n\nSquares and cubes: how many of $1, \\dots, 100$ are neither perfect squares nor perfect cubes? Squares: $10$. Cubes: $4$ ($1, 8, 27, 64$). Both means sixth powers: $1$ and $64$, so $2$. Squares or cubes: $10 + 4 - 2 = 12$, and neither: $88$.\n\nAIME: problems that combine inclusion-exclusion with another idea, such as counting integers coprime to $30$ (none of $2, 3, 5$), strings that use every letter of an alphabet, or arrangements avoiding several patterns. For instance, $5$-letter strings from $\\{A, B, C\\}$ that use all three letters: $3^{5} - 3 \\times 2^{5} + 3 \\times 1^{5} = 243 - 96 + 3 = 150$ (subtract strings missing a letter, add back strings missing two).\n\nOlympiad: the general version with alternating signs, used for derangements, Euler's totient function and onto functions. That is the next unit.\n\nHow to remember it: whenever a problem says \"at least one\", \"none\" or \"all of them appear\", ask \"what are the bad sets, and how do they overlap?\". Common slip: forgetting that a number can be both a square and a cube.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many of $1, 2, \\dots, 100$ are neither perfect squares nor perfect cubes?",
+     "choices": [
+      "$86$",
+      "$88$",
+      "$90$",
+      "$84$"
+     ],
+     "answer": 1,
+     "explain": "Squares $10$, cubes $4$, both (sixth powers $1$ and $64$) $2$. Squares or cubes: $12$. Neither: $100 - 12 = 88$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $ab$ for 'divisible by $a$ and $b$' when $a$ and $b$ share a factor: multiples of $4$ and $6$ are multiples of $12$, not $24$.",
+  "Stopping after subtracting the pairs and forgetting to add back the triple intersection.",
+  "Reading 'like $A$ and $B$' as 'exactly $A$ and $B$' when it includes those who like all three.",
+  "Rounding $\\frac{N}{a}$ to the nearest whole number instead of rounding down.",
+  "Forgetting the objects outside every set when the question asks for 'none' or gives a total.",
+  "Confusing 'at least one' with 'exactly one'."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In a class of $40$, $25$ are in the maths club, $18$ in the science club and $10$ in both. How many are in at least one club, and how many in neither?",
+   "solution": "At least one: $25 + 18 - 10 = 33$. Neither: $40 - 33 = 7$.",
+   "steps": [
+    "Add the clubs: $43$.",
+    "Subtract the overlap: $33$.",
+    "Neither: $40 - 33 = 7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many of $1, 2, \\dots, 100$ are divisible by $3$ or $5$?",
+   "solution": "Multiples of $3$: $33$. Of $5$: $20$. Of both, that is of $15$: $6$. Answer: $33 + 20 - 6 = 47$.",
+   "steps": [
+    "$\\left\\lfloor \\frac{100}{3} \\right\\rfloor = 33$.",
+    "$\\left\\lfloor \\frac{100}{5} \\right\\rfloor = 20$.",
+    "$\\left\\lfloor \\frac{100}{15} \\right\\rfloor = 6$.",
+    "$47$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many of $1, 2, \\dots, 100$ are divisible by neither $2$ nor $3$?",
+   "solution": "Divisible by $2$ or $3$: $50 + 33 - 16 = 67$. Neither: $100 - 67 = 33$. (These are the numbers of the form $6k + 1$ or $6k + 5$.)",
+   "steps": [
+    "Union: $50 + 33 - 16$.",
+    "$67$.",
+    "Complement: $33$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many of $1, 2, \\dots, 1000$ are divisible by none of $2, 3, 5$?",
+   "solution": "By section 4, $734$ are divisible by at least one, so $1000 - 734 = 266$ are divisible by none.",
+   "steps": [
+    "Singles $1033$.",
+    "Pairs $332$.",
+    "Triple $33$.",
+    "Union $734$; none $266$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Three fair dice are rolled. Find the probability of at least one six by inclusion-exclusion.",
+   "solution": "$3 \\times \\frac{1}{6} - 3 \\times \\frac{1}{36} + \\frac{1}{216} = \\frac{91}{216}$, matching $1 - \\frac{125}{216}$.",
+   "steps": [
+    "Singles: $\\frac{3}{6}$.",
+    "Pairs: $\\frac{3}{36}$.",
+    "Triple: $\\frac{1}{216}$.",
+    "$\\frac{91}{216}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many orderings of $1, 2, 3, 4, 5$ have $1$ not first and $2$ not second?",
+   "solution": "Bad sets: $1$ first ($24$), $2$ second ($24$), both ($6$). Bad total $42$. Good: $120 - 42 = 78$.",
+   "steps": [
+    "Total $5! = 120$.",
+    "$|A| = |B| = 4! = 24$.",
+    "$|A \\cap B| = 3! = 6$.",
+    "$120 - 42 = 78$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In the survey of section 5, how many students like exactly two subjects, and how many like none?",
+   "solution": "Exactly two: $S_{2} - 3S_{3} = 60 - 15 = 45$. Union: $150 - 60 + 5 = 95$, so none: $100 - 95 = 5$.",
+   "steps": [
+    "$S_{1} = 150$, $S_{2} = 60$, $S_{3} = 5$.",
+    "Exactly two $= S_{2} - 3S_{3} = 45$.",
+    "Union $= 95$.",
+    "None $= 5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many $4$-digit strings (digits $0$ to $9$, leading zeros allowed) contain at least one $0$ and at least one $1$?",
+   "solution": "Complement: strings with no $0$ or no $1$: $9^{4} + 9^{4} - 8^{4} = 9026$. Answer: $10000 - 9026 = 974$.",
+   "steps": [
+    "Total $10^{4}$.",
+    "Missing $0$: $9^{4} = 6561$; missing $1$: $6561$.",
+    "Missing both: $8^{4} = 4096$.",
+    "$10000 - 9026 = 974$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many of $1, 2, \\dots, 1000$ are divisible by none of $2, 3, 5, 7$?",
+   "solution": "Take the $266$ numbers not divisible by $2, 3, 5$ and remove those divisible by $7$. Among $1, \\dots, 1000$, the multiples of $7$ not divisible by $2, 3, 5$ are $7m$ with $m \\le 142$ and $m$ not divisible by $2, 3, 5$. Up to $142$: $142 - (71 + 47 + 28) + (23 + 9 + 14) - 4 = 38$. So the answer is $266 - 38 = 228$.",
+   "steps": [
+    "Start from $266$ (none of $2, 3, 5$).",
+    "Remove multiples of $7$ among them: $7m$ with $m \\le 142$.",
+    "Count $m \\le 142$ avoiding $2, 3, 5$: $38$.",
+    "$266 - 38 = 228$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many $5$-letter strings using the letters $A, B, C$ use all three letters?",
+   "solution": "Total $3^{5} = 243$. Strings missing a given letter: $2^{5} = 32$, and there are $3$ letters. Strings missing two given letters: $1$, for $3$ pairs. Strings missing all three: $0$. Answer: $243 - 96 + 3 = 150$.",
+   "steps": [
+    "Bad set $M_{X}$: strings with no letter $X$.",
+    "$|M_{X}| = 32$; $|M_{X} \\cap M_{Y}| = 1$.",
+    "Union of bad sets: $96 - 3 = 93$.",
+    "$243 - 93 = 150$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "$50$ people: $30$ drink tea, $25$ coffee, $12$ both. How many drink neither?",
+   "a": "$50 - (30 + 25 - 12) = 7$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many of $1, \\dots, 60$ are divisible by $4$ or $6$?",
+   "a": "$15 + 10 - 5 = 20$ (the overlap is multiples of $12$).",
+   "hint": "Use the lcm for the overlap."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $|A| = 12$, $|B| = 9$ and $|A \\cup B| = 17$, find $|A \\cap B|$.",
+   "a": "$12 + 9 - 17 = 4$."
+  },
+  {
+   "level": "Core",
+   "q": "How many of $1, \\dots, 500$ are divisible by $3$ or $7$?",
+   "a": "$166 + 71 - 23 = 214$."
+  },
+  {
+   "level": "Core",
+   "q": "How many of $1, \\dots, 100$ are neither perfect squares nor perfect cubes?",
+   "a": "$100 - (10 + 4 - 2) = 88$.",
+   "hint": "Both means sixth power."
+  },
+  {
+   "level": "Core",
+   "q": "One card is drawn from a standard deck. Find the probability that it is a heart or a face card.",
+   "a": "$\\frac{13 + 12 - 3}{52} = \\frac{11}{26}$."
+  },
+  {
+   "level": "Core",
+   "q": "How many of $1, \\dots, 300$ are divisible by none of $2, 3, 5$?",
+   "a": "Union: $(150 + 100 + 60) - (50 + 20 + 30) + 10 = 220$, so none: $80$.",
+   "hint": "Three-set formula, then complement."
+  },
+  {
+   "level": "Advanced",
+   "q": "$|A| = 20$, $|B| = 25$, $|C| = 30$, $|A \\cap B| = 8$, $|B \\cap C| = 10$, $|C \\cap A| = 12$ and $|A \\cup B \\cup C| = 52$. Find $|A \\cap B \\cap C|$.",
+   "a": "$52 = 75 - 30 + x$, so $x = 7$.",
+   "hint": "Solve the three-set formula for the last term."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many orderings of $A, B, C, D$ have $A$ not first and $B$ not last?",
+   "a": "$24 - 6 - 6 + 2 = 14$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many $5$-digit strings (digits $0$ to $9$, leading zeros allowed) contain at least one $0$ and at least one $9$?",
+   "a": "$10^{5} - 2 \\times 9^{5} + 8^{5} = 100000 - 118098 + 32768 = 14670$.",
+   "hint": "Count strings missing $0$ or missing $9$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many of $1, \\dots, 1000$ are divisible by none of $2, 3, 5, 7$?",
+   "a": "$228$ (see the worked example: $266$ avoid $2, 3, 5$, and $38$ of those are multiples of $7$).",
+   "hint": "First avoid $2, 3, 5$, then remove the multiples of $7$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many $6$-letter strings from $\\{A, B, C\\}$ use all three letters?",
+   "a": "$3^{6} - 3 \\times 2^{6} + 3 = 729 - 192 + 3 = 540$.",
+   "hint": "Subtract strings missing a letter, add back strings missing two."
+  }
+ ]
+}

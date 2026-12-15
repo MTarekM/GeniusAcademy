@@ -1,0 +1,362 @@
+{
+ "unit": "MXN02",
+ "title": "Number bases",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Expand $d_{k}d_{k-1}\\dots d_{0}$ in base $b$ as $d_{k}b^{k} + \\dots + d_{1}b + d_{0}$",
+  "Convert from base 10 to base b by repeated division",
+  "Carry correctly when adding and multiplying in base b",
+  "Explain why every whole number has exactly one binary representation",
+  "Find remainders on division by $b - 1$ and $b + 1$ from base-$b$ digits",
+  "Solve problems like $23_{b} + 45_{b} = 101_{b}$ for the base $b$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You already use base $10$ every day. The number $352$ means $3$ hundreds, $5$ tens and $2$ ones:\n\n$$352 = 3 \\times 10^{2} + 5 \\times 10 + 2$$\n\nEach place is worth ten times the place to its right, and we need ten digits, $0$ to $9$. Nothing is special about ten except that we have ten fingers. Any whole number $b \\ge 2$ can be the base: places are worth $1, b, b^{2}, b^{3}, \\dots$ and the digits are $0, 1, \\dots, b - 1$.\n\nWe write the base as a small subscript: $1011_{2}$ means \"$1011$ in base $2$\", which is $1 \\times 8 + 0 \\times 4 + 1 \\times 2 + 1 = 11$. A number without a subscript is in base $10$.\n\nYou need powers (like $2^{10} = 1024$ and $3^{4} = 81$) and division with remainder from the previous unit. This unit connects to computing (binary and hexadecimal), to number theory (divisibility tests), and to counting (binary strings are subsets). Contest problems use bases in three ways: direct conversion and arithmetic (AMC), equations with an unknown base (AMC and AIME), and representations as a proof tool (olympiad). Each section teaches one idea with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is $1011_{2}$ in base $10$?",
+     "answer": "11",
+     "hint": "The places are worth $8, 4, 2, 1$.",
+     "explain": "$8 + 0 + 2 + 1 = 11$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Place value in any base",
+   "body": "In base $b$, the digit string $d_{k}d_{k-1}\\dots d_{1}d_{0}$ means\n\n$$d_{k}b^{k} + d_{k-1}b^{k-1} + \\dots + d_{1}b + d_{0}$$\n\nwhere each digit satisfies $0 \\le d_{i} \\le b - 1$. Why must digits stay below $b$? Because $b$ of one place make one of the next place, exactly as ten ones make a ten. A digit $b$ would be a carry that was never done.\n\nIllustration: $2103_{4} = 2 \\times 64 + 1 \\times 16 + 0 \\times 4 + 3 = 128 + 16 + 3 = 147$, and $352_{6} = 3 \\times 36 + 5 \\times 6 + 2 = 140$.\n\nA faster way for long numbers is Horner's method: read the digits from the left, and at each step multiply by $b$ and add the next digit. For $2103_{4}$: start with $2$; $2 \\times 4 + 1 = 9$; $9 \\times 4 + 0 = 36$; $36 \\times 4 + 3 = 147$. Same answer, smaller numbers, fewer powers to compute.\n\nBases above $10$ need extra digit symbols. Base $16$ (hexadecimal) uses $A = 10$, $B = 11$, up to $F = 15$. So $\\text{FF}_{16} = 15 \\times 16 + 15 = 255$.\n\nA $k$-digit number in base $b$ lies between $b^{k-1}$ and $b^{k} - 1$. For example, the three-digit base-$5$ numbers run from $100_{5} = 25$ to $444_{5} = 124$, so there are $100$ of them.\n\nCommon slip: reading the places from the left with the wrong powers. The rightmost digit is always the ones digit, $b^{0}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Convert $2103_{4}$ to base $10$.",
+     "answer": "147",
+     "hint": "Places: $64, 16, 4, 1$.",
+     "explain": "$128 + 16 + 0 + 3 = 147$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is NOT a valid base-$6$ numeral?",
+     "choices": [
+      "$5555$",
+      "$1006$",
+      "$123$",
+      "$0$"
+     ],
+     "answer": 1,
+     "explain": "Base-$6$ digits go from $0$ to $5$. The digit $6$ in $1006$ is not allowed; the other strings use only $0$ to $5$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Converting from base 10, and grouping",
+   "body": "To write $n$ in base $b$, divide by $b$ repeatedly and record the remainders. The first remainder is the last digit. Why? Writing $n = d_{k}b^{k} + \\dots + d_{1}b + d_{0}$, every term except $d_{0}$ is a multiple of $b$, so $d_{0}$ is the remainder of $n$ on division by $b$, and the quotient is $d_{k}b^{k-1} + \\dots + d_{1}$. Repeat on the quotient to get $d_{1}$, and so on.\n\nIllustration: $100$ in base $3$. $100 = 3 \\times 33 + 1$, $33 = 3 \\times 11 + 0$, $11 = 3 \\times 3 + 2$, $3 = 3 \\times 1 + 0$, $1 = 3 \\times 0 + 1$. Read the remainders from bottom to top:\n\n$$100 = 10201_{3}$$\n\nCheck: $81 + 0 + 18 + 0 + 1 = 100$.\n\nGrouping shortcut: since $8 = 2^{3}$ and $16 = 2^{4}$, each octal digit is exactly $3$ binary digits and each hexadecimal digit is exactly $4$. Group the binary digits from the right. For example $11010110_{2}$ splits as $1101 \\mid 0110$, which is $D$ and $6$, so $11010110_{2} = \\text{D6}_{16} = 214$. In threes: $11 \\mid 010 \\mid 110$ gives $326_{8}$.\n\nHow to remember it: \"divide, remainder, repeat; read upwards\". Common slip: writing the remainders in the order found, which reverses the number. Always check by converting back.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Base 10 to base 2",
+     "prompt": "Write $2026$ in binary.",
+     "steps": [
+      "Halve repeatedly: $2026, 1013, 506, 253, 126, 63, 31, 15, 7, 3, 1$.",
+      "Remainders in order found: $0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1$.",
+      "Read upwards: $2026 = 11111101010_{2}$.",
+      "Check: $1024 + 512 + 256 + 128 + 64 + 32 + 8 + 2 = 2026$. Grouping in threes gives $3752_{8}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "What is $11010110_{2}$ in hexadecimal?",
+     "choices": [
+      "$\\text{6D}_{16}$",
+      "$\\text{D6}_{16}$",
+      "$\\text{C6}_{16}$",
+      "$\\text{D3}_{16}$"
+     ],
+     "answer": 1,
+     "explain": "Group from the right in fours: $1101 = 13 = D$ and $0110 = 6$. So $\\text{D6}_{16} = 214$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Arithmetic in another base",
+   "body": "You can add and multiply directly in base $b$ using the same column methods as in base $10$. The only change: you carry when a column reaches $b$, not $10$.\n\nIllustration: $345_{6} + 255_{6}$.\n\n- Ones: $5 + 5 = 10 = 1 \\times 6 + 4$. Write $4$, carry $1$.\n- Sixes: $4 + 5 + 1 = 10 = 1 \\times 6 + 4$. Write $4$, carry $1$.\n- Thirty-sixes: $3 + 2 + 1 = 6 = 1 \\times 6 + 0$. Write $0$, carry $1$.\n\n$$345_{6} + 255_{6} = 1044_{6}$$\n\nCheck in base $10$: $137 + 107 = 244$, and $1044_{6} = 216 + 0 + 24 + 4 = 244$.\n\nMultiplication: $23_{5} \\times 14_{5}$. Multiply digit by digit and carry in fives: $23_{5} \\times 4 = 202_{5}$ (since $3 \\times 4 = 12 = 2 \\times 5 + 2$, and $2 \\times 4 + 2 = 10 = 2 \\times 5 + 0$), and $23_{5} \\times 1 = 23_{5}$ shifted one place is $230_{5}$. Add: $202_{5} + 230_{5} = 432_{5}$. Check: $13 \\times 9 = 117 = 4 \\times 25 + 3 \\times 5 + 2$.\n\nWhy bother, when you could convert to base $10$? In contests, staying in the base often shows a pattern faster, and some problems (like \"find the base\") give you only the base-$b$ arithmetic.\n\nCommon slip: carrying when the column total reaches $10$ out of habit. In base $6$, a column total of $7$ is $11_{6}$: write $1$, carry $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $23_{5} \\times 14_{5}$ and give the answer in base $5$ (digits only).",
+     "answer": "432",
+     "hint": "Work in base $10$ to check: $13 \\times 9$.",
+     "explain": "$13 \\times 9 = 117 = 4 \\times 25 + 3 \\times 5 + 2$, so $432_{5}$.",
+     "accept": [
+      "432_5"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Subtraction with borrowing",
+     "prompt": "Compute $1000_{2} - 11_{2}$ in binary.",
+     "steps": [
+      "$1000_{2} = 8$ and $11_{2} = 3$, so the answer should be $5 = 101_{2}$.",
+      "Borrowing in base $2$: a borrowed $1$ from the next place is worth $2$ here.",
+      "Borrow through the zeros: $1000_{2} = 0111_{2} + 1$.",
+      "So $1000_{2} - 11_{2} = 0111_{2} - 11_{2} + 1 = 100_{2} + 1 = 101_{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Binary and powers of two",
+   "body": "Base $2$ uses only the digits $0$ and $1$. So writing $n$ in binary means writing $n$ as a sum of distinct powers of $2$, and there is exactly one way to do it. Existence: take the largest power of $2$ not exceeding $n$, subtract, and repeat; the remainder is always smaller than the power you took, so no power is used twice. Uniqueness: $1 + 2 + \\dots + 2^{k-1} = 2^{k} - 1 < 2^{k}$, so the powers below $2^{k}$ cannot make up for leaving out $2^{k}$.\n\nIllustration: with weights of $1, 2, 4, 8, 16, 32$ grams on one pan, you can weigh every whole number of grams from $1$ to $63$, each in exactly one way. For $45 = 101101_{2}$, use $32 + 8 + 4 + 1$.\n\nBinary connects to counting. A binary string of length $n$ is the same as a subset of $\\{1, \\dots, n\\}$ (a $1$ in place $i$ means \"$i$ is in\"). So the numbers from $0$ to $2^{n} - 1$ match the $2^{n}$ subsets, and the numbers with exactly $k$ ones among $n$ digits are counted by $\\binom{n}{k}$.\n\n$$\\#\\{0 \\le m < 2^{n} : m \\text{ has } k \\text{ ones}\\} = \\binom{n}{k}$$\n\nExample: how many numbers from $1$ to $100$ have exactly three $1$'s in binary? Below $128 = 2^{7}$ there are $\\binom{7}{3} = 35$. Those above $100$ start $11$ (they are at least $96$) and have one more $1$: only $104$ and $112$ exceed $100$. So $35 - 2 = 33$.\n\nCommon slip: forgetting that the number $0$ corresponds to the empty subset, so \"from $1$\" removes it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many numbers from $1$ to $255$ have exactly $4$ ones in binary?",
+     "answer": "70",
+     "hint": "These are $8$-digit binary strings (with leading zeros allowed).",
+     "explain": "$\\binom{8}{4} = 70$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Divisibility tests in base b",
+   "body": "In base $10$ we test divisibility by $9$ with the digit sum and by $11$ with the alternating sum. The reason is that $10$ leaves remainder $1$ on division by $9$ and remainder $-1$ (that is, $10$) on division by $11$. The same reasoning works in any base, with $b - 1$ and $b + 1$:\n\n$$b \\equiv 1 \\pmod{b - 1} \\;\\Rightarrow\\; d_{k}\\dots d_{0\\,(b)} \\equiv d_{k} + \\dots + d_{0} \\pmod{b - 1}$$\n\n$$b \\equiv -1 \\pmod{b + 1} \\;\\Rightarrow\\; d_{k}\\dots d_{0\\,(b)} \\equiv d_{0} - d_{1} + d_{2} - \\dots \\pmod{b + 1}$$\n\nHere $x \\equiv y \\pmod{m}$ means $x$ and $y$ leave the same remainder on division by $m$. Every power $b^{i}$ leaves remainder $1$ on division by $b - 1$, so each digit counts once; on division by $b + 1$ the powers alternate between $1$ and $-1$.\n\nIllustration: $3452_{7}$. Digit sum $3 + 4 + 5 + 2 = 14$, which leaves remainder $2$ on division by $6$; so $3452_{7}$ leaves remainder $2$ on division by $6$. Alternating sum from the right $2 - 5 + 4 - 3 = -2$, which leaves remainder $6$ on division by $8$. Check: $3452_{7} = 1262 = 6 \\times 210 + 2 = 8 \\times 157 + 6$.\n\nDivisibility by $b$ itself, or by any divisor of $b$, is read from the last digit, just as in base $10$ we read divisibility by $2$, $5$ and $10$.\n\nCommon slip: using the digit sum test with $9$ in a base other than $10$. In base $b$ it tests $b - 1$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What remainder does $3452_{7}$ leave on division by $6$?",
+     "choices": [
+      "$0$",
+      "$2$",
+      "$4$",
+      "$5$"
+     ],
+     "answer": 1,
+     "explain": "In base $7$ the digit sum test works for $6$: $3 + 4 + 5 + 2 = 14 = 2 \\times 6 + 2$. Indeed $3452_{7} = 1262 = 6 \\times 210 + 2$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Unknown bases",
+   "body": "A favourite contest problem gives an equation in an unknown base $b$ and asks for $b$. The method has three steps: expand everything as polynomials in $b$, solve the equation, and check that every digit is less than $b$.\n\nIllustration: in which base is $121_{b} = 144$? Expand: $b^{2} + 2b + 1 = 144$, that is $(b + 1)^{2} = 144$, so $b + 1 = 12$ and $b = 11$. The digits $1, 2$ are below $11$, so this is valid.\n\nA two-sided example: find $b$ with $23_{b} + 45_{b} = 101_{b}$. Expand: $(2b + 3) + (4b + 5) = b^{2} + 1$, so $b^{2} - 6b - 7 = 0$, which factors as $(b - 7)(b + 1) = 0$. So $b = 7$ (the base must be positive). The largest digit used is $5 < 7$, so it is valid. Check in base $7$: $3 + 5 = 8 = 11_{7}$, write $1$ carry $1$; $2 + 4 + 1 = 7 = 10_{7}$; result $101_{7}$.\n\nProblems may also mix two bases: \"a number is $ab$ in base $7$ and $ba$ in base $11$\". Then $7a + b = 11b + a$, so $6a = 10b$, $3a = 5b$. With digits below $7$, the only option with $a \\ne 0$ is $a = 5$, $b = 3$: the number is $53_{7} = 35_{11} = 38$.\n\nWhy the digit check matters: an equation may have a root that is too small for the digits used, and that root must be thrown away.\n\nCommon slip: forgetting that a digit like $5$ in the numeral forces $b \\ge 6$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the base $b$ in which $132_{b} = 72$.",
+     "answer": "7",
+     "hint": "Solve $b^{2} + 3b + 2 = 72$.",
+     "explain": "$b^{2} + 3b - 70 = 0$, $(b + 10)(b - 7) = 0$, so $b = 7$; digit $3 < 7$ is fine."
+    },
+    {
+     "type": "reveal",
+     "title": "Two bases, one number",
+     "prompt": "A number is written $ab$ in base $7$ and $ba$ in base $11$ (digits $a, b$ non-zero). Find it.",
+     "steps": [
+      "Expand: $7a + b = 11b + a$.",
+      "Simplify: $6a = 10b$, so $3a = 5b$.",
+      "Digits must be less than $7$: $a = 5$, $b = 3$.",
+      "The number is $7 \\times 5 + 3 = 38$; check $3 \\times 11 + 5 = 38$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Fractions in base b and contest corner",
+   "body": "Places to the right of the point are worth $\\frac{1}{b}, \\frac{1}{b^{2}}, \\dots$. So $0.1_{3} = \\frac{1}{3}$, and $0.11_{2} = \\frac{1}{2} + \\frac{1}{4} = \\frac{3}{4}$. A fraction has a terminating expansion in base $b$ exactly when its denominator (in lowest terms) has only prime factors of $b$. So $\\frac{1}{3}$ terminates in base $3$ or $6$ but repeats in base $2$.\n\nTo convert a repeating expansion, use the same trick as in base $10$. If a block of $k$ digits repeats, the value is the block (read in base $b$) over $b^{k} - 1$:\n\n$$0.\\overline{12}_{3} = \\frac{12_{3}}{3^{2} - 1} = \\frac{5}{8}$$\n\nTo find the base-$b$ digits of a fraction, multiply by $b$ repeatedly and take the whole-number parts. For $\\frac{1}{5}$ in binary: $\\frac{2}{5} \\to 0$, $\\frac{4}{5} \\to 0$, $\\frac{8}{5} \\to 1$ (keep $\\frac{3}{5}$), $\\frac{6}{5} \\to 1$ (keep $\\frac{1}{5}$), and it repeats: $\\frac{1}{5} = 0.\\overline{0011}_{2}$.\n\nContest corner. AMC problems ask for conversions, arithmetic and unknown bases. AIME problems combine bases with digit equations or counting (how many numbers have some binary property). Olympiad problems use representations as a proof tool: binary for \"every number is a sum of distinct powers of $2$\", and balanced ternary (digits $-1, 0, 1$) for weighing with weights on both pans. With weights $1, 3, 9, 27$ placed on either pan, every whole number of grams from $1$ to $40$ can be weighed, because every such number has a balanced ternary form, such as $25 = 27 - 3 + 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $0.\\overline{12}_{3}$ as a fraction in lowest terms.",
+     "answer": "5/8",
+     "hint": "The repeating block $12_{3}$ is $5$; divide by $3^{2} - 1$.",
+     "explain": "$\\frac{5}{8}$. Check: $\\frac{5}{8} \\times 9 = 5.625$, whole part $5 = 12_{3}$, and $\\frac{5}{8}$ repeats.",
+     "accept": [
+      "0.625"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reading the remainders from repeated division in the order found, which reverses the digits.",
+  "Carrying at 10 out of habit when adding in another base; the carry happens at b.",
+  "Using the digit sum test for $9$ in base $b$; in base $b$ the digit sum tests $b - 1$.",
+  "Forgetting to check that every digit is less than the base after solving for an unknown base.",
+  "Grouping binary digits from the left instead of the right when converting to base 8 or 16."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Convert $352_{6}$ to base $10$.",
+   "solution": "$352_{6} = 3 \\times 36 + 5 \\times 6 + 2 = 108 + 30 + 2 = 140$. With Horner: $3$; $3 \\times 6 + 5 = 23$; $23 \\times 6 + 2 = 140$.",
+   "steps": [
+    "Places are $36, 6, 1$.",
+    "$108 + 30 + 2$.",
+    "$140$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write $100$ in base $3$.",
+   "solution": "Divide by $3$: remainders $1, 0, 2, 0, 1$ (quotients $33, 11, 3, 1, 0$). Reading upwards, $100 = 10201_{3}$. Check: $81 + 18 + 1 = 100$.",
+   "steps": [
+    "Repeated division by $3$.",
+    "Remainders $1, 0, 2, 0, 1$.",
+    "Read upwards: $10201_{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write $2026$ in base $2$ and in base $8$.",
+   "solution": "Halving gives remainders $0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1$, so $2026 = 11111101010_{2}$. Group from the right in threes: $11 \\mid 111 \\mid 101 \\mid 010$, giving $3752_{8}$. Check: $3 \\times 512 + 7 \\times 64 + 5 \\times 8 + 2 = 2026$.",
+   "steps": [
+    "Repeated division by $2$.",
+    "Read remainders upwards.",
+    "Group binary digits in threes from the right.",
+    "Check in base $10$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $345_{6} + 255_{6}$ in base $6$.",
+   "solution": "Ones: $5 + 5 = 14_{6}$, write $4$ carry $1$. Sixes: $4 + 5 + 1 = 14_{6}$, write $4$ carry $1$. Next: $3 + 2 + 1 = 10_{6}$. Answer $1044_{6}$, which is $244 = 137 + 107$.",
+   "steps": [
+    "Add column by column, carrying at $6$.",
+    "Each of the first two columns gives $4$, carry $1$.",
+    "Last column gives $10_{6}$.",
+    "$1044_{6}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many digits does $1000$ have in base $2$?",
+   "solution": "$2^{9} = 512 \\le 1000 < 1024 = 2^{10}$, so the leading place is $2^{9}$ and there are $10$ digits. In general $n$ has $k$ digits in base $b$ when $b^{k-1} \\le n < b^{k}$.",
+   "steps": [
+    "Find the powers of $2$ around $1000$.",
+    "$512 \\le 1000 < 1024$.",
+    "Leading place $2^{9}$: $10$ digits."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Without converting, find the remainders of $3452_{7}$ on division by $6$ and by $8$.",
+   "solution": "In base $7$, digit sums test $6$: $3 + 4 + 5 + 2 = 14$, remainder $2$. Alternating sums test $8$: $2 - 5 + 4 - 3 = -2$, and $-2 + 8 = 6$, remainder $6$. Check: $3452_{7} = 1262$.",
+   "steps": [
+    "$7 \\equiv 1 \\pmod{6}$: digit sum.",
+    "$7 \\equiv -1 \\pmod{8}$: alternating sum.",
+    "Remainders $2$ and $6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $b$ such that $23_{b} + 45_{b} = 101_{b}$.",
+   "solution": "$(2b + 3) + (4b + 5) = b^{2} + 1$ gives $b^{2} - 6b - 7 = 0 = (b - 7)(b + 1)$. So $b = 7$, valid since the largest digit is $5$.",
+   "steps": [
+    "Expand each numeral.",
+    "Solve $b^{2} - 6b - 7 = 0$.",
+    "Reject $b = -1$; check digits."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Write $0.\\overline{12}_{3}$ as a fraction.",
+   "solution": "Let $x = 0.\\overline{12}_{3}$. Multiplying by $3^{2} = 9$ shifts two places: $9x = 12.\\overline{12}_{3} = 5 + x$. So $8x = 5$ and $x = \\frac{5}{8}$.",
+   "steps": [
+    "Multiply by $b^{2} = 9$.",
+    "$9x = 5 + x$.",
+    "$x = \\frac{5}{8}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A number is $ab$ in base $7$ and $ba$ in base $11$, with non-zero digits. Find it.",
+   "solution": "$7a + b = 11b + a$ gives $3a = 5b$, so $5 \\mid a$ and $3 \\mid b$. Digits are less than $7$, so $a = 5$, $b = 3$. The number is $38$.",
+   "steps": [
+    "Expand both numerals.",
+    "$3a = 5b$.",
+    "Digit limits force $a = 5$, $b = 3$.",
+    "$38$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that weights of $1, 3, 9, 27$ grams, placed on either pan of a balance, can weigh every whole number of grams from $1$ to $40$. Find the placement for $25$ grams.",
+   "solution": "Each weight can be on the object's pan ($-1$), unused ($0$) or on the other pan ($+1$), so we need $n = c_{0} + 3c_{1} + 9c_{2} + 27c_{3}$ with $c_{i} \\in \\{-1, 0, 1\\}$. Adding $40 = 1 + 3 + 9 + 27$ turns these into ordinary base-$3$ numbers from $0$ to $80$, with digits $c_{i} + 1 \\in \\{0, 1, 2\\}$; every number from $0$ to $80$ has such a form, so every $n$ from $-40$ to $40$ does. For $25$: $25 = 27 - 3 + 1$, so put $27$ and $1$ on the other pan and $3$ with the object.",
+   "steps": [
+    "Each weight contributes $-1$, $0$ or $+1$ times its value.",
+    "Shift by $40$: ordinary base $3$ from $0$ to $80$.",
+    "Every value is reachable.",
+    "$25 = 27 - 3 + 1$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Convert $11011_{2}$ to base $10$.",
+   "a": "$16 + 8 + 0 + 2 + 1 = 27$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write $47$ in base $5$.",
+   "a": "$47 = 5 \\times 9 + 2$, $9 = 5 \\times 1 + 4$, $1 = 5 \\times 0 + 1$. So $142_{5}$.",
+   "hint": "Divide by $5$ repeatedly."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many three-digit numerals are there in base $5$?",
+   "a": "The first digit has $4$ choices ($1$ to $4$), the others $5$: $4 \\times 5 \\times 5 = 100$."
+  },
+  {
+   "level": "Core",
+   "q": "Convert $1234_{5}$ to base $10$.",
+   "a": "$125 + 2 \\times 25 + 3 \\times 5 + 4 = 194$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $52_{7} \\times 3_{7}$ in base $7$.",
+   "a": "$2 \\times 3 = 6$; $5 \\times 3 = 15 = 2 \\times 7 + 1$. Result $216_{7}$. Check: $37 \\times 3 = 111 = 98 + 7 + 6$.",
+   "hint": "Carry at $7$."
+  },
+  {
+   "level": "Core",
+   "q": "How many $1$'s are in the binary form of $2026$?",
+   "a": "$2026 = 11111101010_{2}$, which has $8$ ones."
+  },
+  {
+   "level": "Core",
+   "q": "Write $\\text{FF}_{16}$ in base $10$ and in base $2$.",
+   "a": "$15 \\times 16 + 15 = 255 = 11111111_{2}$ (each $F$ is $1111$)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the base $b$ in which $132_{b} = 72$.",
+   "a": "$b^{2} + 3b + 2 = 72$, $(b + 10)(b - 7) = 0$, $b = 7$.",
+   "hint": "Expand and solve the quadratic."
+  },
+  {
+   "level": "Advanced",
+   "q": "Is $2101_{3}$ divisible by $4$? Use a base-$3$ test.",
+   "a": "In base $3$ the alternating sum tests $4$: $1 - 0 + 1 - 2 = 0$, so yes. Indeed $2101_{3} = 64$.",
+   "hint": "$3 \\equiv -1 \\pmod{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Write $\\frac{1}{5}$ in base $2$.",
+   "a": "Doubling: $\\frac{2}{5} \\to 0$, $\\frac{4}{5} \\to 0$, $\\frac{8}{5} \\to 1$, $\\frac{6}{5} \\to 1$, then back to $\\frac{1}{5}$. So $0.\\overline{0011}_{2}$.",
+   "hint": "Multiply by $2$ and take whole parts."
+  },
+  {
+   "level": "Olympiad",
+   "q": "What is the fewest weights needed to weigh every whole number of grams from $1$ to $40$ if weights may go on both pans? Explain.",
+   "a": "Four: $1, 3, 9, 27$ work by balanced ternary. Three weights give at most $3^{3} = 27$ placements, of which one is 'all unused' and the rest come in $\\pm$ pairs, so at most $13$ positive weights can be measured, fewer than $40$.",
+   "hint": "Each weight has $3$ states."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many numbers from $1$ to $255$ have no two adjacent $1$'s in binary?",
+   "a": "These match $8$-digit binary strings with no two adjacent $1$'s, which are counted by Fibonacci numbers: $F_{10} = 55$ strings. Removing the all-zero string (the number $0$) leaves $54$.",
+   "hint": "Count binary strings of length $8$ with no $11$."
+  }
+ ]
+}

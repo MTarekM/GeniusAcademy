@@ -1,0 +1,361 @@
+{
+ "unit": "MXN01",
+ "title": "Review and proof in number theory",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Prove that if $d \\mid a$ and $d \\mid b$ then $d \\mid ax + by$ for all integers $x, y$",
+  "Find the number and the sum of the divisors of $n$ from its prime factorisation",
+  "Compute $\\gcd(a, b)$ by Euclid's algorithm and use $\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = ab$",
+  "Find all integer solutions of $ax + by = c$",
+  "Prove that there are infinitely many primes and that $\\sqrt{2}$ is irrational",
+  "Use remainders, such as squares modulo $4$, to show an equation has no solution"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit opens the number theory strand. It reviews facts you may have met, but this time with proofs, because olympiad number theory is about proving things, not just computing them.\n\nVocabulary. For whole numbers $a$ and $b$ with $a \\ne 0$, we say $a$ divides $b$, written $a \\mid b$, if $b = ak$ for some integer $k$. So $3 \\mid 12$ (since $12 = 3 \\times 4$) but $5 \\nmid 12$. A prime is a whole number greater than $1$ whose only positive divisors are $1$ and itself: $2, 3, 5, 7, 11, 13, \\dots$ A number greater than $1$ that is not prime is composite. The number $1$ is neither.\n\nYou also need division with remainder: for any integer $a$ and positive $b$ there are unique integers $q$ and $r$ with\n\n$$a = bq + r, \\qquad 0 \\le r < b$$\n\nFor example $47 = 5 \\times 9 + 2$. Remainders drive everything in sections 4 and 7.\n\nA quick test for primality: if $n$ is composite, it has a prime factor at most $\\sqrt{n}$, because two factors both bigger than $\\sqrt{n}$ would multiply to more than $n$. So to test $97$, try only $2, 3, 5, 7$ (since $\\sqrt{97} < 10$); none divides, so $97$ is prime.\n\nThe rest of the unit: divisibility rules, unique factorisation, gcd and Euclid, Bezout and linear equations, two famous proofs, and remainder arguments.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest prime factor of $91$?",
+     "answer": "7",
+     "hint": "Try $2, 3, 5, 7$ in turn.",
+     "explain": "$91 = 7 \\times 13$, and $2$, $3$, $5$ do not divide $91$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Divisibility and its rules",
+   "body": "The single most useful fact about divisibility is that divisors pass through sums. If $d \\mid a$ and $d \\mid b$, write $a = dk$ and $b = dm$. Then for any integers $x$ and $y$:\n\n$$ax + by = d(kx + my), \\quad \\text{so} \\quad d \\mid ax + by$$\n\nExample of its power: if $d$ divides both $n$ and $n + 6$, then $d$ divides their difference $6$. So two numbers six apart can only share the factors $1, 2, 3, 6$.\n\nThe digit tests for divisibility come from the same idea, using $10 = 9 + 1$ and $10 = 11 - 1$.\n\n- By $3$ or $9$: since $10^{k} - 1$ is a multiple of $9$, a number minus its digit sum is a multiple of $9$. So $n$ and its digit sum leave the same remainder on division by $9$ (and by $3$).\n- By $11$: since $10 \\equiv -1$ on division by $11$, use the alternating sum of digits from the right.\n- By $4$ or $8$: since $100$ is a multiple of $4$ and $1000$ of $8$, look only at the last $2$ or $3$ digits.\n\nIllustration: $7{,}425$ has digit sum $18$ (divisible by $9$) and alternating sum $5 - 2 + 4 - 7 = 0$ (divisible by $11$). Indeed $7{,}425 = 99 \\times 75$.\n\nHow to remember the $11$ rule: \"plus, minus, plus, minus, starting from the units digit\". Common slip: starting the alternating sum from the left on a number with an even count of digits; the sign of the answer flips, which is harmless for divisibility but wrong if you want the actual remainder.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these numbers is divisible by $11$?",
+     "choices": [
+      "$3{,}456$",
+      "$7{,}342$",
+      "$2{,}574$",
+      "$9{,}875$"
+     ],
+     "answer": 2,
+     "explain": "Alternating sums from the right: $3{,}456 \\to 6 - 5 + 4 - 3 = 2$; $7{,}342 \\to 2 - 4 + 3 - 7 = -6$; $2{,}574 \\to 4 - 7 + 5 - 2 = 0$; $9{,}875 \\to 5 - 7 + 8 - 9 = -3$. Only $2{,}574 = 11 \\times 234$ works."
+    }
+   ]
+  },
+  {
+   "heading": "3. Primes and unique factorisation",
+   "body": "The Fundamental Theorem of Arithmetic says that every whole number greater than $1$ can be written as a product of primes in exactly one way, apart from the order. For example $360 = 2^{3} \\times 3^{2} \\times 5$. Existence comes from strong induction: a composite number splits into two smaller factors, each of which factorises. Uniqueness rests on a key lemma (Euclid's lemma): if a prime $p$ divides $ab$, then $p \\mid a$ or $p \\mid b$. We prove it in section 5.\n\nUnique factorisation lets us count divisors. Every divisor of $360$ has the form $2^{a} \\times 3^{b} \\times 5^{c}$ with $0 \\le a \\le 3$, $0 \\le b \\le 2$, $0 \\le c \\le 1$. There are $4 \\times 3 \\times 2 = 24$ such choices. In general, if $n = p_{1}^{e_{1}} p_{2}^{e_{2}} \\cdots p_{k}^{e_{k}}$, then\n\n$$d(n) = (e_{1} + 1)(e_{2} + 1) \\cdots (e_{k} + 1)$$\n\nThe sum of divisors works the same way: expanding $(1 + 2 + 4 + 8)(1 + 3 + 9)(1 + 5)$ produces every divisor exactly once, so $\\sigma(360) = 15 \\times 13 \\times 6 = 1170$.\n\nSmall illustration of why the $+1$ is there: $8 = 2^{3}$ has divisors $1, 2, 4, 8$, that is $4 = 3 + 1$ of them, because the exponent $0$ is allowed.\n\nUseful corollary: $n$ has an odd number of divisors exactly when $n$ is a perfect square (all exponents even), because divisors otherwise pair up as $d$ and $\\frac{n}{d}$.\n\nCommon slip: forgetting the factor $(e + 1)$ for a prime that appears to the first power, or factorising wrongly. Always multiply your factorisation back out to check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many positive divisors does $360$ have?",
+     "answer": "24",
+     "hint": "$360 = 2^{3} \\times 3^{2} \\times 5$.",
+     "explain": "$(3 + 1)(2 + 1)(1 + 1) = 24$."
+    },
+    {
+     "type": "reveal",
+     "title": "Sum of divisors",
+     "prompt": "Find the sum of all positive divisors of $360$.",
+     "steps": [
+      "Factorise: $360 = 2^{3} \\times 3^{2} \\times 5$.",
+      "Each divisor appears once in $(1 + 2 + 4 + 8)(1 + 3 + 9)(1 + 5)$.",
+      "The brackets are $15$, $13$ and $6$.",
+      "$\\sigma(360) = 15 \\times 13 \\times 6 = 1170$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. gcd, lcm and Euclid's algorithm",
+   "body": "The greatest common divisor $\\gcd(a, b)$ is the largest number dividing both; the least common multiple $\\operatorname{lcm}(a, b)$ is the smallest positive number both divide. From factorisations, take the smaller exponent of each prime for the gcd and the larger for the lcm. Since $\\min + \\max$ of two exponents is their sum,\n\n$$\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = ab$$\n\nFactorising large numbers is slow, so we use Euclid's algorithm. The key fact: if $a = bq + r$, then $\\gcd(a, b) = \\gcd(b, r)$. Why? Any common divisor of $a$ and $b$ divides $r = a - bq$ (section 2), and any common divisor of $b$ and $r$ divides $a = bq + r$. So the two pairs have exactly the same common divisors. Replace the pair by a smaller pair and repeat until the remainder is $0$.\n\nIllustration with $252$ and $198$:\n\n$$252 = 1 \\times 198 + 54, \\quad 198 = 3 \\times 54 + 36, \\quad 54 = 1 \\times 36 + 18, \\quad 36 = 2 \\times 18$$\n\nThe last non-zero remainder is $18$, so $\\gcd(252, 198) = 18$ and $\\operatorname{lcm}(252, 198) = \\frac{252 \\times 198}{18} = 2772$.\n\nTwo numbers are coprime when their gcd is $1$. Consecutive numbers are always coprime: $\\gcd(n, n + 1) = \\gcd(n, 1) = 1$.\n\nCommon slip: reporting the last quotient instead of the last non-zero remainder.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Euclid step by step",
+     "prompt": "Find $\\gcd(1365, 1001)$ with Euclid's algorithm.",
+     "steps": [
+      "$1365 = 1 \\times 1001 + 364$.",
+      "$1001 = 2 \\times 364 + 273$.",
+      "$364 = 1 \\times 273 + 91$.",
+      "$273 = 3 \\times 91 + 0$, so the gcd is $91 = 7 \\times 13$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Given $\\gcd(84, 120) = 12$, find $\\operatorname{lcm}(84, 120)$.",
+     "answer": "840",
+     "hint": "Use $\\gcd \\times \\operatorname{lcm} = ab$.",
+     "explain": "$\\frac{84 \\times 120}{12} = 840$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Bezout's identity and linear equations",
+   "body": "Running Euclid's algorithm backwards shows that the gcd can be written as a combination of the two numbers. From the example above: $18 = 54 - 36$, and $36 = 198 - 3 \\times 54$, so $18 = 4 \\times 54 - 198$; and $54 = 252 - 198$, so\n\n$$18 = 4 \\times 252 - 5 \\times 198$$\n\nBezout's identity: for any $a, b$ not both zero, there are integers $x, y$ with $ax + by = \\gcd(a, b)$. Moreover, the numbers of the form $ax + by$ are exactly the multiples of $\\gcd(a, b)$.\n\nConsequence 1 (Euclid's lemma): if a prime $p$ divides $ab$ but not $a$, then $\\gcd(p, a) = 1$, so $px + ay = 1$; multiply by $b$: $b = pbx + aby$, and $p$ divides both terms, so $p \\mid b$. This is what makes factorisation unique.\n\nConsequence 2: the equation $ax + by = c$ has integer solutions exactly when $\\gcd(a, b) \\mid c$. If $(x_{0}, y_{0})$ is one solution and $g = \\gcd(a, b)$, all solutions are\n\n$$x = x_{0} + \\frac{b}{g}t, \\qquad y = y_{0} - \\frac{a}{g}t$$\n\nIllustration: $7x + 5y = 100$ with $x, y \\ge 0$. Since $5 \\mid 100$, we need $5 \\mid 7x$, so $x$ is a multiple of $5$: $x = 0, 5, 10$ give $y = 20, 13, 6$. Three solutions.\n\nThe two-coin problem: with coprime coin values $a$ and $b$, the largest amount you cannot pay is $ab - a - b$. For $5$ and $7$ that is $23$.\n\nCommon slip: solving $6x + 9y = 20$ by trial for a long time. Since $\\gcd(6, 9) = 3 \\nmid 20$, there is no solution at all.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions in whole numbers $x, y \\ge 0$ does $7x + 5y = 100$ have?",
+     "answer": "3",
+     "hint": "$x$ must be a multiple of $5$.",
+     "explain": "$(0, 20)$, $(5, 13)$, $(10, 6)$; $x = 15$ would make $y$ negative."
+    },
+    {
+     "type": "mcq",
+     "q": "Which equation has a solution in integers?",
+     "choices": [
+      "$6x + 9y = 20$",
+      "$4x + 6y = 7$",
+      "$10x + 15y = 12$",
+      "$5x + 8y = 1$"
+     ],
+     "answer": 3,
+     "explain": "Solutions exist exactly when the gcd divides the right side. The gcds are $3$, $2$, $5$, $1$; only $1 \\mid 1$. For example $5 \\times 5 + 8 \\times (-3) = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Two classic proofs",
+   "body": "Two proofs by contradiction from ancient Greece are the models for many olympiad arguments. Learn them well enough to write them from memory.\n\nThere are infinitely many primes. Suppose there were only finitely many: $p_{1}, p_{2}, \\dots, p_{k}$. Consider\n\n$$N = p_{1}p_{2}\\cdots p_{k} + 1$$\n\n$N > 1$, so it has some prime factor $p$. That $p$ is one of the $p_{i}$, so it divides the product $p_{1}\\cdots p_{k}$. Then it divides the difference $N - p_{1}\\cdots p_{k} = 1$, which is impossible. So the list was not complete. (Note: $N$ itself need not be prime. With $2, 3, 5, 7, 11, 13$ we get $30031 = 59 \\times 509$; the new primes are $59$ and $509$.)\n\n$\\sqrt{2}$ is irrational. Suppose $\\sqrt{2} = \\frac{a}{b}$ in lowest terms. Then $a^{2} = 2b^{2}$, so $a^{2}$ is even, so $a$ is even (the contrapositive from Sets and logic). Write $a = 2c$: then $4c^{2} = 2b^{2}$, so $b^{2} = 2c^{2}$ and $b$ is even too. But then $\\frac{a}{b}$ was not in lowest terms. Contradiction.\n\nThe same argument shows $\\sqrt{p}$ is irrational for every prime $p$, using Euclid's lemma in place of \"even\".\n\nWhy these matter: the first teaches \"build a number that escapes a finite list\", the second teaches \"assume lowest terms and find a common factor\". Both ideas appear constantly at olympiad level.\n\nCommon slip in the first proof: claiming $N$ is prime. It is only guaranteed to have a prime factor outside the list.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Irrationality of the square root of 3",
+     "prompt": "Prove that $\\sqrt{3}$ is irrational.",
+     "steps": [
+      "Suppose $\\sqrt{3} = \\frac{a}{b}$ in lowest terms, so $a^{2} = 3b^{2}$.",
+      "$3 \\mid a^{2}$, and $3$ is prime, so $3 \\mid a$ (Euclid's lemma). Write $a = 3c$.",
+      "Then $9c^{2} = 3b^{2}$, so $b^{2} = 3c^{2}$ and $3 \\mid b$.",
+      "Both $a$ and $b$ are multiples of $3$, contradicting lowest terms."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Remainders and parity as proof tools",
+   "body": "Many impossibility proofs look at remainders. The idea: if an equation has a solution, it still holds after taking remainders, so if the remainders can never match, there is no solution.\n\nSquares modulo $4$: an even number $2k$ has square $4k^{2}$, remainder $0$; an odd number $2k + 1$ has square $4k^{2} + 4k + 1$, remainder $1$. So\n\n$$n^{2} \\text{ leaves remainder } 0 \\text{ or } 1 \\text{ on division by } 4$$\n\nHence a sum of two squares leaves remainder $0$, $1$ or $2$, never $3$. Illustration: $2027 = 4 \\times 506 + 3$, so $2027$ is not a sum of two squares, without any search.\n\nProducts of consecutive numbers: among any $k$ consecutive integers, one is a multiple of $k$. So $n^{3} - n = (n - 1)n(n + 1)$ is a multiple of $2$ and of $3$, hence of $6$. Check: $5^{3} - 5 = 120 = 6 \\times 20$.\n\nPrime powers in factorials (Legendre's formula): the exponent of a prime $p$ in $n!$ is\n\n$$\\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\n\nbecause the first term counts multiples of $p$, the second gives an extra factor for multiples of $p^{2}$, and so on. The number of zeros at the end of $100!$ is the exponent of $5$ (there are more $2$'s): $20 + 4 = 24$.\n\nCommon slip: counting only multiples of $5$ in $100!$ and forgetting that $25$, $50$, $75$, $100$ each contribute a second $5$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many zeros are at the end of $100!$?",
+     "answer": "24",
+     "hint": "Count factors of $5$: multiples of $5$ and of $25$.",
+     "explain": "$\\lfloor \\frac{100}{5} \\rfloor + \\lfloor \\frac{100}{25} \\rfloor = 20 + 4 = 24$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is NOT a sum of two perfect squares?",
+     "choices": [
+      "$25$",
+      "$50$",
+      "$51$",
+      "$65$"
+     ],
+     "answer": 2,
+     "explain": "$51 = 4 \\times 12 + 3$ leaves remainder $3$, impossible for two squares. The others work: $25 = 9 + 16$, $50 = 1 + 49$, $65 = 1 + 64$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Number theory appears on every contest, from AMC to the IMO, and this review is the toolbox for all of it. How the ideas show up:\n\n- AMC 10/12: divisor counts, gcd and lcm word problems, trailing zeros of factorials, digit tests. Usually one or two steps.\n- AIME: combining tools, such as \"how many divisors of $n^{2}$ are less than $n$ but do not divide $n$\", linear equations with positivity conditions, or Legendre's formula for a prime power dividing a binomial coefficient.\n- Olympiad: proofs. Typical shapes are \"show there is no solution\" (use remainders), \"show there are infinitely many\" (build a number, as in Euclid), and \"find all $n$ such that $a \\mid b$\" (use the sum rule to shrink $b$).\n\nA key olympiad move for \"find all $n$ with $n + 1 \\mid n^{2} + 1$\": subtract a multiple of $n + 1$ to reduce the degree. Since $n^{2} + 1 = (n + 1)(n - 1) + 2$, we need $n + 1 \\mid 2$, so for positive $n$ only $n = 1$ works. This \"divide and look at the remainder\" step solves a large family of problems.\n\nChecklist when you meet a number theory problem:\n\n1. Factorise everything you can.\n2. Look for a gcd or a sum-rule simplification.\n3. Try small cases and look at remainders modulo $2$, $3$, $4$, $8$, $9$.\n4. For \"infinitely many\", try to construct; for \"none\", try remainders.\n\nThe next units build on this with modular arithmetic, Fermat's little theorem and more.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A find-all problem",
+     "prompt": "Find all positive integers $n$ such that $n + 2$ divides $n^{2} + 8$.",
+     "steps": [
+      "Divide: $n^{2} + 8 = (n + 2)(n - 2) + 12$.",
+      "So $n + 2 \\mid n^{2} + 8$ exactly when $n + 2 \\mid 12$.",
+      "With $n \\ge 1$, $n + 2 \\in \\{3, 4, 6, 12\\}$.",
+      "So $n \\in \\{1, 2, 4, 10\\}$. Check $n = 10$: $\\frac{108}{12} = 9$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling 1 a prime; it is neither prime nor composite, and allowing it would break unique factorisation.",
+  "Forgetting the exponent $0$ when counting divisors, giving $e_{1}e_{2}\\cdots$ instead of $(e_{1} + 1)(e_{2} + 1)\\cdots$.",
+  "Reporting the last quotient in Euclid's algorithm instead of the last non-zero remainder.",
+  "Claiming that $p_{1}p_{2}\\cdots p_{k} + 1$ is always prime in Euclid's proof; it only has a new prime factor.",
+  "Counting trailing zeros of $n!$ with only $\\lfloor \\frac{n}{5} \\rfloor$ and forgetting multiples of $25$, $125$, and so on.",
+  "Searching for solutions of $ax + by = c$ when $\\gcd(a, b)$ does not divide $c$; there are none."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Is $7{,}425$ divisible by $9$? By $11$? By $99$?",
+   "solution": "Digit sum $7 + 4 + 2 + 5 = 18$, a multiple of $9$. Alternating sum from the right $5 - 2 + 4 - 7 = 0$, a multiple of $11$. Since $9$ and $11$ are coprime, $99 \\mid 7{,}425$; indeed $7{,}425 = 99 \\times 75$.",
+   "steps": [
+    "Digit sum test for $9$.",
+    "Alternating sum test for $11$.",
+    "Coprime divisors combine: $99$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many positive divisors does $72$ have? List them.",
+   "solution": "$72 = 2^{3} \\times 3^{2}$, so $d(72) = 4 \\times 3 = 12$: $1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72$.",
+   "steps": [
+    "Factorise: $2^{3} \\times 3^{2}$.",
+    "$(3 + 1)(2 + 1) = 12$.",
+    "List in pairs $d$ and $\\frac{72}{d}$ to check."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\gcd(252, 198)$ and $\\operatorname{lcm}(252, 198)$.",
+   "solution": "Euclid: $252 = 198 + 54$, $198 = 3 \\times 54 + 36$, $54 = 36 + 18$, $36 = 2 \\times 18$. So the gcd is $18$ and the lcm is $\\frac{252 \\times 198}{18} = 2772$.",
+   "steps": [
+    "Divide with remainder repeatedly.",
+    "Last non-zero remainder: $18$.",
+    "$\\operatorname{lcm} = \\frac{ab}{\\gcd} = 2772$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find integers $x, y$ with $252x + 198y = 18$.",
+   "solution": "Back-substitute: $18 = 54 - 36 = 54 - (198 - 3 \\times 54) = 4 \\times 54 - 198 = 4(252 - 198) - 198 = 4 \\times 252 - 5 \\times 198$. So $x = 4$, $y = -5$. Check: $1008 - 990 = 18$.",
+   "steps": [
+    "Start from the line that produced $18$.",
+    "Replace $36$ using the line above.",
+    "Replace $54$.",
+    "$x = 4$, $y = -5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many zeros does $100!$ end with?",
+   "solution": "Each zero needs a factor $10 = 2 \\times 5$, and there are more $2$'s than $5$'s. The exponent of $5$ is $\\lfloor \\frac{100}{5} \\rfloor + \\lfloor \\frac{100}{25} \\rfloor = 20 + 4 = 24$. So $24$ zeros.",
+   "steps": [
+    "Zeros come from pairs $2 \\times 5$.",
+    "Fives are scarcer.",
+    "Legendre: $20 + 4 = 24$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all solutions of $7x + 5y = 100$ in whole numbers $x, y \\ge 0$.",
+   "solution": "Since $5 \\mid 100$ and $5 \\mid 5y$, we need $5 \\mid 7x$, and as $\\gcd(5, 7) = 1$, $5 \\mid x$. Write $x = 5t$: then $y = 20 - 7t \\ge 0$ gives $t = 0, 1, 2$. Solutions: $(0, 20)$, $(5, 13)$, $(10, 6)$.",
+   "steps": [
+    "Reduce: $5$ must divide $7x$.",
+    "So $x = 5t$.",
+    "$y = 20 - 7t \\ge 0$.",
+    "$t = 0, 1, 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $n^{3} - n$ is divisible by $6$ for every integer $n$.",
+   "solution": "$n^{3} - n = (n - 1)n(n + 1)$ is a product of three consecutive integers. Among them one is even and one is a multiple of $3$. Since $2$ and $3$ are coprime, $6$ divides the product.",
+   "steps": [
+    "Factorise: $(n - 1)n(n + 1)$.",
+    "Three consecutive integers contain a multiple of $2$ and of $3$.",
+    "$\\gcd(2, 3) = 1$, so $6$ divides it."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $x^{2} + y^{2} = 2027$ has no solutions in integers.",
+   "solution": "Squares leave remainder $0$ or $1$ on division by $4$, so $x^{2} + y^{2}$ leaves remainder $0$, $1$ or $2$. But $2027 = 4 \\times 506 + 3$ leaves remainder $3$. So no solution exists.",
+   "steps": [
+    "Squares modulo $4$: $0$ or $1$.",
+    "Sum of two: $0$, $1$ or $2$.",
+    "$2027$ leaves $3$: impossible."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that there are infinitely many primes that leave remainder $3$ on division by $4$.",
+   "solution": "Suppose $p_{1}, \\dots, p_{k}$ are all of them. Let $N = 4p_{1}p_{2}\\cdots p_{k} - 1$, which leaves remainder $3$ on division by $4$ and is odd. If every prime factor of $N$ left remainder $1$, then $N$, a product of such numbers, would leave remainder $1$. So some prime factor $q$ of $N$ leaves remainder $3$. Then $q$ is some $p_{i}$, so $q \\mid 4p_{1}\\cdots p_{k}$, and therefore $q \\mid 1$. Contradiction.",
+   "steps": [
+    "Assume a finite list and build $N = 4p_{1}\\cdots p_{k} - 1$.",
+    "$N$ is odd and leaves remainder $3$.",
+    "Products of remainder-$1$ numbers leave remainder $1$, so a remainder-$3$ prime $q$ divides $N$.",
+    "$q$ in the list would divide $1$: contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ such that $n + 1$ divides $n^{2} + 1$.",
+   "solution": "Write $n^{2} + 1 = (n + 1)(n - 1) + 2$. Since $n + 1$ divides $(n + 1)(n - 1)$, it divides $n^{2} + 1$ exactly when it divides $2$. With $n \\ge 1$, $n + 1 \\ge 2$, so $n + 1 = 2$ and $n = 1$. Check: $2 \\mid 2$.",
+   "steps": [
+    "Divide $n^{2} + 1$ by $n + 1$: remainder $2$.",
+    "So $n + 1 \\mid 2$.",
+    "$n + 1 = 2$, $n = 1$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many positive divisors does $1000$ have?",
+   "a": "$1000 = 2^{3} \\times 5^{3}$, so $4 \\times 4 = 16$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\gcd(84, 120)$ and $\\operatorname{lcm}(84, 120)$.",
+   "a": "$84 = 2^{2} \\times 3 \\times 7$, $120 = 2^{3} \\times 3 \\times 5$. $\\gcd = 2^{2} \\times 3 = 12$, $\\operatorname{lcm} = 2^{3} \\times 3 \\times 5 \\times 7 = 840$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $123{,}456$ divisible by $8$?",
+   "a": "Look at the last three digits: $456 = 8 \\times 57$, so yes.",
+   "hint": "Only the last three digits matter."
+  },
+  {
+   "level": "Core",
+   "q": "Find the sum of the positive divisors of $72$.",
+   "a": "$(1 + 2 + 4 + 8)(1 + 3 + 9) = 15 \\times 13 = 195$.",
+   "hint": "$72 = 2^{3} \\times 3^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the exponent of $2$ in $20!$?",
+   "a": "$10 + 5 + 2 + 1 = 18$.",
+   "hint": "Legendre: divide by $2, 4, 8, 16$."
+  },
+  {
+   "level": "Core",
+   "q": "Use Euclid's algorithm to find $\\gcd(1365, 1001)$.",
+   "a": "$1365 = 1001 + 364$, $1001 = 2 \\times 364 + 273$, $364 = 273 + 91$, $273 = 3 \\times 91$. So $91$."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions in positive integers does $3x + 5y = 47$ have?",
+   "a": "We need $3x \\equiv 47$, that is $x$ leaves remainder $4$ on division by $5$: $x = 4, 9, 14$ with $y = 7, 4, 1$. Three solutions.",
+   "hint": "Find the remainder $x$ must leave on division by $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the largest amount that cannot be paid exactly with coins worth $5$ and $7$?",
+   "a": "$5 \\times 7 - 5 - 7 = 23$. Check that $24$ to $28$ all work ($24 = 10 + 14$, $25$, $26 = 5 + 21$, $27 = 20 + 7$, $28$); adding $5$'s then reaches everything above.",
+   "hint": "Use $ab - a - b$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many divisors of $2^{4} \\times 3^{3} \\times 5$ are perfect squares?",
+   "a": "All exponents must be even: $2$-exponent in $\\{0, 2, 4\\}$, $3$-exponent in $\\{0, 2\\}$, $5$-exponent $0$. So $3 \\times 2 \\times 1 = 6$.",
+   "hint": "A square has all even exponents."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sqrt{5}$ is irrational.",
+   "a": "If $\\sqrt{5} = \\frac{a}{b}$ in lowest terms, $a^{2} = 5b^{2}$, so $5 \\mid a$ (Euclid's lemma). Then $a = 5c$ gives $b^{2} = 5c^{2}$, so $5 \\mid b$, contradicting lowest terms."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $n^{5} - n$ is divisible by $30$ for every integer $n$.",
+   "a": "$n^{5} - n = (n - 1)n(n + 1)(n^{2} + 1)$, divisible by $6$ as before. For $5$: if $n$ leaves remainder $0$, $1$ or $4$ on division by $5$, one of $n$, $n - 1$, $n + 1$ is a multiple of $5$; if it leaves $2$ or $3$, then $n^{2}$ leaves $4$ and $n^{2} + 1$ is a multiple of $5$. Since $2$, $3$, $5$ are coprime, $30$ divides it.",
+   "hint": "Factorise completely and check remainders modulo $5$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $n$ such that $n + 2$ divides $n^{2} + 8$.",
+   "a": "$n^{2} + 8 = (n + 2)(n - 2) + 12$, so $n + 2 \\mid 12$. With $n + 2 \\ge 3$: $n + 2 \\in \\{3, 4, 6, 12\\}$, so $n \\in \\{1, 2, 4, 10\\}$.",
+   "hint": "Find the remainder when $n^{2} + 8$ is divided by $n + 2$."
+  }
+ ]
+}

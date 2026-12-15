@@ -1,0 +1,358 @@
+{
+ "unit": "MXN11",
+ "title": "Quadratic residues",
+ "estimatedMinutes": 160,
+ "goals": [
+  "List the nonzero squares modulo a prime $p$ and know there are exactly $\\frac{p - 1}{2}$ of them",
+  "Use the Legendre symbol $\\left(\\frac{a}{p}\\right)$ and the rule $\\left(\\frac{ab}{p}\\right) = \\left(\\frac{a}{p}\\right)\\left(\\frac{b}{p}\\right)$",
+  "Decide residues with Euler's criterion $a^{(p-1)/2} \\equiv \\left(\\frac{a}{p}\\right) \\pmod{p}$",
+  "Know that $-1$ is a residue exactly when $p \\equiv 1 \\pmod{4}$, and $2$ exactly when $p \\equiv \\pm 1 \\pmod{8}$",
+  "Evaluate Legendre symbols quickly with quadratic reciprocity",
+  "Use residues to prove that equations such as $x^{2} \\equiv -1 \\pmod{p}$ have no solution"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need modular arithmetic: what $a \\equiv b \\pmod{m}$ means, how to reduce powers, and Fermat's little theorem, $a^{p-1} \\equiv 1 \\pmod{p}$ when $p$ is prime and $p \\nmid a$. You also met squares modulo $4$ and $8$ in the perfect squares unit.\n\nThat unit asked \"is this number a square?\". This unit asks a cousin question: \"is this number a square modulo $p$?\" In other words, does the congruence $x^{2} \\equiv a \\pmod{p}$ have a solution?\n\nLet us look at $p = 7$. Squaring $1, 2, \\dots, 6$ gives $1, 4, 9, 16, 25, 36$, which reduce to $1, 4, 2, 2, 4, 1$. So the nonzero squares modulo $7$ are $1, 2, 4$. These are called the quadratic residues mod $7$. The other nonzero remainders, $3, 5, 6$, are the non-residues: for example $x^{2} \\equiv 3 \\pmod{7}$ has no solution at all.\n\nWhy care? Many contest problems hide a statement like \"a prime divides $n^{2} + 1$\" or \"$x^{2} - 5y^{2} = 2$ has no solutions\". Knowing which numbers are squares modulo a prime settles such questions quickly. It is also the key step for the next unit, sums of two squares.\n\nThroughout, $p$ is an odd prime and $a$ is not a multiple of $p$, unless we say otherwise.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "List the nonzero quadratic residues mod $11$, smallest first, separated by commas.",
+     "answer": "1,3,4,5,9",
+     "hint": "Square $1, 2, 3, 4, 5$ and reduce mod $11$.",
+     "explain": "$1, 4, 9, 16 \\equiv 5, 25 \\equiv 3$. So the residues are $1, 3, 4, 5, 9$.",
+     "accept": [
+      "1, 3, 4, 5, 9"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Exactly half are residues",
+   "body": "In the example mod $7$, the squares came out as $1, 4, 2, 2, 4, 1$: each value appeared twice, and the list was symmetric. That is not a coincidence. Since $(-x)^{2} = x^{2}$, the numbers $x$ and $p - x$ always have the same square. So we only need to square $1, 2, \\dots, \\frac{p - 1}{2}$; the rest repeat.\n\nDo those first $\\frac{p - 1}{2}$ squares give different answers? Suppose $x^{2} \\equiv y^{2} \\pmod{p}$. Then $p \\mid (x - y)(x + y)$. Because $p$ is prime, it divides one of the factors, so $y \\equiv x$ or $y \\equiv -x$. Among $1, \\dots, \\frac{p - 1}{2}$ the second option is impossible, so the squares are all different. Therefore\n\n$$\\text{there are exactly } \\frac{p - 1}{2} \\text{ nonzero residues and } \\frac{p - 1}{2} \\text{ non-residues mod } p$$\n\nIllustration mod $13$: squaring $1, \\dots, 6$ gives $1, 4, 9, 3, 12, 10$. So the residues are $1, 3, 4, 9, 10, 12$ (six of them) and the non-residues are $2, 5, 6, 7, 8, 11$ (also six).\n\nA second consequence: if $a$ is a residue, then $x^{2} \\equiv a$ has exactly two solutions, $x$ and $-x$.\n\nCommon slip: squaring all of $1, \\dots, p - 1$ and then counting the repeated values twice. Another: using this counting for a modulus that is not prime; mod $8$, for example, $x^{2} \\equiv 1$ has four solutions.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many nonzero quadratic residues are there modulo $23$?",
+     "choices": [
+      "$22$",
+      "$12$",
+      "$11$",
+      "$10$"
+     ],
+     "answer": 2,
+     "explain": "Exactly $\\frac{23 - 1}{2} = 11$."
+    },
+    {
+     "type": "check",
+     "q": "How many solutions does $x^{2} \\equiv 9 \\pmod{13}$ have with $0 \\le x \\le 12$?",
+     "answer": "2",
+     "hint": "One solution is obvious; what is its negative mod $13$?",
+     "explain": "$x = 3$ and $x = 13 - 3 = 10$: two solutions."
+    }
+   ]
+  },
+  {
+   "heading": "3. The Legendre symbol",
+   "body": "Writing \"is a residue\" over and over is tiring, so we use a symbol. For an odd prime $p$ and an integer $a$, the Legendre symbol is\n\n$$\\left(\\frac{a}{p}\\right) = \\begin{cases} 1 & \\text{if } a \\text{ is a nonzero residue mod } p \\\\ -1 & \\text{if } a \\text{ is a non-residue mod } p \\\\ 0 & \\text{if } p \\mid a \\end{cases}$$\n\nIt looks like a fraction, but it is not one. Read it as \"$a$ on $p$\".\n\nFrom section 1: $\\left(\\frac{2}{7}\\right) = 1$ and $\\left(\\frac{3}{7}\\right) = -1$. The symbol only depends on $a$ modulo $p$, so $\\left(\\frac{9}{7}\\right) = \\left(\\frac{2}{7}\\right) = 1$.\n\nThe most useful property is that the symbol is multiplicative:\n\n$$\\left(\\frac{ab}{p}\\right) = \\left(\\frac{a}{p}\\right)\\left(\\frac{b}{p}\\right)$$\n\nIn words: residue times residue is a residue, residue times non-residue is a non-residue, and, surprisingly, non-residue times non-residue is a residue. Check mod $7$: $3 \\times 5 = 15 \\equiv 1$, a residue, though both $3$ and $5$ are non-residues. (Section 4 explains why this rule holds.)\n\nMultiplicativity means you only need the symbol on $-1$, on $2$ and on odd primes; everything else factors. For example $\\left(\\frac{6}{7}\\right) = \\left(\\frac{2}{7}\\right)\\left(\\frac{3}{7}\\right) = 1 \\times (-1) = -1$.\n\nCommon slip: thinking that \"non-residue times non-residue\" is a non-residue, as it would be for ordinary non-squares in some puzzles. Mod a prime it is always a residue.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Mod $7$, the non-residues are $3, 5, 6$. What is $\\left(\\frac{5 \\times 6}{7}\\right)$?",
+     "choices": [
+      "$-1$",
+      "$1$",
+      "$0$",
+      "It cannot be decided"
+     ],
+     "answer": 1,
+     "explain": "$(-1) \\times (-1) = 1$. Check: $30 \\equiv 2 \\pmod{7}$ and $3^{2} = 9 \\equiv 2$, so it is a residue."
+    },
+    {
+     "type": "check",
+     "q": "Using $\\left(\\frac{2}{7}\\right) = 1$ and $\\left(\\frac{3}{7}\\right) = -1$, find $\\left(\\frac{12}{7}\\right)$. Type $1$ or $-1$.",
+     "answer": "-1",
+     "hint": "$12 = 2 \\times 2 \\times 3$.",
+     "explain": "$1 \\times 1 \\times (-1) = -1$. Indeed $12 \\equiv 5$, a non-residue mod $7$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Euler's criterion",
+   "body": "Listing all squares works for small $p$ but not for $p = 101$. Euler found a test that uses one power:\n\n$$a^{(p-1)/2} \\equiv \\left(\\frac{a}{p}\\right) \\pmod{p}$$\n\nSo raise $a$ to the power $\\frac{p - 1}{2}$: you get $1$ for a residue and $-1$ (that is, $p - 1$) for a non-residue.\n\nWhy it works, in three steps. First, by Fermat $\\left(a^{(p-1)/2}\\right)^{2} = a^{p-1} \\equiv 1$, so $a^{(p-1)/2}$ is a number whose square is $1$; by section 2 it must be $1$ or $-1$. Second, if $a \\equiv x^{2}$ is a residue, then $a^{(p-1)/2} \\equiv x^{p-1} \\equiv 1$. Third, the equation $y^{(p-1)/2} \\equiv 1$ has at most $\\frac{p - 1}{2}$ solutions (a polynomial mod $p$ has no more roots than its degree), and the residues already use them all up; so non-residues must give $-1$.\n\nIllustration: is $3$ a residue mod $7$? $\\frac{7 - 1}{2} = 3$ and $3^{3} = 27 \\equiv 6 \\equiv -1$. So no, matching section 1. Is $3$ a residue mod $13$? $3^{6} = 729 = 13 \\times 56 + 1 \\equiv 1$. Yes: indeed $4^{2} = 16 \\equiv 3$.\n\nEuler's criterion also explains multiplicativity: $(ab)^{(p-1)/2} = a^{(p-1)/2} b^{(p-1)/2}$.\n\nCommon slip: using the exponent $p - 1$ instead of $\\frac{p - 1}{2}$. Fermat says $a^{p-1} \\equiv 1$ for every $a$, so that tells you nothing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Is 2 a residue mod 13?",
+     "prompt": "Use Euler's criterion to decide whether $x^{2} \\equiv 2 \\pmod{13}$ has a solution.",
+     "steps": [
+      "The exponent is $\\frac{13 - 1}{2} = 6$.",
+      "$2^{6} = 64 = 13 \\times 4 + 12$, so $2^{6} \\equiv 12 \\equiv -1 \\pmod{13}$.",
+      "A result of $-1$ means $2$ is a non-residue.",
+      "Check with the list of residues mod $13$: $1, 3, 4, 9, 10, 12$. The number $2$ is not there."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $5^{5} \\bmod 11$ and say whether $5$ is a residue mod $11$. Type the remainder.",
+     "answer": "1",
+     "hint": "$5^{2} = 25 \\equiv 3$, so $5^{4} \\equiv 9$.",
+     "explain": "$5^{5} \\equiv 9 \\times 5 = 45 \\equiv 1$. So $5$ is a residue; indeed $4^{2} = 16 \\equiv 5$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The special cases -1 and 2",
+   "body": "Two Legendre symbols come up so often that you should know them by heart.\n\nWhen is $-1$ a square mod $p$? By Euler's criterion, $\\left(\\frac{-1}{p}\\right) = (-1)^{(p-1)/2}$. The exponent $\\frac{p - 1}{2}$ is even when $p \\equiv 1 \\pmod{4}$ and odd when $p \\equiv 3 \\pmod{4}$. So\n\n$$\\left(\\frac{-1}{p}\\right) = 1 \\iff p \\equiv 1 \\pmod{4}$$\n\nIllustration: mod $13$ (which is $1$ mod $4$), $5^{2} = 25 \\equiv -1$, so $x^{2} \\equiv -1$ has the solutions $5$ and $8$. Mod $7$ (which is $3$ mod $4$), the residues are $1, 2, 4$, and $-1 \\equiv 6$ is not among them.\n\nWhen is $2$ a square mod $p$? The rule (proved with a counting argument called Gauss's lemma) is\n\n$$\\left(\\frac{2}{p}\\right) = 1 \\iff p \\equiv 1 \\text{ or } 7 \\pmod{8}$$\n\nCheck: mod $7$, $3^{2} = 9 \\equiv 2$, a residue, and $7 \\equiv 7 \\pmod{8}$. Mod $17$ ($\\equiv 1 \\pmod{8}$), $6^{2} = 36 \\equiv 2$. Mod $13$ ($\\equiv 5 \\pmod{8}$), section 4 showed $2$ is not a residue. Mod $3$ and mod $5$, $2$ is not a residue either.\n\nA memory aid: $2$ is a residue when $p$ is within $1$ of a multiple of $8$.\n\nCommon slip: mixing up the two rules: \"$1$ mod $4$\" is for $-1$, \"$\\pm 1$ mod $8$\" is for $2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Is $-1$ a quadratic residue mod $29$? Type yes or no.",
+     "answer": "yes",
+     "hint": "Look at $29 \\bmod 4$.",
+     "explain": "$29 \\equiv 1 \\pmod{4}$, so yes. (For example $12^{2} = 144 = 5 \\times 29 - 1 \\equiv -1$.)",
+     "accept": [
+      "Yes",
+      "YES"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For which prime is $2$ a quadratic residue?",
+     "choices": [
+      "$11$",
+      "$13$",
+      "$19$",
+      "$23$"
+     ],
+     "answer": 3,
+     "explain": "$23 \\equiv 7 \\pmod{8}$, so $2$ is a residue (indeed $5^{2} = 25 \\equiv 2$). The primes $11, 13, 19$ are $3, 5, 3$ mod $8$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Quadratic reciprocity",
+   "body": "The deepest rule in this unit links two different primes. For distinct odd primes $p$ and $q$:\n\n$$\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2} \\cdot \\frac{q-1}{2}}$$\n\nIn plain words: you may flip the symbol, $\\left(\\frac{p}{q}\\right) = \\left(\\frac{q}{p}\\right)$, unless both $p$ and $q$ are $3$ mod $4$, in which case flipping changes the sign.\n\nWhy is this useful? Flipping lets you reduce the top number modulo the bottom one, making the numbers smaller each time, a bit like the Euclidean algorithm.\n\nIllustration: is $3$ a residue mod $11$? Both are $3$ mod $4$, so $\\left(\\frac{3}{11}\\right) = -\\left(\\frac{11}{3}\\right) = -\\left(\\frac{2}{3}\\right) = -(-1) = 1$. Yes, and indeed $5^{2} = 25 \\equiv 3 \\pmod{11}$.\n\nA second illustration: is $5$ a residue mod $19$? Since $5 \\equiv 1 \\pmod{4}$, flip freely: $\\left(\\frac{5}{19}\\right) = \\left(\\frac{19}{5}\\right) = \\left(\\frac{4}{5}\\right) = 1$, because $4 = 2^{2}$. Indeed $9^{2} = 81 = 4 \\times 19 + 5$.\n\nA recipe for any $\\left(\\frac{a}{p}\\right)$:\n1. Reduce $a$ mod $p$.\n2. Factor $a$ into $-1$, $2$'s and odd primes; use multiplicativity.\n3. Handle $-1$ and $2$ with section 5.\n4. Flip each odd prime with reciprocity and repeat.\n\nThe proof of reciprocity is beyond this lesson (Gauss gave several), but you can test it numerically on any pair of primes.\n\nCommon slip: forgetting the sign when both primes are $3$ mod $4$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Evaluate (7/23)",
+     "prompt": "Is $7$ a quadratic residue modulo $23$?",
+     "steps": [
+      "Both $7$ and $23$ are $3$ mod $4$, so $\\left(\\frac{7}{23}\\right) = -\\left(\\frac{23}{7}\\right)$.",
+      "Reduce: $23 \\equiv 2 \\pmod{7}$, so this is $-\\left(\\frac{2}{7}\\right)$.",
+      "$7 \\equiv 7 \\pmod{8}$, so $\\left(\\frac{2}{7}\\right) = 1$.",
+      "Therefore $\\left(\\frac{7}{23}\\right) = -1$: $7$ is not a residue mod $23$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\left(\\frac{11}{13}\\right)$. Type $1$ or $-1$.",
+     "answer": "-1",
+     "hint": "$13 \\equiv 1 \\pmod{4}$, so you can flip without a sign change.",
+     "explain": "$\\left(\\frac{11}{13}\\right) = \\left(\\frac{13}{11}\\right) = \\left(\\frac{2}{11}\\right) = -1$, since $11 \\equiv 3 \\pmod{8}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Quadratic residues rarely appear by name in AMC problems, but the ideas sit underneath many AIME and olympiad questions.\n\nProving there is no solution. To show $x^{2} - 5y^{2} = 2$ has no integer solutions, reduce mod $5$: you would need $x^{2} \\equiv 2 \\pmod{5}$, but the squares mod $5$ are $0, 1, 4$. Picking the right prime is the art: use a prime that appears in the equation.\n\nPrime divisors of $n^{2} + 1$. If an odd prime $p$ divides $n^{2} + 1$, then $n^{2} \\equiv -1 \\pmod{p}$, so $-1$ is a residue and $p \\equiv 1 \\pmod{4}$. So every odd prime factor of $n^{2} + 1$ is $1$ mod $4$. Check: $10^{2} + 1 = 101$, $12^{2} + 1 = 145 = 5 \\times 29$. In the same way, every prime factor $p > 3$ of $n^{2} + n + 1$ has $-3$ as a residue, which happens exactly when $p \\equiv 1 \\pmod{3}$.\n\nInfinitely many primes $1$ mod $4$. If $p_{1}, \\dots, p_{k}$ were all of them, the number $(2 p_{1} \\cdots p_{k})^{2} + 1$ would have an odd prime factor, which must be $1$ mod $4$ but cannot be any $p_{i}$. Contradiction.\n\nLevel guide: reducing mod a small prime to kill an equation is AIME level; arguments about prime factors of $n^{2} + 1$ appear in national olympiads; full reciprocity computations are mostly olympiad and university level.\n\nNext unit: these facts are exactly what you need to decide which numbers are sums of two squares.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Is there an integer $x$ with $x^{2} + 1$ divisible by $103$? Type yes or no.",
+     "answer": "no",
+     "hint": "Look at $103 \\bmod 4$.",
+     "explain": "$103 \\equiv 3 \\pmod{4}$, so $-1$ is not a residue mod $103$ and $x^{2} \\equiv -1$ has no solution.",
+     "accept": [
+      "No",
+      "NO"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Squaring all of $1, \\dots, p - 1$ and counting each residue twice.",
+  "Believing that a non-residue times a non-residue is a non-residue; modulo a prime it is a residue.",
+  "Using the exponent $p - 1$ in Euler's criterion instead of $\\frac{p - 1}{2}$.",
+  "Mixing up the rules: $-1$ depends on $p$ mod $4$, while $2$ depends on $p$ mod $8$.",
+  "Forgetting the minus sign in reciprocity when both primes are $3$ mod $4$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List the nonzero quadratic residues modulo $13$.",
+   "solution": "Square $1, \\dots, 6$: $1, 4, 9, 16 \\equiv 3, 25 \\equiv 12, 36 \\equiv 10$. The residues are $1, 3, 4, 9, 10, 12$: six of them, as $\\frac{13 - 1}{2} = 6$ predicts.",
+   "steps": [
+    "Only $1, \\dots, 6$ are needed, since $x$ and $13 - x$ give the same square.",
+    "Square and reduce.",
+    "Sort: $1, 3, 4, 9, 10, 12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Is $5$ a quadratic residue modulo $11$? If so, find the solutions of $x^{2} \\equiv 5$.",
+   "solution": "$4^{2} = 16 \\equiv 5 \\pmod{11}$, so yes. The solutions are $x \\equiv 4$ and $x \\equiv -4 \\equiv 7$.",
+   "steps": [
+    "Try small squares mod $11$: $1, 4, 9, 5, \\dots$",
+    "$4^{2} \\equiv 5$.",
+    "The other solution is $11 - 4 = 7$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use Euler's criterion to decide whether $3$ is a residue mod $13$.",
+   "solution": "$3^{6} = 729 = 13 \\times 56 + 1$, so $3^{6} \\equiv 1$ and $3$ is a residue. Indeed $4^{2} = 16 \\equiv 3$.",
+   "steps": [
+    "Exponent $\\frac{13 - 1}{2} = 6$.",
+    "$3^{3} = 27 \\equiv 1$, so $3^{6} \\equiv 1$.",
+    "Result $1$ means residue."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\left(\\frac{6}{7}\\right)$.",
+   "solution": "$\\left(\\frac{6}{7}\\right) = \\left(\\frac{2}{7}\\right)\\left(\\frac{3}{7}\\right) = 1 \\times (-1) = -1$. Check: the residues mod $7$ are $1, 2, 4$, and $6$ is not among them.",
+   "steps": [
+    "Factor $6 = 2 \\times 3$.",
+    "Look up each symbol from the list $1, 2, 4$.",
+    "Multiply: $-1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x^{2} \\equiv -1 \\pmod{17}$.",
+   "solution": "$17 \\equiv 1 \\pmod{4}$, so solutions exist. Trying squares: $4^{2} = 16 \\equiv -1$. So $x \\equiv 4$ or $x \\equiv 13$.",
+   "steps": [
+    "Check $17 \\bmod 4 = 1$: solvable.",
+    "Search: $4^{2} = 16 = 17 - 1$.",
+    "Solutions $4$ and $13$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\left(\\frac{10}{31}\\right)$.",
+   "solution": "$\\left(\\frac{10}{31}\\right) = \\left(\\frac{2}{31}\\right)\\left(\\frac{5}{31}\\right)$. Since $31 \\equiv 7 \\pmod{8}$, $\\left(\\frac{2}{31}\\right) = 1$. Since $5 \\equiv 1 \\pmod{4}$, $\\left(\\frac{5}{31}\\right) = \\left(\\frac{31}{5}\\right) = \\left(\\frac{1}{5}\\right) = 1$. So the answer is $1$.",
+   "steps": [
+    "Factor $10 = 2 \\times 5$.",
+    "$\\left(\\frac{2}{31}\\right) = 1$ as $31 \\equiv 7 \\pmod{8}$.",
+    "Flip $\\left(\\frac{5}{31}\\right)$ to $\\left(\\frac{1}{5}\\right) = 1$.",
+    "Product $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $x^{2} - 5y^{2} = 2$ has no integer solutions.",
+   "solution": "Reduce mod $5$: $x^{2} \\equiv 2 \\pmod{5}$. But the squares mod $5$ are $0, 1, 4$. So no solution exists.",
+   "steps": [
+    "Pick the prime $5$ that appears in the equation.",
+    "The $5y^{2}$ term vanishes mod $5$.",
+    "$2$ is not a square mod $5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\left(\\frac{17}{31}\\right)$.",
+   "solution": "$17 \\equiv 1 \\pmod{4}$, so $\\left(\\frac{17}{31}\\right) = \\left(\\frac{31}{17}\\right) = \\left(\\frac{14}{17}\\right) = \\left(\\frac{2}{17}\\right)\\left(\\frac{7}{17}\\right)$. As $17 \\equiv 1 \\pmod{8}$, $\\left(\\frac{2}{17}\\right) = 1$. Then $\\left(\\frac{7}{17}\\right) = \\left(\\frac{17}{7}\\right) = \\left(\\frac{3}{7}\\right) = -1$. So the answer is $-1$.",
+   "steps": [
+    "Flip (no sign, since $17 \\equiv 1 \\pmod{4}$) and reduce: $\\left(\\frac{14}{17}\\right)$.",
+    "Split $14 = 2 \\times 7$.",
+    "$\\left(\\frac{2}{17}\\right) = 1$.",
+    "$\\left(\\frac{7}{17}\\right) = \\left(\\frac{3}{7}\\right) = -1$.",
+    "Answer $-1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Which primes $p < 50$ divide $2^{(p-1)/2} + 1$?",
+   "solution": "$p$ divides $2^{(p-1)/2} + 1$ exactly when $2^{(p-1)/2} \\equiv -1$, which by Euler's criterion means $2$ is a non-residue, that is $p \\equiv 3$ or $5 \\pmod{8}$. The odd primes below $50$ of that kind are $3, 5, 11, 13, 19, 29, 37, 43$.",
+   "steps": [
+    "Rewrite the condition as $2^{(p-1)/2} \\equiv -1 \\pmod{p}$.",
+    "Euler: this means $\\left(\\frac{2}{p}\\right) = -1$.",
+    "So $p \\equiv 3, 5 \\pmod{8}$.",
+    "List: $3, 5, 11, 13, 19, 29, 37, 43$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that there are infinitely many primes of the form $4k + 1$.",
+   "solution": "Suppose $p_{1}, \\dots, p_{k}$ are all such primes and let $N = (2 p_{1} \\cdots p_{k})^{2} + 1$. $N$ is odd and greater than $1$, so it has an odd prime factor $q$. Then $(2 p_{1} \\cdots p_{k})^{2} \\equiv -1 \\pmod{q}$, so $-1$ is a residue mod $q$ and $q \\equiv 1 \\pmod{4}$. But $q$ cannot be any $p_{i}$, since each $p_{i}$ leaves remainder $1$ when dividing $N$. Contradiction.",
+   "steps": [
+    "Assume a finite list and build $N = (2 p_{1} \\cdots p_{k})^{2} + 1$.",
+    "Take an odd prime factor $q$ of $N$.",
+    "$-1$ is a residue mod $q$, so $q \\equiv 1 \\pmod{4}$.",
+    "$q$ is not on the list: contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List the nonzero quadratic residues mod $5$.",
+   "a": "$1^{2} = 1$, $2^{2} = 4$: the residues are $1$ and $4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many nonzero quadratic residues are there mod $17$?",
+   "a": "$\\frac{17 - 1}{2} = 8$: they are $1, 2, 4, 8, 9, 13, 15, 16$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $x^{2} \\equiv 2 \\pmod{7}$.",
+   "a": "$3^{2} = 9 \\equiv 2$, so $x \\equiv 3$ or $x \\equiv 4$.",
+   "hint": "Try $x = 1, 2, 3$."
+  },
+  {
+   "level": "Core",
+   "q": "Is $-1$ a residue mod $19$?",
+   "a": "No: $19 \\equiv 3 \\pmod{4}$.",
+   "hint": "Look at $p \\bmod 4$."
+  },
+  {
+   "level": "Core",
+   "q": "Is $2$ a residue mod $17$? If so, find a square root.",
+   "a": "Yes, $17 \\equiv 1 \\pmod{8}$; $6^{2} = 36 \\equiv 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the sum of the nonzero quadratic residues mod $11$.",
+   "a": "$1 + 3 + 4 + 5 + 9 = 22$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\left(\\frac{5}{7}\\right)$.",
+   "a": "The residues mod $7$ are $1, 2, 4$, so $\\left(\\frac{5}{7}\\right) = -1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{2} - 3y^{2} = 2$ has no integer solutions.",
+   "a": "Mod $3$: $x^{2} \\equiv 2$, but squares mod $3$ are $0, 1$.",
+   "hint": "Reduce modulo the prime in the equation."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\left(\\frac{3}{13}\\right)$ by reciprocity and check by listing squares.",
+   "a": "$13 \\equiv 1 \\pmod{4}$, so $\\left(\\frac{3}{13}\\right) = \\left(\\frac{13}{3}\\right) = \\left(\\frac{1}{3}\\right) = 1$. Check: $4^{2} = 16 \\equiv 3$.",
+   "hint": "Flip, then reduce $13$ mod $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\left(\\frac{19}{23}\\right)$.",
+   "a": "Both are $3$ mod $4$: $\\left(\\frac{19}{23}\\right) = -\\left(\\frac{23}{19}\\right) = -\\left(\\frac{4}{19}\\right) = -1$.",
+   "hint": "Watch the sign."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that every prime factor $p > 3$ of $n^{2} + n + 1$ satisfies $p \\equiv 1 \\pmod{3}$, using that $\\left(\\frac{-3}{p}\\right) = 1$ exactly when $p \\equiv 1 \\pmod{3}$.",
+   "a": "Multiply by $4$: $(2n + 1)^{2} + 3 \\equiv 0 \\pmod{p}$, so $(2n + 1)^{2} \\equiv -3$ and $-3$ is a residue mod $p$. Hence $p \\equiv 1 \\pmod{3}$. Example: $5^{2} + 5 + 1 = 31$ and $31 \\equiv 1 \\pmod{3}$.",
+   "hint": "Complete the square after multiplying by $4$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if a prime $p \\equiv 3 \\pmod{4}$ divides $x^{2} + y^{2}$, then $p$ divides both $x$ and $y$.",
+   "a": "If $p \\nmid y$, let $z$ be the inverse of $y$ mod $p$. Then $(xz)^{2} \\equiv -1 \\pmod{p}$, so $-1$ would be a residue, impossible for $p \\equiv 3 \\pmod{4}$. So $p \\mid y$, and then $p \\mid x^{2}$, so $p \\mid x$.",
+   "hint": "Divide by $y$ modulo $p$."
+  }
+ ]
+}

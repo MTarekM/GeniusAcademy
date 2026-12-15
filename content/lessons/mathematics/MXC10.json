@@ -1,0 +1,332 @@
+{
+ "unit": "MXC10",
+ "title": "Recursion and Catalan numbers",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Write a recursion and its starting values for a counting problem, then fill a table",
+  "Split strings into states (for example, ending in A or not) to get a recursion",
+  "Solve $a_{n} = pa_{n-1} + qa_{n-2}$ with the characteristic equation $r^{2} = pr + q$",
+  "Prove $C_{n+1} = \\sum_{i=0}^{n} C_{i}C_{n-i}$ for balanced brackets",
+  "Prove $C_{n} = \\frac{1}{n + 1}\\binom{2n}{n}$ with the reflection trick",
+  "Identify Catalan numbers in lattice paths, triangulations and non-crossing handshakes"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the Fibonacci-style counting from the previous unit (tilings and staircases split on the last tile), induction, and binomial coefficients: $\\binom{n}{k}$ counts the ways to choose $k$ things from $n$, and it also counts lattice paths. A path from $(0, 0)$ to $(a, b)$ using unit steps right ($R$) and up ($U$) is a string of $a$ $R$'s and $b$ $U$'s, so there are $\\binom{a + b}{a}$ such paths.\n\nA recursion describes each term of a sequence using earlier terms, together with starting values. Recursions are the natural language for counting problems where the objects of size $n$ are built from smaller objects. Often there is no obvious direct formula, but the recursion is easy to find and a table of values gets you to the answer in a minute.\n\nThe second half of the unit is about one special sequence, the Catalan numbers\n\n$$1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, \\dots$$\n\nwhich count an astonishing range of objects: balanced brackets, mountain ranges, triangulations of polygons, non-crossing handshakes and paths that stay below a diagonal. Recognising them is a contest superpower.\n\nWarm-up: $\\binom{6}{3} = 20$ is the number of paths from $(0, 0)$ to $(3, 3)$. One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many lattice paths of $R$ and $U$ steps go from $(0, 0)$ to $(4, 2)$?",
+     "answer": "15",
+     "hint": "Choose where the $2$ $U$ steps go among $6$ steps.",
+     "explain": "$\\binom{6}{2} = 15$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Building a recursion: split on the last step",
+   "body": "The basic method: to count the objects of size $n$, sort them by how they end. Each kind of ending leaves a smaller object of the same type, so the count is a sum of earlier counts.\n\nIllustration: you climb $n$ stairs taking $1$, $2$ or $3$ steps at a time. Let $s_{n}$ be the number of ways. The last move is $1$, $2$ or $3$ steps, starting from stair $n - 1$, $n - 2$ or $n - 3$. These cases do not overlap and cover everything, so\n\n$$s_{n} = s_{n-1} + s_{n-2} + s_{n-3}$$\n\nStarting values: $s_{0} = 1$ (do nothing: one way), $s_{1} = 1$, $s_{2} = 2$. Then the table: $s_{3} = 4$, $s_{4} = 7$, $s_{5} = 13$, $s_{6} = 24$, $s_{7} = 44$, $s_{8} = 81$, $s_{9} = 149$, $s_{10} = 274$.\n\nCheck $s_{3} = 4$ by listing: $1 + 1 + 1$, $1 + 2$, $2 + 1$, $3$. Always check the first values by hand; a wrong starting value ruins the whole table.\n\nWhy splitting on the last step is safe: every climb has exactly one last move, so each climb is counted in exactly one case (no double counting) and none is missed.\n\nAnother example: tiling a $1 \\times n$ strip with $1 \\times 1$ squares and $1 \\times 3$ bars. The last tile is a square or a bar, so $t_{n} = t_{n-1} + t_{n-3}$ with $t_{0} = t_{1} = t_{2} = 1$. How to remember it: \"how does it end?\" Common slip: letting the cases overlap, which double counts.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With steps of $1$, $2$ or $3$, in how many ways can you climb $6$ stairs?",
+     "answer": "24",
+     "hint": "$s_{6} = s_{5} + s_{4} + s_{3}$.",
+     "explain": "$13 + 7 + 4 = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "3. States: when the last symbol matters",
+   "body": "Sometimes the ending you can add depends on how the shorter object ends. Then track several counts at once, called states.\n\nIllustration: strings of length $n$ from the letters $A, B, C$ with no two $A$'s next to each other. Let $x_{n}$ be the good strings ending in $A$ and $y_{n}$ those ending in $B$ or $C$.\n\nTo end in $A$, the previous letter must not be $A$: $x_{n} = y_{n-1}$.\n\nTo end in $B$ or $C$, anything good can come before, with $2$ choices of last letter: $y_{n} = 2(x_{n-1} + y_{n-1})$.\n\nStart: $x_{1} = 1$, $y_{1} = 2$. Then $x_{2} = 2$, $y_{2} = 6$ (total $8$); $x_{3} = 6$, $y_{3} = 16$ (total $22$); $x_{4} = 16$, $y_{4} = 44$ (total $60$).\n\nYou can also combine the states into one recursion for the total $a_{n} = x_{n} + y_{n}$. A good string ends either in $B$ or $C$ after any good string ($2a_{n-1}$ ways) or in $B$ or $C$ followed by $A$, after any good string of length $n - 2$ ($2a_{n-2}$ ways):\n\n$$a_{n} = 2a_{n-1} + 2a_{n-2}$$\n\nCheck: $a_{3} = 16 + 6 = 22$. And directly, $27$ strings minus those with $AA$ ($AAx$, $xAA$, overlap $AAA$: $3 + 3 - 1 = 5$) gives $22$.\n\nHow to remember it: \"if the past matters, remember it in a state\". Common slip: forgetting a transition, such as $B$ following $B$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "No two $A$'s in a row, length $5$",
+     "prompt": "Count strings of length $5$ from $A, B, C$ with no two adjacent $A$'s.",
+     "steps": [
+      "Recursion $a_{n} = 2a_{n-1} + 2a_{n-2}$ with $a_{1} = 3$, $a_{2} = 8$.",
+      "$a_{3} = 16 + 6 = 22$.",
+      "$a_{4} = 44 + 16 = 60$.",
+      "$a_{5} = 120 + 44 = 164$.",
+      "A computer check of all $3^{5} = 243$ strings confirms $164$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Solving linear recurrences",
+   "body": "A table is often enough, but sometimes you want a formula for $a_{n}$. For recurrences of the form $a_{n} = pa_{n-1} + qa_{n-2}$ there is a recipe.\n\nGuess $a_{n} = r^{n}$. Substituting gives $r^{n} = pr^{n-1} + qr^{n-2}$; divide by $r^{n-2}$:\n\n$$r^{2} = pr + q$$\n\nThis is the characteristic equation. If it has two different roots $r_{1}$ and $r_{2}$, every solution is $a_{n} = \\alpha r_{1}^{n} + \\beta r_{2}^{n}$, and the starting values fix $\\alpha$ and $\\beta$. Why: each power solves the recurrence, and any mixture does too because the recurrence is linear; two constants are exactly enough to match two starting values.\n\nIllustration: $a_{n} = 5a_{n-1} - 6a_{n-2}$, with $a_{0} = 2$, $a_{1} = 5$. The equation $r^{2} = 5r - 6$ has roots $2$ and $3$. From $\\alpha + \\beta = 2$ and $2\\alpha + 3\\beta = 5$ we get $\\alpha = \\beta = 1$, so $a_{n} = 2^{n} + 3^{n}$. Check with the recursion: $a_{2} = 25 - 12 = 13 = 4 + 9$, $a_{3} = 65 - 30 = 35 = 8 + 27$, $a_{4} = 175 - 78 = 97 = 16 + 81$.\n\nIf the root is repeated, $r_{1} = r_{2} = r$, use $a_{n} = (\\alpha + \\beta n)r^{n}$.\n\nHow to remember it: \"try powers, solve the quadratic, fit the start\". Common slip: writing the characteristic equation as $r^{2} + pr + q = 0$; move everything to one side carefully: $r^{2} - pr - q = 0$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The sequence $a_{n} = a_{n-1} + 6a_{n-2}$ has characteristic roots:",
+     "choices": [
+      "$2$ and $-3$",
+      "$3$ and $-2$",
+      "$1$ and $6$",
+      "$-1$ and $6$"
+     ],
+     "answer": 1,
+     "explain": "$r^{2} = r + 6$ means $r^{2} - r - 6 = (r - 3)(r + 2) = 0$, so $r = 3$ or $r = -2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Catalan numbers: balanced brackets",
+   "body": "How many ways can $n$ pairs of brackets be arranged so that they match properly? For $n = 1$: $()$. For $n = 2$: $()()$ and $(())$. For $n = 3$ there are five:\n\n$$()()(), \\quad ()(()), \\quad (())(), \\quad (()()), \\quad ((()))$$\n\nCall the count $C_{n}$, with $C_{0} = 1$ (the empty string). These are the Catalan numbers.\n\nThe recursion comes from splitting on the first bracket. The opening bracket at the start has a partner somewhere. Between them sits a balanced string with $i$ pairs, and after the partner sits a balanced string with the remaining $n - i$ pairs. So a string with $n + 1$ pairs looks like $(\\,X\\,)\\,Y$ with $X$ of size $i$ and $Y$ of size $n - i$, and\n\n$$C_{n+1} = \\sum_{i=0}^{n} C_{i}C_{n-i} = C_{0}C_{n} + C_{1}C_{n-1} + \\dots + C_{n}C_{0}$$\n\nIllustration: $C_{3} = C_{0}C_{2} + C_{1}C_{1} + C_{2}C_{0} = 2 + 1 + 2 = 5$. Then $C_{4} = 1 \\times 5 + 1 \\times 2 + 2 \\times 1 + 5 \\times 1 = 14$.\n\nWhy this split is safe: the first bracket's partner is unique, so each string is counted exactly once. This kind of recursion, which multiplies two smaller counts, is called a convolution; it appears whenever an object splits into two independent smaller objects.\n\nHow to remember it: \"first bracket, its partner, inside and outside\". Common slip: forgetting $C_{0} = 1$, which loses the terms where the inside or the outside is empty.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use the recursion to find $C_{5}$.",
+     "answer": "42",
+     "hint": "$C_{0}C_{4} + C_{1}C_{3} + C_{2}C_{2} + C_{3}C_{1} + C_{4}C_{0}$.",
+     "explain": "$14 + 5 + 4 + 5 + 14 = 42$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The formula and the reflection trick",
+   "body": "Write each balanced string as a path: an opening bracket is a step right, a closing bracket a step up. A string with $n$ pairs becomes a path from $(0, 0)$ to $(n, n)$, and it is balanced exactly when no prefix has more closing brackets than opening ones, that is when the path never goes above the diagonal $y = x$.\n\nThere are $\\binom{2n}{n}$ paths in total. Count the bad ones, which go above the diagonal and so touch the line $y = x + 1$. Take a bad path and, at the first moment it touches $y = x + 1$, reflect the rest of the path in that line (swap every later $R$ with $U$). The reflected path ends at $(n - 1, n + 1)$. This is a one-to-one matching: every path to $(n - 1, n + 1)$ must cross $y = x + 1$, and reflecting back after its first touch recovers a bad path. So the bad paths number $\\binom{2n}{n+1}$, and\n\n$$C_{n} = \\binom{2n}{n} - \\binom{2n}{n+1} = \\frac{1}{n + 1}\\binom{2n}{n}$$\n\nThe last step uses $\\binom{2n}{n+1} = \\binom{2n}{n} \\times \\frac{n}{n + 1}$.\n\nIllustration with $n = 4$: $\\binom{8}{4} - \\binom{8}{5} = 70 - 56 = 14$, and $\\frac{70}{5} = 14$. With $n = 6$: $\\frac{924}{7} = 132$.\n\nHow to remember it: \"all paths minus reflected bad paths\". Common slip: dividing by $n$ instead of $n + 1$ ($\\frac{70}{4}$ is not even a whole number, which is a good warning sign).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Reflection for $n = 3$",
+     "prompt": "Use the reflection argument to count paths from $(0, 0)$ to $(3, 3)$ that never go above $y = x$.",
+     "steps": [
+      "All paths: $\\binom{6}{3} = 20$.",
+      "A bad path touches $y = x + 1$; reflect its remainder after the first touch.",
+      "Reflected paths end at $(2, 4)$; there are $\\binom{6}{2} = 15$ of them.",
+      "Good paths: $20 - 15 = 5$.",
+      "This matches $C_{3} = \\frac{1}{4}\\binom{6}{3} = 5$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Where Catalan numbers hide",
+   "body": "The same sequence counts many different things. In each case you can find a bijection with brackets, or show the same recursion.\n\nMountain ranges: strings of $n$ up-strokes and $n$ down-strokes that never dip below the starting level. Up is \"(\" and down is \")\".\n\nTriangulations: the number of ways to cut a convex polygon with $n + 2$ sides into triangles by non-crossing diagonals is $C_{n}$. A square ($n = 2$) has $2$ triangulations, a pentagon $5$, a hexagon $14$. Recursion: the triangle on a fixed side splits the polygon into two smaller polygons.\n\nNon-crossing handshakes: $2n$ people sit around a round table and shake hands in $n$ pairs with no arms crossing. Person $1$ shakes with someone, splitting the others into two groups that must each pair up internally; this gives the Catalan recursion. Eight people: $C_{4} = 14$.\n\nSequences of $+1$ and $-1$ ($n$ of each) whose partial sums are never negative: that is the bracket condition again.\n\nFull binary trees with $n + 1$ leaves, and the ways to put brackets on a product $x_{1}x_{2}\\cdots x_{n+1}$ to fix the order of multiplication, are also $C_{n}$. For four factors: $((ab)c)d$, $(a(bc))d$, $(ab)(cd)$, $a((bc)d)$, $a(b(cd))$, five ways.\n\nHow to remember the index: \"polygon with $n + 2$ sides, $2n$ people, $n$ pairs, $n + 1$ factors all give $C_{n}$\". Common slip: using $C_{6}$ for a hexagon; it is $C_{4}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$10$ people sit around a round table. In how many ways can they shake hands in $5$ pairs with no crossing arms?",
+     "choices": [
+      "$14$",
+      "$42$",
+      "$132$",
+      "$945$"
+     ],
+     "answer": 1,
+     "explain": "$2n = 10$ people means $n = 5$ pairs, so the answer is $C_{5} = 42$. ($945$ counts all pairings, crossings allowed.)"
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can a convex hexagon be divided into triangles by non-crossing diagonals?",
+     "answer": "14",
+     "hint": "A polygon with $n + 2$ sides gives $C_{n}$.",
+     "explain": "$6 = 4 + 2$, so $C_{4} = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Recursions and Catalan numbers appear at every level.\n\nAMC 10/12: \"how many ways to climb\", \"how many strings with no two consecutive\", tilings of $2 \\times n$ boards. Set up the recursion, fill a table, done. Sometimes the answer is a Catalan number in disguise, and spotting $5$, $14$ or $42$ in the first few values is the signal.\n\nAIME: recursions with states (three or more), or problems asking for a large term where you need the characteristic equation. For example, tiling a $2 \\times n$ board with $1 \\times 2$ dominoes and $2 \\times 2$ squares: the left end is either one vertical domino (leaving $2 \\times (n - 1)$) or two horizontal dominoes or one square (each leaving $2 \\times (n - 2)$). So $t_{n} = t_{n-1} + 2t_{n-2}$, with roots $2$ and $-1$, giving $t_{n} = \\frac{2^{n+1} + (-1)^{n}}{3}$.\n\nThe ballot problem (olympiad flavour): candidate $A$ gets $a$ votes and $B$ gets $b$ votes, $a \\ge b$. In how many orders of counting is $A$ never behind? The reflection trick gives $\\binom{a + b}{b} - \\binom{a + b}{b - 1}$. With $a = 5$, $b = 3$: $56 - 28 = 28$.\n\nOlympiad problems also ask you to prove a count is Catalan by building a bijection or by showing the recursion and the starting value match. How to remember it: compute the first four values by hand and compare with known sequences before trying anything clever. Common slip: misreading \"never behind\" (ties allowed) as \"always ahead\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$A$ gets $6$ votes and $B$ gets $4$. In how many counting orders is $A$ never behind $B$?",
+     "answer": "90",
+     "hint": "$\\binom{10}{4} - \\binom{10}{3}$.",
+     "explain": "$210 - 120 = 90$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Wrong starting values, for example taking the number of ways to climb zero stairs as 0 instead of 1.",
+  "Splitting into cases that overlap, so that some objects are counted twice.",
+  "Dividing by $n$ instead of $n + 1$ in $C_{n} = \\frac{1}{n + 1}\\binom{2n}{n}$.",
+  "Using $C_{6}$ for triangulations of a hexagon; a polygon with $n + 2$ sides gives $C_{n}$.",
+  "Writing the characteristic equation of $a_{n} = pa_{n-1} + qa_{n-2}$ with the wrong signs.",
+  "Forgetting $C_{0} = 1$ in the Catalan recursion."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In how many ways can you climb $5$ stairs with steps of $1$, $2$ or $3$?",
+   "solution": "$s_{n} = s_{n-1} + s_{n-2} + s_{n-3}$ with $s_{0} = 1$, $s_{1} = 1$, $s_{2} = 2$. Then $s_{3} = 4$, $s_{4} = 7$, $s_{5} = 13$.",
+   "steps": [
+    "Split on the last move.",
+    "Starting values $1, 1, 2$.",
+    "Table: $4, 7, 13$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "List all balanced bracket strings with $3$ pairs.",
+   "solution": "$()()()$, $()(())$, $(())()$, $(()())$, $((()))$: five strings, so $C_{3} = 5$.",
+   "steps": [
+    "Start with $()$ followed by a $2$-pair string: $2$ strings.",
+    "Start with $(())$ followed by $()$: $1$ string.",
+    "The whole string wrapped: $(\\,X\\,)$ with $X$ of $2$ pairs: $2$ strings.",
+    "Total $5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many strings of length $4$ from $A, B, C$ have no two adjacent $A$'s?",
+   "solution": "With $a_{n} = 2a_{n-1} + 2a_{n-2}$, $a_{1} = 3$, $a_{2} = 8$: $a_{3} = 22$ and $a_{4} = 44 + 16 = 60$.",
+   "steps": [
+    "Find the recursion by the last letter.",
+    "$a_{1} = 3$, $a_{2} = 9 - 1 = 8$.",
+    "$a_{3} = 22$.",
+    "$a_{4} = 60$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can a $1 \\times 10$ strip be tiled with $1 \\times 1$ squares and $1 \\times 3$ bars?",
+   "solution": "$t_{n} = t_{n-1} + t_{n-3}$ with $t_{0} = t_{1} = t_{2} = 1$. Table: $t_{3} = 2$, $t_{4} = 3$, $t_{5} = 4$, $t_{6} = 6$, $t_{7} = 9$, $t_{8} = 13$, $t_{9} = 19$, $t_{10} = 28$.",
+   "steps": [
+    "Last tile: square or bar.",
+    "Starting values $1, 1, 1$.",
+    "Fill the table.",
+    "$t_{10} = 28$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $C_{4}$ from the recursion.",
+   "solution": "$C_{4} = C_{0}C_{3} + C_{1}C_{2} + C_{2}C_{1} + C_{3}C_{0} = 5 + 2 + 2 + 5 = 14$.",
+   "steps": [
+    "$C_{0} = C_{1} = 1$, $C_{2} = 2$, $C_{3} = 5$.",
+    "Sum the products.",
+    "$14$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $a_{n} = 5a_{n-1} - 6a_{n-2}$ with $a_{0} = 2$, $a_{1} = 5$, and find $a_{6}$.",
+   "solution": "Characteristic equation $r^{2} - 5r + 6 = 0$, roots $2$ and $3$. Fitting the start gives $a_{n} = 2^{n} + 3^{n}$, so $a_{6} = 64 + 729 = 793$.",
+   "steps": [
+    "$r^{2} = 5r - 6$.",
+    "Roots $2$, $3$.",
+    "$\\alpha + \\beta = 2$, $2\\alpha + 3\\beta = 5$ give $\\alpha = \\beta = 1$.",
+    "$a_{6} = 793$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many lattice paths from $(0, 0)$ to $(5, 5)$ never go above the line $y = x$?",
+   "solution": "This is $C_{5} = \\frac{1}{6}\\binom{10}{5} = \\frac{252}{6} = 42$. Equivalently $\\binom{10}{5} - \\binom{10}{6} = 252 - 210 = 42$.",
+   "steps": [
+    "Good paths are counted by $C_{n}$.",
+    "$\\binom{10}{5} = 252$.",
+    "Divide by $n + 1 = 6$.",
+    "$42$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can a convex heptagon be divided into triangles by non-crossing diagonals?",
+   "solution": "A heptagon has $7 = 5 + 2$ sides, so the answer is $C_{5} = 42$.",
+   "steps": [
+    "Match $n + 2 = 7$.",
+    "$n = 5$.",
+    "$C_{5} = 42$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Candidate $A$ gets $5$ votes and $B$ gets $3$. The votes are counted one at a time in a random order. In how many of the $\\binom{8}{3}$ orders is $A$ never behind?",
+   "solution": "Draw the count as a path: $A$-vote right, $B$-vote up. Bad paths touch $y = x + 1$; reflecting after the first touch sends them to paths ending at $(2, 6)$, of which there are $\\binom{8}{2} = 28$. So the good orders number $56 - 28 = 28$.",
+   "steps": [
+    "Total orders $\\binom{8}{3} = 56$.",
+    "Bad orders touch $y = x + 1$.",
+    "Reflect: endpoint $(b - 1, a + 1) = (2, 6)$.",
+    "$56 - 28 = 28$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In how many ways can a $2 \\times 8$ board be tiled with $1 \\times 2$ dominoes and $2 \\times 2$ squares?",
+   "solution": "The left end is a vertical domino (leaving $2 \\times 7$), two horizontal dominoes, or a square (each leaving $2 \\times 6$). So $t_{n} = t_{n-1} + 2t_{n-2}$ with $t_{1} = 1$, $t_{2} = 3$. Roots $2$ and $-1$ give $t_{n} = \\frac{2^{n+1} + (-1)^{n}}{3}$, so $t_{8} = \\frac{512 + 1}{3} = 171$. The table agrees: $1, 3, 5, 11, 21, 43, 85, 171$.",
+   "steps": [
+    "Split on the left end: three cases.",
+    "$t_{n} = t_{n-1} + 2t_{n-2}$, $t_{1} = 1$, $t_{2} = 3$.",
+    "Characteristic roots $2$, $-1$.",
+    "$t_{8} = 171$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In how many ways can you climb $7$ stairs with steps of $1$, $2$ or $3$?",
+   "a": "Continue the table: $s_{7} = 24 + 13 + 7 = 44$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $C_{6}$ from the formula.",
+   "a": "$\\frac{1}{7}\\binom{12}{6} = \\frac{924}{7} = 132$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many mountain ranges can be drawn with $4$ up-strokes and $4$ down-strokes?",
+   "a": "$C_{4} = 14$.",
+   "hint": "Up is an opening bracket, down a closing bracket."
+  },
+  {
+   "level": "Core",
+   "q": "How many strings of length $5$ from $A, B, C$ have no two adjacent $A$'s?",
+   "a": "$a_{5} = 2 \\times 60 + 2 \\times 22 = 164$.",
+   "hint": "$a_{n} = 2a_{n-1} + 2a_{n-2}$."
+  },
+  {
+   "level": "Core",
+   "q": "How many binary strings of length $8$ have no three consecutive $1$'s?",
+   "a": "Split on how the string ends: $0$, $01$ or $011$. So $b_{n} = b_{n-1} + b_{n-2} + b_{n-3}$ with $b_{0} = 1$, $b_{1} = 2$, $b_{2} = 4$, giving $7, 13, 24, 44, 81, 149$; $b_{8} = 149$.",
+   "hint": "The string ends in $0$, $01$ or $011$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $a_{n} = 3a_{n-1} - 2a_{n-2}$ with $a_{0} = 0$, $a_{1} = 1$, and find $a_{10}$.",
+   "a": "Roots $1$ and $2$; $a_{n} = 2^{n} - 1$, so $a_{10} = 1023$."
+  },
+  {
+   "level": "Core",
+   "q": "In how many ways can a convex hexagon be triangulated?",
+   "a": "$C_{4} = 14$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many lattice paths from $(0, 0)$ to $(6, 6)$ never go above $y = x$?",
+   "a": "$C_{6} = 132$.",
+   "hint": "Use the reflection formula."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can a $2 \\times 6$ board be tiled with $1 \\times 2$ dominoes and $2 \\times 2$ squares?",
+   "a": "$\\frac{2^{7} + 1}{3} = 43$.",
+   "hint": "$t_{n} = t_{n-1} + 2t_{n-2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$12$ people sit around a round table. In how many ways can they shake hands in $6$ non-crossing pairs?",
+   "a": "$C_{6} = 132$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Candidate $A$ gets $6$ votes and $B$ gets $4$. In how many counting orders is $A$ never behind?",
+   "a": "$\\binom{10}{4} - \\binom{10}{3} = 210 - 120 = 90$.",
+   "hint": "Reflect the bad paths in $y = x + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show algebraically that $\\binom{2n}{n} - \\binom{2n}{n+1} = \\frac{1}{n + 1}\\binom{2n}{n}$.",
+   "a": "$\\binom{2n}{n+1} = \\frac{(2n)!}{(n + 1)!\\,(n - 1)!} = \\binom{2n}{n} \\times \\frac{n}{n + 1}$, so the difference is $\\binom{2n}{n}\\left(1 - \\frac{n}{n + 1}\\right) = \\frac{1}{n + 1}\\binom{2n}{n}$.",
+   "hint": "Compare the factorials of the two binomial coefficients."
+  }
+ ]
+}

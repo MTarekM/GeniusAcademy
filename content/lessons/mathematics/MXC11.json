@@ -1,0 +1,332 @@
+{
+ "unit": "MXC11",
+ "title": "Conditional probability",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Find $P(A \\mid B)$ by counting only the outcomes in $B$",
+  "Use $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$ and $P(A \\cap B) = P(B)P(A \\mid B)$",
+  "Test independence with $P(A \\cap B) = P(A)P(B)$",
+  "Draw tree diagrams and add the branches that lead to an event",
+  "Use Bayes' theorem to find $P(B \\mid A)$ from $P(A \\mid B)$",
+  "Solve the two-children, three-cards and Monty Hall puzzles correctly"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need basic probability from the earlier units: when all outcomes are equally likely, the probability of an event is\n\n$$P(A) = \\frac{\\text{number of outcomes in } A}{\\text{total number of outcomes}}$$\n\ntogether with the complement rule $P(\\text{not } A) = 1 - P(A)$ and the inclusion-exclusion rule $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. The counting skills of the recent units (choosing, arranging) are what you use to count outcomes.\n\nWe write $A \\cap B$ for \"both $A$ and $B$ happen\". The new notation in this unit is $P(A \\mid B)$, read \"the probability of $A$ given $B$\": how likely $A$ is once we know for certain that $B$ has happened.\n\nWhy it matters: real information arrives in pieces. A doctor sees a positive test, a card player sees one card, a contest problem says \"given that the sum is even\". Every such phrase changes the probabilities, and intuition is notoriously bad at the change. This unit gives you a reliable method, and then uses it on some famous puzzles where most adults get the wrong answer.\n\nWarm-up: with two fair dice there are $36$ equally likely outcomes, and $6$ of them have sum $7$, so $P(\\text{sum } 7) = \\frac{6}{36} = \\frac{1}{6}$. One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two fair dice are rolled. What is the probability that the sum is $8$?",
+     "answer": "5/36",
+     "hint": "List the pairs: $(2, 6), (3, 5), \\dots$",
+     "explain": "$(2, 6), (3, 5), (4, 4), (5, 3), (6, 2)$: $\\frac{5}{36}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. New information shrinks the sample space",
+   "body": "The key idea: once you know $B$ happened, the outcomes outside $B$ are impossible. Throw them away and work inside $B$ only. If the outcomes are equally likely,\n\n$$P(A \\mid B) = \\frac{\\text{number of outcomes in both } A \\text{ and } B}{\\text{number of outcomes in } B}$$\n\nIllustration: roll two dice. Given that the first die shows $3$, what is the probability that the sum is $8$? The new sample space is $(3, 1), \\dots, (3, 6)$: six outcomes. Only $(3, 5)$ has sum $8$. Answer $\\frac{1}{6}$.\n\nNow a subtly different question: given that at least one die shows $3$, what is the probability that the sum is $8$? The outcomes with at least one $3$ number $6 + 6 - 1 = 11$ (inclusion-exclusion; $(3, 3)$ was counted twice). Of these, $(3, 5)$ and $(5, 3)$ have sum $8$. Answer $\\frac{2}{11}$.\n\nNotice how different the two answers are, though the conditions sound similar. \"The first die is $3$\" and \"some die is $3$\" are different pieces of information, and they cut the sample space differently.\n\nWhy it works: within $B$ the outcomes are still equally likely to one another, so ordinary counting applies inside the smaller space.\n\nHow to remember it: \"given B means B is the new whole\". Common slip: dividing by the original total ($36$) instead of the size of $B$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "One fair die is rolled. Given that the result is greater than $3$, what is the probability that it is $6$?",
+     "choices": [
+      "$\\frac{1}{6}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{1}{2}$",
+      "$\\frac{2}{3}$"
+     ],
+     "answer": 1,
+     "explain": "The new sample space is $\\{4, 5, 6\\}$, three equally likely outcomes, one of which is $6$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The formula and the multiplication rule",
+   "body": "When outcomes are not equally likely, use probabilities instead of counts. Dividing the counting formula's top and bottom by the total gives\n\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\qquad P(B) > 0$$\n\nRearranged, it becomes the multiplication rule:\n\n$$P(A \\cap B) = P(B) \\times P(A \\mid B)$$\n\nIn words: for both to happen, first $B$ must happen, and then, given that, $A$ must happen. This is how you handle anything that happens in stages.\n\nIllustration: draw two cards from a shuffled $52$-card deck without putting the first back. The probability that both are aces is\n\n$$\\frac{4}{52} \\times \\frac{3}{51} = \\frac{12}{2652} = \\frac{1}{221}$$\n\nThe second factor is a conditional probability: given that the first card was an ace, $3$ aces remain among $51$ cards. You can check by counting: $\\frac{\\binom{4}{2}}{\\binom{52}{2}} = \\frac{6}{1326} = \\frac{1}{221}$.\n\nThe rule extends to more stages: $P(A \\cap B \\cap C) = P(A) \\times P(B \\mid A) \\times P(C \\mid A \\cap B)$. Three hearts in a row: $\\frac{13}{52} \\times \\frac{12}{51} \\times \\frac{11}{50} = \\frac{11}{850}$.\n\nHow to remember it: \"multiply along the story, updating as you go\". Common slip: forgetting to update after a draw without replacement, using $\\frac{4}{52}$ twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two cards are drawn without replacement. What is the probability that both are hearts?",
+     "answer": "1/17",
+     "hint": "$\\frac{13}{52} \\times \\frac{12}{51}$.",
+     "explain": "$\\frac{1}{4} \\times \\frac{4}{17} = \\frac{1}{17}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Independence",
+   "body": "Two events are independent when knowing one tells you nothing about the other: $P(A \\mid B) = P(A)$. Using the formula, this is the same as\n\n$$P(A \\cap B) = P(A) \\times P(B)$$\n\nwhich is the test to use, because it is symmetric and works even if a probability is $0$.\n\nIllustration: roll one die. Let $A$ = \"even\" and $B$ = \"at most $4$\". $P(A) = \\frac{1}{2}$, $P(B) = \\frac{2}{3}$, and $A \\cap B = \\{2, 4\\}$ has probability $\\frac{1}{3} = \\frac{1}{2} \\times \\frac{2}{3}$. Independent! Knowing the result is at most $4$ leaves even and odd equally likely ($2, 4$ versus $1, 3$).\n\nChange $B$ to \"at most $3$\": now $A \\cap B = \\{2\\}$, probability $\\frac{1}{6}$, but $P(A)P(B) = \\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$. Not independent: knowing the result is at most $3$ makes even less likely.\n\nA big warning: independent is not the same as disjoint (mutually exclusive). Disjoint events cannot happen together, so $P(A \\cap B) = 0$; if both have positive probability, then $P(A)P(B) > 0$, so they are not independent. Indeed, learning that one happened tells you the other certainly did not, which is very strong information.\n\nPhysically separate experiments (two different dice, coin flips) give independent events. How to remember it: \"independent means the product rule holds\". Common slip: assuming independence because events \"feel unrelated\", without checking.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$A$ and $B$ are disjoint events with $P(A) = 0.3$ and $P(B) = 0.4$. Which is true?",
+     "choices": [
+      "$A$ and $B$ are independent",
+      "$P(A \\mid B) = 0.3$",
+      "$A$ and $B$ are not independent",
+      "$P(A \\cap B) = 0.12$"
+     ],
+     "answer": 2,
+     "explain": "Disjoint means $P(A \\cap B) = 0$, but $P(A)P(B) = 0.12$. Since these differ, the events are not independent, and $P(A \\mid B) = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Trees and the law of total probability",
+   "body": "When an experiment happens in stages, draw a tree. Each branch carries a conditional probability; multiply along a path to get the probability of that path; add the paths that lead to your event.\n\nIllustration: urn $1$ has $3$ red and $2$ blue balls, urn $2$ has $1$ red and $3$ blue. Flip a fair coin to pick an urn, then draw one ball. Paths to red:\n\nUrn $1$ then red: $\\frac{1}{2} \\times \\frac{3}{5} = \\frac{3}{10}$.\n\nUrn $2$ then red: $\\frac{1}{2} \\times \\frac{1}{4} = \\frac{1}{8}$.\n\nSo $P(\\text{red}) = \\frac{3}{10} + \\frac{1}{8} = \\frac{12 + 5}{40} = \\frac{17}{40}$.\n\nThis is the law of total probability. If $B_{1}, B_{2}, \\dots$ are cases that do not overlap and cover every possibility, then\n\n$$P(A) = P(B_{1})P(A \\mid B_{1}) + P(B_{2})P(A \\mid B_{2}) + \\dots$$\n\nWhy it works: $A$ splits into the pieces $A \\cap B_{1}$, $A \\cap B_{2}$, and so on, which do not overlap, and each piece is computed by the multiplication rule.\n\nA sanity check you should always do: the probabilities on the branches leaving any point add to $1$, and the probabilities of all the end paths add to $1$. Here the four paths are $\\frac{3}{10}, \\frac{2}{10}, \\frac{1}{8}, \\frac{3}{8}$, adding to $1$.\n\nHow to remember it: \"multiply along, add across\". Common slip: averaging $\\frac{3}{5}$ and $\\frac{1}{4}$ when the cases are not equally likely; the weights matter.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A factory has two machines. Machine $A$ makes $60\\%$ of the items, $2\\%$ of them faulty; machine $B$ makes $40\\%$, $5\\%$ of them faulty. What is the probability that a random item is faulty? (decimal)",
+     "answer": "0.032",
+     "hint": "$0.6 \\times 0.02 + 0.4 \\times 0.05$.",
+     "explain": "$0.012 + 0.020 = 0.032$.",
+     "accept": [
+      "4/125",
+      "3.2%"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Bayes' theorem: reversing the condition",
+   "body": "Often we know $P(\\text{evidence} \\mid \\text{cause})$ but want $P(\\text{cause} \\mid \\text{evidence})$. Bayes' theorem reverses the condition:\n\n$$P(B \\mid A) = \\frac{P(B)P(A \\mid B)}{P(A)}$$\n\nwhere the bottom $P(A)$ usually comes from the law of total probability. In tree language: the probability of a cause given the evidence is (the path through that cause) divided by (all paths that show the evidence).\n\nIllustration with the urns: you drew a red ball. What is the probability it came from urn $1$? The red paths were $\\frac{3}{10}$ (urn $1$) and $\\frac{1}{8}$ (urn $2$), so\n\n$$P(\\text{urn } 1 \\mid \\text{red}) = \\frac{\\frac{3}{10}}{\\frac{17}{40}} = \\frac{12}{17}$$\n\nA famous application: a disease affects $1\\%$ of people. A test detects it $90\\%$ of the time, and gives a false positive to $5\\%$ of healthy people. You test positive. Probability you have it? True positives: $0.01 \\times 0.9 = 0.009$. False positives: $0.99 \\times 0.05 = 0.0495$. So the answer is $\\frac{0.009}{0.0585} = \\frac{2}{13}$, about $15\\%$.\n\nThat is far lower than most people guess, because healthy people are so numerous that their few false positives outnumber the true ones. Thinking in counts helps: out of $2000$ people, $20$ are ill and $18$ test positive; $1980$ are healthy and $99$ test positive. Then $\\frac{18}{117} = \\frac{2}{13}$.\n\nHow to remember it: \"my path over all paths with the same evidence\". Common slip: confusing $P(\\text{positive} \\mid \\text{ill}) = 0.9$ with $P(\\text{ill} \\mid \\text{positive})$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Which machine?",
+     "prompt": "In the factory of section 5, an item is faulty. What is the probability that machine $B$ made it?",
+     "steps": [
+      "Faulty paths: $A$ gives $0.6 \\times 0.02 = 0.012$; $B$ gives $0.4 \\times 0.05 = 0.020$.",
+      "All faulty: $0.032$.",
+      "$P(B \\mid \\text{faulty}) = \\frac{0.020}{0.032}$.",
+      "$= \\frac{20}{32} = \\frac{5}{8}$.",
+      "So although $B$ makes fewer items, it is more likely to be the culprit."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In the urn example, given that the ball drawn is blue, what is the probability it came from urn $2$?",
+     "answer": "15/23",
+     "hint": "Blue paths: $\\frac{1}{2} \\times \\frac{2}{5}$ and $\\frac{1}{2} \\times \\frac{3}{4}$.",
+     "explain": "$\\frac{\\frac{3}{8}}{\\frac{1}{5} + \\frac{3}{8}} = \\frac{\\frac{15}{40}}{\\frac{23}{40}} = \\frac{15}{23}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Famous puzzles",
+   "body": "Three classic puzzles show why careful conditioning matters. In each, list the equally likely cases first.\n\nTwo children. A family has two children, each equally likely to be a boy or a girl. Given that at least one is a boy, what is the probability both are boys? The cases are $BB, BG, GB, GG$. The condition removes $GG$, leaving three equally likely cases, of which one is $BB$: answer $\\frac{1}{3}$. But if you are told the older child is a boy, only $BB$ and $BG$ remain, and the answer is $\\frac{1}{2}$. The information \"at least one\" is weaker than \"this specific one\".\n\nThree cards. One card is red on both sides, one blue on both sides, one red on one side and blue on the other. A card is drawn and laid down at random; the visible side is red. Probability the other side is red? There are three red faces, equally likely to be showing; two of them belong to the red-red card. Answer $\\frac{2}{3}$, not $\\frac{1}{2}$. The trap is counting cards instead of faces.\n\nMonty Hall. A prize is behind one of three doors. You pick door $1$. The host, who knows where the prize is, always opens a different door with no prize, then offers a switch. Staying wins only if your first pick was right: $\\frac{1}{3}$. Switching wins whenever the first pick was wrong: $\\frac{2}{3}$. The host's choice is not random; it carries information.\n\nHow to remember them: \"list the equally likely cases before conditioning\". Common slip: treating the remaining options as equally likely just because there are two of them.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The three cards",
+     "prompt": "Show carefully that the probability is $\\frac{2}{3}$ in the three-card puzzle.",
+     "steps": [
+      "Label the faces: $R_{1}, R_{2}$ (red-red card), $B_{1}, B_{2}$ (blue-blue card), $R_{3}, B_{3}$ (mixed card).",
+      "Each of the $6$ faces is equally likely to be the one showing.",
+      "Given red is showing: the face is $R_{1}$, $R_{2}$ or $R_{3}$, equally likely.",
+      "The other side is red for $R_{1}$ and $R_{2}$, blue for $R_{3}$.",
+      "Answer: $\\frac{2}{3}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Conditional probability appears at all contest levels.\n\nAMC 10/12: \"given that\" problems with dice, cards and coins. Shrink the sample space and count. Example: two dice are rolled and the product is even. Probability the sum is even? Products that are even: $36 - 9 = 27$ outcomes (all except odd times odd). Among those, the sum is even only when both dice are even: $9$ outcomes. Answer $\\frac{9}{27} = \\frac{1}{3}$.\n\nAIME: multi-stage problems with trees, Bayes-style reversals, and problems where you must notice that later draws depend on earlier ones. Often the cleanest route is to convert everything into counts of equally likely cases. Example: a bag has $3$ fair coins and $1$ coin with heads on both sides. A coin is picked at random and flipped $3$ times, giving three heads. The two-headed path has weight $\\frac{1}{4} \\times 1$, the fair path $\\frac{3}{4} \\times \\frac{1}{8} = \\frac{3}{32}$, so $P(\\text{two-headed} \\mid HHH) = \\frac{8}{11}$. The next flip is heads with probability $\\frac{8}{11} \\times 1 + \\frac{3}{11} \\times \\frac{1}{2} = \\frac{19}{22}$.\n\nOlympiad: probability is less common, but conditioning shows up in combinatorics problems disguised as \"random\" processes, and in expected-value problems through first-step analysis (condition on what happens first).\n\nHow to remember it: write the condition as a sentence, decide what the new sample space is, and only then count. Common slip: not noticing that a condition like \"at least one\" includes several cases.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two dice are rolled. Given that the product is even, what is the probability that the sum is even?",
+     "answer": "1/3",
+     "hint": "Even product: not both odd. Even sum then needs both even.",
+     "explain": "$\\frac{9}{27} = \\frac{1}{3}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Confusing $P(A \\mid B)$ with $P(B \\mid A)$, for example the test's accuracy with the chance of being ill after a positive test.",
+  "Thinking disjoint events are independent; with positive probabilities they never are.",
+  "Dividing by the whole sample space instead of by the size of the given event $B$.",
+  "Forgetting to update the counts after a draw without replacement.",
+  "Treating 'at least one child is a boy' as if it said 'the older child is a boy'.",
+  "Treating the two remaining options as equally likely when the information was not given at random."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "One die is rolled. Given that the result is even, what is the probability that it is $4$?",
+   "solution": "The new sample space is $\\{2, 4, 6\\}$, with three equally likely outcomes. One is $4$, so the answer is $\\frac{1}{3}$.",
+   "steps": [
+    "Keep only the even outcomes.",
+    "Three remain.",
+    "$\\frac{1}{3}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Two cards are drawn without replacement. What is the probability that both are aces?",
+   "solution": "$\\frac{4}{52} \\times \\frac{3}{51} = \\frac{1}{221}$.",
+   "steps": [
+    "First ace: $\\frac{4}{52}$.",
+    "Given that, second ace: $\\frac{3}{51}$.",
+    "Multiply: $\\frac{1}{221}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two dice are rolled. Given that at least one shows $3$, what is the probability that the sum is $8$?",
+   "solution": "Outcomes with a $3$: $11$. Those with sum $8$: $(3, 5)$ and $(5, 3)$. Answer $\\frac{2}{11}$.",
+   "steps": [
+    "Count the condition: $6 + 6 - 1 = 11$.",
+    "Find the favourable ones: $2$.",
+    "$\\frac{2}{11}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Urn $1$ has $3$ red, $2$ blue; urn $2$ has $1$ red, $3$ blue. A fair coin picks the urn and one ball is drawn. Find $P(\\text{red})$.",
+   "solution": "$\\frac{1}{2} \\times \\frac{3}{5} + \\frac{1}{2} \\times \\frac{1}{4} = \\frac{3}{10} + \\frac{1}{8} = \\frac{17}{40}$.",
+   "steps": [
+    "Draw the tree: two urns, then colours.",
+    "Multiply along each red path.",
+    "Add: $\\frac{17}{40}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A die is rolled. Are 'even' and 'at most $4$' independent?",
+   "solution": "$P(\\text{even}) = \\frac{1}{2}$, $P(\\text{at most } 4) = \\frac{2}{3}$, $P(\\text{both}) = P(\\{2, 4\\}) = \\frac{1}{3}$. Since $\\frac{1}{2} \\times \\frac{2}{3} = \\frac{1}{3}$, they are independent.",
+   "steps": [
+    "Compute $P(A)$ and $P(B)$.",
+    "Compute $P(A \\cap B)$.",
+    "Compare with the product: equal, so independent."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In the urn experiment, a red ball is drawn. What is the probability it came from urn $1$?",
+   "solution": "$\\frac{\\frac{3}{10}}{\\frac{17}{40}} = \\frac{12}{17}$.",
+   "steps": [
+    "Path through urn $1$: $\\frac{3}{10}$.",
+    "All red paths: $\\frac{17}{40}$.",
+    "Divide: $\\frac{12}{17}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A disease affects $1\\%$ of people. A test is positive for $90\\%$ of ill people and for $5\\%$ of healthy people. Given a positive test, what is the probability of being ill?",
+   "solution": "True positives $0.009$, false positives $0.0495$, so $\\frac{0.009}{0.0585} = \\frac{2}{13} \\approx 0.154$.",
+   "steps": [
+    "Ill and positive: $0.01 \\times 0.9 = 0.009$.",
+    "Healthy and positive: $0.99 \\times 0.05 = 0.0495$.",
+    "All positives: $0.0585$.",
+    "$\\frac{0.009}{0.0585} = \\frac{2}{13}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A family has two children. Given that at least one is a girl, what is the probability that both are girls? What if we know the older one is a girl?",
+   "solution": "Cases $BB, BG, GB, GG$. 'At least one girl' leaves $BG, GB, GG$: probability $\\frac{1}{3}$. 'Older is a girl' leaves $GB, GG$ (older first): probability $\\frac{1}{2}$.",
+   "steps": [
+    "List the four equally likely cases.",
+    "Condition 'at least one girl': three cases, answer $\\frac{1}{3}$.",
+    "Condition 'older is a girl': two cases, answer $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In the Monty Hall game, show that switching wins with probability $\\frac{2}{3}$.",
+   "solution": "Suppose you pick door $1$. If the prize is behind door $1$ (probability $\\frac{1}{3}$), switching loses. If it is behind door $2$ or door $3$ (probability $\\frac{2}{3}$), the host must open the other empty door, and switching takes you to the prize. So switching wins with probability $\\frac{2}{3}$.",
+   "steps": [
+    "Condition on where the prize is.",
+    "Prize behind your door: switching loses ($\\frac{1}{3}$).",
+    "Prize elsewhere: the host's forced choice leaves the prize door, switching wins ($\\frac{2}{3}$)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A bag has $3$ fair coins and $1$ coin with two heads. A coin is chosen at random and flipped $3$ times, showing three heads. Find the probability that it is the two-headed coin, and the probability that a fourth flip is heads.",
+   "solution": "Weights: two-headed $\\frac{1}{4} \\times 1 = \\frac{8}{32}$; fair $\\frac{3}{4} \\times \\frac{1}{8} = \\frac{3}{32}$. So $P(\\text{two-headed} \\mid HHH) = \\frac{8}{11}$. Then $P(\\text{fourth } H) = \\frac{8}{11} \\times 1 + \\frac{3}{11} \\times \\frac{1}{2} = \\frac{19}{22}$.",
+   "steps": [
+    "Path weights $\\frac{8}{32}$ and $\\frac{3}{32}$.",
+    "Bayes: $\\frac{8}{11}$.",
+    "Use the updated probabilities for the next flip.",
+    "$\\frac{19}{22}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A die is rolled. Given that the result is even, what is the probability that it is greater than $3$?",
+   "a": "Even outcomes $\\{2, 4, 6\\}$; greater than $3$: $4, 6$. Answer $\\frac{2}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $P(A \\cap B) = 0.2$ and $P(B) = 0.5$, find $P(A \\mid B)$.",
+   "a": "$\\frac{0.2}{0.5} = 0.4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two cards are drawn without replacement. What is the probability both are hearts?",
+   "a": "$\\frac{13}{52} \\times \\frac{12}{51} = \\frac{1}{17}$."
+  },
+  {
+   "level": "Core",
+   "q": "Two dice are rolled and the sum is $7$. What is the probability that one of the dice shows $2$?",
+   "a": "Sum $7$: six outcomes; those with a $2$ are $(2, 5)$ and $(5, 2)$. Answer $\\frac{2}{6} = \\frac{1}{3}$.",
+   "hint": "The condition leaves six outcomes."
+  },
+  {
+   "level": "Core",
+   "q": "Two coins are flipped. Are 'the first is heads' and 'the two coins match' independent?",
+   "a": "$P = \\frac{1}{2}$ each, and both happen only for $HH$: $\\frac{1}{4} = \\frac{1}{2} \\times \\frac{1}{2}$. Yes, independent.",
+   "hint": "Check the product rule."
+  },
+  {
+   "level": "Core",
+   "q": "Machine $A$ makes $60\\%$ of items with $2\\%$ faulty, machine $B$ makes $40\\%$ with $5\\%$ faulty. Find the probability that an item is faulty.",
+   "a": "$0.6 \\times 0.02 + 0.4 \\times 0.05 = 0.032$."
+  },
+  {
+   "level": "Core",
+   "q": "In the previous exercise, given that an item is faulty, what is the probability it came from machine $B$?",
+   "a": "$\\frac{0.020}{0.032} = \\frac{5}{8}$.",
+   "hint": "Bayes: $B$'s faulty path over all faulty paths."
+  },
+  {
+   "level": "Advanced",
+   "q": "Two dice are rolled. Given that the product is even, what is the probability that the sum is even?",
+   "a": "Even products: $27$ outcomes. Even sum then needs both even: $9$. Answer $\\frac{1}{3}$.",
+   "hint": "Odd times odd is the only odd product."
+  },
+  {
+   "level": "Advanced",
+   "q": "An urn has $5$ red and $5$ blue balls. Three are drawn without replacement. Given that at least two are red, what is the probability that all three are red?",
+   "a": "Exactly two red: $\\binom{5}{2}\\binom{5}{1} = 50$ ways; three red: $\\binom{5}{3} = 10$. Answer $\\frac{10}{60} = \\frac{1}{6}$.",
+   "hint": "Count the two cases inside the condition."
+  },
+  {
+   "level": "Advanced",
+   "q": "A condition affects $2\\%$ of people. A test is positive for $95\\%$ of those with it and for $10\\%$ of those without. Find the probability of having it given a positive test.",
+   "a": "$\\frac{0.02 \\times 0.95}{0.02 \\times 0.95 + 0.98 \\times 0.10} = \\frac{0.019}{0.117} = \\frac{19}{117} \\approx 0.162$.",
+   "hint": "Imagine $1000$ people."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A bag has $3$ fair coins and $1$ two-headed coin. A coin is picked at random and flipped $3$ times, showing $HHH$. Find the probability that the next flip is heads.",
+   "a": "$P(\\text{two-headed} \\mid HHH) = \\frac{8}{11}$, so $P(H) = \\frac{8}{11} + \\frac{3}{11} \\times \\frac{1}{2} = \\frac{19}{22}$.",
+   "hint": "First update which coin you have."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Cards are dealt from a shuffled deck. Given that the second card is an ace, what is the probability that the first card is also an ace?",
+   "a": "By symmetry the two cards play the same role, so this equals the probability the second is an ace given the first is: $\\frac{3}{51} = \\frac{1}{17}$. Check: $P(\\text{both}) = \\frac{1}{221}$ and $P(\\text{second ace}) = \\frac{1}{13}$, giving $\\frac{13}{221} = \\frac{1}{17}$.",
+   "hint": "Use the formula with $P(\\text{second ace}) = \\frac{1}{13}$."
+  }
+ ]
+}

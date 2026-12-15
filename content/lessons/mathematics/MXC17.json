@@ -1,0 +1,368 @@
+{
+ "unit": "MXC17",
+ "title": "Graph theory II",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Prove and use that a tree with $n$ vertices has exactly $n - 1$ edges",
+  "Test for an Euler trail by counting vertices of odd degree",
+  "Show a graph is bipartite by 2-colouring it, or not bipartite by finding an odd cycle",
+  "Use $V - E + F = 2$ and $E \\le 3V - 6$ to prove that $K_{5}$ is not planar",
+  "Prove that every 2-colouring of the edges of $K_{6}$ contains a one-colour triangle",
+  "Prove that a triangle-free graph on $n$ vertices has at most $\\frac{n^{2}}{4}$ edges"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basic language from Graph theory I. A graph is a set of points (vertices) joined by lines (edges). The degree of a vertex is the number of edges that touch it. A path is a walk that never repeats a vertex, and a cycle is a closed path. A graph is connected if you can walk from any vertex to any other. $K_{n}$ is the complete graph: $n$ vertices, every pair joined, so it has $\\binom{n}{2}$ edges.\n\nThe one fact you must have at your fingertips is the handshake lemma. Every edge has two ends, so when you add up all the degrees you count every edge exactly twice:\n\n$$\\text{sum of all degrees} = 2E$$\n\nQuick illustration: in $K_{5}$ every vertex has degree $4$, so the degree sum is $5 \\times 4 = 20$ and $E = 10$, which matches $\\binom{5}{2} = 10$. A useful consequence: the number of vertices of odd degree is always even, because the total must be even.\n\nThis unit takes those basics and asks deeper questions. Which graphs have no cycles at all (trees)? When can you draw a graph without lifting your pen (Euler)? When can you split the vertices into two teams with no edge inside a team (bipartite)? When can you draw it with no crossings (planar)? And how much order is forced on any graph, however messy (Ramsey and Mantel)? One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A graph has $9$ vertices, each of degree $4$. How many edges does it have?",
+     "answer": "18",
+     "hint": "Use the handshake lemma: degree sum $= 2E$.",
+     "explain": "The degree sum is $9 \\times 4 = 36 = 2E$, so $E = 18$."
+    },
+    {
+     "type": "mcq",
+     "q": "Can a graph have exactly $5$ vertices of odd degree?",
+     "choices": [
+      "Yes, always possible",
+      "No, the number of odd-degree vertices is always even",
+      "Only if the graph is not connected",
+      "Only if it has loops"
+     ],
+     "answer": 1,
+     "explain": "The degree sum $2E$ is even. A sum with an odd number of odd terms is odd, so the number of odd-degree vertices must be even."
+    }
+   ]
+  },
+  {
+   "heading": "2. Trees",
+   "body": "A tree is a connected graph with no cycles. Think of a family tree or the branches of a real tree: everything is joined up, but there is never a second route between two points.\n\nThe central fact: a tree with $n$ vertices has exactly $n - 1$ edges. Why? First, every tree with at least two vertices has a leaf (a vertex of degree $1$): walk along a longest path; its end vertex cannot have another neighbour, because that would either extend the path or close a cycle. Now remove a leaf and its edge. What is left is still a tree, with one fewer vertex and one fewer edge. Repeat until one vertex and zero edges remain. Each removal took away one vertex and one edge, so edges $=$ vertices $- 1$ from the start.\n\n$$\\text{tree on } n \\text{ vertices} \\;\\Longrightarrow\\; E = n - 1$$\n\nSmall illustration: a star with a centre and $6$ outer points has $7$ vertices and $6$ edges. A path with $7$ vertices also has $6$ edges. Very different shapes, same count.\n\nThree equivalent ways to recognise a tree on $n$ vertices: connected with no cycle; connected with $n - 1$ edges; no cycle with $n - 1$ edges. Two other useful facts: between any two vertices of a tree there is exactly one path, and adding any new edge creates exactly one cycle.\n\nCommon slip: forgetting that a forest (several trees side by side) with $n$ vertices and $c$ components has $n - c$ edges, not $n - 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A forest has $30$ vertices and $4$ connected components (each a tree). How many edges does it have?",
+     "answer": "26",
+     "hint": "Each tree has one fewer edge than vertices.",
+     "explain": "Each component loses one: $30 - 4 = 26$ edges."
+    },
+    {
+     "type": "reveal",
+     "title": "Counting leaves",
+     "prompt": "A tree has $3$ vertices of degree $3$, $2$ vertices of degree $2$, and every other vertex is a leaf. How many leaves are there?",
+     "steps": [
+      "Let $\\ell$ be the number of leaves. Then $n = 5 + \\ell$ and $E = n - 1 = 4 + \\ell$.",
+      "Degree sum: $3 \\times 3 + 2 \\times 2 + \\ell = 13 + \\ell$.",
+      "Handshake: $13 + \\ell = 2(4 + \\ell) = 8 + 2\\ell$.",
+      "So $\\ell = 5$: the tree has $10$ vertices and $9$ edges. Check: $9 + 4 + 5 = 18 = 2 \\times 9$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Euler trails and circuits",
+   "body": "An Euler trail uses every edge exactly once (vertices may repeat). If it ends where it started, it is an Euler circuit. This is the famous \"draw it without lifting your pen\" puzzle, going back to Euler and the bridges of Koenigsberg in 1736.\n\nThe idea: each time a trail passes through a vertex, it uses one edge to come in and one to go out, so it uses edges at that vertex in pairs. Only the start and the end can have an unpaired edge. That gives the rule for a connected graph:\n\n$$\\text{Euler circuit} \\iff \\text{every degree is even}; \\qquad \\text{Euler trail} \\iff 0 \\text{ or } 2 \\text{ odd vertices}$$\n\nWith exactly $2$ odd vertices, the trail must start at one and end at the other. The \"if\" direction is also true (Euler and Hierholzer): in a connected graph with all degrees even, you can always build the circuit by walking until you get stuck and splicing in extra loops.\n\nIllustration: $K_{5}$ has all degrees $4$, so it has an Euler circuit of length $10$. $K_{4}$ has four vertices of degree $3$, so it has no Euler trail. More generally, a connected graph with $2k$ odd vertices ($k \\ge 1$) needs exactly $k$ separate trails to cover every edge: each trail can fix at most two odd vertices, and adding $k$ imaginary edges pairing them up produces an Euler circuit that splits into $k$ trails.\n\nCommon slip: checking degrees but forgetting to check that the graph is connected. Two separate triangles have all degrees even but no Euler circuit.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The cube's skeleton has $8$ vertices, each of degree $3$, and $12$ edges. What is the smallest number of pen strokes (trails) that cover every edge exactly once?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$3$",
+      "$4$"
+     ],
+     "answer": 3,
+     "explain": "All $8$ vertices are odd. Each trail has at most $2$ odd endpoints, so at least $\\frac{8}{2} = 4$ trails are needed, and $4$ are enough."
+    },
+    {
+     "type": "check",
+     "q": "A connected graph has degrees $2, 2, 3, 3, 4, 4, 5, 5$. What is the smallest number of trails that together use every edge exactly once?",
+     "answer": "2",
+     "hint": "Count the vertices of odd degree.",
+     "explain": "The odd degrees are $3, 3, 5, 5$: four odd vertices, so $\\frac{4}{2} = 2$ trails."
+    }
+   ]
+  },
+  {
+   "heading": "4. Bipartite graphs and 2-colouring",
+   "body": "A graph is bipartite if its vertices can be split into two teams, say red and blue, so that every edge joins a red vertex to a blue vertex. No edge stays inside a team. Examples: a graph of students and the clubs they belong to; the board of a chessboard where squares are joined if they share a side (colour them like the chessboard).\n\nHow do you test it? Pick a vertex, colour it red, colour all its neighbours blue, their neighbours red, and so on. Either this works everywhere, or you hit an edge with both ends the same colour. The second case happens exactly when there is an odd cycle. Going around a cycle the colours alternate, so a cycle can be coloured only if it has even length:\n\n$$\\text{bipartite} \\iff \\text{no cycle of odd length}$$\n\nIllustration: the cycle $C_{6}$ is bipartite (red, blue, red, blue, red, blue), but $C_{5}$ is not: after $5$ alternating colours the last vertex clashes with the first. Every tree is bipartite, since it has no cycles at all.\n\nThe complete bipartite graph $K_{m,n}$ has teams of sizes $m$ and $n$ with every cross pair joined, so it has $mn$ edges. If $m + n$ is fixed, $mn$ is largest when the teams are as equal as possible; for $10$ vertices the best is $K_{5,5}$ with $25$ edges.\n\nWhy contests love this: colouring arguments (like the chessboard) are 2-colourings in disguise. A domino always covers one black and one white square, so a board with unequal colour counts cannot be tiled.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these graphs is NOT bipartite?",
+     "choices": [
+      "The cycle $C_{8}$",
+      "Any tree",
+      "$K_{3,4}$",
+      "The cycle $C_{7}$"
+     ],
+     "answer": 3,
+     "explain": "$C_{7}$ is an odd cycle, so it cannot be 2-coloured. $C_{8}$ is even, trees have no cycles, and $K_{3,4}$ is bipartite by definition."
+    },
+    {
+     "type": "check",
+     "q": "How many edges does $K_{4,7}$ have?",
+     "answer": "28",
+     "hint": "Every vertex on one side meets every vertex on the other.",
+     "explain": "$4 \\times 7 = 28$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Planar graphs and Euler's formula",
+   "body": "A graph is planar if it can be drawn in the plane with no edges crossing. A planar drawing cuts the plane into regions called faces, including the unbounded outer face. For any connected planar drawing:\n\n$$V - E + F = 2$$\n\nWhy it is true: start with a spanning tree, which has $V$ vertices, $V - 1$ edges and $1$ face, so $V - (V - 1) + 1 = 2$. Now add the remaining edges one at a time. Each new edge joins two vertices that are already connected, so it closes a cycle and splits one face into two: $E$ and $F$ both go up by $1$ and the total stays $2$.\n\nIllustration: the cube has $V = 8$, $E = 12$, $F = 6$, and $8 - 12 + 6 = 2$.\n\nThe formula gives a powerful limit. In a simple planar graph with $V \\ge 3$, every face is bounded by at least $3$ edges, and every edge borders at most $2$ faces, so $3F \\le 2E$. Put $F \\le \\frac{2E}{3}$ into Euler's formula:\n\n$$E \\le 3V - 6$$\n\nTest $K_{5}$: $V = 5$, $E = 10$, but $3 \\times 5 - 6 = 9$. Too many edges, so $K_{5}$ is not planar. If the graph has no triangles, every face has at least $4$ edges, so $4F \\le 2E$ and $E \\le 2V - 4$. For $K_{3,3}$ (no triangles, since it is bipartite) $E = 9 > 2 \\times 6 - 4 = 8$, so $K_{3,3}$ is not planar either.\n\nCommon slip: using $E \\le 3V - 6$ to prove a graph IS planar. The bound only rules graphs out; passing it proves nothing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A connected planar graph has $10$ vertices and $15$ edges. How many faces does a planar drawing have (including the outer face)?",
+     "answer": "7",
+     "hint": "Use $V - E + F = 2$.",
+     "explain": "$F = 2 - V + E = 2 - 10 + 15 = 7$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why the bound works",
+     "prompt": "Show that a simple planar graph with $12$ vertices has at most $30$ edges.",
+     "steps": [
+      "Each face is surrounded by at least $3$ edges, and each edge touches at most $2$ faces, so $3F \\le 2E$.",
+      "From $V - E + F = 2$: $F = 2 - V + E$.",
+      "So $3(2 - V + E) \\le 2E$, which simplifies to $E \\le 3V - 6$.",
+      "With $V = 12$: $E \\le 36 - 6 = 30$. (A triangulation such as the icosahedron reaches $30$ exactly.)"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Ramsey: order inside chaos",
+   "body": "Colour each edge of a complete graph red or blue. Is there always a triangle whose three edges have the same colour? For $K_{5}$ the answer is no: colour the outer pentagon red and the inner five-pointed star blue. Each colour class is a $5$-cycle, and a $5$-cycle has no triangle.\n\nFor $K_{6}$ the answer is yes, always. Here is the proof. Pick any vertex $v$. It has $5$ edges. By the pigeonhole principle, at least $3$ of them have the same colour, say red, going to $a$, $b$, $c$. Now look at the triangle $abc$. If any of its edges is red, say $ab$, then $v$, $a$, $b$ form a red triangle. If none is red, then $abc$ is a blue triangle. Either way we win.\n\nSo $R(3,3) = 6$: six is the smallest number of people guaranteeing that some three are mutual friends or some three are mutual strangers.\n\n$$R(3,3) = 6$$\n\nIllustration: $K_{6}$ has $15$ edges, so $2^{15} = 32{,}768$ colourings. A computer search confirms that every one has a one-colour triangle; in fact every colouring has at least $2$ of them.\n\nHow to remember the proof: \"one vertex, pigeonhole, then look at the three neighbours\". The same idea pushes further: $R(3,3,3) \\le 17$ with three colours, because a vertex of $K_{17}$ has $16$ edges, so at least $6$ share a colour, and then the $K_{6}$ argument finishes.\n\nCommon slip: thinking Ramsey numbers are easy to compute. Even $R(5,5)$ is unknown; contests only use tiny cases.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is true?",
+     "choices": [
+      "Every red/blue colouring of $K_{5}$ has a one-colour triangle",
+      "Some red/blue colouring of $K_{6}$ has no one-colour triangle",
+      "Every red/blue colouring of $K_{6}$ has a one-colour triangle",
+      "Every red/blue colouring of $K_{4}$ has a one-colour triangle"
+     ],
+     "answer": 2,
+     "explain": "$R(3,3) = 6$: $K_{6}$ always works, while the pentagon and star colouring of $K_{5}$ (and so also of $K_{4}$) avoids one-colour triangles."
+    }
+   ]
+  },
+  {
+   "heading": "7. Extremal graphs: Mantel's theorem",
+   "body": "How many edges can a graph on $n$ vertices have without containing a triangle? The bipartite graph with two equal teams has no triangle (any triangle is an odd cycle) and has about $\\frac{n^{2}}{4}$ edges. Mantel's theorem (1907) says you cannot beat it:\n\n$$\\text{triangle-free on } n \\text{ vertices} \\;\\Longrightarrow\\; E \\le \\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor$$\n\nA short proof. Take an edge $uv$. If $u$ and $v$ had a common neighbour, there would be a triangle, so their neighbourhoods do not overlap: $d(u) + d(v) \\le n$. Add this over all $E$ edges. On the left, each vertex $x$ appears once for each of its edges, so the total is $\\sum d(x)^{2}$. Hence $\\sum d(x)^{2} \\le nE$. By the inequality between the mean of squares and the square of the mean (Cauchy-Schwarz), $\\sum d(x)^{2} \\ge \\frac{(\\sum d(x))^{2}}{n} = \\frac{4E^{2}}{n}$. Combine: $\\frac{4E^{2}}{n} \\le nE$, so $E \\le \\frac{n^{2}}{4}$.\n\nIllustration: with $n = 7$, the best is $K_{3,4}$ with $12$ edges, and $\\lfloor \\frac{49}{4} \\rfloor = 12$. Adding any $13$th edge to $7$ vertices forces a triangle.\n\nThe question \"what is the most edges with no forbidden pattern\" is called an extremal problem. Turan's theorem generalises Mantel to graphs without $K_{r}$.\n\nCommon slip: writing $\\frac{n^{2}}{4}$ for odd $n$ without rounding down. For $n = 9$ the answer is $20$, not $20.25$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the largest number of edges in a triangle-free graph with $10$ vertices?",
+     "answer": "25",
+     "hint": "Use two equal teams.",
+     "explain": "$\\left\\lfloor \\frac{100}{4} \\right\\rfloor = 25$, achieved by $K_{5,5}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Graph theory in contests is usually hidden. The problem talks about people shaking hands, cities and flights, teams playing matches, or points and segments, and the first step is to say \"make each object a vertex and each relationship an edge\". Then the tools of this unit apply.\n\nTypical patterns and their level:\n\n- AMC 10/12 and early AIME: handshake counting, trees ($n - 1$ edges), Euler's formula for polyhedra, Euler trails. Example idea: a polyhedron with $20$ triangular faces has $E = \\frac{3 \\times 20}{2} = 30$ and $V = 2 + E - F = 12$.\n- AIME and national olympiads: bipartite and colouring arguments, counting edges in two ways, pigeonhole on degrees as in the $R(3,3)$ proof.\n- Olympiad (for example problems in the style of IMO 1964 Problem 4, which is a three-colour Ramsey question): Ramsey arguments, extremal bounds like Mantel, and planar bounds.\n\nA reliable checklist when you meet a graph problem: (1) What are the vertices and edges? (2) Sum the degrees. (3) Is there a cycle-free structure (tree)? (4) Can you 2-colour it? (5) Is it drawn in the plane (Euler's formula)? (6) Is the question \"show some pattern must exist\" (pigeonhole, Ramsey) or \"how many edges at most\" (extremal)?\n\nIllustration of the last type: in a group of $6$ people, show that there are $3$ who all know each other or $3$ who are all strangers. That is exactly $R(3,3) = 6$, with \"know\" as red and \"stranger\" as blue.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A polyhedron count",
+     "prompt": "A convex polyhedron has $12$ pentagonal faces and $20$ hexagonal faces. Find $V$ and $E$.",
+     "steps": [
+      "$F = 12 + 20 = 32$.",
+      "Each edge borders exactly $2$ faces: $2E = 12 \\times 5 + 20 \\times 6 = 180$, so $E = 90$.",
+      "Euler: $V = 2 - F + E = 2 - 32 + 90 = 60$.",
+      "Check with degrees: each vertex meets $3$ faces, so $3V = 180$, $V = 60$. This is the football shape."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to check connectivity before applying the Euler circuit rule or $V - E + F = 2$.",
+  "Using $E \\le 3V - 6$ to claim a graph is planar; the bound can only prove a graph is not planar.",
+  "Writing $n - 1$ edges for a forest; a forest with $c$ components has $n - c$ edges.",
+  "Not rounding down in Mantel's bound for odd $n$, for example writing $20.25$ instead of $20$ when $n = 9$.",
+  "Calling a graph bipartite after 2-colouring part of it, without checking every edge, especially edges that close odd cycles."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A tree has $15$ vertices. How many edges does it have, and what is the sum of its degrees?",
+   "solution": "A tree on $n$ vertices has $n - 1$ edges, so $14$ edges. By the handshake lemma the degree sum is $2 \\times 14 = 28$.",
+   "steps": [
+    "Tree: $E = n - 1$.",
+    "$E = 14$.",
+    "Degree sum $= 2E = 28$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Does $K_{7}$ have an Euler circuit? Does $K_{6}$?",
+   "solution": "In $K_{7}$ every vertex has degree $6$, which is even, and the graph is connected, so it has an Euler circuit (using all $21$ edges). In $K_{6}$ every degree is $5$, so there are $6$ odd vertices and no Euler trail at all; it needs $3$ trails.",
+   "steps": [
+    "$K_{n}$ has every degree $n - 1$.",
+    "$K_{7}$: degree $6$, even, so yes.",
+    "$K_{6}$: degree $5$, six odd vertices, so no; $3$ trails needed."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A tree has $4$ vertices of degree $4$ and $1$ vertex of degree $3$; all others are leaves. How many leaves?",
+   "solution": "Let $\\ell$ be the number of leaves. Then $n = 5 + \\ell$ and $E = 4 + \\ell$. The degree sum is $16 + 3 + \\ell = 19 + \\ell$, and it equals $2E = 8 + 2\\ell$. So $\\ell = 11$. Check: $n = 16$, $E = 15$, degree sum $16 + 3 + 11 = 30$.",
+   "steps": [
+    "Unknown $\\ell$ leaves.",
+    "$E = n - 1 = 4 + \\ell$.",
+    "Degree sum $19 + \\ell = 2(4 + \\ell)$.",
+    "$\\ell = 11$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that the graph whose vertices are the $8$ corners of a cube, joined along cube edges, is bipartite.",
+   "solution": "Label each corner by coordinates $(x, y, z)$ with each coordinate $0$ or $1$. Colour a corner red if $x + y + z$ is even and blue if it is odd. An edge changes exactly one coordinate, so it changes the parity of the sum: every edge joins red to blue. There are $4$ corners of each colour.",
+   "steps": [
+    "Coordinates $0$ or $1$.",
+    "Colour by parity of $x + y + z$.",
+    "An edge flips one coordinate, so it flips the colour."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A connected planar graph has every face a triangle and has $8$ vertices. How many edges and faces?",
+   "solution": "Every face has $3$ edges and every edge borders $2$ faces, so $3F = 2E$. With $V - E + F = 2$ and $V = 8$: $8 - E + \\frac{2E}{3} = 2$, so $\\frac{E}{3} = 6$, $E = 18$ and $F = 12$. This matches the maximum $3V - 6 = 18$.",
+   "steps": [
+    "All faces triangles: $3F = 2E$.",
+    "Euler: $8 - E + F = 2$.",
+    "Solve: $E = 18$, $F = 12$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $K_{3,3}$ is not planar.",
+   "solution": "$K_{3,3}$ has $V = 6$ and $E = 9$. It is bipartite, so it has no triangle and every face of a planar drawing would have at least $4$ edges. Then $4F \\le 2E = 18$, so $F \\le 4$. But Euler's formula would need $F = 2 - 6 + 9 = 5$. Contradiction, so no planar drawing exists.",
+   "steps": [
+    "$V = 6$, $E = 9$, no triangles.",
+    "Faces have at least $4$ edges: $4F \\le 18$.",
+    "Euler needs $F = 5$.",
+    "$5 > 4.5$: contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A graph has $10$ vertices and $26$ edges. Prove it contains a triangle.",
+   "solution": "By Mantel's theorem, a triangle-free graph on $10$ vertices has at most $\\lfloor \\frac{100}{4} \\rfloor = 25$ edges. Since $26 > 25$, the graph must contain a triangle.",
+   "steps": [
+    "Mantel bound for $n = 10$: $25$.",
+    "$26 > 25$.",
+    "So a triangle exists."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a tournament of $9$ teams, some pairs have played. Show that if at least $5$ teams each played an odd number of games, then actually at least $6$ did.",
+   "solution": "Make teams vertices and games edges. The number of odd-degree vertices is even by the handshake lemma. So it cannot be exactly $5$; if it is at least $5$, it is at least $6$.",
+   "steps": [
+    "Teams are vertices, games are edges.",
+    "Odd-degree vertices come in an even number.",
+    "So $5$ is impossible, giving at least $6$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Each pair among $17$ scientists discusses one of $3$ topics. Prove some $3$ scientists all discuss the same topic with each other.",
+   "solution": "Make a $3$-colouring of the edges of $K_{17}$. A scientist $v$ has $16$ edges, so by pigeonhole at least $\\lceil \\frac{16}{3} \\rceil = 6$ share a topic, say topic $A$, to scientists $w_{1}, \\dots, w_{6}$. If any two $w_{i}, w_{j}$ discuss $A$, then $v, w_{i}, w_{j}$ work. Otherwise the $6$ scientists $w_{i}$ use only the other $2$ topics, and by $R(3,3) = 6$ some three of them form a one-topic triangle.",
+   "steps": [
+    "Pigeonhole at one vertex: $16$ edges, $3$ colours.",
+    "At least $6$ edges of one colour $A$.",
+    "Any $A$ edge among those $6$ finishes.",
+    "Otherwise $2$ colours on $K_{6}$: use $R(3,3) = 6$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every red/blue colouring of the edges of $K_{6}$ contains at least $2$ one-colour triangles.",
+   "solution": "Count non-monochromatic triangles. Such a triangle has exactly $2$ vertices where its two edges at that vertex have different colours. At a vertex with $r$ red and $5 - r$ blue edges, there are $r(5 - r) \\le 6$ such two-colour angles. So there are at most $\\frac{6 \\times 6}{2} = 18$ mixed triangles. Since $K_{6}$ has $\\binom{6}{3} = 20$ triangles, at least $2$ are one-colour.",
+   "steps": [
+    "A mixed triangle has exactly $2$ two-colour corners.",
+    "At each vertex: $r(5 - r) \\le 2 \\times 3 = 6$ two-colour corners.",
+    "Total corners at most $36$, so at most $18$ mixed triangles.",
+    "$20 - 18 = 2$ one-colour triangles at least."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A tree has $40$ edges. How many vertices does it have?",
+   "a": "$E = n - 1$, so $n = 41$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many edges does $K_{6,6}$ have, and is it planar?",
+   "a": "$6 \\times 6 = 36$ edges. It contains $K_{3,3}$, and also $36 > 2 \\times 12 - 4 = 20$ violates the triangle-free bound, so it is not planar.",
+   "hint": "It is bipartite, so use $E \\le 2V - 4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Can you draw a figure with degrees $2, 2, 2, 4, 3, 3$ (connected) in one stroke?",
+   "a": "Exactly two vertices are odd, so yes: an Euler trail exists, starting at one degree-$3$ vertex and ending at the other."
+  },
+  {
+   "level": "Core",
+   "q": "A tree has $2$ vertices of degree $5$, $3$ of degree $3$, and the rest are leaves. How many leaves?",
+   "a": "$n = 5 + \\ell$, $E = 4 + \\ell$. Degree sum $10 + 9 + \\ell = 19 + \\ell = 8 + 2\\ell$, so $\\ell = 11$.",
+   "hint": "Write the handshake lemma with $\\ell$ unknown."
+  },
+  {
+   "level": "Core",
+   "q": "A convex polyhedron has $30$ edges and $12$ vertices. How many faces?",
+   "a": "$F = 2 - V + E = 2 - 12 + 30 = 20$ (the icosahedron)."
+  },
+  {
+   "level": "Core",
+   "q": "What is the largest number of edges of a simple planar graph with $20$ vertices?",
+   "a": "$3V - 6 = 54$, reached by any triangulation.",
+   "hint": "Use $E \\le 3V - 6$."
+  },
+  {
+   "level": "Core",
+   "q": "For which $n \\ge 3$ is the cycle $C_{n}$ bipartite?",
+   "a": "Exactly when $n$ is even; odd cycles cannot be 2-coloured."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many trails are needed to cover every edge of $K_{8}$ exactly once?",
+   "a": "Every degree is $7$, so all $8$ vertices are odd; $\\frac{8}{2} = 4$ trails.",
+   "hint": "Count odd vertices and halve."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that a planar graph with no triangles and $V \\ge 3$ has a vertex of degree at most $3$.",
+   "a": "Triangle-free planar gives $E \\le 2V - 4$, so the degree sum is at most $4V - 8 < 4V$. The average degree is below $4$, so some vertex has degree at most $3$.",
+   "hint": "Average degree $= \\frac{2E}{V}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the largest number of edges in a triangle-free graph on $11$ vertices? Describe a graph that achieves it.",
+   "a": "$\\lfloor \\frac{121}{4} \\rfloor = 30$, achieved by $K_{5,6}$ with $5 \\times 6 = 30$ edges."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that in any group of $10$ people there are $3$ mutual acquaintances or $4$ mutual strangers.",
+   "a": "Pick a person $v$ with $9$ others. If $v$ knows at least $4$, either two of those know each other (a triangle with $v$) or those $4$ are mutual strangers. Otherwise $v$ is a stranger to at least $6$; among $6$ people, $R(3,3) = 6$ gives $3$ acquaintances (done) or $3$ strangers, who with $v$ form $4$ strangers.",
+   "hint": "Split on whether $v$ knows at least $4$ people."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A graph on $n$ vertices has $\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor + 1$ edges. Prove that some edge lies in a triangle, and check the case $n = 4$ by hand.",
+   "a": "Mantel's theorem says a triangle-free graph has at most $\\lfloor \\frac{n^{2}}{4} \\rfloor$ edges, so this graph has a triangle and each of its edges lies in it. For $n = 4$: $5$ edges on $4$ vertices means $K_{4}$ minus one edge, which contains two triangles.",
+   "hint": "Contrapositive of Mantel."
+  }
+ ]
+}

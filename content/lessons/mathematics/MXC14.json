@@ -1,0 +1,347 @@
+{
+ "unit": "MXC14",
+ "title": "Generating functions I",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Read a counting answer as the coefficient of $x^{n}$ in a product",
+  "Use $\\frac{1}{1-x} = 1 + x + x^{2} + \\dots$ and $\\frac{1}{(1-x)^{k}}$",
+  "Count solutions of $a + b + c = n$ with upper bounds or parity conditions",
+  "Count ways to make change and other unlimited-supply problems",
+  "Solve recursions such as $a_{n} = 5a_{n-1} - 6a_{n-2}$ with partial fractions",
+  "Use shifting and dividing by 1 - x to manipulate sequences"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: expanding brackets, the binomial coefficients $\\binom{n}{k}$ and stars and bars from the counting units, and the sum of a geometric series $1 + r + r^{2} + \\dots + r^{m} = \\frac{1 - r^{m+1}}{1 - r}$. Partial fractions (splitting $\\frac{1}{(1-2x)(1-3x)}$ into simpler pieces) will be reviewed when we need them.\n\nThe big idea in one sentence: store a whole sequence of numbers $a_{0}, a_{1}, a_{2}, \\dots$ as the coefficients of one expression\n\n$$A(x) = a_{0} + a_{1}x + a_{2}x^{2} + a_{3}x^{3} + \\dots$$\n\ncalled the generating function of the sequence. The power of $x$ is just a label saying which term we are looking at; we usually never plug in a number for $x$. The magic is that natural operations on the expressions (multiplying, dividing) match natural operations on counting problems. A counting problem becomes \"find the coefficient of $x^{n}$ in this product\".\n\nQuick warm-up: the sequence $1, 3, 3, 1$ (row $3$ of Pascal's triangle) has generating function $1 + 3x + 3x^{2} + x^{3} = (1 + x)^{3}$. The whole row is packed into a short formula.\n\nHow the lesson fits: Markov chains gave recursions; generating functions solve recursions. The next unit (Generating functions II) uses these tools on partitions, roots of unity and probability.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the coefficient of $x^{2}$ in $(1 + x)^{5}$?",
+     "answer": "10",
+     "hint": "It is a binomial coefficient.",
+     "explain": "$\\binom{5}{2} = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Multiplying means combining choices",
+   "body": "Why does multiplying help count? When you expand a product of brackets, you choose one term from each bracket and multiply them; the exponents add. So the coefficient of $x^{n}$ counts the ways to choose one term from each bracket with exponents adding to $n$.\n\nDice. One die is $x + x^{2} + x^{3} + x^{4} + x^{5} + x^{6}$: one term for each face, the exponent is the face value. Two dice:\n\n$$(x + x^{2} + \\dots + x^{6})^{2}$$\n\nThe coefficient of $x^{7}$ counts the ways to choose a face from each die with total $7$, namely $(1,6), (2,5), \\dots, (6,1)$: it is $6$. So $6$ of the $36$ outcomes give $7$.\n\nThree dice: the coefficient of $x^{10}$ in $(x + \\dots + x^{6})^{3}$ is $27$, so the probability of a total of $10$ is $\\frac{27}{216} = \\frac{1}{8}$.\n\nDifferent objects get different brackets. Choosing $0$ or $1$ of each of $5$ different books: each book gives $(1 + x)$, and the coefficient of $x^{k}$ in $(1 + x)^{5}$ is the number of $k$-book selections, $\\binom{5}{k}$. That is the binomial theorem seen as counting.\n\nHow to remember it: \"one bracket per independent choice; the exponent records what that choice contributes\". Common slip: putting $1 = x^{0}$ in a bracket when \"nothing\" is not allowed (a die cannot show $0$), or leaving it out when it is allowed.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can two dice show a total of $4$?",
+     "answer": "3",
+     "hint": "Coefficient of $x^{4}$ in $(x + \\dots + x^{6})^{2}$.",
+     "explain": "$(1,3), (2,2), (3,1)$: $3$ ways."
+    },
+    {
+     "type": "mcq",
+     "q": "Which product has, as its coefficient of $x^{n}$, the number of ways to choose some of $3$ different apples and some of $2$ different pears with $n$ fruits in total?",
+     "choices": [
+      "$(1 + x)^{5}$",
+      "$(1 + x)^{3} + (1 + x)^{2}$",
+      "$(1 + 3x)(1 + 2x)$",
+      "$(x + x^{2})^{5}$"
+     ],
+     "answer": 0,
+     "explain": "Each of the $5$ different fruits is taken or not: $(1 + x)^{3}(1 + x)^{2} = (1 + x)^{5}$. A sum of brackets would mean choosing from one group or the other, not both."
+    }
+   ]
+  },
+  {
+   "heading": "3. The geometric series: unlimited supply",
+   "body": "If you may take any number of copies of an item, the bracket never ends: $1 + x + x^{2} + x^{3} + \\dots$. This infinite sum has a short name:\n\n$$\\frac{1}{1 - x} = 1 + x + x^{2} + x^{3} + \\dots$$\n\nWhy: multiply the right side by $1 - x$; everything cancels except $1$. (We treat this as an identity of formal power series; no question of convergence arises when we only compare coefficients.)\n\nVariants come for free. Replace $x$ by $x^{5}$: $\\frac{1}{1-x^{5}} = 1 + x^{5} + x^{10} + \\dots$, which is \"any number of $5$-cent coins\". Replace $x$ by $2x$: $\\frac{1}{1-2x} = 1 + 2x + 4x^{2} + \\dots$, so the coefficient of $x^{n}$ is $2^{n}$.\n\nMaking change. The number of ways to pay $20$ cents with coins of $1$, $5$ and $10$ cents is the coefficient of $x^{20}$ in\n\n$$\\frac{1}{(1 - x)(1 - x^{5})(1 - x^{10})}$$\n\nChoosing a term from each bracket is choosing how many of each coin. Listing by the number of dimes: two dimes ($1$ way); one dime and the other $10$ cents from pennies and nickels ($3$ ways); no dimes ($5$ ways). Total $9$.\n\nHow to remember it: \"unlimited supply means $\\frac{1}{1 - x^{\\text{size}}}$\". Common slip: using $\\frac{1}{1 - x}$ for a coin of value $5$; the exponent steps must match the value.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can you pay $17$ cents using $1$-cent and $5$-cent coins?",
+     "answer": "4",
+     "hint": "Coefficient of $x^{17}$ in $\\frac{1}{(1-x)(1-x^{5})}$: count the possible numbers of nickels.",
+     "explain": "$0$, $1$, $2$ or $3$ nickels, the rest pennies: $4$ ways."
+    }
+   ]
+  },
+  {
+   "heading": "4. Powers of the geometric series",
+   "body": "What is the coefficient of $x^{n}$ in $\\frac{1}{(1-x)^{k}}$? Write it as $k$ copies of $(1 + x + x^{2} + \\dots)$ multiplied together. A term $x^{n}$ arises from choosing exponents $e_{1} + e_{2} + \\dots + e_{k} = n$ with each $e_{i} \\ge 0$. That is exactly stars and bars, so\n\n$$\\frac{1}{(1 - x)^{k}} = \\sum_{n \\ge 0} \\binom{n + k - 1}{k - 1}x^{n}$$\n\nSmall cases: $\\frac{1}{(1-x)^{2}} = 1 + 2x + 3x^{2} + 4x^{3} + \\dots$ (coefficient $n + 1$), and $\\frac{1}{(1-x)^{3}} = 1 + 3x + 6x^{2} + 10x^{3} + \\dots$ (the triangular numbers $\\binom{n+2}{2}$).\n\nIllustration: the number of solutions of $a + b + c = 10$ in non-negative integers is the coefficient of $x^{10}$ in $\\frac{1}{(1-x)^{3}}$, which is $\\binom{12}{2} = 66$.\n\nTwo useful companions. Multiplying by $x$ shifts: $\\frac{x}{(1-x)^{2}} = x + 2x^{2} + 3x^{3} + \\dots = \\sum n x^{n}$. And $\\frac{x(1 + x)}{(1-x)^{3}} = \\sum n^{2}x^{n}$, which you can check by expanding: $x + 4x^{2} + 9x^{3} + 16x^{4} + \\dots$.\n\nHow to remember it: \"$k$ boxes, $n$ balls: $\\binom{n + k - 1}{k - 1}$\". Common slip: writing $\\binom{n + k}{k}$ or $\\binom{n + k - 1}{k}$; test with $k = 2$, where the answer must be $n + 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the coefficient of $x^{6}$ in $\\frac{1}{(1-x)^{4}}$?",
+     "answer": "84",
+     "hint": "$\\binom{n + k - 1}{k - 1}$ with $n = 6$, $k = 4$.",
+     "explain": "$\\binom{9}{3} = 84$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which generating function has coefficient $n$ in front of $x^{n}$ for every $n \\ge 0$?",
+     "choices": [
+      "$\\frac{1}{(1-x)^{2}}$",
+      "$\\frac{x}{(1-x)^{2}}$",
+      "$\\frac{x}{1-x}$",
+      "$\\frac{1}{1-2x}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{1}{(1-x)^{2}}$ has coefficients $n + 1$; multiplying by $x$ shifts them to give $n$. $\\frac{x}{1-x}$ has all coefficients $1$ from $x^{1}$ on."
+    }
+   ]
+  },
+  {
+   "heading": "5. Counting with restrictions",
+   "body": "Real problems add conditions: an upper limit, only even values, at least one. Each condition changes one bracket.\n\nUpper bounds. Solutions of $a + b + c = 10$ with $0 \\le a, b, c \\le 4$: each variable has bracket $1 + x + x^{2} + x^{3} + x^{4} = \\frac{1 - x^{5}}{1 - x}$, so we want the coefficient of $x^{10}$ in\n\n$$\\frac{(1 - x^{5})^{3}}{(1 - x)^{3}} = (1 - 3x^{5} + 3x^{10} - x^{15})\\sum_{n} \\binom{n+2}{2}x^{n}$$\n\nCollect the $x^{10}$ terms: $\\binom{12}{2} - 3\\binom{7}{2} + 3\\binom{2}{2} = 66 - 63 + 3 = 6$. This is inclusion-exclusion done automatically by the algebra.\n\nParity. Solutions of $a + b + c = 12$ with $a$ even and $b$ odd: brackets $\\frac{1}{1-x^{2}}$ for $a$, $\\frac{x}{1-x^{2}}$ for $b$ (odd numbers $1, 3, 5, \\dots$), and $\\frac{1}{1-x}$ for $c$. The coefficient of $x^{12}$ is $21$ (count it by hand: for each odd $b$, the remaining $12 - b$ splits as even $a$ plus $c$ in $\\frac{12 - b + 1}{2}$ ways; $6 + 5 + 4 + 3 + 2 + 1 = 21$).\n\nAt least one: a positive variable has bracket $x + x^{2} + \\dots = \\frac{x}{1-x}$.\n\nDice again: three dice totalling $13$ means $a + b + c = 13$ with $1 \\le a, b, c \\le 6$. Subtract $1$ from each to get values $0$ to $5$ with sum $10$: coefficient of $x^{10}$ in $\\frac{(1 - x^{6})^{3}}{(1 - x)^{3}}$, which is $\\binom{12}{2} - 3\\binom{6}{2} = 66 - 45 = 21$.\n\nHow to remember it: \"each condition is one bracket\". Common slip: in the expansion of $(1 - x^{5})^{3}$, dropping a term or its sign.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Three dice, total 13",
+     "prompt": "Use a generating function to count the ways three dice can total $13$.",
+     "steps": [
+      "Subtract $1$ from each die: values $0$ to $5$, total $10$.",
+      "Each die is $\\frac{1 - x^{6}}{1 - x}$, so we need the coefficient of $x^{10}$ in $(1 - 3x^{6} + 3x^{12} - x^{18})\\frac{1}{(1-x)^{3}}$.",
+      "Only $1$ and $-3x^{6}$ matter: $\\binom{12}{2} - 3\\binom{6}{2}$.",
+      "$66 - 45 = 21$ ways, out of $216$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many solutions does $a + b + c = 6$ have with $0 \\le a, b, c \\le 3$?",
+     "answer": "10",
+     "hint": "Coefficient of $x^{6}$ in $\\frac{(1-x^{4})^{3}}{(1-x)^{3}}$.",
+     "explain": "$\\binom{8}{2} - 3\\binom{4}{2} = 28 - 18 = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Solving recursions",
+   "body": "Generating functions turn a recursion into an equation for $A(x)$, which you solve with algebra.\n\nExample: $a_{0} = 1$, $a_{1} = 4$, and $a_{n} = 5a_{n-1} - 6a_{n-2}$ for $n \\ge 2$. The first terms are $1, 4, 14, 46, 146$. Let $A(x) = \\sum a_{n}x^{n}$. Then $A - 5xA + 6x^{2}A$ has coefficient $a_{n} - 5a_{n-1} + 6a_{n-2} = 0$ for $n \\ge 2$, and the low terms are $a_{0} = 1$ and $a_{1} - 5a_{0} = -1$. So\n\n$$A(x)(1 - 5x + 6x^{2}) = 1 - x, \\qquad A(x) = \\frac{1 - x}{(1 - 2x)(1 - 3x)}$$\n\nPartial fractions: find $P, Q$ with $\\frac{1 - x}{(1-2x)(1-3x)} = \\frac{P}{1 - 2x} + \\frac{Q}{1 - 3x}$. Then $1 - x = P(1 - 3x) + Q(1 - 2x)$. Put $x = \\frac{1}{2}$: $\\frac{1}{2} = -\\frac{1}{2}P$, so $P = -1$. Put $x = \\frac{1}{3}$: $\\frac{2}{3} = \\frac{1}{3}Q$, so $Q = 2$. Each piece is a geometric series, so\n\n$$a_{n} = 2 \\times 3^{n} - 2^{n}$$\n\nCheck: $a_{2} = 18 - 4 = 14$, $a_{3} = 54 - 8 = 46$.\n\nThe roots $2$ and $3$ are the roots of $t^{2} = 5t - 6$, the characteristic equation; generating functions explain where that shortcut comes from. The Fibonacci numbers work the same way: their generating function is $\\frac{x}{1 - x - x^{2}}$.\n\nHow to remember it: \"multiply, sum, solve for $A$, split, read off\". Common slip: forgetting the initial terms on the right side of the equation for $A$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A first-order recursion",
+     "prompt": "Solve $a_{0} = 0$, $a_{n} = 2a_{n-1} + 1$ with a generating function.",
+     "steps": [
+      "$A - 2xA = \\sum_{n \\ge 1} x^{n} = \\frac{x}{1-x}$ (the $+1$ for each $n \\ge 1$; $a_{0} = 0$).",
+      "So $A = \\frac{x}{(1-x)(1-2x)}$.",
+      "Partial fractions: $\\frac{x}{(1-x)(1-2x)} = \\frac{1}{1-2x} - \\frac{1}{1-x}$.",
+      "Read off $a_{n} = 2^{n} - 1$. Check: $0, 1, 3, 7, 15$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With $a_{0} = 1$, $a_{1} = 4$, $a_{n} = 5a_{n-1} - 6a_{n-2}$, find $a_{5}$.",
+     "answer": "454",
+     "hint": "Use $a_{n} = 2 \\times 3^{n} - 2^{n}$.",
+     "explain": "$2 \\times 243 - 32 = 486 - 32 = 454$; also $5 \\times 146 - 6 \\times 46 = 730 - 276 = 454$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Operations on sequences",
+   "body": "A few operations let you build new generating functions from old ones without starting again.\n\nShift: multiplying by $x$ moves every term one place later: $xA(x)$ is the generating function of $0, a_{0}, a_{1}, \\dots$.\n\nPartial sums: dividing by $1 - x$ turns a sequence into its running totals. Indeed $\\frac{A(x)}{1 - x} = A(x)(1 + x + x^{2} + \\dots)$, and the coefficient of $x^{n}$ is $a_{0} + a_{1} + \\dots + a_{n}$. Example: $\\frac{1}{1-x}$ is $1, 1, 1, \\dots$; dividing again gives $\\frac{1}{(1-x)^{2}}$, which is $1, 2, 3, \\dots$, the running totals.\n\nSum of squares: since $\\frac{x(1+x)}{(1-x)^{3}}$ generates $n^{2}$, the running totals $1^{2} + 2^{2} + \\dots + n^{2}$ are generated by $\\frac{x(1+x)}{(1-x)^{4}}$. The coefficient of $x^{n}$ is $\\binom{n+2}{3} + \\binom{n+1}{3}$, which for $n = 10$ is $220 + 165 = 385$.\n\nCompositions: an ordered sum of positive parts. One part is $\\frac{x}{1-x}$, and $k$ parts give $\\left(\\frac{x}{1-x}\\right)^{k}$. Adding over all $k \\ge 1$, a geometric series in $\\frac{x}{1-x}$, gives\n\n$$\\frac{\\frac{x}{1-x}}{1 - \\frac{x}{1-x}} = \\frac{x}{1 - 2x}$$\n\nso $n$ has $2^{n-1}$ compositions. For $n = 4$: $8$ (namely $4$, $3+1$, $1+3$, $2+2$, $2+1+1$, $1+2+1$, $1+1+2$, $1+1+1+1$).\n\nHow to remember it: \"times $x$ shifts; over $1 - x$ adds up\". Common slip: forgetting that dividing by $1 - x$ includes the current term in the total.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many compositions (ordered sums of positive integers) does $7$ have?",
+     "answer": "64",
+     "hint": "The generating function is $\\frac{x}{1-2x}$.",
+     "explain": "$2^{6} = 64$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Generating functions are a power tool in contests.\n\nAMC 10 and 12: dice sums, making change, and \"how many solutions with these limits\" problems. Even when you do not write the series, thinking \"one bracket per choice\" organises the count. Typical difficulty: middle to late problems.\n\nAIME: coefficient extraction with several restrictions, sums of the form $\\sum \\binom{n}{k}\\binom{m}{j - k}$ (product of two binomials), and recursions that you solve by partial fractions. Answers are often large, so a closed form such as $2 \\times 3^{n} - 2^{n}$ beats listing terms.\n\nOlympiad: generating functions prove identities (compare coefficients of two forms of the same series) and count compositions with restrictions. A famous kind of result: compositions of $n$ into odd parts are counted by Fibonacci numbers. The bracket for one odd part is $\\frac{x}{1-x^{2}}$, and summing over the number of parts gives\n\n$$\\frac{\\frac{x}{1-x^{2}}}{1 - \\frac{x}{1-x^{2}}} = \\frac{x}{1 - x - x^{2}}$$\n\nthe Fibonacci generating function. So $10$ has $F_{10} = 55$ compositions into odd parts.\n\nChecklist:\n1. One bracket per independent choice; the exponent is what the choice contributes.\n2. Simplify with $\\frac{1 - x^{m}}{1 - x}$ and $\\frac{1}{(1-x)^{k}}$.\n3. Expand only the small factor and collect the coefficient you need.\n4. Check the answer by listing a small case.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many compositions of $6$ use only odd parts?",
+     "answer": "8",
+     "hint": "They are counted by $F_{6}$.",
+     "explain": "$F_{6} = 8$: $1+1+1+1+1+1$, $3+1+1+1$ (and its $4$ arrangements), $3+3$, $5+1$, $1+5$. That is $1 + 4 + 1 + 2 = 8$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Including $x^{0}$ in a bracket when the choice cannot be zero (a die never shows $0$).",
+  "Using $\\frac{1}{1-x}$ for a coin of value $5$ instead of $\\frac{1}{1-x^{5}}$.",
+  "Misremembering the coefficient of $x^{n}$ in $\\frac{1}{(1-x)^{k}}$; test $k = 2$, which must give $n + 1$.",
+  "Forgetting the initial terms when turning a recursion into an equation for A(x).",
+  "Dropping a term or a sign when expanding a factor such as (1 - x^5)^3."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the coefficient of $x^{3}$ in $(1 + x)^{6}$ and say what it counts.",
+   "solution": "It is $\\binom{6}{3} = 20$: the number of ways to choose $3$ of $6$ different objects, since each object contributes $1$ (not chosen) or $x$ (chosen).",
+   "steps": [
+    "Each object is a bracket $(1 + x)$.",
+    "Coefficient of $x^{3}$ is $\\binom{6}{3}$.",
+    "$20$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Use generating functions to find the number of ways two dice total $7$.",
+   "solution": "The coefficient of $x^{7}$ in $(x + x^{2} + \\dots + x^{6})^{2}$ counts pairs of faces adding to $7$: $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$, so $6$.",
+   "steps": [
+    "One die: $x + \\dots + x^{6}$.",
+    "Two dice: square it.",
+    "Coefficient of $x^{7}$: $6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can you pay $20$ cents with $1$-, $5$- and $10$-cent coins?",
+   "solution": "Coefficient of $x^{20}$ in $\\frac{1}{(1-x)(1-x^{5})(1-x^{10})}$. Two dimes: $1$. One dime: $10$ cents in pennies and nickels, $3$ ways. No dime: $20$ cents in pennies and nickels, $5$ ways. Total $9$.",
+   "steps": [
+    "Write one bracket per coin.",
+    "Split by number of dimes.",
+    "$1 + 3 + 5 = 9$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many solutions does $a + b + c + d = 6$ have in non-negative integers?",
+   "solution": "Coefficient of $x^{6}$ in $\\frac{1}{(1-x)^{4}}$, which is $\\binom{9}{3} = 84$.",
+   "steps": [
+    "Four unlimited brackets.",
+    "Use $\\binom{n + k - 1}{k - 1}$.",
+    "$\\binom{9}{3} = 84$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many solutions does $a + b + c = 10$ have with $0 \\le a, b, c \\le 4$?",
+   "solution": "Coefficient of $x^{10}$ in $(1 - x^{5})^{3}(1 - x)^{-3}$: $\\binom{12}{2} - 3\\binom{7}{2} + 3\\binom{2}{2} = 66 - 63 + 3 = 6$. (They are the arrangements of $(4,4,2)$ and $(4,3,3)$: $3 + 3$.)",
+   "steps": [
+    "Bracket per variable: $\\frac{1 - x^{5}}{1 - x}$.",
+    "Expand $(1 - x^{5})^{3}$.",
+    "Collect the $x^{10}$ terms.",
+    "$6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the number of ways three dice can total $13$.",
+   "solution": "Shift each die down by $1$: values $0$ to $5$ with sum $10$. Coefficient of $x^{10}$ in $\\frac{(1-x^{6})^{3}}{(1-x)^{3}}$: $\\binom{12}{2} - 3\\binom{6}{2} = 66 - 45 = 21$.",
+   "steps": [
+    "Shift to sum $10$ with values $0$ to $5$.",
+    "Expand $(1 - x^{6})^{3}$.",
+    "$66 - 45 = 21$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $a_{0} = 1$, $a_{1} = 4$, $a_{n} = 5a_{n-1} - 6a_{n-2}$.",
+   "solution": "$A(x)(1 - 5x + 6x^{2}) = 1 - x$, so $A = \\frac{1 - x}{(1-2x)(1-3x)} = \\frac{2}{1-3x} - \\frac{1}{1-2x}$. Hence $a_{n} = 2 \\times 3^{n} - 2^{n}$.",
+   "steps": [
+    "Multiply the recursion by $x^{n}$ and sum.",
+    "$A = \\frac{1 - x}{(1-2x)(1-3x)}$.",
+    "Partial fractions: $P = -1$, $Q = 2$.",
+    "$a_{n} = 2 \\times 3^{n} - 2^{n}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many solutions does $a + b + c = 12$ have in non-negative integers with $a$ even and $b$ odd?",
+   "solution": "Generating function $\\frac{1}{1-x^{2}} \\times \\frac{x}{1-x^{2}} \\times \\frac{1}{1-x}$. Directly: for $b = 1, 3, 5, 7, 9, 11$ the remainder $11, 9, 7, 5, 3, 1$ splits as even $a$ plus $c$ in $6, 5, 4, 3, 2, 1$ ways. Total $21$.",
+   "steps": [
+    "Brackets for even, odd and any.",
+    "Fix $b$, count the even $a$.",
+    "$6 + 5 + 4 + 3 + 2 + 1 = 21$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that the number of compositions of $n$ into odd parts is $F_{n}$, and find it for $n = 10$.",
+   "solution": "One odd part: $\\frac{x}{1-x^{2}}$. Any number $k \\ge 1$ of parts: $\\sum_{k \\ge 1}\\left(\\frac{x}{1-x^{2}}\\right)^{k} = \\frac{x}{1 - x^{2} - x} = \\frac{x}{1 - x - x^{2}}$, the Fibonacci generating function. So the count is $F_{n}$, and for $n = 10$ it is $55$.",
+   "steps": [
+    "Bracket for one odd part.",
+    "Geometric series over the number of parts.",
+    "Simplify to $\\frac{x}{1-x-x^{2}}$.",
+    "$F_{10} = 55$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Use generating functions to find $1^{2} + 2^{2} + \\dots + 10^{2}$.",
+   "solution": "$\\sum n^{2}x^{n} = \\frac{x(1+x)}{(1-x)^{3}}$. Dividing by $1 - x$ gives running totals: $\\frac{x + x^{2}}{(1-x)^{4}}$. The coefficient of $x^{10}$ is $\\binom{9 + 3}{3} + \\binom{8 + 3}{3} = 220 + 165 = 385$.",
+   "steps": [
+    "Generating function of the squares.",
+    "Divide by $1 - x$ for partial sums.",
+    "Coefficient of $x^{10}$ in $\\frac{x}{(1-x)^{4}}$ is $\\binom{12}{3}$; in $\\frac{x^{2}}{(1-x)^{4}}$ it is $\\binom{11}{3}$.",
+    "$385$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Write the generating function for the sequence $1, 1, 1, 1, \\dots$ in closed form.",
+   "a": "$\\frac{1}{1-x}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the coefficient of $x^{5}$ in $\\frac{1}{1-2x}$.",
+   "a": "$2^{5} = 32$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the number of ways two dice total $9$.",
+   "a": "Coefficient of $x^{9}$ in $(x + \\dots + x^{6})^{2}$: $(3,6), (4,5), (5,4), (6,3)$, so $4$.",
+   "hint": "List the pairs."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions does $a + b + c = 9$ have in non-negative integers?",
+   "a": "$\\binom{11}{2} = 55$."
+  },
+  {
+   "level": "Core",
+   "q": "How many ways can you pay $25$ cents with $1$-, $5$- and $10$-cent coins?",
+   "a": "By number of dimes: $2$ dimes, $5$ cents left, $2$ ways; $1$ dime, $15$ left, $4$ ways; $0$ dimes, $25$ left, $6$ ways. Total $12$.",
+   "hint": "Split by the number of dimes."
+  },
+  {
+   "level": "Core",
+   "q": "Find the coefficient of $x^{4}$ in $(1 + x + x^{2})^{4}$.",
+   "a": "Count solutions of $a + b + c + d = 4$ with each value $0$, $1$ or $2$. Patterns: $(1,1,1,1)$ gives $1$; $(2,1,1,0)$ gives $12$; $(2,2,0,0)$ gives $6$. Total $19$.",
+   "hint": "Sort by how many $2$'s are used."
+  },
+  {
+   "level": "Core",
+   "q": "Find the number of ways three dice total $9$.",
+   "a": "Shift to values $0$ to $5$ with sum $6$: $\\binom{8}{2} - 3\\binom{2}{2} = 28 - 3 = 25$.",
+   "hint": "Shift each die down by $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $a_{0} = 0$, $a_{n} = 2a_{n-1} + 1$ and find $a_{10}$.",
+   "a": "$A = \\frac{x}{(1-x)(1-2x)} = \\frac{1}{1-2x} - \\frac{1}{1-x}$, so $a_{n} = 2^{n} - 1$ and $a_{10} = 1023$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ways can you pay $10$ cents with $1$-cent and $2$-cent coins?",
+   "a": "Coefficient of $x^{10}$ in $\\frac{1}{(1-x)(1-x^{2})}$: the number of $2$-cent coins is $0$ to $5$, so $6$ ways."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many solutions does $a + b + c = 10$ have with $1 \\le a, b, c \\le 5$?",
+   "a": "Shift: values $0$ to $4$ with sum $7$. $\\binom{9}{2} - 3\\binom{4}{2} = 36 - 18 = 18$.",
+   "hint": "Subtract $1$ from each variable first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Solve $a_{0} = 2$, $a_{1} = 5$, $a_{n} = 5a_{n-1} - 6a_{n-2}$.",
+   "a": "$A(1 - 5x + 6x^{2}) = 2 + (5 - 10)x = 2 - 5x$. Partial fractions: $\\frac{2 - 5x}{(1-2x)(1-3x)} = \\frac{P}{1-2x} + \\frac{Q}{1-3x}$; $x = \\frac{1}{2}$ gives $-\\frac{1}{2} = -\\frac{1}{2}P$, $P = 1$; $x = \\frac{1}{3}$ gives $\\frac{1}{3} = \\frac{1}{3}Q$, $Q = 1$. So $a_{n} = 2^{n} + 3^{n}$. Check $a_{2} = 13 = 25 - 12$.",
+   "hint": "Find the numerator from $a_{0}$ and $a_{1} - 5a_{0}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many compositions of $12$ use only the parts $1$ and $2$?",
+   "a": "Generating function $\\frac{1}{1 - x - x^{2}}$, whose coefficients are $1, 1, 2, 3, 5, \\dots = F_{n+1}$. For $n = 12$: $F_{13} = 233$.",
+   "hint": "Sum $(x + x^{2})^{k}$ over all $k \\ge 0$."
+  }
+ ]
+}

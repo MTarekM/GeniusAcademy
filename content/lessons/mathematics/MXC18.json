@@ -1,0 +1,360 @@
+{
+ "unit": "MXC18",
+ "title": "Challenge problems in counting",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Recognise when counting the complement is easier than counting directly",
+  "Count solutions of $x_{1} + \\dots + x_{k} = n$ with stars and bars, with and without lower or upper limits",
+  "Use inclusion-exclusion to count derangements and onto functions",
+  "Write a recursion for strings that avoid a pattern",
+  "Count paths that stay below a diagonal using $C_{n} = \\frac{1}{n + 1}\\binom{2n}{n}$",
+  "Prove identities by counting the same set in two ways"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basic tools from earlier counting units. The multiplication rule: if a task has stages with $a$ and then $b$ choices, there are $ab$ ways. Permutations: $n$ different objects can be lined up in $n!$ ways. Combinations: choosing $k$ objects from $n$, order not mattering, can be done in\n\n$$\\binom{n}{k} = \\frac{n!}{k!\\,(n - k)!}$$\n\nways. For example $\\binom{8}{3} = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$.\n\nThis unit is about hard problems, where the main difficulty is not the arithmetic but choosing the method. A contest counting problem usually yields to one of six moves: count directly, count the complement, find a bijection (a perfect matching with something easier to count), use inclusion-exclusion, set up a recursion, or count something in two ways. Each section trains one move, with a small numeric example you can check by hand.\n\nA habit to build now: always test your method on a tiny case you can list completely. If your formula says there are $6$ ways when $n = 3$, write out the $6$ ways. This catches most double counting and missing cases before they cost you a contest problem.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{10}{4}$.",
+     "answer": "210",
+     "hint": "$\\frac{10 \\times 9 \\times 8 \\times 7}{4 \\times 3 \\times 2 \\times 1}$.",
+     "explain": "$\\frac{5040}{24} = 210$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Counting the complement",
+   "body": "Words like \"at least one\" are a signal. Counting \"at least one\" directly means splitting into cases (exactly one, exactly two, ...), which is slow and easy to get wrong. The complement, \"none at all\", is usually a single product. Then\n\n$$\\text{wanted} = \\text{total} - \\text{unwanted}$$\n\nIllustration: how many three-digit numbers contain at least one even digit? Total three-digit numbers: $900$. The unwanted ones have every digit odd: $5$ choices ($1, 3, 5, 7, 9$) for each of the three places, so $5^{3} = 125$. Answer: $900 - 125 = 775$. Notice we did not need to worry that the first digit cannot be $0$ in the complement, because $0$ is even anyway. Always ask which restrictions survive in the complement.\n\nThe same idea works for \"not adjacent\". To seat $5$ people in a row with Ana and Ben not next to each other, count all $5! = 120$ seatings, and subtract those where they are adjacent. Glue Ana and Ben into one block: $4$ units give $4! = 24$ orders, and the block itself has $2$ orders, so $48$ adjacent seatings. Answer: $120 - 48 = 72$.\n\nHow to remember it: \"at least one\" means \"subtract none\". Common slip: subtracting a complement that was itself counted with the wrong restrictions, for example forgetting the leading digit rule when the excluded digit is not $0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many three-digit numbers contain at least one digit $5$?",
+     "answer": "252",
+     "hint": "Count three-digit numbers with no $5$: first digit has $8$ choices, others $9$.",
+     "explain": "No $5$: $8 \\times 9 \\times 9 = 648$. So $900 - 648 = 252$."
+    },
+    {
+     "type": "mcq",
+     "q": "In how many ways can $5$ people sit in a row if two particular people must NOT sit next to each other?",
+     "choices": [
+      "$48$",
+      "$96$",
+      "$72$",
+      "$60$"
+     ],
+     "answer": 2,
+     "explain": "All seatings: $120$. Adjacent: glue the pair, $4! \\times 2 = 48$. Not adjacent: $120 - 48 = 72$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Bijections: stars and bars",
+   "body": "A bijection is a perfect one-to-one matching between two sets, so they have the same size. The trick is to match a hard set with an easy one.\n\nClassic example: in how many ways can you write $x + y + z = 5$ with whole numbers $x, y, z \\ge 0$? Picture $5$ stars, and use $2$ bars to cut them into three groups. For instance $\\star\\star \\mid \\star \\mid \\star\\star$ means $(2, 1, 2)$, and $\\mid \\star\\star\\star\\star\\star \\mid$ means $(0, 5, 0)$. Every solution gives exactly one arrangement of $5$ stars and $2$ bars, and every arrangement gives a solution. So we count arrangements of $7$ symbols where we choose which $2$ are bars: $\\binom{7}{2} = 21$. In general:\n\n$$\\#\\{x_{1} + \\dots + x_{k} = n,\\; x_{i} \\ge 0\\} = \\binom{n + k - 1}{k - 1}$$\n\nIf every $x_{i} \\ge 1$, first give one to each variable: set $y_{i} = x_{i} - 1 \\ge 0$, so $y_{1} + \\dots + y_{k} = n - k$, giving $\\binom{n - 1}{k - 1}$.\n\nA second famous bijection: choosing $k$ numbers from $\\{1, \\dots, n\\}$ with no two consecutive. If the chosen numbers are $a_{1} < a_{2} < \\dots < a_{k}$, the numbers $a_{1}, a_{2} - 1, a_{3} - 2, \\dots, a_{k} - (k - 1)$ are distinct numbers from $1$ to $n - k + 1$, with no other restriction. So the count is $\\binom{n - k + 1}{k}$.\n\nCommon slip: mixing up the two formulas. Ask \"can a part be zero?\" before choosing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Stars and bars by hand",
+     "prompt": "Count the solutions of $a + b + c = 5$ in whole numbers $a, b, c \\ge 0$.",
+     "steps": [
+      "Draw $5$ stars and $2$ bars in a row: $7$ positions.",
+      "Each arrangement is one solution: the bars cut the stars into $a$, $b$, $c$.",
+      "Choose the $2$ bar positions out of $7$: $\\binom{7}{2} = 21$.",
+      "Check a corner: $(5, 0, 0)$ is $\\star\\star\\star\\star\\star \\mid\\mid$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many solutions does $x_{1} + x_{2} + x_{3} + x_{4} = 10$ have in positive integers?",
+     "answer": "84",
+     "hint": "Give each variable $1$ first, then use stars and bars on the remaining $6$.",
+     "explain": "$y_{1} + \\dots + y_{4} = 6$ with $y_{i} \\ge 0$: $\\binom{9}{3} = 84$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Inclusion-exclusion",
+   "body": "When you need to count things avoiding several bad properties, inclusion-exclusion organises the corrections. For two sets, $|A \\cup B| = |A| + |B| - |A \\cap B|$: adding $|A|$ and $|B|$ counts the overlap twice, so subtract it once. For three sets:\n\n$$|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$$\n\nIllustration: how many of $1, 2, \\dots, 1000$ are divisible by none of $2$, $3$, $5$? Multiples: $500$, $333$, $200$. Pairs: multiples of $6$, $10$, $15$: $166$, $100$, $66$. All three, multiples of $30$: $33$. Divisible by at least one: $1033 - 332 + 33 = 734$. So $1000 - 734 = 266$ avoid all three.\n\nTwo classic applications. Derangements: arrangements of $n$ letters in which no letter is in its own envelope. Let $A_{i}$ be \"letter $i$ is in place\". Then $|A_{i}| = (n - 1)!$, a pair fixes two letters, and so on, giving\n\n$$D_{n} = n! \\left( 1 - \\frac{1}{1!} + \\frac{1}{2!} - \\dots + \\frac{(-1)^{n}}{n!} \\right)$$\n\nso $D_{3} = 2$, $D_{4} = 9$, $D_{5} = 44$, $D_{6} = 265$. Onto functions: the number of ways to put $5$ different balls into $3$ different boxes with no box empty is $3^{5} - 3 \\times 2^{5} + 3 \\times 1^{5} = 243 - 96 + 3 = 150$.\n\nCommon slip: stopping after the first correction. The signs must alternate all the way to the intersection of every set.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many integers from $1$ to $100$ are divisible by $2$ or by $5$?",
+     "choices": [
+      "$70$",
+      "$50$",
+      "$40$",
+      "$60$"
+     ],
+     "answer": 3,
+     "explain": "$50 + 20 - 10 = 60$. The $10$ multiples of $10$ were counted twice."
+    },
+    {
+     "type": "check",
+     "q": "Five friends each bring a gift and each receives one gift, never their own. In how many ways can the gifts be handed out?",
+     "answer": "44",
+     "hint": "This is the derangement number $D_{5}$.",
+     "explain": "$D_{5} = 120\\left(1 - 1 + \\frac{1}{2} - \\frac{1}{6} + \\frac{1}{24} - \\frac{1}{120}\\right) = 60 - 20 + 5 - 1 = 44$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Recursions",
+   "body": "Some counts have no neat closed formula, but each case is built from smaller cases. Then you write a recursion and compute forward. The key move is to split on what happens at the end (or the start) of the object.\n\nIllustration: strings of length $n$ using letters $A$, $B$, $C$ with no two $A$'s next to each other. Let $a_{n}$ be the count. Look at the last letter.\n\n- If it is $B$ or $C$ ($2$ choices), the first $n - 1$ letters can be any good string: $2a_{n-1}$.\n- If it is $A$, the letter before must be $B$ or $C$ ($2$ choices), and the first $n - 2$ letters form any good string: $2a_{n-2}$.\n\n$$a_{n} = 2a_{n-1} + 2a_{n-2}$$\n\nStarting values: $a_{1} = 3$ and $a_{2} = 9 - 1 = 8$ (only $AA$ is bad). Then $a_{3} = 2 \\times 8 + 2 \\times 3 = 22$, $a_{4} = 2 \\times 22 + 2 \\times 8 = 60$, $a_{5} = 164$, $a_{6} = 448$.\n\nWhy it works: the cases \"ends in $B$ or $C$\" and \"ends in $A$\" do not overlap and together cover everything, and in each case the rest of the string is a smaller good string with no other condition. That independence is what you must check.\n\nCommon slip: wrong starting values. Always compute $a_{1}$ and $a_{2}$ by listing, and check $a_{3}$ by listing too if it is small.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $a_{n} = 2a_{n-1} + 2a_{n-2}$ with $a_{1} = 3$, $a_{2} = 8$, find $a_{4}$.",
+     "answer": "60",
+     "hint": "First find $a_{3}$.",
+     "explain": "$a_{3} = 16 + 6 = 22$ and $a_{4} = 44 + 16 = 60$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Double counting",
+   "body": "Double counting means counting one set in two different ways and setting the answers equal. It proves identities and solves problems where a direct count is awkward.\n\nIllustration: what is $\\sum_{k=0}^{n} k\\binom{n}{k}$? Count pairs (team, captain) where the team is any subset of $n$ people and the captain is a member. Way 1: pick a team of size $k$ ($\\binom{n}{k}$ ways) and a captain from it ($k$ ways), giving $\\sum k\\binom{n}{k}$. Way 2: pick the captain first ($n$ ways), then any subset of the other $n - 1$ people to join ($2^{n-1}$ ways). So\n\n$$\\sum_{k=0}^{n} k\\binom{n}{k} = n \\cdot 2^{n-1}$$\n\nFor $n = 5$: $0 + 5 + 20 + 30 + 20 + 5 = 80 = 5 \\times 16$.\n\nThe same idea solves \"incidence\" problems. Ten committees each have $6$ members, and each person sits on exactly $3$ committees. How many people? Count (person, committee) memberships: by committees $10 \\times 6 = 60$; by people $3p$. So $p = 20$. The handshake lemma from graph theory is the same trick with (vertex, edge) pairs.\n\nHow to remember it: \"find the pairs\". When a problem gives you two kinds of objects and a relation between them, count the related pairs both ways. Common slip: counting ordered pairs one way and unordered pairs the other.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=0}^{6} k\\binom{6}{k}$.",
+     "answer": "192",
+     "hint": "Use $n \\cdot 2^{n-1}$.",
+     "explain": "$6 \\times 2^{5} = 192$."
+    }
+   ]
+  },
+  {
+   "heading": "7. The reflection principle and Catalan numbers",
+   "body": "Walk on a grid from $(0, 0)$ to $(n, n)$ using unit steps right ($R$) and up ($U$). There are $\\binom{2n}{n}$ paths. How many never go above the diagonal $y = x$, that is, at every moment the number of $U$'s so far is at most the number of $R$'s?\n\nCount the bad paths. A bad path touches the line $y = x + 1$ somewhere. At the first such touch, reflect the rest of the path in that line (swap every later $R$ and $U$). The reflected path ends at $(n - 1, n + 1)$ instead of $(n, n)$. This reflection is a bijection between bad paths and all paths to $(n - 1, n + 1)$, of which there are $\\binom{2n}{n + 1}$. So\n\n$$C_{n} = \\binom{2n}{n} - \\binom{2n}{n + 1} = \\frac{1}{n + 1}\\binom{2n}{n}$$\n\nThese are the Catalan numbers: $1, 2, 5, 14, 42, 132, \\dots$ Illustration with $n = 4$: $\\binom{8}{4} - \\binom{8}{5} = 70 - 56 = 14$.\n\nThe same numbers count balanced bracket strings with $n$ pairs (an opening bracket is $R$, a closing one is $U$), ways to cut a convex polygon with $n + 2$ sides into triangles, and vote counts where one candidate is never behind.\n\nCommon slip: reflecting the whole path instead of only the part after the first bad touch. The start must stay fixed, or the bijection breaks.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many balanced strings can be made from $5$ pairs of brackets? (An example is $(()())()()$.)",
+     "choices": [
+      "$252$",
+      "$42$",
+      "$14$",
+      "$210$"
+     ],
+     "answer": 1,
+     "explain": "$C_{5} = \\frac{1}{6}\\binom{10}{5} = \\frac{252}{6} = 42$. Note $252 - 210 = 42$ too, by the reflection count."
+    },
+    {
+     "type": "reveal",
+     "title": "Reflection for n = 3",
+     "prompt": "Use the reflection principle to count paths from $(0, 0)$ to $(3, 3)$ that never go above $y = x$.",
+     "steps": [
+      "All paths: $\\binom{6}{3} = 20$.",
+      "Bad paths touch $y = x + 1$; reflect after the first touch.",
+      "They match paths to $(2, 4)$: $\\binom{6}{4} = 15$.",
+      "Good paths: $20 - 15 = 5 = C_{3}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: choosing the method",
+   "body": "In a contest, the biggest risk in counting is starting with the wrong method and running out of time. Spend one minute choosing. A checklist:\n\n- \"At least one\", \"not all\", \"not adjacent\": count the complement.\n- Identical objects into boxes, or sums of variables: stars and bars, adjusted for lower limits.\n- Several conditions to avoid, each easy to count alone: inclusion-exclusion.\n- \"No two consecutive\", \"never twice in a row\", strings avoiding a pattern: recursion, or a shifting bijection.\n- Paths that must stay on one side of a line, or balanced brackets: Catalan via reflection.\n- An identity or a hidden structure with two kinds of objects: double counting.\n\nMany AIME problems combine two moves. Example: the number of solutions of $x_{1} + x_{2} + x_{3} + x_{4} = 20$ with each $1 \\le x_{i} \\le 8$. Shift to $y_{i} = x_{i} - 1$, so $y_{1} + \\dots + y_{4} = 16$ with $0 \\le y_{i} \\le 7$. Stars and bars gives $\\binom{19}{3} = 969$ without the upper limit. Inclusion-exclusion removes cases with some $y_{i} \\ge 8$: subtract $4\\binom{11}{3} = 660$, add back $\\binom{4}{2}\\binom{3}{3} = 6$. Answer $315$.\n\nLevel guide: single-move problems appear on AMC 10/12. Two-move problems are typical of AIME (around problems 5 to 10). Olympiads ask you to prove a count or an inequality, where bijections and double counting dominate. Always check small cases, and always sanity-check that your answer is a whole number.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "No two consecutive",
+     "prompt": "In how many ways can you choose $3$ numbers from $1, 2, \\dots, 10$ with no two consecutive?",
+     "steps": [
+      "Write the chosen numbers as $a < b < c$ with gaps of at least $2$.",
+      "Map them to $a$, $b - 1$, $c - 2$: three different numbers from $1$ to $8$.",
+      "The map is reversible, so it is a bijection.",
+      "Answer: $\\binom{8}{3} = 56$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Counting 'at least one' by cases and double counting the cases with two or more.",
+  "Using $\\binom{n + k - 1}{k - 1}$ when the variables must be positive; then the count is $\\binom{n - 1}{k - 1}$.",
+  "Stopping inclusion-exclusion after subtracting the pairs, without adding back the triple overlap.",
+  "Writing a recursion whose cases overlap, or whose starting values were never checked by listing.",
+  "In the reflection principle, reflecting the whole path instead of only the part after the first bad touch."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many three-digit numbers have at least one digit equal to $5$?",
+   "solution": "There are $900$ three-digit numbers. Those with no $5$: first digit from $1$ to $9$ except $5$ ($8$ choices), the other two from $10$ digits except $5$ ($9$ each), so $648$. Answer: $900 - 648 = 252$.",
+   "steps": [
+    "Total: $900$.",
+    "No $5$: $8 \\times 9 \\times 9 = 648$.",
+    "$900 - 648 = 252$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many solutions does $a + b + c = 7$ have in whole numbers $a, b, c \\ge 0$?",
+   "solution": "Stars and bars: $7$ stars and $2$ bars, $9$ positions, choose the bars: $\\binom{9}{2} = 36$.",
+   "steps": [
+    "$n = 7$, $k = 3$.",
+    "$\\binom{n + k - 1}{k - 1} = \\binom{9}{2}$.",
+    "$36$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many integers from $1$ to $1000$ are divisible by none of $2$, $3$, $5$?",
+   "solution": "Singles: $500 + 333 + 200 = 1033$. Pairs: $166 + 100 + 66 = 332$. Triple: $33$. Union: $1033 - 332 + 33 = 734$. Answer: $1000 - 734 = 266$.",
+   "steps": [
+    "Count multiples of $2, 3, 5$.",
+    "Subtract multiples of $6, 10, 15$.",
+    "Add multiples of $30$.",
+    "Subtract the union from $1000$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many shortest grid paths from $(0, 0)$ to $(6, 4)$ pass through $(3, 2)$?",
+   "solution": "To $(3, 2)$: $5$ steps, $2$ of them up, $\\binom{5}{2} = 10$. From $(3, 2)$ to $(6, 4)$: again $3$ right and $2$ up, $10$. Multiply: $100$.",
+   "steps": [
+    "Split the path at $(3, 2)$.",
+    "First part: $\\binom{5}{2} = 10$.",
+    "Second part: $\\binom{5}{2} = 10$.",
+    "$10 \\times 10 = 100$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Five letters are put into five addressed envelopes at random. In how many ways does no letter reach the right envelope?",
+   "solution": "This is $D_{5} = 5! - \\binom{5}{1}4! + \\binom{5}{2}3! - \\binom{5}{3}2! + \\binom{5}{4}1! - 1 = 120 - 120 + 60 - 20 + 5 - 1 = 44$.",
+   "steps": [
+    "Let $A_{i}$ be letter $i$ correct.",
+    "Intersections of $j$ sets: $(5 - j)!$ each, $\\binom{5}{j}$ of them.",
+    "Alternate signs.",
+    "$44$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can $4$ numbers be chosen from $1, 2, \\dots, 15$ with no two consecutive?",
+   "solution": "With $a_{1} < a_{2} < a_{3} < a_{4}$, the numbers $a_{1}, a_{2} - 1, a_{3} - 2, a_{4} - 3$ are any $4$ distinct numbers from $1$ to $12$. So $\\binom{12}{4} = 495$.",
+   "steps": [
+    "Shift the $i$th number down by $i - 1$.",
+    "Range becomes $1$ to $15 - 3 = 12$.",
+    "$\\binom{12}{4} = 495$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can $6$ different balls be put into $3$ different boxes with no box empty?",
+   "solution": "All placements: $3^{6} = 729$. Some box empty: subtract $3 \\times 2^{6} = 192$, add back $3 \\times 1^{6} = 3$ for two empty boxes. Answer: $729 - 192 + 3 = 540$.",
+   "steps": [
+    "Total $3^{6}$.",
+    "Subtract one box empty: $3 \\times 2^{6}$.",
+    "Add two boxes empty: $3$.",
+    "$540$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many strings of length $6$ from $\\{A, B, C\\}$ have no two adjacent $A$'s?",
+   "solution": "With $a_{n} = 2a_{n-1} + 2a_{n-2}$, $a_{1} = 3$, $a_{2} = 8$: $a_{3} = 22$, $a_{4} = 60$, $a_{5} = 164$, $a_{6} = 2 \\times 164 + 2 \\times 60 = 448$.",
+   "steps": [
+    "Split on the last letter.",
+    "$a_{n} = 2a_{n-1} + 2a_{n-2}$.",
+    "Starting values $3$ and $8$.",
+    "Compute up to $a_{6} = 448$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many solutions does $x_{1} + x_{2} + x_{3} + x_{4} = 20$ have with every $x_{i}$ an integer from $1$ to $8$?",
+   "solution": "Put $y_{i} = x_{i} - 1$, so $y_{1} + \\dots + y_{4} = 16$ with $0 \\le y_{i} \\le 7$. Without the upper limit: $\\binom{19}{3} = 969$. If $y_{1} \\ge 8$, write $y_{1} = 8 + z$: the sum becomes $8$, giving $\\binom{11}{3} = 165$; times $4$ variables gives $660$. Two variables at least $8$: the sum becomes $0$, one solution, $\\binom{4}{2} = 6$ pairs. Three is impossible. Answer: $969 - 660 + 6 = 315$.",
+   "steps": [
+    "Shift to $y_{i} \\ge 0$, sum $16$.",
+    "Stars and bars: $969$.",
+    "Subtract $4 \\times 165 = 660$.",
+    "Add back $6$.",
+    "$315$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For every non-empty subset of $\\{1, 2, \\dots, 10\\}$ write down its largest element. Find the sum of all these numbers.",
+   "solution": "Double count by the largest element. The number $k$ is the largest element of exactly $2^{k-1}$ subsets (any subset of $\\{1, \\dots, k - 1\\}$ together with $k$). So the sum is $\\sum_{k=1}^{10} k \\cdot 2^{k-1}$. Using $\\sum_{k=1}^{n} k \\cdot 2^{k-1} = (n - 1)2^{n} + 1$, this is $9 \\times 1024 + 1 = 9217$.",
+   "steps": [
+    "Group subsets by their largest element $k$.",
+    "$k$ is largest in $2^{k-1}$ subsets.",
+    "Sum $= \\sum k \\cdot 2^{k-1}$.",
+    "$(n - 1)2^{n} + 1 = 9217$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many four-digit numbers contain at least one digit $0$?",
+   "a": "Four-digit numbers: $9000$. With no $0$: $9^{4} = 6561$. Answer $9000 - 6561 = 2439$.",
+   "hint": "Count the complement: no zeros at all."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many solutions does $x + y + z + w = 6$ have in whole numbers $\\ge 0$?",
+   "a": "$\\binom{9}{3} = 84$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many shortest grid paths go from $(0, 0)$ to $(5, 5)$?",
+   "a": "Choose which $5$ of the $10$ steps go up: $\\binom{10}{5} = 252$."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions does $a + b + c = 12$ have in positive integers?",
+   "a": "$\\binom{11}{2} = 55$.",
+   "hint": "Give each variable $1$ first."
+  },
+  {
+   "level": "Core",
+   "q": "How many integers from $1$ to $500$ are divisible by $3$ or $7$?",
+   "a": "$166 + 71 - 23 = 214$.",
+   "hint": "Subtract the multiples of $21$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the number of derangements of $6$ objects.",
+   "a": "$D_{6} = 720 - 720 + 360 - 120 + 30 - 6 + 1 = 265$."
+  },
+  {
+   "level": "Core",
+   "q": "Twelve clubs each have $5$ members, and every student belongs to exactly $3$ clubs. How many students are there?",
+   "a": "Count (student, club) pairs: $12 \\times 5 = 60 = 3s$, so $s = 20$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can $5$ numbers be chosen from $1$ to $20$ with no two consecutive?",
+   "a": "$\\binom{20 - 5 + 1}{5} = \\binom{16}{5} = 4368$.",
+   "hint": "Shift the $i$th number down by $i - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can $5$ different books be given to $3$ students so that each student gets at least one?",
+   "a": "$3^{5} - 3 \\times 2^{5} + 3 = 243 - 96 + 3 = 150$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use the reflection principle to count paths from $(0, 0)$ to $(5, 5)$ that never go above $y = x$.",
+   "a": "$\\binom{10}{5} - \\binom{10}{6} = 252 - 210 = 42$.",
+   "hint": "Bad paths match paths to $(4, 6)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For every non-empty subset of $\\{1, 2, \\dots, 8\\}$ write its largest element. Find the sum.",
+   "a": "$\\sum_{k=1}^{8} k \\cdot 2^{k-1} = 7 \\times 256 + 1 = 1793$.",
+   "hint": "The number $k$ is largest in $2^{k-1}$ subsets."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many subsets of $\\{1, 2, \\dots, 10\\}$ (including the empty set) contain no two consecutive numbers?",
+   "a": "Let $s_{n}$ be the count. Either $n$ is not used ($s_{n-1}$) or it is used and $n - 1$ is not ($s_{n-2}$). With $s_{1} = 2$, $s_{2} = 3$ this gives Fibonacci numbers: $s_{n} = F_{n+2}$, so $s_{10} = F_{12} = 144$.",
+   "hint": "Split on whether $10$ is in the subset."
+  }
+ ]
+}

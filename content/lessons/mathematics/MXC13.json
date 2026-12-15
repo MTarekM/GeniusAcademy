@@ -1,0 +1,361 @@
+{
+ "unit": "MXC13",
+ "title": "Events with states (Markov chains)",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Draw a state diagram and write the transition probabilities for a process",
+  "Compute the probability of being in each state after a few steps",
+  "Solve hitting-probability problems such as the fair gambler's ruin, with answer $\\frac{i}{N}$",
+  "Find expected waiting times, for example $6$ flips on average to see two heads in a row",
+  "Solve the balance equations for the long-run distribution",
+  "Use symmetry to merge states and shrink a problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need basic probability: probabilities of independent events multiply, probabilities of separate cases add, and the expected value of a random number is the average you would get over many repetitions. You also need to solve small systems of linear equations, two or three unknowns.\n\nHere is the kind of question this unit answers. A frog sits on one of three lily pads. Every second it jumps to one of the other two pads, each with probability $\\frac{1}{2}$. Where is it likely to be after $5$ jumps? How long until it first returns? The frog's whole future depends only on which pad it is on now, not on how it got there. A process with this property is called a Markov chain, and the possible situations (here, the pads) are its states.\n\nQuick warm-up: after one jump the frog is certainly not on its starting pad, so the probability of being back is $0$. After two jumps it is back with probability $\\frac{1}{2}$: the second jump goes back to the start or to the third pad, equally likely.\n\nThe big method of the unit is first-step analysis: write an unknown for each state, look at what can happen in one step, and get equations. Almost every contest problem about \"expected number of moves\" or \"probability of reaching here before there\" falls to it. Coins, dice, random walks and games all fit. One idea per section, each with a check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A fair coin is flipped until the first head. What is the probability that this takes exactly $3$ flips?",
+     "answer": "1/8",
+     "hint": "You need tails, tails, heads.",
+     "explain": "$\\frac{1}{2} \\times \\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{8}$.",
+     "accept": [
+      "0.125"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. States and transitions",
+   "body": "To set up a Markov chain, answer two questions. What are the states? What is the probability of moving from each state to each other state in one step? These numbers are the transition probabilities. From any state, the probabilities of all possible next states add up to $1$.\n\nExample: weather in a small town has two states, Sunny (S) and Rainy (R). After a sunny day, the next day is sunny with probability $0.8$ and rainy with probability $0.2$. After a rainy day, it is sunny with probability $0.4$ and rainy with probability $0.6$. Draw two circles labelled S and R, with arrows S to S ($0.8$), S to R ($0.2$), R to S ($0.4$), R to R ($0.6$). That drawing is the state diagram.\n\nYou can also store the numbers in a table, called the transition matrix, where the row is \"from\" and the column is \"to\":\n\n$$\\begin{pmatrix} 0.8 & 0.2 \\\\ 0.4 & 0.6 \\end{pmatrix}$$\n\nEach row adds to $1$. To find the probability of a particular path, multiply along the arrows: Sunny, then Sunny, then Rainy has probability $0.8 \\times 0.2 = 0.16$ (given that we start sunny).\n\nChoosing states well is the key skill. The state must contain everything that matters for the future. For \"flip a coin until two heads in a row\", the states are \"no progress\" and \"just flipped one head\"; the exact history beyond that is irrelevant.\n\nCommon slip: arrows out of a state that do not add to $1$, usually because the \"stay where you are\" arrow was forgotten.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the weather chain, what is the probability that the next two days are both rainy, given today is sunny?",
+     "choices": [
+      "$0.12$",
+      "$0.04$",
+      "$0.2$",
+      "$0.36$"
+     ],
+     "answer": 0,
+     "explain": "Sunny to Rainy is $0.2$, then Rainy to Rainy is $0.6$: $0.2 \\times 0.6 = 0.12$."
+    },
+    {
+     "type": "check",
+     "q": "For the frog on three pads (jumping to one of the other two pads with probability $\\frac{1}{2}$ each), how many states does the chain have?",
+     "answer": "3",
+     "hint": "Each pad is a state.",
+     "explain": "The frog's position is all that matters, so there are $3$ states."
+    }
+   ]
+  },
+  {
+   "heading": "3. Following the probabilities step by step",
+   "body": "Instead of one path, we often want the probability of being in each state after $n$ steps. Keep a list of these probabilities, called the distribution, and update it one step at a time.\n\nThe update rule: the new probability of a state is the sum, over all states, of (old probability of that state) times (probability of moving from it to our state).\n\nWeather, starting sunny on Monday, so Monday's distribution is S $1$, R $0$.\n\nTuesday: S $= 1 \\times 0.8 = 0.8$, R $= 0.2$.\n\nWednesday: S $= 0.8 \\times 0.8 + 0.2 \\times 0.4 = 0.64 + 0.08 = 0.72$, R $= 0.28$.\n\nThursday: S $= 0.72 \\times 0.8 + 0.28 \\times 0.4 = 0.576 + 0.112 = 0.688$.\n\nThe numbers drift towards a limit; section 6 finds it.\n\nThe frog on three pads: let $p_{n}$ be the probability of being on the starting pad after $n$ jumps. To be back at step $n + 1$, the frog must be elsewhere at step $n$ (probability $1 - p_{n}$) and then choose the start (probability $\\frac{1}{2}$):\n\n$$p_{n+1} = \\frac{1}{2}(1 - p_{n})$$\n\nSo $p_{0} = 1$, $p_{1} = 0$, $p_{2} = \\frac{1}{2}$, $p_{3} = \\frac{1}{4}$, $p_{4} = \\frac{3}{8}$, $p_{5} = \\frac{5}{16}$. Merging the two other pads into one state \"away\" turned a $3$-state problem into a one-line recursion.\n\nHow to remember it: \"where could I have come from?\" Common slip: adding transition probabilities without multiplying by the probability of having been in the earlier state.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For the frog on three pads, find $p_{6}$, the probability of being on the starting pad after $6$ jumps.",
+     "answer": "11/32",
+     "hint": "Use $p_{6} = \\frac{1}{2}(1 - p_{5})$ with $p_{5} = \\frac{5}{16}$.",
+     "explain": "$\\frac{1}{2} \\times \\frac{11}{16} = \\frac{11}{32}$.",
+     "accept": [
+      "0.34375"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Three days ahead",
+     "prompt": "In the weather chain, today is rainy. Find the probability that it is sunny two days from now.",
+     "steps": [
+      "Tomorrow: S $0.4$, R $0.6$.",
+      "Two days: S $= 0.4 \\times 0.8 + 0.6 \\times 0.4$.",
+      "$= 0.32 + 0.24 = 0.56$.",
+      "Check: R $= 0.4 \\times 0.2 + 0.6 \\times 0.6 = 0.44$, and $0.56 + 0.44 = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Reaching one state before another",
+   "body": "Some states end the process: once you get there, you stay. They are called absorbing states. A typical question: starting from state $i$, what is the probability of being absorbed at A rather than at B?\n\nFirst-step analysis. Let $p_{i}$ be the answer starting from state $i$. Then $p_{A} = 1$, $p_{B} = 0$, and for every other state, $p_{i}$ is the average of the $p$ values of the next states, weighted by the transition probabilities. That is because after one step the process simply restarts from the new state.\n\nThe classic case is the gambler's ruin. A player has $i$ tokens and plays a fair game: each round she wins a token or loses a token, each with probability $\\frac{1}{2}$. She stops at $0$ tokens or at $N$ tokens. Then\n\n$$p_{i} = \\frac{1}{2}p_{i-1} + \\frac{1}{2}p_{i+1}$$\n\nso each value is the average of its neighbours, and the values go up in equal steps from $p_{0} = 0$ to $p_{N} = 1$. Hence\n\n$$p_{i} = \\frac{i}{N}$$\n\nStarting with $3$ tokens and aiming for $10$, the chance of success is $\\frac{3}{10}$.\n\nIf the game is unfair the steps are not equal, but the method is the same. With win probability $\\frac{2}{3}$, start $1$, stop at $0$ or $3$: $p_{1} = \\frac{2}{3}p_{2}$ and $p_{2} = \\frac{2}{3} + \\frac{1}{3}p_{1}$. Substituting, $p_{1} = \\frac{4}{9} + \\frac{2}{9}p_{1}$, so $p_{1} = \\frac{4}{7}$.\n\nHow to remember it: \"one step, then start again\". Common slip: forgetting the boundary values $p_{A} = 1$ and $p_{B} = 0$, without which the equations have no unique solution.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A fair game as above: start with $4$ tokens, stop at $0$ or $10$. What is the probability of reaching $10$?",
+     "answer": "2/5",
+     "hint": "Use $p_{i} = \\frac{i}{N}$.",
+     "explain": "$\\frac{4}{10} = \\frac{2}{5}$.",
+     "accept": [
+      "0.4",
+      "4/10"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "A coin is flipped until either HH or TH appears as two consecutive flips. What is the probability that HH appears first?",
+     "choices": [
+      "$\\frac{1}{2}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{1}{4}$",
+      "$\\frac{3}{4}$"
+     ],
+     "answer": 2,
+     "explain": "If a T ever appears, the next H completes TH before any HH can occur (an HH would need an H just before, and that H would follow the T). So HH wins only if the first two flips are HH: probability $\\frac{1}{4}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Expected waiting times",
+   "body": "The same first-step idea finds expected times. Let $E_{i}$ be the expected number of further steps to reach the target from state $i$. The target has $E = 0$. For any other state, one step is spent, and then the process restarts from the next state:\n\n$$E_{i} = 1 + \\sum_{j} (\\text{probability } i \\to j) \\times E_{j}$$\n\nExample: flip a fair coin until you see two heads in a row. States: $a$ = \"no progress\" (start, or last flip was tails), $b$ = \"last flip was a head\". From $a$: heads moves to $b$, tails stays at $a$. From $b$: heads finishes, tails goes back to $a$. So\n\n$$a = 1 + \\frac{1}{2}a + \\frac{1}{2}b, \\qquad b = 1 + \\frac{1}{2}a$$\n\nSubstituting the second into the first: $a = 1 + \\frac{1}{2}a + \\frac{1}{2} + \\frac{1}{4}a$, so $\\frac{1}{4}a = \\frac{3}{2}$ and $a = 6$. On average it takes $6$ flips.\n\nCompare with HT: first wait for a head ($2$ flips on average), then wait for a tail ($2$ more), total $4$. HT is quicker because a failed attempt at HT (an extra H) still leaves you one step away, while a failed attempt at HH throws you back to the start.\n\nA simpler case to keep in mind: waiting for an event of probability $p$ each step takes $\\frac{1}{p}$ steps on average. A six on a die: $6$ rolls.\n\nHow to remember it: \"pay one step, then average\". Common slip: forgetting the $+1$ for the step just taken.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the method above, what is the expected number of fair coin flips until three heads in a row appear?",
+     "answer": "14",
+     "hint": "States: $0$, $1$ or $2$ heads in a row so far. $E_{2} = 1 + \\frac{1}{2}E_{0}$, $E_{1} = 1 + \\frac{1}{2}E_{0} + \\frac{1}{2}E_{2}$, $E_{0} = 1 + \\frac{1}{2}E_{0} + \\frac{1}{2}E_{1}$.",
+     "explain": "Solving gives $E_{0} = 14$, $E_{1} = 12$, $E_{2} = 8$."
+    },
+    {
+     "type": "reveal",
+     "title": "Expected time to roll two sixes in a row",
+     "prompt": "A fair die is rolled until two consecutive sixes appear. Find the expected number of rolls.",
+     "steps": [
+      "States: $a$ = no progress, $b$ = last roll was a six.",
+      "$a = 1 + \\frac{5}{6}a + \\frac{1}{6}b$ and $b = 1 + \\frac{5}{6}a$.",
+      "Substitute: $a = 1 + \\frac{5}{6}a + \\frac{1}{6} + \\frac{5}{36}a$, so $\\frac{1}{36}a = \\frac{7}{6}$.",
+      "$a = 42$ rolls on average."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The long run: stationary distributions",
+   "body": "In section 3 the chance of sun drifted: $1$, $0.8$, $0.72$, $0.688$, and so on. Where does it settle? In the long run the distribution stops changing: if today's chances are $\\pi_{S}$ and $\\pi_{R}$, tomorrow's are the same. Such a distribution is called stationary.\n\nThe quickest way to find it is the balance idea: in the long run, the flow from S to R equals the flow from R to S. The flow from S to R is $\\pi_{S} \\times 0.2$ and the flow from R to S is $\\pi_{R} \\times 0.4$. So\n\n$$0.2\\,\\pi_{S} = 0.4\\,\\pi_{R}$$\n\ngiving $\\pi_{S} = 2\\pi_{R}$. Together with $\\pi_{S} + \\pi_{R} = 1$: $\\pi_{S} = \\frac{2}{3}$ and $\\pi_{R} = \\frac{1}{3}$. In the long run two days out of three are sunny, whatever the weather was on Monday. Check: $0.688$ is already close to $0.667$.\n\nFor a random walk on a graph (at each step move to a random neighbour), the stationary probability of a vertex is proportional to its number of neighbours. On a path A, B, C (B is joined to both ends), the walker spends $\\frac{1}{4}$ of the time at A, $\\frac{1}{2}$ at B and $\\frac{1}{4}$ at C.\n\nA useful consequence: the expected time to return to a state is $\\frac{1}{\\pi}$ for that state. On the frog's three pads, each pad has $\\pi = \\frac{1}{3}$, so the frog takes $3$ jumps on average to return.\n\nHow to remember it: \"in the long run, what goes out comes in\". Common slip: forgetting the condition that the probabilities add to $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A chain has two states S and R with S to R probability $0.1$ and R to S probability $0.3$. What is the long-run probability of S?",
+     "answer": "3/4",
+     "hint": "Balance: $0.1\\pi_{S} = 0.3\\pi_{R}$.",
+     "explain": "$\\pi_{S} = 3\\pi_{R}$ and $\\pi_{S} + \\pi_{R} = 1$, so $\\pi_{S} = \\frac{3}{4}$.",
+     "accept": [
+      "0.75"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Symmetry: merging states",
+   "body": "Big chains become small when you group states that behave the same way. The rule: you may merge states if, from each of them, the probabilities of moving into each group are the same.\n\nExample: a bug walks on the corners of a cube, moving along a random edge each second. How long, on average, to reach the opposite corner? The cube has $8$ corners, but only the distance from the target matters: $0$, $1$, $2$ or $3$ edges away. Start at distance $3$.\n\nMeasure the distance $d$ from the starting corner, so the start is $d = 0$ and the target is $d = 3$. From $d = 0$, all $3$ edges lead to $d = 1$. From $d = 1$, one edge leads back to $d = 0$ and two lead on to $d = 2$. From $d = 2$, two edges lead back to $d = 1$ and one reaches the target. Every corner at the same distance has exactly the same choices, which is why we may merge them. So\n\n$$E_{0} = 1 + E_{1}, \\quad E_{1} = 1 + \\tfrac{1}{3}E_{0} + \\tfrac{2}{3}E_{2}, \\quad E_{2} = 1 + \\tfrac{2}{3}E_{1}$$\n\nSolving: $E_{2} = 7$, $E_{1} = 9$, $E_{0} = 10$. Eight states became four, and the answer is $10$ moves.\n\nThe same trick gave the frog recursion in section 3 (merge the two other pads into \"away\"). In the coupon problem, buying cereal boxes with one of $3$ equally likely toys inside, the state is just how many different toys you have; the waiting times are $1$, then $\\frac{3}{2}$, then $3$, total $\\frac{11}{2}$ boxes.\n\nHow to remember it: \"keep only what the future cares about\". Common slip: merging states whose futures are actually different.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A walker moves on the corners of a square, each step to one of the two neighbouring corners with probability $\\frac{1}{2}$. What is the expected number of steps to reach the opposite corner?",
+     "answer": "4",
+     "hint": "Distances $0, 1, 2$: $E_{0} = 1 + E_{1}$ and $E_{1} = 1 + \\frac{1}{2}E_{0}$.",
+     "explain": "$E_{1} = 1 + \\frac{1}{2}(1 + E_{1})$ gives $E_{1} = 3$ and $E_{0} = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Markov-chain thinking is everywhere in AMC, AIME and olympiad probability, even though the words \"Markov chain\" never appear.\n\nAMC 10 and 12: random walks on small shapes (triangle, square, cube), games where players alternate until someone succeeds, and \"expected number of flips until a pattern\". Usually two or three states and a two-line computation.\n\nAIME: the same ideas with more states or a twist, for example the probability that a walk on a polygon returns after exactly $n$ steps (answer as a fraction in lowest terms), or a game where a token moves on a board. A recursion like $p_{n+1} = \\frac{1}{2}(1 - p_{n})$ and a formula for $p_{n}$ are typical. For a walk on a tetrahedron (move to one of the other $3$ corners), $p_{n+1} = \\frac{1}{3}(1 - p_{n})$, which gives $p_{n} = \\frac{1}{4} + \\frac{3}{4}\\left(-\\frac{1}{3}\\right)^{n}$; for $n = 4$ that is $\\frac{7}{27}$.\n\nOlympiad: proofs that a game ends with probability $1$, or that some expected value is an integer, and problems that need a clever choice of states or a potential function (an amount that changes by a known average each step).\n\nThe checklist:\n1. Choose states that hold everything the future depends on; merge by symmetry.\n2. Write one equation per state: hitting probabilities average, expected times average plus one.\n3. Fix the boundary values (absorbing states).\n4. Solve, then sanity-check (probabilities between $0$ and $1$; times at least the minimum possible).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A token walks on the corners of a tetrahedron, each step to one of the other $3$ corners at random. What is the probability it is back at its starting corner after $3$ steps?",
+     "answer": "2/9",
+     "hint": "Use $p_{n+1} = \\frac{1}{3}(1 - p_{n})$ with $p_{0} = 1$.",
+     "explain": "$p_{1} = 0$, $p_{2} = \\frac{1}{3}$, $p_{3} = \\frac{1}{3} \\times \\frac{2}{3} = \\frac{2}{9}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the +1 for the step just taken when writing expected-time equations.",
+  "Leaving out the boundary values (absorbing states), so the equations do not determine the answer.",
+  "Choosing states that forget something the future depends on, such as how many heads in a row you already have.",
+  "Merging states whose futures are not actually the same.",
+  "Out-arrows from a state that do not add up to 1, usually because a stay-put arrow was forgotten."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In the weather chain (S to S $0.8$, R to S $0.4$), today is sunny. What is the probability that tomorrow is sunny and the day after is rainy?",
+   "solution": "Multiply along the path: S to S is $0.8$, then S to R is $0.2$. The probability is $0.8 \\times 0.2 = 0.16$.",
+   "steps": [
+    "Path: S, S, R.",
+    "Multiply $0.8 \\times 0.2$.",
+    "$0.16$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many rolls of a fair die are needed, on average, to roll a $6$?",
+   "solution": "Each roll succeeds with probability $\\frac{1}{6}$. With $E$ the expected number of rolls, $E = 1 + \\frac{5}{6}E$ (one roll, and with probability $\\frac{5}{6}$ we start again). So $\\frac{1}{6}E = 1$ and $E = 6$.",
+   "steps": [
+    "One state: still waiting.",
+    "$E = 1 + \\frac{5}{6}E$.",
+    "$E = 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Alice and Bob take turns rolling a fair die, Alice first. The first to roll a $6$ wins. What is the probability that Alice wins?",
+   "solution": "Let $p$ be Alice's chance at the start of her turn. She wins at once with probability $\\frac{1}{6}$. Otherwise ($\\frac{5}{6}$) Bob rolls; he fails with probability $\\frac{5}{6}$, and then Alice is back in the starting position. So $p = \\frac{1}{6} + \\frac{25}{36}p$, giving $\\frac{11}{36}p = \\frac{1}{6}$ and $p = \\frac{6}{11}$.",
+   "steps": [
+    "State: start of Alice's turn.",
+    "$p = \\frac{1}{6} + \\frac{5}{6} \\times \\frac{5}{6} \\times p$.",
+    "$\\frac{11}{36}p = \\frac{6}{36}$.",
+    "$p = \\frac{6}{11}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A particle walks on $0, 1, 2, 3, 4$, moving left or right with probability $\\frac{1}{2}$, and stops at $0$ or $4$. Starting at $1$, what is the probability of reaching $4$?",
+   "solution": "This is the fair gambler's ruin with $N = 4$. The values $p_{0} = 0, p_{1}, p_{2}, p_{3}, p_{4} = 1$ go up in equal steps, so $p_{1} = \\frac{1}{4}$.",
+   "steps": [
+    "Each $p_{i}$ is the average of its neighbours.",
+    "Equal steps from $0$ to $1$.",
+    "$p_{1} = \\frac{1}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Today is rainy in the weather chain. Find the probability that it is sunny in two days.",
+   "solution": "Tomorrow: S $0.4$, R $0.6$. The day after: S $= 0.4 \\times 0.8 + 0.6 \\times 0.4 = 0.32 + 0.24 = 0.56$.",
+   "steps": [
+    "Tomorrow's distribution: $0.4$, $0.6$.",
+    "Update: $0.4 \\times 0.8 + 0.6 \\times 0.4$.",
+    "$0.56$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the expected number of fair coin flips until HH appears.",
+   "solution": "States $a$ (no progress) and $b$ (last flip H). $a = 1 + \\frac{1}{2}a + \\frac{1}{2}b$ and $b = 1 + \\frac{1}{2}a$. Substituting, $a = \\frac{3}{2} + \\frac{3}{4}a$, so $a = 6$.",
+   "steps": [
+    "Two states.",
+    "Write the two equations.",
+    "Substitute $b$ into the first.",
+    "$a = 6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A game: win a round with probability $\\frac{2}{3}$ (gain a token) or lose it (lose a token). Starting with $1$ token, stop at $0$ or $3$. Find the probability of reaching $3$.",
+   "solution": "$p_{0} = 0$, $p_{3} = 1$. $p_{1} = \\frac{2}{3}p_{2}$ and $p_{2} = \\frac{2}{3} + \\frac{1}{3}p_{1}$. So $p_{1} = \\frac{4}{9} + \\frac{2}{9}p_{1}$, giving $p_{1} = \\frac{4}{7}$ (and $p_{2} = \\frac{6}{7}$).",
+   "steps": [
+    "Boundary values $0$ and $1$.",
+    "Equations for $p_{1}$ and $p_{2}$.",
+    "Substitute and solve.",
+    "$p_{1} = \\frac{4}{7}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the long-run fraction of time a random walker spends at each vertex of the path A, B, C, D (A to B to C to D in a line).",
+   "solution": "Stationary probability is proportional to the number of neighbours: degrees $1, 2, 2, 1$, total $6$. So A and D get $\\frac{1}{6}$ each, B and C get $\\frac{1}{3}$ each. Check balance on edge AB: flow A to B is $\\frac{1}{6} \\times 1$, flow B to A is $\\frac{1}{3} \\times \\frac{1}{2} = \\frac{1}{6}$.",
+   "steps": [
+    "Degrees $1, 2, 2, 1$.",
+    "Divide by the total $6$.",
+    "Check one edge balances."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A bug walks randomly along the edges of a cube. Find the expected number of moves to reach the corner opposite its start.",
+   "solution": "Group corners by distance $d$ from the start. $E_{0} = 1 + E_{1}$, $E_{1} = 1 + \\frac{1}{3}E_{0} + \\frac{2}{3}E_{2}$, $E_{2} = 1 + \\frac{2}{3}E_{1}$. Substituting $E_{0}$ and $E_{2}$ into the middle equation: $E_{1} = 1 + \\frac{1}{3}(1 + E_{1}) + \\frac{2}{3}(1 + \\frac{2}{3}E_{1}) = 2 + \\frac{7}{9}E_{1}$, so $E_{1} = 9$, $E_{0} = 10$.",
+   "steps": [
+    "Merge corners by distance.",
+    "Write three equations.",
+    "Reduce to one equation in $E_{1}$.",
+    "$E_{1} = 9$, so $E_{0} = 10$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A token walks on a tetrahedron (each step to one of the other $3$ corners). Find a formula for $p_{n}$, the probability of being at the start after $n$ steps, and evaluate $p_{4}$.",
+   "solution": "Merge the other three corners: $p_{n+1} = \\frac{1}{3}(1 - p_{n})$, $p_{0} = 1$. The fixed point is $\\frac{1}{4}$, and $p_{n+1} - \\frac{1}{4} = -\\frac{1}{3}(p_{n} - \\frac{1}{4})$, so $p_{n} = \\frac{1}{4} + \\frac{3}{4}\\left(-\\frac{1}{3}\\right)^{n}$. For $n = 4$: $\\frac{1}{4} + \\frac{3}{4} \\times \\frac{1}{81} = \\frac{7}{27}$.",
+   "steps": [
+    "Recursion $p_{n+1} = \\frac{1}{3}(1 - p_{n})$.",
+    "Subtract the fixed point $\\frac{1}{4}$.",
+    "The difference is multiplied by $-\\frac{1}{3}$ each step.",
+    "$p_{4} = \\frac{7}{27}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In the weather chain (S to S $0.8$, S to R $0.2$, R to S $0.4$, R to R $0.6$), today is sunny. What is the probability that the next three days are all sunny?",
+   "a": "$0.8^{3} = 0.512$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many flips of a fair coin are needed, on average, to get a head?",
+   "a": "$E = 1 + \\frac{1}{2}E$, so $E = 2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Fair gambler's ruin: start with $2$ tokens, stop at $0$ or $5$. Probability of reaching $5$?",
+   "a": "$\\frac{2}{5}$.",
+   "hint": "Use $\\frac{i}{N}$."
+  },
+  {
+   "level": "Core",
+   "q": "In the weather chain starting sunny, find the probability of sun $3$ days later.",
+   "a": "Distributions: $(0.8, 0.2)$, then $(0.72, 0.28)$, then $0.72 \\times 0.8 + 0.28 \\times 0.4 = 0.688$.",
+   "hint": "Update one day at a time."
+  },
+  {
+   "level": "Core",
+   "q": "For the frog on three pads, find the probability of being at the start after $4$ jumps.",
+   "a": "$p_{2} = \\frac{1}{2}$, $p_{3} = \\frac{1}{4}$, $p_{4} = \\frac{1}{2}(1 - \\frac{1}{4}) = \\frac{3}{8}$."
+  },
+  {
+   "level": "Core",
+   "q": "A chain has S to R probability $0.3$ and R to S probability $0.6$. Find the long-run probability of R.",
+   "a": "Balance $0.3\\pi_{S} = 0.6\\pi_{R}$, so $\\pi_{S} = 2\\pi_{R}$ and $\\pi_{R} = \\frac{1}{3}$.",
+   "hint": "Flow out equals flow in."
+  },
+  {
+   "level": "Core",
+   "q": "Find the expected number of fair coin flips until HT appears.",
+   "a": "Wait for H: $2$ flips on average. Then wait for T: $2$ more. Total $4$. With states: $a = 1 + \\frac{1}{2}a + \\frac{1}{2}b$, $b = 1 + \\frac{1}{2}b$ gives $b = 2$, $a = 4$.",
+   "hint": "Once you have an H, extra H's do not hurt."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the expected number of fair coin flips until three heads in a row.",
+   "a": "$E_{2} = 1 + \\frac{1}{2}E_{0}$, $E_{1} = 1 + \\frac{1}{2}E_{0} + \\frac{1}{2}E_{2}$, $E_{0} = 1 + \\frac{1}{2}E_{0} + \\frac{1}{2}E_{1}$. Solution $E_{0} = 14$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Fair gambler's ruin: start with $3$ tokens, stop at $0$ or $10$. Find the expected number of rounds.",
+   "a": "With $D_{i} = 1 + \\frac{1}{2}D_{i-1} + \\frac{1}{2}D_{i+1}$, $D_{0} = D_{10} = 0$, the solution is $D_{i} = i(10 - i)$, so $D_{3} = 21$.",
+   "hint": "Try $D_{i} = i(N - i)$ and check it satisfies the equation."
+  },
+  {
+   "level": "Advanced",
+   "q": "Each cereal box holds one of $3$ toys, equally likely. Find the expected number of boxes to collect all $3$.",
+   "a": "With $k$ toys collected, a new toy appears with probability $\\frac{3-k}{3}$, so the waits are $1$, $\\frac{3}{2}$, $3$. Total $\\frac{11}{2}$.",
+   "hint": "The state is the number of different toys you have."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the expected number of rolls of a fair die until two consecutive sixes.",
+   "a": "$a = 1 + \\frac{5}{6}a + \\frac{1}{6}b$, $b = 1 + \\frac{5}{6}a$. Then $a = 42$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A token walks on a tetrahedron. Find the probability that it is at its starting corner after $5$ steps.",
+   "a": "$p_{n} = \\frac{1}{4} + \\frac{3}{4}\\left(-\\frac{1}{3}\\right)^{n}$, so $p_{5} = \\frac{1}{4} - \\frac{3}{4} \\times \\frac{1}{243} = \\frac{1}{4} - \\frac{1}{324} = \\frac{80}{324} = \\frac{20}{81}$.",
+   "hint": "Use the recursion $p_{n+1} = \\frac{1}{3}(1 - p_{n})$."
+  }
+ ]
+}
