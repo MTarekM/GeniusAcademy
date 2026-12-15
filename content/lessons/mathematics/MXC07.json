@@ -1,0 +1,348 @@
+{
+ "unit": "MXC07",
+ "title": "Expected value",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Compute $E[X] = \\sum x \\, P(X = x)$ for a small random experiment",
+  "Use $E[X + Y] = E[X] + E[Y]$ to avoid long case analysis",
+  "Write a count as a sum of indicator variables and add their probabilities",
+  "Use $\\frac{1}{p}$ for the expected number of tries until a success",
+  "Set up and solve first-step equations for waiting-time problems",
+  "Recognise when expectation of a product or a reciprocal cannot be split"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basics of probability from the previous units: outcomes, events, $P(A)$ as favourable over total when outcomes are equally likely, independence, and the rule $P(\\text{not } A) = 1 - P(A)$. You also need fractions and the counting tools from the counting units.\n\nA random variable is a number that depends on the outcome of an experiment: the number shown by a die, the number of heads in $10$ flips, the number of rolls until the first six. Its expected value (or expectation, or mean), written $E[X]$, is the long-run average value you would see if the experiment were repeated many times.\n\nQuick recap with a die. Each face $1, \\dots, 6$ has probability $\\frac{1}{6}$, so\n\n$$E[X] = \\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \\frac{7}{2}$$\n\nNotice that $\\frac{7}{2}$ is not a possible roll. The expected value is an average, not a value you expect to see on any single roll.\n\nWhy this unit matters: expected value questions appear on every AMC 12 and most AIMEs, and the key idea, linearity of expectation, solves problems that look impossible by direct calculation. We build it in small steps: the definition, linearity, indicators, waiting times, and state equations.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A card is drawn at random from cards numbered $1$ to $10$. What is the expected number on it? Give a fraction or decimal.",
+     "answer": "11/2",
+     "hint": "Add the numbers and divide by $10$.",
+     "explain": "$\\frac{55}{10} = \\frac{11}{2}$.",
+     "accept": [
+      "5.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The definition: a weighted average",
+   "body": "If $X$ takes values $x_{1}, x_{2}, \\dots$ with probabilities $p_{1}, p_{2}, \\dots$, then\n\n$$E[X] = x_{1}p_{1} + x_{2}p_{2} + \\dots$$\n\nEach value is weighted by how likely it is. Why is this the long-run average? In $N$ repetitions, the value $x_{1}$ appears about $p_{1}N$ times, $x_{2}$ about $p_{2}N$ times, and so on. The total is about $(x_{1}p_{1} + x_{2}p_{2} + \\dots)N$, and dividing by $N$ gives the formula.\n\nIllustration: a spinner wins you $6$ dollars with probability $\\frac{1}{3}$ and loses you $2$ dollars with probability $\\frac{2}{3}$. The expected gain is\n\n$$6 \\times \\frac{1}{3} + (-2) \\times \\frac{2}{3} = 2 - \\frac{4}{3} = \\frac{2}{3}$$\n\ndollars per spin. Over $300$ spins you would expect to be about $200$ dollars ahead. A game is called fair when the expected gain is $0$.\n\nA second illustration: the sum of two dice. You can list the $36$ outcomes and average, or notice the symmetry: the sum $s$ and the sum $14 - s$ are equally likely, so the distribution is balanced around $7$, and $E = 7$.\n\nHow to remember it: \"value times chance, then add\". Common slip: forgetting to subtract the cost of playing, or using the values without their probabilities as if all values were equally likely.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A lottery ticket costs $2$ dollars and wins $100$ dollars with probability $\\frac{1}{80}$. What is the expected net gain in dollars? Give a fraction or decimal.",
+     "answer": "-3/4",
+     "hint": "Expected prize minus the cost.",
+     "explain": "$100 \\times \\frac{1}{80} - 2 = \\frac{5}{4} - 2 = -\\frac{3}{4}$. On average you lose $75$ cents per ticket.",
+     "accept": [
+      "-0.75"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Linearity of expectation",
+   "body": "The most useful fact in this unit:\n\n$$E[X + Y] = E[X] + E[Y]$$\n\nand more generally $E[aX + bY + c] = aE[X] + bE[Y] + c$ for constants $a$, $b$, $c$. This holds always, even when $X$ and $Y$ depend on each other.\n\nWhy? Over many repetitions, the total of $X + Y$ is the total of $X$ plus the total of $Y$. Divide by the number of repetitions and the averages add. Nothing about independence was used.\n\nIllustration: the sum of $10$ dice. The distribution of the sum is complicated, but each die has expectation $\\frac{7}{2}$, so the sum has expectation $10 \\times \\frac{7}{2} = 35$. For three dice: $\\frac{21}{2}$, which you can confirm by averaging all $216$ outcomes.\n\nA dependent example: deal $5$ cards from a standard deck of $52$. Let $X$ be the number of hearts. Each card dealt is a heart with probability $\\frac{13}{52} = \\frac{1}{4}$, whatever position it has in the deal. The cards depend on each other (if the first is a heart, the second is less likely to be), but linearity does not care: $E[X] = 5 \\times \\frac{1}{4} = \\frac{5}{4}$.\n\nHow to remember it: \"the average of a sum is the sum of the averages\". Common slip: thinking you need independence. You need independence for products (section 7), not for sums.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Twenty fair coins are flipped. What is the expected number of heads?",
+     "choices": [
+      "$20$",
+      "$5$",
+      "$10$",
+      "It cannot be found without the full distribution."
+     ],
+     "answer": 2,
+     "explain": "Each coin contributes $\\frac{1}{2}$ on average, so the total is $20 \\times \\frac{1}{2} = 10$ by linearity."
+    }
+   ]
+  },
+  {
+   "heading": "4. Indicator variables",
+   "body": "Linearity becomes powerful when combined with indicators. An indicator $I_{A}$ is $1$ if event $A$ happens and $0$ if not. Its expectation is\n\n$$E[I_{A}] = 1 \\times P(A) + 0 \\times (1 - P(A)) = P(A)$$\n\nSo to find the expected number of things that happen, write the count as a sum of indicators, one per thing, and add the probabilities. You never need the distribution of the count.\n\nIllustration: fixed points. Shuffle the numbers $1$ to $n$ at random. How many numbers are expected to stay in their own place? Let $I_{k}$ be $1$ if $k$ stays put. $P(k \\text{ stays}) = \\frac{1}{n}$. Adding $n$ of these gives $E = n \\times \\frac{1}{n} = 1$, for every $n$. For $n = 5$ you can check by listing: the $120$ permutations have $120$ fixed points in total, so the average is $1$.\n\nAnother: flip $10$ coins in a row. Expected number of places $i$ (from $1$ to $9$) where coin $i$ and coin $i + 1$ are both heads. Each such place has probability $\\frac{1}{4}$, so $E = \\frac{9}{4}$, even though overlapping places like $(1, 2)$ and $(2, 3)$ are not independent.\n\nHow to remember it: \"count = sum of indicators; expected count = sum of probabilities\". Common slip: trying to compute $P(\\text{count} = 0)$, $P(\\text{count} = 1)$, and so on, which is usually much harder.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Ten coins are flipped in a row. What is the expected number of adjacent pairs (positions $i$, $i + 1$) that are both heads? Give a fraction or decimal.",
+     "answer": "9/4",
+     "hint": "There are $9$ adjacent pairs, each both heads with probability $\\frac{1}{4}$.",
+     "explain": "$9 \\times \\frac{1}{4} = \\frac{9}{4}$.",
+     "accept": [
+      "2.25"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Distinct faces",
+     "prompt": "A die is rolled $4$ times. Find the expected number of different faces that appear.",
+     "steps": [
+      "Let $I_{f}$ be $1$ if face $f$ appears at least once; the count is $I_{1} + \\dots + I_{6}$.",
+      "$P(\\text{face } f \\text{ never appears}) = \\left(\\frac{5}{6}\\right)^{4} = \\frac{625}{1296}$.",
+      "So $E[I_{f}] = 1 - \\frac{625}{1296} = \\frac{671}{1296}$.",
+      "By symmetry each face is the same: $E = 6 \\times \\frac{671}{1296} = \\frac{671}{216} \\approx 3.11$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Waiting for a success",
+   "body": "Repeat an experiment with success probability $p$ each time, independently, until the first success. The expected number of tries is\n\n$$\\frac{1}{p}$$\n\nIllustration: roll a die until a six appears. Here $p = \\frac{1}{6}$, so on average it takes $6$ rolls. Until an even number appears: $p = \\frac{1}{2}$, so $2$ rolls.\n\nWhy $\\frac{1}{p}$? Let $E$ be the expected number of tries. You always make the first try. With probability $p$ you are done; with probability $1 - p$ you are back at the start, needing $E$ more tries on average. So $E = 1 + (1 - p)E$, which gives $pE = 1$, that is $E = \\frac{1}{p}$. This \"look at the first step\" argument is the seed of section 6.\n\nThe coupon collector. A cereal box holds one of $n$ equally likely toys. How many boxes until you have all $n$? Break the wait into stages. When you already have $j$ toys, a new box gives a new toy with probability $\\frac{n - j}{n}$, so that stage takes $\\frac{n}{n - j}$ boxes on average. Adding the stages by linearity:\n\n$$n\\left(1 + \\frac{1}{2} + \\dots + \\frac{1}{n}\\right)$$\n\nFor a die ($n = 6$), seeing all six faces takes on average $6 \\times \\frac{49}{20} = \\frac{147}{10} = 14.7$ rolls. Common slip: thinking it takes $6$ rolls to see all six faces; the last few new faces are slow to arrive.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many boxes are expected to collect all $4$ equally likely toys?",
+     "choices": [
+      "$4$",
+      "$\\frac{25}{3}$",
+      "$8$",
+      "$\\frac{25}{12}$"
+     ],
+     "answer": 1,
+     "explain": "$4\\left(1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4}\\right) = 4 \\times \\frac{25}{12} = \\frac{25}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. States and first-step equations",
+   "body": "Some waiting problems remember what happened recently. Example: flip a coin until two heads in a row appear ($HH$). The chance of finishing on the next flip depends on whether the last flip was a head. The method: name the states, and write one equation per state by looking one flip ahead.\n\nStates: $S_{0}$ (no progress, either at the start or just after a tail) and $S_{1}$ (the last flip was a head). Let $e_{0}$ and $e_{1}$ be the expected numbers of further flips from each state.\n\nFrom $S_{1}$: one flip; heads (probability $\\frac{1}{2}$) finishes, tails sends you to $S_{0}$. So $e_{1} = 1 + \\frac{1}{2}e_{0}$.\n\nFrom $S_{0}$: one flip; heads goes to $S_{1}$, tails stays in $S_{0}$. So $e_{0} = 1 + \\frac{1}{2}e_{1} + \\frac{1}{2}e_{0}$.\n\nSubstitute: $e_{0} = 1 + \\frac{1}{2} + \\frac{1}{4}e_{0} + \\frac{1}{2}e_{0}$, so $\\frac{1}{4}e_{0} = \\frac{3}{2}$ and $e_{0} = 6$.\n\nSurprise: waiting for $HT$ takes only $4$ flips on average. Once you have an $H$, a tail finishes and a head keeps you waiting for a tail, so you never fall back to the start. The patterns have equal probability per position, but different overlap with themselves.\n\nHow to remember it: \"one equation per state, each saying: one step, then the average of where you land\". Common slip: forgetting the $1$ for the step you are taking.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Waiting for HT",
+     "prompt": "Find the expected number of flips until $HT$ first appears.",
+     "steps": [
+      "States: $S_{0}$ (start, or last flip a tail with no $H$ waiting) and $S_{1}$ (last flip $H$).",
+      "From $S_{1}$: $e_{1} = 1 + \\frac{1}{2} \\times 0 + \\frac{1}{2}e_{1}$, since a head keeps you in $S_{1}$. So $e_{1} = 2$.",
+      "From $S_{0}$: $e_{0} = 1 + \\frac{1}{2}e_{1} + \\frac{1}{2}e_{0}$.",
+      "So $\\frac{1}{2}e_{0} = 1 + 1 = 2$, giving $e_{0} = 4$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Roll a die until an even number appears. What is the expected number of rolls?",
+     "answer": "2",
+     "hint": "$p = \\frac{1}{2}$.",
+     "explain": "$\\frac{1}{p} = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "7. What does not split",
+   "body": "Linearity works for sums. Two tempting rules are false in general.\n\nProducts. $E[XY] = E[X]E[Y]$ is true when $X$ and $Y$ are independent, but not otherwise. Two independent dice: $E[XY] = \\frac{7}{2} \\times \\frac{7}{2} = \\frac{49}{4}$, which matches the average of all $36$ products. But if $Y = X$ (the same die), then $E[X^{2}] = \\frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \\frac{91}{6}$, which is larger than $\\left(\\frac{7}{2}\\right)^{2} = \\frac{49}{4}$.\n\nReciprocals and other functions. In general $E\\left[\\frac{1}{X}\\right] \\ne \\frac{1}{E[X]}$. If $X$ is $1$ or $2$ with equal chance, then $E\\left[\\frac{1}{X}\\right] = \\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}$ while $\\frac{1}{E[X]} = \\frac{2}{3}$.\n\nSquares through indicators. Because $E[X^{2}]$ does not split, use $X^{2} = X + 2 \\times (\\text{number of pairs})$ when $X$ counts things. For the fixed points of a random permutation of $n \\ge 2$ objects, the number of ordered pairs of distinct fixed points has expectation $n(n - 1) \\times \\frac{1}{n(n - 1)} = 1$, so $E[X(X - 1)] = 1$ and $E[X^{2}] = 1 + 1 = 2$.\n\nHow to remember it: \"sums split, products split only if independent, nothing else splits\". Common slip: taking the maximum of two dice to have expectation equal to the maximum of the expectations; in fact $E[\\max] = \\frac{161}{36}$, not $\\frac{7}{2}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$X$ is $1$ or $3$ with equal probability. Which statement is true?",
+     "choices": [
+      "$E[X^{2}] = 4$",
+      "$E[X^{2}] = 9$",
+      "$E[X^{2}] = 5$",
+      "$E[X^{2}] = 16$"
+     ],
+     "answer": 2,
+     "explain": "$E[X^{2}] = \\frac{1 + 9}{2} = 5$, while $(E[X])^{2} = 4$. Squares do not pass through the expectation."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Expected value questions come in a few families, and spotting the family is half the work.\n\nAMC 10 and 12: a direct weighted average (a game, a spinner), or a quick linearity argument such as the expected number of heads or of matching pairs. Usually one or two lines once you see the trick.\n\nAIME: indicator variables over many overlapping events (adjacent pairs in a random arrangement, records, fixed points), coupon-collector style stages, or a small system of state equations. The answer is often a fraction $\\frac{m}{n}$ in lowest terms and you are asked for $m + n$, so keep the arithmetic exact.\n\nOlympiad: expectation is used as a proof tool. If the average of some quantity over all choices is greater than $k$, then some choice gives more than $k$. This \"probabilistic method\" proves that objects exist without building them.\n\nTwo classic facts worth knowing. In a random permutation of $1$ to $n$, the expected number of records (entries bigger than everything before them) is $1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$, because the $k$-th entry is the largest of the first $k$ with probability $\\frac{1}{k}$. And the expected number of descents (places where an entry is bigger than the next one) is $\\frac{n - 1}{2}$, because each adjacent pair is in decreasing order with probability $\\frac{1}{2}$.\n\nA plan: (1) name the quantity; (2) try to write it as a sum of simple pieces; (3) find each piece's expectation, usually a probability; (4) add. Only if that fails, set up states or the full distribution.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A random permutation of $1$ to $8$ is chosen. What is the expected number of descents (positions $i$ with $a_{i} > a_{i+1}$)? Give a fraction or decimal.",
+     "answer": "7/2",
+     "hint": "There are $7$ adjacent pairs, each decreasing with probability $\\frac{1}{2}$.",
+     "explain": "$7 \\times \\frac{1}{2} = \\frac{7}{2}$.",
+     "accept": [
+      "3.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Thinking linearity of expectation needs independence; it works for any sum.",
+  "Splitting $E[XY]$ into $E[X]E[Y]$ when $X$ and $Y$ are dependent.",
+  "Assuming $E\\left[\\frac{1}{X}\\right] = \\frac{1}{E[X]}$ or $E[\\max] = \\max E$.",
+  "Forgetting the +1 for the current step in a first-step equation.",
+  "Forgetting to subtract the cost of playing when computing an expected gain."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the expected value of one roll of a fair die.",
+   "solution": "Each face has probability $\\frac{1}{6}$. $E = \\frac{1 + 2 + \\dots + 6}{6} = \\frac{21}{6} = \\frac{7}{2}$.",
+   "steps": [
+    "List the values $1$ to $6$.",
+    "Each has weight $\\frac{1}{6}$.",
+    "$E = \\frac{21}{6} = \\frac{7}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A spinner pays $6$ dollars with probability $\\frac{1}{3}$ and takes $2$ dollars with probability $\\frac{2}{3}$. Find the expected gain per spin.",
+   "solution": "$E = 6 \\times \\frac{1}{3} - 2 \\times \\frac{2}{3} = 2 - \\frac{4}{3} = \\frac{2}{3}$ dollars. The game favours the player.",
+   "steps": [
+    "Gain $6$ with weight $\\frac{1}{3}$.",
+    "Gain $-2$ with weight $\\frac{2}{3}$.",
+    "$E = \\frac{2}{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the expected sum of three dice.",
+   "solution": "By linearity, $E = 3 \\times \\frac{7}{2} = \\frac{21}{2}$. Averaging all $216$ outcomes gives the same.",
+   "steps": [
+    "Each die: $\\frac{7}{2}$.",
+    "Linearity: add them.",
+    "$\\frac{21}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A random permutation of $1, 2, 3, 4, 5$ is chosen. Find the expected number of fixed points.",
+   "solution": "Let $I_{k} = 1$ if $k$ is in position $k$. $P(I_{k} = 1) = \\frac{4!}{5!} = \\frac{1}{5}$. Adding five indicators gives $5 \\times \\frac{1}{5} = 1$.",
+   "steps": [
+    "Indicators $I_{1}, \\dots, I_{5}$.",
+    "Each has probability $\\frac{1}{5}$.",
+    "$E = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A die is rolled until a six appears. Find the expected number of rolls.",
+   "solution": "Success probability $p = \\frac{1}{6}$. From $E = 1 + \\frac{5}{6}E$ we get $E = 6$.",
+   "steps": [
+    "Set up $E = 1 + (1 - p)E$.",
+    "$\\frac{1}{6}E = 1$.",
+    "$E = 6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Three red and three blue balls are lined up in a random order. Find the expected number of adjacent pairs of the same colour.",
+   "solution": "There are $5$ adjacent pairs. For a given pair of positions, the two balls are the same colour with probability $\\frac{3 \\times 2 + 3 \\times 2}{6 \\times 5} = \\frac{2}{5}$. By linearity, $E = 5 \\times \\frac{2}{5} = 2$.",
+   "steps": [
+    "Indicator for each of the $5$ pairs.",
+    "Same colour: $\\frac{12}{30} = \\frac{2}{5}$.",
+    "$E = 5 \\times \\frac{2}{5} = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A die is rolled $4$ times. Find the expected number of different faces seen.",
+   "solution": "For each face, $P(\\text{seen}) = 1 - \\left(\\frac{5}{6}\\right)^{4} = \\frac{671}{1296}$. Six faces: $E = \\frac{671}{216}$.",
+   "steps": [
+    "Indicator per face.",
+    "$P(\\text{missing}) = \\frac{625}{1296}$.",
+    "$E = 6 \\times \\frac{671}{1296} = \\frac{671}{216}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A coin is flipped until $HH$ appears. Find the expected number of flips.",
+   "solution": "With states as in section 6: $e_{1} = 1 + \\frac{1}{2}e_{0}$ and $e_{0} = 1 + \\frac{1}{2}e_{1} + \\frac{1}{2}e_{0}$. Substituting gives $\\frac{1}{4}e_{0} = \\frac{3}{2}$, so $e_{0} = 6$.",
+   "steps": [
+    "States $S_{0}$ and $S_{1}$.",
+    "$e_{1} = 1 + \\frac{1}{2}e_{0}$.",
+    "$e_{0} = 1 + \\frac{1}{2}e_{1} + \\frac{1}{2}e_{0}$.",
+    "$e_{0} = 6$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Each box holds one of $4$ equally likely toys. Find the expected number of boxes needed to get all $4$.",
+   "solution": "Stage $j$ (from $j$ toys to $j + 1$) succeeds with probability $\\frac{4 - j}{4}$, so it takes $\\frac{4}{4 - j}$ boxes on average. Total: $\\frac{4}{4} + \\frac{4}{3} + \\frac{4}{2} + \\frac{4}{1} = \\frac{25}{3}$.",
+   "steps": [
+    "Four stages.",
+    "Stage $j$ takes $\\frac{4}{4 - j}$ on average.",
+    "Add by linearity.",
+    "$\\frac{25}{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A random permutation of $1, \\dots, 5$ is chosen. Find the expected number of records (entries larger than all earlier entries).",
+   "solution": "Position $k$ is a record when its entry is the largest of the first $k$ entries, which has probability $\\frac{1}{k}$ by symmetry. So $E = 1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\frac{1}{5} = \\frac{137}{60}$.",
+   "steps": [
+    "Indicator for each position.",
+    "Largest of the first $k$: probability $\\frac{1}{k}$.",
+    "Add: $\\frac{137}{60}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the expected value of a card drawn from cards numbered $1$ to $10$.",
+   "a": "$\\frac{55}{10} = \\frac{11}{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A ticket costs $2$ dollars and wins $100$ dollars with probability $\\frac{1}{80}$. Find the expected net gain.",
+   "a": "$\\frac{100}{80} - 2 = -\\frac{3}{4}$ dollars."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two dice are rolled. Find the expected product of the numbers.",
+   "a": "The dice are independent, so $E = \\frac{7}{2} \\times \\frac{7}{2} = \\frac{49}{4}$.",
+   "hint": "Independent, so the product rule is allowed."
+  },
+  {
+   "level": "Core",
+   "q": "Five cards are dealt from a standard deck. Find the expected number of hearts.",
+   "a": "Each card is a heart with probability $\\frac{1}{4}$, so $E = \\frac{5}{4}$.",
+   "hint": "Linearity works even though the cards are dependent."
+  },
+  {
+   "level": "Core",
+   "q": "Six boys and four girls stand in a random row. Find the expected number of adjacent boy-girl pairs.",
+   "a": "Each of the $9$ adjacent pairs is mixed with probability $\\frac{2 \\times 6 \\times 4}{10 \\times 9} = \\frac{8}{15}$. So $E = 9 \\times \\frac{8}{15} = \\frac{24}{5}$.",
+   "hint": "Indicator for each adjacent pair."
+  },
+  {
+   "level": "Core",
+   "q": "Find the expected number of boxes to collect all $3$ equally likely toys.",
+   "a": "$3\\left(1 + \\frac{1}{2} + \\frac{1}{3}\\right) = \\frac{11}{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the expected maximum of two dice.",
+   "a": "$P(\\max = k) = \\frac{2k - 1}{36}$. So $E = \\frac{1 + 6 + 15 + 28 + 45 + 66}{36} = \\frac{161}{36}$.",
+   "hint": "$P(\\max \\le k) = \\frac{k^{2}}{36}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A die is rolled $6$ times. Find the expected number of different faces seen.",
+   "a": "$6\\left(1 - \\left(\\frac{5}{6}\\right)^{6}\\right) = \\frac{31031}{7776} \\approx 3.99$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the expected number of coin flips until $HT$ appears.",
+   "a": "$4$; see the reveal in section 6.",
+   "hint": "Two states; from the head state you never fall back."
+  },
+  {
+   "level": "Advanced",
+   "q": "$X$ is $1$ or $2$ with equal probability. Compare $E\\left[\\frac{1}{X}\\right]$ and $\\frac{1}{E[X]}$.",
+   "a": "$E\\left[\\frac{1}{X}\\right] = \\frac{3}{4}$ and $\\frac{1}{E[X]} = \\frac{2}{3}$. They differ."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $X$ be the number of fixed points of a random permutation of $n \\ge 2$ objects. Show that $E[X^{2}] = 2$.",
+   "a": "$X^{2} = X + (\\text{number of ordered pairs } (i, j), i \\ne j, \\text{ both fixed})$. Each of the $n(n - 1)$ ordered pairs is fixed with probability $\\frac{(n - 2)!}{n!} = \\frac{1}{n(n - 1)}$, so that part has expectation $1$. With $E[X] = 1$, $E[X^{2}] = 2$.",
+   "hint": "Count ordered pairs of fixed points with indicators."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A random permutation of $1$ to $8$ is chosen. Find the expected number of descents.",
+   "a": "Each of the $7$ adjacent pairs is decreasing with probability $\\frac{1}{2}$, so $E = \\frac{7}{2}$.",
+   "hint": "Indicators for adjacent pairs."
+  }
+ ]
+}

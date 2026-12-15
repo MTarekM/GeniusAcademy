@@ -1,0 +1,375 @@
+{
+ "unit": "MXA25",
+ "title": "Advanced strategies: symmetry, substitution, telescoping",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Compute $a^{3} + b^{3}$ and similar expressions from $a + b$ and $ab$",
+  "Solve $x^{4} - 5x^{3} + 8x^{2} - 5x + 1 = 0$ with the substitution $t = x + \\frac{1}{x}$",
+  "Solve equations such as $(x + 1)(x + 2)(x + 3)(x + 4) = 120$ by pairing factors",
+  "Evaluate $\\sum \\frac{1}{k(k + 1)}$, $\\sum \\frac{1}{\\sqrt{k} + \\sqrt{k + 1}}$ and $\\prod \\left(1 - \\frac{1}{k^{2}}\\right)$",
+  "Add $\\sum f\\left(\\frac{k}{n}\\right)$ when $f(x) + f(1 - x)$ is constant"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit is about strategy rather than a single topic. Many contest problems look heavy (a quartic equation, a sum of a hundred fractions, a product of fifty brackets) but collapse once you notice a structure. We study three structures: symmetry, a good substitution, and telescoping.\n\nYou need fluent algebra from earlier units: expanding $(a + b)^{2}$ and $(a + b)^{3}$, solving quadratics, Vieta's formulas, sigma notation such as $\\sum_{k=1}^{n} a_{k}$, and simplifying fractions.\n\nWarm-up for telescoping. Notice that\n$$\\frac{1}{2} - \\frac{1}{3} = \\frac{3 - 2}{6} = \\frac{1}{6} = \\frac{1}{2 \\times 3}.$$\nMore generally $\\frac{1}{k} - \\frac{1}{k + 1} = \\frac{1}{k(k + 1)}$. A product in the denominator has become a difference of two simple fractions, and differences love to cancel when added in a row. That one observation solves section 5.\n\nWarm-up for symmetry. If $a + b = 5$ and $ab = 6$, then $a^{2} + b^{2} = (a + b)^{2} - 2ab = 13$. You did not need $a$ and $b$ themselves (they are $2$ and $3$, and $4 + 9 = 13$).\n\nThe plan: symmetry (section 2), substitutions that lower the degree (section 3) or simplify structure (section 4), telescoping sums (section 5) and products (section 6), pairing in sums (section 7), and the contest view (section 8).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $\\frac{1}{4 \\times 5}$ as a decimal or fraction by computing $\\frac{1}{4} - \\frac{1}{5}$.",
+     "answer": "1/20",
+     "hint": "Common denominator $20$.",
+     "explain": "$\\frac{5 - 4}{20} = \\frac{1}{20}$.",
+     "accept": [
+      "0.05"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Symmetry: sums and products",
+   "body": "An expression in $a$ and $b$ is symmetric if swapping $a$ and $b$ leaves it unchanged, like $a^{2} + b^{2}$ or $a^{2}b + ab^{2}$. A key fact: every symmetric polynomial in $a, b$ can be written using only $s = a + b$ and $p = ab$. The most useful formulas are\n$$a^{2} + b^{2} = s^{2} - 2p, \\qquad a^{3} + b^{3} = s^{3} - 3sp, \\qquad (a - b)^{2} = s^{2} - 4p.$$\nWhy the second one: $(a + b)^{3} = a^{3} + 3a^{2}b + 3ab^{2} + b^{3} = a^{3} + b^{3} + 3ab(a + b)$. Move the last term across.\n\nIllustration: if $a + b = 5$ and $ab = 3$, then $a^{2} + b^{2} = 25 - 6 = 19$ and $a^{3} + b^{3} = 125 - 45 = 80$. The numbers $a, b$ are ugly roots of $x^{2} - 5x + 3 = 0$, yet the answers are whole numbers. That is the power of working with $s$ and $p$.\n\nFor higher powers, square again: $a^{4} + b^{4} = (a^{2} + b^{2})^{2} - 2p^{2}$.\n\nSymmetric systems. To solve $x + y = 5$, $x^{3} + y^{3} = 35$, write the second equation in $s, p$: $125 - 15p = 35$, so $p = 6$. Then $x, y$ are the roots of $t^{2} - 5t + 6 = 0$, that is $2$ and $3$. The strategy: replace the pair $(x, y)$ by $(s, p)$, solve, then rebuild $x$ and $y$ with a quadratic.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $a + b = 4$ and $ab = 1$, find $a^{3} + b^{3}$.",
+     "answer": "52",
+     "hint": "Use $a^{3} + b^{3} = s^{3} - 3sp$.",
+     "explain": "$64 - 3 \\times 4 \\times 1 = 52$."
+    },
+    {
+     "type": "reveal",
+     "title": "A symmetric system",
+     "prompt": "Solve $x + y = 5$ and $x^{3} + y^{3} = 35$.",
+     "steps": [
+      "Let $s = x + y = 5$ and $p = xy$.",
+      "Then $x^{3} + y^{3} = s^{3} - 3sp = 125 - 15p$.",
+      "Set equal to $35$: $15p = 90$, so $p = 6$.",
+      "$x$ and $y$ are roots of $t^{2} - 5t + 6 = 0$: $\\{x, y\\} = \\{2, 3\\}$.",
+      "Check: $8 + 27 = 35$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Substitution that lowers the degree",
+   "body": "A good substitution turns a hard equation into an easy one. The first family: equations that are secretly quadratics.\n\nHidden quadratic. $x^{4} - 13x^{2} + 36 = 0$ only involves $x^{2}$, so put $u = x^{2}$: $u^{2} - 13u + 36 = 0$, $u = 4$ or $9$, and $x = \\pm 2, \\pm 3$. Similarly $x - 5\\sqrt{x} + 6 = 0$ becomes $u^{2} - 5u + 6 = 0$ with $u = \\sqrt{x}$, giving $u = 2, 3$ and $x = 4, 9$.\n\nReciprocal equations. A polynomial whose coefficients read the same forwards and backwards, such as $x^{4} - 5x^{3} + 8x^{2} - 5x + 1$, is called palindromic. Divide by $x^{2}$ (note $x = 0$ is not a root) and group:\n$$\\left(x^{2} + \\frac{1}{x^{2}}\\right) - 5\\left(x + \\frac{1}{x}\\right) + 8 = 0.$$\nNow put $t = x + \\frac{1}{x}$, so that $x^{2} + \\frac{1}{x^{2}} = t^{2} - 2$. The equation becomes $t^{2} - 5t + 6 = 0$, a quadratic. Then solve $x + \\frac{1}{x} = t$ for each $t$.\n\nWhy it works: the palindrome means the equation is unchanged when $x$ is replaced by $\\frac{1}{x}$ (a symmetry!), and $x + \\frac{1}{x}$ is the natural quantity that does not change under that swap.\n\nUseful companions: if $t = x + \\frac{1}{x}$ then $x^{2} + \\frac{1}{x^{2}} = t^{2} - 2$ and $x^{3} + \\frac{1}{x^{3}} = t^{3} - 3t$. With $t = 3$ these are $7$ and $18$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + \\frac{1}{x} = 3$, find $x^{2} + \\frac{1}{x^{2}}$.",
+     "answer": "7",
+     "hint": "Square $x + \\frac{1}{x}$.",
+     "explain": "$\\left(x + \\frac{1}{x}\\right)^{2} = x^{2} + 2 + \\frac{1}{x^{2}}$, so the answer is $9 - 2 = 7$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which substitution turns $x^{4} + 2x^{3} - 6x^{2} + 2x + 1 = 0$ into a quadratic?",
+     "choices": [
+      "$u = x^{2}$",
+      "$t = x + \\frac{1}{x}$",
+      "$u = x + 1$",
+      "$u = \\sqrt{x}$"
+     ],
+     "answer": 1,
+     "explain": "The coefficients $1, 2, -6, 2, 1$ form a palindrome, so divide by $x^{2}$ and use $t = x + \\frac{1}{x}$. The substitution $u = x^{2}$ fails because of the odd powers."
+    }
+   ]
+  },
+  {
+   "heading": "4. Substitution that reveals structure",
+   "body": "The second family of substitutions does not lower the degree directly; it groups terms so that one new variable appears.\n\nPairing factors. Consider $(x + 1)(x + 2)(x + 3)(x + 4) = 120$. Multiplying out gives a messy quartic. Instead pair the outer and inner factors: $(x + 1)(x + 4) = x^{2} + 5x + 4$ and $(x + 2)(x + 3) = x^{2} + 5x + 6$. Both contain $x^{2} + 5x$. Put $t$ equal to their average, $t = x^{2} + 5x + 5$. The equation becomes $(t - 1)(t + 1) = 120$, so $t^{2} = 121$ and $t = \\pm 11$.\n\nShifting to the centre. A product of factors spaced symmetrically around a centre is simplest when written around that centre. Here the four numbers $1, 2, 3, 4$ have centre $2.5$, which is why the pairing worked.\n\nRemoving a radical. If $\\sqrt{\\text{something}}$ appears together with that something, set $u$ equal to the root. Then the something is $u^{2}$, and the equation has no roots in it. Always check answers, because squaring can introduce false ones, and remember a square root is never negative, so reject negative values of $u$.\n\nIllustration with numbers: $(x + 1)(x + 4) = x^{2} + 5x + 4$ at $x = 1$ is $10$, and $(x + 2)(x + 3)$ at $x = 1$ is $12$; $10 \\times 12 = 120$, so $x = 1$ is a solution, as the method will confirm.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Pair the factors",
+     "prompt": "Solve $(x + 1)(x + 2)(x + 3)(x + 4) = 120$ over the reals.",
+     "steps": [
+      "Pair outer and inner: $(x^{2} + 5x + 4)(x^{2} + 5x + 6) = 120$.",
+      "Let $t = x^{2} + 5x + 5$: $(t - 1)(t + 1) = 120$, so $t^{2} = 121$.",
+      "$t = 11$: $x^{2} + 5x - 6 = 0$, so $x = 1$ or $x = -6$.",
+      "$t = -11$: $x^{2} + 5x + 16 = 0$ has discriminant $25 - 64 < 0$, no real roots.",
+      "Answers $x = 1$ and $x = -6$. Check: $2 \\times 3 \\times 4 \\times 5 = 120$ and $(-5)(-4)(-3)(-2) = 120$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Telescoping sums",
+   "body": "A sum telescopes when each term is a difference $g(k) - g(k + 1)$. Adding them, the middle terms cancel in pairs and only the first and last survive:\n$$\\sum_{k=1}^{n} \\left(g(k) - g(k + 1)\\right) = g(1) - g(n + 1).$$\nThe name comes from an old pocket telescope whose sections slide into each other.\n\nThe standard example: $\\frac{1}{k(k + 1)} = \\frac{1}{k} - \\frac{1}{k + 1}$. So\n$$\\sum_{k=1}^{n} \\frac{1}{k(k + 1)} = 1 - \\frac{1}{n + 1} = \\frac{n}{n + 1}.$$\nIllustration with $n = 3$: $\\frac{1}{2} + \\frac{1}{6} + \\frac{1}{12} = \\frac{6 + 2 + 1}{12} = \\frac{3}{4}$, and the formula gives $\\frac{3}{4}$.\n\nWhen the gap is $2$, a factor appears: $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$. Now terms cancel two apart, so two terms survive at each end. Check the factor by putting the right side over a common denominator: $\\frac{(k + 2) - k}{k(k + 2)} = \\frac{2}{k(k + 2)}$, so we need the $\\frac{1}{2}$.\n\nRoots telescope too, after rationalising: $\\frac{1}{\\sqrt{k} + \\sqrt{k + 1}} = \\sqrt{k + 1} - \\sqrt{k}$ (multiply top and bottom by $\\sqrt{k + 1} - \\sqrt{k}$). So $\\sum_{k=1}^{99} \\frac{1}{\\sqrt{k} + \\sqrt{k + 1}} = \\sqrt{100} - \\sqrt{1} = 9$.\n\nHow to spot it: ask \"is this term a difference of consecutive values of something?\" Partial fractions, rationalising and factorial identities such as $k \\cdot k! = (k + 1)! - k!$ are the usual ways to make it so.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{99} \\frac{1}{k(k + 1)}$.",
+     "answer": "99/100",
+     "hint": "Each term is $\\frac{1}{k} - \\frac{1}{k + 1}$.",
+     "explain": "Everything cancels except $1 - \\frac{1}{100} = \\frac{99}{100}$.",
+     "accept": [
+      "0.99"
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{99} \\frac{1}{\\sqrt{k} + \\sqrt{k + 1}}$.",
+     "answer": "9",
+     "hint": "Rationalise each term.",
+     "explain": "Each term is $\\sqrt{k + 1} - \\sqrt{k}$, so the sum is $\\sqrt{100} - 1 = 9$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Telescoping products",
+   "body": "Products telescope when each factor is a ratio $\\frac{g(k + 1)}{g(k)}$: numerators cancel with the next denominators and\n$$\\prod_{k=1}^{n} \\frac{g(k + 1)}{g(k)} = \\frac{g(n + 1)}{g(1)}.$$\nSimplest example: $\\prod_{k=1}^{20} \\frac{k + 1}{k} = \\frac{2}{1} \\times \\frac{3}{2} \\times \\cdots \\times \\frac{21}{20} = 21$.\n\nThe classic: $\\prod_{k=2}^{n} \\left(1 - \\frac{1}{k^{2}}\\right)$. Factor each bracket as a difference of squares:\n$$1 - \\frac{1}{k^{2}} = \\frac{(k - 1)(k + 1)}{k \\cdot k} = \\frac{k - 1}{k} \\times \\frac{k + 1}{k}.$$\nNow the product splits into two telescoping products: $\\prod \\frac{k - 1}{k} = \\frac{1}{n}$ and $\\prod \\frac{k + 1}{k} = \\frac{n + 1}{2}$. Multiply: $\\frac{n + 1}{2n}$. Illustration with $n = 3$: $\\frac{3}{4} \\times \\frac{8}{9} = \\frac{2}{3}$, and $\\frac{4}{6} = \\frac{2}{3}$. With $n = 100$ the answer is $\\frac{101}{200}$.\n\nHow to remember: factor first, then write out the first three and last two factors in full before cancelling. Most errors in telescoping come from losing track of which terms survive at the ends, not from the algebra.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\prod_{k=2}^{50} \\left(1 - \\frac{1}{k}\\right)$?",
+     "choices": [
+      "$\\frac{1}{50}$",
+      "$\\frac{49}{50}$",
+      "$\\frac{1}{2}$",
+      "$\\frac{51}{100}$"
+     ],
+     "answer": 0,
+     "explain": "$1 - \\frac{1}{k} = \\frac{k - 1}{k}$, so the product is $\\frac{1}{2} \\times \\frac{2}{3} \\times \\cdots \\times \\frac{49}{50} = \\frac{1}{50}$."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\prod_{k=2}^{100} \\left(1 - \\frac{1}{k^{2}}\\right)$.",
+     "answer": "101/200",
+     "hint": "Use $\\frac{n + 1}{2n}$ with $n = 100$.",
+     "explain": "$\\frac{101}{200}$, from the two telescoping halves $\\frac{1}{100}$ and $\\frac{101}{2}$.",
+     "accept": [
+      "0.505"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Pairing: symmetry in sums",
+   "body": "Young Gauss added $1 + 2 + \\cdots + 100$ by pairing $1$ with $100$, $2$ with $99$, and so on: each pair sums to $101$, and there are $50$ pairs, giving $5050$. The general principle: if the terms of a sum come in pairs whose total is constant, the sum is (number of pairs) times (constant).\n\nA powerful version uses a function with $f(x) + f(1 - x) = 1$. For example $f(x) = \\frac{4^{x}}{4^{x} + 2}$. Then\n$$f(1 - x) = \\frac{4^{1 - x}}{4^{1 - x} + 2} = \\frac{4}{4 + 2 \\cdot 4^{x}} = \\frac{2}{2 + 4^{x}},$$\nand adding, $f(x) + f(1 - x) = \\frac{4^{x} + 2}{4^{x} + 2} = 1$. Numerically $f\\left(\\frac{1}{4}\\right) + f\\left(\\frac{3}{4}\\right) = 1$, which you can confirm on a calculator.\n\nSo $\\sum_{k=1}^{100} f\\left(\\frac{k}{101}\\right)$ pairs $\\frac{k}{101}$ with $\\frac{101 - k}{101}$: $50$ pairs each summing to $1$, total $50$.\n\nSymmetry also appears as $x \\leftrightarrow \\frac{1}{x}$: for instance $\\frac{1}{1 + x} + \\frac{1}{1 + \\frac{1}{x}} = \\frac{1}{1 + x} + \\frac{x}{x + 1} = 1$.\n\nHow to spot pairing: write the sum forwards and backwards (Gauss's trick), add term by term, and see whether each column simplifies.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "With $f(x) = \\frac{4^{x}}{4^{x} + 2}$, what is $\\sum_{k=1}^{100} f\\left(\\frac{k}{101}\\right)$?",
+     "choices": [
+      "$100$",
+      "$50$",
+      "$\\frac{101}{2}$",
+      "$25$"
+     ],
+     "answer": 1,
+     "explain": "Pair $k$ with $101 - k$; each pair sums to $1$ and there are $50$ pairs."
+    }
+   ]
+  },
+  {
+   "heading": "8. Putting it together",
+   "body": "Contest problems rarely announce which strategy they need. Here is how to decide.\n\nLook for symmetry first. If swapping two variables leaves the problem unchanged, use $s = x + y$ and $p = xy$. If replacing $x$ by $\\frac{1}{x}$ leaves an equation unchanged, use $t = x + \\frac{1}{x}$. If a sum is unchanged when read backwards, pair terms.\n\nThen look for a substitution. Repeated blocks (the same $x^{2} + 5x$ in two places, the same $\\sqrt{x}$ and $x$) want a new letter. Factors spaced symmetrically want pairing about the centre.\n\nThen look for telescoping. Any long sum or product with a regular term should make you ask whether the term is a difference $g(k) - g(k + 1)$ or a ratio $\\frac{g(k + 1)}{g(k)}$. Partial fractions, rationalising, difference of squares and factorial identities are the usual converters. A nice combined example is $\\frac{2k + 1}{k^{2}(k + 1)^{2}} = \\frac{1}{k^{2}} - \\frac{1}{(k + 1)^{2}}$, which telescopes because $(k + 1)^{2} - k^{2} = 2k + 1$.\n\nDifficulty map: AMC 10 and 12 use the basic telescoping sum and symmetric expressions. AIME uses palindromic equations, paired factors, telescoping products and pairing with $f(x) + f(1 - x)$. Olympiads use the same ideas inside proofs, for example to evaluate or bound a sum. Problems like AIME 2002 I Problem 4 are built on telescoping.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{20} \\frac{2k + 1}{k^{2}(k + 1)^{2}}$.",
+     "answer": "440/441",
+     "hint": "Each term is $\\frac{1}{k^{2}} - \\frac{1}{(k + 1)^{2}}$.",
+     "explain": "The sum is $1 - \\frac{1}{21^{2}} = 1 - \\frac{1}{441} = \\frac{440}{441}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $a^{3} + b^{3} = s^{3} - 3p$ instead of $s^{3} - 3sp$.",
+  "Using $x^{2} + \\frac{1}{x^{2}} = t^{2}$ instead of $t^{2} - 2$ after setting $t = x + \\frac{1}{x}$.",
+  "Forgetting the factor $\\frac{1}{2}$ in $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$.",
+  "Keeping only one surviving term at each end when terms cancel two apart.",
+  "Keeping a negative value of $u = \\sqrt{x}$ after a radical substitution.",
+  "Forgetting to rebuild $x$ from the new variable at the end of a substitution."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "If $a + b = 5$ and $ab = 3$, find $a^{2} + b^{2}$ and $a^{3} + b^{3}$.",
+   "solution": "$a^{2} + b^{2} = s^{2} - 2p = 25 - 6 = 19$ and $a^{3} + b^{3} = s^{3} - 3sp = 125 - 45 = 80$.",
+   "steps": [
+    "$s = 5$, $p = 3$.",
+    "$a^{2} + b^{2} = 19$.",
+    "$a^{3} + b^{3} = 80$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\sum_{k=1}^{9} \\frac{1}{k(k + 1)}$.",
+   "solution": "Each term is $\\frac{1}{k} - \\frac{1}{k + 1}$, so the sum is $1 - \\frac{1}{10} = \\frac{9}{10}$.",
+   "steps": [
+    "Split each term.",
+    "Middle terms cancel.",
+    "$1 - \\frac{1}{10} = \\frac{9}{10}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $x - 5\\sqrt{x} + 6 = 0$.",
+   "solution": "Let $u = \\sqrt{x} \\ge 0$. Then $u^{2} - 5u + 6 = 0$, so $u = 2$ or $3$, and $x = 4$ or $9$. Check: $4 - 10 + 6 = 0$ and $9 - 15 + 6 = 0$.",
+   "steps": [
+    "$u = \\sqrt{x}$.",
+    "$u^{2} - 5u + 6 = 0$: $u = 2, 3$.",
+    "$x = 4, 9$; check both."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "If $x + \\frac{1}{x} = 3$, find $x^{2} + \\frac{1}{x^{2}}$ and $x^{3} + \\frac{1}{x^{3}}$.",
+   "solution": "Squaring: $x^{2} + \\frac{1}{x^{2}} = 9 - 2 = 7$. Cubing: $\\left(x + \\frac{1}{x}\\right)^{3} = x^{3} + \\frac{1}{x^{3}} + 3\\left(x + \\frac{1}{x}\\right)$, so $x^{3} + \\frac{1}{x^{3}} = 27 - 9 = 18$.",
+   "steps": [
+    "Square: $t^{2} - 2 = 7$.",
+    "Cube: $(x + \\frac{1}{x})^{3} = x^{3} + \\frac{1}{x^{3}} + 3(x + \\frac{1}{x})$.",
+    "$27 - 9 = 18$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\prod_{k=2}^{100} \\left(1 - \\frac{1}{k^{2}}\\right)$.",
+   "solution": "$1 - \\frac{1}{k^{2}} = \\frac{k - 1}{k} \\cdot \\frac{k + 1}{k}$. The first factors multiply to $\\frac{1}{100}$ and the second to $\\frac{101}{2}$, so the product is $\\frac{101}{200}$.",
+   "steps": [
+    "Difference of squares.",
+    "$\\prod \\frac{k - 1}{k} = \\frac{1}{100}$.",
+    "$\\prod \\frac{k + 1}{k} = \\frac{101}{2}$.",
+    "Product $\\frac{101}{200}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\sum_{k=1}^{99} \\frac{1}{\\sqrt{k} + \\sqrt{k + 1}}$.",
+   "solution": "Multiply top and bottom by $\\sqrt{k + 1} - \\sqrt{k}$: the denominator becomes $(k + 1) - k = 1$, so each term is $\\sqrt{k + 1} - \\sqrt{k}$. The sum telescopes to $\\sqrt{100} - \\sqrt{1} = 9$.",
+   "steps": [
+    "Rationalise.",
+    "Term $= \\sqrt{k + 1} - \\sqrt{k}$.",
+    "Sum $= 10 - 1 = 9$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $x^{4} - 5x^{3} + 8x^{2} - 5x + 1 = 0$.",
+   "solution": "Palindromic, so divide by $x^{2}$ and set $t = x + \\frac{1}{x}$: $t^{2} - 2 - 5t + 8 = 0$, so $t^{2} - 5t + 6 = 0$ and $t = 2$ or $3$. From $x + \\frac{1}{x} = 2$: $(x - 1)^{2} = 0$, $x = 1$. From $x + \\frac{1}{x} = 3$: $x^{2} - 3x + 1 = 0$, $x = \\frac{3 \\pm \\sqrt{5}}{2}$.",
+   "steps": [
+    "Divide by $x^{2}$ and group.",
+    "$t = x + \\frac{1}{x}$: $t^{2} - 5t + 6 = 0$.",
+    "$t = 2$: $x = 1$ (double root).",
+    "$t = 3$: $x = \\frac{3 \\pm \\sqrt{5}}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $(x + 1)(x + 2)(x + 3)(x + 4) = 120$ over the reals.",
+   "solution": "With $t = x^{2} + 5x + 5$ the equation is $t^{2} - 1 = 120$, so $t = \\pm 11$. $t = 11$ gives $x = 1$ or $-6$; $t = -11$ gives no real roots. Both $1$ and $-6$ check.",
+   "steps": [
+    "Pair outer and inner factors.",
+    "$t = x^{2} + 5x + 5$, $t^{2} = 121$.",
+    "$t = 11$: $x = 1, -6$.",
+    "$t = -11$: no real solutions."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\sum_{k=1}^{10} \\frac{1}{k(k + 2)}$.",
+   "solution": "$\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$. Terms cancel two apart, leaving $\\frac{1}{2}\\left(1 + \\frac{1}{2} - \\frac{1}{11} - \\frac{1}{12}\\right) = \\frac{175}{264}$.",
+   "steps": [
+    "Partial fractions with factor $\\frac{1}{2}$.",
+    "Survivors: $\\frac{1}{1}, \\frac{1}{2}$ at the start, $\\frac{1}{11}, \\frac{1}{12}$ at the end.",
+    "$\\frac{1}{2}\\left(\\frac{3}{2} - \\frac{23}{132}\\right) = \\frac{175}{264}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $f(x) = \\frac{4^{x}}{4^{x} + 2}$. Find $\\sum_{k=1}^{100} f\\left(\\frac{k}{101}\\right)$.",
+   "solution": "$f(1 - x) = \\frac{2}{4^{x} + 2}$, so $f(x) + f(1 - x) = 1$. The terms pair as $k$ and $101 - k$, giving $50$ pairs that each sum to $1$. Total $50$.",
+   "steps": [
+    "Compute $f(1 - x)$.",
+    "$f(x) + f(1 - x) = 1$.",
+    "Pair $k$ with $101 - k$: $50$ pairs.",
+    "Sum $= 50$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\sum_{k=1}^{20} \\frac{2k + 1}{k^{2}(k + 1)^{2}}$.",
+   "solution": "Since $(k + 1)^{2} - k^{2} = 2k + 1$, each term equals $\\frac{(k + 1)^{2} - k^{2}}{k^{2}(k + 1)^{2}} = \\frac{1}{k^{2}} - \\frac{1}{(k + 1)^{2}}$. The sum telescopes to $1 - \\frac{1}{441} = \\frac{440}{441}$.",
+   "steps": [
+    "Notice $2k + 1 = (k + 1)^{2} - k^{2}$.",
+    "Split into $\\frac{1}{k^{2}} - \\frac{1}{(k + 1)^{2}}$.",
+    "Telescope: $1 - \\frac{1}{21^{2}}$.",
+    "$\\frac{440}{441}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\sum_{k=1}^{49} \\frac{1}{k(k + 1)}$.",
+   "a": "$1 - \\frac{1}{50} = \\frac{49}{50}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $a + b = 4$ and $ab = 1$, find $a^{3} + b^{3}$.",
+   "a": "$64 - 12 = 52$.",
+   "hint": "$s^{3} - 3sp$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\prod_{k=1}^{20} \\frac{k + 1}{k}$.",
+   "a": "Everything cancels except $\\frac{21}{1} = 21$."
+  },
+  {
+   "level": "Core",
+   "q": "If $x + \\frac{1}{x} = 4$, find $x^{2} + \\frac{1}{x^{2}}$ and $x^{3} + \\frac{1}{x^{3}}$.",
+   "a": "$16 - 2 = 14$ and $64 - 12 = 52$.",
+   "hint": "Use $t^{2} - 2$ and $t^{3} - 3t$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\prod_{k=2}^{50} \\left(1 - \\frac{1}{k}\\right)$.",
+   "a": "$\\prod \\frac{k - 1}{k} = \\frac{1}{50}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x^{4} - 13x^{2} + 36 = 0$.",
+   "a": "With $u = x^{2}$: $u = 4$ or $9$, so $x = \\pm 2, \\pm 3$.",
+   "hint": "It is a quadratic in $x^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{k=1}^{10} \\frac{1}{(2k - 1)(2k + 1)}$.",
+   "a": "Each term is $\\frac{1}{2}\\left(\\frac{1}{2k - 1} - \\frac{1}{2k + 1}\\right)$, so the sum is $\\frac{1}{2}\\left(1 - \\frac{1}{21}\\right) = \\frac{10}{21}$.",
+   "hint": "Partial fractions with a factor $\\frac{1}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\sum_{k=1}^{10} k \\cdot k!$.",
+   "a": "$k \\cdot k! = (k + 1)! - k!$, so the sum is $11! - 1 = 39{,}916{,}799$.",
+   "hint": "Write $k = (k + 1) - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $x(x + 1)(x + 2)(x + 3) = 24$ over the reals.",
+   "a": "Pair: $(x^{2} + 3x)(x^{2} + 3x + 2) = 24$. With $t = x^{2} + 3x + 1$, $t^{2} = 25$. $t = 5$ gives $x = 1, -4$; $t = -5$ gives no real roots.",
+   "hint": "Pair the outer and the inner factors."
+  },
+  {
+   "level": "Advanced",
+   "q": "If $x + y = 6$ and $xy = 7$, find $x^{4} + y^{4}$.",
+   "a": "$x^{2} + y^{2} = 36 - 14 = 22$, then $x^{4} + y^{4} = 22^{2} - 2 \\times 49 = 386$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Solve $x^{4} + 3x^{3} - 8x^{2} + 3x + 1 = 0$.",
+   "a": "Palindromic: $t = x + \\frac{1}{x}$ gives $t^{2} + 3t - 10 = 0$, so $t = 2$ or $-5$. Then $x = 1$ (double) or $x^{2} + 5x + 1 = 0$, $x = \\frac{-5 \\pm \\sqrt{21}}{2}$.",
+   "hint": "Divide by $x^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $g(x) = \\frac{9^{x}}{9^{x} + 3}$. Find $\\sum_{k=1}^{2024} g\\left(\\frac{k}{2025}\\right)$.",
+   "a": "$g(1 - x) = \\frac{3}{3 + 9^{x}}$, so $g(x) + g(1 - x) = 1$. There are $1012$ pairs, so the sum is $1012$.",
+   "hint": "Check $g(x) + g(1 - x)$ first."
+  }
+ ]
+}

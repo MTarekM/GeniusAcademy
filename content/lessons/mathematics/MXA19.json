@@ -1,0 +1,404 @@
+{
+ "unit": "MXA19",
+ "title": "Piecewise functions, floor and fractional part",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Evaluate a piecewise function, paying attention to which case owns the boundary point",
+  "Compute $\\lfloor x \\rfloor$, $\\lceil x \\rceil$ and $\\{x\\}$ for positive and negative $x$",
+  "Solve equations such as $x + \\lfloor x \\rfloor = 8.3$ by writing $x = n + f$",
+  "Count multiples with $\\left\\lfloor \\frac{N}{k} \\right\\rfloor$ and find the power of a prime in $n!$",
+  "Use the rules $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$ and $\\lfloor x \\rfloor + \\lfloor x + \\frac{1}{2} \\rfloor = \\lfloor 2x \\rfloor$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit is about functions that jump. Most functions you have met so far are smooth formulas such as $x^{2} + 1$. Here we meet functions defined by different rules on different pieces of the number line, and the floor function, whose graph looks like a staircase. They appear in AIME and olympiad problems all the time, because they mix whole numbers with real numbers.\n\nYou need function notation and graphs from the earlier Advanced algebra units, solving linear and quadratic equations and inequalities, and the absolute value $|x|$, which is the distance of $x$ from $0$. So $|5| = 5$, $|-5| = 5$ and $|0| = 0$.\n\nThe plan: first piecewise functions (section 2), then the floor function (section 3) and its partner the fractional part (section 4). Section 5 collects the rules that are true and warns about the ones that look true but are not. Section 6 uses floors to count, and section 7 solves harder equations.\n\nWarm-up with absolute value. Since $|x|$ is a distance, $|3 - 10| = |-7| = 7$: the numbers $3$ and $10$ are $7$ apart on the number line. In general $|a - b|$ is the distance between $a$ and $b$. Keep that picture; it makes many problems easy.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $|-7| + |3 - 10|$.",
+     "answer": "14",
+     "hint": "Each absolute value is a distance, so it is never negative.",
+     "explain": "$|-7| = 7$ and $|3 - 10| = |-7| = 7$, so the total is $14$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Piecewise functions",
+   "body": "A piecewise function uses different formulas on different parts of its domain. For example\n$$f(x) = \\begin{cases} 3 - x & \\text{if } x < 1 \\\\ x^{2} + 1 & \\text{if } x \\ge 1 \\end{cases}$$\nTo evaluate, first decide which piece the input belongs to, then use only that formula. So $f(-2) = 3 - (-2) = 5$, $f(1) = 1 + 1 = 2$ (because $1$ satisfies $x \\ge 1$) and $f(3) = 9 + 1 = 10$.\n\nThe boundary point belongs to exactly one piece, and the inequality signs tell you which. A common slip is to use the wrong formula at the boundary. Here $3 - 1 = 2$ happens to agree, so the graph has no jump at $x = 1$, but often the two formulas give different values and the graph jumps.\n\nThe absolute value is the most important piecewise function: $|x| = x$ when $x \\ge 0$ and $|x| = -x$ when $x < 0$. To handle a sum such as $|x - 1| + |x - 3|$, find the points where each inside expression is zero ($x = 1$ and $x = 3$). They split the line into pieces, and on each piece every absolute value has a fixed sign, so you can drop the bars.\n\nIllustration: for $x$ between $1$ and $3$, $|x - 1| = x - 1$ and $|x - 3| = 3 - x$, so the sum is the constant $2$. That matches the distance picture: if $x$ stands between $1$ and $3$, its distances to the two ends add up to the gap $2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Let $g(x) = 2x + 1$ for $x \\le 2$ and $g(x) = 10 - x$ for $x > 2$. What is $g(2)$?",
+     "choices": [
+      "$5$",
+      "$8$",
+      "$13$",
+      "$2$"
+     ],
+     "answer": 0,
+     "explain": "The input $2$ satisfies $x \\le 2$, so use the first piece: $g(2) = 2 \\times 2 + 1 = 5$. The value $8$ comes from using the wrong piece."
+    },
+    {
+     "type": "reveal",
+     "title": "Remove the absolute values",
+     "prompt": "Write $h(x) = |x - 2| + |x + 1|$ without absolute value signs.",
+     "steps": [
+      "The insides vanish at $x = 2$ and $x = -1$. These split the line into $x < -1$, $-1 \\le x \\le 2$ and $x > 2$.",
+      "For $x < -1$ both insides are negative: $h(x) = (2 - x) + (-x - 1) = 1 - 2x$.",
+      "For $-1 \\le x \\le 2$: $h(x) = (2 - x) + (x + 1) = 3$.",
+      "For $x > 2$ both are positive: $h(x) = (x - 2) + (x + 1) = 2x - 1$.",
+      "Check at $x = 0$: $|{-2}| + |1| = 3$. The graph is a flat-bottomed V with minimum value $3$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The floor function",
+   "body": "The floor of $x$, written $\\lfloor x \\rfloor$, is the greatest integer that is less than or equal to $x$. Picture the number line: move left from $x$ (or stay put) until you hit an integer. So $\\lfloor 3.7 \\rfloor = 3$, $\\lfloor 5 \\rfloor = 5$ and $\\lfloor \\pi \\rfloor = 3$.\n\nNegative numbers are where students slip. $\\lfloor -3.7 \\rfloor$ is not $-3$, because $-3$ is to the right of $-3.7$. Moving left from $-3.7$ we reach $-4$ first, so $\\lfloor -3.7 \\rfloor = -4$. Floor does not mean \"chop off the decimals\"; it means \"round down\".\n\nIts partner is the ceiling $\\lceil x \\rceil$, the least integer greater than or equal to $x$: $\\lceil 3.2 \\rceil = 4$ and $\\lceil -3.7 \\rceil = -3$.\n\nThe single most useful fact is the sandwich:\n$$\\lfloor x \\rfloor \\le x < \\lfloor x \\rfloor + 1.$$\nRead the other way, it says: $\\lfloor x \\rfloor = n$ (with $n$ an integer) exactly when $n \\le x < n + 1$. This turns a floor equation into an ordinary inequality. Illustration: $\\lfloor 2x - 1 \\rfloor = 5$ means $5 \\le 2x - 1 < 6$, so $3 \\le x < 3.5$.\n\nThe graph of $y = \\lfloor x \\rfloor$ is a staircase: flat steps of length $1$, each with a filled dot on its left end and an open dot on its right end, jumping up by $1$ at every integer.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lfloor -3.7 \\rfloor$.",
+     "answer": "-4",
+     "hint": "Move left from $-3.7$ to the first integer.",
+     "explain": "The integers near $-3.7$ are $-4$ and $-3$. The greatest one not exceeding $-3.7$ is $-4$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement is true for every real number $x$?",
+     "choices": [
+      "$\\lfloor x \\rfloor < x$",
+      "$\\lfloor x \\rfloor \\le x < \\lfloor x \\rfloor + 1$",
+      "$\\lfloor -x \\rfloor = -\\lfloor x \\rfloor$",
+      "$\\lfloor x \\rfloor = \\lceil x \\rceil - 1$"
+     ],
+     "answer": 1,
+     "explain": "The sandwich always holds. The first fails at integers ($\\lfloor 2 \\rfloor = 2$), the third fails at $x = 0.5$ ($\\lfloor -0.5 \\rfloor = -1$ but $-\\lfloor 0.5 \\rfloor = 0$), and the fourth fails at integers, where floor and ceiling are equal."
+    }
+   ]
+  },
+  {
+   "heading": "4. The fractional part",
+   "body": "The fractional part of $x$ is what is left after removing the floor:\n$$\\{x\\} = x - \\lfloor x \\rfloor.$$\nSo $\\{3.7\\} = 0.7$ and $\\{5\\} = 0$. By the sandwich, $0 \\le \\{x\\} < 1$ always. For negative numbers, use the definition, not your eyes: $\\{-3.7\\} = -3.7 - (-4) = 0.3$, not $0.7$.\n\nThe key technique of this unit: write any real number as\n$$x = n + f, \\quad n = \\lfloor x \\rfloor \\text{ an integer}, \\quad 0 \\le f < 1.$$\nAn equation in $x$ then becomes an equation in two unknowns, but the unknowns are very restricted: one is a whole number, the other lies in $[0, 1)$. Usually the condition $0 \\le f < 1$ pins down $n$ to a few values.\n\nIllustration: solve $x + \\lfloor x \\rfloor = 8.3$. Writing $x = n + f$ gives $2n + f = 8.3$, so $f = 8.3 - 2n$. We need $0 \\le 8.3 - 2n < 1$, that is $7.3 < 2n \\le 8.3$. The only even number there is $8$, so $n = 4$, $f = 0.3$ and $x = 4.3$. Check: $4.3 + 4 = 8.3$.\n\nHow to remember: the integer part carries the big size, the fractional part fine-tunes, and the fine-tuning is always in $[0, 1)$. If an equation has no integer $n$ that works, it has no solution at all, and that is a perfectly good answer.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\{-2.4\\}$.",
+     "answer": "0.6",
+     "hint": "Use $\\{x\\} = x - \\lfloor x \\rfloor$ with $\\lfloor -2.4 \\rfloor = -3$.",
+     "explain": "$\\{-2.4\\} = -2.4 - (-3) = 0.6$.",
+     "accept": [
+      "3/5",
+      ".6"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Integer part plus fractional part",
+     "prompt": "Solve $x + \\lfloor x \\rfloor = 10.45$.",
+     "steps": [
+      "Write $x = n + f$ with $n$ an integer and $0 \\le f < 1$. The equation becomes $2n + f = 10.45$.",
+      "So $f = 10.45 - 2n$, and we need $0 \\le 10.45 - 2n < 1$.",
+      "That means $9.45 < 2n \\le 10.45$, so $2n = 10$ and $n = 5$.",
+      "Then $f = 0.45$ and $x = 5.45$. Check: $5.45 + 5 = 10.45$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Rules that work and rules that fail",
+   "body": "Some rules for floors are safe. If $n$ is an integer then $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$: shifting by a whole number shifts the staircase. For instance $\\lfloor 7.2 + 3 \\rfloor = 10 = \\lfloor 7.2 \\rfloor + 3$. Also $\\{x + n\\} = \\{x\\}$, so the fractional part repeats with period $1$.\n\nSome rules that look natural are false. In general $\\lfloor x + y \\rfloor \\ne \\lfloor x \\rfloor + \\lfloor y \\rfloor$: with $x = y = 0.6$ the left side is $\\lfloor 1.2 \\rfloor = 1$ and the right side is $0$. What is true is\n$$\\lfloor x \\rfloor + \\lfloor y \\rfloor \\le \\lfloor x + y \\rfloor \\le \\lfloor x \\rfloor + \\lfloor y \\rfloor + 1,$$\nand the extra $1$ appears exactly when $\\{x\\} + \\{y\\} \\ge 1$, a \"carry\" just like in column addition. Likewise $\\lfloor 2x \\rfloor$ is $2\\lfloor x \\rfloor$ or $2\\lfloor x \\rfloor + 1$, depending on whether $\\{x\\} < \\frac{1}{2}$.\n\nThat last observation gives Hermite's identity in its simplest form:\n$$\\lfloor x \\rfloor + \\left\\lfloor x + \\tfrac{1}{2} \\right\\rfloor = \\lfloor 2x \\rfloor.$$\nWhy: if $\\{x\\} < \\frac{1}{2}$, both floors on the left equal $\\lfloor x \\rfloor$ and $\\lfloor 2x \\rfloor = 2\\lfloor x \\rfloor$. If $\\{x\\} \\ge \\frac{1}{2}$, the second floor is $\\lfloor x \\rfloor + 1$, and $\\lfloor 2x \\rfloor = 2\\lfloor x \\rfloor + 1$. Illustration with $x = 2.6$: $2 + 3 = 5 = \\lfloor 5.2 \\rfloor$. With $x = 2.3$: $2 + 2 = 4 = \\lfloor 4.6 \\rfloor$.\n\nThe general habit: whenever a floor rule is in doubt, split into cases by the size of the fractional part.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which equation holds for every real $x$ and $y$?",
+     "choices": [
+      "$\\lfloor x + y \\rfloor = \\lfloor x \\rfloor + \\lfloor y \\rfloor$",
+      "$\\lfloor xy \\rfloor = \\lfloor x \\rfloor \\lfloor y \\rfloor$",
+      "$\\lfloor x + 5 \\rfloor = \\lfloor x \\rfloor + 5$",
+      "$\\lfloor 2x \\rfloor = 2\\lfloor x \\rfloor$"
+     ],
+     "answer": 2,
+     "explain": "Adding the integer $5$ shifts the staircase. The others fail: $x = y = 0.6$ breaks the first, $x = y = 1.5$ breaks the second ($\\lfloor 2.25 \\rfloor = 2$ but $1 \\times 1 = 1$), and $x = 0.6$ breaks the fourth."
+    },
+    {
+     "type": "check",
+     "q": "Use Hermite's identity to find $\\lfloor 7.8 \\rfloor + \\lfloor 8.3 \\rfloor$ quickly, then check directly.",
+     "answer": "15",
+     "hint": "Here $x = 7.8$ and $x + \\frac{1}{2} = 8.3$.",
+     "explain": "The identity gives $\\lfloor 15.6 \\rfloor = 15$. Directly: $7 + 8 = 15$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting with floors",
+   "body": "Floors count. How many multiples of $7$ are there from $1$ to $500$? They are $7, 14, \\dots, 7k$ with $7k \\le 500$, so $k \\le \\frac{500}{7} = 71.4\\dots$, and there are $\\left\\lfloor \\frac{500}{7} \\right\\rfloor = 71$ of them. In general the number of multiples of $k$ in $1, 2, \\dots, N$ is $\\left\\lfloor \\frac{N}{k} \\right\\rfloor$.\n\nFor a range $a$ to $b$, count up to $b$ and subtract those up to $a - 1$: there are $\\left\\lfloor \\frac{b}{k} \\right\\rfloor - \\left\\lfloor \\frac{a - 1}{k} \\right\\rfloor$ multiples of $k$ in $a, a + 1, \\dots, b$. The $a - 1$ (not $a$) is there so that $a$ itself is counted if it is a multiple.\n\nA famous use: how many times does the prime $p$ divide $n!$? Every multiple of $p$ up to $n$ gives one factor $p$; every multiple of $p^{2}$ gives one more; and so on. This is Legendre's formula:\n$$\\text{power of } p \\text{ in } n! = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\nThe sum stops once $p^{k} > n$. Illustration: the power of $3$ in $10!$ is $\\left\\lfloor \\frac{10}{3} \\right\\rfloor + \\left\\lfloor \\frac{10}{9} \\right\\rfloor = 3 + 1 = 4$. Check: the factors $3, 6, 9$ contribute $1 + 1 + 2 = 4$ threes.\n\nThe number of zeros at the end of $n!$ equals the power of $5$, because twos are always more plentiful than fives and each zero needs one $2$ and one $5$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many multiples of $7$ lie in $1, 2, \\dots, 500$?",
+     "answer": "71",
+     "hint": "Compute $\\left\\lfloor \\frac{500}{7} \\right\\rfloor$.",
+     "explain": "$500 = 7 \\times 71 + 3$, so there are $71$."
+    },
+    {
+     "type": "check",
+     "q": "How many zeros are at the end of $100!$?",
+     "answer": "24",
+     "hint": "Count the fives: $\\left\\lfloor \\frac{100}{5} \\right\\rfloor + \\left\\lfloor \\frac{100}{25} \\right\\rfloor$.",
+     "explain": "$20 + 4 = 24$. The next term $\\left\\lfloor \\frac{100}{125} \\right\\rfloor$ is $0$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Harder floor equations",
+   "body": "Two more patterns finish the toolkit.\n\nPattern 1: the floor equals an expression. If $\\lfloor \\text{something} \\rfloor = E$, then $E$ must be an integer. Use that first: it often forces $x$ to be a fraction with a known denominator. For example, in $\\lfloor 3x - 1 \\rfloor = 2x$ the right side $2x$ must be an integer $m$, so $x = \\frac{m}{2}$, and only then use the sandwich.\n\nPattern 2: a floor inside a quadratic. In an equation such as $x^{2} - 5\\lfloor x \\rfloor + 4 = 0$, call $n = \\lfloor x \\rfloor$. Then $x^{2} = 5n - 4$ gives $x$ in terms of $n$, and the sandwich $n \\le x < n + 1$ becomes an inequality in $n$ alone. Solving that inequality leaves only a few integers to test. Always check the final answers in the original equation, because squaring and sign issues can sneak in.\n\nFloor sums with a pattern. Sums such as $\\sum_{k=1}^{50} \\lfloor \\sqrt{k} \\rfloor$ are done by grouping: $\\lfloor \\sqrt{k} \\rfloor = m$ exactly when $m^{2} \\le k \\le (m + 1)^{2} - 1$, a block of $2m + 1$ values. So you add $m$ times the block length, block by block, and treat the last incomplete block separately. Illustration for $k = 1$ to $8$: $k = 1, 2, 3$ give $1$ each and $k = 4, \\dots, 8$ give $2$ each, total $3 + 10 = 13$.\n\nGraphs help too. The graph of $y = \\{x\\}$ is a sawtooth: from $0$ it climbs with slope $1$ to just below $1$, then drops to $0$ at every integer. Counting where a line meets a sawtooth is counting solutions.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The floor equals an expression",
+     "prompt": "Solve $\\lfloor 3x - 1 \\rfloor = 2x$.",
+     "steps": [
+      "A floor is an integer, so $2x = m$ is an integer and $x = \\frac{m}{2}$.",
+      "The equation says $\\lfloor \\frac{3m}{2} - 1 \\rfloor = m$, so $m \\le \\frac{3m}{2} - 1 < m + 1$.",
+      "The left inequality gives $m \\ge 2$; the right gives $\\frac{m}{2} < 2$, so $m < 4$.",
+      "So $m = 2$ or $m = 3$, that is $x = 1$ or $x = \\frac{3}{2}$.",
+      "Check: $\\lfloor 2 \\rfloor = 2 = 2 \\times 1$ and $\\lfloor 3.5 \\rfloor = 3 = 2 \\times \\frac{3}{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{15} \\lfloor \\sqrt{k} \\rfloor$.",
+     "answer": "34",
+     "hint": "Blocks: $k = 1$ to $3$ give $1$, $k = 4$ to $8$ give $2$, $k = 9$ to $15$ give $3$.",
+     "explain": "$3 \\times 1 + 5 \\times 2 + 7 \\times 3 = 3 + 10 + 21 = 34$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Floor and fractional part problems appear from AMC 10 to national olympiads. Typical forms, from easier to harder:\n\nAMC level: evaluate a piecewise function, count multiples in a range, find the zeros at the end of a factorial, or solve $x + \\lfloor x \\rfloor = c$.\n\nAIME level: count how many integers are values of an expression such as $\\lfloor x \\rfloor + \\lfloor 2x \\rfloor + \\lfloor 3x \\rfloor$, evaluate long sums like $\\sum \\lfloor \\sqrt{k} \\rfloor$ or $\\sum \\left\\lfloor \\frac{k^{2}}{N} \\right\\rfloor$ by grouping, or solve quadratic equations with a floor inside. The trick in the first type is periodicity: replacing $x$ by $x + 1$ adds a fixed integer to the expression, so you only need to study $0 \\le x < 1$, where the floors change only at a few break points.\n\nOlympiad level (USAJMO and similar): prove identities such as Hermite's identity in general, $\\sum_{k=0}^{n-1} \\left\\lfloor x + \\frac{k}{n} \\right\\rfloor = \\lfloor nx \\rfloor$, or show a floor expression takes every integer value. The tools are exactly the ones in this unit: the sandwich $n \\le x < n + 1$, the split $x = n + f$, and case analysis on the fractional part.\n\nA strategy checklist: (1) name $n = \\lfloor x \\rfloor$ and $f = \\{x\\}$; (2) translate the floor statement into the sandwich; (3) use that integers are integers; (4) list the few possible $n$; (5) check every candidate in the original equation.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For real $x$, how many different values does $\\lfloor x \\rfloor + \\lfloor 2x \\rfloor + \\lfloor 3x \\rfloor$ take when $0 \\le x < 1$?",
+     "choices": [
+      "$3$",
+      "$4$",
+      "$6$",
+      "infinitely many"
+     ],
+     "answer": 1,
+     "explain": "The floors change only at $x = \\frac{1}{3}, \\frac{1}{2}, \\frac{2}{3}$. On the four pieces the value is $0, 1, 2, 3$, so there are $4$ values."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating floor as chopping decimals: $\\lfloor -3.7 \\rfloor$ is $-4$, not $-3$.",
+  "Reading $\\{-3.7\\}$ as $0.7$; by definition it is $-3.7 - (-4) = 0.3$.",
+  "Assuming $\\lfloor x + y \\rfloor = \\lfloor x \\rfloor + \\lfloor y \\rfloor$, which fails whenever the fractional parts add to at least $1$.",
+  "Using the wrong formula of a piecewise function at the boundary point.",
+  "Counting multiples from $a$ to $b$ as $\\lfloor b/k \\rfloor - \\lfloor a/k \\rfloor$, which misses $a$ itself when $a$ is a multiple.",
+  "Forgetting to check candidate solutions of a floor equation in the original equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Let $f(x) = 3 - x$ for $x < 1$ and $f(x) = x^{2} + 1$ for $x \\ge 1$. Find $f(-2)$, $f(1)$ and $f(3)$.",
+   "solution": "For $-2$ we use the first piece: $3 - (-2) = 5$. The input $1$ satisfies $x \\ge 1$, so $f(1) = 1 + 1 = 2$. For $3$: $9 + 1 = 10$.",
+   "steps": [
+    "$-2 < 1$, first piece: $f(-2) = 5$.",
+    "$1 \\ge 1$, second piece: $f(1) = 2$.",
+    "$3 \\ge 1$, second piece: $f(3) = 10$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lfloor 3.7 \\rfloor$, $\\lfloor -3.7 \\rfloor$, $\\lceil -3.7 \\rceil$, $\\{3.7\\}$ and $\\{-3.7\\}$.",
+   "solution": "Rounding down gives $\\lfloor 3.7 \\rfloor = 3$ and $\\lfloor -3.7 \\rfloor = -4$. Rounding up gives $\\lceil -3.7 \\rceil = -3$. Then $\\{3.7\\} = 3.7 - 3 = 0.7$ and $\\{-3.7\\} = -3.7 - (-4) = 0.3$.",
+   "steps": [
+    "Floor rounds down: $3$ and $-4$.",
+    "Ceiling rounds up: $-3$.",
+    "$\\{3.7\\} = 0.7$.",
+    "$\\{-3.7\\} = 0.3$, using the definition."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $\\lfloor x + 3 \\rfloor = 5$.",
+   "solution": "By the sandwich, $5 \\le x + 3 < 6$, so $2 \\le x < 3$. Every $x$ in that interval works, for example $x = 2.9$ gives $\\lfloor 5.9 \\rfloor = 5$.",
+   "steps": [
+    "Translate: $5 \\le x + 3 < 6$.",
+    "Subtract $3$: $2 \\le x < 3$.",
+    "Check a sample value: $x = 2.9$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $|x - 1| + |x - 3| = 6$.",
+   "solution": "Split at $1$ and $3$. For $x < 1$ the left side is $(1 - x) + (3 - x) = 4 - 2x$, and $4 - 2x = 6$ gives $x = -1$, which is less than $1$, so it is valid. For $1 \\le x \\le 3$ the left side is $2$, never $6$. For $x > 3$ it is $2x - 4 = 6$, so $x = 5$. The solutions are $x = -1$ and $x = 5$.",
+   "steps": [
+    "Break points $1$ and $3$.",
+    "$x < 1$: $4 - 2x = 6$, $x = -1$ (valid).",
+    "$1 \\le x \\le 3$: value $2$, no solution.",
+    "$x > 3$: $2x - 4 = 6$, $x = 5$ (valid)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x + \\lfloor x \\rfloor = 8.3$.",
+   "solution": "Write $x = n + f$. Then $2n + f = 8.3$, so $f = 8.3 - 2n$ must lie in $[0, 1)$, giving $7.3 < 2n \\le 8.3$, so $2n = 8$, $n = 4$, $f = 0.3$ and $x = 4.3$.",
+   "steps": [
+    "$x = n + f$ gives $2n + f = 8.3$.",
+    "Need $0 \\le 8.3 - 2n < 1$.",
+    "So $n = 4$, $f = 0.3$.",
+    "$x = 4.3$; check $4.3 + 4 = 8.3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many multiples of $6$ are there from $100$ to $500$ inclusive?",
+   "solution": "Up to $500$ there are $\\left\\lfloor \\frac{500}{6} \\right\\rfloor = 83$ multiples of $6$; up to $99$ there are $\\left\\lfloor \\frac{99}{6} \\right\\rfloor = 16$. So $83 - 16 = 67$ lie in the range (from $102$ to $498$).",
+   "steps": [
+    "Count up to $500$: $83$.",
+    "Count up to $99$: $16$.",
+    "Subtract: $67$.",
+    "Check: $\\frac{498 - 102}{6} + 1 = 67$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many zeros are at the end of $200!$?",
+   "solution": "Count the factors of $5$ by Legendre's formula: $\\left\\lfloor \\frac{200}{5} \\right\\rfloor + \\left\\lfloor \\frac{200}{25} \\right\\rfloor + \\left\\lfloor \\frac{200}{125} \\right\\rfloor = 40 + 8 + 1 = 49$. There are far more factors of $2$, so there are $49$ zeros.",
+   "steps": [
+    "Zeros come from pairs $2 \\times 5$; fives are rarer.",
+    "$\\left\\lfloor \\frac{200}{5} \\right\\rfloor = 40$.",
+    "$\\left\\lfloor \\frac{200}{25} \\right\\rfloor = 8$, $\\left\\lfloor \\frac{200}{125} \\right\\rfloor = 1$.",
+    "Total $49$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all real $x$ with $\\lfloor x \\rfloor = 3\\{x\\}$.",
+   "solution": "Write $x = n + f$. Then $n = 3f$ with $0 \\le f < 1$, so $0 \\le n < 3$, and $n$ is an integer: $n \\in \\{0, 1, 2\\}$. Then $f = \\frac{n}{3}$ and $x = n + \\frac{n}{3} = \\frac{4n}{3}$, giving $x = 0, \\frac{4}{3}, \\frac{8}{3}$. Check $\\frac{8}{3}$: floor $2$, fractional part $\\frac{2}{3}$, and $3 \\times \\frac{2}{3} = 2$.",
+   "steps": [
+    "$n = 3f$ and $0 \\le f < 1$ give $0 \\le n < 3$.",
+    "$n \\in \\{0, 1, 2\\}$, $f = \\frac{n}{3}$.",
+    "$x = \\frac{4n}{3}$: $0$, $\\frac{4}{3}$, $\\frac{8}{3}$.",
+    "Check each in the original equation."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\sum_{k=1}^{50} \\lfloor \\sqrt{k} \\rfloor$.",
+   "solution": "$\\lfloor \\sqrt{k} \\rfloor = m$ for $m^{2} \\le k \\le m^{2} + 2m$, a block of $2m + 1$ numbers. Full blocks for $m = 1$ to $6$ cover $k = 1$ to $48$ and contribute $1 \\times 3 + 2 \\times 5 + 3 \\times 7 + 4 \\times 9 + 5 \\times 11 + 6 \\times 13 = 203$. Then $k = 49, 50$ give $7$ each, adding $14$. Total $217$.",
+   "steps": [
+    "Block for $m$: $k$ from $m^{2}$ to $m^{2} + 2m$, length $2m + 1$.",
+    "Full blocks $m = 1$ to $6$ reach $k = 48$.",
+    "Their sum: $3 + 10 + 21 + 36 + 55 + 78 = 203$.",
+    "Add $k = 49, 50$: $14$. Total $217$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many integers $N$ with $1 \\le N \\le 600$ can be written as $\\lfloor x \\rfloor + \\lfloor 2x \\rfloor + \\lfloor 3x \\rfloor$ for some real $x$?",
+   "solution": "Write $x = m + t$ with $m$ an integer and $0 \\le t < 1$. The expression equals $6m + (\\lfloor t \\rfloor + \\lfloor 2t \\rfloor + \\lfloor 3t \\rfloor)$, and the bracket takes exactly the values $0, 1, 2, 3$ (break points $\\frac{1}{3}, \\frac{1}{2}, \\frac{2}{3}$). So the reachable integers are those leaving remainder $0, 1, 2$ or $3$ on division by $6$. From $1$ to $600$: $N = 1, 2, 3$ for $m = 0$; four values for each $m = 1, \\dots, 99$; and $N = 600$ for $m = 100$. Total $3 + 396 + 1 = 400$.",
+   "steps": [
+    "Shift: $x \\to x + 1$ adds $6$, so study $0 \\le t < 1$.",
+    "On $[0, 1)$ the values are $0, 1, 2, 3$.",
+    "Reachable: remainders $0, 1, 2, 3$ mod $6$.",
+    "Count in $1$ to $600$: $3 + 4 \\times 99 + 1 = 400$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Solve $x^{2} - 5\\lfloor x \\rfloor + 4 = 0$.",
+   "solution": "Let $n = \\lfloor x \\rfloor$. Then $x^{2} = 5n - 4$, so $5n - 4 \\ge 0$ and $n \\ge 1$, hence $x \\ge 1 > 0$ and $x = \\sqrt{5n - 4}$. The sandwich $n \\le \\sqrt{5n - 4} < n + 1$ squares to $n^{2} \\le 5n - 4$, that is $(n - 1)(n - 4) \\le 0$, so $1 \\le n \\le 4$, and $5n - 4 < n^{2} + 2n + 1$, which always holds. So $x = 1, \\sqrt{6}, \\sqrt{11}, 4$. Each checks: for example $\\lfloor \\sqrt{11} \\rfloor = 3$ and $11 - 15 + 4 = 0$.",
+   "steps": [
+    "$n = \\lfloor x \\rfloor$, $x^{2} = 5n - 4$.",
+    "Then $n \\ge 1$, so $x > 0$ and $x = \\sqrt{5n - 4}$.",
+    "Sandwich: $n^{2} \\le 5n - 4$ gives $1 \\le n \\le 4$.",
+    "Upper bound always holds.",
+    "Answers $1, \\sqrt{6}, \\sqrt{11}, 4$; check each."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lfloor 5.2 \\rfloor$, $\\lfloor -5.2 \\rfloor$ and $\\lceil -5.2 \\rceil$.",
+   "a": "Rounding down: $5$ and $-6$. Rounding up: $-5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\{7.25\\}$ and $\\{-7.25\\}$.",
+   "a": "$\\{7.25\\} = 0.25$. $\\{-7.25\\} = -7.25 - (-8) = 0.75$.",
+   "hint": "Use $\\{x\\} = x - \\lfloor x \\rfloor$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Let $f(x) = 2x + 1$ for $x < 0$, $f(x) = x^{2}$ for $0 \\le x \\le 3$, and $f(x) = 12 - x$ for $x > 3$. Find $f(-2)$, $f(2)$ and $f(5)$.",
+   "a": "$f(-2) = -3$, $f(2) = 4$, $f(5) = 7$, each from the piece that contains the input."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $\\lfloor 2x - 1 \\rfloor = 5$.",
+   "a": "$5 \\le 2x - 1 < 6$, so $3 \\le x < 3.5$.",
+   "hint": "Use the sandwich $n \\le y < n + 1$."
+  },
+  {
+   "level": "Core",
+   "q": "How many integers from $1$ to $1000$ are multiples of $7$?",
+   "a": "$\\left\\lfloor \\frac{1000}{7} \\right\\rfloor = 142$, since $7 \\times 142 = 994$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x + \\lfloor x \\rfloor = 12.7$.",
+   "a": "With $x = n + f$: $2n + f = 12.7$, so $11.7 < 2n \\le 12.7$, $n = 6$, $f = 0.7$, $x = 6.7$. Check: $6.7 + 6 = 12.7$.",
+   "hint": "Write $x = n + f$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $|x - 2| + |x + 4| = 10$.",
+   "a": "For $x < -4$: $-2x - 2 = 10$, $x = -6$. For $-4 \\le x \\le 2$ the sum is $6$. For $x > 2$: $2x + 2 = 10$, $x = 4$. Solutions $x = -6$ and $x = 4$.",
+   "hint": "Split at $-4$ and $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many zeros are at the end of $1000!$?",
+   "a": "$200 + 40 + 8 + 1 = 249$.",
+   "hint": "Legendre's formula with $p = 5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the largest $k$ such that $2^{k}$ divides $50!$.",
+   "a": "$25 + 12 + 6 + 3 + 1 = 47$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all real $x$ with $\\lfloor x \\rfloor = 4\\{x\\}$.",
+   "a": "$n = 4f$ with $0 \\le f < 1$, so $n \\in \\{0, 1, 2, 3\\}$ and $x = \\frac{5n}{4}$: $0, \\frac{5}{4}, \\frac{5}{2}, \\frac{15}{4}$.",
+   "hint": "Write $x = n + f$ and bound $n$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $\\sum_{k=1}^{100} \\lfloor \\sqrt{k} \\rfloor$.",
+   "a": "Blocks of length $2m + 1$ for $m = 1$ to $9$ cover $k = 1$ to $99$: $\\sum_{m=1}^{9} m(2m + 1) = 615$. Then $k = 100$ adds $10$. Total $625$.",
+   "hint": "$\\lfloor \\sqrt{k} \\rfloor = m$ for $m^{2} \\le k \\le m^{2} + 2m$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many integers $N$ with $1 \\le N \\le 500$ can be written as $\\lfloor x \\rfloor + \\lfloor 3x \\rfloor$?",
+   "a": "For $x = m + t$ the value is $4m + \\lfloor 3t \\rfloor$ with $\\lfloor 3t \\rfloor \\in \\{0, 1, 2\\}$. So exactly the $N$ with remainder $0, 1, 2$ mod $4$ are reachable. In $1$ to $500$ that is $3$ out of every $4$, giving $375$.",
+   "hint": "Study $0 \\le t < 1$ and use that $x \\to x + 1$ adds $4$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Solve $x^{2} - 6\\lfloor x \\rfloor + 5 = 0$.",
+   "a": "With $n = \\lfloor x \\rfloor$: $x^{2} = 6n - 5$ forces $n \\ge 1$ and $x = \\sqrt{6n - 5}$. The sandwich gives $n^{2} - 6n + 5 \\le 0$, so $1 \\le n \\le 5$ (the upper bound $6n - 5 < (n + 1)^{2}$ always holds). Solutions $1, \\sqrt{7}, \\sqrt{13}, \\sqrt{19}, 5$.",
+   "hint": "Same method as the last worked example."
+  }
+ ]
+}
