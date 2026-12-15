@@ -1,0 +1,320 @@
+{
+ "unit": "MXC04",
+ "title": "Constructive counting",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Design a step-by-step construction in which every stage has a fixed number of choices",
+  "Spot overcounting and divide by the number of constructions of each object",
+  "Use the gap method: choosing $k$ non-adjacent items from $n$ in a row can be done in $\\binom{n-k+1}{k}$ ways",
+  "Glue items into a block when they must be together",
+  "Count lattice paths with $\\binom{m+n}{m}$ and other counts by bijection",
+  "Count words with a fixed number of a given letter by choosing positions first"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You already know the two basic rules. The multiplication rule: if a task is done in stages and stage one has $a$ options and stage two has $b$ options whatever happened in stage one, then there are $a \\times b$ ways in total. The addition rule: if the objects split into separate cases, add the counts of the cases. You also know $n!$ and $\\binom{n}{k}$, and from the last unit you know inclusion-exclusion.\n\nQuick recap: how many $3$-digit numbers have only odd digits? Each of the three digits has $5$ choices ($1, 3, 5, 7, 9$), so $5 \\times 5 \\times 5 = 125$.\n\nConstructive counting means this: to count a family of objects, describe a recipe that builds each object, and count the recipes. The whole art is in designing the recipe. A good recipe has two properties.\n\n(1) Every stage has the same number of choices no matter what was chosen earlier, so the multiplication rule applies.\n(2) Every object is built exactly once, or exactly the same number of times $m$, in which case we divide by $m$.\n\nThis unit is a toolbox of recipes: fill the hardest slot first, divide out symmetry, gaps and blocks, choose positions then fill, and bijections. With these, most AIME counting problems become a short calculation.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many $4$-digit numbers have four different digits?",
+     "answer": "4536",
+     "hint": "The first digit cannot be $0$.",
+     "explain": "$9 \\times 9 \\times 8 \\times 7 = 4536$: $9$ choices for the first digit, then $9$ (now $0$ is allowed), $8$, $7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Build in stages: hardest choice first",
+   "body": "When some position has a special restriction, fill it first. Otherwise the number of options for it depends on earlier choices and the multiplication rule breaks.\n\nIllustration: how many even $4$-digit numbers have four different digits? Two restrictions fight: the first digit is not $0$, and the last digit is even. If we fill the last digit first, the number of options for the first digit depends on whether we used $0$ at the end. So split into cases.\n\nCase A, last digit $0$: then the first digit has $9$ options, and the middle two have $8$ and $7$. That is $9 \\times 8 \\times 7 = 504$.\n\nCase B, last digit $2$, $4$, $6$ or $8$: $4$ options. The first digit cannot be $0$ or the last digit, so $8$ options. The middle digits have $8$ and $7$. That is $4 \\times 8 \\times 8 \\times 7 = 1792$.\n\nTotal $504 + 1792 = 2296$.\n\nWhy this works: inside each case, every stage has a fixed number of options, so the multiplication rule is safe. The cases are separate, so we add.\n\nHow to remember it: \"most restricted first, split when a choice changes later options\". A quick test for a recipe: ask yourself, \"does the number of options at this stage depend on what I picked before?\" If yes, reorder the stages or split into cases. Common slip: multiplying $5 \\times 9 \\times 8 \\times 7$ for even numbers, which ignores that $0$ at the end frees up the first digit.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many $4$-digit numbers greater than $5000$ have four different digits?",
+     "choices": [
+      "$2520$",
+      "$3024$",
+      "$2268$",
+      "$2500$"
+     ],
+     "answer": 0,
+     "explain": "The first digit is $5, 6, 7, 8$ or $9$ ($5$ options), then $9 \\times 8 \\times 7$ for the rest: $5 \\times 504 = 2520$. Every such number is above $5000$ automatically."
+    }
+   ]
+  },
+  {
+   "heading": "3. Overcounting and dividing by symmetry",
+   "body": "Sometimes the natural recipe builds each object several times. If every object is built exactly $m$ times, the answer is (number of recipes) divided by $m$.\n\nCircular seating: seat $6$ people around a round table, where only who sits next to whom matters, so rotations count as the same. A recipe: line them up in $6!$ ways and bend the line into a circle. Each circle arises from $6$ lines (start at any of $6$ seats). So there are $\\frac{6!}{6} = 5! = 120$ seatings. If reflections also count as the same (a key ring that can be flipped), divide by $2$ more: $5$ keys on a ring give $\\frac{4!}{2} = 12$.\n\nSplitting into pairs: in how many ways can $6$ people form $3$ pairs? Recipe: line them up ($720$ ways) and pair positions $1$-$2$, $3$-$4$, $5$-$6$. Each pairing is produced $2^{3} \\times 3! = 48$ times, because each pair can be written in $2$ orders and the $3$ pairs can be listed in $3!$ orders. So there are $\\frac{720}{48} = 15$ pairings.\n\nThe same idea splits $9$ people into $3$ unlabelled groups of $3$: $\\frac{9!}{(3!)^{3} \\times 3!} = 280$.\n\nHow to remember it: ask \"how many recipes give the same object?\" and check that the number is the same for every object. Common slip: dividing by $3!$ for the order of the groups when the groups are labelled (Team Red, Team Blue, Team Green). Labelled groups are different objects, so do not divide.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can $8$ people split into $4$ pairs?",
+     "answer": "105",
+     "hint": "$\\frac{8!}{2^{4} \\times 4!}$.",
+     "explain": "$\\frac{40320}{16 \\times 24} = 105$. Another way: person $1$ picks a partner ($7$), the lowest remaining picks ($5$), then ($3$), then ($1$): $7 \\times 5 \\times 3 \\times 1 = 105$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The gap method: keeping things apart",
+   "body": "When certain items must not be adjacent, first place the other items, then put the restricted items into the gaps between them, at most one per gap.\n\nIllustration: $5$ boys and $3$ girls stand in a row so that no two girls are adjacent. Place the boys first: $5! = 120$ orders. They create $6$ gaps (one before the first boy, four between boys, one after the last):\n\n$$\\_\\,B\\,\\_\\,B\\,\\_\\,B\\,\\_\\,B\\,\\_\\,B\\,\\_$$\n\nChoose $3$ of the $6$ gaps for the girls, $\\binom{6}{3} = 20$, and order the girls in them, $3! = 6$. Total $120 \\times 20 \\times 6 = 14400$. No two girls can touch, because each gap holds at most one girl and there is a boy between any two gaps.\n\nThe same idea gives a formula you should know: the number of ways to choose $k$ items from $n$ in a row with no two adjacent is\n\n$$\\binom{n - k + 1}{k}$$\n\nbecause the $n - k$ unchosen items make $n - k + 1$ gaps, and we choose $k$ of them. For $3$ non-adjacent seats out of $10$: $\\binom{8}{3} = 56$.\n\nWhy gaps and not inclusion-exclusion? Both work, but gaps give the answer in one line. Common slip: counting only the inside gaps and forgetting the two ends.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Red books apart",
+     "prompt": "Three different red books and three different blue books go on a shelf. No two red books may touch. How many orders are possible?",
+     "steps": [
+      "Place the blue books first: $3! = 6$ orders.",
+      "They create $4$ gaps: two ends and two between.",
+      "Choose $3$ gaps for the red books: $\\binom{4}{3} = 4$.",
+      "Order the red books in those gaps: $3! = 6$.",
+      "Total $6 \\times 4 \\times 6 = 144$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The block method: keeping things together",
+   "body": "The opposite restriction, \"these items must be together\", is handled by gluing them into one block. Count arrangements of the block together with the other items, then multiply by the number of orders inside the block.\n\nIllustration: $6$ people stand in a row and Ann and Ben must be next to each other. Glue them into one block. Now arrange $5$ units: $5! = 120$. Inside the block they can stand as Ann-Ben or Ben-Ann: $2$ ways. Total $240$.\n\nThe complement then gives \"apart\" for free: the number of rows with Ann and Ben not adjacent is $6! - 240 = 720 - 240 = 480$. Check with the gap method: place the other $4$ people ($24$ ways), choose $2$ of the $5$ gaps for Ann and Ben and order them ($5 \\times 4 = 20$): $24 \\times 20 = 480$. Two different recipes, same answer: a good sign.\n\nAlternating patterns are a related idea: when $4$ boys and $4$ girls stand in a row alternating, the pattern is either $BGBGBGBG$ or $GBGBGBGB$, and in each the boys and girls fill their places in $4!$ ways: $2 \\times 4! \\times 4! = 1152$.\n\nHow to remember it: \"together, glue; apart, gaps\". Common slip: forgetting the internal order of the block, or gluing items that are allowed to be split, such as three friends who only need each to be next to at least one other.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Seven books go on a shelf, and two particular books must be next to each other. How many orders are there?",
+     "answer": "1440",
+     "hint": "Glue the two books into a block.",
+     "explain": "$6! \\times 2 = 720 \\times 2 = 1440$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Choose positions, then fill them",
+   "body": "Many objects are strings in which some letters are fixed in number. The clean recipe: first choose which positions hold the special letter, then fill the other positions.\n\nIllustration: how many strings of length $6$ over $\\{A, B, C\\}$ contain exactly two $A$'s? Choose the positions of the $A$'s: $\\binom{6}{2} = 15$. The other $4$ positions each hold $B$ or $C$: $2^{4} = 16$. Total $15 \\times 16 = 240$.\n\nAnother: $6$-digit codes (digits $0$ to $9$, leading zeros allowed) with exactly three $7$'s: $\\binom{6}{3} \\times 9^{3} = 20 \\times 729 = 14580$.\n\nLattice paths are the most famous example. A path from $(0, 0)$ to $(m, n)$ moving one unit right ($R$) or up ($U$) at each step is a string of $m$ letters $R$ and $n$ letters $U$. Choosing where the $U$'s go determines the path, so there are\n\n$$\\binom{m + n}{n}$$\n\npaths. From $(0, 0)$ to $(4, 3)$: $\\binom{7}{3} = 35$.\n\nTo count paths through a point, multiply: from $(0, 0)$ to $(5, 3)$ via $(2, 1)$ there are $\\binom{3}{1} \\times \\binom{5}{2} = 3 \\times 10 = 30$ paths. To count paths that avoid a point, subtract those through it. Common slip: writing $\\binom{m + n}{m}$ and $\\binom{m + n}{n}$ as if different; they are equal.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many shortest paths go from $(0, 0)$ to $(6, 4)$ without passing through $(3, 2)$?",
+     "choices": [
+      "$210$",
+      "$100$",
+      "$120$",
+      "$110$"
+     ],
+     "answer": 3,
+     "explain": "All paths: $\\binom{10}{4} = 210$. Through $(3, 2)$: $\\binom{5}{2} \\times \\binom{5}{2} = 100$. Avoiding it: $210 - 100 = 110$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Bijections: count something easier",
+   "body": "A bijection is a perfect matching between two sets: every object in the first set is paired with exactly one object in the second, and vice versa. If you find one, the two sets have the same size, and you can count whichever is easier.\n\nIllustration 1: $4$-digit numbers whose digits strictly increase, such as $1358$. Such a number is completely determined by its set of digits, and $0$ can never appear (it would have to come first). So these numbers match the $4$-element subsets of $\\{1, \\dots, 9\\}$: there are $\\binom{9}{4} = 126$.\n\nIllustration 2 (the shrinking trick): choose $3$ numbers $a < b < c$ from $1$ to $10$ with no two consecutive. Map them to $a < b - 1 < c - 2$. Since $b \\ge a + 2$ and $c \\ge b + 2$, the new numbers are still increasing and lie in $1$ to $8$. Every $3$-subset of $\\{1, \\dots, 8\\}$ comes back by adding $0, 1, 2$. So the count is $\\binom{8}{3} = 56$, matching the gap formula.\n\nThe same trick handles bigger gaps: if consecutive chosen numbers must differ by at least $3$, subtract $0, 2, 4, \\dots$. For $4$ numbers from $1$ to $15$ this gives $\\binom{15 - 6}{4} = \\binom{9}{4} = 126$.\n\nAlways check a bijection both ways: the map must land in the target set, and every target object must come from exactly one original object. Common slip: forgetting the reverse direction, so the map silently misses or doubles some objects.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A bijection for subsets",
+     "prompt": "Show that the number of subsets of $\\{1, \\dots, n\\}$ is $2^{n}$ by a bijection.",
+     "steps": [
+      "Match each subset with a string of $n$ binary digits: digit $i$ is $1$ if $i$ is in the subset, $0$ otherwise.",
+      "For example, with $n = 5$, $\\{2, 3, 5\\}$ matches $01101$.",
+      "Every subset gives one string, and every string gives back one subset: a bijection.",
+      "There are $2^{n}$ binary strings of length $n$, so there are $2^{n}$ subsets."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Constructive counting is the main tool for AMC 10, AMC 12 and AIME counting problems. A typical AIME counting problem combines two or three of the recipes in this unit, and the hard part is choosing the order of the stages.\n\nLevel guide. AMC 10: one recipe, such as the block method or circular seating. AMC 12: two recipes, such as gaps plus choosing positions, or casework on the hardest slot. AIME: a bijection that turns a strange set into subsets or lattice paths, or non-adjacent selection around a circle. Olympiad problems ask you to prove a count, and a bijection is often the cleanest proof.\n\nAround a circle the gap formula changes, because the first and last items are neighbours. The number of ways to choose $k$ of $n$ items around a circle with no two adjacent is\n\n$$\\frac{n}{n - k}\\binom{n - k}{k}$$\n\nFor $3$ vertices of a $12$-gon: $\\frac{12}{9} \\times \\binom{9}{3} = \\frac{12}{9} \\times 84 = 112$.\n\nDouble counting is the last trick: count one set in two ways and set the results equal. Choosing a $4$-person committee from $10$ people and then its chair gives $\\binom{10}{4} \\times 4 = 840$. Choosing the chair first and then $3$ other members gives $10 \\times \\binom{9}{3} = 840$. The two agree, which proves $4\\binom{10}{4} = 10\\binom{9}{3}$.\n\nA checklist: (1) is every stage a fixed number of choices? (2) is every object built once, or a fixed $m$ times? (3) test the recipe on a case small enough to list.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can $4$ non-adjacent seats be chosen from $12$ seats in a row?",
+     "answer": "126",
+     "hint": "Use $\\binom{n - k + 1}{k}$.",
+     "explain": "$\\binom{9}{4} = 126$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Filling an easy slot before a restricted one, so later stages no longer have a fixed number of choices.",
+  "Dividing by the order of groups when the groups are labelled.",
+  "Forgetting the two end gaps in the gap method.",
+  "Forgetting the internal order of a glued block.",
+  "Using the row formula for non-adjacent choices around a circle, where the first and last are neighbours."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many $3$-digit numbers have only odd digits?",
+   "solution": "Each digit is one of $1, 3, 5, 7, 9$, and none of them is $0$, so the first digit has no extra restriction: $5^{3} = 125$.",
+   "steps": [
+    "Odd digits: $5$ choices.",
+    "Three independent positions.",
+    "$5 \\times 5 \\times 5 = 125$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "In how many ways can $6$ people sit around a round table, if rotations count as the same seating?",
+   "solution": "Fix one person's seat to remove the rotations. The other $5$ fill the remaining seats in $5! = 120$ ways. Equivalently $\\frac{6!}{6} = 120$.",
+   "steps": [
+    "Rotations give $6$ copies of each seating.",
+    "$\\frac{6!}{6}$.",
+    "$120$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many even $4$-digit numbers have four different digits?",
+   "solution": "Split on the last digit. If it is $0$: $9 \\times 8 \\times 7 = 504$. If it is $2, 4, 6, 8$: $4$ choices, then the first digit avoids $0$ and the last digit ($8$ choices), then $8$ and $7$: $4 \\times 8 \\times 8 \\times 7 = 1792$. Total $2296$.",
+   "steps": [
+    "Case last digit $0$: $504$.",
+    "Case last digit nonzero even: $1792$.",
+    "Add: $2296$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$5$ boys and $3$ girls stand in a row with no two girls adjacent. How many rows are possible?",
+   "solution": "Boys first: $5! = 120$. Six gaps; choose $3$ for girls, $\\binom{6}{3} = 20$; order the girls, $3! = 6$. Total $14400$.",
+   "steps": [
+    "Arrange boys: $120$.",
+    "Gaps: $6$.",
+    "Choose gaps: $20$; order girls: $6$.",
+    "$120 \\times 20 \\times 6 = 14400$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many shortest lattice paths go from $(0, 0)$ to $(5, 3)$ through $(2, 1)$?",
+   "solution": "From $(0, 0)$ to $(2, 1)$: $\\binom{3}{1} = 3$. From $(2, 1)$ to $(5, 3)$ the path moves $3$ right and $2$ up: $\\binom{5}{2} = 10$. Multiply: $30$.",
+   "steps": [
+    "First leg: $\\binom{3}{1} = 3$.",
+    "Second leg: $\\binom{5}{2} = 10$.",
+    "$3 \\times 10 = 30$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can $8$ people form $4$ unordered pairs?",
+   "solution": "The lowest-numbered person picks a partner ($7$ ways); then the lowest remaining person picks ($5$); then ($3$); the last two pair up ($1$). Total $7 \\times 5 \\times 3 \\times 1 = 105$, which equals $\\frac{8!}{2^{4} \\, 4!}$.",
+   "steps": [
+    "Lowest person chooses: $7$.",
+    "Next lowest chooses: $5$.",
+    "Then $3$, then $1$.",
+    "$105$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many $4$-digit numbers have strictly increasing digits?",
+   "solution": "The digits are $4$ different numbers in increasing order, and $0$ cannot appear. Each choice of $4$ digits from $\\{1, \\dots, 9\\}$ gives exactly one such number, so there are $\\binom{9}{4} = 126$.",
+   "steps": [
+    "Order is forced once the digits are chosen.",
+    "$0$ is impossible.",
+    "$\\binom{9}{4} = 126$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can $4$ seats be chosen from $12$ seats around a round table with no two chosen seats adjacent?",
+   "solution": "Split on seat $1$. If seat $1$ is chosen, seats $2$ and $12$ are not, and we choose $3$ non-adjacent seats from the row $3, \\dots, 11$ ($9$ seats): $\\binom{7}{3} = 35$. If seat $1$ is not chosen, we choose $4$ non-adjacent from the row $2, \\dots, 12$ ($11$ seats): $\\binom{8}{4} = 70$. Total $105$, which matches $\\frac{12}{8}\\binom{8}{4}$.",
+   "steps": [
+    "Case seat $1$ chosen: row of $9$, choose $3$: $35$.",
+    "Case seat $1$ not chosen: row of $11$, choose $4$: $70$.",
+    "Total $105$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many $4$-element subsets of $\\{1, 2, \\dots, 15\\}$ have every two elements differing by at least $3$?",
+   "solution": "Write the subset as $a < b < c < d$ and map it to $a < b - 2 < c - 4 < d - 6$. Gaps of at least $3$ become gaps of at least $1$, and the largest value is at most $9$. The map is reversible, so the count equals the number of $4$-subsets of $\\{1, \\dots, 9\\}$: $\\binom{9}{4} = 126$.",
+   "steps": [
+    "Subtract $0, 2, 4, 6$.",
+    "The images are increasing and lie in $1$ to $9$.",
+    "Reverse by adding $0, 2, 4, 6$.",
+    "$\\binom{9}{4} = 126$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Four men and four women sit around a round table, men and women alternating. Rotations count as the same. How many seatings are there?",
+   "solution": "Seat one particular man to remove rotation. The other $3$ men fill the remaining men's seats (every second seat) in $3! = 6$ ways. The $4$ women fill the $4$ seats between them in $4! = 24$ ways. Total $144$.",
+   "steps": [
+    "Fix one man: rotations removed.",
+    "Other men: $3!$.",
+    "Women: $4!$.",
+    "$6 \\times 24 = 144$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A code is two different letters followed by three digits. How many codes are there?",
+   "a": "$26 \\times 25 \\times 10^{3} = 650000$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Five different keys go on a ring that can be rotated and flipped. How many arrangements are there?",
+   "a": "$\\frac{4!}{2} = 12$.",
+   "hint": "Divide $5!$ by $5$ rotations and by $2$ flips."
+  },
+  {
+   "level": "Foundation",
+   "q": "Six people stand in a row and two of them must be adjacent. How many rows?",
+   "a": "Glue the two: $5! \\times 2 = 240$."
+  },
+  {
+   "level": "Core",
+   "q": "Four boys and four girls stand in a row, alternating. How many rows are there?",
+   "a": "Two patterns, then $4!$ for each group: $2 \\times 24 \\times 24 = 1152$.",
+   "hint": "Which gender stands first?"
+  },
+  {
+   "level": "Core",
+   "q": "How many strings of length $6$ over $\\{A, B, C\\}$ have exactly two $A$'s?",
+   "a": "$\\binom{6}{2} \\times 2^{4} = 15 \\times 16 = 240$."
+  },
+  {
+   "level": "Core",
+   "q": "How many $6$-digit codes (leading zeros allowed) contain exactly three $7$'s?",
+   "a": "$\\binom{6}{3} \\times 9^{3} = 20 \\times 729 = 14580$.",
+   "hint": "Choose the positions of the $7$'s first."
+  },
+  {
+   "level": "Core",
+   "q": "How many shortest lattice paths from $(0, 0)$ to $(6, 4)$ avoid $(3, 2)$?",
+   "a": "$\\binom{10}{4} - \\binom{5}{2}^{2} = 210 - 100 = 110$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can $9$ people be split into $3$ unlabelled groups of $3$?",
+   "a": "$\\frac{9!}{(3!)^{3} \\times 3!} = 280$.",
+   "hint": "Line them up, then divide by orders inside groups and the order of the groups."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ways are there to choose $3$ numbers from $1$ to $20$ with no two consecutive?",
+   "a": "$\\binom{20 - 3 + 1}{3} = \\binom{18}{3} = 816$.",
+   "hint": "Gap formula or shrinking trick."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show by double counting that $4\\binom{10}{4} = 10\\binom{9}{3}$.",
+   "a": "Count committees of $4$ from $10$ people with a chair. Committee first, then chair: $4\\binom{10}{4}$. Chair first, then $3$ others from $9$: $10\\binom{9}{3}$. Both are $840$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many binary strings of length $6$ have no two adjacent $1$'s?",
+   "a": "With $k$ ones, the gap method gives $\\binom{7 - k}{k}$: $1 + 6 + 10 + 4 = 21$.",
+   "hint": "Sum the gap formula over the number of ones."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ways are there to choose $3$ vertices of a regular $12$-gon with no two adjacent?",
+   "a": "Split on vertex $1$. Chosen: pick $2$ non-adjacent from a row of $9$, $\\binom{8}{2} = 28$. Not chosen: pick $3$ non-adjacent from a row of $11$, $\\binom{9}{3} = 84$. Total $112$.",
+   "hint": "Fix vertex $1$ and split into two cases."
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "unit": "MXA24",
+ "title": "More functional equations",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Show that $f(f(x)) = 2x + 3$ forces $f$ to be injective",
+  "Solve $f(x + f(y)) = x + y + 1$ by choosing $x = -f(y)$",
+  "Use the cycle $x \\to \\frac{1}{1 - x} \\to \\frac{x - 1}{x} \\to x$ to build a $3 \\times 3$ system",
+  "Evaluate $f$ at fractions when $f(x + y) = f(x)f(y)$ or $f(xy) = f(x) + f(y)$",
+  "Find polynomials with $P(x + 1) - P(x)$ or $P(2x)$ prescribed",
+  "Find the period of a recursion such as $f(x + 1) = \\frac{1}{1 - f(x)}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "The previous unit gave you the basic toolkit: special values such as $0$ and $1$, paired substitutions like $x \\to -x$ or $x \\to \\frac{1}{x}$ that produce a linear system, Cauchy's equation $f(x + y) = f(x) + f(y)$ with solutions $f(x) = cx$ on the rationals, and recursions on the integers. You also learned to check every candidate in the original equation.\n\nThis unit adds the ideas that olympiad functional equations really run on. Injectivity lets you cancel $f$ from both sides. Choosing a substitution that makes an inner expression constant collapses an equation. Cycles of three substitutions extend the pairing trick. Exponential and logarithmic equations reduce to Cauchy. Polynomials can be attacked through degrees and coefficients. And iterating a rule often reveals a period.\n\nWarm-up from the last unit. If $f(x) + 2f(1 - x) = 3x$ for all $x$, then pairing $x$ with $1 - x$ gives $f(1 - x) + 2f(x) = 3 - 3x$, and eliminating gives $f(x) = 2 - 3x$. Check: $2 - 3x + 2(3x - 1) = 3x$. So $f(0) = 2$.\n\nKeep one principle in mind throughout: every tool here either gives you new true equations or lets you simplify them. None of them replaces the final check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $f(x) + 2f(1 - x) = 3x$ for all $x$, find $f(0)$.",
+     "answer": "2",
+     "hint": "Solve the paired system: $f(x) = 2 - 3x$.",
+     "explain": "$f(0) = 2$. Check at $x = 0$: $f(0) + 2f(1) = 2 + 2(-1) = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Injective and surjective",
+   "body": "A function is injective (one-to-one) if different inputs always give different outputs: $f(a) = f(b)$ forces $a = b$. It is surjective (onto) if every real number is an output of some input.\n\nExamples: $f(x) = 2x + 1$ is both: if $2a + 1 = 2b + 1$ then $a = b$, and any $y$ is $f\\left(\\frac{y - 1}{2}\\right)$. The function $x^{2}$ is neither on the reals: $f(2) = f(-2)$, and $-1$ is never an output.\n\nHow to prove injectivity from an equation: assume $f(a) = f(b)$, then feed $a$ and $b$ into the equation so that the two sides involve $f(a)$ and $f(b)$ and something else that must therefore agree. Illustration: if $f(f(x)) = 2x + 3$ for all $x$ and $f(a) = f(b)$, apply $f$ to both: $f(f(a)) = f(f(b))$, so $2a + 3 = 2b + 3$, so $a = b$. Injective.\n\nHow to prove surjectivity: show that every value is reached. Since $f(f(x)) = 2x + 3$ and $2x + 3$ takes every real value, every real number is $f$ of something (namely of $f(x)$). So $f$ is also surjective.\n\nWhy bother? Injectivity is a licence to cancel: if $f(\\text{this}) = f(\\text{that})$, then this $=$ that. Surjectivity lets you replace \"$f(y)$\" by \"any number $t$\". Both are standard first steps in olympiad problems.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which function is injective on all real numbers?",
+     "choices": [
+      "$x^{2}$",
+      "$x^{2} + x$",
+      "$2x + 1$",
+      "$|x|$"
+     ],
+     "answer": 2,
+     "explain": "$2a + 1 = 2b + 1$ forces $a = b$. The others repeat values: $x^{2}$ and $|x|$ at $\\pm 1$, and $x^{2} + x$ at $0$ and $-1$."
+    },
+    {
+     "type": "reveal",
+     "title": "Applying f to both sides",
+     "prompt": "Suppose $f(f(x)) = 2x + 3$ for all real $x$. Show that $f(2x + 3) = 2f(x) + 3$.",
+     "steps": [
+      "Compute $f(f(f(x)))$ in two ways.",
+      "Grouping as $f\\big(f(f(x))\\big)$: the inside is $2x + 3$, so we get $f(2x + 3)$.",
+      "Grouping as $f(f(\\,\\cdot\\,))$ applied to $f(x)$: the rule with $f(x)$ in place of $x$ gives $2f(x) + 3$.",
+      "Both are $f(f(f(x)))$, so $f(2x + 3) = 2f(x) + 3$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Making the inside constant",
+   "body": "When $f$ is applied to a combination such as $x + f(y)$, you are free to choose $x$. Choose it so the combination becomes something you know, usually $0$. Then $f$ of it becomes a constant, and the equation tells you $f(y)$ directly.\n\nIllustration: find all $f$ with $f(x + f(y)) = x + y + 1$ for all real $x, y$. Choose $x = -f(y)$. The left side becomes $f(0)$, a constant $c$, and the right side is $-f(y) + y + 1$. So $c = -f(y) + y + 1$, that is\n$$f(y) = y + 1 - c.$$\nWe are not done: $c$ is unknown. Substitute the form back: $f(x + f(y)) = (x + y + 1 - c) + 1 - c = x + y + 2 - 2c$. This must equal $x + y + 1$, so $c = \\frac{1}{2}$ and $f(y) = y + \\frac{1}{2}$. Check: $f\\left(x + y + \\frac{1}{2}\\right) = x + y + 1$. Correct.\n\nWhy it works: the equation holds for every $x$, so it holds for the one $x$ that depends on $y$ in a convenient way. Students sometimes worry that $x$ \"is not allowed\" to depend on $y$; it is, because for each fixed $y$ the equation is true for all $x$, including $x = -f(y)$.\n\nOther useful choices: $y$ so that $f(y) = 0$ (if you know such a $y$ exists), or $x = y$ to make two terms equal.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $f(4)$ if $f(x + f(y)) = x + y + 3$ for all real $x, y$.",
+     "answer": "5.5",
+     "hint": "Set $x = -f(y)$ to get $f(y) = y + 3 - f(0)$, then fix $f(0)$ by substituting back.",
+     "explain": "Substituting $f(y) = y + 3 - c$ back gives $x + y + 6 - 2c = x + y + 3$, so $c = \\frac{3}{2}$ and $f(y) = y + \\frac{3}{2}$. Then $f(4) = 5.5$.",
+     "accept": [
+      "11/2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Cycles of three substitutions",
+   "body": "In the last unit the partner maps undid themselves after two steps. Some maps need three steps. The standard one is\n$$x \\to \\frac{1}{1 - x} \\to \\frac{x - 1}{x} \\to x,$$\nvalid for $x \\ne 0, 1$. Check with $x = 2$: $\\frac{1}{1 - 2} = -1$, then $\\frac{1}{1 - (-1)} = \\frac{1}{2}$, then $\\frac{1}{1 - \\frac{1}{2}} = 2$. Back to the start after three steps.\n\nSo if an equation links $f(x)$ and $f\\left(\\frac{1}{1 - x}\\right)$, apply the substitution twice more to get three equations in three unknowns. Illustration: $f(x) + f\\left(\\frac{1}{1 - x}\\right) = x$. Write $y = \\frac{1}{1 - x}$ and $z = \\frac{x - 1}{x}$, and $a = f(x)$, $b = f(y)$, $c = f(z)$. The three equations are\n$$a + b = x, \\qquad b + c = y, \\qquad c + a = z.$$\nAdding the first and third and subtracting the second: $2a = x - y + z$, so\n$$f(x) = \\frac{1}{2}\\left(x - \\frac{1}{1 - x} + \\frac{x - 1}{x}\\right).$$\nNumeric check: $f(2) = \\frac{1}{2}\\left(2 + 1 + \\frac{1}{2}\\right) = \\frac{7}{4}$ and $f(-1) = \\frac{1}{2}\\left(-1 - \\frac{1}{2} + 2\\right) = \\frac{1}{4}$, and indeed $f(2) + f(-1) = 2$.\n\nMemory aid: list the cycle first, write one equation per point of the cycle, then solve. Mistakes come from computing the cycle wrongly, so verify it numerically.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $f(x) = \\frac{1}{2}\\left(x - \\frac{1}{1 - x} + \\frac{x - 1}{x}\\right)$, compute $f(2)$.",
+     "answer": "7/4",
+     "hint": "$\\frac{1}{1 - 2} = -1$ and $\\frac{2 - 1}{2} = \\frac{1}{2}$.",
+     "explain": "$\\frac{1}{2}\\left(2 + 1 + \\frac{1}{2}\\right) = \\frac{7}{4}$.",
+     "accept": [
+      "1.75"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Find the cycle",
+     "prompt": "Starting from $x = 3$, apply $x \\to \\frac{1}{1 - x}$ three times.",
+     "steps": [
+      "$\\frac{1}{1 - 3} = -\\frac{1}{2}$.",
+      "$\\frac{1}{1 - \\left(-\\frac{1}{2}\\right)} = \\frac{1}{\\frac{3}{2}} = \\frac{2}{3}$.",
+      "$\\frac{1}{1 - \\frac{2}{3}} = 3$.",
+      "Back to $3$: the cycle is $3 \\to -\\frac{1}{2} \\to \\frac{2}{3} \\to 3$, and $\\frac{2}{3} = \\frac{3 - 1}{3}$ as the formula predicts."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Exponential and logarithmic equations",
+   "body": "Cauchy's equation has relatives where addition is replaced by multiplication on one or both sides.\n\nExponential type: $f(x + y) = f(x)f(y)$. If $f$ is not identically zero, then $f(x) = f\\left(\\frac{x}{2}\\right)^{2} \\ge 0$, and in fact $f$ is never zero (if $f(a) = 0$ then $f(x) = f(a)f(x - a) = 0$ for all $x$). So $f > 0$, and $g(x) = \\log f(x)$ satisfies $g(x + y) = g(x) + g(y)$. Hence on the rationals $f(x) = a^{x}$ with $a = f(1)$. Illustration: with $f(1) = 4$, $f\\left(\\frac{1}{2}\\right)^{2} = 4$ and $f > 0$, so $f\\left(\\frac{1}{2}\\right) = 2$, and $f\\left(\\frac{5}{2}\\right) = 2^{5} = 32$.\n\nLogarithmic type: $f(xy) = f(x) + f(y)$ for positive $x, y$. Then $f(1) = 0$, $f\\left(\\frac{1}{x}\\right) = -f(x)$ and $f(x^{n}) = nf(x)$. It behaves like a logarithm. Illustration: if $f(2) = 1$ then $f(8) = 3$ and $f\\left(\\frac{1}{4}\\right) = -2$.\n\nPower type: $f(xy) = f(x)f(y)$ gives functions like $x^{k}$ on positive numbers.\n\nThe method in all three: find the special value ($f(0) = 1$ or $f(1) = 0$ or $f(1) = 1$), then use integer and fractional multiples exactly as for Cauchy. In contests the regularity (for example positivity or monotonicity) needed to go from rationals to reals is usually given.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f$ is not identically zero and $f(x + y) = f(x)f(y)$ for all reals, with $f(1) = 4$. Find $f\\left(\\frac{5}{2}\\right)$.",
+     "answer": "32",
+     "hint": "First show $f\\left(\\frac{1}{2}\\right) = 2$, using that $f > 0$.",
+     "explain": "$f\\left(\\frac{5}{2}\\right) = f\\left(\\frac{1}{2}\\right)^{5} = 2^{5} = 32$."
+    },
+    {
+     "type": "mcq",
+     "q": "If $f(xy) = f(x) + f(y)$ for all positive $x, y$ and $f(2) = 1$, then $f\\left(\\frac{1}{4}\\right)$ is:",
+     "choices": [
+      "$-2$",
+      "$\\frac{1}{4}$",
+      "$2$",
+      "$-\\frac{1}{4}$"
+     ],
+     "answer": 0,
+     "explain": "$f(4) = f(2) + f(2) = 2$ and $f(4) + f\\left(\\frac{1}{4}\\right) = f(1) = 0$, so $f\\left(\\frac{1}{4}\\right) = -2$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Polynomial functional equations",
+   "body": "When the unknown is a polynomial $P$, you have extra tools: degrees and coefficients. Two polynomials are equal for all $x$ exactly when their coefficients agree.\n\nDegree argument. If $P$ has degree $n$ with leading term $ax^{n}$, then $P(x + 1) - P(x)$ has degree $n - 1$ with leading term $nax^{n-1}$, because $(x + 1)^{n} - x^{n} = nx^{n-1} + \\cdots$. So if $P(x + 1) - P(x) = 6x^{2}$, then $n - 1 = 2$ and $3a = 6$: $P$ is a cubic with leading coefficient $2$. Then write $P(x) = 2x^{3} + bx^{2} + cx + d$ and compare the remaining coefficients.\n\nScaling argument. If $P(2x) = 4P(x)$, compare the coefficient $a_{k}$ of $x^{k}$ on both sides: $2^{k}a_{k} = 4a_{k}$. For $k \\ne 2$ this forces $a_{k} = 0$. So $P(x) = ax^{2}$, and every such polynomial works.\n\nIllustration of the payoff: from $P(x + 1) - P(x) = 6x^{2}$ we find $P(x) = 2x^{3} - 3x^{2} + x$ (taking $P(0) = 0$). Adding the equation for $x = 0, 1, \\dots, n - 1$ telescopes to $6(0^{2} + 1^{2} + \\cdots + (n - 1)^{2}) = P(n)$. With $n = 11$: $P(11) = 2662 - 363 + 11 = 2310$, so $1^{2} + \\cdots + 10^{2} = 385$. A functional equation produced a summation formula.\n\nCommon slip: forgetting the constant term. The equation $P(x + 1) - P(x) = \\dots$ never determines $P(0)$, so the answer is a family $P(x) + d$ unless a value is given.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A cubic from its differences",
+     "prompt": "Find all polynomials with $P(x + 1) - P(x) = 6x^{2}$.",
+     "steps": [
+      "Degree: the difference has degree $2$, so $P$ is a cubic with leading coefficient $\\frac{6}{3} = 2$.",
+      "Write $P(x) = 2x^{3} + bx^{2} + cx + d$. Then $P(x + 1) - P(x) = 2(3x^{2} + 3x + 1) + b(2x + 1) + c$.",
+      "That is $6x^{2} + (6 + 2b)x + (2 + b + c)$. Compare with $6x^{2}$: $b = -3$ and $c = 1$.",
+      "So $P(x) = 2x^{3} - 3x^{2} + x + d$ for any constant $d$.",
+      "Check with $d = 0$: $P(1) - P(0) = 0 = 6 \\times 0^{2}$ and $P(2) - P(1) = 6 = 6 \\times 1^{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Fixed points, involutions and periods",
+   "body": "A fixed point of $f$ is a number $a$ with $f(a) = a$. Fixed points are natural places to substitute, because $f(f(a)) = a$, $f(a + f(a)) = f(2a)$ and so on simplify.\n\nAn involution is a function with $f(f(x)) = x$: applying it twice changes nothing. Examples are $-x$, $\\frac{1}{x}$ and $c - x$. An involution is automatically injective and surjective. The paired substitutions of the last unit worked precisely because the partner maps were involutions.\n\nPeriodicity from iteration. Suppose $f(x + 1) = \\frac{1}{1 - f(x)}$. Notice the same map as in section 4: applying it three times returns the start. So $f(x + 3) = f(x)$, a period of $3$. Illustration: with $f(0) = 2$ we get $f(1) = \\frac{1}{1 - 2} = -1$, $f(2) = \\frac{1}{2}$, $f(3) = 2$. Then $f(50) = f(2) = \\frac{1}{2}$, because $50$ leaves remainder $2$ on division by $3$.\n\nSimilarly $f(x + 1) = -f(x)$ gives $f(x + 2) = f(x)$, period $2$, and $f(x + 1) = \\frac{1 + f(x)}{1 - f(x)}$ turns out to have period $4$.\n\nThe recipe for \"find $f(2026)$\" problems: compute several values, find the repeat, and reduce the index modulo the period. Then confirm the period algebraically, because a pattern in a few numbers is not yet a proof.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $f(x + 1) = \\frac{1}{1 - f(x)}$ and $f(0) = 2$, find $f(50)$.",
+     "answer": "1/2",
+     "hint": "Compute $f(1), f(2), f(3)$ and find the period.",
+     "explain": "The values cycle $2, -1, \\frac{1}{2}$ with period $3$. Since $50 = 3 \\times 16 + 2$, $f(50) = f(2) = \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which function is an involution, that is $f(f(x)) = x$ for all $x$ in its domain?",
+     "choices": [
+      "$f(x) = 2x$",
+      "$f(x) = 7 - x$",
+      "$f(x) = x + 1$",
+      "$f(x) = x^{3}$"
+     ],
+     "answer": 1,
+     "explain": "$7 - (7 - x) = x$. The others give $4x$, $x + 2$ and $x^{9}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "At AIME level, the tools of this unit appear as: finding a period and evaluating $f$ at a large number, solving a three-cycle system, or determining a polynomial from a difference or scaling equation and then computing a value.\n\nAt olympiad level, a typical \"find all $f: \\mathbb{R} \\to \\mathbb{R}$\" solution reads like this. (1) Special values give $f(0)$. (2) A clever substitution, often making an inside constant, shows $f$ is injective or surjective. (3) Injectivity lets you cancel $f$ and get a simpler equation, often Cauchy's. (4) A given condition (monotone, bounded, polynomial, positive) finishes the job. (5) Check the answer. Problems such as IMO 2015 Problem 5 and many USAJMO problems follow this outline.\n\nHow to choose a substitution: look at the arguments of $f$ and ask what choice makes two arguments equal, makes one argument $0$, or turns the equation into one you have already solved. Keep a list of every equation you derive and label them; olympiad solutions are often five or six such lines combined.\n\nA final reminder about rigour: \"the answer is clearly linear\" is not a proof, and a function found by a chain of necessary conditions must still be checked, since a step may have assumed something that is not true for all solutions.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "If $f(x + 1) = \\frac{1 + f(x)}{1 - f(x)}$ and $f(0) = 2$, what is $f(2026)$?",
+     "choices": [
+      "$2$",
+      "$-3$",
+      "$-\\frac{1}{2}$",
+      "$\\frac{1}{3}$"
+     ],
+     "answer": 2,
+     "explain": "The values are $f(0) = 2$, $f(1) = -3$, $f(2) = -\\frac{1}{2}$, $f(3) = \\frac{1}{3}$, $f(4) = 2$: period $4$. Since $2026 = 4 \\times 506 + 2$, $f(2026) = -\\frac{1}{2}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Cancelling $f$ from $f(a) = f(b)$ without first proving $f$ is injective.",
+  "Thinking $x$ may not be chosen to depend on $y$; for each fixed $y$ the equation holds for every $x$.",
+  "Computing a three-step cycle wrongly; always test it on a number such as $x = 2$.",
+  "Taking $f\\left(\\frac{1}{2}\\right) = -2$ in an exponential equation, forgetting that $f > 0$.",
+  "Forgetting the free constant in $P(x + 1) - P(x) = Q(x)$.",
+  "Trusting a numerical pattern for the period without confirming it algebraically."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that $f(x) = 5 - x$ is an involution and find its fixed point.",
+   "solution": "$f(f(x)) = 5 - (5 - x) = x$, so it is an involution. A fixed point solves $5 - x = x$, so $x = \\frac{5}{2}$.",
+   "steps": [
+    "Compute $f(f(x)) = 5 - (5 - x)$.",
+    "It equals $x$.",
+    "Fixed point: $5 - x = x$, $x = \\frac{5}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Is $f(x) = x^{2} - 4x$ injective on the reals?",
+   "solution": "No. $f(0) = 0$ and $f(4) = 16 - 16 = 0$, so two different inputs share an output. (The graph is a parabola symmetric about $x = 2$.)",
+   "steps": [
+    "Look for two inputs with the same output.",
+    "Symmetry about $x = 2$ suggests $0$ and $4$.",
+    "$f(0) = f(4) = 0$, so not injective."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "If $f(x + 1) = \\frac{1}{1 - f(x)}$ and $f(0) = 2$, find $f(1)$, $f(2)$ and $f(3)$.",
+   "solution": "$f(1) = \\frac{1}{1 - 2} = -1$, $f(2) = \\frac{1}{1 - (-1)} = \\frac{1}{2}$, $f(3) = \\frac{1}{1 - \\frac{1}{2}} = 2$. The value has returned to $2$, so the sequence repeats with period $3$.",
+   "steps": [
+    "$f(1) = -1$.",
+    "$f(2) = \\frac{1}{2}$.",
+    "$f(3) = 2$, back to the start."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Suppose $f(f(x)) = 2x + 3$ for all real $x$. Prove that $f$ is injective and surjective.",
+   "solution": "If $f(a) = f(b)$ then $f(f(a)) = f(f(b))$, so $2a + 3 = 2b + 3$ and $a = b$: injective. For any real $t$, let $x = \\frac{t - 3}{2}$; then $t = 2x + 3 = f(f(x))$, so $t$ is the value of $f$ at the input $f(x)$: surjective.",
+   "steps": [
+    "Assume $f(a) = f(b)$ and apply $f$.",
+    "Get $2a + 3 = 2b + 3$, so $a = b$.",
+    "Every $t$ equals $f(f(x))$ for $x = \\frac{t - 3}{2}$.",
+    "So $t$ is an output of $f$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x + f(y)) = x + y + 1$.",
+   "solution": "Put $x = -f(y)$: $f(0) = y + 1 - f(y)$, so $f(y) = y + 1 - c$ with $c = f(0)$. Substituting back, $x + y + 2 - 2c = x + y + 1$, so $c = \\frac{1}{2}$ and $f(y) = y + \\frac{1}{2}$. Check: $f\\left(x + y + \\frac{1}{2}\\right) = x + y + 1$.",
+   "steps": [
+    "Make the inside $0$: $x = -f(y)$.",
+    "$f(y) = y + 1 - c$.",
+    "Substitute back: $c = \\frac{1}{2}$.",
+    "$f(y) = y + \\frac{1}{2}$; verify."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$f$ is not identically zero and $f(x + y) = f(x)f(y)$ for all reals, with $f(1) = 4$. Find $f\\left(\\frac{1}{2}\\right)$, $f\\left(\\frac{5}{2}\\right)$ and $f(-1)$.",
+   "solution": "$f$ is positive, so $f\\left(\\frac{1}{2}\\right)^{2} = f(1) = 4$ gives $f\\left(\\frac{1}{2}\\right) = 2$. Then $f\\left(\\frac{5}{2}\\right) = 2^{5} = 32$. Also $f(0) = 1$ and $f(1)f(-1) = f(0)$, so $f(-1) = \\frac{1}{4}$.",
+   "steps": [
+    "$f > 0$ and $f(0) = 1$.",
+    "$f\\left(\\frac{1}{2}\\right) = 2$.",
+    "$f\\left(\\frac{5}{2}\\right) = 32$.",
+    "$f(-1) = \\frac{1}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $f(x) + f\\left(\\frac{1}{1 - x}\\right) = x$ for $x \\ne 0, 1$, and find $f(2)$.",
+   "solution": "With the cycle $x \\to y = \\frac{1}{1 - x} \\to z = \\frac{x - 1}{x} \\to x$ we get $f(x) + f(y) = x$, $f(y) + f(z) = y$, $f(z) + f(x) = z$. So $2f(x) = x - y + z$ and $f(x) = \\frac{1}{2}\\left(x - \\frac{1}{1 - x} + \\frac{x - 1}{x}\\right)$. Then $f(2) = \\frac{7}{4}$. Substituting the formula back confirms it satisfies the equation.",
+   "steps": [
+    "Find the cycle of length $3$.",
+    "Write three equations.",
+    "Add two, subtract the third.",
+    "$f(2) = \\frac{1}{2}\\left(2 + 1 + \\frac{1}{2}\\right) = \\frac{7}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all polynomials $P$ with $P(x + 1) - P(x) = 6x^{2}$ and $P(0) = 0$, and use $P$ to find $1^{2} + 2^{2} + \\cdots + 10^{2}$.",
+   "solution": "By the degree argument and comparing coefficients, $P(x) = 2x^{3} - 3x^{2} + x$. Adding the equation for $x = 0, \\dots, 10$ telescopes: $P(11) - P(0) = 6(0^{2} + \\cdots + 10^{2})$. Since $P(11) = 2310$, the sum is $385$.",
+   "steps": [
+    "$P$ is cubic with leading coefficient $2$.",
+    "Compare coefficients: $P(x) = 2x^{3} - 3x^{2} + x$.",
+    "Telescoping: $P(11) = 6 \\sum_{k=0}^{10} k^{2}$.",
+    "$\\frac{2310}{6} = 385$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all polynomials with $P(2x) = 4P(x)$ and $P(1) = 3$.",
+   "solution": "Comparing coefficients of $x^{k}$: $2^{k}a_{k} = 4a_{k}$, so $a_{k} = 0$ unless $k = 2$. Hence $P(x) = ax^{2}$, and $P(1) = 3$ gives $P(x) = 3x^{2}$. Check: $3(2x)^{2} = 12x^{2} = 4 \\times 3x^{2}$.",
+   "steps": [
+    "Coefficient of $x^{k}$: $2^{k}a_{k} = 4a_{k}$.",
+    "Only $k = 2$ survives.",
+    "$P(x) = 3x^{2}$; verify."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x)f(y) = f(x + y) + xy$ for all real $x, y$.",
+   "solution": "$x = y = 0$: $f(0)^{2} = f(0)$. If $f(0) = 0$, then $y = 0$ gives $f(x) = 0$ for all $x$, which fails ($0 \\ne xy$). So $f(0) = 1$. Put $x = 1, y = -1$: $f(1)f(-1) = f(0) - 1 = 0$. If $f(1) = 0$, then $y = 1$ gives $0 = f(x + 1) + x$, so $f(t) = 1 - t$. If $f(-1) = 0$, then $y = -1$ gives $0 = f(x - 1) - x$, so $f(t) = 1 + t$. Both check: $(1 \\pm x)(1 \\pm y) = 1 \\pm (x + y) + xy$.",
+   "steps": [
+    "$f(0) = 1$ (the zero function fails).",
+    "$x = 1, y = -1$: $f(1)f(-1) = 0$.",
+    "Case $f(1) = 0$: $f(t) = 1 - t$.",
+    "Case $f(-1) = 0$: $f(t) = 1 + t$.",
+    "Verify both."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "If $f(x + 1) = \\frac{1 + f(x)}{1 - f(x)}$ and $f(0) = 2$, find $f(2026)$, and confirm the period algebraically.",
+   "solution": "Values: $2, -3, -\\frac{1}{2}, \\frac{1}{3}, 2$, so the period appears to be $4$. Algebra: write $u = f(x)$. Then $f(x + 2) = \\frac{1 + \\frac{1 + u}{1 - u}}{1 - \\frac{1 + u}{1 - u}} = \\frac{2}{-2u} = -\\frac{1}{u}$, and applying this twice gives $f(x + 4) = -\\frac{1}{-1/u} = u$. Since $2026 = 4 \\times 506 + 2$, $f(2026) = f(2) = -\\frac{1}{2}$.",
+   "steps": [
+    "Compute $f(1), \\dots, f(4)$.",
+    "Show $f(x + 2) = -\\frac{1}{f(x)}$.",
+    "Hence $f(x + 4) = f(x)$.",
+    "$2026 \\equiv 2 \\pmod{4}$: $f(2026) = -\\frac{1}{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Is $f(x) = |x - 1|$ injective? Explain.",
+   "a": "No: $f(0) = f(2) = 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the fixed points of $f(x) = x^{2} - 2$.",
+   "a": "$x^{2} - 2 = x$ gives $(x - 2)(x + 1) = 0$, so $x = 2$ or $x = -1$.",
+   "hint": "Solve $f(x) = x$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $f(x + 1) = -f(x)$ and $f(0) = 5$, find $f(7)$.",
+   "a": "Period $2$ and $7$ is odd, so $f(7) = -5$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that if $f(f(x)) = 3x - 1$ for all real $x$, then $f$ is injective.",
+   "a": "If $f(a) = f(b)$ then $f(f(a)) = f(f(b))$, so $3a - 1 = 3b - 1$ and $a = b$.",
+   "hint": "Assume $f(a) = f(b)$ and apply $f$."
+  },
+  {
+   "level": "Core",
+   "q": "$f$ is positive and $f(x + y) = f(x)f(y)$ with $f(2) = 9$. Find $f(1)$, $f(-1)$ and $f(3)$.",
+   "a": "$f(1)^{2} = 9$ and $f > 0$, so $f(1) = 3$; $f(-1) = \\frac{1}{3}$ since $f(1)f(-1) = f(0) = 1$; $f(3) = 27$."
+  },
+  {
+   "level": "Core",
+   "q": "If $f(xy) = f(x) + f(y)$ for positive $x, y$ and $f(3) = 2$, find $f(27)$ and $f\\left(\\frac{1}{9}\\right)$.",
+   "a": "$f(27) = 3f(3) = 6$ and $f\\left(\\frac{1}{9}\\right) = -f(9) = -4$.",
+   "hint": "$f(1) = 0$ and $f\\left(\\frac{1}{x}\\right) = -f(x)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all $f$ with $f(x + f(y)) = x + y + 3$.",
+   "a": "$x = -f(y)$ gives $f(y) = y + 3 - c$; substituting back, $6 - 2c = 3$, so $c = \\frac{3}{2}$ and $f(y) = y + \\frac{3}{2}$, which works.",
+   "hint": "Make the inside $0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the polynomial with $P(x + 1) - P(x) = 4x + 6$ and $P(0) = 1$.",
+   "a": "$P$ is quadratic with leading coefficient $2$: $P(x) = 2x^{2} + bx + 1$. Then $2(2x + 1) + b = 4x + 6$ gives $b = 4$. So $P(x) = 2x^{2} + 4x + 1$.",
+   "hint": "$(x + 1)^{2} - x^{2} = 2x + 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all polynomials with $P(3x) = 9P(x)$ and $P(2) = 8$.",
+   "a": "$3^{k}a_{k} = 9a_{k}$ forces $P(x) = ax^{2}$, and $4a = 8$, so $P(x) = 2x^{2}$.",
+   "hint": "Compare coefficients of $x^{k}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $f(x) + f\\left(\\frac{1}{1 - x}\\right) = 2x$ for $x \\ne 0, 1$, and find $f(3)$.",
+   "a": "As in the worked example, $f(x) = x - \\frac{1}{1 - x} + \\frac{x - 1}{x}$. Then $f(3) = 3 + \\frac{1}{2} + \\frac{2}{3} = \\frac{25}{6}$.",
+   "hint": "The cycle from $3$ is $3, -\\frac{1}{2}, \\frac{2}{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "If $f(x + 1) = \\frac{1}{1 - f(x)}$ and $f(0) = 3$, find $f(2027)$.",
+   "a": "Values $3, -\\frac{1}{2}, \\frac{2}{3}, 3$: period $3$. Since $2027 = 3 \\times 675 + 2$, $f(2027) = \\frac{2}{3}$.",
+   "hint": "Compute three steps."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Suppose $f(f(x)) = 4x + 9$ for all real $x$. Show that $f(4x + 9) = 4f(x) + 9$, and find all linear solutions.",
+   "a": "Compute $f(f(f(x)))$ two ways to get the identity. For $f(x) = ax + b$: $a^{2} = 4$ and $b(a + 1) = 9$, giving $f(x) = 2x + 3$ or $f(x) = -2x - 9$; both check.",
+   "hint": "Apply $f$ to both sides of the equation."
+  }
+ ]
+}

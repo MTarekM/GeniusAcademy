@@ -1,0 +1,407 @@
+{
+ "unit": "MXA12",
+ "title": "Advanced polynomial strategies",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Read off the sum of coefficients as $p(1)$ and the constant term as $p(0)$",
+  "Find the remainder of $x^{100}$ on division by a quadratic such as $x^{2} - 3x + 2$",
+  "List the possible rational roots of a polynomial and test them quickly",
+  "Use the fact that $a - b$ divides $p(a) - p(b)$ for integer polynomials",
+  "Solve 'find $p(5)$' problems by studying $p(x) - x$ or $x\\,p(x) - 1$",
+  "Find $a^{2} + b^{2} + c^{2}$ or $a^{3} + b^{3} + c^{3}$ for the roots of a cubic"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the previous unit you met polynomials, the remainder and factor theorems, and Vieta's formulas. This unit is a toolbox. Each section is one strategy that contest problems use again and again, and each one is short to state but powerful once you see it.\n\nYou need to be comfortable with: evaluating $p(a)$; the remainder theorem (dividing $p(x)$ by $x - a$ leaves remainder $p(a)$); the factor theorem ($p(a) = 0$ means $x - a$ is a factor); and Vieta's formulas. For a cubic $x^{3} + bx^{2} + cx + d$ with roots $r, s, t$ these say $r + s + t = -b$, $rs + st + tr = c$ and $rst = -d$.\n\nQuick recap example: for $p(x) = x^{3} - 2x + 5$, dividing by $x + 1$ leaves $p(-1) = -1 + 2 + 5 = 6$. Notice that we used $x = -1$, because $x + 1 = x - (-1)$.\n\nThe big lesson of this unit: you rarely need to find the roots of a polynomial. Contest problems are designed so that a clever substitution, a factor you can see, or a symmetric expression gives the answer directly. When you catch yourself reaching for a messy formula, stop and ask which of the strategies below fits.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $p(x) = x^{3} - 2x + 5$ is divided by $x + 1$.",
+     "answer": "6",
+     "hint": "Use $x = -1$.",
+     "explain": "$p(-1) = -1 + 2 + 5 = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Plugging in special values",
+   "body": "Some values of $x$ make a polynomial reveal its secrets. Write $p(x) = a_{n}x^{n} + \\dots + a_{1}x + a_{0}$.\n\nPut $x = 0$: every term with an $x$ disappears, so $p(0) = a_{0}$, the constant term. Put $x = 1$: every power of $1$ is $1$, so $p(1) = a_{n} + \\dots + a_{1} + a_{0}$, the sum of all the coefficients. That is why we never expand $(2x - 1)^{5}$ just to add up its coefficients: the sum is $(2 - 1)^{5} = 1$.\n\nPut $x = -1$: even powers give $+1$ and odd powers give $-1$. So $p(-1)$ is (even-power coefficients) minus (odd-power coefficients). Adding and subtracting:\n\n$$\\text{even sum} = \\frac{p(1) + p(-1)}{2}, \\quad \\text{odd sum} = \\frac{p(1) - p(-1)}{2}$$\n\nIllustration: for $(2x + 1)^{5}$, $p(1) = 3^{5} = 243$ and $p(-1) = (-1)^{5} = -1$. The even-power coefficients add to $\\frac{243 - 1}{2} = 121$ and the odd-power ones to $\\frac{243 + 1}{2} = 122$. Check: $121 + 122 = 243$.\n\nWhy it works: plugging in a number is the same as adding the terms with weights, and $0$, $1$, $-1$ are the weights that make the sum easy. Common slip: the constant term of $(3x - 2)^{4}$ is $(-2)^{4} = 16$, not $-16$; let the sign of the power do the work.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the sum of the coefficients of $(x^{2} + x - 1)^{5}$ after expanding.",
+     "answer": "1",
+     "hint": "Put $x = 1$.",
+     "explain": "$(1 + 1 - 1)^{5} = 1^{5} = 1$."
+    },
+    {
+     "type": "mcq",
+     "q": "For $p(x) = (x + 2)^{6}$, what is the sum of the coefficients of the even powers of $x$ (including the constant)?",
+     "choices": [
+      "$729$",
+      "$364$",
+      "$365$",
+      "$64$"
+     ],
+     "answer": 2,
+     "explain": "$p(1) = 3^{6} = 729$ and $p(-1) = 1^{6} = 1$, so the even sum is $\\frac{729 + 1}{2} = 365$. The odd sum is $364$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Remainders on division by a quadratic",
+   "body": "Dividing by a quadratic leaves a remainder of degree less than $2$, so it has the form $ax + b$. We write\n\n$$p(x) = d(x)\\,q(x) + ax + b$$\n\nand choose $x$ to make $d(x) = 0$. Each root of the divisor gives one equation for $a$ and $b$.\n\nIllustration: divide $x^{50} + x^{25}$ by $x^{2} - 1 = (x - 1)(x + 1)$. At $x = 1$: $2 = a + b$. At $x = -1$: $1 - 1 = 0 = -a + b$. So $a = b = 1$ and the remainder is $x + 1$. No long division of a degree-$50$ polynomial was needed.\n\nWhen the divisor does not factor nicely, reduce powers instead. Since $x^{3} - 1 = (x - 1)(x^{2} + x + 1)$, the polynomial $x^{3} - 1$ is a multiple of $x^{2} + x + 1$. So, as far as remainders on division by $x^{2} + x + 1$ go, $x^{3}$ behaves exactly like $1$. Then $x^{100} = (x^{3})^{33} \\cdot x$ behaves like $x$, and $x^{50} = (x^{3})^{16} \\cdot x^{2}$ behaves like $x^{2}$, which in turn behaves like $-x - 1$ (because $x^{2} + x + 1$ itself leaves $0$).\n\nHow to remember it: \"the divisor counts as zero\". Replace the divisor by $0$ and simplify until the degree is small. Common slip: forgetting that the remainder has two unknowns, so you need two equations.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $x^{50} + x^{25}$ is divided by $x^{2} - 1$. Write it as $ax + b$.",
+     "answer": "x+1",
+     "hint": "Substitute $x = 1$ and $x = -1$ into $p(x) = ax + b$.",
+     "explain": "$a + b = 2$ and $-a + b = 0$, so $a = b = 1$: the remainder is $x + 1$.",
+     "accept": [
+      "1+x",
+      "x + 1"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "What is the remainder when $x^{100} + x^{50}$ is divided by $x^{2} + x + 1$?",
+     "choices": [
+      "$x$",
+      "$2x$",
+      "$-1$",
+      "$x^{2}$"
+     ],
+     "answer": 2,
+     "explain": "$x^{3}$ acts like $1$. $100 = 3 \\times 33 + 1$ so $x^{100}$ acts like $x$; $50 = 3 \\times 16 + 2$ so $x^{50}$ acts like $x^{2}$, which acts like $-x - 1$. Total: $x - x - 1 = -1$."
+    },
+    {
+     "type": "reveal",
+     "title": "Remainder of a huge power",
+     "prompt": "Find the remainder when $x^{100}$ is divided by $x^{2} - 3x + 2$.",
+     "steps": [
+      "Factor the divisor: $x^{2} - 3x + 2 = (x - 1)(x - 2)$. Write $x^{100} = (x - 1)(x - 2)q(x) + ax + b$.",
+      "Put $x = 1$: $1 = a + b$.",
+      "Put $x = 2$: $2^{100} = 2a + b$.",
+      "Subtract: $a = 2^{100} - 1$, and then $b = 1 - a = 2 - 2^{100}$.",
+      "Remainder: $(2^{100} - 1)x + 2 - 2^{100}$. Check at $x = 1$: $2^{100} - 1 + 2 - 2^{100} = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Integer roots and a divisibility trick",
+   "body": "The rational root theorem. Suppose $p(x) = a_{n}x^{n} + \\dots + a_{0}$ has integer coefficients and a rational root $\\frac{u}{v}$ in lowest terms. Then $u$ divides the constant $a_{0}$ and $v$ divides the leading coefficient $a_{n}$. Why: multiply $p\\left(\\frac{u}{v}\\right) = 0$ by $v^{n}$. Every term except $a_{0}v^{n}$ contains a factor $u$, so $u$ divides $a_{0}v^{n}$, and since $u$ shares no factor with $v$, it divides $a_{0}$. The same argument with the last term gives $v \\mid a_{n}$.\n\nIllustration: for $2x^{3} - 3x^{2} - 11x + 6$ the candidates are $\\pm 1, \\pm 2, \\pm 3, \\pm 6, \\pm \\frac{1}{2}, \\pm \\frac{3}{2}$. Testing gives $p(3) = 54 - 27 - 33 + 6 = 0$, and then $p(x) = (x - 3)(2x^{2} + 3x - 2) = (x - 3)(2x - 1)(x + 2)$. The roots are $3$, $\\frac{1}{2}$ and $-2$.\n\nThe divisibility trick. For integer polynomials and integers $a \\ne b$:\n\n$$a - b \\text{ divides } p(a) - p(b)$$\n\nbecause $a^{k} - b^{k} = (a - b)(a^{k-1} + \\dots + b^{k-1})$ for every power. So no integer polynomial can have $p(1) = 3$ and $p(5) = 8$: that would need $4$ to divide $5$.\n\nA neat consequence: if $p(0)$ and $p(1)$ are both odd, then $p$ has no integer root. Every integer $n$ is even or odd; if even, $n - 0$ is even so $p(n)$ has the same parity as $p(0)$, which is odd; if odd, $n - 1$ is even so $p(n)$ has the parity of $p(1)$, again odd. An odd number is never $0$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A polynomial $p$ with integer coefficients has $p(1) = 3$. Which value is impossible for $p(5)$?",
+     "choices": [
+      "$7$",
+      "$11$",
+      "$8$",
+      "$-1$"
+     ],
+     "answer": 2,
+     "explain": "$5 - 1 = 4$ must divide $p(5) - 3$. The differences are $4$, $8$, $5$ and $-4$; only $5$ is not a multiple of $4$, so $p(5) = 8$ is impossible."
+    },
+    {
+     "type": "check",
+     "q": "$2x^{3} - 3x^{2} - 11x + 6$ has exactly one root that is not an integer. Find it (as a fraction).",
+     "answer": "1/2",
+     "hint": "Candidates include $\\pm\\frac{1}{2}$ and $\\pm\\frac{3}{2}$.",
+     "explain": "$p(x) = (x - 3)(2x - 1)(x + 2)$, so the non-integer root is $\\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Building a polynomial from its values",
+   "body": "Problems often say: \"$p$ is a cubic with $p(1) = 2$, $p(2) = 4$, $p(3) = 6$ and leading coefficient $1$; find $p(4)$.\" Solving four simultaneous equations is slow. Instead, look for a pattern in the data and subtract it.\n\nHere $p(k) = 2k$ for $k = 1, 2, 3$. So the polynomial $q(x) = p(x) - 2x$ is zero at $x = 1, 2, 3$. By the factor theorem, $q(x)$ has factors $(x - 1)(x - 2)(x - 3)$. Since $q$ is a cubic with leading coefficient $1$, $q(x) = (x - 1)(x - 2)(x - 3)$ exactly. Therefore\n\n$$p(x) = (x - 1)(x - 2)(x - 3) + 2x$$\n\nand $p(4) = 6 + 8 = 14$, while $p(0) = -6 + 0 = -6$.\n\nWhy it works: a polynomial of degree $n$ is fixed by $n + 1$ pieces of information. Subtracting the \"obvious\" pattern turns the given values into roots, and roots give factors for free.\n\nWhen the pattern is a fraction such as $p(k) = \\frac{1}{k}$, multiply first: $x\\,p(x) - 1$ is a polynomial, and it vanishes at each given $k$. Then use one extra value (often $x = 0$) to find the leading constant. The reveal shows the full method.\n\nCommon slip: forgetting the unknown constant. If $p$ is not stated to be monic, write $q(x) = c(x - 1)(x - 2)(x - 3)$ and find $c$ from one more fact.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$p$ is a cubic with leading coefficient $1$ and $p(1) = 1$, $p(2) = 2$, $p(3) = 3$. Find $p(4)$.",
+     "answer": "10",
+     "hint": "Look at $p(x) - x$.",
+     "explain": "$p(x) - x = (x - 1)(x - 2)(x - 3)$, so $p(4) = 3 \\times 2 \\times 1 + 4 = 10$."
+    },
+    {
+     "type": "reveal",
+     "title": "The reciprocal values trick",
+     "prompt": "A cubic $p$ satisfies $p(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Find $p(5)$.",
+     "steps": [
+      "Let $q(x) = x\\,p(x) - 1$. It is a polynomial of degree $4$ and $q(k) = k \\cdot \\frac{1}{k} - 1 = 0$ for $k = 1, 2, 3, 4$.",
+      "So $q(x) = c(x - 1)(x - 2)(x - 3)(x - 4)$ for some constant $c$.",
+      "Use $x = 0$: $q(0) = 0 \\cdot p(0) - 1 = -1$, and also $q(0) = c \\times 24$. So $c = -\\frac{1}{24}$.",
+      "At $x = 5$: $5p(5) - 1 = -\\frac{1}{24} \\times 24 = -1$, so $5p(5) = 0$.",
+      "Answer: $p(5) = 0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Transforming the roots",
+   "body": "Often we want a new polynomial whose roots are related to the old ones: shifted, scaled or flipped. The rule is simple: if you want roots $f(r)$, solve $y = f(r)$ for $r$ and substitute.\n\nLet $p(x) = x^{3} - 2x^{2} + 3x - 5$ have roots $a, b, c$.\n\nShift. For roots $a + 1, b + 1, c + 1$: if $y = r + 1$ then $r = y - 1$, so use $p(x - 1) = x^{3} - 5x^{2} + 10x - 11$.\n\nScale. For roots $2a, 2b, 2c$: $r = \\frac{y}{2}$, so use $8p\\left(\\frac{x}{2}\\right) = x^{3} - 4x^{2} + 12x - 40$. Notice the pattern: the coefficients get multiplied by $1, 2, 4, 8$.\n\nFlip. For roots $\\frac{1}{a}, \\frac{1}{b}, \\frac{1}{c}$: $r = \\frac{1}{y}$, so use $x^{3}p\\left(\\frac{1}{x}\\right) = -5x^{3} + 3x^{2} - 2x + 1$. The coefficients simply reverse. From Vieta on the flipped polynomial, $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} = \\frac{3}{5}$, which matches $\\frac{ab + bc + ca}{abc} = \\frac{3}{5}$.\n\nWhy it works: $y$ is a root of the new polynomial exactly when $r = f^{-1}(y)$ is a root of $p$. The new polynomial is just $p$ evaluated at $f^{-1}(x)$, cleared of fractions.\n\nFor squares of roots of a quadratic, use Vieta instead: if $r + s = 5$ and $rs = 3$ then $r^{2} + s^{2} = 25 - 6 = 19$ and $r^{2}s^{2} = 9$, so $x^{2} - 19x + 9$ has roots $r^{2}, s^{2}$. Common slip: substituting $x + 1$ instead of $x - 1$ for a shift up by $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The roots of $x^{3} - 2x^{2} + 3x - 5$ are $a, b, c$. The monic cubic with roots $2a, 2b, 2c$ is $x^{3} - 4x^{2} + 12x + k$. Find $k$.",
+     "answer": "-40",
+     "hint": "Use $8p\\left(\\frac{x}{2}\\right)$; the constant gets multiplied by $8$.",
+     "explain": "$8 \\times (-5) = -40$. Also $2a \\cdot 2b \\cdot 2c = 8abc = 8 \\times 5 = 40 = -k$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Power sums of roots",
+   "body": "Write $P_{k} = a^{k} + b^{k} + c^{k}$ for the roots of a cubic. Vieta gives $P_{1}$ directly, and $P_{2} = (a + b + c)^{2} - 2(ab + bc + ca)$. For higher powers there is a beautiful idea: each root satisfies the equation, so each root lets you lower a power.\n\nTake $x^{3} - 2x^{2} - x + 3 = 0$. Each root $r$ satisfies $r^{3} = 2r^{2} + r - 3$. Write this for $a$, $b$ and $c$ and add:\n\n$$P_{3} = 2P_{2} + P_{1} - 9$$\n\n(the $-3$ appears three times). Multiply the root equation by $r$ first and you get $r^{4} = 2r^{3} + r^{2} - 3r$, so $P_{4} = 2P_{3} + P_{2} - 3P_{1}$. These are Newton's sums written in the friendliest way.\n\nNumbers: $P_{1} = 2$ and $P_{2} = 4 - 2(-1) = 6$. Then $P_{3} = 12 + 2 - 9 = 5$ and $P_{4} = 10 + 6 - 6 = 10$. A computer check of the three actual roots confirms both values.\n\nHow to remember it: \"the polynomial is a recipe for the next power\". One warning: when you add the equations, the constant term is added once per root, so multiply it by the number of roots (here $3$). That is the most common slip. Another: $P_{0} = a^{0} + b^{0} + c^{0} = 3$, not $1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Power sums step by step",
+     "prompt": "Let $a, b, c$ be the roots of $x^{3} - x - 1 = 0$. Find $a^{5} + b^{5} + c^{5}$.",
+     "steps": [
+      "Vieta: $a + b + c = 0$, $ab + bc + ca = -1$. So $P_{1} = 0$ and $P_{2} = 0 - 2(-1) = 2$.",
+      "Each root has $r^{3} = r + 1$. Adding over the three roots: $P_{3} = P_{1} + 3 = 3$.",
+      "Multiplying by $r$: $r^{4} = r^{2} + r$, so $P_{4} = P_{2} + P_{1} = 2$.",
+      "Multiplying by $r^{2}$: $r^{5} = r^{3} + r^{2}$, so $P_{5} = P_{3} + P_{2} = 5$.",
+      "Answer: $a^{5} + b^{5} + c^{5} = 5$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For the roots of $x^{3} - 2x^{2} - x + 3$, find $a^{4} + b^{4} + c^{4}$.",
+     "answer": "10",
+     "hint": "$P_{4} = 2P_{3} + P_{2} - 3P_{1}$ with $P_{1} = 2$, $P_{2} = 6$, $P_{3} = 5$.",
+     "explain": "$2 \\times 5 + 6 - 3 \\times 2 = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How these strategies appear in competitions, roughly by difficulty.\n\nAMC 10 and early AMC 12: sums of coefficients via $p(1)$, remainders by linear factors, and rational root testing. These are problems 5 to 15. The giveaway is a big expansion you are clearly not meant to carry out.\n\nMid AMC 12 and early AIME: remainders by quadratics, the $x^{3} \\to 1$ reduction for $x^{2} + x + 1$, the divisibility property $a - b \\mid p(a) - p(b)$, and \"find $p(5)$\" problems. Look for data such as $p(1), p(2), p(3)$ given in a pattern: that is a signal to subtract the pattern.\n\nAIME 5 to 12: transforming roots, power sums by Newton's method, and combinations with Vieta. The signal is a symmetric expression in the roots with high powers.\n\nOlympiad: integer polynomial arguments become proofs. Typical claims are \"$p$ has no integer roots\", \"$p(n)$ is never a prime for large $n$\", or problems where a polynomial is pinned down by infinitely many values. The parity argument of section 4 and the subtract-and-factor idea of section 5 are the first tools to try.\n\nA habit that saves points: after any polynomial calculation, test your answer at one easy value such as $x = 0$ or $x = 1$. It takes ten seconds and catches most sign slips.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A polynomial with integer coefficients has $p(0) = 5$ and $p(1) = 11$. Which statement is certainly true?",
+     "choices": [
+      "$p$ has an integer root",
+      "$p$ has no integer root",
+      "$p(2) = 17$",
+      "$p$ has degree $1$"
+     ],
+     "answer": 1,
+     "explain": "$p(0)$ and $p(1)$ are both odd, so by the parity argument $p(n)$ is odd for every integer $n$, and so never $0$. The other statements need not hold; $x^{3} + 2x^{2} + 3x + 5$ is an example with degree $3$ and $p(2) = 27$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Substituting $x = 2$ instead of $x = -2$ when the divisor is $x + 2$.",
+  "Using one equation for a remainder $ax + b$ that has two unknowns.",
+  "Forgetting the unknown constant $c$ in $q(x) = c(x - 1)(x - 2)(x - 3)$ when $p$ is not monic.",
+  "Shifting roots in the wrong direction: roots $r + 1$ need $p(x - 1)$, not $p(x + 1)$.",
+  "Adding the constant term only once instead of once per root when summing the root equations.",
+  "Listing $\\frac{a_{n}}{a_{0}}$ instead of $\\frac{\\text{divisor of } a_{0}}{\\text{divisor of } a_{n}}$ as rational root candidates."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the sum of the coefficients and the constant term of $(2x - 1)^{5}$.",
+   "solution": "The sum of the coefficients is $p(1) = (2 - 1)^{5} = 1$. The constant term is $p(0) = (-1)^{5} = -1$. No expansion is needed.",
+   "steps": [
+    "Sum of coefficients $= p(1)$.",
+    "$p(1) = 1^{5} = 1$.",
+    "Constant term $= p(0) = (-1)^{5} = -1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder when $x^{4} - 3x^{2} + 2x + 1$ is divided by $x + 1$.",
+   "solution": "By the remainder theorem with $x = -1$: $1 - 3 - 2 + 1 = -3$.",
+   "steps": [
+    "The divisor is $x - (-1)$, so use $x = -1$.",
+    "$(-1)^{4} - 3(-1)^{2} + 2(-1) + 1$.",
+    "$= 1 - 3 - 2 + 1 = -3$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find all roots of $x^{3} - 6x^{2} + 11x - 6$.",
+   "solution": "Integer roots divide $6$. $p(1) = 1 - 6 + 11 - 6 = 0$, so $x - 1$ is a factor and $p(x) = (x - 1)(x^{2} - 5x + 6) = (x - 1)(x - 2)(x - 3)$. The roots are $1, 2, 3$.",
+   "steps": [
+    "Candidates: $\\pm 1, \\pm 2, \\pm 3, \\pm 6$.",
+    "$p(1) = 0$.",
+    "Divide: $x^{2} - 5x + 6$.",
+    "Roots $1, 2, 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For $(2x + 1)^{5}$, find the sum of the coefficients of the odd powers of $x$.",
+   "solution": "$p(1) = 243$ and $p(-1) = -1$. The odd sum is $\\frac{p(1) - p(-1)}{2} = \\frac{244}{2} = 122$.",
+   "steps": [
+    "$p(1) = 3^{5} = 243$.",
+    "$p(-1) = (-1)^{5} = -1$.",
+    "Odd sum $= \\frac{243 - (-1)}{2} = 122$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all rational roots of $2x^{3} - 3x^{2} - 11x + 6$.",
+   "solution": "Candidates are $\\pm 1, \\pm 2, \\pm 3, \\pm 6, \\pm\\frac{1}{2}, \\pm\\frac{3}{2}$. Testing, $p(3) = 0$. Dividing gives $2x^{2} + 3x - 2 = (2x - 1)(x + 2)$. Roots: $3, \\frac{1}{2}, -2$.",
+   "steps": [
+    "Numerators divide $6$; denominators divide $2$.",
+    "$p(3) = 54 - 27 - 33 + 6 = 0$.",
+    "Quotient $2x^{2} + 3x - 2$.",
+    "Factor: $(2x - 1)(x + 2)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the remainder when $x^{100}$ is divided by $x^{2} - 3x + 2$.",
+   "solution": "Write $x^{100} = (x - 1)(x - 2)q(x) + ax + b$. At $x = 1$: $a + b = 1$. At $x = 2$: $2a + b = 2^{100}$. So $a = 2^{100} - 1$ and $b = 2 - 2^{100}$.",
+   "steps": [
+    "Factor the divisor $(x - 1)(x - 2)$.",
+    "$x = 1$ gives $a + b = 1$.",
+    "$x = 2$ gives $2a + b = 2^{100}$.",
+    "Remainder $(2^{100} - 1)x + 2 - 2^{100}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the remainder when $x^{2026} + x^{2025} + 1$ is divided by $x^{2} + x + 1$.",
+   "solution": "Since $x^{3} - 1$ is a multiple of the divisor, $x^{3}$ acts like $1$. $2025 = 3 \\times 675$, so $x^{2025}$ acts like $1$ and $x^{2026}$ like $x$. The remainder is $x + 1 + 1 = x + 2$.",
+   "steps": [
+    "$x^{3} - 1 = (x - 1)(x^{2} + x + 1)$.",
+    "$2025$ is a multiple of $3$: $x^{2025} \\to 1$.",
+    "$x^{2026} \\to x$.",
+    "Remainder $x + 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A monic cubic has $p(1) = 2$, $p(2) = 4$, $p(3) = 6$. Find $p(0)$ and $p(4)$.",
+   "solution": "$p(x) - 2x$ is monic cubic with roots $1, 2, 3$, so $p(x) = (x - 1)(x - 2)(x - 3) + 2x$. Then $p(0) = -6$ and $p(4) = 6 + 8 = 14$.",
+   "steps": [
+    "Spot the pattern $p(k) = 2k$.",
+    "$p(x) - 2x$ vanishes at $1, 2, 3$.",
+    "$p(x) = (x - 1)(x - 2)(x - 3) + 2x$.",
+    "$p(0) = -6$, $p(4) = 14$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The roots of $x^{3} - 2x^{2} - x + 3$ are $a, b, c$. Find $a^{3} + b^{3} + c^{3}$.",
+   "solution": "$P_{1} = 2$ and $P_{2} = 2^{2} - 2(-1) = 6$. Each root has $r^{3} = 2r^{2} + r - 3$; adding, $P_{3} = 2 \\times 6 + 2 - 9 = 5$.",
+   "steps": [
+    "Vieta: $e_{1} = 2$, $e_{2} = -1$.",
+    "$P_{2} = e_{1}^{2} - 2e_{2} = 6$.",
+    "Sum the root equations.",
+    "$P_{3} = 12 + 2 - 9 = 5$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A cubic $p$ has $p(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Find $p(5)$.",
+   "solution": "$q(x) = x\\,p(x) - 1$ has degree $4$ and roots $1, 2, 3, 4$, so $q(x) = c(x - 1)(x - 2)(x - 3)(x - 4)$. From $q(0) = -1 = 24c$ we get $c = -\\frac{1}{24}$. Then $5p(5) - 1 = -1$, so $p(5) = 0$.",
+   "steps": [
+    "Clear the fraction: $q(x) = x\\,p(x) - 1$.",
+    "$q$ has roots $1, 2, 3, 4$.",
+    "$q(0) = -1$ gives $c = -\\frac{1}{24}$.",
+    "$q(5) = -1$ gives $p(5) = 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $x^{3} + 2x^{2} + 3x + 5$ has no integer root.",
+   "solution": "$p(0) = 5$ and $p(1) = 11$ are both odd. For an even integer $n$, $n - 0$ is even and divides $p(n) - p(0)$, so $p(n)$ is odd. For odd $n$, $n - 1$ is even and divides $p(n) - p(1)$, so $p(n)$ is odd. An odd number is not $0$, so there is no integer root.",
+   "steps": [
+    "Compute $p(0) = 5$ and $p(1) = 11$.",
+    "Use $a - b \\mid p(a) - p(b)$.",
+    "Even $n$: $p(n) \\equiv p(0) \\pmod 2$.",
+    "Odd $n$: $p(n) \\equiv p(1) \\pmod 2$.",
+    "So $p(n)$ is always odd, never $0$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the sum of the coefficients and the constant term of $(3x - 2)^{4}$.",
+   "a": "Sum $= p(1) = 1^{4} = 1$. Constant $= p(0) = (-2)^{4} = 16$.",
+   "hint": "Use $x = 1$ and $x = 0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the remainder when $x^{5} - 2x + 3$ is divided by $x - 2$.",
+   "a": "$p(2) = 32 - 4 + 3 = 31$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x + 2$ is a factor of $x^{3} + x^{2} - 4x - 4$ and factor completely.",
+   "a": "$p(-2) = -8 + 4 + 8 - 4 = 0$. Also $p(x) = x^{2}(x + 1) - 4(x + 1) = (x + 1)(x - 2)(x + 2)$.",
+   "hint": "Try grouping the first two and last two terms."
+  },
+  {
+   "level": "Core",
+   "q": "Find all rational roots of $3x^{3} - 4x^{2} - 5x + 2$.",
+   "a": "Candidates $\\pm 1, \\pm 2, \\pm\\frac{1}{3}, \\pm\\frac{2}{3}$. $p(2) = 24 - 16 - 10 + 2 = 0$; quotient $3x^{2} + 2x - 1 = (3x - 1)(x + 1)$. Roots $2, -1, \\frac{1}{3}$.",
+   "hint": "Test the integer candidates first."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder when $x^{50}$ is divided by $x^{2} - 1$.",
+   "a": "$x = 1$: $a + b = 1$; $x = -1$: $-a + b = 1$. So $a = 0$, $b = 1$; the remainder is $1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the sum of the coefficients of the even powers of $x$ in $(x + 2)^{6}$.",
+   "a": "$\\frac{p(1) + p(-1)}{2} = \\frac{729 + 1}{2} = 365$."
+  },
+  {
+   "level": "Core",
+   "q": "Can a polynomial with integer coefficients have $p(2) = 5$ and $p(7) = 13$?",
+   "a": "No: $7 - 2 = 5$ would have to divide $13 - 5 = 8$.",
+   "hint": "Use $a - b \\mid p(a) - p(b)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the remainder when $x^{100}$ is divided by $x^{2} + x + 1$.",
+   "a": "$x^{3}$ acts like $1$ and $100 = 3 \\times 33 + 1$, so the remainder is $x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A monic quartic has $p(1) = p(2) = p(3) = p(4) = 5$. Find $p(6)$.",
+   "a": "$p(x) - 5 = (x - 1)(x - 2)(x - 3)(x - 4)$, so $p(6) = 5 \\times 4 \\times 3 \\times 2 + 5 = 125$.",
+   "hint": "Subtract the constant $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "The roots of $x^{2} - 5x + 3$ are $r, s$. Find a monic quadratic with roots $r^{2}$ and $s^{2}$.",
+   "a": "$r^{2} + s^{2} = 25 - 6 = 19$ and $r^{2}s^{2} = 9$, so $x^{2} - 19x + 9$."
+  },
+  {
+   "level": "Advanced",
+   "q": "The roots of $x^{3} - x - 1$ are $a, b, c$. Find $a^{3} + b^{3} + c^{3}$.",
+   "a": "Each root has $r^{3} = r + 1$. Adding: $P_{3} = P_{1} + 3 = 0 + 3 = 3$.",
+   "hint": "Add the three root equations."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A cubic $p$ has $p(k) = 2^{k}$ for $k = 0, 1, 2, 3$. Find $p(4)$.",
+   "a": "Values $1, 2, 4, 8$; differences $1, 2, 4$; second differences $1, 2$; third difference $1$. A cubic has constant third differences, so extend: third $1$, second $3$, first $7$, value $8 + 7 = 15$.",
+   "hint": "Make a difference table."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove: if an integer polynomial has $p(0)$ and $p(1)$ both odd, it has no integer root.",
+   "a": "For even $n$, $n - 0$ is even and divides $p(n) - p(0)$, so $p(n)$ is odd. For odd $n$, $n - 1$ is even and divides $p(n) - p(1)$, so $p(n)$ is odd. Odd numbers are never $0$.",
+   "hint": "Split integers into even and odd."
+  }
+ ]
+}

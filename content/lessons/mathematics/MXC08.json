@@ -1,0 +1,319 @@
+{
+ "unit": "MXC08",
+ "title": "Distributions (stars and bars)",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Count positive solutions of $x_{1} + \\dots + x_{k} = n$ as $\\binom{n-1}{k-1}$",
+  "Count non-negative solutions as $\\binom{n+k-1}{k-1}$",
+  "Shift variables to handle lower bounds",
+  "Use inclusion-exclusion for upper bounds, including dice sums",
+  "Use a slack variable for an inequality, and count multisets",
+  "Decide whether objects and boxes are distinct or identical before counting"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need binomial coefficients $\\binom{n}{k}$ and the idea of a bijection from the constructive counting unit: if two sets match up perfectly, they have the same size. You also need inclusion-exclusion from the advanced inclusion-exclusion unit, which we will use for upper limits.\n\nThe question of this unit: in how many ways can $n$ identical objects be shared among $k$ different people (or boxes)? Identical means we only care how many each person gets, not which ones. So sharing $7$ identical sweets among Ann, Ben and Cal is the same as choosing whole numbers $a$, $b$, $c$ with\n\n$$a + b + c = 7$$\n\nEach solution, such as $(3, 0, 4)$, is one way to share. Counting distributions and counting solutions of such equations are the same problem.\n\nContrast with distinct objects: if the $7$ sweets were all different, each sweet would choose its owner, giving $3^{7} = 2187$ ways. That is a different model, handled by the multiplication rule. Deciding which model a problem uses is the first step, and section 7 is devoted to it.\n\nQuick warm-up you can do by listing: how many ways can $4$ identical sweets go to Ann and Ben? Ann gets $0, 1, 2, 3$ or $4$ and Ben gets the rest: $5$ ways. With three people it is already too long to list, and that is why we need a method.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can $6$ identical sweets be shared between two children (a child may get none)?",
+     "answer": "7",
+     "hint": "The first child gets $0$ to $6$.",
+     "explain": "The first child's share decides everything: $7$ ways."
+    }
+   ]
+  },
+  {
+   "heading": "2. Stars and bars: everyone gets at least one",
+   "body": "Picture the $n$ identical objects as stars in a row. To share them among $k$ people in order, cut the row with $k - 1$ bars. Everything before the first bar goes to person $1$, between the first and second bars to person $2$, and so on.\n\nIf everyone must get at least one, the bars go in the $n - 1$ gaps between stars, at most one bar per gap. Seven stars shared among three people as $2, 4, 1$:\n\n$$\\star\\star \\mid \\star\\star\\star\\star \\mid \\star$$\n\nSo the number of positive solutions of $x_{1} + \\dots + x_{k} = n$ is the number of ways to choose $k - 1$ of the $n - 1$ gaps:\n\n$$\\binom{n - 1}{k - 1}$$\n\nIllustration: $7$ sweets to $3$ children, each at least one: $\\binom{6}{2} = 15$. You can check by listing the shares for the first child ($1$ to $5$) and counting the rest: $5 + 4 + 3 + 2 + 1 = 15$.\n\nWhy it is a bijection: every choice of gaps gives one sharing, and every sharing gives back one choice of gaps (the cut points). No sharing is missed or counted twice.\n\nHow to remember it: \"$n - 1$ gaps, choose $k - 1$ of them\". Common slip: using this formula when zero is allowed; then two bars could share a gap or sit at an end, and the formula undercounts.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many ways are there to give $10$ identical coins to $4$ children so that each gets at least one?",
+     "choices": [
+      "$\\binom{10}{4}$",
+      "$\\binom{9}{3}$",
+      "$\\binom{13}{3}$",
+      "$4^{10}$"
+     ],
+     "answer": 1,
+     "explain": "Positive solutions of $x_{1} + x_{2} + x_{3} + x_{4} = 10$: $\\binom{9}{3} = 84$."
+    }
+   ]
+  },
+  {
+   "heading": "3. When zero is allowed",
+   "body": "Now let people receive nothing. Two ways to see the formula.\n\nWay 1, stars and bars together. Write $n$ stars and $k - 1$ bars in a single row of $n + k - 1$ symbols, in any order. Reading left to right, the stars before the first bar go to person $1$, and so on; two bars side by side mean someone got nothing. Choosing which positions hold the bars gives\n\n$$\\binom{n + k - 1}{k - 1}$$\n\nWay 2, borrow and give back. Give each person one extra object first: set $y_{i} = x_{i} + 1 \\ge 1$. Then $y_{1} + \\dots + y_{k} = n + k$ with every $y_{i}$ positive, which has $\\binom{n + k - 1}{k - 1}$ solutions by section 2. Same answer.\n\nIllustration: $7$ sweets to $3$ children, zero allowed: $\\binom{9}{2} = 36$. Compare with $15$ when everyone must get one: the extra $21$ are the ways in which at least one child gets nothing.\n\nIllustration 2: non-negative solutions of $x + y + z = 6$: $\\binom{8}{2} = 28$.\n\nHow to remember it: \"$n$ stars plus $k - 1$ bars, choose where the bars go\". Both formulas can be checked on the two-person case: $\\binom{n + 1}{1} = n + 1$ when zero is allowed, matching the warm-up in section 1. Common slip: writing $\\binom{n + k - 1}{k}$ instead of $\\binom{n + k - 1}{k - 1}$; they are different numbers unless $n = k - 1$. Choosing positions for the $n$ stars, $\\binom{n + k - 1}{n}$, is the same as the bars version.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many non-negative integer solutions does $x + y + z + w = 5$ have?",
+     "answer": "56",
+     "hint": "$n = 5$ stars and $3$ bars.",
+     "explain": "$\\binom{8}{3} = 56$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Lower bounds: give out the minimum first",
+   "body": "If person $i$ must get at least $a_{i}$, hand out those minimums first, then share what is left with no restriction.\n\nIllustration: how many solutions of $x + y + z = 10$ have every variable at least $2$? Give each person $2$; that uses $6$, leaving $4$ to share freely. Set $x' = x - 2$ and so on: $x' + y' + z' = 4$ with $x', y', z' \\ge 0$, so $\\binom{6}{2} = 15$.\n\nDifferent minimums work the same way. For $x + y + z = 12$ with $x \\ge 1$, $y \\ge 2$, $z \\ge 3$: hand out $1 + 2 + 3 = 6$ and share the remaining $6$ freely: $\\binom{8}{2} = 28$.\n\nWhy it works: the shift $x' = x - 2$ is a bijection between the restricted solutions and the free solutions of the smaller equation. Nothing is lost and nothing is doubled.\n\nThe section 2 formula is itself a special case: \"at least one each\" means hand out $k$ first and share $n - k$ freely, giving $\\binom{n - k + k - 1}{k - 1} = \\binom{n - 1}{k - 1}$.\n\nHow to remember it: \"pay the minimum, then share the rest\". Common slip: subtracting the minimum from the total only once when several people have minimums; subtract the sum of all the minimums. Another slip: forgetting to check that the remainder is not negative; if the minimums add up to more than $n$, the answer is $0$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "At least three each",
+     "prompt": "Count solutions of $x_{1} + x_{2} + x_{3} + x_{4} = 20$ with every $x_{i} \\ge 3$.",
+     "steps": [
+      "Hand out the minimums: $4 \\times 3 = 12$.",
+      "Remaining to share freely: $20 - 12 = 8$.",
+      "Non-negative solutions of $y_{1} + y_{2} + y_{3} + y_{4} = 8$: $\\binom{8 + 3}{3}$.",
+      "$\\binom{11}{3} = 165$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Upper bounds: inclusion-exclusion",
+   "body": "Upper bounds cannot be handed out in advance, so we count everything and remove the solutions that break a bound. This is exactly inclusion-exclusion.\n\nIllustration: solutions of $x + y + z = 10$ with $0 \\le x, y, z \\le 4$. Without bounds: $\\binom{12}{2} = 66$. Bad set $A_{x}$: $x \\ge 5$. Hand out $5$ to $x$ and share $5$ freely: $\\binom{7}{2} = 21$. By symmetry the same for $y$ and $z$. Two variables at least $5$: hand out $10$ and share $0$: $\\binom{2}{2} = 1$. All three: impossible. So\n\n$$66 - 3 \\times 21 + 3 \\times 1 = 6$$\n\nCheck by listing: the solutions are the rearrangements of $(4, 4, 2)$ and $(4, 3, 3)$, three each, total $6$.\n\nDice sums are the classic use. Three dice showing $d_{1} + d_{2} + d_{3} = 12$ with $1 \\le d_{i} \\le 6$. Shift: $e_{i} = d_{i} - 1$ gives $e_{1} + e_{2} + e_{3} = 9$ with $0 \\le e_{i} \\le 5$. Count: $\\binom{11}{2} - 3\\binom{5}{2} = 55 - 30 = 25$. Two variables at least $6$ would need $12 > 9$, so that term is $0$.\n\nHow to remember it: \"lower bounds: hand out first; upper bounds: subtract the overflows\". Common slip: forgetting that $\\binom{m}{2} = 0$ when the shared amount is negative. When the leftover after handing out an overflow is negative, that term simply vanishes.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions does $x + y + z = 12$ have with $0 \\le x, y, z \\le 5$?",
+     "answer": "10",
+     "hint": "$\\binom{14}{2} - 3\\binom{8}{2} + 3\\binom{2}{2}$.",
+     "explain": "$91 - 84 + 3 = 10$. They are the rearrangements of $(5, 5, 2)$, $(5, 4, 3)$ and $(4, 4, 4)$: $3 + 6 + 1 = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Inequalities and multisets",
+   "body": "Inequalities. To count solutions of $x + y + z \\le 8$ in non-negative integers, add a slack variable $s = 8 - (x + y + z) \\ge 0$. Then $x + y + z + s = 8$, an equation in four non-negative variables: $\\binom{11}{3} = 165$. The slack is \"the part of the budget not spent\".\n\nMultisets. A multiset is a collection where repeats are allowed and order does not matter, like scoops of ice cream from a list of flavours. Choosing $r$ scoops from $n$ flavours means deciding how many of each flavour: $x_{1} + \\dots + x_{n} = r$ with $x_{i} \\ge 0$. So the number of multisets is\n\n$$\\binom{n + r - 1}{r}$$\n\nFour scoops from $5$ flavours: $\\binom{8}{4} = 70$.\n\nMonomials. When you expand $(a + b + c + d)^{6}$ and collect like terms, each term is $a^{i}b^{j}c^{k}d^{l}$ with $i + j + k + l = 6$. So there are $\\binom{9}{3} = 84$ different terms.\n\nNon-decreasing sequences are multisets in disguise. A sequence $1 \\le a_{1} \\le a_{2} \\le a_{3} \\le a_{4} \\le 9$ is fixed once you know how many times each value $1$ to $9$ appears. So there are $\\binom{12}{4} = 495$ such sequences, and that is also the number of $4$-digit numbers whose digits never decrease (such a number cannot contain $0$, since the first digit is at least $1$).\n\nHow to remember it: \"repeats allowed, order ignored: stars and bars\". Common slip: using $\\binom{n}{r}$ for multisets, which forbids repeats.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many different terms appear in the expansion of $(x + y + z)^{8}$ after collecting like terms?",
+     "choices": [
+      "$45$",
+      "$24$",
+      "$56$",
+      "$3^{8}$"
+     ],
+     "answer": 0,
+     "explain": "Exponents $i + j + k = 8$ with $i, j, k \\ge 0$: $\\binom{10}{2} = 45$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Which model is it?",
+   "body": "Before counting, ask two questions: are the objects distinct or identical, and are the boxes distinct or identical? The four answers lead to different methods.\n\nIdentical objects, distinct boxes: stars and bars, the subject of this unit. $5$ identical balls into $3$ labelled boxes: $\\binom{7}{2} = 21$.\n\nDistinct objects, distinct boxes: each object picks a box, $k^{n}$. $5$ different balls into $3$ labelled boxes: $3^{5} = 243$. If no box may be empty, use the onto-function count from the inclusion-exclusion unit: $243 - 96 + 3 = 150$.\n\nDistinct objects, identical boxes: we are splitting the objects into groups. Count the labelled version and divide by the orders of the groups only when all groups are non-empty and of known structure, as in the constructive counting unit.\n\nIdentical objects, identical boxes: we are writing $n$ as a sum of positive parts with order ignored (a partition). These are usually counted by listing carefully. The partitions of $5$ are $5$, $4 + 1$, $3 + 2$, $3 + 1 + 1$, $2 + 2 + 1$, $2 + 1 + 1 + 1$, $1 + 1 + 1 + 1 + 1$: seven.\n\nClues in the wording: \"identical\", \"indistinguishable\", \"how many of each\" point to stars and bars; \"different\", \"labelled\", \"who gets which\" point to $k^{n}$. Common slip: treating people as identical boxes. People are almost always distinct; it matters who gets what.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "One problem, two models",
+     "prompt": "Seven sweets go to three children. Count the ways if (a) the sweets are identical, (b) the sweets are all different.",
+     "steps": [
+      "(a) Identical sweets: only the amounts matter. $x_{1} + x_{2} + x_{3} = 7$, $x_{i} \\ge 0$.",
+      "Stars and bars: $\\binom{9}{2} = 36$.",
+      "(b) Different sweets: each sweet chooses a child.",
+      "$3^{7} = 2187$.",
+      "The same story gives very different answers; always decide the model first."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Stars and bars is one of the most common tools on the AMC and AIME, and it is often hidden.\n\nAMC 10 and 12 level: \"how many ways to buy $6$ doughnuts from $4$ kinds\", \"how many terms in an expansion\", or \"how many solutions in positive integers\". One application of the formula, sometimes with a shift for lower bounds.\n\nAIME level: upper bounds by inclusion-exclusion (dice sums, digit sums), counting numbers by their digit sum, inequalities with a slack variable, or a substitution that turns a strange condition into a plain sum. For example, to count positive solutions of $a + b + c + d = 12$ with $a$ even, write $a = 2t$ with $t \\ge 1$. Then $b + c + d = 12 - 2t$ in positive integers, giving $\\binom{11 - 2t}{2}$ for $t = 1, 2, 3, 4$: $36 + 21 + 10 + 3 = 70$.\n\nDigit sums: a $3$-digit number with digit sum $10$ has $a + b + c = 10$ with $1 \\le a \\le 9$ and $0 \\le b, c \\le 9$. Shift $a$ down by $1$: $a' + b + c = 9$, with $\\binom{11}{2} = 55$ solutions. The only one breaking a bound is $a' = 9$ (that is $a = 10$), so the answer is $54$.\n\nSymmetry is a great shortcut for conditions like \"Ann gets more than Ben\". Count all distributions, remove those where they get the same, and halve the rest, because swapping Ann and Ben matches the cases $a > b$ and $a < b$ perfectly.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many $3$-digit numbers have digit sum $10$?",
+     "answer": "54",
+     "hint": "Shift the first digit down by $1$, then remove the case where it is too big.",
+     "explain": "$\\binom{11}{2} - 1 = 54$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $\\binom{n-1}{k-1}$ when zero is allowed, or $\\binom{n+k-1}{k-1}$ when everyone needs at least one.",
+  "Subtracting only one person's minimum when several people have minimums.",
+  "Forgetting that an inclusion-exclusion term vanishes when the leftover amount is negative.",
+  "Using $\\binom{n}{r}$ for multisets, which forbids repeats.",
+  "Using stars and bars for distinct objects, where each object chooses its own box."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In how many ways can $10$ identical coins be given to $4$ children so that each gets at least one?",
+   "solution": "Positive solutions of $x_{1} + x_{2} + x_{3} + x_{4} = 10$: choose $3$ of the $9$ gaps between the coins, $\\binom{9}{3} = 84$.",
+   "steps": [
+    "Coins are identical: stars and bars.",
+    "$9$ gaps, choose $3$ for bars.",
+    "$\\binom{9}{3} = 84$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many non-negative integer solutions does $x + y + z = 6$ have?",
+   "solution": "Six stars and two bars in $8$ places: $\\binom{8}{2} = 28$.",
+   "steps": [
+    "$n = 6$, $k = 3$.",
+    "$\\binom{6 + 2}{2}$.",
+    "$28$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Count solutions of $x_{1} + x_{2} + x_{3} + x_{4} = 20$ with each $x_{i} \\ge 3$.",
+   "solution": "Hand out $3$ to each, using $12$. Share the other $8$ freely: $\\binom{11}{3} = 165$.",
+   "steps": [
+    "Minimums total $12$.",
+    "Left: $8$.",
+    "$\\binom{8 + 3}{3} = 165$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A shop sells $3$ flavours. In how many ways can you choose $5$ scoops (order does not matter, repeats allowed)?",
+   "solution": "Count how many of each flavour: $x_{1} + x_{2} + x_{3} = 5$, $x_{i} \\ge 0$. $\\binom{7}{2} = 21$.",
+   "steps": [
+    "Repeats allowed, order ignored: multiset.",
+    "$x_{1} + x_{2} + x_{3} = 5$.",
+    "$\\binom{7}{2} = 21$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many different terms are there in the expansion of $(x + y + z)^{8}$?",
+   "solution": "Each term is $x^{i}y^{j}z^{k}$ with $i + j + k = 8$. $\\binom{10}{2} = 45$.",
+   "steps": [
+    "Exponents add to $8$.",
+    "Three non-negative variables.",
+    "$\\binom{10}{2} = 45$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Count solutions of $x + y + z = 15$ with $0 \\le x, y, z \\le 7$.",
+   "solution": "All: $\\binom{17}{2} = 136$. One variable at least $8$: share $7$, $\\binom{9}{2} = 36$, three times. Two at least $8$ needs $16 > 15$: $0$. So $136 - 108 = 28$.",
+   "steps": [
+    "No bounds: $136$.",
+    "Overflow of one variable: $36$ each.",
+    "Two overflows impossible.",
+    "$136 - 108 = 28$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can three dice show a total of $12$?",
+   "solution": "With $e_{i} = d_{i} - 1$: $e_{1} + e_{2} + e_{3} = 9$, $0 \\le e_{i} \\le 5$. All: $\\binom{11}{2} = 55$. One $e_{i} \\ge 6$: share $3$, $\\binom{5}{2} = 10$, three times. So $55 - 30 = 25$.",
+   "steps": [
+    "Shift to non-negative variables.",
+    "$\\binom{11}{2} = 55$.",
+    "Subtract $3 \\times 10$.",
+    "$25$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many non-negative solutions does $x + y + z \\le 10$ have?",
+   "solution": "Add slack $s = 10 - x - y - z \\ge 0$: $x + y + z + s = 10$, so $\\binom{13}{3} = 286$.",
+   "steps": [
+    "Introduce the slack variable.",
+    "Four variables, total $10$.",
+    "$\\binom{13}{3} = 286$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many $4$-digit numbers have digits that never decrease from left to right?",
+   "solution": "No digit can be $0$, because the first digit is at least $1$ and the rest are at least the first. Such a number is a multiset of $4$ digits from $1$ to $9$ written in order: $\\binom{9 + 4 - 1}{4} = \\binom{12}{4} = 495$.",
+   "steps": [
+    "$0$ cannot appear.",
+    "The number is determined by how many of each digit.",
+    "Multisets of size $4$ from $9$ values.",
+    "$495$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many solutions in positive integers does $a + b + c + d = 12$ have with $a$ even?",
+   "solution": "Write $a = 2t$ with $t \\ge 1$. Then $b + c + d = 12 - 2t$ in positive integers, giving $\\binom{11 - 2t}{2}$. For $t = 1, 2, 3, 4$: $36 + 21 + 10 + 3 = 70$. For $t = 5$ the remainder $2$ cannot be split into three positive parts.",
+   "steps": [
+    "Let $a = 2t$.",
+    "For each $t$: $\\binom{11 - 2t}{2}$.",
+    "$t$ runs from $1$ to $4$.",
+    "$70$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In how many ways can $8$ identical pencils go to $3$ students so that each gets at least one?",
+   "a": "$\\binom{7}{2} = 21$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many non-negative solutions does $x + y + z + w = 5$ have?",
+   "a": "$\\binom{8}{3} = 56$."
+  },
+  {
+   "level": "Foundation",
+   "q": "In how many ways can you buy $6$ doughnuts from $4$ kinds?",
+   "a": "$\\binom{9}{3} = 84$.",
+   "hint": "Multiset of size $6$ from $4$ kinds."
+  },
+  {
+   "level": "Core",
+   "q": "Count solutions of $x + y + z = 12$ with $x \\ge 1$, $y \\ge 2$, $z \\ge 3$.",
+   "a": "Hand out $6$, share $6$: $\\binom{8}{2} = 28$.",
+   "hint": "Pay the minimums first."
+  },
+  {
+   "level": "Core",
+   "q": "How many terms does $(a + b + c + d)^{5}$ have after collecting like terms?",
+   "a": "$\\binom{8}{3} = 56$."
+  },
+  {
+   "level": "Core",
+   "q": "Twelve identical balls go into $4$ boxes with at least $2$ in each. How many ways?",
+   "a": "Hand out $8$, share $4$: $\\binom{7}{3} = 35$."
+  },
+  {
+   "level": "Core",
+   "q": "How many non-negative solutions does $x + y + z \\le 6$ have?",
+   "a": "Slack variable: $\\binom{9}{3} = 84$.",
+   "hint": "Add $s = 6 - x - y - z$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Count solutions of $x + y + z = 12$ with $0 \\le x, y, z \\le 5$.",
+   "a": "$\\binom{14}{2} - 3\\binom{8}{2} + 3\\binom{2}{2} = 91 - 84 + 3 = 10$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many ways can four dice show a total of $10$?",
+   "a": "Shift: $e_{1} + \\dots + e_{4} = 6$ with $e_{i} \\le 5$. $\\binom{9}{3} - 4\\binom{3}{3} = 84 - 4 = 80$.",
+   "hint": "Only one variable can overflow."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many $3$-digit numbers have digit sum $10$?",
+   "a": "$54$: shift the first digit, $\\binom{11}{2} = 55$, and remove the one case where the first digit would be $10$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many $4$-digit numbers have digits that never increase from left to right?",
+   "a": "Such a number is a multiset of $4$ digits from $0$ to $9$, written in decreasing order: $\\binom{13}{4} = 715$. Remove $0000$, the only one with first digit $0$: $714$.",
+   "hint": "Here $0$ is allowed, but not the all-zero string."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Ten identical sweets go to Ann, Ben, Cal and Dee (zero allowed). In how many ways does Ann get more than Ben?",
+   "a": "All: $\\binom{13}{3} = 286$. Equal shares $a = b$: $c + d = 10 - 2a$ has $11 - 2a$ solutions, total $11 + 9 + 7 + 5 + 3 + 1 = 36$. By symmetry, $a > b$ in half of the rest: $\\frac{286 - 36}{2} = 125$.",
+   "hint": "Swap Ann and Ben."
+  }
+ ]
+}

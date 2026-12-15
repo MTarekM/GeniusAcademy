@@ -1,0 +1,345 @@
+{
+ "unit": "MXC03",
+ "title": "Advanced inclusion-exclusion",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Write the inclusion-exclusion formula for $n$ sets and explain why every element is counted exactly once",
+  "Use the symmetric form $\\sum_{k} (-1)^{k}\\binom{n}{k} N_{k}$ when all intersections of the same size are equal",
+  "Count onto functions and derangements, for example $D_{5} = 44$",
+  "Compute $\\varphi(n)$ from the prime factors of $n$",
+  "Count arrangements in which identical letters or partners must not be adjacent",
+  "Count objects with exactly $m$ of the properties"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the previous unit you met inclusion-exclusion for two and three sets. For two sets the rule is\n\n$$|A \\cup B| = |A| + |B| - |A \\cap B|$$\n\nAdding $|A|$ and $|B|$ counts the elements in both sets twice, so we subtract them once. For three sets we add the three single sets, subtract the three pairwise overlaps, and add back the triple overlap.\n\nQuick recap with numbers. How many of the integers from $1$ to $100$ are divisible by $2$ or by $3$? There are $\\lfloor 100/2 \\rfloor = 50$ multiples of $2$ and $\\lfloor 100/3 \\rfloor = 33$ multiples of $3$. A number divisible by both is divisible by $6$, and there are $16$ of those. So the answer is $50 + 33 - 16 = 67$.\n\nYou also need binomial coefficients $\\binom{n}{k}$, factorials, and the idea of the complement: the number of objects without a property is the total minus the number with it.\n\nThis unit takes the idea all the way. We write the formula for any number of sets, then use it as a machine for four classic counts that appear again and again at AIME level: functions that hit every value, permutations with no fixed point, numbers coprime to $n$, and arrangements where certain things must not touch. One idea per section, each with a small example you can check by hand.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many integers from $1$ to $60$ are divisible by $3$ or by $4$?",
+     "answer": "30",
+     "hint": "Count multiples of $3$, of $4$, and of $12$.",
+     "explain": "$20 + 15 - 5 = 30$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The general formula and why it works",
+   "body": "For sets $A_{1}, A_{2}, \\dots, A_{n}$ the size of the union is\n\n$$|A_{1} \\cup \\dots \\cup A_{n}| = S_{1} - S_{2} + S_{3} - \\dots + (-1)^{n+1} S_{n}$$\n\nwhere $S_{1}$ is the sum of the sizes of the single sets, $S_{2}$ is the sum of the sizes of all pairwise intersections, $S_{3}$ the sum over all triples, and so on. Add the singles, subtract the pairs, add the triples, subtract the quadruples.\n\nWhy does this count each element exactly once? Take an element that lies in exactly $k$ of the sets, with $k \\ge 1$. It is counted $\\binom{k}{1}$ times in $S_{1}$, $\\binom{k}{2}$ times in $S_{2}$, and so on. Its total count is\n\n$$\\binom{k}{1} - \\binom{k}{2} + \\binom{k}{3} - \\dots = 1$$\n\nbecause $\\binom{k}{0} - \\binom{k}{1} + \\binom{k}{2} - \\dots = (1 - 1)^{k} = 0$. For example an element in $3$ sets is counted $3 - 3 + 1 = 1$ time. An element in no set is never counted. So the formula is exactly right.\n\nIllustration: integers from $1$ to $100$ divisible by $2$, $3$ or $5$. Singles: $50 + 33 + 20 = 103$. Pairs (multiples of $6$, $10$, $15$): $16 + 10 + 6 = 32$. Triple (multiples of $30$): $3$. Union: $103 - 32 + 3 = 74$.\n\nHow to remember it: the sign of a term is $+$ when an odd number of sets meet and $-$ when an even number meet. Common slip: forgetting that an intersection of divisibility conditions means divisible by the least common multiple, not the product, when the numbers share factors.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "An element lies in exactly $4$ of the sets. How many times is it counted in $S_{1} - S_{2} + S_{3} - S_{4}$?",
+     "choices": [
+      "$4$",
+      "$1$",
+      "$0$",
+      "$2$"
+     ],
+     "answer": 1,
+     "explain": "$\\binom{4}{1} - \\binom{4}{2} + \\binom{4}{3} - \\binom{4}{4} = 4 - 6 + 4 - 1 = 1$. That is the whole point of the formula."
+    },
+    {
+     "type": "check",
+     "q": "How many integers from $1$ to $1{,}000$ are divisible by none of $2$, $3$, $5$?",
+     "answer": "266",
+     "hint": "First find how many are divisible by at least one, then subtract from $1{,}000$.",
+     "explain": "Singles $500 + 333 + 200 = 1033$; pairs $166 + 100 + 66 = 332$; triple $33$. Union $1033 - 332 + 33 = 734$, so $1000 - 734 = 266$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Counting the complement: none of the properties",
+   "body": "Many problems ask for objects that have none of a list of bad properties. Call the bad sets $A_{1}, \\dots, A_{n}$ inside a universe of $N$ objects. The good objects are those outside every $A_{i}$, so\n\n$$N - S_{1} + S_{2} - S_{3} + \\dots + (-1)^{n} S_{n}$$\n\nThis is the form you will use most. It starts with everything, removes each bad property, puts back what was removed twice, and so on.\n\nOften the problem is symmetric: every intersection of $k$ of the sets has the same size $N_{k}$. Then $S_{k} = \\binom{n}{k} N_{k}$ and the count becomes\n\n$$\\sum_{k=0}^{n} (-1)^{k} \\binom{n}{k} N_{k}$$\n\nwith $N_{0} = N$. This symmetric form turns a frightening problem into one short sum.\n\nIllustration: how many strings of length $5$ made from the letters $a$, $b$, $c$ use all three letters? Bad property $A_{x}$: the letter $x$ is missing. If a given $k$ letters are missing, the string uses the other $3 - k$ letters, so $N_{k} = (3 - k)^{5}$. The count is $3^{5} - 3 \\times 2^{5} + 3 \\times 1^{5} - 0 = 243 - 96 + 3 = 150$.\n\nHow to choose the bad sets: describe the good object, then list the ways it can fail, one set per way. The sets must be defined so that you can count any intersection easily. Common slip: choosing bad sets whose intersections are hard to count; if that happens, rethink what the properties are.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the symmetric form for strings of length $5$ over $\\{a, b, c\\}$ that use every letter, what is $N_{2}$?",
+     "choices": [
+      "$2^{5}$",
+      "$3$",
+      "$1$",
+      "$0$"
+     ],
+     "answer": 2,
+     "explain": "$N_{2}$ is the number of strings missing two given letters. Only one letter is left, so there is exactly $1^{5} = 1$ such string."
+    }
+   ]
+  },
+  {
+   "heading": "4. Onto functions",
+   "body": "A function from a set of size $m$ to a set of size $k$ is onto (surjective) if every element of the second set is hit at least once. In words: put $m$ different balls into $k$ different boxes with no box empty.\n\nWithout the restriction there are $k^{m}$ functions, since each of the $m$ balls chooses a box. The bad property $A_{j}$ is \"box $j$ is empty\". If a given $j$ boxes are empty, the balls go into the other $k - j$ boxes in $(k - j)^{m}$ ways. By the symmetric form,\n\n$$\\text{onto}(m, k) = \\sum_{j=0}^{k} (-1)^{j} \\binom{k}{j} (k - j)^{m}$$\n\nIllustration: $6$ different balls into $3$ different boxes, none empty: $3^{6} - 3 \\times 2^{6} + 3 \\times 1^{6} = 729 - 192 + 3 = 540$.\n\nSanity check you can always run: when $m = k$, an onto function is just a permutation, so the sum must equal $k!$. For $k = m = 4$: $256 - 4 \\times 81 + 6 \\times 16 - 4 \\times 1 = 24 = 4!$. Good.\n\nWhy this matters: questions about handing out distinct prizes so everyone gets one, colouring with every colour used, or strings that use every symbol are all onto-function counts in disguise. Common slip: dividing by $k!$ when the boxes are different. Divide by $k!$ only if the boxes are identical (then you are splitting the balls into unlabelled groups).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Every child gets a toy",
+     "prompt": "In how many ways can $5$ different toys be given to $3$ children so that every child gets at least one toy?",
+     "steps": [
+      "Total ways with no restriction: $3^{5} = 243$.",
+      "Bad set $A_{j}$: child $j$ gets nothing. One given child left out: $2^{5} = 32$ ways, and there are $\\binom{3}{1} = 3$ choices of child.",
+      "Two given children left out: $1^{5} = 1$ way, with $\\binom{3}{2} = 3$ choices.",
+      "All three left out is impossible: $0$.",
+      "Answer: $243 - 96 + 3 = 150$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can $7$ different toys be given to $3$ children so that no child is left without a toy?",
+     "answer": "1806",
+     "hint": "Use $3^{7} - 3 \\times 2^{7} + 3 \\times 1^{7}$.",
+     "explain": "$2187 - 384 + 3 = 1806$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Derangements",
+   "body": "A derangement is a permutation in which nothing stays in its own place. Picture $n$ letters put into $n$ addressed envelopes so that no letter is in its correct envelope. Write $D_{n}$ for the number of derangements of $n$ objects.\n\nBad property $A_{i}$: object $i$ is in its own place. If a given $k$ objects are fixed, the other $n - k$ can be arranged freely in $(n - k)!$ ways. So\n\n$$D_{n} = \\sum_{k=0}^{n} (-1)^{k} \\binom{n}{k} (n - k)! = n! \\left( 1 - \\frac{1}{1!} + \\frac{1}{2!} - \\dots + \\frac{(-1)^{n}}{n!} \\right)$$\n\nThe first values are $D_{1} = 0$, $D_{2} = 1$, $D_{3} = 2$, $D_{4} = 9$, $D_{5} = 44$, $D_{6} = 265$. Check $D_{4}$: $24 - 24 + 12 - 4 + 1 = 9$.\n\nThe bracket is the start of the series for $\\frac{1}{e}$, so $D_{n}$ is the whole number nearest to $\\frac{n!}{e}$. For large $n$, about $37$ percent of all permutations are derangements.\n\nExactly $m$ fixed points. To get a permutation with exactly $m$ objects in place, choose which $m$ are fixed in $\\binom{n}{m}$ ways, then derange the rest: $\\binom{n}{m} D_{n-m}$. For $5$ letters with exactly $2$ in the right envelope: $\\binom{5}{2} D_{3} = 10 \\times 2 = 20$.\n\nA useful recursion: $D_{n} = (n - 1)(D_{n-1} + D_{n-2})$. For example $D_{6} = 5(44 + 9) = 265$. Common slip: using $\\binom{n}{m} (n - m)!$ for \"exactly $m$ fixed\"; that allows more fixed points and overcounts.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $D_{5}$, the number of ways to put $5$ letters into $5$ addressed envelopes with every letter in a wrong envelope.",
+     "answer": "44",
+     "hint": "$120 - 120 + 60 - 20 + 5 - 1$.",
+     "explain": "$5! \\left(1 - 1 + \\frac{1}{2} - \\frac{1}{6} + \\frac{1}{24} - \\frac{1}{120}\\right) = 60 - 20 + 5 - 1 = 44$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Euler's totient function",
+   "body": "Euler's totient $\\varphi(n)$ counts the integers from $1$ to $n$ that share no common factor with $n$ (are coprime to $n$). It is a pure inclusion-exclusion count.\n\nLet the distinct primes dividing $n$ be $p_{1}, \\dots, p_{r}$. Bad set $A_{i}$: multiples of $p_{i}$ up to $n$. There are $\\frac{n}{p_{i}}$ of them, and the multiples of both $p_{i}$ and $p_{j}$ number $\\frac{n}{p_{i}p_{j}}$, and so on. Inclusion-exclusion gives\n\n$$\\varphi(n) = n - \\sum \\frac{n}{p_{i}} + \\sum \\frac{n}{p_{i}p_{j}} - \\dots = n\\left(1 - \\frac{1}{p_{1}}\\right)\\left(1 - \\frac{1}{p_{2}}\\right)\\cdots\\left(1 - \\frac{1}{p_{r}}\\right)$$\n\nThe product form appears because expanding the brackets produces exactly the alternating sum. Here all divisions are exact, since every $p_{i}$ divides $n$.\n\nIllustration: $60 = 2^{2} \\times 3 \\times 5$, so $\\varphi(60) = 60 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 16$. By hand: of $1, \\dots, 60$, half are odd, a third of those are multiples of $3$, a fifth of the rest are multiples of $5$.\n\nThe same product idea works for \"numbers up to $N$ divisible by none of $p_{1}, \\dots, p_{r}$\" whenever $N$ is a multiple of all the primes. For $N = 120$ and primes $2$, $3$, $5$: $120 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 32$. Common slip: using the power of a prime in the bracket. Only the distinct primes matter: $\\varphi(8) = 8 \\times \\frac{1}{2} = 4$, not $8 \\times \\frac{1}{8}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\varphi(360)$.",
+     "answer": "96",
+     "hint": "$360 = 2^{3} \\times 3^{2} \\times 5$.",
+     "explain": "$360 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 96$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Forbidden neighbours",
+   "body": "A rich source of AIME problems is arrangements where certain pairs must not be adjacent. The trick is to make the bad property \"this pair is together\", because a pair that is together can be glued into a single block, and blocks are easy to count.\n\nIllustration: arrange the letters $AABBCC$ so that no two equal letters are next to each other. Total arrangements: $\\frac{6!}{2!\\,2!\\,2!} = 90$. Bad set $A$: the two $A$'s are adjacent. Glue them into one block; now we arrange $5$ items with two pairs of equal letters, giving $\\frac{5!}{2!\\,2!} = 30$. By symmetry the same holds for $B$ and $C$. Two given letters glued: $\\frac{4!}{2!} = 12$. All three glued: $3! = 6$. So the count is\n\n$$90 - 3 \\times 30 + 3 \\times 12 - 6 = 30$$\n\nWhen the objects are different people, a glued pair can sit in $2$ orders, so each glued pair brings a factor $2$. For $4$ couples in a row with no couple side by side: $\\sum_{k=0}^{4} (-1)^{k} \\binom{4}{k} 2^{k} (8 - k)! = 40320 - 40320 + 17280 - 3840 + 384 = 13824$.\n\nHow to remember it: \"together\" is easy (glue), \"apart\" is hard, so count \"apart\" as everything minus \"together\" with inclusion-exclusion. Common slip: forgetting the factor $2^{k}$ for the internal order of glued pairs of distinct people, or including it for identical letters, where swapping changes nothing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "No two equal letters adjacent",
+     "prompt": "Count arrangements of $AABBCCDD$ with no two equal letters next to each other.",
+     "steps": [
+      "Total: $\\frac{8!}{2^{4}} = 2520$.",
+      "Glue $k$ given pairs: $8 - k$ items with $4 - k$ repeated pairs, so $N_{k} = \\frac{(8 - k)!}{2^{4 - k}}$.",
+      "$N_{1} = 630$, $N_{2} = 180$, $N_{3} = 60$, $N_{4} = 24$.",
+      "Sum: $2520 - 4 \\times 630 + 6 \\times 180 - 4 \\times 60 + 24$.",
+      "$= 2520 - 2520 + 1080 - 240 + 24 = 864$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Inclusion-exclusion shows up at every level of competition, and the difficulty lies mostly in choosing the sets.\n\nAMC 10 and 12 level: divisibility counts with two or three primes, and \"at least one\" questions. These are direct applications of section 2.\n\nAIME level: derangements and their relatives (exactly $m$ fixed points, people not returning to their own seats), onto functions in disguise, $\\varphi(n)$ hidden inside a question about fractions in lowest terms, and forbidden adjacencies like section 7. Answers are integers from $0$ to $999$, so expect the alternating sum to be the last step of a longer argument.\n\nOlympiad level: the formula is used to prove identities (for example that the onto-function sum equals $k!$ when $m = k$), and a refined version counts objects with exactly $m$ properties:\n\n$$E_{m} = S_{m} - \\binom{m+1}{m} S_{m+1} + \\binom{m+2}{m} S_{m+2} - \\dots$$\n\nFor $m = 1$ and three sets this is $E_{1} = S_{1} - 2S_{2} + 3S_{3}$. Check with integers $1$ to $1{,}000$ divisible by exactly one of $2$, $3$, $5$: $1033 - 2 \\times 332 + 3 \\times 33 = 468$.\n\nA plan for any problem: (1) describe the good objects; (2) list the ways to fail as sets $A_{i}$; (3) check that every intersection is easy to count, ideally by symmetry; (4) write the alternating sum; (5) test the formula on a tiny case you can list by hand. Step (5) catches most errors.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many integers from $1$ to $1{,}000$ are divisible by exactly two of $2$, $3$, $5$?",
+     "choices": [
+      "$332$",
+      "$299$",
+      "$233$",
+      "$266$"
+     ],
+     "answer": 2,
+     "explain": "$E_{2} = S_{2} - 3S_{3} = 332 - 3 \\times 33 = 233$. Brute force confirms it."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Stopping after subtracting the pairwise overlaps and forgetting to add back the triple overlap.",
+  "Using $\\binom{n}{m}(n - m)!$ for exactly $m$ fixed points instead of $\\binom{n}{m}D_{n-m}$.",
+  "Taking the intersection of divisibility by $4$ and $6$ as multiples of $24$ instead of $12$.",
+  "Forgetting the factor 2 for each glued pair of different people, or using it for identical letters.",
+  "Dividing an onto-function count by the factorial of the number of boxes when the boxes are labelled."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many integers from $1$ to $200$ are divisible by $3$ or by $7$?",
+   "solution": "Multiples of $3$: $\\lfloor 200/3 \\rfloor = 66$. Multiples of $7$: $28$. Multiples of both are multiples of $21$: $9$. So $66 + 28 - 9 = 85$.",
+   "steps": [
+    "Multiples of $3$: $66$.",
+    "Multiples of $7$: $28$.",
+    "Multiples of $21$: $9$.",
+    "$66 + 28 - 9 = 85$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many integers from $1$ to $120$ are divisible by none of $2$, $3$, $5$?",
+   "solution": "Since $120$ is a multiple of $30$, the product form works: $120 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 32$. By the long route: singles $60 + 40 + 24 = 124$, pairs $20 + 12 + 8 = 40$, triple $4$; union $124 - 40 + 4 = 88$ and $120 - 88 = 32$.",
+   "steps": [
+    "Union: $124 - 40 + 4 = 88$.",
+    "Complement: $120 - 88 = 32$.",
+    "Product check: $120 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 32$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many $5$-digit strings made from the digits $1$, $2$, $3$, $4$ use every one of the four digits?",
+   "solution": "This is an onto count with $m = 5$ and $k = 4$: $4^{5} - 4 \\times 3^{5} + 6 \\times 2^{5} - 4 \\times 1^{5} = 1024 - 972 + 192 - 4 = 240$. Another view: one digit appears twice ($4$ choices) and the arrangement count is $\\frac{5!}{2!} = 60$, so $240$.",
+   "steps": [
+    "Bad set: digit $j$ is missing.",
+    "$N_{k} = (4 - k)^{5}$.",
+    "$1024 - 972 + 192 - 4$.",
+    "$= 240$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $D_{6}$.",
+   "solution": "$D_{6} = \\sum_{k=0}^{6} (-1)^{k} \\frac{6!}{k!} = 720 - 720 + 360 - 120 + 30 - 6 + 1 = 265$. The recursion agrees: $5(D_{5} + D_{4}) = 5(44 + 9) = 265$.",
+   "steps": [
+    "Terms $\\frac{6!}{k!}$: $720, 720, 360, 120, 30, 6, 1$.",
+    "Alternate the signs.",
+    "$D_{6} = 265$.",
+    "Check with $D_{n} = (n - 1)(D_{n-1} + D_{n-2})$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many integers from $1$ to $210$ are coprime to $210$?",
+   "solution": "$210 = 2 \\times 3 \\times 5 \\times 7$, so $\\varphi(210) = 210 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} \\times \\frac{6}{7} = 48$.",
+   "steps": [
+    "Factor $210 = 2 \\times 3 \\times 5 \\times 7$.",
+    "Use the product form.",
+    "$\\varphi(210) = 48$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many arrangements of $AABBCC$ are no two equal letters adjacent?",
+   "solution": "Total $90$. Gluing one pair gives $\\frac{5!}{2!\\,2!} = 30$, two pairs $\\frac{4!}{2!} = 12$, all three $3! = 6$. Inclusion-exclusion: $90 - 90 + 36 - 6 = 30$.",
+   "steps": [
+    "Total: $\\frac{6!}{8} = 90$.",
+    "One glued pair: $30$, three choices.",
+    "Two glued pairs: $12$, three choices.",
+    "Three glued: $6$.",
+    "$90 - 90 + 36 - 6 = 30$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Four couples sit in a row of $8$ chairs. In how many seatings does no couple sit side by side?",
+   "solution": "Bad set: couple $i$ adjacent. With $k$ given couples glued we arrange $8 - k$ units, and each glued couple has $2$ internal orders: $N_{k} = 2^{k}(8 - k)!$. The count is $40320 - 4 \\times 2 \\times 5040 + 6 \\times 4 \\times 720 - 4 \\times 8 \\times 120 + 16 \\times 24 = 13824$.",
+   "steps": [
+    "$N_{k} = 2^{k}(8 - k)!$.",
+    "$N_{0} = 40320$, $4N_{1} = 40320$, $6N_{2} = 17280$.",
+    "$4N_{3} = 3840$, $N_{4} = 384$.",
+    "$40320 - 40320 + 17280 - 3840 + 384 = 13824$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Six guests leave their hats at a party and get them back at random. In how many ways do exactly two guests get their own hat?",
+   "solution": "Choose the two lucky guests: $\\binom{6}{2} = 15$. The other four must all get wrong hats: $D_{4} = 9$. Total $15 \\times 9 = 135$.",
+   "steps": [
+    "Choose the fixed pair: $15$ ways.",
+    "Derange the other four: $D_{4} = 9$.",
+    "$15 \\times 9 = 135$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many integers from $1$ to $1{,}000$ are divisible by exactly one of $2$, $3$, $5$?",
+   "solution": "An element in exactly $j$ sets is counted $\\binom{j}{1}$ times in $S_{1}$, $\\binom{j}{2}$ in $S_{2}$, $\\binom{j}{3}$ in $S_{3}$. We want weights $1$ for $j = 1$ and $0$ for $j = 2, 3$: $S_{1} - 2S_{2} + 3S_{3}$ does this ($2 - 2 = 0$ and $3 - 6 + 3 = 0$). With $S_{1} = 1033$, $S_{2} = 332$, $S_{3} = 33$ we get $1033 - 664 + 99 = 468$.",
+   "steps": [
+    "$S_{1} = 500 + 333 + 200 = 1033$.",
+    "$S_{2} = 166 + 100 + 66 = 332$, $S_{3} = 33$.",
+    "Exactly one: $S_{1} - 2S_{2} + 3S_{3}$.",
+    "Check the weights for $j = 2$ and $j = 3$.",
+    "$468$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many permutations of $1, 2, 3, 4, 5, 6$ never have $i + 1$ immediately after $i$?",
+   "solution": "Bad set $A_{i}$ ($1 \\le i \\le 5$): $i$ is immediately followed by $i + 1$. Choosing $k$ of these pairs glues the numbers into $6 - k$ blocks (chains of consecutive bad pairs merge naturally), so $N_{k} = (6 - k)!$. The count is $720 - 5 \\times 120 + 10 \\times 24 - 10 \\times 6 + 5 \\times 2 - 1 = 309$.",
+   "steps": [
+    "Five bad sets, one per pair $(i, i + 1)$.",
+    "Any $k$ of them glue the numbers into $6 - k$ blocks.",
+    "$N_{k} = (6 - k)!$.",
+    "$720 - 600 + 240 - 60 + 10 - 1 = 309$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many integers from $1$ to $500$ are divisible by $4$ or by $6$?",
+   "a": "$125 + 83 - 41 = 167$. The overlap is multiples of $\\text{lcm}(4, 6) = 12$, not $24$.",
+   "hint": "The overlap is multiples of $12$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many integers from $1$ to $100$ are coprime to $6$?",
+   "a": "Divisible by $2$ or $3$: $50 + 33 - 16 = 67$. So $100 - 67 = 33$."
+  },
+  {
+   "level": "Foundation",
+   "q": "List all derangements of $1, 2, 3$.",
+   "a": "$231$ and $312$, so $D_{3} = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "How many integers from $1$ to $1{,}000$ are divisible by $3$, $5$ or $7$?",
+   "a": "$333 + 200 + 142 - 66 - 47 - 28 + 9 = 543$.",
+   "hint": "Pairs: multiples of $15$, $21$, $35$; triple: $105$."
+  },
+  {
+   "level": "Core",
+   "q": "How many functions from a $5$-element set onto a $3$-element set are there?",
+   "a": "$3^{5} - 3 \\times 2^{5} + 3 = 243 - 96 + 3 = 150$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\varphi(100)$.",
+   "a": "$100 \\times \\frac{1}{2} \\times \\frac{4}{5} = 40$.",
+   "hint": "Only the primes $2$ and $5$ matter."
+  },
+  {
+   "level": "Core",
+   "q": "Five letters go into five addressed envelopes at random. In how many ways is exactly one letter correct?",
+   "a": "$\\binom{5}{1} D_{4} = 5 \\times 9 = 45$.",
+   "hint": "Choose the correct one, derange the rest."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many integers from $1$ to $1{,}000$ are perfect squares or perfect cubes?",
+   "a": "Squares: $31$. Cubes: $10$. Both means sixth powers: $1$, $64$, $729$, so $3$. Total $31 + 10 - 3 = 38$.",
+   "hint": "A square that is also a cube is a sixth power."
+  },
+  {
+   "level": "Advanced",
+   "q": "In how many arrangements of $AABBCCDD$ are no two equal letters adjacent?",
+   "a": "$2520 - 4 \\times 630 + 6 \\times 180 - 4 \\times 60 + 24 = 864$ (see the reveal in section 7)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $D_{7}$ using the recursion.",
+   "a": "$D_{7} = 6(D_{6} + D_{5}) = 6(265 + 44) = 1854$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many integers from $1$ to $1{,}000$ are divisible by exactly two of $2$, $3$, $5$?",
+   "a": "$E_{2} = S_{2} - 3S_{3} = 332 - 99 = 233$. Weights check: an element in all three sets is counted $3 - 3 = 0$ times.",
+   "hint": "Use $E_{2} = S_{2} - \\binom{3}{2}S_{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\sum_{j=0}^{n} (-1)^{j}\\binom{n}{j}(n - j)^{n} = n!$.",
+   "a": "The left side counts functions from an $n$-set onto an $n$-set by inclusion-exclusion (section 4). An onto function between two sets of the same size is a bijection, and there are $n!$ bijections. Check $n = 4$: $256 - 324 + 96 - 4 = 24$.",
+   "hint": "Interpret both sides as counting the same functions."
+  }
+ ]
+}

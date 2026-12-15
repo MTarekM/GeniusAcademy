@@ -1,0 +1,402 @@
+{
+ "unit": "MXA16",
+ "title": "Exponents and logarithms",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Evaluate expressions such as $27^{2/3}$ and $16^{-3/4}$",
+  "Solve equations such as $2^{x+1} = 8^{x-1}$ by writing both sides with the same base",
+  "Evaluate $\\log_{4} 8$ and similar logarithms from the definition",
+  "Simplify chains such as $\\log_{2} 3 \\cdot \\log_{3} 4 \\cdots \\log_{63} 64$",
+  "Solve $4^{x} - 6 \\cdot 2^{x} + 8 = 0$ by substitution and reject false roots of log equations",
+  "Count the digits of $2^{100}$ with $\\log_{10} 2 \\approx 0.30103$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You know that $2^{5}$ means five $2$s multiplied: $32$. This unit extends powers to every real exponent and then introduces the logarithm, the tool that undoes a power. Together they are one of the most common topics on the AMC 12 and AIME.\n\nThe laws, for a positive base $a$:\n\n$$a^{m} \\cdot a^{n} = a^{m+n}, \\quad \\frac{a^{m}}{a^{n}} = a^{m-n}, \\quad (a^{m})^{n} = a^{mn}$$\n\nThey are just counting: $a^{3} \\cdot a^{2}$ is three $a$s times two $a$s, which is five. To keep the laws true for all exponents, we are forced to define $a^{0} = 1$ (since $\\frac{a^{3}}{a^{3}} = 1$), $a^{-n} = \\frac{1}{a^{n}}$, and $a^{1/n} = \\sqrt[n]{a}$ (since $(a^{1/n})^{n} = a^{1} = a$).\n\nThen $a^{m/n} = \\left(\\sqrt[n]{a}\\right)^{m}$: take the root first, then the power, which keeps the numbers small. Illustration: $27^{2/3} = (\\sqrt[3]{27})^{2} = 3^{2} = 9$, and $16^{-3/4} = \\frac{1}{(\\sqrt[4]{16})^{3}} = \\frac{1}{2^{3}} = \\frac{1}{8}$.\n\nCommon slip: $(a + b)^{2}$ is not $a^{2} + b^{2}$, and $2^{3} \\cdot 3^{2}$ cannot be combined into one power because the bases differ. The laws only combine powers of the same base.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $27^{2/3}$.",
+     "answer": "9",
+     "hint": "Cube root first, then square.",
+     "explain": "$\\sqrt[3]{27} = 3$ and $3^{2} = 9$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $16^{-3/4}$?",
+     "choices": [
+      "$-12$",
+      "$\\frac{1}{8}$",
+      "$-8$",
+      "$\\frac{1}{12}$"
+     ],
+     "answer": 1,
+     "explain": "The negative exponent means reciprocal, not a negative number: $16^{3/4} = 2^{3} = 8$, so $16^{-3/4} = \\frac{1}{8}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Equations with the same base",
+   "body": "The simplest exponential equations become linear once both sides use the same base. The key fact: for a base $a > 0$ with $a \\ne 1$, the function $a^{x}$ never takes the same value twice. So\n\n$$a^{u} = a^{v} \\implies u = v$$\n\nIllustration: solve $2^{x+1} = 8^{x-1}$. Write $8 = 2^{3}$, so the right side is $(2^{3})^{x-1} = 2^{3x-3}$. Now $2^{x+1} = 2^{3x-3}$ forces $x + 1 = 3x - 3$, so $x = 2$. Check: $2^{3} = 8$ and $8^{1} = 8$.\n\nAnother: $3^{2x} = 27^{x-1}$ becomes $3^{2x} = 3^{3x-3}$, so $2x = 3x - 3$ and $x = 3$.\n\nWhy the base must not be $1$: $1^{u} = 1$ for every $u$, so $1^{5} = 1^{7}$ does not mean $5 = 7$. And a negative base is avoided because powers like $(-8)^{1/2}$ are not real numbers.\n\nHow to remember it: \"same base, compare exponents\". When the bases are different powers of a common number (such as $4$, $8$, $16$, $32$, all powers of $2$), rewrite everything in that common base first. Common slip: writing $8^{x-1} = 2^{3x - 1}$ by forgetting to multiply the whole exponent $x - 1$ by $3$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $2^{x+1} = 8^{x-1}$.",
+     "answer": "2",
+     "hint": "Write $8 = 2^{3}$.",
+     "explain": "$x + 1 = 3x - 3$ gives $x = 2$.",
+     "accept": [
+      "x=2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. What a logarithm is",
+   "body": "A logarithm answers the question \"what power?\". For a base $a > 0$, $a \\ne 1$, and a positive number $N$:\n\n$$\\log_{a} N = k \\iff a^{k} = N$$\n\nSo $\\log_{2} 32 = 5$ because $2^{5} = 32$; $\\log_{3} \\frac{1}{9} = -2$ because $3^{-2} = \\frac{1}{9}$; and $\\log_{10} 1{,}000 = 3$. Reading it aloud helps: \"$\\log_{2} 32$\" is \"the power of $2$ that gives $32$\".\n\nFractional answers are common. For $\\log_{4} 8$, write both as powers of $2$: $4^{k} = 8$ means $2^{2k} = 2^{3}$, so $k = \\frac{3}{2}$. Check: $4^{3/2} = (\\sqrt{4})^{3} = 8$.\n\nDomain. Since $a^{k}$ is always positive, $\\log_{a} N$ only exists for $N > 0$. There is no real $\\log_{2}(-4)$ and no $\\log_{2} 0$. This single fact rejects many false solutions later.\n\nTwo facts follow straight from the definition: $\\log_{a} 1 = 0$ (since $a^{0} = 1$) and $\\log_{a} a = 1$. Also the two operations undo each other: $a^{\\log_{a} N} = N$ and $\\log_{a}(a^{k}) = k$.\n\nCommon slip: confusing which number is the base. In $\\log_{4} 8$ the base is $4$ (the small number) and the question is about $8$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\log_{4} 8$ as a fraction.",
+     "answer": "3/2",
+     "hint": "Write $4 = 2^{2}$ and $8 = 2^{3}$.",
+     "explain": "$2^{2k} = 2^{3}$ gives $k = \\frac{3}{2}$.",
+     "accept": [
+      "1.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is not a real number?",
+     "choices": [
+      "$\\log_{2} \\frac{1}{8}$",
+      "$\\log_{5} 1$",
+      "$\\log_{2}(-4)$",
+      "$\\log_{9} 3$"
+     ],
+     "answer": 2,
+     "explain": "The input of a logarithm must be positive. The others are $-3$, $0$ and $\\frac{1}{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The laws of logarithms",
+   "body": "Because a logarithm is an exponent, each exponent law becomes a logarithm law. For positive $M$, $N$:\n\n$$\\log_{a}(MN) = \\log_{a} M + \\log_{a} N, \\quad \\log_{a}\\frac{M}{N} = \\log_{a} M - \\log_{a} N, \\quad \\log_{a}(M^{p}) = p\\log_{a} M$$\n\nWhy the first one holds: let $M = a^{m}$ and $N = a^{n}$, so $m = \\log_{a} M$ and $n = \\log_{a} N$. Then $MN = a^{m+n}$, so $\\log_{a}(MN) = m + n$. Multiplication of numbers becomes addition of logarithms; that is why logarithms were invented, to turn hard multiplications into easy additions.\n\nIllustration: $\\log_{6} 4 + \\log_{6} 9 = \\log_{6} 36 = 2$, even though neither $\\log_{6} 4$ nor $\\log_{6} 9$ is a nice number. Similarly $\\log_{2} 24 - \\log_{2} 3 = \\log_{2} 8 = 3$, and $\\log_{10} 2 + \\log_{10} 5 = \\log_{10} 10 = 1$.\n\nThe power law moves exponents to the front: $\\log_{2}(8^{5}) = 5\\log_{2} 8 = 15$.\n\nCommon slips. There is no law for $\\log_{a}(M + N)$; it is not $\\log_{a} M + \\log_{a} N$. And $\\frac{\\log_{a} M}{\\log_{a} N}$ is not $\\log_{a} M - \\log_{a} N$. The laws turn products into sums, never sums into anything simpler.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Combine logarithms",
+     "prompt": "Evaluate $2\\log_{3} 6 - \\log_{3} 4$ and $\\log_{6} 4 + \\log_{6} 9$.",
+     "steps": [
+      "Power law: $2\\log_{3} 6 = \\log_{3} 36$.",
+      "Quotient law: $\\log_{3} 36 - \\log_{3} 4 = \\log_{3} 9 = 2$.",
+      "Product law: $\\log_{6} 4 + \\log_{6} 9 = \\log_{6} 36$.",
+      "Since $6^{2} = 36$, this equals $2$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $\\log_{2} 24 - \\log_{2} 3$.",
+     "answer": "3",
+     "hint": "Quotient law.",
+     "explain": "$\\log_{2} \\frac{24}{3} = \\log_{2} 8 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Change of base",
+   "body": "Calculators and most contest manipulations use one base, so we need to convert. The change-of-base formula is\n\n$$\\log_{a} N = \\frac{\\log_{b} N}{\\log_{b} a}$$\n\nfor any convenient base $b$. Why: let $k = \\log_{a} N$, so $a^{k} = N$. Take $\\log_{b}$ of both sides: $k\\log_{b} a = \\log_{b} N$. Divide.\n\nTwo consequences used constantly. First, $\\log_{a} b = \\frac{1}{\\log_{b} a}$ (take $N = b$). Second, logarithms chain like fractions:\n\n$$\\log_{a} b \\cdot \\log_{b} c = \\log_{a} c$$\n\nbecause $\\frac{\\log b}{\\log a} \\cdot \\frac{\\log c}{\\log b} = \\frac{\\log c}{\\log a}$, the $\\log b$ cancelling.\n\nIllustration: $\\log_{2} 3 \\cdot \\log_{3} 4 \\cdot \\log_{4} 5 \\cdots \\log_{63} 64$. Each factor is $\\frac{\\log(k + 1)}{\\log k}$, so the product telescopes to $\\frac{\\log 64}{\\log 2} = \\log_{2} 64 = 6$.\n\nAnother: if $2^{a} = 3$ and $3^{b} = 4$, then $a = \\log_{2} 3$ and $b = \\log_{3} 4$, so $ab = \\log_{2} 4 = 2$.\n\nA related rule moves an exponent from the base: $\\log_{a^{p}} N = \\frac{1}{p}\\log_{a} N$. So $\\log_{9} 27 = \\frac{1}{2}\\log_{3} 27 = \\frac{3}{2}$.\n\nCommon slip: writing $\\frac{\\log_{b} N}{\\log_{b} a}$ upside down. Remember that the base goes in the denominator (\"base at the bottom\").",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\log_{2} 3 \\cdot \\log_{3} 4 \\cdot \\log_{4} 5 \\cdots \\log_{63} 64$.",
+     "answer": "6",
+     "hint": "Write each factor as a ratio of logs in one base.",
+     "explain": "Everything cancels except $\\frac{\\log 64}{\\log 2} = 6$."
+    },
+    {
+     "type": "mcq",
+     "q": "If $2^{a} = 3$ and $3^{b} = 4$, what is $ab$?",
+     "choices": [
+      "$\\frac{4}{3}$",
+      "$2$",
+      "$12$",
+      "$\\log_{2} 12$"
+     ],
+     "answer": 1,
+     "explain": "$ab = \\log_{2} 3 \\cdot \\log_{3} 4 = \\log_{2} 4 = 2$. Another view: $2^{ab} = (2^{a})^{b} = 3^{b} = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Solving exponential and logarithmic equations",
+   "body": "Two standard moves solve most equations.\n\nSubstitution for exponentials. In $4^{x} - 6 \\cdot 2^{x} + 8 = 0$, notice that $4^{x} = (2^{x})^{2}$. Put $t = 2^{x}$ (which is always positive): $t^{2} - 6t + 8 = 0$, so $t = 2$ or $t = 4$, giving $x = 1$ or $x = 2$. Whenever a power and its square appear together, this substitution turns the equation into a quadratic. Reject any $t \\le 0$, since $2^{x}$ is never zero or negative.\n\nCombining for logarithms. In $\\log_{2} x + \\log_{2}(x - 2) = 3$, use the product law: $\\log_{2}(x(x - 2)) = 3$, so $x(x - 2) = 8$, giving $x = 4$ or $x = -2$. Now check the domain of the original equation: $\\log_{2}(-2)$ does not exist, so $x = -2$ is false. The only solution is $x = 4$.\n\nWhy the false root appears: the product law needs both $M > 0$ and $N > 0$, but $MN > 0$ also holds when both are negative. Combining the logs quietly widened the domain.\n\nThe safe routine: (1) write down the domain first, (2) combine or substitute, (3) solve the resulting algebra, (4) test each candidate in the original equation. Common slip: skipping step 4 and reporting both roots.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A log equation with a false root",
+     "prompt": "Solve $\\log_{2} x + \\log_{2}(x - 2) = 3$.",
+     "steps": [
+      "Domain: $x > 0$ and $x - 2 > 0$, so $x > 2$.",
+      "Product law: $\\log_{2}(x^{2} - 2x) = 3$, so $x^{2} - 2x = 8$.",
+      "Solve: $x^{2} - 2x - 8 = (x - 4)(x + 2) = 0$, so $x = 4$ or $x = -2$.",
+      "Only $x = 4$ is in the domain. Check: $\\log_{2} 4 + \\log_{2} 2 = 2 + 1 = 3$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find the sum of all real solutions of $4^{x} - 6 \\cdot 2^{x} + 8 = 0$.",
+     "answer": "3",
+     "hint": "Let $t = 2^{x}$.",
+     "explain": "$t^{2} - 6t + 8 = 0$ gives $t = 2, 4$, so $x = 1, 2$, with sum $3$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Comparing huge numbers and counting digits",
+   "body": "Logarithms measure size. A positive integer $N$ has $d$ digits exactly when $10^{d-1} \\le N < 10^{d}$, that is, when $d - 1 \\le \\log_{10} N < d$. So\n\n$$\\text{number of digits of } N = \\lfloor \\log_{10} N \\rfloor + 1$$\n\nwhere $\\lfloor y \\rfloor$ is the largest integer not above $y$.\n\nIllustration: with $\\log_{10} 2 \\approx 0.30103$, $\\log_{10}(2^{100}) = 100 \\times 0.30103 = 30.103$. So $2^{100}$ has $31$ digits. Likewise $\\log_{10} 3 \\approx 0.47712$ gives $\\log_{10}(3^{50}) \\approx 23.856$, so $3^{50}$ has $24$ digits.\n\nTo compare two powers, try to give them the same exponent. $2^{300} = (2^{3})^{100} = 8^{100}$ and $3^{200} = (3^{2})^{100} = 9^{100}$, so $3^{200}$ is larger. Similarly $3^{40} = 81^{10}$ beats $4^{30} = 64^{10}$. When no common exponent is handy, compare logarithms: $5^{100}$ has log about $69.9$ and $2^{230}$ about $69.2$, so $5^{100}$ wins.\n\nWhy it works: $\\log$ is increasing, so it keeps the order of positive numbers while shrinking giants to manageable size.\n\nCommon slip: forgetting the $+1$ in the digit formula. $10^{2} = 100$ has $\\log_{10} = 2$ but three digits.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $\\log_{10} 2 \\approx 0.30103$, how many digits does $2^{100}$ have?",
+     "answer": "31",
+     "hint": "Digits $= \\lfloor \\log_{10} N \\rfloor + 1$.",
+     "explain": "$\\log_{10} 2^{100} \\approx 30.103$, so $30 + 1 = 31$ digits."
+    },
+    {
+     "type": "mcq",
+     "q": "Which is the largest?",
+     "choices": [
+      "$2^{300}$",
+      "$3^{200}$",
+      "$5^{100}$",
+      "$2^{230}$"
+     ],
+     "answer": 1,
+     "explain": "$2^{300} = 8^{100}$ and $3^{200} = 9^{100}$, and $5^{100}$ is smaller than $8^{100}$; $2^{230}$ is less than $2^{300}$. So $3^{200}$ is the largest."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where exponents and logarithms appear, and how hard.\n\nAMC 10 and early AMC 12: same-base equations, evaluating logs from the definition, and the product and quotient laws. These are problems 5 to 12. A typical sign is a sum like $\\log 2 + \\log 5$ that collapses.\n\nMid AMC 12: change of base, chains $\\log_{a} b \\cdot \\log_{b} c$, equations needing the substitution $t = a^{x}$, and domain traps that create false roots. Many of these hide inside problems that look like algebra or number theory.\n\nAIME: nested logarithms such as $\\log_{2}(\\log_{3}(\\log_{4} x)) = 0$, systems where $\\log_{x} y$ and $\\log_{y} x$ appear together (set $t = \\log_{x} y$, so the other is $\\frac{1}{t}$), and digit-count or leading-digit questions with $\\log_{10}$.\n\nOlympiad: exponents feed into inequalities and number theory; for example, proving that $2^{x} = 3^{y} = 6^{z}$ forces $\\frac{1}{z} = \\frac{1}{x} + \\frac{1}{y}$, or bounding the size of a solution to an exponential Diophantine equation.\n\nYour toolkit in one line: same base, definition, three laws, change of base, substitution, and always check the domain.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Solve $\\log_{2}(\\log_{3}(\\log_{4} x)) = 0$.",
+     "choices": [
+      "$x = 4$",
+      "$x = 16$",
+      "$x = 64$",
+      "$x = 81$"
+     ],
+     "answer": 2,
+     "explain": "Peel from outside in: $\\log_{3}(\\log_{4} x) = 2^{0} = 1$, so $\\log_{4} x = 3$ and $x = 4^{3} = 64$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reading a negative exponent as a negative number: $2^{-3}$ is $\\frac{1}{8}$, not $-8$.",
+  "Writing $\\log_{a}(M + N) = \\log_{a} M + \\log_{a} N$; no such law exists.",
+  "Turning $(2^{3})^{x-1}$ into $2^{3x-1}$ instead of $2^{3x-3}$.",
+  "Reporting a root that makes some logarithm's input zero or negative.",
+  "Putting the base on top in change of base: $\\log_{a} N = \\frac{\\log N}{\\log a}$, base at the bottom.",
+  "Forgetting the $+1$ when counting digits with $\\lfloor \\log_{10} N \\rfloor + 1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $27^{2/3}$, $16^{-3/4}$ and $8^{2/3}$.",
+   "solution": "Root first, then power: $27^{2/3} = 3^{2} = 9$; $16^{-3/4} = \\frac{1}{2^{3}} = \\frac{1}{8}$; $8^{2/3} = 2^{2} = 4$.",
+   "steps": [
+    "$\\sqrt[3]{27} = 3$, squared $9$.",
+    "$\\sqrt[4]{16} = 2$, cubed $8$, reciprocal $\\frac{1}{8}$.",
+    "$\\sqrt[3]{8} = 2$, squared $4$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\log_{2} 32$, $\\log_{3} \\frac{1}{9}$ and $\\log_{4} 8$.",
+   "solution": "$2^{5} = 32$ gives $5$. $3^{-2} = \\frac{1}{9}$ gives $-2$. $4^{3/2} = 8$ gives $\\frac{3}{2}$.",
+   "steps": [
+    "Ask: what power of the base gives the number?",
+    "$\\log_{2} 32 = 5$, $\\log_{3} \\frac{1}{9} = -2$.",
+    "$4^{k} = 8$ means $2^{2k} = 2^{3}$, so $k = \\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $3^{2x} = 27^{x-1}$.",
+   "solution": "$27^{x-1} = 3^{3x-3}$, so $2x = 3x - 3$ and $x = 3$. Check: $3^{6} = 729 = 27^{2}$.",
+   "steps": [
+    "Write $27 = 3^{3}$.",
+    "Compare exponents: $2x = 3x - 3$.",
+    "$x = 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\log_{6} 4 + \\log_{6} 9$ and $\\log_{10} 2 + \\log_{10} 5$.",
+   "solution": "Product law: $\\log_{6} 36 = 2$ and $\\log_{10} 10 = 1$.",
+   "steps": [
+    "Add logs: multiply inputs.",
+    "$4 \\times 9 = 36 = 6^{2}$.",
+    "$2 \\times 5 = 10$.",
+    "Answers $2$ and $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $4^{x} - 6 \\cdot 2^{x} + 8 = 0$.",
+   "solution": "With $t = 2^{x} > 0$: $t^{2} - 6t + 8 = 0$, so $t = 2$ or $4$, giving $x = 1$ or $x = 2$.",
+   "steps": [
+    "Notice $4^{x} = (2^{x})^{2}$.",
+    "Substitute $t = 2^{x}$.",
+    "$t = 2$ or $t = 4$; both positive.",
+    "$x = 1$ or $x = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\log_{2} 3 \\cdot \\log_{3} 4 \\cdots \\log_{63} 64$.",
+   "solution": "In one base, each factor is $\\frac{\\log(k + 1)}{\\log k}$. The product telescopes to $\\frac{\\log 64}{\\log 2} = \\log_{2} 64 = 6$.",
+   "steps": [
+    "Change of base for each factor.",
+    "Numerator of each cancels denominator of the next.",
+    "Left with $\\frac{\\log 64}{\\log 2}$.",
+    "Answer $6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $\\log_{2} x + \\log_{2}(x - 2) = 3$.",
+   "solution": "Domain $x > 2$. Combining: $x(x - 2) = 8$, so $x = 4$ or $x = -2$. Only $x = 4$ is in the domain.",
+   "steps": [
+    "Domain: $x > 2$.",
+    "Product law gives $x^{2} - 2x = 8$.",
+    "Roots $4$ and $-2$.",
+    "Reject $-2$; answer $x = 4$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\frac{1}{\\log_{2} 36} + \\frac{1}{\\log_{3} 36}$.",
+   "solution": "$\\frac{1}{\\log_{a} b} = \\log_{b} a$, so the sum is $\\log_{36} 2 + \\log_{36} 3 = \\log_{36} 6 = \\frac{1}{2}$.",
+   "steps": [
+    "Flip each reciprocal: $\\frac{1}{\\log_{2} 36} = \\log_{36} 2$.",
+    "Add: $\\log_{36}(2 \\times 3)$.",
+    "$36^{1/2} = 6$.",
+    "Answer $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many digits does $3^{50}$ have? Use $\\log_{10} 3 \\approx 0.47712$.",
+   "solution": "$\\log_{10} 3^{50} \\approx 23.856$, so the number of digits is $23 + 1 = 24$.",
+   "steps": [
+    "Power law: $50 \\times 0.47712$.",
+    "$\\approx 23.856$.",
+    "Floor plus one: $24$ digits."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Solve $x^{\\log_{2} x} = 16$ for $x > 0$.",
+   "solution": "Take $\\log_{2}$ of both sides: $\\log_{2} x \\cdot \\log_{2} x = 4$. So $\\log_{2} x = \\pm 2$, giving $x = 4$ or $x = \\frac{1}{4}$. Check: $4^{2} = 16$ and $\\left(\\frac{1}{4}\\right)^{-2} = 16$.",
+   "steps": [
+    "Take $\\log_{2}$ of both sides.",
+    "Power law: $(\\log_{2} x)^{2} = 4$.",
+    "$\\log_{2} x = 2$ or $-2$.",
+    "$x = 4$ or $\\frac{1}{4}$; both check."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Positive reals $x, y, z$ satisfy $2^{x} = 3^{y} = 6^{z} = k$ with $k \\ne 1$. Prove $\\frac{1}{z} = \\frac{1}{x} + \\frac{1}{y}$.",
+   "solution": "From the definition, $x = \\log_{2} k$, $y = \\log_{3} k$, $z = \\log_{6} k$. So $\\frac{1}{x} = \\log_{k} 2$, $\\frac{1}{y} = \\log_{k} 3$, and their sum is $\\log_{k} 6 = \\frac{1}{z}$.",
+   "steps": [
+    "Write each variable as a logarithm of $k$.",
+    "Flip: $\\frac{1}{\\log_{a} k} = \\log_{k} a$.",
+    "Add: $\\log_{k} 2 + \\log_{k} 3 = \\log_{k} 6$.",
+    "This is $\\frac{1}{z}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\log_{3} 81$ and $\\log_{5} \\frac{1}{25}$.",
+   "a": "$3^{4} = 81$ gives $4$; $5^{-2} = \\frac{1}{25}$ gives $-2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\log_{8} 4$.",
+   "a": "$8^{k} = 4$ means $2^{3k} = 2^{2}$, so $k = \\frac{2}{3}$.",
+   "hint": "Write both as powers of $2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $9^{x} = 27$.",
+   "a": "$3^{2x} = 3^{3}$, so $x = \\frac{3}{2}$.",
+   "hint": "Use base $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\log_{9} 27$.",
+   "a": "$\\log_{9} 27 = \\frac{\\log_{3} 27}{\\log_{3} 9} = \\frac{3}{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $\\log_{2}(x + 1) + \\log_{2}(x - 1) = 3$.",
+   "a": "Domain $x > 1$. $x^{2} - 1 = 8$ gives $x = \\pm 3$; only $x = 3$ is allowed.",
+   "hint": "Combine the logs, then check the domain."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $4^{x} - 5 \\cdot 2^{x} + 4 = 0$.",
+   "a": "$t = 2^{x}$: $t^{2} - 5t + 4 = 0$, $t = 1$ or $4$, so $x = 0$ or $2$.",
+   "hint": "Let $t = 2^{x}$."
+  },
+  {
+   "level": "Core",
+   "q": "Which is larger, $3^{40}$ or $4^{30}$?",
+   "a": "$3^{40} = 81^{10}$ and $4^{30} = 64^{10}$, so $3^{40}$ is larger.",
+   "hint": "Find a common exponent."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $9^{x} - 4 \\cdot 3^{x} + 3 = 0$.",
+   "a": "$t = 3^{x}$: $t^{2} - 4t + 3 = 0$, $t = 1$ or $3$, so $x = 0$ or $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $\\log_{2}(\\log_{3}(\\log_{4} x)) = 0$.",
+   "a": "$\\log_{3}(\\log_{4} x) = 1$, so $\\log_{4} x = 3$ and $x = 64$.",
+   "hint": "Peel off one logarithm at a time."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $2^{x} + 2^{-x} = \\frac{5}{2}$.",
+   "a": "$t = 2^{x}$: $t + \\frac{1}{t} = \\frac{5}{2}$, so $2t^{2} - 5t + 2 = 0$, $t = 2$ or $\\frac{1}{2}$, giving $x = 1$ or $-1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "If $\\log_{a} b = 2$, find $\\log_{b} a$ and $\\log_{a^{2}}(b^{3})$.",
+   "a": "$\\log_{b} a = \\frac{1}{2}$. $\\log_{a^{2}}(b^{3}) = \\frac{3}{2}\\log_{a} b = 3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Real numbers $a, b > 1$ with $b > a$ satisfy $\\log_{a} b + \\log_{b} a = \\frac{5}{2}$. Express $b$ in terms of $a$.",
+   "a": "Let $t = \\log_{a} b > 1$. Then $t + \\frac{1}{t} = \\frac{5}{2}$, so $t = 2$ (the root $\\frac{1}{2}$ is less than $1$). Hence $b = a^{2}$.",
+   "hint": "The two logs are reciprocals."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $5^{100} > 2^{230}$ using $\\log_{10} 2 \\approx 0.30103$.",
+   "a": "$\\log_{10} 5 = 1 - \\log_{10} 2 \\approx 0.69897$, so $\\log_{10} 5^{100} \\approx 69.9$, while $\\log_{10} 2^{230} \\approx 69.24$. Since $\\log_{10}$ is increasing, $5^{100} > 2^{230}$.",
+   "hint": "$\\log_{10} 5 = \\log_{10} 10 - \\log_{10} 2$."
+  }
+ ]
+}

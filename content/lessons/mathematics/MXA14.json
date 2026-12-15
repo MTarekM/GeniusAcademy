@@ -1,0 +1,395 @@
+{
+ "unit": "MXA14",
+ "title": "Advanced sequences and series",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Split terms such as $\\frac{1}{k(k+1)}$ so that a long sum collapses",
+  "Use $\\sum_{k=1}^{n} k^{2} = \\frac{n(n+1)(2n+1)}{6}$ and $\\sum_{k=1}^{n} k^{3} = \\left(\\frac{n(n+1)}{2}\\right)^{2}$",
+  "Find $\\sum_{k=1}^{\\infty} \\frac{k}{2^{k}}$ by shifting and subtracting",
+  "Find a closed form for $a_{n} = 5a_{n-1} - 6a_{n-2}$ from its characteristic equation",
+  "Compute a far term of a sequence that repeats",
+  "Recognise which technique a contest sum is asking for"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the previous unit you met arithmetic and geometric sequences and the sigma notation. A quick recap. An arithmetic sequence adds a fixed difference $d$; the sum of $n$ terms is $\\frac{n}{2}(\\text{first} + \\text{last})$. A geometric sequence multiplies by a fixed ratio $r$; the sum of $n$ terms starting at $a$ is $a\\frac{r^{n} - 1}{r - 1}$. The symbol $\\sum_{k=1}^{n} f(k)$ means $f(1) + f(2) + \\dots + f(n)$.\n\nIllustration: $\\sum_{k=1}^{20} (3k + 2)$ is arithmetic with first term $5$ and last term $62$, so the sum is $\\frac{20}{2}(5 + 62) = 670$. Another way: split it as $3\\sum k + \\sum 2 = 3 \\times 210 + 40 = 670$. Splitting a sum into simpler sums is allowed because addition can be regrouped freely.\n\nThis unit goes beyond the two basic types. Contest sums are usually built so that something special happens: terms cancel in pairs (telescoping), a known formula applies (powers), or a sum looks like a copy of itself (arithmetico-geometric and infinite series). Sequences defined by a rule from earlier terms (recurrences) either have a neat formula or repeat.\n\nThe working habit: before using any trick, write out the first three or four terms. Patterns that are invisible in sigma notation become obvious on paper.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{20} (3k + 2)$.",
+     "answer": "670",
+     "hint": "First term $5$, last term $62$, $20$ terms.",
+     "explain": "$\\frac{20}{2}(5 + 62) = 670$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Telescoping sums",
+   "body": "A telescoping sum is one where each term is a difference $f(k) - f(k + 1)$. Writing out the terms, the middle cancels like a folding telescope:\n\n$$\\sum_{k=1}^{n} \\big(f(k) - f(k + 1)\\big) = f(1) - f(n + 1)$$\n\nThe art is to rewrite a term as such a difference. The classic example is\n\n$$\\frac{1}{k(k + 1)} = \\frac{1}{k} - \\frac{1}{k + 1}$$\n\nYou can check it by combining the right side: $\\frac{(k + 1) - k}{k(k + 1)}$. So $\\sum_{k=1}^{99} \\frac{1}{k(k + 1)} = 1 - \\frac{1}{100} = \\frac{99}{100}$.\n\nWhen the gap is $2$, a factor appears: $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$. Now terms cancel two apart, so two terms survive at each end.\n\nOther disguises: $\\frac{1}{\\sqrt{k} + \\sqrt{k + 1}} = \\sqrt{k + 1} - \\sqrt{k}$ after rationalising, and $k \\cdot k! = (k + 1)! - k!$. In each case the test is the same: does the term equal \"something at $k + 1$ minus the same thing at $k$\"?\n\nCommon slip: miscounting the survivors. Always write the first two and the last two brackets out in full before cancelling.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{99} \\frac{1}{k(k + 1)}$ as a fraction.",
+     "answer": "99/100",
+     "hint": "Each term is $\\frac{1}{k} - \\frac{1}{k + 1}$.",
+     "explain": "Everything cancels except $1 - \\frac{1}{100} = \\frac{99}{100}$.",
+     "accept": [
+      "0.99"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Telescoping with gap 2",
+     "prompt": "Find $\\sum_{k=1}^{10} \\frac{1}{k(k + 2)}$.",
+     "steps": [
+      "Split: $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$.",
+      "Write out the brackets: $\\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{2} - \\frac{1}{4}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\dots + \\left(\\frac{1}{10} - \\frac{1}{12}\\right)$.",
+      "Survivors: $1 + \\frac{1}{2}$ at the start and $-\\frac{1}{11} - \\frac{1}{12}$ at the end.",
+      "So the sum is $\\frac{1}{2}\\left(\\frac{3}{2} - \\frac{1}{11} - \\frac{1}{12}\\right) = \\frac{1}{2} \\times \\frac{175}{132} = \\frac{175}{264}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Sums of powers",
+   "body": "Three formulas cover most contest needs:\n\n$$\\sum_{k=1}^{n} k = \\frac{n(n + 1)}{2}, \\quad \\sum_{k=1}^{n} k^{2} = \\frac{n(n + 1)(2n + 1)}{6}, \\quad \\sum_{k=1}^{n} k^{3} = \\left(\\frac{n(n + 1)}{2}\\right)^{2}$$\n\nIllustration with $n = 10$: $1 + 2 + \\dots + 10 = 55$, $1^{2} + \\dots + 10^{2} = \\frac{10 \\times 11 \\times 21}{6} = 385$, and $1^{3} + \\dots + 10^{3} = 55^{2} = 3{,}025$. The cube formula says the sum of cubes is the square of the sum, a lovely fact worth remembering.\n\nWhy the square formula holds: telescoping again. Since $(k + 1)^{3} - k^{3} = 3k^{2} + 3k + 1$, adding for $k = 1$ to $n$ gives $(n + 1)^{3} - 1 = 3\\sum k^{2} + 3\\sum k + n$. Solve for $\\sum k^{2}$ and simplify; you get the formula above.\n\nUse them on any polynomial term by splitting. For example $\\sum_{k=1}^{n} k(k + 1) = \\sum k^{2} + \\sum k$, which simplifies to $\\frac{n(n + 1)(n + 2)}{3}$. For $n = 10$ that is $\\frac{10 \\times 11 \\times 12}{3} = 440$, and indeed $385 + 55 = 440$.\n\nCommon slip: using $n$ for the wrong thing. In $\\sum_{k=3}^{10}$, subtract the sum up to $2$ from the sum up to $10$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $1^{3} + 2^{3} + \\dots + 10^{3}$?",
+     "choices": [
+      "$385$",
+      "$3{,}025$",
+      "$1{,}000$",
+      "$55$"
+     ],
+     "answer": 1,
+     "explain": "$\\left(\\frac{10 \\times 11}{2}\\right)^{2} = 55^{2} = 3{,}025$."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{10} k(k + 1) = 1 \\times 2 + 2 \\times 3 + \\dots + 10 \\times 11$.",
+     "answer": "440",
+     "hint": "Split as $\\sum k^{2} + \\sum k$.",
+     "explain": "$385 + 55 = 440$, which matches $\\frac{10 \\times 11 \\times 12}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Arithmetico-geometric series",
+   "body": "In a sum like $\\sum k x^{k}$, each term is an arithmetic part ($k$) times a geometric part ($x^{k}$). Neither formula applies alone, but one trick does: multiply by the ratio, shift, and subtract.\n\nLet $S = \\sum_{k=1}^{n} k \\cdot 2^{k} = 2 + 2 \\times 4 + 3 \\times 8 + \\dots + n \\cdot 2^{n}$. Then $2S = 4 + 2 \\times 8 + \\dots + n \\cdot 2^{n+1}$. Line them up so equal powers sit above each other and subtract $S - 2S$: each pair of matching powers leaves a coefficient $1$. So\n\n$$-S = 2 + 4 + 8 + \\dots + 2^{n} - n \\cdot 2^{n+1}$$\n\nThe geometric part sums to $2^{n+1} - 2$, so $S = (n - 1)2^{n+1} + 2$. For $n = 10$: $9 \\times 2{,}048 + 2 = 18{,}434$.\n\nWhy it works: multiplying by the ratio slides every geometric part one place to the right, while the arithmetic parts differ by exactly $1$ in each column. The subtraction strips away the arithmetic growth and leaves a plain geometric series.\n\nThe same trick works for infinite sums, when they converge. It also works twice for $\\sum k^{2}x^{k}$: one shift-and-subtract turns it into an arithmetico-geometric sum, and a second finishes it. Common slip: forgetting the lone last term $n \\cdot 2^{n+1}$ that has no partner.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "An infinite arithmetico-geometric sum",
+     "prompt": "Find $S = \\frac{1}{2} + \\frac{2}{4} + \\frac{3}{8} + \\frac{4}{16} + \\dots$",
+     "steps": [
+      "Write $S = \\sum_{k=1}^{\\infty} \\frac{k}{2^{k}}$ and halve it: $\\frac{S}{2} = \\frac{1}{4} + \\frac{2}{8} + \\frac{3}{16} + \\dots$",
+      "Subtract column by column: $S - \\frac{S}{2} = \\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots$",
+      "The right side is a geometric series with sum $1$.",
+      "So $\\frac{S}{2} = 1$ and $S = 2$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{\\infty} \\frac{k}{3^{k}}$ as a fraction.",
+     "answer": "3/4",
+     "hint": "Compute $S - \\frac{S}{3}$.",
+     "explain": "$\\frac{2S}{3} = \\frac{1}{3} + \\frac{1}{9} + \\dots = \\frac{1}{2}$, so $S = \\frac{3}{4}$.",
+     "accept": [
+      "0.75"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Infinite series",
+   "body": "An infinite sum has a value only if its partial sums settle down to a limit. The geometric series $a + ar + ar^{2} + \\dots$ settles exactly when $|r| < 1$, and then\n\n$$a + ar + ar^{2} + \\dots = \\frac{a}{1 - r}$$\n\nWhy: the partial sum is $a\\frac{1 - r^{n}}{1 - r}$, and $r^{n}$ shrinks to $0$ when $|r| < 1$. Illustration: $1 + \\frac{2}{3} + \\frac{4}{9} + \\dots = \\frac{1}{1 - \\frac{2}{3}} = 3$.\n\nRepeating decimals are geometric series. $0.272727\\dots = \\frac{27}{100} + \\frac{27}{10{,}000} + \\dots = \\frac{27/100}{1 - 1/100} = \\frac{27}{99} = \\frac{3}{11}$.\n\nTelescoping also works for infinite sums: $\\sum_{k=1}^{\\infty} \\frac{1}{k(k + 1)} = \\lim (1 - \\frac{1}{n + 1}) = 1$. And $\\sum_{k=2}^{\\infty} \\frac{1}{k^{2} - 1}$ uses $\\frac{1}{k^{2} - 1} = \\frac{1}{2}\\left(\\frac{1}{k - 1} - \\frac{1}{k + 1}\\right)$; the survivors are $\\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}$.\n\nA warning: terms shrinking to $0$ is not enough. The sum $1 + \\frac{1}{2} + \\frac{1}{3} + \\dots$ grows without bound, slowly but surely: group the terms as $\\frac{1}{2}$, then $\\frac{1}{3} + \\frac{1}{4} > \\frac{1}{2}$, then four terms from $\\frac{1}{5}$ to $\\frac{1}{8}$ exceeding $\\frac{1}{2}$, and so on forever. Common slip: using $\\frac{a}{1 - r}$ when $|r| \\ge 1$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which fraction equals $0.363636\\dots$?",
+     "choices": [
+      "$\\frac{36}{100}$",
+      "$\\frac{4}{11}$",
+      "$\\frac{9}{25}$",
+      "$\\frac{3}{8}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{36}{99} = \\frac{4}{11}$. The others are $0.36$, $0.36$ and $0.375$, which do not repeat."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=2}^{\\infty} \\frac{1}{k^{2} - 1}$ as a fraction.",
+     "answer": "3/4",
+     "hint": "$\\frac{1}{k^{2} - 1} = \\frac{1}{2}\\left(\\frac{1}{k - 1} - \\frac{1}{k + 1}\\right)$.",
+     "explain": "Survivors $1 + \\frac{1}{2}$, halved: $\\frac{3}{4}$.",
+     "accept": [
+      "0.75"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Linear recurrences",
+   "body": "A recurrence such as $a_{n} = 5a_{n-1} - 6a_{n-2}$ defines each term from the two before. To find a formula, guess that $a_{n} = r^{n}$ works. Substituting and dividing by $r^{n-2}$:\n\n$$r^{2} = 5r - 6, \\quad r^{2} - 5r + 6 = 0, \\quad r = 2 \\text{ or } 3$$\n\nThis is the characteristic equation. Both $2^{n}$ and $3^{n}$ satisfy the recurrence, and so does any combination $A \\cdot 2^{n} + B \\cdot 3^{n}$, because the recurrence is linear. Fit $A$ and $B$ to the starting values.\n\nIllustration: $a_{0} = 2$, $a_{1} = 5$. Then $A + B = 2$ and $2A + 3B = 5$, so $A = B = 1$ and $a_{n} = 2^{n} + 3^{n}$. Check by computing directly: $2, 5, 13, 35, 97, 275$. And $2^{5} + 3^{5} = 32 + 243 = 275$. Match.\n\nIf the characteristic equation has a repeated root $r$, the general term is $(A + Bn)r^{n}$. For $a_{n} = 4a_{n-1} - 4a_{n-2}$ the equation $(r - 2)^{2} = 0$ gives $a_{n} = (A + Bn)2^{n}$; with $a_{0} = 1$, $a_{1} = 4$ we get $a_{n} = (n + 1)2^{n}$.\n\nWhy it matters: a formula lets you reach $a_{100}$ or prove divisibility facts without computing every term. Common slip: fitting $A$ and $B$ with $a_{1}, a_{2}$ when the formula is written for $a_{0}, a_{1}$; be clear where the index starts.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{0} = 2$, $a_{1} = 5$ and $a_{n} = 5a_{n-1} - 6a_{n-2}$. Find $a_{5}$.",
+     "answer": "275",
+     "hint": "$a_{n} = 2^{n} + 3^{n}$, or compute term by term.",
+     "explain": "$32 + 243 = 275$; term by term: $2, 5, 13, 35, 97, 275$."
+    },
+    {
+     "type": "mcq",
+     "q": "The recurrence $a_{n} = 6a_{n-1} - 9a_{n-2}$ has general term:",
+     "choices": [
+      "$A \\cdot 3^{n} + B \\cdot 3^{n}$",
+      "$(A + Bn)3^{n}$",
+      "$A \\cdot 3^{n} + B(-3)^{n}$",
+      "$A \\cdot 6^{n} + B \\cdot 9^{n}$"
+     ],
+     "answer": 1,
+     "explain": "$r^{2} - 6r + 9 = (r - 3)^{2}$ has the repeated root $3$, so the general term is $(A + Bn)3^{n}$. The first choice collapses to a single constant times $3^{n}$ and cannot fit two starting values."
+    }
+   ]
+  },
+  {
+   "heading": "7. Periodic sequences",
+   "body": "Some recurrences do not grow at all: they cycle. When a contest asks for $a_{2026}$ of a strange-looking rule, compute the first few terms and look for a repeat.\n\nIllustration: $a_{1} = 2$ and $a_{n+1} = \\frac{1}{1 - a_{n}}$. Then $a_{2} = \\frac{1}{1 - 2} = -1$, $a_{3} = \\frac{1}{2}$, and $a_{4} = \\frac{1}{1 - \\frac{1}{2}} = 2 = a_{1}$. Since each term depends only on the one before, once a value repeats, everything after it repeats too. The period is $3$.\n\nTo find a far term, reduce the index. $a_{n}$ depends only on the remainder of $n$ when divided by $3$: indices $1, 4, 7, \\dots$ give $2$. Since $100 = 3 \\times 33 + 1$, $a_{100} = a_{1} = 2$. Sums work by blocks: each block of three terms adds to $2 - 1 + \\frac{1}{2} = \\frac{3}{2}$, so the first $99$ terms add to $33 \\times \\frac{3}{2} = \\frac{99}{2}$.\n\nWhy this happens: the map $x \\mapsto \\frac{1}{1 - x}$ applied three times gives back $x$ (you can check this with algebra). Such maps show up often in functional equations too.\n\nCommon slip: an off-by-one error in matching the index to the remainder. Write a small table of index, remainder and value before reducing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{1} = 2$ and $a_{n+1} = \\frac{1 + a_{n}}{1 - a_{n}}$. The sequence has period $4$. Find $a_{2026}$.",
+     "answer": "-3",
+     "hint": "Compute $a_{2}, a_{3}, a_{4}, a_{5}$; then reduce $2026$ modulo $4$.",
+     "explain": "The terms are $2, -3, -\\frac{1}{2}, \\frac{1}{3}, 2, \\dots$. Since $2026 = 4 \\times 506 + 2$, $a_{2026} = a_{2} = -3$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How the techniques of this unit show up, by level.\n\nAMC 10 and early AMC 12: arithmetic and geometric sums, repeating decimals, the sum $\\sum k^{2}$, and simple telescoping with $\\frac{1}{k(k + 1)}$. These are problems in the 5 to 15 range.\n\nLate AMC 12 and AIME: telescoping in disguise (square roots, factorials, logarithms of fractions), arithmetico-geometric sums, recurrences that turn out to be periodic, and products that telescope, such as $\\prod \\frac{k + 1}{k}$. These sit roughly in AIME problems 3 to 10.\n\nOlympiad: recurrences are used to prove statements, for instance that every term is an integer or a perfect square. The characteristic equation and the idea of looking at the sequence modulo a number are the main tools. Infinite sums appear in inequality problems, where comparing with a telescoping sum gives a bound: since $\\frac{1}{k^{2}} < \\frac{1}{k(k - 1)}$, the sum $\\sum_{k=2}^{n} \\frac{1}{k^{2}}$ is below $1$, so $\\sum_{k=1}^{n} \\frac{1}{k^{2}} < 2$ for every $n$.\n\nA reliable plan: (1) write out terms; (2) ask whether consecutive terms share a piece that could cancel; (3) ask whether multiplying the sum by something gives a shifted copy; (4) for recurrences, find the characteristic equation or a period.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which bound follows from comparing $\\frac{1}{k^{2}}$ with $\\frac{1}{k(k - 1)}$ for $k \\ge 2$?",
+     "choices": [
+      "$\\sum_{k=1}^{n} \\frac{1}{k^{2}} < 1$",
+      "$\\sum_{k=1}^{n} \\frac{1}{k^{2}} < 2$",
+      "$\\sum_{k=1}^{n} \\frac{1}{k^{2}} > 2$",
+      "$\\sum_{k=1}^{n} \\frac{1}{k^{2}} = 2 - \\frac{1}{n}$"
+     ],
+     "answer": 1,
+     "explain": "$\\sum_{k=2}^{n} \\frac{1}{k(k - 1)} = 1 - \\frac{1}{n} < 1$, so adding the first term $1$ keeps the total below $2$. The first choice is false already for $n = 2$, and the last is the bound, not an equality."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Miscounting which terms survive in a telescoping sum; write out the first two and last two brackets.",
+  "Forgetting the factor $\\frac{1}{2}$ in $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$.",
+  "Using $\\frac{a}{1 - r}$ for an infinite geometric series when $|r| \\ge 1$.",
+  "Dropping the unpaired last term $n \\cdot x^{n+1}$ in the shift-and-subtract method.",
+  "Writing $A \\cdot r^{n} + B \\cdot r^{n}$ instead of $(A + Bn)r^{n}$ for a repeated characteristic root.",
+  "Matching a far index to the wrong position in a periodic sequence."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\sum_{k=1}^{20} (3k + 2)$.",
+   "solution": "Split: $3\\sum_{k=1}^{20} k + 20 \\times 2 = 3 \\times 210 + 40 = 670$.",
+   "steps": [
+    "Split the sum into $3\\sum k + \\sum 2$.",
+    "$\\sum_{k=1}^{20} k = 210$.",
+    "Total $630 + 40 = 670$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\frac{1}{1 \\times 2} + \\frac{1}{2 \\times 3} + \\dots + \\frac{1}{99 \\times 100}$.",
+   "solution": "Each term is $\\frac{1}{k} - \\frac{1}{k + 1}$, so the sum telescopes to $1 - \\frac{1}{100} = \\frac{99}{100}$.",
+   "steps": [
+    "Split each term.",
+    "Write out a few brackets and cancel.",
+    "Survivors: $1 - \\frac{1}{100}$.",
+    "Answer $\\frac{99}{100}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write $0.272727\\dots$ as a fraction in lowest terms.",
+   "solution": "It is a geometric series with $a = \\frac{27}{100}$ and $r = \\frac{1}{100}$, so it equals $\\frac{27/100}{99/100} = \\frac{27}{99} = \\frac{3}{11}$.",
+   "steps": [
+    "First term $\\frac{27}{100}$, ratio $\\frac{1}{100}$.",
+    "Sum $\\frac{a}{1 - r} = \\frac{27}{99}$.",
+    "Simplify: $\\frac{3}{11}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $1 \\times 2 + 2 \\times 3 + \\dots + 10 \\times 11$.",
+   "solution": "$\\sum_{k=1}^{10} k(k + 1) = \\sum k^{2} + \\sum k = 385 + 55 = 440$.",
+   "steps": [
+    "Expand $k(k + 1) = k^{2} + k$.",
+    "$\\sum k^{2} = \\frac{10 \\times 11 \\times 21}{6} = 385$.",
+    "$\\sum k = 55$.",
+    "Total $440$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\sum_{k=1}^{99} \\frac{1}{\\sqrt{k} + \\sqrt{k + 1}}$.",
+   "solution": "Multiply top and bottom by $\\sqrt{k + 1} - \\sqrt{k}$: the denominator becomes $(k + 1) - k = 1$, so each term is $\\sqrt{k + 1} - \\sqrt{k}$. The sum telescopes to $\\sqrt{100} - \\sqrt{1} = 9$.",
+   "steps": [
+    "Rationalise the denominator.",
+    "Each term is $\\sqrt{k + 1} - \\sqrt{k}$.",
+    "Telescopes to $\\sqrt{100} - 1$.",
+    "Answer $9$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$a_{0} = 2$, $a_{1} = 5$, $a_{n} = 5a_{n-1} - 6a_{n-2}$. Find a formula for $a_{n}$.",
+   "solution": "The characteristic equation $r^{2} - 5r + 6 = 0$ has roots $2, 3$. So $a_{n} = A \\cdot 2^{n} + B \\cdot 3^{n}$, with $A + B = 2$ and $2A + 3B = 5$, giving $A = B = 1$: $a_{n} = 2^{n} + 3^{n}$.",
+   "steps": [
+    "Characteristic equation $r^{2} = 5r - 6$.",
+    "Roots $2$ and $3$.",
+    "Fit $A + B = 2$, $2A + 3B = 5$.",
+    "$a_{n} = 2^{n} + 3^{n}$; check $a_{2} = 13$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\sum_{k=1}^{\\infty} \\frac{k}{2^{k}}$.",
+   "solution": "Let $S$ be the sum. Then $S - \\frac{S}{2} = \\frac{1}{2} + \\frac{1}{4} + \\dots = 1$, so $S = 2$.",
+   "steps": [
+    "Halve the series and shift.",
+    "Subtract column by column.",
+    "Get a geometric series with sum $1$.",
+    "$S = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $1 \\cdot 1! + 2 \\cdot 2! + 3 \\cdot 3! + 4 \\cdot 4! + 5 \\cdot 5!$.",
+   "solution": "Since $k \\cdot k! = (k + 1)! - k!$, the sum telescopes to $6! - 1! = 719$.",
+   "steps": [
+    "Note $(k + 1)! = (k + 1)k!$.",
+    "So $k \\cdot k! = (k + 1)! - k!$.",
+    "Telescope: $6! - 1!$.",
+    "Answer $719$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$a_{1} = 2$ and $a_{n+1} = \\frac{1}{1 - a_{n}}$. Find $a_{100}$ and $a_{1} + a_{2} + \\dots + a_{99}$.",
+   "solution": "The terms are $2, -1, \\frac{1}{2}, 2, \\dots$ with period $3$. Since $100 = 3 \\times 33 + 1$, $a_{100} = 2$. Each block sums to $\\frac{3}{2}$, and $99$ terms make $33$ blocks: $\\frac{99}{2}$.",
+   "steps": [
+    "Compute $a_{2} = -1$, $a_{3} = \\frac{1}{2}$, $a_{4} = 2$.",
+    "Period $3$.",
+    "$a_{100} = a_{1} = 2$.",
+    "Sum $33 \\times \\frac{3}{2} = \\frac{99}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\sum_{k=1}^{\\infty} \\frac{k^{2}}{2^{k}}$.",
+   "solution": "Let $T$ be the sum. $T - \\frac{T}{2} = \\sum_{k=1}^{\\infty} \\frac{k^{2} - (k - 1)^{2}}{2^{k}} = \\sum \\frac{2k - 1}{2^{k}} = 2 \\times 2 - 1 = 3$, using $\\sum \\frac{k}{2^{k}} = 2$ and $\\sum \\frac{1}{2^{k}} = 1$. So $\\frac{T}{2} = 3$ and $T = 6$.",
+   "steps": [
+    "Shift and subtract once.",
+    "Numerators become $k^{2} - (k - 1)^{2} = 2k - 1$.",
+    "Use $\\sum \\frac{k}{2^{k}} = 2$ and $\\sum \\frac{1}{2^{k}} = 1$.",
+    "$\\frac{T}{2} = 3$, so $T = 6$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\sum_{k=1}^{\\infty} \\frac{1}{k(k + 1)(k + 2)}$.",
+   "solution": "$\\frac{1}{k(k + 1)(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k(k + 1)} - \\frac{1}{(k + 1)(k + 2)}\\right)$. The sum telescopes to $\\frac{1}{2} \\times \\frac{1}{1 \\times 2} = \\frac{1}{4}$.",
+   "steps": [
+    "Look for a difference of consecutive terms of $\\frac{1}{k(k + 1)}$.",
+    "Check: $\\frac{1}{k(k + 1)} - \\frac{1}{(k + 1)(k + 2)} = \\frac{2}{k(k + 1)(k + 2)}$.",
+    "Telescope; the tail goes to $0$.",
+    "Answer $\\frac{1}{4}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the sum of the first $15$ terms of $2, 5, 8, \\dots$",
+   "a": "Last term $2 + 14 \\times 3 = 44$; sum $\\frac{15}{2}(2 + 44) = 345$.",
+   "hint": "Find the last term first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $1 + 3 + 9 + 27 + 81 + 243$.",
+   "a": "Geometric: $\\frac{3^{6} - 1}{3 - 1} = \\frac{728}{2} = 364$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\sum_{k=1}^{49} \\frac{1}{k(k + 1)}$.",
+   "a": "Telescopes to $1 - \\frac{1}{50} = \\frac{49}{50}$.",
+   "hint": "Split into $\\frac{1}{k} - \\frac{1}{k + 1}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $1^{2} + 2^{2} + \\dots + 20^{2}$.",
+   "a": "$\\frac{20 \\times 21 \\times 41}{6} = 2{,}870$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $1^{3} + 2^{3} + \\dots + 10^{3}$.",
+   "a": "$55^{2} = 3{,}025$.",
+   "hint": "Square of $1 + 2 + \\dots + 10$."
+  },
+  {
+   "level": "Core",
+   "q": "Write $0.363636\\dots$ as a fraction in lowest terms.",
+   "a": "$\\frac{36}{99} = \\frac{4}{11}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{k=2}^{\\infty} \\frac{1}{k^{2} - 1}$.",
+   "a": "$\\frac{1}{2}\\left(\\frac{1}{k - 1} - \\frac{1}{k + 1}\\right)$ telescopes, leaving $\\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}$.",
+   "hint": "Factor $k^{2} - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$a_{0} = 2$, $a_{1} = 1$, $a_{n} = a_{n-1} + 6a_{n-2}$. Find a formula and $a_{4}$.",
+   "a": "$r^{2} = r + 6$ gives $r = 3, -2$; fitting gives $a_{n} = 3^{n} + (-2)^{n}$. So $a_{4} = 81 + 16 = 97$ (directly: $2, 1, 13, 19, 97$).",
+   "hint": "Characteristic equation $r^{2} - r - 6 = 0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\sum_{k=1}^{\\infty} \\frac{k}{3^{k}}$.",
+   "a": "$S - \\frac{S}{3} = \\frac{1}{3} + \\frac{1}{9} + \\dots = \\frac{1}{2}$, so $S = \\frac{3}{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\sum_{k=1}^{10} k \\cdot 2^{k}$.",
+   "a": "Shift and subtract gives $(n - 1)2^{n+1} + 2$; with $n = 10$: $9 \\times 2{,}048 + 2 = 18{,}434$.",
+   "hint": "Compute $2S - S$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$a_{1} = 2$ and $a_{n+1} = \\frac{1 + a_{n}}{1 - a_{n}}$. Find $a_{1}a_{2}a_{3}a_{4}$ and $a_{2026}$.",
+   "a": "Terms $2, -3, -\\frac{1}{2}, \\frac{1}{3}$, then repeat. Product $2 \\times (-3) \\times \\left(-\\frac{1}{2}\\right) \\times \\frac{1}{3} = 1$. $2026 = 4 \\times 506 + 2$, so $a_{2026} = -3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\sum_{k=1}^{\\infty} \\frac{1}{k(k + 1)(k + 2)}$.",
+   "a": "Write the term as $\\frac{1}{2}\\left(\\frac{1}{k(k + 1)} - \\frac{1}{(k + 1)(k + 2)}\\right)$; it telescopes to $\\frac{1}{4}$.",
+   "hint": "Compare consecutive values of $\\frac{1}{k(k + 1)}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\sum_{k=1}^{\\infty} \\frac{k^{2}}{2^{k}}$.",
+   "a": "Shift and subtract: $\\frac{T}{2} = \\sum \\frac{2k - 1}{2^{k}} = 4 - 1 = 3$, so $T = 6$.",
+   "hint": "Use $\\sum \\frac{k}{2^{k}} = 2$."
+  }
+ ]
+}
