@@ -1,0 +1,349 @@
+{
+ "unit": "MXN04",
+ "title": "Divisor functions and multiplicative functions",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Compute $d(n)$, the number of divisors of $n$, using $d(n) = (a_{1} + 1)(a_{2} + 1) \\cdots (a_{k} + 1)$",
+  "Compute $\\sigma(n)$, the sum of the divisors of $n$, prime by prime",
+  "Find the product of all divisors of $n$ as $n^{d(n)/2}$",
+  "Decide whether a function is multiplicative and use that to split a problem into prime powers",
+  "Compute Euler's $\\varphi(n)$ and use $\\sum_{d \\mid n} \\varphi(d) = n$",
+  "Find the smallest number with a given number of divisors"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need prime factorisation from the earlier number theory units: every whole number $n \\ge 2$ can be written in exactly one way as a product of prime powers, such as $360 = 2^{3} \\times 3^{2} \\times 5$. You also need to know what a divisor is: $d$ divides $n$ (written $d \\mid n$) when $n \\div d$ is a whole number.\n\nIn this unit we study three functions that take a whole number and return another whole number:\n\n$d(n)$ is the number of positive divisors of $n$. For example the divisors of $12$ are $1, 2, 3, 4, 6, 12$, so $d(12) = 6$.\n\n$\\sigma(n)$ (the Greek letter sigma) is the sum of the positive divisors. So $\\sigma(12) = 1 + 2 + 3 + 4 + 6 + 12 = 28$.\n\n$\\varphi(n)$ (the Greek letter phi) counts the numbers from $1$ to $n$ that share no common factor with $n$. You met it when studying modular arithmetic.\n\nListing divisors works for small numbers but becomes slow for numbers like $10!$. The big idea of this lesson is that all three functions can be computed straight from the prime factorisation, one prime at a time. The reason is a property called being multiplicative, which section 4 explains.\n\nHow this fits: AMC and AIME problems ask for divisor counts and divisor sums all the time, and olympiad problems mix these functions with equations. One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many positive divisors does $18$ have?",
+     "answer": "6",
+     "hint": "List them in pairs: $1 \\times 18$, $2 \\times 9$, $3 \\times 6$.",
+     "explain": "The divisors are $1, 2, 3, 6, 9, 18$, so $d(18) = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Counting divisors",
+   "body": "Take $n = 72 = 2^{3} \\times 3^{2}$. Every divisor of $72$ has the form $2^{a} \\times 3^{b}$, where you choose the power of $2$ and the power of $3$ separately. Why? A divisor cannot contain a prime that $72$ does not contain, and it cannot contain more copies of a prime than $72$ has.\n\nFor the power of $2$ you have the choices $a = 0, 1, 2, 3$: that is $4$ choices, one more than the exponent $3$. For the power of $3$ you have $b = 0, 1, 2$: that is $3$ choices. Each pair of choices gives a different divisor (by unique factorisation), so\n\n$$d(72) = 4 \\times 3 = 12$$\n\nThe general rule: if $n = p_{1}^{a_{1}} p_{2}^{a_{2}} \\cdots p_{k}^{a_{k}}$, then\n\n$$d(n) = (a_{1} + 1)(a_{2} + 1) \\cdots (a_{k} + 1)$$\n\nThe $+1$ is there because the exponent $0$ is allowed: it means \"do not use this prime at all\".\n\nLarger illustration: $360 = 2^{3} \\times 3^{2} \\times 5^{1}$, so $d(360) = 4 \\times 3 \\times 2 = 24$. Listing $24$ divisors by hand would be tiring; the formula takes seconds.\n\nHow to remember it: \"add one to each exponent, then multiply\". Common slip: multiplying the exponents themselves, $3 \\times 2 \\times 1 = 6$, which forgets the choice of exponent zero. Another slip: forgetting a prime whose exponent is $1$; it still contributes a factor $2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $d(360)$.",
+     "answer": "24",
+     "hint": "$360 = 2^{3} \\times 3^{2} \\times 5$.",
+     "explain": "$(3 + 1)(2 + 1)(1 + 1) = 4 \\times 3 \\times 2 = 24$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number has exactly $10$ divisors?",
+     "choices": [
+      "$48 = 2^{4} \\times 3$",
+      "$36 = 2^{2} \\times 3^{2}$",
+      "$60 = 2^{2} \\times 3 \\times 5$",
+      "$64 = 2^{6}$"
+     ],
+     "answer": 0,
+     "explain": "$d(48) = 5 \\times 2 = 10$. The others give $d(36) = 9$, $d(60) = 12$ and $d(64) = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Summing divisors",
+   "body": "Now add the divisors instead of counting them. Look at $12 = 2^{2} \\times 3$. Its divisors are the products of one term from $\\{1, 2, 4\\}$ and one term from $\\{1, 3\\}$. Now expand the product\n\n$$(1 + 2 + 4)(1 + 3) = 1 + 3 + 2 + 6 + 4 + 12$$\n\nEvery divisor appears exactly once! So $\\sigma(12) = 7 \\times 4 = 28$, which matches the direct sum $1 + 2 + 3 + 4 + 6 + 12 = 28$.\n\nThis works in general. Expanding a product of brackets picks one term from each bracket in every possible way, which is exactly how divisors are built. So\n\n$$\\sigma(n) = (1 + p_{1} + \\dots + p_{1}^{a_{1}}) \\cdots (1 + p_{k} + \\dots + p_{k}^{a_{k}})$$\n\nEach bracket is a geometric series, so you can also use $1 + p + \\dots + p^{a} = \\frac{p^{a+1} - 1}{p - 1}$. For instance $1 + 2 + 4 + 8 + 16 = \\frac{32 - 1}{2 - 1} = 31$.\n\nIllustration: $\\sigma(100) = \\sigma(2^{2} \\times 5^{2}) = (1 + 2 + 4)(1 + 5 + 25) = 7 \\times 31 = 217$.\n\nHow to remember it: the counting rule replaces each bracket by its number of terms, $a + 1$; the summing rule keeps the actual terms and adds them. Common slip: writing $(1 + 2^{2})$ instead of $(1 + 2 + 2^{2})$, which drops the middle powers.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Sum of divisors of 360",
+     "prompt": "Find $\\sigma(360)$.",
+     "steps": [
+      "Factorise: $360 = 2^{3} \\times 3^{2} \\times 5$.",
+      "Bracket for $2$: $1 + 2 + 4 + 8 = 15$.",
+      "Bracket for $3$: $1 + 3 + 9 = 13$.",
+      "Bracket for $5$: $1 + 5 = 6$.",
+      "Multiply: $15 \\times 13 \\times 6 = 1170$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\sigma(100)$.",
+     "answer": "217",
+     "hint": "$100 = 2^{2} \\times 5^{2}$.",
+     "explain": "$(1 + 2 + 4)(1 + 5 + 25) = 7 \\times 31 = 217$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Multiplicative functions",
+   "body": "A function $f$ on the positive integers is called multiplicative if $f(1) = 1$ and\n\n$$f(mn) = f(m) f(n) \\quad \\text{whenever } \\gcd(m, n) = 1$$\n\nThe condition $\\gcd(m, n) = 1$ is essential: it says $m$ and $n$ share no prime.\n\nWhy is $d$ multiplicative? Take $m = 8$ and $n = 9$, which share no prime. Each divisor of $72$ splits in exactly one way as (a divisor of $8$) times (a divisor of $9$): the $2$-part goes to $8$ and the $3$-part goes to $9$. So the divisors of $72$ match the pairs, and $d(72) = d(8) \\times d(9) = 4 \\times 3 = 12$. The same splitting argument shows $\\sigma$ is multiplicative: $\\sigma(72) = \\sigma(8)\\sigma(9) = 15 \\times 13 = 195$.\n\nWhat goes wrong without coprimality? $d(4) = 3$ but $d(2) \\times d(2) = 4$. The divisor $2$ of $4$ can be split as $2 \\times 1$ or $1 \\times 2$, so the matching breaks.\n\nWhy this matters: a multiplicative function is completely decided by its values on prime powers. To compute $f(n)$, factorise $n$, compute $f$ on each prime power, and multiply. That is exactly what the formulas in sections 2 and 3 do.\n\nSome functions are even completely multiplicative: $f(mn) = f(m) f(n)$ for all $m, n$. The function $f(n) = n^{2}$ is one. The functions $d$, $\\sigma$ and $\\varphi$ are multiplicative but not completely multiplicative.\n\nCommon slip: using $d(mn) = d(m) d(n)$ for $m = 6$, $n = 4$. They share the prime $2$, and indeed $d(24) = 8$ while $d(6) d(4) = 12$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is true?",
+     "choices": [
+      "$d(6 \\times 10) = d(6) \\times d(10)$",
+      "$\\sigma(4 \\times 9) = \\sigma(4) \\times \\sigma(9)$",
+      "$d(2 \\times 2) = d(2) \\times d(2)$",
+      "$\\sigma(6 \\times 4) = \\sigma(6) \\times \\sigma(4)$"
+     ],
+     "answer": 1,
+     "explain": "$4$ and $9$ are coprime, so $\\sigma(36) = 7 \\times 13 = 91$. In the other choices the two numbers share the prime $2$, and the products are wrong: $d(60) = 12 \\ne 16$, $d(4) = 3 \\ne 4$, $\\sigma(24) = 60 \\ne 84$."
+    },
+    {
+     "type": "check",
+     "q": "Use multiplicativity to find $\\sigma(72)$, given $\\sigma(8) = 15$ and $\\sigma(9) = 13$.",
+     "answer": "195",
+     "hint": "$8$ and $9$ are coprime.",
+     "explain": "$\\sigma(72) = 15 \\times 13 = 195$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The product of the divisors, and odd divisor counts",
+   "body": "Divisors come in pairs. If $d \\mid n$, then $\\frac{n}{d}$ is also a divisor, and the two multiply to $n$. For $12$ the pairs are $1 \\times 12$, $2 \\times 6$ and $3 \\times 4$. So the product of all six divisors is $12 \\times 12 \\times 12 = 12^{3} = 1728$.\n\nIn general there are $\\frac{d(n)}{2}$ pairs, so\n\n$$\\text{product of the divisors of } n = n^{d(n)/2}$$\n\nWhen can a divisor be paired with itself? Only when $d = \\frac{n}{d}$, that is $d^{2} = n$. So the pairing is perfect unless $n$ is a perfect square, and then exactly one divisor, $\\sqrt{n}$, is alone. This gives a beautiful fact:\n\n$$d(n) \\text{ is odd} \\iff n \\text{ is a perfect square}$$\n\nYou can also see it from the formula: $(a_{1} + 1) \\cdots (a_{k} + 1)$ is odd exactly when every $a_{i}$ is even.\n\nIllustration: $36$ has divisors $1, 2, 3, 4, 6, 9, 12, 18, 36$: nine of them, an odd number, and $6$ pairs with itself. The product formula still works for squares: the product is $36^{9/2} = 6^{9} = 10{,}077{,}696$.\n\nHow to remember it: think of standing divisors in pairs that multiply to $n$; a square has one person left over in the middle. Common slip: writing the product as $n^{d(n)}$, which counts every pair twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the product of all the positive divisors of $12$?",
+     "answer": "1728",
+     "hint": "There are $6$ divisors forming $3$ pairs, each pair with product $12$.",
+     "explain": "$12^{3} = 1728$."
+    },
+    {
+     "type": "reveal",
+     "title": "Lockers puzzle",
+     "prompt": "Lockers $1$ to $100$ start closed. For each $k = 1, 2, \\dots, 100$, a student toggles every locker whose number is a multiple of $k$. How many lockers end up open?",
+     "steps": [
+      "Locker $n$ is toggled once for each divisor $k$ of $n$, so $d(n)$ times.",
+      "It ends open exactly when $d(n)$ is odd.",
+      "$d(n)$ is odd exactly when $n$ is a perfect square.",
+      "The squares up to $100$ are $1, 4, 9, \\dots, 100$: there are $10$ of them. So $10$ lockers are open."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Euler's phi function",
+   "body": "Recall $\\varphi(n)$: the number of $k$ with $1 \\le k \\le n$ and $\\gcd(k, n) = 1$. For a prime $p$, every number from $1$ to $p - 1$ is coprime to $p$, so $\\varphi(p) = p - 1$.\n\nFor a prime power $p^{a}$, the numbers that are not coprime are the multiples of $p$: there are $p^{a-1}$ of them among $1, \\dots, p^{a}$. So $\\varphi(p^{a}) = p^{a} - p^{a-1}$. For example $\\varphi(8) = 8 - 4 = 4$ (the numbers $1, 3, 5, 7$).\n\nThe phi function is multiplicative too (this follows from the Chinese remainder theorem: a number is coprime to $mn$ exactly when it is coprime to both $m$ and $n$, and residues mod $mn$ match pairs of residues mod $m$ and mod $n$). Putting this together gives the handy formula\n\n$$\\varphi(n) = n \\left(1 - \\frac{1}{p_{1}}\\right)\\left(1 - \\frac{1}{p_{2}}\\right) \\cdots \\left(1 - \\frac{1}{p_{k}}\\right)$$\n\nIllustration: $\\varphi(360) = 360 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 96$.\n\nA lovely identity: add $\\varphi(d)$ over all divisors $d$ of $n$ and you get $n$ back. For $n = 6$: $\\varphi(1) + \\varphi(2) + \\varphi(3) + \\varphi(6) = 1 + 1 + 2 + 2 = 6$. Why? Sort the fractions $\\frac{1}{6}, \\frac{2}{6}, \\dots, \\frac{6}{6}$ by their denominator in lowest terms. The fractions with denominator $d$ are exactly $\\frac{k}{d}$ with $\\gcd(k, d) = 1$, and there are $\\varphi(d)$ of them.\n\nCommon slip: using $\\varphi(n) = n - 1$ for every $n$; that only holds for primes.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\varphi(100)$.",
+     "answer": "40",
+     "hint": "$100 = 2^{2} \\times 5^{2}$; use $n \\left(1 - \\frac{1}{2}\\right)\\left(1 - \\frac{1}{5}\\right)$.",
+     "explain": "$100 \\times \\frac{1}{2} \\times \\frac{4}{5} = 40$."
+    },
+    {
+     "type": "mcq",
+     "q": "For $n = 30$, the sum $\\sum_{d \\mid 30} \\varphi(d)$ equals:",
+     "choices": [
+      "$8$",
+      "$72$",
+      "$30$",
+      "$15$"
+     ],
+     "answer": 2,
+     "explain": "The sum of $\\varphi(d)$ over the divisors of $n$ is always $n$. Here: $1 + 1 + 2 + 4 + 2 + 4 + 8 + 8 = 30$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: designing numbers with given divisors",
+   "body": "A classic contest question runs backwards: find the smallest number with exactly $12$ divisors. Since $d(n) = (a_{1} + 1) \\cdots (a_{k} + 1)$, write $12$ as a product of factors greater than $1$: $12$, $6 \\times 2$, $4 \\times 3$, $3 \\times 2 \\times 2$. Each gives an exponent pattern (subtract $1$ from each factor):\n\n$12$: $p^{11}$, smallest $2^{11} = 2048$.\n$6 \\times 2$: $p^{5} q$, smallest $2^{5} \\times 3 = 96$.\n$4 \\times 3$: $p^{3} q^{2}$, smallest $2^{3} \\times 3^{2} = 72$.\n$3 \\times 2 \\times 2$: $p^{2} q r$, smallest $2^{2} \\times 3 \\times 5 = 60$.\n\nTo make the number small, give the largest exponents to the smallest primes. The answer is $60$.\n\nOther standard moves:\n\nCounting divisors of a special kind. The even divisors of $720 = 2^{4} \\times 3^{2} \\times 5$ must use $2^{1}$ to $2^{4}$: $4 \\times 3 \\times 2 = 24$ of them. The square divisors need every exponent even.\n\nCounting pairs with a given lcm. The number of ordered pairs $(a, b)$ with $\\operatorname{lcm}(a, b) = n$ is $(2a_{1} + 1) \\cdots (2a_{k} + 1)$, because for each prime with exponent $a$ in $n$, the pair of exponents must have maximum exactly $a$: that gives $2a + 1$ options.\n\nLevel guide: computing $d(n)$ or $\\sigma(n)$ is AMC 10 level; reverse problems and special-divisor counts are AMC 12 and AIME level; equations such as $\\sigma(n) = 2n$ (perfect numbers) or problems that mix $d$, $\\sigma$ and $\\varphi$ appear in olympiads.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest positive integer with exactly $8$ divisors?",
+     "answer": "24",
+     "hint": "Patterns for $8$: $p^{7}$, $p^{3} q$, $p q r$.",
+     "explain": "$2^{7} = 128$, $2^{3} \\times 3 = 24$, $2 \\times 3 \\times 5 = 30$. The smallest is $24$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Multiplying the exponents instead of the exponents plus one when counting divisors.",
+  "Using $d(mn) = d(m) d(n)$ when $m$ and $n$ share a prime factor.",
+  "Writing the bracket for $p^{a}$ in $\\sigma$ as $1 + p^{a}$ and dropping the middle powers.",
+  "Writing the product of the divisors as $n^{d(n)}$ instead of $n^{d(n)/2}$.",
+  "Forgetting that $d(n)$ is odd exactly for perfect squares.",
+  "Assuming $\\varphi(n) = n - 1$ for every $n$, when it holds only for primes."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the number of positive divisors of $72$.",
+   "solution": "$72 = 2^{3} \\times 3^{2}$, so $d(72) = (3 + 1)(2 + 1) = 12$. The divisors are $1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72$.",
+   "steps": [
+    "Factorise $72 = 2^{3} \\times 3^{2}$.",
+    "Add one to each exponent: $4$ and $3$.",
+    "Multiply: $12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\sigma(18)$.",
+   "solution": "$18 = 2 \\times 3^{2}$, so $\\sigma(18) = (1 + 2)(1 + 3 + 9) = 3 \\times 13 = 39$. Check: $1 + 2 + 3 + 6 + 9 + 18 = 39$.",
+   "steps": [
+    "Factorise $18 = 2 \\times 3^{2}$.",
+    "Brackets: $1 + 2 = 3$ and $1 + 3 + 9 = 13$.",
+    "Multiply: $39$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many positive divisors does $10!$ have?",
+   "solution": "$10! = 2^{8} \\times 3^{4} \\times 5^{2} \\times 7$. The exponent of $2$ is $5 + 2 + 1 = 8$ (from $\\lfloor 10/2 \\rfloor + \\lfloor 10/4 \\rfloor + \\lfloor 10/8 \\rfloor$), of $3$ is $3 + 1 = 4$, of $5$ is $2$, of $7$ is $1$. So $d(10!) = 9 \\times 5 \\times 3 \\times 2 = 270$.",
+   "steps": [
+    "Count the exponent of each prime in $10!$ by dividing repeatedly.",
+    "$10! = 2^{8} \\times 3^{4} \\times 5^{2} \\times 7$.",
+    "$d = 9 \\times 5 \\times 3 \\times 2 = 270$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\sigma(144)$.",
+   "solution": "$144 = 2^{4} \\times 3^{2}$. $\\sigma(144) = (1 + 2 + 4 + 8 + 16)(1 + 3 + 9) = 31 \\times 13 = 403$.",
+   "steps": [
+    "Factorise $144 = 2^{4} \\times 3^{2}$.",
+    "Bracket for $2$: $31$.",
+    "Bracket for $3$: $13$.",
+    "Multiply: $403$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the smallest positive integer with exactly $12$ divisors.",
+   "solution": "Write $12$ as $12$, $6 \\times 2$, $4 \\times 3$ or $3 \\times 2 \\times 2$, giving the forms $p^{11}$, $p^{5} q$, $p^{3} q^{2}$, $p^{2} q r$. The smallest of each are $2048$, $96$, $72$ and $60$. The answer is $60$.",
+   "steps": [
+    "List the factorisations of $12$.",
+    "Turn each into an exponent pattern.",
+    "Put big exponents on small primes.",
+    "Compare: $60$ is smallest."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the product of all positive divisors of $36$.",
+   "solution": "$d(36) = 9$, so the product is $36^{9/2} = 6^{9} = 10{,}077{,}696$. The divisor $6$ pairs with itself; the other eight divisors form four pairs with product $36$, giving $36^{4} \\times 6 = 6^{9}$.",
+   "steps": [
+    "Count: $d(36) = 9$.",
+    "Use product $= n^{d(n)/2}$.",
+    "$36^{9/2} = 6^{9} = 10{,}077{,}696$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Check that $\\sum_{d \\mid 30} \\varphi(d) = 30$.",
+   "solution": "The divisors of $30$ are $1, 2, 3, 5, 6, 10, 15, 30$ with $\\varphi$ values $1, 1, 2, 4, 2, 4, 8, 8$. The sum is $30$.",
+   "steps": [
+    "List the divisors of $30$.",
+    "Compute $\\varphi$ of each, using multiplicativity for $6, 10, 15, 30$.",
+    "Add: $30$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many ordered pairs $(a, b)$ of positive integers have $\\operatorname{lcm}(a, b) = 360$?",
+   "solution": "$360 = 2^{3} \\times 3^{2} \\times 5$. For the prime $2$, the exponents $(x, y)$ must have maximum $3$: the pairs with both at most $3$ number $16$, those with both at most $2$ number $9$, so $7$ pairs. Similarly $5$ for the prime $3$ and $3$ for the prime $5$. Total $7 \\times 5 \\times 3 = 105$.",
+   "steps": [
+    "Treat each prime separately.",
+    "For exponent $a$ there are $(a + 1)^{2} - a^{2} = 2a + 1$ pairs with maximum $a$.",
+    "Multiply: $7 \\times 5 \\times 3 = 105$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For which $n \\le 100$ is $\\sigma(n)$ odd?",
+   "solution": "$\\sigma$ is a product of brackets. The bracket $1 + 2 + \\dots + 2^{a}$ is always odd. For an odd prime $p$, the bracket $1 + p + \\dots + p^{a}$ has $a + 1$ odd terms, so it is odd exactly when $a$ is even. So $\\sigma(n)$ is odd exactly when every odd prime has an even exponent, that is when $n$ is a square or twice a square. Up to $100$: $1, 4, 9, 16, 25, 36, 49, 64, 81, 100$ and $2, 8, 18, 32, 50, 72, 98$, so $17$ numbers.",
+   "steps": [
+    "Look at the parity of each bracket.",
+    "The bracket for $2$ is always odd.",
+    "An odd-prime bracket is odd exactly when its exponent is even.",
+    "So $n$ is a square or twice a square: $17$ values up to $100$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ with $d(n) = 6$ and $\\sigma(n) = 28$.",
+   "solution": "$d(n) = 6$ means $n = p^{5}$ or $n = p^{2} q$. If $n = p^{5}$ then $\\sigma(n) \\ge 1 + 2 + 4 + 8 + 16 + 32 = 63 > 28$. So $n = p^{2} q$ and $(1 + p + p^{2})(1 + q) = 28$. The factor $1 + p + p^{2}$ is $7$ for $p = 2$ and $13$ for $p = 3$; only $7$ divides $28$, giving $1 + q = 4$, $q = 3$. So $n = 12$.",
+   "steps": [
+    "Find the shapes with $6$ divisors: $p^{5}$ or $p^{2} q$.",
+    "Rule out $p^{5}$: its divisor sum is at least $63$.",
+    "Solve $(1 + p + p^{2})(1 + q) = 28$.",
+    "$p = 2$, $q = 3$, so $n = 12$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $d(100)$.",
+   "a": "$100 = 2^{2} \\times 5^{2}$, so $d = 3 \\times 3 = 9$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\sigma(28)$. What do you notice?",
+   "a": "$28 = 2^{2} \\times 7$, $\\sigma = 7 \\times 8 = 56 = 2 \\times 28$. So $28$ is a perfect number.",
+   "hint": "Use $(1 + 2 + 4)(1 + 7)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $d(2^{5} \\times 3^{3})$.",
+   "a": "$6 \\times 4 = 24$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sigma(1000)$.",
+   "a": "$1000 = 2^{3} \\times 5^{3}$, so $\\sigma = 15 \\times 156 = 2340$.",
+   "hint": "Bracket for $5$: $1 + 5 + 25 + 125$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\varphi(1000)$.",
+   "a": "$1000 \\times \\frac{1}{2} \\times \\frac{4}{5} = 400$."
+  },
+  {
+   "level": "Core",
+   "q": "How many positive divisors does $12^{4}$ have?",
+   "a": "$12^{4} = 2^{8} \\times 3^{4}$, so $d = 9 \\times 5 = 45$.",
+   "hint": "Factorise $12$ first, then raise each exponent to the fourth power."
+  },
+  {
+   "level": "Core",
+   "q": "How many divisors of $720$ are even?",
+   "a": "$720 = 2^{4} \\times 3^{2} \\times 5$. An even divisor uses $2^{1}$ to $2^{4}$: $4 \\times 3 \\times 2 = 24$.",
+   "hint": "The exponent of $2$ must be at least $1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the product of all positive divisors of $30$.",
+   "a": "$d(30) = 8$, so the product is $30^{4} = 810{,}000$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many divisors of $2^{4} \\times 3^{3}$ are perfect squares?",
+   "a": "Exponent of $2$ in $\\{0, 2, 4\\}$ and of $3$ in $\\{0, 2\\}$: $3 \\times 2 = 6$.",
+   "hint": "A square needs even exponents."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many integers from $1$ to $50$ have exactly $3$ divisors?",
+   "a": "$d(n) = 3$ forces $n = p^{2}$: $4, 9, 25, 49$. So $4$.",
+   "hint": "$3$ is prime, so there is only one exponent pattern."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ordered pairs $(a, b)$ of positive integers have $\\operatorname{lcm}(a, b) = 72$?",
+   "a": "$72 = 2^{3} \\times 3^{2}$: $(2 \\times 3 + 1)(2 \\times 2 + 1) = 7 \\times 5 = 35$.",
+   "hint": "Each prime with exponent $a$ gives $2a + 1$ choices."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $496$ is a perfect number, that is $\\sigma(496) = 2 \\times 496$.",
+   "a": "$496 = 2^{4} \\times 31$, so $\\sigma = (1 + 2 + 4 + 8 + 16)(1 + 31) = 31 \\times 32 = 992 = 2 \\times 496$. In general $2^{k-1}(2^{k} - 1)$ is perfect whenever $2^{k} - 1$ is prime.",
+   "hint": "Factorise $496$ and notice $31 = 2^{5} - 1$."
+  }
+ ]
+}

@@ -1,0 +1,362 @@
+{
+ "unit": "MXN12",
+ "title": "Sums of two squares",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Explain why no number $4k + 3$ is a sum of two squares",
+  "Use $(a^{2} + b^{2})(c^{2} + d^{2}) = (ac - bd)^{2} + (ad + bc)^{2}$ to build new representations",
+  "Know that a prime $p$ is a sum of two squares exactly when $p = 2$ or $p \\equiv 1 \\pmod{4}$",
+  "Decide whether $n$ is a sum of two squares by checking primes $q \\equiv 3 \\pmod{4}$ in its factorisation",
+  "Count integer solutions of $x^{2} + y^{2} = n$ with $r_{2}(n) = 4(d_{1}(n) - d_{3}(n))$",
+  "Use these facts in contest problems about lattice points and representations"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need squares modulo $4$ (from the perfect squares unit), prime factorisation, and the fact from the quadratic residues unit that $-1$ is a square modulo a prime $p$ exactly when $p \\equiv 1 \\pmod{4}$.\n\nThe question of this unit is simple to state: which whole numbers can be written as $a^{2} + b^{2}$ with $a, b$ whole numbers? We allow $0$ (so $9 = 3^{2} + 0^{2}$ counts) unless a problem says positive.\n\nLet us list the first few. Sums of two squares up to $30$:\n\n$0, 1, 2, 4, 5, 8, 9, 10, 13, 16, 17, 18, 20, 25, 26, 29$.\n\nMissing are $3, 6, 7, 11, 12, 14, 15, 19, 21, 22, 23, 24, 27, 28, 30$. Is there a pattern? Some misses, like $3, 7, 11, 19, 23$, leave remainder $3$ when divided by $4$. But $6, 12, 14, 21$ do not, so remainders cannot be the whole story. By the end of this unit you will have a complete rule that explains every entry in these lists from the prime factorisation alone.\n\nThis topic, started by Fermat and finished by Euler and Gauss, is one of the most beautiful in elementary number theory, and its ideas (identities, residues, counting lattice points) appear in AIME and olympiad problems.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $41$ as a sum of two squares of positive integers. Type the smaller square root first, like 1,2.",
+     "answer": "4,5",
+     "hint": "Try subtracting $1, 4, 9, 16, 25, 36$ from $41$.",
+     "explain": "$41 - 16 = 25$, so $41 = 4^{2} + 5^{2}$.",
+     "accept": [
+      "4, 5",
+      "5,4",
+      "5, 4"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The mod 4 obstruction",
+   "body": "Recall that every square leaves remainder $0$ or $1$ when divided by $4$. So a sum of two squares leaves remainder\n\n$$0 + 0 = 0, \\quad 0 + 1 = 1, \\quad 1 + 1 = 2$$\n\nbut never $3$. Therefore:\n\n$$n \\equiv 3 \\pmod{4} \\implies n \\text{ is not a sum of two squares}$$\n\nIllustration: $2027 = 4 \\times 506 + 3$, so $2027$ is not a sum of two squares, with no searching at all. Likewise $3, 7, 11, 15, 19, 23, 27$.\n\nThis test is one-directional. A number that is $1$ mod $4$ need not be a sum of two squares: $21 = 4 \\times 5 + 1$, but $21 - 0, 21 - 1, 21 - 4, 21 - 9, 21 - 16$ give $21, 20, 17, 12, 5$, none of which is a square. Section 5 explains why $21$ fails: it contains the prime $3$ (and $7$) to an odd power.\n\nHow to remember it: \"two squares can only add to $0$, $1$ or $2$ mod $4$\". The same reasoning with three squares shows that no number $8k + 7$ is a sum of three squares, since squares mod $8$ are only $0, 1, 4$.\n\nCommon slip: using the test backwards and declaring that every number $1$ mod $4$ is a sum of two squares.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number is definitely NOT a sum of two squares because of its remainder mod $4$?",
+     "choices": [
+      "$101$",
+      "$98$",
+      "$99$",
+      "$100$"
+     ],
+     "answer": 2,
+     "explain": "$99 = 4 \\times 24 + 3$. The others are $1, 2, 0$ mod $4$, and in fact $101 = 10^{2} + 1^{2}$, $98 = 7^{2} + 7^{2}$, $100 = 10^{2} + 0^{2}$."
+    },
+    {
+     "type": "check",
+     "q": "Is $21$ a sum of two squares? Type yes or no.",
+     "answer": "no",
+     "hint": "Subtract each square up to $16$ from $21$.",
+     "explain": "$21, 20, 17, 12, 5$ are not squares, so no.",
+     "accept": [
+      "No",
+      "NO"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The product identity",
+   "body": "Here is a remarkable fact: if two numbers are sums of two squares, so is their product. The reason is an identity you can check by expanding both sides:\n\n$$(a^{2} + b^{2})(c^{2} + d^{2}) = (ac - bd)^{2} + (ad + bc)^{2}$$\n\nExpanding the right side: $a^{2}c^{2} - 2abcd + b^{2}d^{2} + a^{2}d^{2} + 2abcd + b^{2}c^{2}$, and the middle terms cancel, leaving $a^{2}c^{2} + a^{2}d^{2} + b^{2}c^{2} + b^{2}d^{2}$, which is the left side.\n\nSwapping the sign of $b$ gives a second version, $(ac + bd)^{2} + (ad - bc)^{2}$, which often gives a different representation.\n\nIllustration: $5 = 1^{2} + 2^{2}$ and $13 = 2^{2} + 3^{2}$. With $a = 1, b = 2, c = 2, d = 3$:\n\n$(2 - 6)^{2} + (3 + 4)^{2} = 16 + 49 = 65$ and $(2 + 6)^{2} + (3 - 4)^{2} = 64 + 1 = 65$.\n\nSo $65 = 4^{2} + 7^{2} = 8^{2} + 1^{2}$: two different ways! This is why products of several primes $1$ mod $4$ have many representations.\n\nWhere does the identity come from? If you know complex numbers: $|z|^{2}|w|^{2} = |zw|^{2}$ with $z = a + bi$, $w = c + di$. You do not need that to use it.\n\nCommon slip: sign errors. Write the four products $ac, bd, ad, bc$ first, then combine.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two ways to write 85",
+     "prompt": "Use $85 = 5 \\times 17$ with $5 = 1^{2} + 2^{2}$ and $17 = 1^{2} + 4^{2}$.",
+     "steps": [
+      "Set $a = 1, b = 2, c = 1, d = 4$, so $ac = 1$, $bd = 8$, $ad = 4$, $bc = 2$.",
+      "First version: $(1 - 8)^{2} + (4 + 2)^{2} = 49 + 36 = 85$.",
+      "Second version: $(1 + 8)^{2} + (4 - 2)^{2} = 81 + 4 = 85$.",
+      "So $85 = 6^{2} + 7^{2} = 2^{2} + 9^{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Use $13 = 2^{2} + 3^{2}$ and $29 = 2^{2} + 5^{2}$ to write $377 = 13 \\times 29$ as a sum of two squares. Type the larger of the two numbers in the version $(ac - bd)^{2} + (ad + bc)^{2}$, ignoring signs.",
+     "answer": "16",
+     "hint": "$ac = 4$, $bd = 15$, $ad = 10$, $bc = 6$.",
+     "explain": "$(4 - 15)^{2} + (10 + 6)^{2} = 121 + 256 = 377$, so $377 = 11^{2} + 16^{2}$. The larger is $16$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Primes: Fermat's two-square theorem",
+   "body": "Because of the product identity, primes are the building blocks. Which primes are sums of two squares? Look: $2 = 1 + 1$, $5 = 1 + 4$, $13 = 4 + 9$, $17 = 1 + 16$, $29 = 4 + 25$, $37 = 1 + 36$, $41 = 16 + 25$. And $3, 7, 11, 19, 23, 31$ are not (they are $3$ mod $4$). The pattern holds forever:\n\n$$\\text{An odd prime } p \\text{ is a sum of two squares} \\iff p \\equiv 1 \\pmod{4}$$\n\nOne direction is section 2. Why does every prime $p \\equiv 1 \\pmod{4}$ work? Here is the idea in three steps.\n\nStep 1. By the residues unit, there is a number $u$ with $u^{2} \\equiv -1 \\pmod{p}$. For $p = 13$, $u = 5$.\n\nStep 2 (pigeonhole). Let $s = \\lfloor \\sqrt{p} \\rfloor$. Consider the numbers $x - uy$ for $0 \\le x, y \\le s$. There are $(s + 1)^{2} > p$ of them, so two leave the same remainder mod $p$. Subtracting gives small $a, b$, not both $0$, with $|a|, |b| \\le s < \\sqrt{p}$ and $a \\equiv ub \\pmod{p}$.\n\nStep 3. Then $a^{2} \\equiv u^{2} b^{2} \\equiv -b^{2}$, so $p \\mid a^{2} + b^{2}$. But $0 < a^{2} + b^{2} < 2p$, so $a^{2} + b^{2} = p$.\n\nFor $p = 13$ this search finds $13 = 2^{2} + 3^{2}$. The representation of a prime is even unique, apart from order and signs.\n\nCommon slip: thinking that $p \\equiv 1 \\pmod{4}$ is only a hint. For primes it is the complete answer.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which prime is a sum of two squares?",
+     "choices": [
+      "$31$",
+      "$43$",
+      "$47$",
+      "$41$"
+     ],
+     "answer": 3,
+     "explain": "$41 \\equiv 1 \\pmod{4}$ and $41 = 4^{2} + 5^{2}$. The others are $3$ mod $4$."
+    },
+    {
+     "type": "check",
+     "q": "Write $89$ as a sum of two positive squares. Type the smaller root first.",
+     "answer": "5,8",
+     "hint": "$89 \\equiv 1 \\pmod{4}$, so it works. Try $89 - 64$.",
+     "explain": "$89 = 25 + 64 = 5^{2} + 8^{2}$.",
+     "accept": [
+      "5, 8",
+      "8,5",
+      "8, 5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The complete rule",
+   "body": "Now combine everything. Factorise $n$ and look only at the primes $q \\equiv 3 \\pmod{4}$.\n\n$$n \\text{ is a sum of two squares} \\iff \\text{every prime } q \\equiv 3 \\pmod{4} \\text{ appears in } n \\text{ to an even power}$$\n\nWhy \"if\"? The prime $2 = 1^{2} + 1^{2}$ and each prime $p \\equiv 1 \\pmod{4}$ are sums of two squares; a square $q^{2} = q^{2} + 0^{2}$ is one too; and the product identity multiplies them all together.\n\nWhy \"only if\"? A fact from the residues unit: if $q \\equiv 3 \\pmod{4}$ divides $x^{2} + y^{2}$, then $q$ divides both $x$ and $y$. So $q^{2}$ divides $x^{2} + y^{2}$, and dividing by $q^{2}$ gives a smaller sum of two squares. Repeating, the power of $q$ must be even.\n\nIllustrations:\n$45 = 3^{2} \\times 5$: the $3$ has even power, so yes: $45 = 6^{2} + 3^{2}$.\n$21 = 3 \\times 7$: odd powers, so no.\n$245 = 5 \\times 7^{2}$: yes, $245 = 14^{2} + 7^{2}$.\n$2023 = 7 \\times 17^{2}$: the $7$ has power $1$, so no.\n\nHow to remember it: \"primes that are $3$ mod $4$ must come in pairs\". Common slip: checking only $n \\bmod 4$. The number $21 \\equiv 1 \\pmod{4}$ fails anyway, because of the unpaired $3$ and $7$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these is a sum of two squares?",
+     "choices": [
+      "$21$",
+      "$45$",
+      "$63$",
+      "$77$"
+     ],
+     "answer": 1,
+     "explain": "$45 = 3^{2} \\times 5$, with the $3$ to an even power: $45 = 3^{2} + 6^{2}$. In $21 = 3 \\times 7$, $63 = 3^{2} \\times 7$ and $77 = 7 \\times 11$ some prime $3$ mod $4$ has odd power."
+    },
+    {
+     "type": "check",
+     "q": "Is $2023 = 7 \\times 17^{2}$ a sum of two squares? Type yes or no.",
+     "answer": "no",
+     "hint": "Look at the power of $7$.",
+     "explain": "$7 \\equiv 3 \\pmod{4}$ appears to the first power, so no.",
+     "accept": [
+      "No",
+      "NO"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting representations and lattice points",
+   "body": "How many ways are there? Let $r_{2}(n)$ be the number of integer pairs $(x, y)$, with signs and order counting, such that $x^{2} + y^{2} = n$. These are the lattice points on the circle of radius $\\sqrt{n}$. For example $25$: the points are $(\\pm 5, 0)$, $(0, \\pm 5)$, $(\\pm 3, \\pm 4)$, $(\\pm 4, \\pm 3)$, so $r_{2}(25) = 4 + 8 = 12$.\n\nThere is a lovely formula. Let $d_{1}(n)$ count the divisors of $n$ that are $1$ mod $4$, and $d_{3}(n)$ those that are $3$ mod $4$. Then\n\n$$r_{2}(n) = 4\\left(d_{1}(n) - d_{3}(n)\\right)$$\n\nCheck with $25$: the divisors $1, 5, 25$ are all $1$ mod $4$, so $r_{2} = 4 \\times 3 = 12$. Check with $65$: divisors $1, 5, 13, 65$, all $1$ mod $4$, so $r_{2}(65) = 16$, matching $65 = 1^{2} + 8^{2} = 4^{2} + 7^{2}$ (each gives $8$ signed, ordered points).\n\nA practical shortcut: if $n = 2^{a} \\, p_{1}^{b_{1}} \\cdots p_{k}^{b_{k}} \\times (\\text{primes } 3 \\bmod 4 \\text{ to even powers})$ with each $p_{i} \\equiv 1 \\pmod{4}$, then $r_{2}(n) = 4(b_{1} + 1) \\cdots (b_{k} + 1)$. The powers of $2$ and the paired primes do not change the count. For $325 = 5^{2} \\times 13$: $r_{2} = 4 \\times 3 \\times 2 = 24$.\n\nCommon slip: forgetting that $r_{2}$ counts signs and order. To count unordered pairs of non-negative numbers, you must divide carefully, treating points on the axes and on the diagonal separately.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many lattice points $(x, y)$ lie on the circle $x^{2} + y^{2} = 65$?",
+     "answer": "16",
+     "hint": "All four divisors of $65$ are $1$ mod $4$.",
+     "explain": "$r_{2}(65) = 4 \\times 4 = 16$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Sums of two squares appear in contests in several disguises.\n\nLattice points on circles (AMC 12 and AIME): \"how many points with integer coordinates lie on the circle $x^{2} + y^{2} = 1000$?\". Factorise $1000 = 2^{3} \\times 5^{3}$, so $r_{2} = 4 \\times (3 + 1) = 16$. Indeed $1000 = 10^{2} + 30^{2} = 18^{2} + 26^{2}$, each giving $8$ points.\n\nSmallest numbers with many representations (AIME): the smallest number that is a sum of two positive squares in two different ways is $50 = 1^{2} + 7^{2} = 5^{2} + 5^{2}$, and in three ways it is $325 = 1^{2} + 18^{2} = 6^{2} + 17^{2} = 10^{2} + 15^{2}$. You get many representations by multiplying several primes that are $1$ mod $4$.\n\nImpossibility proofs (olympiad): show an equation like $x^{2} + y^{2} = 4z + 3$ or $x^{2} + y^{2} = 3(\\dots)$ has no solution using the mod $4$ rule or the \"primes $3$ mod $4$ come in pairs\" argument; sometimes an infinite descent is needed.\n\nA related fact (no proof here): a number is a sum of three squares unless it has the form $4^{a}(8b + 7)$, and every whole number is a sum of four squares (Lagrange's theorem).\n\nStrategy checklist for \"$n = x^{2} + y^{2}$\": factorise $n$; check primes $3$ mod $4$; count with $r_{2}$; build explicit pairs with the product identity.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A perfect square that is not a sum of two positive squares",
+     "prompt": "Is $441 = 21^{2}$ a sum of two positive squares?",
+     "steps": [
+      "Factorise: $441 = 3^{2} \\times 7^{2}$.",
+      "There are no primes $1$ mod $4$, so $r_{2}(441) = 4 \\times 1 = 4$.",
+      "Those four points are $(\\pm 21, 0)$ and $(0, \\pm 21)$.",
+      "So $441$ is not a sum of two positive squares, even though it is a square."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many lattice points lie on $x^{2} + y^{2} = 1000$?",
+     "answer": "16",
+     "hint": "$1000 = 2^{3} \\times 5^{3}$; only the power of $5$ matters.",
+     "explain": "$r_{2} = 4 \\times (3 + 1) = 16$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Believing every number that is $1$ mod $4$ is a sum of two squares; $21$ is a counterexample.",
+  "Making sign errors in the product identity; write out the four products first.",
+  "Forgetting that primes $3$ mod $4$ may appear in a sum of two squares when their power is even, as in $45 = 3^{2} \\times 5$.",
+  "Forgetting that $r_{2}(n)$ counts signs and order, and then miscounting unordered pairs.",
+  "Letting powers of $2$ or of primes $3$ mod $4$ change the count of representations; they do not."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Write $50$ as a sum of two squares in two different ways.",
+   "solution": "$50 - 1 = 49 = 7^{2}$ and $50 - 25 = 25 = 5^{2}$. So $50 = 1^{2} + 7^{2} = 5^{2} + 5^{2}$.",
+   "steps": [
+    "Subtract squares from $50$: $49, 46, 41, 34, 25, \\dots$",
+    "$49$ and $25$ are squares.",
+    "Two representations."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $103$ is not a sum of two squares.",
+   "solution": "$103 = 4 \\times 25 + 3$ leaves remainder $3$ mod $4$, but sums of two squares leave $0, 1$ or $2$.",
+   "steps": [
+    "Compute $103 \\bmod 4 = 3$.",
+    "Sums of two squares are $0, 1, 2 \\bmod 4$.",
+    "So $103$ is not one."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use the identity to write $85 = 5 \\times 17$ as a sum of two squares in two ways.",
+   "solution": "With $5 = 1^{2} + 2^{2}$ and $17 = 1^{2} + 4^{2}$: $(1 - 8)^{2} + (4 + 2)^{2} = 85$ and $(1 + 8)^{2} + (4 - 2)^{2} = 85$. So $85 = 6^{2} + 7^{2} = 2^{2} + 9^{2}$.",
+   "steps": [
+    "Write each factor as a sum of two squares.",
+    "Compute $ac, bd, ad, bc = 1, 8, 4, 2$.",
+    "Combine both ways: $7^{2} + 6^{2}$ and $9^{2} + 2^{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is $245$ a sum of two squares? If so, find one way.",
+   "solution": "$245 = 5 \\times 7^{2}$. The prime $7$ has even power, so yes. From $5 = 1^{2} + 2^{2}$ multiply by $7^{2}$: $245 = 7^{2} + 14^{2}$.",
+   "steps": [
+    "Factorise $245 = 5 \\times 7^{2}$.",
+    "Primes $3$ mod $4$: only $7$, with even power.",
+    "Scale $1^{2} + 2^{2}$ by $7$: $7^{2} + 14^{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Decide whether $2023$ is a sum of two squares.",
+   "solution": "$2023 = 7 \\times 17^{2}$. The prime $7 \\equiv 3 \\pmod{4}$ appears to an odd power, so $2023$ is not a sum of two squares. (Note that $2023 \\equiv 3 \\pmod{4}$ also settles it directly.)",
+   "steps": [
+    "Factorise: $2023 = 7 \\times 289$.",
+    "$7$ is $3$ mod $4$ with odd power.",
+    "Not a sum of two squares."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many lattice points lie on the circle $x^{2} + y^{2} = 325$?",
+   "solution": "$325 = 5^{2} \\times 13$, so $r_{2} = 4(2 + 1)(1 + 1) = 24$. Check: $325 = 1^{2} + 18^{2} = 6^{2} + 17^{2} = 10^{2} + 15^{2}$, three unordered pairs each giving $8$ points.",
+   "steps": [
+    "Factorise $325 = 5^{2} \\times 13$.",
+    "Both primes are $1$ mod $4$.",
+    "$r_{2} = 4 \\times 3 \\times 2 = 24$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the smallest positive integer that is a sum of two positive squares in two different ways (order does not matter).",
+   "solution": "Checking small sums: $2, 5, 8, 10, 13, 17, 18, 20, 25, 26, 29, 32, 34, 37, 40, 41, 45$ each have one way with positive squares ($25 = 3^{2} + 4^{2}$ only, since $0^{2} + 5^{2}$ uses a zero). The first with two is $50 = 1^{2} + 7^{2} = 5^{2} + 5^{2}$.",
+   "steps": [
+    "Two ways needs a product of primes $1$ mod $4$ or a square of one.",
+    "$25$ fails because $0^{2} + 5^{2}$ uses zero.",
+    "$50 = 1 + 49 = 25 + 25$ works."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Is $441$ a sum of two positive squares?",
+   "solution": "$441 = 3^{2} \\times 7^{2}$ has no prime factor $1$ mod $4$, so $r_{2}(441) = 4$: only $(\\pm 21, 0)$ and $(0, \\pm 21)$. So no.",
+   "steps": [
+    "Factorise $441 = 3^{2} \\times 7^{2}$.",
+    "$r_{2} = 4$.",
+    "Only the axis points; no positive pair."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the smallest positive integer that is a sum of two positive squares in three different ways.",
+   "solution": "Each prime $1$ mod $4$ to power $b$ multiplies the number of unordered representations. $5^{2} \\times 13 = 325$ gives $r_{2} = 24$, which is three unordered positive pairs: $1^{2} + 18^{2}$, $6^{2} + 17^{2}$, $10^{2} + 15^{2}$. A search of smaller numbers finds none with three, so the answer is $325$.",
+   "steps": [
+    "Three positive pairs need $r_{2} \\ge 24$ with no axis points.",
+    "Smallest choices: $5^{2} \\times 13 = 325$ or $5 \\times 13 \\times 17 = 1105$ or $5^{5}$.",
+    "$325$ is smallest; list its three pairs."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that if $n$ is a sum of two squares, so is $2n$.",
+   "solution": "If $n = a^{2} + b^{2}$, then $(a + b)^{2} + (a - b)^{2} = 2a^{2} + 2b^{2} = 2n$. This is the product identity with $2 = 1^{2} + 1^{2}$. Example: $13 = 2^{2} + 3^{2}$ gives $26 = 5^{2} + 1^{2}$.",
+   "steps": [
+    "Start with $n = a^{2} + b^{2}$.",
+    "Try $(a + b)^{2} + (a - b)^{2}$.",
+    "Expand: $2a^{2} + 2b^{2} = 2n$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Write $13$, $29$ and $37$ as sums of two squares.",
+   "a": "$13 = 2^{2} + 3^{2}$, $29 = 2^{2} + 5^{2}$, $37 = 1^{2} + 6^{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which of $7, 15, 18, 27$ are sums of two squares?",
+   "a": "Only $18 = 3^{2} + 3^{2}$. The others are $3$ mod $4$.",
+   "hint": "Use the mod $4$ test first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $r_{2}(5)$ by listing the points.",
+   "a": "$(\\pm 1, \\pm 2)$ and $(\\pm 2, \\pm 1)$: $8$ points."
+  },
+  {
+   "level": "Core",
+   "q": "Find $r_{2}(10)$.",
+   "a": "$10 = 2 \\times 5$; the $2$ does not change the count: $r_{2} = 4 \\times 2 = 8$. Points $(\\pm 1, \\pm 3)$, $(\\pm 3, \\pm 1)$.",
+   "hint": "Ignore the power of $2$."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points are on $x^{2} + y^{2} = 50$?",
+   "a": "$50 = 2 \\times 5^{2}$, so $4 \\times 3 = 12$: from $1^{2} + 7^{2}$ (8 points) and $5^{2} + 5^{2}$ (4 points)."
+  },
+  {
+   "level": "Core",
+   "q": "Write $1000$ as a sum of two positive squares in two ways.",
+   "a": "$1000 = 10^{2} + 30^{2} = 18^{2} + 26^{2}$.",
+   "hint": "Scale $10 = 1^{2} + 3^{2}$ by $10$, and find another from $1000 = 10 \\times 100$."
+  },
+  {
+   "level": "Core",
+   "q": "Write $377 = 13 \\times 29$ as a sum of two squares in two ways.",
+   "a": "$377 = 11^{2} + 16^{2} = 4^{2} + 19^{2}$, from the two versions of the product identity.",
+   "hint": "$13 = 2^{2} + 3^{2}$, $29 = 2^{2} + 5^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many of the integers $1, 2, \\dots, 50$ are sums of two squares (zero allowed)?",
+   "a": "Using the rule (primes $3$ mod $4$ to even powers): $1, 2, 4, 5, 8, 9, 10, 13, 16, 17, 18, 20, 25, 26, 29, 32, 34, 36, 37, 40, 41, 45, 49, 50$, so $24$.",
+   "hint": "Go through the factorisations one by one."
+  },
+  {
+   "level": "Advanced",
+   "q": "Is $3^{4} \\times 5 \\times 11^{2}$ a sum of two squares?",
+   "a": "Yes: the primes $3$ and $11$ (both $3$ mod $4$) have even powers.",
+   "hint": "Check only primes $3$ mod $4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $r_{2}(441)$ and explain the answer.",
+   "a": "$441 = 3^{2} \\times 7^{2}$: no primes $1$ mod $4$, so $r_{2} = 4$, the points $(\\pm 21, 0)$, $(0, \\pm 21)$.",
+   "hint": "Use the divisor formula or the shortcut."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $x^{2} + y^{2} = 3z^{2}$ has no solution in positive integers.",
+   "a": "Take a solution with $z$ smallest. Since $3 \\mid x^{2} + y^{2}$ and $3 \\equiv 3 \\pmod{4}$, $3$ divides both $x$ and $y$. Write $x = 3x'$, $y = 3y'$: $9(x'^{2} + y'^{2}) = 3z^{2}$, so $3 \\mid z^{2}$ and $3 \\mid z$. Then $(x', y', z/3)$ is a smaller solution, a contradiction.",
+   "hint": "A prime $3$ mod $4$ dividing $x^{2} + y^{2}$ divides both."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the product of two numbers of the form $a^{2} + 2b^{2}$ is again of that form.",
+   "a": "$(a^{2} + 2b^{2})(c^{2} + 2d^{2}) = (ac - 2bd)^{2} + 2(ad + bc)^{2}$; expand to check: the cross terms $\\pm 4abcd$ cancel. Example: $3 \\times 11 = 33 = 5^{2} + 2 \\times 2^{2}$.",
+   "hint": "Imitate the two-square identity with a factor $2$."
+  }
+ ]
+}

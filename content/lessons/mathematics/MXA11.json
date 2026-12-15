@@ -1,0 +1,356 @@
+{
+ "unit": "MXA11",
+ "title": "Polynomials in several variables",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Find the degree of a term such as $x^{2}y^{3}z$ and of a whole polynomial, and test for homogeneity",
+  "Factor $a^{3} \\pm b^{3}$, $a^{n} - b^{n}$ and $x^{4} + 4y^{4}$",
+  "Express $x^{2} + y^{2}$, $x^{3} + y^{3}$ and higher power sums through $s = x + y$ and $p = xy$",
+  "Use $a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca)$",
+  "Find factors such as $(a - b)$ by substituting $a = b$",
+  "Find the coefficient of $x^{a}y^{b}z^{c}$ in $(x + y + z)^{n}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the one-variable polynomial skills from the previous unit: expanding brackets, factorising quadratics, the factor theorem (\"if $P(r) = 0$ then $x - r$ is a factor\") and Vieta's formulas for a quadratic (the roots of $t^{2} - st + p = 0$ add to $s$ and multiply to $p$).\n\nA polynomial in several variables is just a sum of terms, where each term is a number times a product of powers of the variables. For example\n\n$$P(x, y) = 3x^{2}y - 5xy + 7y^{3} - 2$$\n\nhas four terms. You plug in numbers for every variable: $P(1, 2) = 6 - 10 + 56 - 2 = 50$.\n\nWhy bother with several variables? Because contest algebra is full of expressions such as $x^{3} + y^{3}$, $a^{2}(b - c) + b^{2}(c - a) + c^{2}(a - b)$ or $(x + y + z)^{6}$, and most of the tricks for them come from a handful of identities and one big idea: symmetric expressions can be rewritten using sums and products. That idea will let you find $x^{5} + y^{5}$ from $x + y$ and $xy$ without ever finding $x$ and $y$.\n\nQuick warm-up: $(x + 2y)^{2} = x^{2} + 4xy + 4y^{2}$. The coefficient of $xy$ is $4$, the \"twice the product\" part of $(a + b)^{2} = a^{2} + 2ab + b^{2}$ with $a = x$, $b = 2y$. One idea per section, each with a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the coefficient of $xy$ in $(3x - 2y)^{2}$?",
+     "answer": "-12",
+     "hint": "Use $(a + b)^{2} = a^{2} + 2ab + b^{2}$ with $a = 3x$ and $b = -2y$.",
+     "explain": "$2 \\times 3x \\times (-2y) = -12xy$, so the coefficient is $-12$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Degree and homogeneous polynomials",
+   "body": "The degree of a single term is the total of its exponents. The term $4x^{3}y^{2}z$ has degree $3 + 2 + 1 = 6$. A constant such as $-2$ has degree $0$. The degree of a whole polynomial is the largest degree among its terms, so $x^{5} + 4x^{3}y^{2}z$ has degree $6$, not $5$.\n\nA polynomial is homogeneous of degree $d$ when every term has degree exactly $d$. For example $x^{2} + 3xy - 2y^{2}$ is homogeneous of degree $2$, while $x^{2} + y$ is not.\n\nWhy it matters: if you scale every variable by $t$, a homogeneous polynomial of degree $d$ is scaled by $t^{d}$:\n\n$$P(tx, ty) = t^{d}P(x, y)$$\n\nbecause each term picks up exactly $d$ factors of $t$. Illustration with $P = x^{2} + 3xy - 2y^{2}$: $P(2, 1) = 4 + 6 - 2 = 8$, and $P(6, 3) = 36 + 54 - 18 = 72 = 3^{2} \\times 8$.\n\nThe second use is the ratio trick. A homogeneous equation such as $x^{2} - 5xy + 6y^{2} = 0$ only cares about the ratio $x : y$. Divide by $y^{2}$ (when $y \\ne 0$) and set $t = \\frac{x}{y}$: $t^{2} - 5t + 6 = 0$, so $\\frac{x}{y} = 2$ or $3$. Two variables became one.\n\nHow to remember it: \"degree = add the exponents; homogeneous = all terms the same degree\". Common slip: taking the degree from the highest power of one variable ($x^{5}$) instead of the highest total.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the degree of $4x^{3}y^{2}z - x^{5} + 2y^{2}z^{4}$?",
+     "choices": [
+      "$5$",
+      "$6$",
+      "$7$",
+      "$12$"
+     ],
+     "answer": 1,
+     "explain": "The terms have degrees $3 + 2 + 1 = 6$, $5$ and $2 + 4 = 6$. The largest is $6$."
+    },
+    {
+     "type": "check",
+     "q": "$P(x, y)$ is homogeneous of degree $3$ and $P(1, 2) = 5$. Find $P(3, 6)$.",
+     "answer": "135",
+     "hint": "$(3, 6) = 3 \\times (1, 2)$.",
+     "explain": "$P(3, 6) = 3^{3} \\times P(1, 2) = 27 \\times 5 = 135$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Factoring identities",
+   "body": "A few identities do most of the factoring work in contests. Learn them in both directions.\n\n$$a^{2} - b^{2} = (a - b)(a + b)$$\n\n$$a^{3} - b^{3} = (a - b)(a^{2} + ab + b^{2}), \\qquad a^{3} + b^{3} = (a + b)(a^{2} - ab + b^{2})$$\n\nMore generally $a^{n} - b^{n} = (a - b)(a^{n-1} + a^{n-2}b + \\dots + b^{n-1})$, and for odd $n$, $a + b$ divides $a^{n} + b^{n}$. Why does $a - b$ always divide $a^{n} - b^{n}$? Treat it as a polynomial in $a$: putting $a = b$ gives $b^{n} - b^{n} = 0$, so by the factor theorem $a - b$ is a factor.\n\nIllustration: $7^{3} - 2^{3} = 343 - 8 = 335$, and the identity says $335 = 5 \\times (49 + 14 + 4) = 5 \\times 67$. Correct.\n\nA clever one (Sophie Germain's identity): add and subtract $4x^{2}y^{2}$ to complete a square, then use the difference of squares.\n\n$$x^{4} + 4y^{4} = (x^{2} + 2y^{2})^{2} - (2xy)^{2} = (x^{2} + 2xy + 2y^{2})(x^{2} - 2xy + 2y^{2})$$\n\nWith $x = 5$, $y = 1$: $5^{4} + 4 = 629 = 37 \\times 17$. So $n^{4} + 4$ is never prime for $n > 1$.\n\nHow to remember the cubes: the sign in the first bracket matches the sign of the cubes, and the middle term in the second bracket has the opposite sign (\"same, opposite, always plus\"). Common slip: writing $a^{3} + b^{3} = (a + b)(a^{2} + ab + b^{2})$; expand to see it gives extra terms.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Factor $x^{4} + 4y^{4}$",
+     "prompt": "Factor $x^{4} + 4y^{4}$ into two quadratics and use it to factor $9^{4} + 4$.",
+     "steps": [
+      "$(x^{2} + 2y^{2})^{2} = x^{4} + 4x^{2}y^{2} + 4y^{4}$, which is $x^{4} + 4y^{4}$ plus $4x^{2}y^{2}$.",
+      "So $x^{4} + 4y^{4} = (x^{2} + 2y^{2})^{2} - (2xy)^{2}$.",
+      "Difference of squares: $(x^{2} + 2xy + 2y^{2})(x^{2} - 2xy + 2y^{2})$.",
+      "With $x = 9$, $y = 1$: $(81 + 18 + 2)(81 - 18 + 2) = 101 \\times 65$.",
+      "Check: $9^{4} + 4 = 6565 = 101 \\times 65$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $1001^{2} - 999^{2}$.",
+     "answer": "4000",
+     "hint": "Difference of squares.",
+     "explain": "$(1001 - 999)(1001 + 999) = 2 \\times 2000 = 4000$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Symmetric polynomials in two variables",
+   "body": "A polynomial in $x$ and $y$ is symmetric if swapping $x$ and $y$ does not change it: $x^{2} + y^{2}$, $x^{3}y + xy^{3}$ and $(x - y)^{2}$ are symmetric; $x^{2} - y$ is not. The basic symmetric polynomials are\n\n$$s = x + y, \\qquad p = xy$$\n\nand a powerful theorem says every symmetric polynomial can be written as a polynomial in $s$ and $p$. You do not need the proof; you need the formulas:\n\n$$x^{2} + y^{2} = s^{2} - 2p, \\quad x^{3} + y^{3} = s^{3} - 3sp, \\quad (x - y)^{2} = s^{2} - 4p, \\quad \\frac{1}{x} + \\frac{1}{y} = \\frac{s}{p}$$\n\nWhy the first one: $(x + y)^{2} = x^{2} + 2xy + y^{2}$, so remove the $2xy$. The second: $(x + y)^{3} = x^{3} + y^{3} + 3xy(x + y)$.\n\nFor higher powers use a recursion. Let $p_{n} = x^{n} + y^{n}$. Multiply $x^{n-1} + y^{n-1}$ by $x + y$ to get $x^{n} + y^{n} + xy(x^{n-2} + y^{n-2})$, so\n\n$$p_{n} = s\\,p_{n-1} - p\\,p_{n-2}$$\n\nIllustration: $x + y = 5$, $xy = 3$. Then $p_{2} = 25 - 6 = 19$, $p_{3} = 125 - 45 = 80$, and $p_{4} = 5 \\times 80 - 3 \\times 19 = 343$. Check another way: $p_{4} = (x^{2} + y^{2})^{2} - 2(xy)^{2} = 361 - 18 = 343$.\n\nHow to remember it: \"square the sum, then remove what you did not want\". Common slip: writing $x^{2} + y^{2} = (x + y)^{2}$, forgetting the $-2xy$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + y = 4$ and $xy = 1$, find $x^{3} + y^{3}$.",
+     "answer": "52",
+     "hint": "$x^{3} + y^{3} = s^{3} - 3sp$.",
+     "explain": "$64 - 3 \\times 4 \\times 1 = 52$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Three variables: sums, pair products and the product",
+   "body": "For three variables the basic symmetric polynomials are\n\n$$e_{1} = a + b + c, \\qquad e_{2} = ab + bc + ca, \\qquad e_{3} = abc$$\n\nThey are exactly what Vieta's formulas give for a cubic with roots $a, b, c$: $t^{3} - e_{1}t^{2} + e_{2}t - e_{3}$. Three formulas to know:\n\n$$a^{2} + b^{2} + c^{2} = e_{1}^{2} - 2e_{2}, \\qquad (a + b)(b + c)(c + a) = e_{1}e_{2} - e_{3}$$\n\n$$a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca)$$\n\nThe first comes from squaring $a + b + c$: every pair product appears twice. Illustration of the second with $a, b, c = 1, 2, 3$: $(3)(5)(4) = 60$, and $e_{1}e_{2} - e_{3} = 6 \\times 11 - 6 = 60$.\n\nThe third identity has a famous consequence: if $a + b + c = 0$, then\n\n$$a^{3} + b^{3} + c^{3} = 3abc$$\n\nCheck with $1, 2, -3$: $1 + 8 - 27 = -18$ and $3 \\times 1 \\times 2 \\times (-3) = -18$. This appears in contests disguised, for example as $(x - y)^{3} + (y - z)^{3} + (z - x)^{3} = 3(x - y)(y - z)(z - x)$, since the three brackets add to $0$.\n\nHow to remember it: the second bracket of the big identity is \"squares minus pair products\", which is also $\\frac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right]$, so it is never negative. Common slip: using the shortcut $a^{3} + b^{3} + c^{3} = 3abc$ when the sum is not zero.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Real numbers $a, b, c$ satisfy $a + b + c = 0$ and $abc = 4$. What is $a^{3} + b^{3} + c^{3}$?",
+     "choices": [
+      "$0$",
+      "$4$",
+      "$12$",
+      "$64$"
+     ],
+     "answer": 2,
+     "explain": "When $a + b + c = 0$, $a^{3} + b^{3} + c^{3} = 3abc = 12$."
+    },
+    {
+     "type": "check",
+     "q": "If $a + b + c = 6$ and $ab + bc + ca = 11$, find $a^{2} + b^{2} + c^{2}$.",
+     "answer": "14",
+     "hint": "$e_{1}^{2} - 2e_{2}$.",
+     "explain": "$36 - 22 = 14$. (For example $a, b, c = 1, 2, 3$.)"
+    }
+   ]
+  },
+  {
+   "heading": "6. Finding factors by substitution",
+   "body": "The factor theorem works in several variables too. Treat the expression as a polynomial in one variable, say $a$, with the others as fixed numbers. If substituting $a = b$ makes the whole thing $0$ for all values of the other variables, then $a - b$ is a factor.\n\nHere is a full plan. (1) Find factors by substituting $a = b$, $a = -b$, $a = 0$ and so on. (2) Compare degrees to see what is left. (3) Use symmetry or one numerical value to find the remaining constant.\n\nIllustration: factor $E = a^{2}(b - c) + b^{2}(c - a) + c^{2}(a - b)$. Put $a = b$: $b^{2}(b - c) + b^{2}(c - b) + 0 = 0$. So $a - b$ is a factor, and by the same reasoning so are $b - c$ and $c - a$. $E$ has degree $3$ and the product $(a - b)(b - c)(c - a)$ already has degree $3$, so $E = k(a - b)(b - c)(c - a)$ for a constant $k$. Put $a = 0$, $b = 1$, $c = 2$: $E = 0 + 1 \\times 2 + 4 \\times (-1) = -2$, and the product is $(-1)(-1)(2) = 2$. So $k = -1$:\n\n$$a^{2}(b - c) + b^{2}(c - a) + c^{2}(a - b) = -(a - b)(b - c)(c - a)$$\n\nWhy it is reliable: two polynomials of degree $3$ that differ by a constant factor are pinned down by a single value where they are not zero.\n\nHow to remember it: \"zero means factor, degree means how many, one value means the constant\". Common slip: choosing a test value where the product is $0$ (such as $a = b$), which tells you nothing about $k$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Factor $(a + b + c)^{3} - a^{3} - b^{3} - c^{3}$",
+     "prompt": "Show $(a + b + c)^{3} - a^{3} - b^{3} - c^{3} = 3(a + b)(b + c)(c + a)$.",
+     "steps": [
+      "Put $a = -b$: the expression becomes $c^{3} - a^{3} - b^{3} - c^{3} = -(a^{3} + b^{3}) = 0$ since $b = -a$.",
+      "So $a + b$ is a factor, and by symmetry so are $b + c$ and $c + a$.",
+      "The expression has degree $3$ (the $a^{3}$ terms cancel, but terms like $3a^{2}b$ remain), so it equals $k(a + b)(b + c)(c + a)$.",
+      "Put $a = b = c = 1$: $27 - 3 = 24 = k \\times 8$, so $k = 3$.",
+      "Check with $1, 2, 3$: $216 - 36 = 180$ and $3 \\times 3 \\times 5 \\times 4 = 180$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Solving symmetric systems",
+   "body": "A system is symmetric if swapping $x$ and $y$ leaves it unchanged, such as $x + y = 7$, $x^{2} + y^{2} = 29$. The plan: rewrite everything in terms of $s = x + y$ and $p = xy$, find $s$ and $p$, and then recover $x$ and $y$ as the two roots of\n\n$$t^{2} - st + p = 0$$\n\nThis works because a quadratic with roots $x$ and $y$ is $(t - x)(t - y) = t^{2} - (x + y)t + xy$.\n\nIllustration: $x + y = 7$ and $x^{2} + y^{2} = 29$. Then $29 = 49 - 2p$, so $p = 10$, and $t^{2} - 7t + 10 = (t - 2)(t - 5)$. The solutions are $(x, y) = (2, 5)$ or $(5, 2)$.\n\nAnother: $x + y = 5$ and $x^{3} + y^{3} = 35$. Then $35 = 125 - 15p$, so $p = 6$, and $t^{2} - 5t + 6 = 0$ gives $\\{2, 3\\}$.\n\nA warning about real solutions: $x$ and $y$ are real only if the quadratic has real roots, that is when $s^{2} \\ge 4p$ (this is $(x - y)^{2} \\ge 0$). For example $x + y = 2$, $xy = 5$ has no real solutions because $4 < 20$.\n\nYou often do not even need $x$ and $y$: if a question asks for $|x - y|$, use $(x - y)^{2} = s^{2} - 4p$. How to remember it: \"symmetric system, think sum and product\". Common slip: solving for $x$ alone and forgetting the swapped solution.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $x + y = 10$ and $xy = 21$, find $|x - y|$.",
+     "answer": "4",
+     "hint": "$(x - y)^{2} = s^{2} - 4p$.",
+     "explain": "$100 - 84 = 16$, so $|x - y| = 4$ (the numbers are $3$ and $7$)."
+    },
+    {
+     "type": "mcq",
+     "q": "Which pair $(x + y, xy)$ gives real numbers $x$ and $y$?",
+     "choices": [
+      "$(2, 5)$",
+      "$(3, 3)$",
+      "$(1, 1)$",
+      "$(6, 8)$"
+     ],
+     "answer": 3,
+     "explain": "Real solutions need $s^{2} \\ge 4p$. Only $36 \\ge 32$ works; the numbers are $2$ and $4$. The others give $4 < 20$, $9 < 12$, $1 < 4$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: multinomial expansions",
+   "body": "Expanding $(x + y + z)^{n}$ means choosing one of $x, y, z$ from each of the $n$ brackets. The term $x^{a}y^{b}z^{c}$ (with $a + b + c = n$) appears once for every way of deciding which $a$ brackets give $x$, which $b$ give $y$ and which $c$ give $z$. That count is the multinomial coefficient\n\n$$\\frac{n!}{a!\\,b!\\,c!}$$\n\nIllustration: in $(x + y + z)^{6}$ the coefficient of $x^{3}y^{2}z$ is $\\frac{720}{6 \\times 2 \\times 1} = 60$. If the variables carry numbers, include them: in $(x + 2y - z)^{4}$ the coefficient of $x^{2}yz$ is $\\frac{4!}{2!\\,1!\\,1!} \\times 1^{2} \\times 2 \\times (-1) = 12 \\times (-2) = -24$.\n\nTwo quick facts. The sum of all coefficients of $P(x, y, z)$ is $P(1, 1, 1)$, because putting every variable equal to $1$ leaves just the coefficients; for $(x + 2y - z)^{4}$ it is $2^{4} = 16$. The number of different terms in $(x + y + z)^{n}$ is the number of ways to write $n = a + b + c$, which is $\\binom{n+2}{2}$ by stars and bars; for $n = 10$ that is $66$.\n\nIn contests: AMC problems ask for a coefficient or the number of terms (level: AMC 10/12), AIME problems combine this with symmetric-function tricks, and olympiads use the identities of sections 3 to 6 inside harder proofs. How to remember it: \"factorials of the total over factorials of the exponents, times the numbers attached\". Common slip: forgetting the $2$ and the sign that come with $2y$ and $-z$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the coefficient of $x^{2}y^{2}z$ in $(x + y + z)^{5}$?",
+     "answer": "30",
+     "hint": "$\\frac{5!}{2!\\,2!\\,1!}$.",
+     "explain": "$\\frac{120}{2 \\times 2 \\times 1} = 30$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $x^{2} + y^{2} = (x + y)^{2}$ and forgetting the $-2xy$.",
+  "Factoring $a^{3} + b^{3}$ as $(a + b)(a^{2} + ab + b^{2})$: the middle sign must be minus.",
+  "Using $a^{3} + b^{3} + c^{3} = 3abc$ when $a + b + c$ is not zero.",
+  "Taking the degree of $x^{5} + x^{3}y^{3}$ as $5$ instead of $6$.",
+  "Forgetting the numbers and signs attached to the variables when finding a coefficient in $(x + 2y - z)^{n}$.",
+  "Accepting $x + y = s$, $xy = p$ with $s^{2} < 4p$ as having real solutions."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the degree of $3x^{2}y^{3} - 7xy^{4}z + 2$ and decide whether it is homogeneous.",
+   "solution": "The three terms have degrees $2 + 3 = 5$, $1 + 4 + 1 = 6$ and $0$. The degree of the polynomial is the largest, $6$. It is not homogeneous, because the terms have different degrees.",
+   "steps": [
+    "Add exponents in each term: $5$, $6$, $0$.",
+    "Degree = largest = $6$.",
+    "Different degrees, so not homogeneous."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Expand $(2x - 3y)^{2}$.",
+   "solution": "Using $(a + b)^{2} = a^{2} + 2ab + b^{2}$ with $a = 2x$, $b = -3y$: $4x^{2} + 2(2x)(-3y) + 9y^{2} = 4x^{2} - 12xy + 9y^{2}$. Check with $x = y = 1$: $(-1)^{2} = 1$ and $4 - 12 + 9 = 1$.",
+   "steps": [
+    "$a = 2x$, $b = -3y$.",
+    "$a^{2} = 4x^{2}$, $2ab = -12xy$, $b^{2} = 9y^{2}$.",
+    "Check at $x = y = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "If $x + y = 6$ and $xy = 7$, find $x^{2} + y^{2}$.",
+   "solution": "$x^{2} + y^{2} = (x + y)^{2} - 2xy = 36 - 14 = 22$.",
+   "steps": [
+    "Square the sum: $36$.",
+    "Remove $2xy = 14$.",
+    "$22$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Factor $x^{3} - 8y^{3}$.",
+   "solution": "It is a difference of cubes with $a = x$, $b = 2y$: $(x - 2y)(x^{2} + 2xy + 4y^{2})$. Check with $x = 3$, $y = 1$: $27 - 8 = 19$ and $1 \\times (9 + 6 + 4) = 19$.",
+   "steps": [
+    "Write $8y^{3} = (2y)^{3}$.",
+    "Use $a^{3} - b^{3} = (a - b)(a^{2} + ab + b^{2})$.",
+    "Check numerically."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Factor $2x^{2} + 5xy - 3y^{2}$.",
+   "solution": "It is homogeneous of degree $2$, so think of it as $2t^{2} + 5t - 3$ with $t = \\frac{x}{y}$, which factors as $(2t - 1)(t + 3)$. Hence $2x^{2} + 5xy - 3y^{2} = (2x - y)(x + 3y)$. Expanding gives $2x^{2} + 6xy - xy - 3y^{2}$, as required.",
+   "steps": [
+    "Divide by $y^{2}$: $2t^{2} + 5t - 3$.",
+    "Factor: $(2t - 1)(t + 3)$.",
+    "Multiply back by $y^{2}$: $(2x - y)(x + 3y)$.",
+    "Expand to check."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "If $x + y = 3$ and $xy = 1$, find $x^{5} + y^{5}$.",
+   "solution": "Use $p_{n} = 3p_{n-1} - p_{n-2}$ with $p_{0} = 2$ and $p_{1} = 3$. Then $p_{2} = 9 - 2 = 7$, $p_{3} = 21 - 3 = 18$, $p_{4} = 54 - 7 = 47$, $p_{5} = 141 - 18 = 123$.",
+   "steps": [
+    "$p_{0} = x^{0} + y^{0} = 2$, $p_{1} = 3$.",
+    "Recursion $p_{n} = s\\,p_{n-1} - p\\,p_{n-2}$.",
+    "$p_{2} = 7$, $p_{3} = 18$, $p_{4} = 47$.",
+    "$p_{5} = 123$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\frac{a^{3} + b^{3} + c^{3} - 3abc}{a + b + c}$ for $a = 3$, $b = 5$, $c = 7$.",
+   "solution": "By the identity it equals $a^{2} + b^{2} + c^{2} - ab - bc - ca = 83 - 71 = 12$. Directly: $27 + 125 + 343 - 315 = 180$ and $\\frac{180}{15} = 12$.",
+   "steps": [
+    "Use the factorisation of $a^{3} + b^{3} + c^{3} - 3abc$.",
+    "$a^{2} + b^{2} + c^{2} = 83$, $ab + bc + ca = 71$.",
+    "$12$; direct check $\\frac{180}{15}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $7^{4} + 4$ is not prime by factoring it.",
+   "solution": "Sophie Germain with $x = 7$, $y = 1$: $(49 + 14 + 2)(49 - 14 + 2) = 65 \\times 37 = 2405$, and $7^{4} + 4 = 2401 + 4 = 2405$.",
+   "steps": [
+    "$x^{4} + 4y^{4} = (x^{2} + 2xy + 2y^{2})(x^{2} - 2xy + 2y^{2})$.",
+    "$x = 7$, $y = 1$: $65$ and $37$.",
+    "$2405 = 65 \\times 37$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Real numbers $x, y, z$ satisfy $x + y + z = 0$ and $x^{2} + y^{2} + z^{2} = 6$. Find $x^{4} + y^{4} + z^{4}$.",
+   "solution": "From $e_{1}^{2} - 2e_{2} = 6$ with $e_{1} = 0$ we get $e_{2} = -3$. Next $x^{2}y^{2} + y^{2}z^{2} + z^{2}x^{2} = e_{2}^{2} - 2e_{1}e_{3} = 9$. Finally $x^{4} + y^{4} + z^{4} = (x^{2} + y^{2} + z^{2})^{2} - 2(x^{2}y^{2} + y^{2}z^{2} + z^{2}x^{2}) = 36 - 18 = 18$. Check with $x, y, z = 0, \\sqrt{3}, -\\sqrt{3}$: $0 + 9 + 9 = 18$.",
+   "steps": [
+    "$e_{2} = \\frac{0 - 6}{2} = -3$.",
+    "Sum of $x^{2}y^{2}$ terms $= e_{2}^{2} - 2e_{1}e_{3} = 9$.",
+    "Square $x^{2} + y^{2} + z^{2}$ and subtract twice that.",
+    "$36 - 18 = 18$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $a^{2}(b - c) + b^{2}(c - a) + c^{2}(a - b)$ for $a = 1$, $b = 2$, $c = 4$ using a factorisation.",
+   "solution": "Section 6 showed the expression equals $-(a - b)(b - c)(c - a)$. With $1, 2, 4$: $-(-1)(-2)(3) = -6$. Directly: $1 \\times (-2) + 4 \\times 3 + 16 \\times (-1) = -2 + 12 - 16 = -6$.",
+   "steps": [
+    "Factors from $a = b$, $b = c$, $c = a$.",
+    "Constant $k = -1$ from one value.",
+    "Substitute: $-6$.",
+    "Direct check agrees."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the degree of $x^{4}y - 3x^{2}y^{2}z^{3} + y^{7}$.",
+   "a": "The term degrees are $5$, $7$ and $7$, so the degree is $7$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Expand $(x + y)^{3}$.",
+   "a": "$x^{3} + 3x^{2}y + 3xy^{2} + y^{3}$.",
+   "hint": "Multiply $(x + y)^{2}$ by $x + y$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $2024^{2} - 2023^{2}$.",
+   "a": "$(2024 - 2023)(2024 + 2023) = 4047$.",
+   "hint": "Difference of squares."
+  },
+  {
+   "level": "Core",
+   "q": "If $x + y = 8$ and $xy = 15$, find $x^{2} + y^{2}$ and then $x$ and $y$.",
+   "a": "$64 - 30 = 34$. The numbers are roots of $t^{2} - 8t + 15 = 0$, so they are $3$ and $5$ (in either order)."
+  },
+  {
+   "level": "Core",
+   "q": "Factor $x^{3} + 27y^{3}$.",
+   "a": "$(x + 3y)(x^{2} - 3xy + 9y^{2})$.",
+   "hint": "$27y^{3} = (3y)^{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "If $x + y = 5$ and $xy = 2$, find $\\frac{1}{x} + \\frac{1}{y}$ and $x^{3} + y^{3}$.",
+   "a": "$\\frac{s}{p} = \\frac{5}{2}$, and $s^{3} - 3sp = 125 - 30 = 95$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all possible values of $\\frac{x}{y}$ if $x^{2} - 7xy + 12y^{2} = 0$ and $y \\ne 0$.",
+   "a": "With $t = \\frac{x}{y}$: $t^{2} - 7t + 12 = 0$, so $t = 3$ or $t = 4$.",
+   "hint": "Divide by $y^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "If $a + b + c = 6$, $ab + bc + ca = 11$ and $abc = 6$, find $(a + b)(b + c)(c + a)$.",
+   "a": "$e_{1}e_{2} - e_{3} = 66 - 6 = 60$. (Indeed $a, b, c = 1, 2, 3$ gives $3 \\times 5 \\times 4$.)",
+   "hint": "Use $(a + b)(b + c)(c + a) = e_{1}e_{2} - e_{3}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Nonzero numbers $a, b, c$ satisfy $a + b + c = 0$. Find $\\frac{a^{3} + b^{3} + c^{3}}{abc}$.",
+   "a": "Since the sum is $0$, $a^{3} + b^{3} + c^{3} = 3abc$, so the ratio is $3$.",
+   "hint": "Section 5."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the coefficient of $x^{3}y^{2}z$ in $(x + y + z)^{6}$, and the number of distinct terms in the expansion.",
+   "a": "$\\frac{6!}{3!\\,2!\\,1!} = 60$. The number of terms is $\\binom{8}{2} = 28$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $(x - y)^{3} + (y - z)^{3} + (z - x)^{3} = 3(x - y)(y - z)(z - x)$, and check it for $x = 5$, $y = 2$, $z = 1$.",
+   "a": "Put $a = x - y$, $b = y - z$, $c = z - x$. Then $a + b + c = 0$, so $a^{3} + b^{3} + c^{3} = 3abc$. Check: $27 + 1 - 64 = -36$ and $3 \\times 3 \\times 1 \\times (-4) = -36$.",
+   "hint": "The three brackets add to zero."
+  },
+  {
+   "level": "Olympiad",
+   "q": "If $x + y = 2$ and $x^{3} + y^{3} = 14$, find $x^{5} + y^{5}$.",
+   "a": "$14 = 8 - 6p$ gives $p = -1$. Then $p_{n} = 2p_{n-1} + p_{n-2}$ with $p_{1} = 2$, $p_{2} = 4 + 2 = 6$, $p_{3} = 14$, $p_{4} = 34$, $p_{5} = 82$.",
+   "hint": "First find $xy$ from $x^{3} + y^{3} = s^{3} - 3sp$."
+  }
+ ]
+}

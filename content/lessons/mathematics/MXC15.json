@@ -1,0 +1,349 @@
+{
+ "unit": "MXC15",
+ "title": "Generating functions II",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Write $\\prod_{k \\ge 1}\\frac{1}{1-x^{k}}$ for partitions and adapt it to restricted parts",
+  "Prove that partitions into distinct parts and into odd parts are equally many",
+  "Count subsets or binomial coefficients by residue using $\\omega$ with $\\omega^{3} = 1$",
+  "Prove $\\sum_{k}\\binom{n}{k}^{2} = \\binom{2n}{n}$ by comparing coefficients",
+  "Derive $C(x) = 1 + xC(x)^{2}$ and the Catalan numbers $\\frac{1}{n+1}\\binom{2n}{n}$",
+  "Use $P(x)$ for a random variable and the rule $E = P'(1)$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need everything from Generating functions I: one bracket per independent choice, the geometric series $\\frac{1}{1-x} = 1 + x + x^{2} + \\dots$, the expansion of $\\frac{1}{(1-x)^{k}}$, and coefficient extraction. A little complex-number background helps in section 4: the number $\\omega$ with $\\omega^{3} = 1$ and $\\omega \\ne 1$, which satisfies $1 + \\omega + \\omega^{2} = 0$. We will explain what we use.\n\nRecap with numbers: the coefficient of $x^{7}$ in $(x + x^{2} + \\dots + x^{6})^{2}$ is $6$, the number of ways two dice total $7$, and the coefficient of $x^{n}$ in $\\frac{1}{(1-x)^{3}}$ is $\\binom{n+2}{2}$.\n\nIn this unit generating functions do harder jobs. They count partitions (ways to write $n$ as an unordered sum), where an infinite product appears. They prove that two different-looking counts are always equal. They pick out every third coefficient using a clever substitution. They prove identities by computing the same coefficient in two ways. They solve the Catalan recursion through a quadratic equation. And in probability, they turn sums of independent dice into products, with expected values coming from a derivative.\n\nThe guiding principle stays the same: one bracket per independent choice, the exponent records what the choice contributes, and algebra on the expressions mirrors counting on the objects.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions does $a + b + c = 5$ have in non-negative integers?",
+     "answer": "21",
+     "hint": "Coefficient of $x^{5}$ in $\\frac{1}{(1-x)^{3}}$.",
+     "explain": "$\\binom{7}{2} = 21$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Partitions and infinite products",
+   "body": "A partition of $n$ is a way to write $n$ as a sum of positive integers where the order does not matter. The partitions of $5$ are $5$, $4+1$, $3+2$, $3+1+1$, $2+2+1$, $2+1+1+1$, $1+1+1+1+1$: there are $7$, written $p(5) = 7$.\n\nBecause order does not matter, a partition is decided by how many $1$'s, how many $2$'s, how many $3$'s, and so on. Each of these is an independent choice with unlimited supply, so part size $k$ gets the bracket $1 + x^{k} + x^{2k} + \\dots = \\frac{1}{1-x^{k}}$. Therefore\n\n$$\\sum_{n \\ge 0} p(n)x^{n} = \\frac{1}{(1-x)(1-x^{2})(1-x^{3})\\cdots}$$\n\nThe product is infinite, but to find $p(n)$ you only need the factors up to $\\frac{1}{1-x^{n}}$, since larger parts cannot fit.\n\nRestrictions are easy. Partitions using only parts $1$, $2$ and $3$: keep just those three brackets, $\\frac{1}{(1-x)(1-x^{2})(1-x^{3})}$. For $n = 10$ the count is $14$. A neat fact: this is also the number of partitions of $10$ into at most $3$ parts. To see why, draw a partition as rows of dots (a Ferrers diagram) and flip it along the diagonal: rows become columns, so \"largest part at most $3$\" becomes \"at most $3$ parts\".\n\nThe values grow fast: $p(1), \\dots, p(10)$ are $1, 2, 3, 5, 7, 11, 15, 22, 30, 42$.\n\nHow to remember it: \"one bracket per part size\". Common slip: counting $3 + 2$ and $2 + 3$ as different; that would be a composition, not a partition.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many partitions does $6$ have?",
+     "answer": "11",
+     "hint": "List by the largest part.",
+     "explain": "Largest $6$: $1$; largest $5$: $1$; largest $4$: $2$; largest $3$: $3$; largest $2$: $3$; all $1$'s: $1$. Total $11$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which product counts partitions of $n$ into parts that are all even?",
+     "choices": [
+      "$\\frac{1}{(1-x^{2})(1-x^{4})(1-x^{6})\\cdots}$",
+      "$\\frac{1}{(1-x)^{2}}$",
+      "$(1 + x^{2})(1 + x^{4})(1 + x^{6})\\cdots$",
+      "$\\frac{1}{1-x^{2}}$"
+     ],
+     "answer": 0,
+     "explain": "Each even part size $2k$ may be used any number of times, giving $\\frac{1}{1-x^{2k}}$. The product with $(1 + x^{2k})$ allows each part at most once; $\\frac{1}{1-x^{2}}$ allows only the part $2$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Distinct parts and odd parts",
+   "body": "Two kinds of partition. Distinct parts: no part is repeated, so each part size is used $0$ or $1$ times, bracket $(1 + x^{k})$. Odd parts: only odd sizes, any number of times, brackets $\\frac{1}{1-x^{k}}$ for odd $k$.\n\nCount them for $n = 6$. Distinct: $6$, $5+1$, $4+2$, $3+2+1$: four. Odd: $5+1$, $3+3$, $3+1+1+1$, $1+1+1+1+1+1$: also four. For $n = 8$ both counts are $6$; for $n = 10$ both are $10$. A coincidence? Euler proved it never fails.\n\nThe generating function proof is one line of algebra. Use $1 + x^{k} = \\frac{1 - x^{2k}}{1 - x^{k}}$:\n\n$$\\prod_{k \\ge 1}(1 + x^{k}) = \\frac{(1-x^{2})(1-x^{4})(1-x^{6})\\cdots}{(1-x)(1-x^{2})(1-x^{3})(1-x^{4})\\cdots}$$\n\nEvery even factor on top cancels the same factor underneath, leaving only the odd ones below:\n\n$$\\prod_{k \\ge 1}(1 + x^{k}) = \\frac{1}{(1-x)(1-x^{3})(1-x^{5})\\cdots}$$\n\nThe left side counts distinct-part partitions, the right side counts odd-part partitions, so the coefficients agree for every $n$.\n\nWhy it is surprising: no obvious one-to-one matching is visible, yet the algebra proves the counts are equal. (A matching does exist: split each part into pieces of equal odd size by repeatedly halving even parts, but it is much harder to find.)\n\nHow to remember it: \"$1 + x^{k}$ is a fraction, and the evens cancel\". Common slip: in a distinct-part partition, using the same part twice, such as $3 + 3$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "An explicit matching",
+     "prompt": "Turn the distinct-part partition $6 + 4 + 3$ of $13$ into an odd-part partition by repeatedly splitting even parts in half.",
+     "steps": [
+      "$6$ is even: split it into $3 + 3$.",
+      "$4$ is even: split into $2 + 2$, and each $2$ into $1 + 1$, giving $1 + 1 + 1 + 1$.",
+      "$3$ is already odd: keep it.",
+      "Result: $3 + 3 + 3 + 1 + 1 + 1 + 1$, still summing to $13$, with only odd parts. Writing each odd part's count in binary ($3$ appears $3 = 2 + 1$ times) reverses the process, which is why it is a perfect matching."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many partitions of $7$ into distinct parts are there?",
+     "answer": "5",
+     "hint": "Or count partitions of $7$ into odd parts.",
+     "explain": "$7$, $6+1$, $5+2$, $4+3$, $4+2+1$: five. Odd parts: $7$, $5+1+1$, $3+3+1$, $3+1+1+1+1$, $1 \\times 7$: also five."
+    }
+   ]
+  },
+  {
+   "heading": "4. Picking every second or third coefficient",
+   "body": "Sometimes we want only some coefficients of $A(x) = \\sum a_{n}x^{n}$, for example those with $n$ even. Substitute $x = 1$ and $x = -1$:\n\n$$A(1) = a_{0} + a_{1} + a_{2} + \\dots, \\qquad A(-1) = a_{0} - a_{1} + a_{2} - \\dots$$\n\nAdding cancels the odd terms: $a_{0} + a_{2} + a_{4} + \\dots = \\frac{A(1) + A(-1)}{2}$.\n\nWords example: strings of length $n$ from the letters A, B, C with an even number of A's. Each position contributes $x$ if it is an A and $1$ otherwise, so the generating function by number of A's is $(x + 2)^{n}$. The even part is $\\frac{3^{n} + 1^{n}}{2}$. For $n = 4$: $\\frac{81 + 1}{2} = 41$.\n\nFor every third coefficient use a cube root of unity: a number $\\omega \\ne 1$ with $\\omega^{3} = 1$. Its key property is $1 + \\omega + \\omega^{2} = 0$. Then $1^{n} + \\omega^{n} + \\omega^{2n}$ is $3$ when $3$ divides $n$ and $0$ otherwise, so\n\n$$a_{0} + a_{3} + a_{6} + \\dots = \\frac{A(1) + A(\\omega) + A(\\omega^{2})}{3}$$\n\nWith $A(x) = (1 + x)^{6}$: $1 + \\omega = -\\omega^{2}$, so $(1 + \\omega)^{6} = \\omega^{12} = 1$, and the same for $\\omega^{2}$. Hence $\\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6} = \\frac{64 + 1 + 1}{3} = 22$, and indeed $1 + 20 + 1 = 22$.\n\nHow to remember it: \"plug in the roots of unity and average\". Common slip: forgetting to divide by $2$ (or $3$) at the end.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many strings of length $5$ from the letters A, B, C, D have an even number of A's?",
+     "answer": "528",
+     "hint": "The generating function by number of A's is $(x + 3)^{5}$; average its values at $x = 1$ and $x = -1$.",
+     "explain": "$\\frac{4^{5} + 2^{5}}{2} = \\frac{1024 + 32}{2} = 528$."
+    },
+    {
+     "type": "reveal",
+     "title": "Subsets with sum divisible by 3",
+     "prompt": "How many subsets of $\\{1, 2, 3, 4, 5, 6\\}$ (including the empty set) have a sum divisible by $3$?",
+     "steps": [
+      "Generating function by sum: $A(x) = (1 + x)(1 + x^{2})\\cdots(1 + x^{6})$; we want $\\frac{A(1) + A(\\omega) + A(\\omega^{2})}{3}$.",
+      "$A(1) = 2^{6} = 64$.",
+      "The exponents $1, \\dots, 6$ give residues $1, 2, 0, 1, 2, 0$, so $A(\\omega) = \\left[(1 + \\omega)(1 + \\omega^{2})(1 + 1)\\right]^{2}$.",
+      "$(1 + \\omega)(1 + \\omega^{2}) = 1 + \\omega + \\omega^{2} + \\omega^{3} = 1$, so $A(\\omega) = 2^{2} = 4$, and likewise $A(\\omega^{2}) = 4$.",
+      "Answer: $\\frac{64 + 4 + 4}{3} = 24$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Proving identities by comparing coefficients",
+   "body": "If two expressions are equal, their coefficients are equal. So write one generating function in two ways and compare the coefficient of $x^{n}$.\n\nVandermonde again. $(1 + x)^{m}(1 + x)^{n} = (1 + x)^{m+n}$. On the right, the coefficient of $x^{k}$ is $\\binom{m+n}{k}$. On the left, $x^{k}$ arises as $x^{i}$ from the first factor times $x^{k-i}$ from the second, giving $\\sum_{i}\\binom{m}{i}\\binom{n}{k-i}$. With $m = n = k$ and symmetry:\n\n$$\\sum_{i}\\binom{n}{i}^{2} = \\binom{2n}{n}$$\n\nFor $n = 5$: $1 + 25 + 100 + 100 + 25 + 1 = 252 = \\binom{10}{5}$.\n\nAn alternating example: $(1 + x)^{n}(1 - x)^{n} = (1 - x^{2})^{n}$. Compare the coefficient of $x^{n}$: on the left it is $\\sum_{i}(-1)^{i}\\binom{n}{i}\\binom{n}{n-i} = \\sum_{i}(-1)^{i}\\binom{n}{i}^{2}$. On the right only even powers appear, so for odd $n$ it is $0$, and for even $n = 2m$ it is $(-1)^{m}\\binom{2m}{m}$. Check $n = 4$: $1 - 16 + 36 - 16 + 1 = 6 = \\binom{4}{2}$.\n\nDiagonal sums of Pascal's triangle: $\\sum_{k}\\binom{n-k}{k}$ counts compositions of $n$ into $1$'s and $2$'s (choose which $k$ of the $n - k$ parts are $2$'s), whose generating function is $\\frac{1}{1 - x - x^{2}}$. So the diagonal sums are Fibonacci numbers: $\\binom{6}{0} + \\binom{5}{1} + \\binom{4}{2} + \\binom{3}{3} = 1 + 5 + 6 + 1 = 13$.\n\nHow to remember it: \"two forms, one coefficient\". Common slip: mixing up which factor supplies which power of $x$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{i=0}^{6}(-1)^{i}\\binom{6}{i}^{2}$.",
+     "answer": "-20",
+     "hint": "It is the coefficient of $x^{6}$ in $(1 - x^{2})^{6}$.",
+     "explain": "$x^{6} = (x^{2})^{3}$, so the coefficient is $(-1)^{3}\\binom{6}{3} = -20$. Directly: $1 - 36 + 225 - 400 + 225 - 36 + 1 = -20$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Catalan numbers",
+   "body": "How many ways can $n$ pairs of brackets be correctly matched? For $n = 3$: $((()))$, $(()())$, $(())()$, $()(())$, $()()()$, so $5$. Call the count $C_{n}$, with $C_{0} = 1$. The values are $1, 1, 2, 5, 14, 42, 132, \\dots$, the Catalan numbers.\n\nRecursion. Every non-empty matched string starts with \"(\" and that bracket closes somewhere: the string is $(\\,X\\,)\\,Y$ where $X$ uses $k$ pairs and $Y$ uses $n - 1 - k$ pairs, both correctly matched. So\n\n$$C_{n} = \\sum_{k=0}^{n-1} C_{k}C_{n-1-k}$$\n\nFor $n = 4$: $C_{0}C_{3} + C_{1}C_{2} + C_{2}C_{1} + C_{3}C_{0} = 5 + 2 + 2 + 5 = 14$.\n\nGenerating function. Let $C(x) = \\sum C_{n}x^{n}$. The sum on the right is the coefficient of $x^{n-1}$ in $C(x)^{2}$, so $C(x) = 1 + xC(x)^{2}$. This is a quadratic equation in $C$:\n\n$$C(x) = \\frac{1 - \\sqrt{1 - 4x}}{2x}$$\n\n(the minus sign is the one that keeps $C(0) = 1$ finite). Expanding the square root with the binomial series gives\n\n$$C_{n} = \\frac{1}{n+1}\\binom{2n}{n}$$\n\nCheck: $C_{4} = \\frac{70}{5} = 14$ and $C_{5} = \\frac{252}{6} = 42$.\n\nThe same numbers count triangulations of a convex $(n+2)$-gon, mountain paths of $2n$ up and down steps that never go below the start, and many other things. How to remember it: \"split at the first return\". Common slip: using $\\binom{2n}{n}$ without dividing by $n + 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $C_{6}$.",
+     "answer": "132",
+     "hint": "$\\frac{1}{7}\\binom{12}{6}$.",
+     "explain": "$\\frac{924}{7} = 132$."
+    },
+    {
+     "type": "mcq",
+     "q": "In how many ways can a convex hexagon be cut into triangles by non-crossing diagonals?",
+     "choices": [
+      "$5$",
+      "$14$",
+      "$42$",
+      "$20$"
+     ],
+     "answer": 1,
+     "explain": "A convex $(n+2)$-gon has $C_{n}$ triangulations; a hexagon has $n = 4$, so $C_{4} = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Probability generating functions",
+   "body": "For a random whole number $X$, put the probability of each value into a generating function:\n\n$$P(x) = \\sum_{n} \\Pr(X = n)\\,x^{n}$$\n\nA fair die has $P(x) = \\frac{1}{6}(x + x^{2} + \\dots + x^{6})$. Three facts make this useful.\n\n1. $P(1) = 1$, since the probabilities add to $1$.\n2. Sums of independent variables multiply: the total of two dice has generating function $P(x)^{2}$. This is the dice product from Generating functions I, divided by $36$.\n3. The expected value is $P'(1)$, the derivative at $x = 1$. Differentiating $\\sum p_{n}x^{n}$ gives $\\sum n p_{n}x^{n-1}$, and at $x = 1$ that is $\\sum n p_{n}$, the average.\n\nFor one die, $P'(x) = \\frac{1}{6}(1 + 2x + \\dots + 6x^{5})$, so $P'(1) = \\frac{21}{6} = 3.5$. For two dice, $\\frac{d}{dx}P(x)^{2} = 2P(x)P'(x)$, which at $1$ is $2 \\times 1 \\times 3.5 = 7$: expected values of independent sums add.\n\nA famous curiosity: the factors of $x + x^{2} + \\dots + x^{6}$ can be regrouped to give two different dice, with faces $1, 2, 2, 3, 3, 4$ and $1, 3, 4, 5, 6, 8$, whose sum has exactly the same distribution as two ordinary dice. The generating function shows that these are the only such pair with positive faces.\n\nGeometric waiting: the number of flips $X$ until the first head has $P(x) = \\frac{x/2}{1 - x/2} = \\frac{x}{2 - x}$. Then $P'(x) = \\frac{2}{(2-x)^{2}}$ and $P'(1) = 2$, matching the Markov chain answer.\n\nHow to remember it: \"multiply for sums, differentiate for averages\". Common slip: forgetting that $P(1) = 1$; if your $P(1)$ is not $1$, a probability is missing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A spinner shows $1$, $2$ or $4$ with probabilities $\\frac{1}{2}$, $\\frac{1}{4}$, $\\frac{1}{4}$. Using $P(x) = \\frac{1}{2}x + \\frac{1}{4}x^{2} + \\frac{1}{4}x^{4}$, find the expected value $P'(1)$.",
+     "answer": "2",
+     "hint": "$P'(x) = \\frac{1}{2} + \\frac{1}{2}x + x^{3}$.",
+     "explain": "$P'(1) = \\frac{1}{2} + \\frac{1}{2} + 1 = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where these tools appear:\n\nAMC 12 and AIME: partition counts with restricted parts (often small enough to list, but the product organises the list), subsets with a sum divisible by $3$ or $5$, binomial sums over every third index, Catalan-number counts disguised as paths, bracketings or triangulations, and dice-sum probabilities. The roots-of-unity filter turns a long case analysis into three evaluations.\n\nOlympiad: Euler-type identities between partition counts, proofs that two counts agree, and the famous style of problem \"how many $p$-element subsets of $\\{1, \\dots, 2p\\}$ have a sum divisible by $p$\", which is solved with $p$-th roots of unity (IMO 1995 Problem 6 is the classic). Writing a proof requires stating the generating function, explaining why it counts the right objects, and doing the algebra carefully.\n\nWorked mini-example, a level up from section 4: subsets of $\\{1, \\dots, 9\\}$ with sum divisible by $3$. Each residue appears three times, so $A(\\omega) = \\left[(1 + \\omega)(1 + \\omega^{2}) \\times 2\\right]^{3} = 2^{3} = 8$, and the same for $\\omega^{2}$. The count is $\\frac{512 + 8 + 8}{3} = 176$.\n\nChecklist:\n1. Partitions: one bracket per part size; distinct means $(1 + x^{k})$.\n2. Every $m$-th coefficient: average $A$ over the $m$-th roots of unity.\n3. Identities: compute one coefficient of one product in two ways.\n4. Recursions that split into two smaller pieces: expect $C(x) = 1 + xC(x)^{2}$.\n5. Probability: multiply for sums; $P'(1)$ for the mean.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$.",
+     "answer": "170",
+     "hint": "Use $\\frac{2^{9} + (1 + \\omega)^{9} + (1 + \\omega^{2})^{9}}{3}$, with $1 + \\omega = -\\omega^{2}$.",
+     "explain": "$(1 + \\omega)^{9} = (-\\omega^{2})^{9} = -1$ and likewise for $\\omega^{2}$, so the sum is $\\frac{512 - 2}{3} = 170$. Directly: $1 + 84 + 84 + 1 = 170$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating 3 + 2 and 2 + 3 as different partitions; order never matters in a partition.",
+  "Using $\\frac{1}{1-x^{k}}$ (unlimited) when parts must be distinct, which needs $1 + x^{k}$.",
+  "Forgetting to divide by 2 or 3 at the end of a roots-of-unity filter.",
+  "Writing $C_{n} = \\binom{2n}{n}$ instead of $\\frac{1}{n+1}\\binom{2n}{n}$.",
+  "Forgetting that a probability generating function must equal 1 at x = 1."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List the partitions of $5$ and check $p(5) = 7$.",
+   "solution": "$5$; $4+1$; $3+2$; $3+1+1$; $2+2+1$; $2+1+1+1$; $1+1+1+1+1$. That is $7$.",
+   "steps": [
+    "Order by the largest part.",
+    "Within each, list the rest in decreasing order.",
+    "Count: $7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many strings of length $4$ from A, B, C contain an even number of A's?",
+   "solution": "The generating function by number of A's is $(x + 2)^{4}$. Even part: $\\frac{3^{4} + 1^{4}}{2} = \\frac{82}{2} = 41$.",
+   "steps": [
+    "$x$ for an A, $2$ for B or C.",
+    "Evaluate at $x = 1$ and $x = -1$: $81$ and $1$.",
+    "Average: $41$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Count the partitions of $10$ that use only parts $1$, $2$ and $3$.",
+   "solution": "Coefficient of $x^{10}$ in $\\frac{1}{(1-x)(1-x^{2})(1-x^{3})}$. By the number $t$ of $3$'s: $t = 0$ leaves $10$ for $1$'s and $2$'s, $6$ ways; $t = 1$ leaves $7$, $4$ ways; $t = 2$ leaves $4$, $3$ ways; $t = 3$ leaves $1$, $1$ way. Total $14$.",
+   "steps": [
+    "Brackets for parts $1$, $2$, $3$.",
+    "Split on the number of $3$'s.",
+    "For remainder $r$, there are $\\lfloor r/2 \\rfloor + 1$ ways with $1$'s and $2$'s.",
+    "$6 + 4 + 3 + 1 = 14$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Verify Euler's theorem for $n = 8$.",
+   "solution": "Distinct parts: $8$, $7+1$, $6+2$, $5+3$, $5+2+1$, $4+3+1$: six. Odd parts: $7+1$, $5+3$, $5+1+1+1$, $3+3+1+1$, $3+1+1+1+1+1$, $1 \\times 8$: six.",
+   "steps": [
+    "List distinct-part partitions.",
+    "List odd-part partitions.",
+    "Both counts are $6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6}$ with a roots-of-unity filter.",
+   "solution": "$\\frac{(1+1)^{6} + (1+\\omega)^{6} + (1+\\omega^{2})^{6}}{3}$. Since $1 + \\omega = -\\omega^{2}$, $(1 + \\omega)^{6} = \\omega^{12} = 1$; similarly the third term is $1$. Result $\\frac{66}{3} = 22$.",
+   "steps": [
+    "Write the filter.",
+    "Use $1 + \\omega = -\\omega^{2}$.",
+    "$\\frac{64 + 1 + 1}{3} = 22$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $C_{5}$ from the recursion and from the formula.",
+   "solution": "Recursion: $C_{0}C_{4} + C_{1}C_{3} + C_{2}C_{2} + C_{3}C_{1} + C_{4}C_{0} = 14 + 5 + 4 + 5 + 14 = 42$. Formula: $\\frac{1}{6}\\binom{10}{5} = \\frac{252}{6} = 42$.",
+   "steps": [
+    "Split at the first return.",
+    "Sum $C_{k}C_{4-k}$.",
+    "Check with $\\frac{1}{n+1}\\binom{2n}{n}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show $\\sum_{k}\\binom{n-k}{k} = F_{n+1}$ and check $n = 7$.",
+   "solution": "Compositions of $n$ into $1$'s and $2$'s with $k$ twos have $n - k$ parts, of which we choose the $k$ twos: $\\binom{n-k}{k}$. Their generating function is $\\frac{1}{1 - x - x^{2}}$, whose coefficients are $F_{n+1}$. For $n = 7$: $1 + 6 + 10 + 4 = 21 = F_{8}$.",
+   "steps": [
+    "Interpret each term as compositions with $k$ twos.",
+    "Generating function $\\frac{1}{1-x-x^{2}}$.",
+    "Coefficients are $F_{n+1}$.",
+    "$n = 7$: $21$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Two dice have faces $1, 2, 2, 3, 3, 4$ and $1, 3, 4, 5, 6, 8$. Show their total has the same distribution as two ordinary dice.",
+   "solution": "Write $x + \\dots + x^{6} = x(1+x)(1+x+x^{2})(1-x+x^{2})$. Two ordinary dice give the square. Regroup as $x(1+x)(1+x+x^{2}) = x + 2x^{2} + 2x^{3} + x^{4}$ and $x(1+x)(1+x+x^{2})(1-x+x^{2})^{2} = x + x^{3} + x^{4} + x^{5} + x^{6} + x^{8}$. The product is unchanged, so the totals have the same distribution.",
+   "steps": [
+    "Factor the die polynomial.",
+    "Same factors, regrouped.",
+    "Read off the faces.",
+    "Equal products mean equal distributions."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many subsets of $\\{1, 2, \\dots, 9\\}$ have a sum divisible by $3$?",
+   "solution": "With $A(x) = \\prod_{k=1}^{9}(1 + x^{k})$, the count is $\\frac{A(1) + A(\\omega) + A(\\omega^{2})}{3}$. Each residue appears three times, and $(1 + \\omega)(1 + \\omega^{2}) = 1$, so $A(\\omega) = (1 \\times 2)^{3} = 8$, likewise $A(\\omega^{2}) = 8$. Count: $\\frac{512 + 16}{3} = 176$.",
+   "steps": [
+    "Generating function by sum.",
+    "Group by residue mod $3$.",
+    "$(1 + \\omega)(1 + \\omega^{2}) = 1$.",
+    "$\\frac{528}{3} = 176$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\sum_{i=0}^{n}(-1)^{i}\\binom{n}{i}^{2}$ is $0$ for odd $n$, and find it for $n = 8$.",
+   "solution": "It is the coefficient of $x^{n}$ in $(1 + x)^{n}(1 - x)^{n} = (1 - x^{2})^{n}$. That polynomial has only even powers, so for odd $n$ the coefficient is $0$. For $n = 8$: $x^{8} = (x^{2})^{4}$, coefficient $(-1)^{4}\\binom{8}{4} = 70$.",
+   "steps": [
+    "Recognise the sum as a coefficient of a product.",
+    "$(1 + x)(1 - x) = 1 - x^{2}$.",
+    "Only even powers survive.",
+    "$n = 8$: $70$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $p(7)$.",
+   "a": "Partitions of $7$ by largest part $7, 6, 5, 4, 3, 2, 1$: $1 + 1 + 2 + 3 + 4 + 3 + 1 = 15$. So $p(7) = 15$.",
+   "hint": "List by largest part."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many partitions of $6$ into odd parts are there?",
+   "a": "$5+1$, $3+3$, $3+1+1+1$, $1 \\times 6$: four, matching the four distinct-part partitions."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $C_{3}$ and list the bracket strings.",
+   "a": "$5$: $((()))$, $(()())$, $(())()$, $()(())$, $()()()$."
+  },
+  {
+   "level": "Core",
+   "q": "Write the generating function for partitions into distinct odd parts.",
+   "a": "$(1 + x)(1 + x^{3})(1 + x^{5})\\cdots$."
+  },
+  {
+   "level": "Core",
+   "q": "How many partitions of $10$ into distinct parts are there?",
+   "a": "$10$: $10$, $9+1$, $8+2$, $7+3$, $7+2+1$, $6+4$, $6+3+1$, $5+4+1$, $5+3+2$, $4+3+2+1$.",
+   "hint": "List by largest part."
+  },
+  {
+   "level": "Core",
+   "q": "Find the expected value of the total of three fair dice using generating functions.",
+   "a": "$\\frac{d}{dx}P(x)^{3} = 3P(x)^{2}P'(x)$, which at $x = 1$ is $3 \\times 3.5 = 10.5$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9}$.",
+   "a": "$\\frac{2^{10} + (1+\\omega)^{10} + (1+\\omega^{2})^{10}}{3}$. $(1 + \\omega)^{10} = \\omega^{20} = \\omega^{2}$ and $(1 + \\omega^{2})^{10} = \\omega^{10} = \\omega$, which add to $-1$. So $\\frac{1023}{3} = 341$. Directly $1 + 120 + 210 + 10 = 341$.",
+   "hint": "$1 + \\omega = -\\omega^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many subsets of $\\{1, \\dots, 6\\}$ have a sum divisible by $3$?",
+   "a": "$\\frac{64 + 4 + 4}{3} = 24$.",
+   "hint": "Each residue appears twice."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many strings of length $6$ from A, B, C have an even number of A's and an even number of B's?",
+   "a": "Use $(x + y + 1)^{6}$ and average over $x, y = \\pm 1$: $\\frac{3^{6} + 1 + 1 + (-1)^{6}}{4} = \\frac{732}{4} = 183$.",
+   "hint": "Filter in $x$ and in $y$ separately."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $C_{7}$.",
+   "a": "$\\frac{1}{8}\\binom{14}{7} = \\frac{3432}{8} = 429$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that partitions of $n$ with no part repeated more than once (distinct parts) are equinumerous with partitions in which no part is divisible by $2$, and generalise: partitions with no part repeated $3$ or more times match partitions with no part divisible by $3$. Check $n = 6$ for the generalisation.",
+   "a": "$1 + x^{k} + x^{2k} = \\frac{1 - x^{3k}}{1 - x^{k}}$; the factors $1 - x^{3k}$ cancel the denominators with index divisible by $3$. For $n = 6$: parts used at most twice: $6$, $5+1$, $4+2$, $4+1+1$, $3+3$, $3+2+1$, $2+2+1+1$: seven. Parts not divisible by $3$: $5+1$, $4+2$, $4+1+1$, $2+2+2$, $2+2+1+1$, $2+1+1+1+1$, $1 \\times 6$: seven.",
+   "hint": "Write each bracket as a fraction."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many subsets of $\\{1, 2, \\dots, 10\\}$ have a sum divisible by $5$?",
+   "a": "Use fifth roots of unity $\\zeta$. Each residue mod $5$ appears twice, and $\\prod_{r=0}^{4}(1 + \\zeta^{r}) = 2$ for a primitive $\\zeta$ (put $x = -1$ in $\\prod (x - \\zeta^{r}) = x^{5} - 1$). So $A(\\zeta^{j}) = 2^{2} = 4$ for $j = 1, 2, 3, 4$, and the count is $\\frac{1024 + 4 \\times 4}{5} = 208$.",
+   "hint": "Compute $\\prod_{r}(1 + \\zeta^{r})$ from $x^{5} - 1$."
+  }
+ ]
+}

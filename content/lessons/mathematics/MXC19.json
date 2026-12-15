@@ -1,0 +1,362 @@
+{
+ "unit": "MXC19",
+ "title": "Sets and logic",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Read and write $x \\in A$, $A \\subseteq B$, $A \\cup B$, $A \\cap B$, $\\overline{A}$ and $\\emptyset$",
+  "Explain why a set with $n$ elements has $2^{n}$ subsets",
+  "Prove $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$ by chasing elements",
+  "Count 'exactly one' and 'none' regions in a three-set Venn diagram",
+  "Know that $P \\Rightarrow Q$ is equivalent to its contrapositive but not to its converse",
+  "Negate statements with 'for all' and 'there exists' correctly"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "Every proof you will write in olympiad mathematics is made of two ingredients: objects collected into sets, and statements joined by logic. This unit makes both precise. You need nothing new beyond comfort with whole numbers and the inclusion-exclusion idea from the counting units.\n\nA set is a collection of objects, called its elements, where order and repetition do not matter. We write sets with curly brackets: $A = \\{2, 4, 6\\}$. We write $4 \\in A$ (\"$4$ is an element of $A$\") and $5 \\notin A$. The set $\\{2, 4, 6\\}$ is the same as $\\{6, 2, 4, 4\\}$. The empty set, with no elements, is written $\\emptyset$. The number of elements of a finite set $A$ is written $|A|$, so $|\\{2, 4, 6\\}| = 3$.\n\nA statement is a sentence that is either true or false, such as \"$7$ is prime\" (true) or \"$10 < 3$\" (false). \"Is $x$ big?\" is not a statement.\n\nWhy bother with all this formality? Because the most common reason a clever contest solution loses marks is a logical slip: proving the converse instead of the statement, negating \"for all\" wrongly, or forgetting the empty set. Ten minutes on these rules saves many points later. Each section below gives one rule, a small example and a quick check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $A = \\{1, 3, 3, 5, 7, 7, 7\\}$. What is $|A|$?",
+     "answer": "4",
+     "hint": "Repeated elements count once.",
+     "explain": "$A = \\{1, 3, 5, 7\\}$, so $|A| = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Subsets and the power set",
+   "body": "We say $A$ is a subset of $B$, written $A \\subseteq B$, if every element of $A$ is also in $B$. So $\\{1, 3\\} \\subseteq \\{1, 2, 3\\}$, and every set is a subset of itself. The empty set is a subset of every set, because there is no element of $\\emptyset$ that could fail to be in $B$. (A statement about \"every element\" of an empty collection is automatically true; logicians call this vacuously true.)\n\nHow many subsets does a set with $n$ elements have? Build a subset by going through the elements one at a time and deciding \"in\" or \"out\". That is $2$ choices for each of $n$ elements:\n\n$$\\text{number of subsets} = 2^{n}$$\n\nIllustration: $\\{a, b, c\\}$ has $2^{3} = 8$ subsets: $\\emptyset$, $\\{a\\}$, $\\{b\\}$, $\\{c\\}$, $\\{a, b\\}$, $\\{a, c\\}$, $\\{b, c\\}$, $\\{a, b, c\\}$. The collection of all subsets of $S$ is called the power set, written $\\mathcal{P}(S)$.\n\nThe \"in or out\" idea handles conditions easily. Subsets of $\\{1, 2, \\dots, 6\\}$ that contain $1$ but not $2$: the choice for $1$ and $2$ is forced, the other $4$ elements are free, so $2^{4} = 16$. Two sets are equal exactly when each is a subset of the other; that is how equality of sets is usually proved.\n\nCommon slip: confusing $\\in$ and $\\subseteq$. We have $1 \\in \\{1, 2\\}$ but $\\{1\\} \\subseteq \\{1, 2\\}$; and $\\{1\\} \\in \\{1, 2\\}$ is false.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many subsets of $\\{1, 2, 3, 4, 5, 6\\}$ contain $1$ but do not contain $2$?",
+     "answer": "16",
+     "hint": "Two elements are decided; the rest are free.",
+     "explain": "$4$ free elements give $2^{4} = 16$."
+    },
+    {
+     "type": "mcq",
+     "q": "Let $S = \\{1, 2\\}$. Which statement is FALSE?",
+     "choices": [
+      "$\\emptyset \\subseteq S$",
+      "$\\{2\\} \\subseteq S$",
+      "$2 \\in S$",
+      "$\\{1\\} \\in S$"
+     ],
+     "answer": 3,
+     "explain": "The elements of $S$ are the numbers $1$ and $2$, not the set $\\{1\\}$. So $\\{1\\} \\in S$ is false, while $\\{1\\} \\subseteq S$ would be true."
+    }
+   ]
+  },
+  {
+   "heading": "3. Union, intersection, complement and De Morgan's laws",
+   "body": "Three basic operations, each with a picture in a Venn diagram:\n\n- Union $A \\cup B$: elements in $A$ or in $B$ (or both).\n- Intersection $A \\cap B$: elements in both $A$ and $B$.\n- Complement $\\overline{A}$: elements of the universe $U$ that are not in $A$. The difference $A \\setminus B$ means elements of $A$ not in $B$.\n\nIllustration with $U = \\{1, 2, \\dots, 10\\}$, $A$ the even numbers, $B$ the multiples of $3$: $A \\cap B = \\{6\\}$, $A \\cup B = \\{2, 3, 4, 6, 8, 9, 10\\}$, $\\overline{A} = \\{1, 3, 5, 7, 9\\}$.\n\nDe Morgan's laws describe the complement of a union and of an intersection:\n\n$$\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}, \\qquad \\overline{A \\cap B} = \\overline{A} \\cup \\overline{B}$$\n\nIn words: \"not (in $A$ or in $B$)\" means \"not in $A$ and not in $B$\". The complement swaps $\\cup$ and $\\cap$. Check with the example: $\\overline{A \\cup B} = \\{1, 5, 7\\}$, and $\\overline{A} \\cap \\overline{B} = \\{1, 3, 5, 7, 9\\} \\cap \\{1, 2, 4, 5, 7, 8, 10\\} = \\{1, 5, 7\\}$.\n\nHow to prove a set identity: take an element of the left side and show it is in the right side, then the other way round. This \"element chasing\" is the standard method.\n\nCommon slip: writing $\\overline{A \\cup B} = \\overline{A} \\cup \\overline{B}$. Test it on the example: the right side would contain $3$, which is in $B$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Proving De Morgan's first law",
+     "prompt": "Prove that $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$.",
+     "steps": [
+      "Take $x \\in \\overline{A \\cup B}$. Then $x$ is not in $A \\cup B$, so $x \\notin A$ and $x \\notin B$.",
+      "So $x \\in \\overline{A}$ and $x \\in \\overline{B}$, that is $x \\in \\overline{A} \\cap \\overline{B}$.",
+      "Conversely, if $x \\in \\overline{A} \\cap \\overline{B}$, then $x \\notin A$ and $x \\notin B$, so $x \\notin A \\cup B$.",
+      "Each side is a subset of the other, so they are equal."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "With $U = \\{1, \\dots, 10\\}$, $A = \\{1, 2, 3, 4\\}$ and $B = \\{3, 4, 5, 6\\}$, what is $\\overline{A \\cap B}$?",
+     "choices": [
+      "$\\{3, 4\\}$",
+      "$\\{1, 2, 5, 6, 7, 8, 9, 10\\}$",
+      "$\\{7, 8, 9, 10\\}$",
+      "$\\{1, 2, 5, 6\\}$"
+     ],
+     "answer": 1,
+     "explain": "$A \\cap B = \\{3, 4\\}$, and its complement is everything else in $U$: $\\{1, 2, 5, 6, 7, 8, 9, 10\\}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting with Venn diagrams",
+   "body": "For two sets, $|A \\cup B| = |A| + |B| - |A \\cap B|$. For three sets:\n\n$$|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$$\n\nWhy the $+$ at the end? An element in all three sets is added $3$ times, subtracted $3$ times, so it must be added back once.\n\nIllustration: of $100$ students, $45$ study maths, $40$ physics, $35$ chemistry; $15$ study maths and physics, $12$ maths and chemistry, $10$ physics and chemistry, and $5$ study all three. Then at least one subject: $120 - 37 + 5 = 88$, and none: $100 - 88 = 12$.\n\nContest problems often ask for \"exactly one\" or \"exactly two\". Fill the Venn diagram from the inside out: the centre first ($5$), then each \"exactly two\" region (pair minus centre: $10$, $7$, $5$), then each \"exactly one\" region. Or use formulas, where $s_{1}$ is the sum of single sizes, $s_{2}$ the sum of pair sizes and $s_{3}$ the triple size:\n\n$$\\text{exactly two} = s_{2} - 3s_{3}, \\qquad \\text{exactly one} = s_{1} - 2s_{2} + 3s_{3}$$\n\nHere: exactly two $= 37 - 15 = 22$, exactly one $= 120 - 74 + 15 = 61$. Check: $61 + 22 + 5 = 88$.\n\nCommon slip: treating \"$15$ study maths and physics\" as \"exactly maths and physics\". The pair count includes the $5$ who study all three.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the survey above ($s_{1} = 120$, $s_{2} = 37$, $s_{3} = 5$, $100$ students), how many students study exactly one subject?",
+     "answer": "61",
+     "hint": "Use $s_{1} - 2s_{2} + 3s_{3}$.",
+     "explain": "$120 - 74 + 15 = 61$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Statements, connectives and truth tables",
+   "body": "Statements can be combined with connectives. If $P$ and $Q$ are statements:\n\n- $\\neg P$ (\"not $P$\") is true exactly when $P$ is false.\n- $P \\land Q$ (\"$P$ and $Q$\") is true only when both are true.\n- $P \\lor Q$ (\"$P$ or $Q$\") is true when at least one is true. In maths, \"or\" is inclusive: both may hold.\n\nA truth table lists every combination of truth values. With $n$ basic statements there are $2^{n}$ rows, the same count as subsets, and for the same reason: each statement is either true or false.\n\nIllustration: $\\neg(P \\land Q)$ and $\\neg P \\lor \\neg Q$ have the same column:\n\n$$\\begin{array}{cc|cc} P & Q & \\neg(P \\land Q) & \\neg P \\lor \\neg Q \\\\ \\hline T & T & F & F \\\\ T & F & T & T \\\\ F & T & T & T \\\\ F & F & T & T \\end{array}$$\n\nSo they are logically equivalent. This is De Morgan's law again, in logic form: sets and logic are two views of the same rules, with $\\cup$ as \"or\", $\\cap$ as \"and\", and complement as \"not\".\n\nWhy it matters: when a contest problem gives conditions like \"not both\", translating to \"at least one fails\" usually makes the casework clear.\n\nCommon slip: reading \"or\" as \"exactly one\". The statement \"$n$ is even or $n$ is a multiple of $3$\" is true for $n = 6$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many rows does a truth table with $4$ basic statements have?",
+     "answer": "16",
+     "hint": "Each statement is true or false.",
+     "explain": "$2^{4} = 16$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Implication, converse and contrapositive",
+   "body": "The statement $P \\Rightarrow Q$ (\"if $P$ then $Q$\") is false in exactly one case: $P$ true and $Q$ false. If $P$ is false, the implication makes no promise, so it counts as true. \"If $n$ is a multiple of $4$, then $n$ is even\" is true; the case $n = 6$ (not a multiple of $4$, even) does not break it.\n\nFrom $P \\Rightarrow Q$ we can form:\n\n- the converse $Q \\Rightarrow P$,\n- the contrapositive $\\neg Q \\Rightarrow \\neg P$.\n\n$$P \\Rightarrow Q \\quad \\text{is equivalent to} \\quad \\neg Q \\Rightarrow \\neg P$$\n\nThe contrapositive is always equivalent: both are false exactly when $P$ is true and $Q$ is false. The converse is a different statement. \"If $n$ is even then $n$ is a multiple of $4$\" is false ($n = 6$).\n\nIllustration of proof by contrapositive: claim \"if $n^{2}$ is even, then $n$ is even\". Directly this is awkward. Contrapositive: \"if $n$ is odd, then $n^{2}$ is odd\". Easy: $n = 2k + 1$ gives $n^{2} = 4k^{2} + 4k + 1 = 2(2k^{2} + 2k) + 1$, which is odd.\n\n\"$P$ if and only if $Q$\", written $P \\iff Q$, means both $P \\Rightarrow Q$ and $Q \\Rightarrow P$. To prove an \"if and only if\" you must prove two directions.\n\nCommon slip: proving the converse by accident. Before writing, say out loud what you assume and what you must reach.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is equivalent to 'If a triangle is equilateral, then it is isosceles'?",
+     "choices": [
+      "If a triangle is isosceles, then it is equilateral",
+      "If a triangle is not equilateral, then it is not isosceles",
+      "If a triangle is not isosceles, then it is not equilateral",
+      "A triangle is equilateral and isosceles"
+     ],
+     "answer": 2,
+     "explain": "The contrapositive $\\neg Q \\Rightarrow \\neg P$ is equivalent. The first choice is the converse and the second is the inverse; both are false (think of a triangle with sides $5$, $5$, $3$)."
+    },
+    {
+     "type": "reveal",
+     "title": "Truth table count",
+     "prompt": "For how many of the $8$ rows of truth values of $P, Q, R$ is $(P \\Rightarrow Q) \\land (Q \\Rightarrow R)$ true?",
+     "steps": [
+      "The statement fails if $P$ is true and $Q$ false, or if $Q$ is true and $R$ false.",
+      "If $Q$ is true, we need $R$ true; $P$ is free: rows $FTT$, $TTT$.",
+      "If $Q$ is false, we need $P$ false; $R$ is free: rows $FFF$, $FFT$.",
+      "Total: $4$ rows. They are exactly the 'monotone' patterns $FFF, FFT, FTT, TTT$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Quantifiers and negation",
+   "body": "Many statements talk about all objects or some object. We use quantifiers:\n\n- $\\forall x$ (\"for all $x$\"), as in \"$\\forall n, \\; n^{2} \\ge 0$\".\n- $\\exists x$ (\"there exists $x$\"), as in \"$\\exists n$ with $n^{2} = 49$\".\n\nThe key skill is negation. To deny \"every swan is white\" you do not need all swans to be non-white; you need just one non-white swan. To deny \"some number is negative and even\", you must show that every number fails it. In symbols:\n\n$$\\neg(\\forall x \\; P(x)) \\equiv \\exists x \\; \\neg P(x), \\qquad \\neg(\\exists x \\; P(x)) \\equiv \\forall x \\; \\neg P(x)$$\n\nThe rule: swap $\\forall$ and $\\exists$, then negate the inside, using De Morgan for \"and\" and \"or\", and remembering that the negation of $P \\Rightarrow Q$ is $P \\land \\neg Q$.\n\nIllustration: the statement \"for every whole number $n$, $n^{2} + n + 41$ is prime\" is false. Its negation is \"there is a whole number $n$ with $n^{2} + n + 41$ not prime\", and $n = 40$ gives $1681 = 41^{2}$. One counterexample is enough to destroy a \"for all\" statement, no matter how many cases worked (here $n = 0$ to $39$ all give primes).\n\nOrder of quantifiers matters: \"every student has a friend\" ($\\forall s \\, \\exists f$) is not the same as \"there is a person who is everyone's friend\" ($\\exists f \\, \\forall s$).\n\nCommon slip: negating \"all are\" as \"all are not\". The correct negation is \"some is not\".",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the negation of 'Every prime number greater than $2$ is odd'?",
+     "choices": [
+      "Every prime number greater than $2$ is even",
+      "No prime number greater than $2$ is odd",
+      "Some prime number greater than $2$ is not odd",
+      "Some prime number is $2$"
+     ],
+     "answer": 2,
+     "explain": "Swap 'every' for 'some' and negate the inside: some prime greater than $2$ is not odd. (The original is true, so the negation is false.)"
+    },
+    {
+     "type": "check",
+     "q": "Find the smallest whole number $n \\ge 0$ for which $n^{2} + n + 41$ is NOT prime.",
+     "answer": "40",
+     "hint": "Try $n = 40$, and trust that $0$ to $39$ give primes (or check a few).",
+     "explain": "$40^{2} + 40 + 41 = 1681 = 41^{2}$, and every $n$ from $0$ to $39$ gives a prime."
+    }
+   ]
+  },
+  {
+   "heading": "8. Proof by contradiction and logic puzzles",
+   "body": "In a proof by contradiction you assume the statement is false and deduce something impossible. Since a true chain of reasoning cannot reach a false conclusion, the assumption must be wrong.\n\nIllustration: there is no largest whole number. Suppose $N$ were the largest. Then $N + 1$ is a whole number bigger than $N$, a contradiction. The same pattern proves that there are infinitely many primes and that $\\sqrt{2}$ is irrational (next unit).\n\nLogic puzzles train exactly this thinking. On an island, knights always tell the truth and knaves always lie. Method: try each case and look for contradictions, or write each statement as \"speaker is a knight $\\iff$ statement is true\".\n\nExample: $A$ says \"At least one of us two is a knave.\" If $A$ were a knave, the statement would be true (since $A$ is a knave), but knaves cannot say true things. Contradiction. So $A$ is a knight, the statement is true, and therefore $B$ is a knave.\n\nA harder example: $A$ says \"$B$ is a knave.\" $B$ says \"$A$ and $C$ are the same type.\" Case $A$ knight: then $B$ is a knave, so $A$ and $C$ differ, so $C$ is a knave. Case $A$ knave: then $B$ is a knight, so $A$ and $C$ are the same, so $C$ is a knave. We cannot tell who $A$ is, but $C$ is a knave either way. This \"both cases give the same answer\" pattern is very common in contest logic problems.\n\nCommon slip: stopping after finding one consistent case. You must check that the other cases really fail, or say that the answer is the same in all of them.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A knave's claim",
+     "prompt": "$A$ says: 'We are both knaves.' What are $A$ and $B$?",
+     "steps": [
+      "If $A$ were a knight, the statement would be true, so $A$ would be a knave. Impossible.",
+      "So $A$ is a knave and the statement is false.",
+      "'Both are knaves' is false while $A$ is a knave, so $B$ is not a knave.",
+      "Answer: $A$ is a knave and $B$ is a knight."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Confusing $\\in$ (is an element of) with $\\subseteq$ (is a subset of).",
+  "Writing $\\overline{A \\cup B} = \\overline{A} \\cup \\overline{B}$; the complement swaps union and intersection.",
+  "Treating a pair count in a Venn problem as 'exactly those two', forgetting the people in all three sets.",
+  "Proving the converse of a statement instead of the statement itself, or treating them as equivalent.",
+  "Negating 'all are' as 'all are not' instead of 'at least one is not'.",
+  "Forgetting that the empty set is a subset of every set, so it is counted among the subsets."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List all subsets of $\\{x, y, z\\}$ and check the count against $2^{n}$.",
+   "solution": "$\\emptyset$, $\\{x\\}$, $\\{y\\}$, $\\{z\\}$, $\\{x, y\\}$, $\\{x, z\\}$, $\\{y, z\\}$, $\\{x, y, z\\}$. That is $8 = 2^{3}$ subsets.",
+   "steps": [
+    "Size $0$: $1$ subset; size $1$: $3$.",
+    "Size $2$: $3$; size $3$: $1$.",
+    "Total $8 = 2^{3}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "With $U = \\{1, \\dots, 12\\}$, $A$ the even numbers and $B$ the multiples of $3$, find $|A \\cup B|$ and $|\\overline{A} \\cap \\overline{B}|$.",
+   "solution": "$|A| = 6$, $|B| = 4$, $A \\cap B = \\{6, 12\\}$. So $|A \\cup B| = 6 + 4 - 2 = 8$. By De Morgan, $\\overline{A} \\cap \\overline{B} = \\overline{A \\cup B}$, which has $12 - 8 = 4$ elements: $\\{1, 5, 7, 11\\}$.",
+   "steps": [
+    "$|A| = 6$, $|B| = 4$, $|A \\cap B| = 2$.",
+    "$|A \\cup B| = 8$.",
+    "De Morgan: complement of the union, $4$ elements."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Of $100$ students, $45$ study maths, $40$ physics, $35$ chemistry; $15$ maths and physics, $12$ maths and chemistry, $10$ physics and chemistry; $5$ all three. How many study none?",
+   "solution": "$|M \\cup P \\cup C| = 45 + 40 + 35 - 15 - 12 - 10 + 5 = 88$. So $100 - 88 = 12$ study none.",
+   "steps": [
+    "Add singles: $120$.",
+    "Subtract pairs: $37$.",
+    "Add triple: $5$, union $88$.",
+    "None: $12$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show with a truth table that $P \\Rightarrow Q$ is equivalent to $\\neg P \\lor Q$.",
+   "solution": "Rows $(P, Q)$: $(T, T)$ gives $T$ and $T$; $(T, F)$ gives $F$ and $F$; $(F, T)$ gives $T$ and $T$; $(F, F)$ gives $T$ and $T$. The columns agree, so the statements are equivalent.",
+   "steps": [
+    "List the $4$ rows.",
+    "$P \\Rightarrow Q$ is false only in row $(T, F)$.",
+    "$\\neg P \\lor Q$ is false only when $P$ is true and $Q$ false.",
+    "Same column."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove: if $n^{2}$ is a multiple of $3$, then $n$ is a multiple of $3$.",
+   "solution": "Contrapositive: if $n$ is not a multiple of $3$, then $n = 3k + 1$ or $n = 3k + 2$. Then $n^{2} = 9k^{2} + 6k + 1$ or $9k^{2} + 12k + 4 = 3(3k^{2} + 4k + 1) + 1$, both leaving remainder $1$ on division by $3$. So $n^{2}$ is not a multiple of $3$.",
+   "steps": [
+    "Switch to the contrapositive.",
+    "Write $n = 3k + 1$ or $3k + 2$.",
+    "Square: remainder $1$ in both cases."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Sets $A$, $B$, $C$ have $|A| = 25$, $|B| = 20$, $|C| = 15$, pairwise intersections $8$, $7$, $6$, and $|A \\cap B \\cap C| = 3$. Find $|A \\cup B \\cup C|$ and the number of elements in exactly two of the sets.",
+   "solution": "Union: $60 - 21 + 3 = 42$. Exactly two: each pair region minus the centre, $(8 - 3) + (7 - 3) + (6 - 3) = 21 - 9 = 12$.",
+   "steps": [
+    "$s_{1} = 60$, $s_{2} = 21$, $s_{3} = 3$.",
+    "Union $s_{1} - s_{2} + s_{3} = 42$.",
+    "Exactly two $s_{2} - 3s_{3} = 12$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Negate: 'Every student in the class has a friend who plays chess.'",
+   "solution": "In symbols: $\\forall s \\; \\exists f$ ($f$ is a friend of $s$ and $f$ plays chess). Negation: $\\exists s \\; \\forall f$ ($f$ is not a friend of $s$ or $f$ does not play chess). In words: some student has no friend who plays chess.",
+   "steps": [
+    "Write the quantifiers: $\\forall s \\, \\exists f$.",
+    "Swap to $\\exists s \\, \\forall f$.",
+    "Negate the inside with De Morgan.",
+    "Translate back to words."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many ordered pairs $(A, B)$ of subsets of $\\{1, 2, 3, 4\\}$ satisfy $A \\subseteq B$?",
+   "solution": "For each element there are $3$ allowed situations: in neither, in $B$ only, in both. (In $A$ only is forbidden.) The choices are independent, so $3^{4} = 81$.",
+   "steps": [
+    "Look at one element at a time.",
+    "Allowed: neither, $B$ only, both.",
+    "$3$ choices for each of $4$ elements: $81$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$A$ says '$B$ is a knave.' $B$ says '$A$ and $C$ are the same type.' Determine whatever can be determined.",
+   "solution": "If $A$ is a knight, $B$ is a knave, so $A$ and $C$ differ and $C$ is a knave. If $A$ is a knave, $B$ is a knight, so $A$ and $C$ are the same and $C$ is a knave. Both cases are consistent, so $A$ and $B$ cannot be determined (they are of opposite types), but $C$ is certainly a knave.",
+   "steps": [
+    "Case $A$ knight: $B$ knave, $C$ differs from $A$.",
+    "Case $A$ knave: $B$ knight, $C$ same as $A$.",
+    "Both cases are consistent.",
+    "In both, $C$ is a knave."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many ordered triples $(A, B, C)$ of subsets of $\\{1, 2, 3\\}$ satisfy $A \\cup B \\cup C = \\{1, 2, 3\\}$ and $A \\cap B \\cap C = \\emptyset$?",
+   "solution": "Each element must lie in at least one set but not in all three. Of the $2^{3} = 8$ in/out patterns for $(A, B, C)$, we exclude 'none' and 'all', leaving $6$. Independent choices for $3$ elements give $6^{3} = 216$.",
+   "steps": [
+    "Work element by element.",
+    "Patterns: $8$, minus 'in none' and 'in all'.",
+    "$6$ per element.",
+    "$6^{3} = 216$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many subsets does a set with $7$ elements have?",
+   "a": "$2^{7} = 128$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $|A| = 20$, $|B| = 15$ and $|A \\cap B| = 6$, find $|A \\cup B|$.",
+   "a": "$20 + 15 - 6 = 29$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write the converse and the contrapositive of 'If it rains, the ground is wet.' Which one is equivalent to the original?",
+   "a": "Converse: if the ground is wet, it rains. Contrapositive: if the ground is not wet, it does not rain. The contrapositive is equivalent.",
+   "hint": "Contrapositive: swap and negate both parts."
+  },
+  {
+   "level": "Core",
+   "q": "How many subsets of $\\{1, 2, \\dots, 8\\}$ contain both $1$ and $2$?",
+   "a": "$6$ free elements: $2^{6} = 64$."
+  },
+  {
+   "level": "Core",
+   "q": "In a class of $30$, $18$ play football, $14$ play basketball and $5$ play neither. How many play both?",
+   "a": "$25$ play at least one, so $18 + 14 - b = 25$ and $b = 7$.",
+   "hint": "Start with how many play at least one sport."
+  },
+  {
+   "level": "Core",
+   "q": "Negate: 'There is a prime $p$ with $p > 100$ and $p$ even.'",
+   "a": "For every prime $p$, $p \\le 100$ or $p$ is odd. (Negate 'and' into 'or' after swapping the quantifier.)",
+   "hint": "Swap $\\exists$ to $\\forall$, then use De Morgan."
+  },
+  {
+   "level": "Core",
+   "q": "Is $(P \\land Q) \\Rightarrow P$ true in every row of its truth table?",
+   "a": "Yes. It could fail only if $P \\land Q$ were true and $P$ false, which is impossible. Such a statement is called a tautology."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ordered pairs $(A, B)$ of subsets of $\\{1, \\dots, 5\\}$ have $A \\cap B = \\emptyset$?",
+   "a": "Each element is in $A$ only, $B$ only, or neither: $3^{5} = 243$.",
+   "hint": "Go element by element."
+  },
+  {
+   "level": "Advanced",
+   "q": "Sets $A$, $B$, $C$ in a universe of $50$ have $|A| = 25$, $|B| = 20$, $|C| = 15$, pairwise intersections $8$, $7$, $6$ and triple $3$. How many elements of the universe are in none of the sets?",
+   "a": "Union $= 60 - 21 + 3 = 42$, so $50 - 42 = 8$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove by contradiction that there is no largest even number.",
+   "a": "Suppose $E$ is the largest even number. Then $E + 2$ is even and larger than $E$, a contradiction."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$A$ says: 'At least one of us is a knave.' What are $A$ and $B$?",
+   "a": "If $A$ were a knave, the statement would be true, which a knave cannot say. So $A$ is a knight, the statement is true, and $B$ is a knave.",
+   "hint": "Test the case '$A$ is a knave' first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ordered triples $(A, B, C)$ of sets satisfy $A \\subseteq B \\subseteq C \\subseteq \\{1, 2, 3, 4\\}$?",
+   "a": "Each element either lies in none of them, or in $C$ only, or in $B$ and $C$, or in all three: $4$ choices. So $4^{4} = 256$.",
+   "hint": "Ask which is the smallest set containing each element."
+  }
+ ]
+}
