@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -23,7 +23,12 @@ def comp(id, name, subject, level, summary, problems, minutes, answer_type, fact
 
 C = [
  comp("amc8", "AMC 8", "mathematics", "Middle school", "The first MAA contest: quick problems on arithmetic, counting, geometry and logic for students in grade 8 and below.",
-      25, 40, "multiple choice", ["25 multiple-choice questions with five choices each.", "40 minutes.", "1 point per correct answer, no penalty for wrong answers (maximum 25).", "No calculator."]),
+      25, 40, "multiple choice", ["25 multiple-choice questions with five choices each.", "40 minutes.", "1 point per correct answer, no penalty for wrong answers (maximum 25).", "No calculator."],
+      papers=[("amc8-mock-1", "AMC 8 Mock 1", "content/mocks/amc/amc8-mock-1.json")],
+      benchmarks=[(11, "Around the average", "The average AMC 8 score was between 9.7 and 11.8 from 2022 to 2025."),
+                  (19, "Honor Roll level (top 5%)", "The Honor Roll cut-off was between 17 and 19 from 2022 to 2025."),
+                  (23, "Distinguished Honor Roll level (top 1%)", "The Distinguished Honor Roll cut-off was between 21 and 23 from 2022 to 2025.")],
+      source="Cut-offs are from the MAA results of the 2022 to 2025 AMC 8, as listed on the AoPS wiki page 'AMC historical results' (read 16 December 2026). They move every year."),
  comp("amc10", "AMC 10", "mathematics", "Grade 10 and below", "The MAA contest that opens the road to the AIME and USAJMO: algebra, geometry, counting, probability and number theory without trigonometry or calculus.",
       25, 75, "multiple choice", ["25 multiple-choice questions with five choices each.", "75 minutes.", "6 points for a correct answer, 1.5 for a blank, 0 for a wrong answer (maximum 150).", "No calculator."],
       papers=[("amc10-mock-1", "AMC 10 Mock 1", "content/mocks/amc/amc10-mock-1.json")],
@@ -62,7 +67,12 @@ C = [
  comp("putnam", "Putnam", "mathematics", "University", "The William Lowell Putnam Competition for undergraduates in the USA and Canada.",
       12, 180, "full proofs", ["12 problems in two sessions (A and B) of 6 problems.", "3 hours per session.", "Each problem is marked out of 10 (maximum 120)."], sittings=2),
  comp("fma", "F=ma", "physics", "National first round", "The first round of the US Physics Team selection: mechanics only.",
-      25, 75, "multiple choice", ["25 multiple-choice mechanics questions.", "75 minutes."]),
+      25, 75, "multiple choice", ["25 multiple-choice mechanics questions with five choices each.", "75 minutes.", "1 point per correct answer (maximum 25).", "The top scorers are invited to the USAPhO."],
+      papers=[("fma-mock-1", "F=ma Mock 1", "content/mocks/physics/fma-mock-1.json")],
+      benchmarks=[(7, "Around the median", "The median F=ma score was 7 in both 2024 and 2025."),
+                  (14, "Near the USAPhO cut-off", "The score needed for a USAPhO invitation was 14 in 2024 and 15 in 2025."),
+                  (15, "Above the recent USAPhO cut-offs", "At or above the 2024 and 2025 USAPhO cut-offs.")],
+      source="From the AAPT's published F=ma results for 2024 and 2025 (read 16 December 2026). Cut-offs move every year."),
  comp("ipho", "IPhO", "physics", "International olympiad", "The International Physics Olympiad: long theory problems and a separate experimental exam.",
       3, 300, "worked solutions", ["Theory: 3 long problems in 5 hours, 30 points.", "Experiment: a separate 5-hour practical exam, 20 points."], sittings=2),
  comp("usnco", "USNCO Local", "chemistry", "National first round", "The first round of the US National Chemistry Olympiad.",
