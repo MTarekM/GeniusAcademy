@@ -204,7 +204,7 @@
       const cb = combined(paper, rec);
       if (cb && cb.missing) return "Finish and mark " + cb.missing.join(" and ") + " too: the real cut-offs are for the whole contest.";
       const tot = cb ? cb.score : rec.score, bb = band(comp, tot);
-      return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : "Below the first benchmark. Review the solutions and try the next mock.");
+      return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : (comp.benchmarks || []).length ? "Below the first benchmark. Review the solutions and try the next mock." : "This is our own contest, so there are no outside cut-offs. You scored " + Math.round(100 * tot / (cb ? cb.max : sc.max)) + "%: review every problem you missed and try the next mock.");
     };
     const counts = { correct: 0, wrong: 0, blank: 0 }; Object.values(sc.per).forEach(x => { if (counts[x.v] != null) counts[x.v]++; });
     const yourAns = (p, a) => p.type === "mc" ? (a ? "(" + a + ") " + p.choices[LETTERS.indexOf(a)] : "blank") : (a != null && String(a).trim() !== "" ? String(a) : "blank");
@@ -218,7 +218,7 @@
     root.innerHTML = '<section class="page-head mk-head"><div class="container"><div class="kicker"><a href="#/mocks">Mock olympiads</a> · ' + esc(comp.name) + "</div><h1>" + esc(paper.title) + (ss.length > 1 ? " · " + esc(ss[rec.session].title) : "") + '</h1></div></section><section class="block"><div class="container">' +
       '<div class="grid g3 mk-score"><div class="card"><div class="kicker">Your score</div><div class="mk-big" id="mk-total">' + sc.score + "<small> / " + sc.max + "</small></div>" + (rec.timed ? '<p class="muted">' + rec.minutesUsed + " of " + ss[rec.session].minutes + " minutes used</p>" : '<p class="muted">Untimed practice</p>') + "</div>" +
       '<div class="card"><div class="kicker">' + (isRubric ? "Marking" : "Answers") + "</div>" + (isRubric ? '<p>Proof papers are marked by hand. Read each full solution below, then tick the steps your proof contains. Your total updates as you mark.</p>' : "<p><b>" + counts.correct + "</b> correct · <b>" + counts.wrong + "</b> wrong · <b>" + counts.blank + "</b> blank</p>" + (paper.scoring.blank ? '<p class="muted small">Scoring: ' + paper.scoring.correct + " for correct, " + paper.scoring.blank + " for blank, " + (paper.scoring.wrong || 0) + " for wrong.</p>" : "")) + "</div>" +
-      '<div class="card"><div class="kicker">Against the real contest</div><p id="mk-band">' + bandText() + "</p>" + (paper.scaled_note ? '<p class="muted small">' + esc(paper.scaled_note) + "</p>" : "") + "</div></div>" +
+      '<div class="card"><div class="kicker">' + ((comp.benchmarks || []).length ? "Against the real contest" : "How you did") + '</div><p id="mk-band">' + bandText() + "</p>" + (paper.scaled_note ? '<p class="muted small">' + esc(paper.scaled_note) + "</p>" : "") + "</div></div>" +
       '<h2 style="margin-top:32px">Problem by problem</h2>' +
       sc.nums.map(n => {
         const p = problem(paper, n), v = sc.per[n].v, a = rec.answers[n];
