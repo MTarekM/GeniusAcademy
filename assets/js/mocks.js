@@ -239,7 +239,7 @@
       const cb = combined(paper, rec);
       if (cb && cb.missing) return "Finish and mark " + cb.missing.join(" and ") + " too: the real cut-offs are for the whole contest.";
       const tot = cb ? cb.score : rec.score, bb = band(comp, tot);
-      return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : (comp.benchmarks || []).length ? "Below the first benchmark. Review the solutions and try the next mock." : "This is our own contest, so there are no outside cut-offs. You scored " + Math.round(100 * tot / (cb ? cb.max : sc.max)) + "%: review every problem you missed and try the next mock.");
+      return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : (comp.benchmarks || []).length ? "Below the first benchmark. Review the solutions and try the next mock." : (comp.level === "Academy format" ? "This is our own contest, so there are no outside cut-offs. " : "We don't list published cut-offs for this contest yet. ") + "You scored " + Math.round(100 * tot / (cb ? cb.max : sc.max)) + "%: review every problem you missed and try the next mock.");
     };
     const counts = { correct: 0, wrong: 0, blank: 0 }; Object.values(sc.per).forEach(x => { if (counts[x.v] != null) counts[x.v]++; });
     const yourAns = (p, a) => p.type === "move" ? (a && String(a).trim() ? (readMove(p, a) ? readMove(p, a).san : String(a) + " (not a legal move)") : "blank") : p.type === "mc" ? (a ? "(" + a + ") " + p.choices[LETTERS.indexOf(a)] : "blank") : (a != null && String(a).trim() !== "" ? String(a) : "blank");

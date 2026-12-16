@@ -1,0 +1,255 @@
+{
+ "id": "usamo-mock-1",
+ "competition": "usamo",
+ "title": "USAMO Mock 1",
+ "description": "Six original proof problems in the USAMO and USAJMO format: two days, 4 hours 30 minutes each, marked out of 7 per problem. Mock 1 is set at entry level for these contests: problems 1 and 4 are the most approachable, 3 and 6 the hardest.",
+ "minutes": 270,
+ "sessions": [
+  {
+   "title": "Day 1",
+   "minutes": 270,
+   "problems": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "title": "Day 2",
+   "minutes": 270,
+   "problems": [
+    4,
+    5,
+    6
+   ]
+  }
+ ],
+ "instructions": [
+  "Two days, three problems each, 4 hours 30 minutes per day. Sit them on different days if you can.",
+  "Write full proofs on paper. Use the notes box for your outline if you like.",
+  "After the time is up, read our full solution and mark yourself against the scheme (0 to 7 per problem). Be strict: an unproved claim earns nothing.",
+  "No calculator, no books. Ruler and compass are allowed."
+ ],
+ "scoring": {
+  "mode": "rubric",
+  "max_per_problem": 7
+ },
+ "problems": [
+  {
+   "n": 1,
+   "type": "proof",
+   "topic": "Number theory: orders",
+   "statement": "Find all positive integers $n$ such that $n$ divides $5^n - 4^n$.",
+   "solution": {
+    "idea": "Look at the smallest prime $p$ dividing $n$. Then $5^n \\equiv 4^n \\pmod p$, so the number $a = 5\\cdot 4^{-1}$ modulo $p$ satisfies $a^n \\equiv 1$. Fermat also gives $a^{p-1} \\equiv 1$, and $n$ and $p-1$ share no prime factor because $p$ is the smallest prime of $n$.",
+    "steps": [
+     "**Answer: only $n = 1$.** Clearly $n = 1$ works. Suppose $n > 1$ works and let $p$ be the smallest prime dividing $n$.",
+     "$p \\ne 2$: the number $5^n - 4^n$ is odd. $p \\ne 5$: modulo 5 the number is $-4^n$, which is not divisible by 5. So $p$ divides neither 4 nor 5.",
+     "Let $a \\equiv 5\\cdot 4^{-1} \\pmod p$, which exists because $p \\nmid 4$. From $p \\mid 5^n - 4^n$ we get $a^n \\equiv 1 \\pmod p$. By Fermat's little theorem $a^{p-1} \\equiv 1 \\pmod p$, since $p \\nmid a$.",
+     "Let $d$ be the order of $a$ modulo $p$ (the least $d \\ge 1$ with $a^d \\equiv 1$). Then $d$ divides both $n$ and $p - 1$.",
+     "Every prime factor of $p-1$ is smaller than $p$, and $n$ has no prime factor smaller than $p$. So $\\gcd(n, p-1) = 1$, hence $d = 1$ and $a \\equiv 1 \\pmod p$.",
+     "Then $5 \\equiv 4 \\pmod p$, so $p \\mid 1$, which is impossible. Therefore no $n > 1$ works, and the answer is $n = 1$. $\\blacksquare$"
+    ],
+    "check": "A computer search up to $n = 3000$ finds only $n = 1$.",
+    "trap": "Taking any prime $p$ of $n$ instead of the smallest. For a larger prime, $n$ and $p-1$ can share factors and the order argument breaks."
+   },
+   "rubric": [
+    {
+     "points": 1,
+     "criterion": "Rules out $p = 2$ and $p = 5$ (or otherwise justifies that $4$ is invertible modulo $p$)."
+    },
+    {
+     "points": 2,
+     "criterion": "Introduces $a = 5\\cdot 4^{-1}$ (or works with orders directly) and gets $a^n \\equiv a^{p-1} \\equiv 1 \\pmod p$."
+    },
+    {
+     "points": 3,
+     "criterion": "Uses the minimality of $p$ to show $\\gcd(n, p-1) = 1$ and deduces that the order is 1."
+    },
+    {
+     "points": 1,
+     "criterion": "Reaches the contradiction $p \\mid 1$ and states the answer $n = 1$."
+    }
+   ],
+   "rubric_note": "The answer n = 1 with no proof that nothing else works is worth 0 points."
+  },
+  {
+   "n": 2,
+   "type": "proof",
+   "topic": "Algebra: functional equations",
+   "statement": "Find all functions $f\\colon \\mathbb{Z} \\to \\mathbb{Z}$ such that $$f(3a) + 3f(b) = f\\big(f(a+b)\\big)$$ for all integers $a$ and $b$.",
+   "solution": {
+    "idea": "The right side depends only on $a + b$. So compare two choices of $(a, b)$ with the same sum: this turns the equation into one with no $f(f(\\cdot))$ at all, and that one says $f$ is linear.",
+    "steps": [
+     "**Answer: $f(x) = 0$ for all $x$, and $f(x) = 3x + c$ for any integer constant $c$.**",
+     "Put $a = 0$: $f(0) + 3f(b) = f(f(b))$ for every $b$. Replacing $b$ by $a + b$: $f(f(a+b)) = f(0) + 3f(a+b)$. So the equation becomes $f(3a) + 3f(b) = f(0) + 3f(a+b)$.",
+     "Put $b = 0$ in this: $f(3a) + 3f(0) = f(0) + 3f(a)$, so $f(3a) = 3f(a) - 2f(0)$. Substituting back: $3f(a) - 2f(0) + 3f(b) = f(0) + 3f(a+b)$, that is, $f(a) + f(b) = f(a+b) + f(0)$.",
+     "Let $g(x) = f(x) - f(0)$. Then $g(a + b) = g(a) + g(b)$ for all integers, and induction gives $g(x) = kx$ with $k = g(1)$ (first for $x \\ge 0$, then $g(-x) = -g(x)$ from $g(0) = 0$). So $f(x) = kx + c$ with $c = f(0)$.",
+     "Put this into $f(f(b)) = f(0) + 3f(b)$: $k(kb + c) + c = c + 3kb + 3c$ for all $b$. Comparing the coefficient of $b$: $k^2 = 3k$; comparing constants: $kc = 3c$.",
+     "If $k = 0$ then $c = 0$, giving $f \\equiv 0$. If $k = 3$ then $c$ is free, giving $f(x) = 3x + c$.",
+     "**Check.** For $f(x) = 3x + c$: the left side is $9a + c + 9b + 3c = 9(a+b) + 4c$ and the right side is $3\\big(3(a+b) + c\\big) + c = 9(a+b) + 4c$. For $f \\equiv 0$ both sides are 0. $\\blacksquare$"
+    ],
+    "check": "A computer test on all $a, b$ from $-12$ to $12$ confirms both families and rejects every other linear map $kx + c$ with small $k$ and $c$.",
+    "trap": "Forgetting the check at the end, or losing the zero function: $kc = 3c$ with $k = 0$ forces $c = 0$, but $f \\equiv 0$ is still a solution."
+   },
+   "rubric": [
+    {
+     "points": 2,
+     "criterion": "Derives $f(3a) + 3f(b) = f(0) + 3f(a+b)$ (or an equivalent equation without $f(f(\\cdot))$)."
+    },
+    {
+     "points": 2,
+     "criterion": "Reaches $f(a) + f(b) = f(a+b) + f(0)$ and concludes $f$ is linear on the integers, with the induction step justified."
+    },
+    {
+     "points": 2,
+     "criterion": "Finds the conditions $k^2 = 3k$ and $kc = 3c$ and solves them."
+    },
+    {
+     "points": 1,
+     "criterion": "Checks that both families really satisfy the equation."
+    }
+   ],
+   "rubric_note": "Stating the answer with no proof that there are no other solutions is worth 1 point at most."
+  },
+  {
+   "n": 3,
+   "type": "proof",
+   "topic": "Combinatorics: pigeonhole on labels",
+   "statement": "Let $m$ and $n$ be positive integers.\n\n(a) Prove that every sequence of $mn + 1$ distinct real numbers contains an increasing subsequence of $m + 1$ terms or a decreasing subsequence of $n + 1$ terms.\n\n(b) Show that (a) can fail for a sequence of $mn$ distinct real numbers.",
+   "solution": {
+    "idea": "Give each term a label: the length of the longest increasing subsequence that ends at that term. If no label reaches $m+1$, there are only $m$ possible labels, so some label is shared by $n+1$ terms, and terms with equal labels must decrease.",
+    "steps": [
+     "**(a) Labels.** Write the sequence as $x_1, x_2, \\dots, x_{mn+1}$. For each $i$ let $L_i$ be the length of the longest increasing subsequence ending at $x_i$. If some $L_i \\ge m + 1$ we are done, so assume $1 \\le L_i \\le m$ for all $i$.",
+     "**Equal labels mean decreasing.** Take $i < j$. If $x_i < x_j$, then any increasing subsequence ending at $x_i$ can be extended by $x_j$, so $L_j \\ge L_i + 1$. Hence if $L_i = L_j$ then $x_i > x_j$ (the numbers are distinct).",
+     "**Pigeonhole.** There are $mn + 1$ terms and only $m$ possible labels. If each label were used at most $n$ times there would be at most $mn$ terms, so some label is used by at least $n+1$ terms.",
+     "Those $n + 1$ terms, taken in their order in the sequence, all have the same label, so by the previous step each is larger than the next: they form a decreasing subsequence of $n + 1$ terms.",
+     "**(b) A sequence of $mn$ terms where (a) fails.** Write $m$ blocks, each block a decreasing run of $n$ numbers, with every block above the one before: $$n, n-1, \\dots, 1,\\ \\ 2n, 2n-1, \\dots, n+1,\\ \\ \\dots,\\ \\ mn, mn-1, \\dots, (m-1)n + 1.$$",
+     "An increasing subsequence takes at most one term from each block (inside a block the numbers fall), so it has at most $m$ terms. A decreasing subsequence stays inside one block (any later block is entirely larger), so it has at most $n$ terms. $\\blacksquare$"
+    ],
+    "check": "For $m = n = 2$: every arrangement of 5 numbers has an increasing or decreasing run of 3 (checked by computer on all 120), while $2, 1, 4, 3$ has neither.",
+    "trap": "In (b), giving an example without proving both bounds. 'It looks like it works' earns nothing; the two short block arguments are the proof."
+   },
+   "rubric": [
+    {
+     "points": 1,
+     "criterion": "Defines a useful label, such as the longest increasing subsequence ending at each term (or starting at it)."
+    },
+    {
+     "points": 2,
+     "criterion": "Proves that two terms with the same label form a decreasing pair."
+    },
+    {
+     "points": 2,
+     "criterion": "Applies the pigeonhole principle correctly to get $n + 1$ terms with the same label, and concludes (a)."
+    },
+    {
+     "points": 2,
+     "criterion": "Gives a correct sequence of $mn$ terms for (b) and proves it has neither kind of long subsequence."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "type": "proof",
+   "topic": "Geometry: orthocentre and circumcentre",
+   "statement": "Let $ABC$ be an acute triangle with circumcentre $O$ and orthocentre $H$, and let $M$ be the midpoint of $BC$.\n\nProve that the reflection of $H$ in $M$ lies on the circumcircle of $ABC$, and that $AH = 2\\cdot OM$.",
+   "solution": {
+    "idea": "Let $A'$ be the point of the circumcircle opposite $A$. Both $BH$ and $A'C$ are perpendicular to $AC$, and both $CH$ and $A'B$ are perpendicular to $AB$, so $BHCA'$ is a parallelogram. Its diagonals bisect each other at $M$.",
+    "steps": [
+     "Let $A'$ be the point diametrically opposite $A$ on the circumcircle, so $O$ is the midpoint of $AA'$. Because the triangle is acute, $A'$ differs from $B$ and $C$.",
+     "**Parallel sides.** $BH \\perp AC$ because $BH$ lies along an altitude. $A'C \\perp AC$ because $\\angle ACA'$ stands on the diameter $AA'$, so it is a right angle (Thales). Hence $BH \\parallel A'C$. In the same way $CH \\perp AB$ and $A'B \\perp AB$, so $CH \\parallel A'B$.",
+     "**Parallelogram.** Both pairs of opposite sides of $BHCA'$ are parallel, so $BHCA'$ is a parallelogram. Its diagonals $BC$ and $HA'$ bisect each other, so the midpoint $M$ of $BC$ is also the midpoint of $HA'$.",
+     "**First claim.** Therefore the reflection of $H$ in $M$ is $A'$, which lies on the circumcircle.",
+     "**Second claim.** In triangle $AHA'$, $O$ is the midpoint of $AA'$ and $M$ is the midpoint of $HA'$. By the midline theorem, $OM \\parallel AH$ and $OM = \\tfrac12 AH$, that is, $AH = 2\\cdot OM$. $\\blacksquare$"
+    ],
+    "check": "In an equilateral triangle $H = O$, so $AH = AO = R$ and $OM = R/2$, matching $AH = 2\\cdot OM$. A computer test on 500 random acute triangles agrees with both claims.",
+    "trap": "Asserting that $BHCA'$ is a parallelogram because 'it looks like one'. Each pair of parallel sides needs its own reason: one altitude and one right angle in a semicircle."
+   },
+   "rubric": [
+    {
+     "points": 1,
+     "criterion": "Introduces the antipode $A'$ of $A$ (or another point that leads to a correct proof)."
+    },
+    {
+     "points": 2,
+     "criterion": "Proves $BH \\parallel A'C$ and $CH \\parallel A'B$, with the right angle at $C$ and $B$ justified."
+    },
+    {
+     "points": 2,
+     "criterion": "Deduces that $BHCA'$ is a parallelogram and that $M$ is the midpoint of $HA'$, giving the first claim."
+    },
+    {
+     "points": 2,
+     "criterion": "Uses the midline in triangle $AHA'$ to prove $AH = 2\\cdot OM$."
+    }
+   ],
+   "rubric_note": "A correct proof by coordinates or vectors (for example with O at the origin and H = A + B + C) earns full marks."
+  },
+  {
+   "n": 5,
+   "type": "proof",
+   "topic": "Algebra: inequalities",
+   "statement": "Let $a$, $b$, $c$ be positive real numbers with $abc = 1$. Prove that $$\\frac{1}{a^3(2b+c)} + \\frac{1}{b^3(2c+a)} + \\frac{1}{c^3(2a+b)} \\ \\ge\\ 1.$$",
+   "solution": {
+    "idea": "Substitute $x = 1/a$, $y = 1/b$, $z = 1/c$ (so $xyz = 1$). Each term becomes a square over a linear expression, which is exactly the shape for the Cauchy-Schwarz inequality in Engel form.",
+    "steps": [
+     "**Substitution.** Let $x = 1/a$, $y = 1/b$, $z = 1/c$; these are positive and $xyz = 1$. The first term is $$\\frac{x^3}{2/y + 1/z} = \\frac{x^3 yz}{2z + y} = \\frac{x^2 \\cdot xyz}{y + 2z} = \\frac{x^2}{y + 2z}.$$ In the same way the other terms are $\\dfrac{y^2}{z + 2x}$ and $\\dfrac{z^2}{x + 2y}$.",
+     "**Engel form of Cauchy-Schwarz.** For positive $D_1, D_2, D_3$: $\\dfrac{x^2}{D_1} + \\dfrac{y^2}{D_2} + \\dfrac{z^2}{D_3} \\ge \\dfrac{(x+y+z)^2}{D_1 + D_2 + D_3}$. (It follows from Cauchy-Schwarz applied to the vectors $(x/\\sqrt{D_i})$ and $(\\sqrt{D_i})$.)",
+     "Here $D_1 + D_2 + D_3 = (y + 2z) + (z + 2x) + (x + 2y) = 3(x + y + z)$, so the sum is at least $\\dfrac{(x+y+z)^2}{3(x+y+z)} = \\dfrac{x + y + z}{3}$.",
+     "**AM-GM.** $\\dfrac{x+y+z}{3} \\ge \\sqrt[3]{xyz} = 1$. Combining, the sum is at least 1. Equality needs $x = y = z = 1$, that is, $a = b = c = 1$, where each term is $\\tfrac13$. $\\blacksquare$"
+    ],
+    "check": "At $a = b = c = 1$ each term is $1/3$ and the sum is exactly 1. A computer test on 20,000 random triples with $abc = 1$ never finds a sum below 1.",
+    "trap": "Using $abc = 1$ in the wrong place: after the substitution the useful fact is $xyz = 1$, which turns $x^3 yz$ into $x^2$. Missing it leaves a messy fraction that resists every standard inequality."
+   },
+   "rubric": [
+    {
+     "points": 2,
+     "criterion": "Makes the substitution and simplifies each term to $\\dfrac{x^2}{y+2z}$ (or an equivalent form), using $xyz = 1$ correctly."
+    },
+    {
+     "points": 3,
+     "criterion": "Applies Cauchy-Schwarz (or another valid method) to reach $\\dfrac{x+y+z}{3}$, with the sum of denominators computed."
+    },
+    {
+     "points": 2,
+     "criterion": "Finishes with AM-GM and $xyz = 1$."
+    }
+   ],
+   "rubric_note": "Checking a few numerical cases proves nothing and earns 0 points."
+  },
+  {
+   "n": 6,
+   "type": "proof",
+   "topic": "Combinatorics: tournaments",
+   "statement": "In a tournament, each pair of $n \\ge 2$ players plays exactly one game and there are no draws. Call a player $P$ a *champion* if for every other player $Q$, either $P$ beat $Q$, or $P$ beat some player who beat $Q$.\n\n(a) Prove that a player with the most wins is a champion.\n\n(b) Prove that if a player $X$ lost at least one game, then some player who beat $X$ is a champion.\n\n(c) Prove that a tournament never has exactly two champions.",
+   "solution": {
+    "idea": "(a) is a counting argument: a player out of reach of the top player would have beaten everyone that player beat, and the top player too. (b) applies (a) inside the group of players who beat $X$. (c) uses (b) on the stronger of two champions.",
+    "steps": [
+     "**(a)** Let $P$ have the most wins, say $w$. Suppose some $Q \\ne P$ is out of reach: $P$ did not beat $Q$, and no player beaten by $P$ beat $Q$. Then $Q$ beat $P$, and $Q$ also beat each of the $w$ players that $P$ beat. So $Q$ has at least $w + 1$ wins, more than $P$. This contradicts the choice of $P$, so $P$ is a champion.",
+     "**(b)** Let $S$ be the set of players who beat $X$; it is not empty. Inside the smaller tournament played among the players of $S$, choose $K$ with the most wins among them. By (a) (or trivially if $S$ has one player), every other player of $S$ is beaten by $K$ or by someone $K$ beat.",
+     "We check that $K$ is a champion of the whole tournament. Players in $S$ are covered by the previous step. $X$ itself was beaten by $K$, since $K \\in S$. Any other player $Q$ is not in $S$, so $Q$ did not beat $X$: $X$ beat $Q$. Then $K$ beat $X$ and $X$ beat $Q$. So $K$ is a champion, and $K$ beat $X$.",
+     "**(c)** Suppose there are exactly two champions $K_1$ and $K_2$, and say $K_1$ beat $K_2$.",
+     "If $K_1$ lost some game, (b) gives a champion who beat $K_1$. That champion is not $K_1$, and it is not $K_2$ because $K_2$ lost to $K_1$. So there would be a third champion, a contradiction. Hence $K_1$ won every game.",
+     "But then $K_2$ is not a champion: $K_2$ did not beat $K_1$, and nobody beat $K_1$, so no player beaten by $K_2$ beat $K_1$. This contradiction shows there are never exactly two champions. $\\blacksquare$"
+    ],
+    "check": "A computer check of every tournament with 2 to 6 players (over 32,000 of them) confirms all three parts. With 3 players in a cycle, all three are champions; with one player beating both others, only that player is.",
+    "trap": "In (b), forgetting the players outside $S$. They are the reason to start from the players who beat $X$: each of them lost to $X$, which gives the two-step route through $X$."
+   },
+   "rubric": [
+    {
+     "points": 2,
+     "criterion": "Proves (a): a player out of reach of the top player would have more wins."
+    },
+    {
+     "points": 3,
+     "criterion": "Proves (b): takes a champion of the players who beat $X$ and checks the three kinds of player ($S$, $X$, the rest)."
+    },
+    {
+     "points": 2,
+     "criterion": "Proves (c): uses (b) to show the stronger champion won every game, then that the other cannot be a champion."
+    }
+   ]
+  }
+ ]
+}
