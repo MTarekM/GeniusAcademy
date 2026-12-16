@@ -32,8 +32,8 @@ for (const c of index.competitions) {
       const sol = q.solution || {};
       if (!sol.idea || !Array.isArray(sol.steps) || sol.steps.length < 1) errors.push(`${id}: solution needs a key idea and steps`);
       if (q.type === "mc") {
-        if (!Array.isArray(q.choices) || q.choices.length !== 5) errors.push(`${id}: needs 5 choices`);
-        if (!"ABCDE".includes(q.answer) || q.answer.length !== 1) errors.push(`${id}: answer must be A to E`);
+        if (!Array.isArray(q.choices) || ![4, 5].includes(q.choices.length)) errors.push(`${id}: needs 4 or 5 choices`);
+        if (typeof q.answer !== "string" || q.answer.length !== 1 || !"ABCDE".slice(0, (q.choices || []).length).includes(q.answer)) errors.push(`${id}: answer must be one of the choice letters`);
         if (new Set(q.choices).size !== q.choices.length) errors.push(`${id}: duplicate choices`);
       } else if (q.type === "integer") {
         if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 999) errors.push(`${id}: integer answer must be 0..999`);
