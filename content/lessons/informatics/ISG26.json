@@ -1,0 +1,333 @@
+{
+ "unit": "ISG26",
+ "title": "Segment trees and lazy propagation",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Build a segment tree in O(n)",
+  "Answer range queries and point updates in O(log n)",
+  "Adapt it to min, max, gcd and counting",
+  "Add a value to a whole range with lazy propagation",
+  "Write a Fenwick tree for prefix sums"
+ ],
+ "sections": [
+  {
+   "heading": "1. The idea",
+   "body": "Square-root blocks gave $O(\\sqrt n)$ per operation. A **segment tree** does better by using blocks of every size at once: a binary tree whose root covers the whole array, each child covers half of its parent's range, and the leaves are single elements. Every node stores the answer (say, the sum) for its range.\n\nWith the root at index 1, the children of node $i$ are $2i$ and $2i+1$. The tree has about $2n$ nodes; allocate $4n$ to be safe.\n\n```\ndef build(node, lo, hi):\n    if lo == hi:\n        tree[node] = a[lo]; return\n    mid = (lo + hi) // 2\n    build(2*node, lo, mid); build(2*node+1, mid+1, hi)\n    tree[node] = tree[2*node] + tree[2*node+1]\n```\n\nBuilding visits each node once: $O(n)$."
+  },
+  {
+   "heading": "2. Query",
+   "body": "To get the sum of $a[l..r]$, start at the root:\n\n- range outside $[l,r]$: return 0 (the **identity** of the operation);\n- range fully inside: return the stored value;\n- otherwise split into the two children.\n\nOn each level at most **two** nodes are split, so a query visits $O(\\log n)$ nodes.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "a = [5, 2, 8, 1, 9, 3, 7, 4]. Each node stores the sum of its range: [0..7] = 39, [0..3] = 16, [4..7] = 23, [0..1] = 7, [2..3] = 9, [4..5] = 12, [6..7] = 11. Query the sum of a[1..6].",
+     "code": [
+      "query(node, lo, hi, l, r):",
+      "  if r < lo or hi < l: return 0",
+      "  if l <= lo and hi <= r: return tree[node]",
+      "  mid = (lo + hi) // 2",
+      "  return query(2*node, lo, mid, l, r) + query(2*node+1, mid+1, hi, l, r)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "node": "[0..7]",
+        "l": 1,
+        "r": 6
+       },
+       "note": "The root range is only partly inside [1..6]: split."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "node": "[0..3]"
+       },
+       "note": "Left child, still partial: split again."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "node": "[0..1]"
+       },
+       "note": "Partial: split into [0..0] and [1..1]."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "node": "[0..0]",
+        "returns": 0
+       },
+       "note": "Index 0 is outside the query."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "node": "[1..1]",
+        "returns": 2
+       },
+       "note": "Fully inside: return the stored value."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "node": "[2..3]",
+        "returns": 9
+       },
+       "note": "Fully inside: one step for two elements."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "node": "[4..7]"
+       },
+       "note": "Right half, partial."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "node": "[4..5]",
+        "returns": 12
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "node": "[6..7]"
+       },
+       "note": "Partial: split."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "node": "[6..6]",
+        "returns": 7
+       }
+      },
+      {
+       "line": 1,
+       "vars": {
+        "node": "[7..7]",
+        "returns": 0
+       }
+      },
+      {
+       "line": 4,
+       "out": "30",
+       "note": "2 + 9 + 12 + 7 = 30, from four stored sums. At most about 2 log n nodes are fully used."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Point update",
+   "body": "To set $a[i]=x$, walk from the root down to the leaf for $i$, change it, and recompute every ancestor on the way back up. That is one node per level: $O(\\log n)$.\n\n```\ndef update(node, lo, hi, i, x):\n    if lo == hi:\n        tree[node] = x; return\n    mid = (lo + hi) // 2\n    if i <= mid: update(2*node, lo, mid, i, x)\n    else: update(2*node+1, mid+1, hi, i, x)\n    tree[node] = tree[2*node] + tree[2*node+1]\n```\n\n**Any associative operation** works by changing two things: the combine step and the identity. Min uses $\\min$ and $+\\infty$; max uses $\\max$ and $-\\infty$; gcd uses $\\gcd$ and 0.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the tree for a = [5, 2, 8, 1, 9, 3, 7, 4] you set a[4] = 0. Which stored sums change?",
+     "choices": [
+      "Only the leaf",
+      "[4..4], [4..5], [4..7], [0..7]",
+      "All nodes",
+      "[4..5] and [0..7] only"
+     ],
+     "answer": 1,
+     "explain": "The leaf and every ancestor: one node per level, 4 nodes. The root becomes 39 − 9 = 30."
+    }
+   ]
+  },
+  {
+   "heading": "4. Lazy propagation: updating a whole range",
+   "body": "*Add $v$ to every element of $a[l..r]$* would touch $O(n)$ leaves. Instead, when a node's range is fully inside $[l,r]$, update its stored sum directly ($+v\\times$ its length) and write a **lazy tag** saying *my children still owe $+v$*. Only when a later operation needs to go below that node do we **push** the tag down to the children.\n\n```\ndef push(node, lo, hi):\n    if lazy[node]:\n        mid = (lo + hi) // 2\n        for c, a, b in ((2*node, lo, mid), (2*node+1, mid+1, hi)):\n            tree[c] += lazy[node] * (b - a + 1)\n            lazy[c] += lazy[node]\n        lazy[node] = 0\n```\n\nCall `push` before splitting in both the query and the update. Each operation is still $O(\\log n)$.\n\n**Lazy assignment** (*set the whole range to $x$*) works the same way, but a new tag replaces an old one instead of adding to it."
+  },
+  {
+   "heading": "5. Fenwick trees and choosing a tool",
+   "body": "A **Fenwick (binary indexed) tree** stores partial sums in one array of size $n+1$ and uses the lowest set bit, `i & -i`, to jump:\n\n```\ndef add(i, v):          # 1-indexed\n    while i <= n: bit[i] += v; i += i & -i\ndef prefix(i):\n    s = 0\n    while i > 0: s += bit[i]; i -= i & -i\n    return s\n```\n\nA range sum is `prefix(r) - prefix(l-1)`. It is shorter and faster, but only for operations you can **undo** (sums, XOR), not for min or max.\n\n| Tool | Query | Update | Good for |\n| prefix sums | O(1) | O(n) | no updates |\n| Fenwick tree | O(log n) | O(log n) | sums, counts |\n| sqrt blocks | O(√n) | O(1) to O(√n) | odd queries, Mo |\n| segment tree | O(log n) | O(log n) | anything associative, lazy ranges |",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Steps per operation for three ways to handle range queries with updates. Slide n: a plain scan grows like n, square-root blocks like √n, a segment tree like log n.",
+     "params": [
+      {
+       "id": "ln",
+       "label": "log₁₀ of n",
+       "min": 1,
+       "max": 7,
+       "value": 5,
+       "step": 0.1
+      }
+     ],
+     "plots": [
+      {
+       "title": "steps per query (log scale)",
+       "xmin": 1,
+       "xmax": 7,
+       "ymin": 0,
+       "ymax": 7.5,
+       "xlabel": "log₁₀ n",
+       "ylabel": "log₁₀ steps",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x",
+         "label": "scan: n"
+        },
+        {
+         "kind": "function",
+         "y": "log10(2*sqrt(2*10^x))",
+         "label": "blocks: about 2√(2n)",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "log10(4*log2(10^x))",
+         "label": "segment tree: about 4 log₂ n"
+        },
+        {
+         "kind": "marker",
+         "x": "ln",
+         "y": "log10(4*log2(10^ln))"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "10^ln",
+       "digits": 0
+      },
+      {
+       "label": "scan",
+       "expr": "10^ln",
+       "digits": 0
+      },
+      {
+       "label": "blocks",
+       "expr": "2*sqrt(2*10^ln)",
+       "digits": 0
+      },
+      {
+       "label": "segment tree",
+       "expr": "4*log2(10^ln)",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Allocating only 2n nodes for a recursive tree whose n is not a power of two: use 4n.",
+  "Returning 0 as the identity for min queries: it must be +∞.",
+  "Forgetting to push lazy tags before going to the children.",
+  "Adding v instead of v × length to a node's sum in a range add.",
+  "Using a Fenwick tree for range minimum: it needs an invertible operation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Build the sum segment tree for a = [5, 2, 8, 1, 9, 3, 7, 4] and give the values on the level below the root.",
+   "solution": "16 and 23.",
+   "steps": [
+    "Leaves are the elements.",
+    "Pairs: 7, 9, 12, 11.",
+    "Next level: $7+9=16$ and $12+11=23$.",
+    "Root: 39."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the same array, which stored nodes answer the query sum a[2..5]?",
+   "solution": "[2..3] and [4..5]: 9 + 12 = 21.",
+   "steps": [
+    "[0..7] is partial; split.",
+    "[0..3] partial: [0..1] is outside, [2..3] is inside (9).",
+    "[4..7] partial: [4..5] is inside (12), [6..7] is outside.",
+    "Sum $9+12=21$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write the identity element and combine step for a range-gcd segment tree.",
+   "solution": "Identity 0; combine with gcd.",
+   "steps": [
+    "$\\gcd(x,0)=x$, so 0 does not change an answer.",
+    "Each node stores $\\gcd$ of its children."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Add 2 to every element of a[0..3] with lazy propagation. Which nodes change, and what does the root store?",
+   "solution": "Node [0..3] gets +8 and a lazy tag of 2; the root becomes 47.",
+   "steps": [
+    "[0..3] is fully inside the update range: its sum $16+2\\times4=24$, lazy[[0..3]] = 2.",
+    "Its children are not touched yet.",
+    "The root is recomputed: $24+23=47$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Using a Fenwick tree for n = 8, which indices does prefix(7) read, and which does add(3, v) change?",
+   "solution": "prefix(7) reads 7, 6, 4; add(3) changes 3, 4, 8.",
+   "steps": [
+    "7 = 111₂ → remove lowest bit: 6 = 110₂ → 4 = 100₂ → 0.",
+    "3 = 011₂ → add lowest bit: 4 = 100₂ → 8 = 1000₂ → 16 > 8 stops."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What are the children of node 5 in an array-based segment tree with the root at 1?",
+   "a": "10 and 11",
+   "hint": "2i and 2i + 1."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the identity element for a range-maximum segment tree?",
+   "a": "−∞",
+   "hint": "It must never win."
+  },
+  {
+   "level": "Core",
+   "q": "How many levels does a segment tree over 1 000 000 elements have, roughly?",
+   "a": "About 21",
+   "hint": "$\\log_2 10^6\\approx20$, plus the root level."
+  },
+  {
+   "level": "Core",
+   "q": "In the example tree, what is sum a[4..7]?",
+   "a": "23",
+   "hint": "One stored node."
+  },
+  {
+   "level": "Core",
+   "q": "What is 12 & −12 in binary terms, and as a number?",
+   "a": "The lowest set bit, 4",
+   "hint": "12 = 1100₂."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why can a Fenwick tree answer range sums but not range minimums?",
+   "a": "Range sum is prefix(r) − prefix(l − 1), which needs subtraction; min has no inverse",
+   "hint": "Invertible operations."
+  },
+  {
+   "level": "Advanced",
+   "q": "A node covering 5 elements has lazy tag +3 pushed onto it. By how much does its sum grow?",
+   "a": "15",
+   "hint": "v × length."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many nodes can a single range query visit at most on each level of the tree?",
+   "a": "4 (at most 2 are split and 2 fully used)",
+   "hint": "Only the two ends of the range cut through nodes."
+  }
+ ]
+}

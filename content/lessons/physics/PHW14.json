@@ -1,0 +1,388 @@
+{
+ "unit": "PHW14",
+ "title": "Interference and diffraction",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Find bright and dark positions from path difference",
+  "Use y = mλL/d and the single-slit envelope a sinθ = mλ",
+  "Find grating angles, the highest order and resolving power",
+  "Find thin-film thicknesses with the right phase-change condition",
+  "Estimate the smallest angle a lens or eye can resolve"
+ ],
+ "sections": [
+  {
+   "heading": "1. Path difference and phase",
+   "body": "Two waves from **coherent** sources (fixed phase relation, same frequency) meet at a point. What matters is the **path difference** $\\Delta$:\n\n- $\\Delta=m\\lambda$: crests meet crests, **constructive** interference, bright.\n- $\\Delta=(m+\\tfrac12)\\lambda$: crests meet troughs, **destructive**, dark.\n\nPhase difference and path difference are linked by $\\phi=2\\pi\\Delta/\\lambda$. Two waves of amplitude $A$ add to amplitude $2A\\cos(\\phi/2)$, so the intensity is\n\n$$I=4I_1\\cos^2\\frac\\phi2.$$\n\nNote that the bright places get $4I_1$, not $2I_1$: energy is not created, it is moved from the dark places to the bright ones. Averaged over the pattern it is $2I_1$."
+  },
+  {
+   "heading": "2. Young's double slit",
+   "body": "Two slits a distance $d$ apart, a screen a distance $L$ away. At angle $\\theta$ the path difference is $d\\sin\\theta$, so bright fringes are at\n\n$$d\\sin\\theta=m\\lambda,\\qquad y_m\\approx\\frac{m\\lambda L}{d}\\quad(\\text{small angles}).$$\n\nThe **fringe spacing** is $\\Delta y=\\lambda L/d$. With $\\lambda=600$ nm, $L=2$ m and $d=0.25$ mm, $\\Delta y=4.8$ mm.\n\nEach slit also has a width $a$, and its own diffraction makes a broad **envelope**. Fringes that fall on a zero of the envelope go missing: the **missing orders**, for example every 5th fringe when $d=5a$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Young's double slit on a screen at distance L. The fine fringes come from the two slits (spacing λL/d); the broad envelope comes from the width a of each slit. Change the colour and watch the fringes spread.",
+     "params": [
+      {
+       "id": "lam",
+       "label": "wavelength λ",
+       "min": 380,
+       "max": 750,
+       "value": 600,
+       "step": 5,
+       "unit": "nm"
+      },
+      {
+       "id": "d",
+       "label": "slit separation d",
+       "min": 0.05,
+       "max": 1,
+       "value": 0.25,
+       "step": 0.01,
+       "unit": "mm"
+      },
+      {
+       "id": "a",
+       "label": "slit width a",
+       "min": 0.01,
+       "max": 0.2,
+       "value": 0.05,
+       "step": 0.005,
+       "unit": "mm"
+      },
+      {
+       "id": "Ls",
+       "label": "screen distance L",
+       "min": 0.5,
+       "max": 5,
+       "value": 2,
+       "step": 0.1,
+       "unit": "m"
+      }
+     ],
+     "defs": [
+      [
+       "k",
+       "pi/(lam*1e-9*Ls)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "intensity on the screen",
+       "xmin": -40,
+       "xmax": 40,
+       "ymin": 0,
+       "ymax": 1.05,
+       "xlabel": "position y (mm)",
+       "ylabel": "I / I₀",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "cos(k*d*1e-3*x*1e-3)^2*if(abs(k*a*1e-3*x*1e-3)<1e-9,1,(sin(k*a*1e-3*x*1e-3)/(k*a*1e-3*x*1e-3))^2)",
+         "label": "double slit"
+        },
+        {
+         "kind": "function",
+         "y": "if(abs(k*a*1e-3*x*1e-3)<1e-9,1,(sin(k*a*1e-3*x*1e-3)/(k*a*1e-3*x*1e-3))^2)",
+         "label": "single-slit envelope",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "fringe spacing λL/d",
+       "expr": "lam*1e-9*Ls/(d*1e-3)*1000",
+       "unit": "mm",
+       "digits": 2
+      },
+      {
+       "label": "width of central envelope 2λL/a",
+       "expr": "2*lam*1e-9*Ls/(a*1e-3)*1000",
+       "unit": "mm",
+       "digits": 1
+      },
+      {
+       "label": "bright fringes inside the envelope",
+       "expr": "2*floor(d/a-1e-9)+1",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Red light of 650 nm, slits 0.20 mm apart, screen 1.5 m away. What is the fringe spacing in mm?",
+     "answer": 4.875,
+     "tol": 0.02,
+     "hint": "$\\lambda L/d$.",
+     "explain": "$650\\times10^{-9}\\times1.5/2\\times10^{-4}=4.875\\times10^{-3}$ m."
+    }
+   ]
+  },
+  {
+   "heading": "3. Single-slit diffraction",
+   "body": "Light through one slit of width $a$ spreads out. Split the slit into a top half and a bottom half: each point in the top half has a partner $a/2$ below it. When $\\tfrac a2\\sin\\theta=\\tfrac\\lambda2$, every pair cancels. So the **dark** bands are at\n\n$$a\\sin\\theta=m\\lambda,\\qquad m=\\pm1,\\pm2,\\ldots$$\n\n(note: here the formula gives **dark**, not bright). The central bright band is twice as wide as the others: $2\\lambda L/a$ on the screen. The intensity is $I=I_0\\left(\\dfrac{\\sin\\beta}{\\beta}\\right)^2$ with $\\beta=\\pi a\\sin\\theta/\\lambda$.\n\nNarrower slits spread light **more**. That is the heart of diffraction: you cannot squeeze a wave through a small opening without it spreading."
+  },
+  {
+   "heading": "4. Diffraction gratings",
+   "body": "A **grating** has many slits, often hundreds per millimetre. The bright peaks are at the same places as for two slits,\n\n$$d\\sin\\theta=m\\lambda,$$\n\nbut with $N$ slits they are much **sharper** and brighter, with tiny bumps between them. That makes gratings ideal for measuring wavelengths in spectroscopy.\n\n- The highest order is the largest $m$ with $m\\lambda<d$, because $\\sin\\theta\\le1$.\n- The **resolving power** is $R=\\lambda/\\Delta\\lambda=mN$: the sodium doublet (589.0 and 589.6 nm) needs $R\\approx1000$, so 500 lit lines in second order are enough.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A diffraction grating with N lit slits. The main peaks stay where d sinθ = mλ, but they get sharper as N grows, with N − 2 small bumps between them.",
+     "params": [
+      {
+       "id": "N",
+       "label": "number of slits N",
+       "min": 2,
+       "max": 30,
+       "value": 6,
+       "step": 1
+      },
+      {
+       "id": "lam",
+       "label": "wavelength λ",
+       "min": 380,
+       "max": 750,
+       "value": 500,
+       "step": 5,
+       "unit": "nm"
+      },
+      {
+       "id": "lpm",
+       "label": "lines per mm",
+       "min": 100,
+       "max": 1200,
+       "value": 600,
+       "step": 10
+      }
+     ],
+     "plots": [
+      {
+       "title": "intensity against sin θ",
+       "xmin": -1,
+       "xmax": 1,
+       "ymin": 0,
+       "ymax": 1.05,
+       "xlabel": "sin θ",
+       "ylabel": "I / I_max",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "if(abs(sin(pi*1e6/lpm*x/lam))<1e-6,1,(sin(N*pi*1e6/lpm*x/lam)/(N*sin(pi*1e6/lpm*x/lam)))^2)",
+         "label": "grating"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "first-order angle",
+       "expr": "if(lam*lpm/1e6<1,deg(asin(lam*lpm/1e6)),0)",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "highest order seen",
+       "expr": "floor(1e6/lpm/lam-1e-9)",
+       "digits": 0
+      },
+      {
+       "label": "resolving power in that order (mN)",
+       "expr": "N*floor(1e6/lpm/lam-1e-9)",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Thin films",
+   "body": "Light reflects from both the top and bottom of a thin film. The extra path is $2nt$ (at normal incidence), and you must add half a wave for every reflection off a **higher** index.\n\n- **Soap film in air:** the top reflection flips, the bottom does not. Bright reflection when $2nt=(m+\\tfrac12)\\lambda$; dark when $2nt=m\\lambda$. A very thin film ($t\\to0$) looks black: the two reflections cancel.\n- **Coating on glass** (air $<$ coating $<$ glass): both reflections flip, so they cancel out of the count. **Anti-reflection** needs $2nt=\\tfrac12\\lambda$, so $t=\\lambda/(4n)$. MgF₂ ($n=1.38$) for 550 nm: $t\\approx100$ nm.\n\nThe colours of soap bubbles and oil on water come from different thicknesses picking out different wavelengths.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Light reflected from a soap film (in air) of thickness t and index n. One of the two reflections is flipped by half a wave, so a colour is strongest when 2nt = (m + ½)λ.",
+     "params": [
+      {
+       "id": "t",
+       "label": "film thickness t",
+       "min": 20,
+       "max": 1000,
+       "value": 300,
+       "step": 5,
+       "unit": "nm"
+      },
+      {
+       "id": "n",
+       "label": "refractive index n",
+       "min": 1.2,
+       "max": 2,
+       "value": 1.33,
+       "step": 0.01
+      }
+     ],
+     "plots": [
+      {
+       "title": "reflected intensity across the visible spectrum",
+       "xmin": 380,
+       "xmax": 750,
+       "ymin": 0,
+       "ymax": 1.05,
+       "xlabel": "λ (nm)",
+       "ylabel": "relative intensity",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sin(2*pi*n*t/x)^2",
+         "label": "reflection"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "optical path difference 2nt",
+       "expr": "2*n*t",
+       "unit": "nm",
+       "digits": 0
+      },
+      {
+       "label": "thinnest film that reflects 550 nm most strongly",
+       "expr": "550/(4*n)",
+       "unit": "nm",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "An oil film (n = 1.45) floats on water (n = 1.33). How many reflections flip the phase?",
+     "choices": [
+      "None",
+      "One, at the top",
+      "One, at the bottom",
+      "Two"
+     ],
+     "answer": 1,
+     "explain": "Air to oil goes to a higher index (flip). Oil to water goes to a lower index (no flip). So the soap-film rule applies."
+    }
+   ]
+  },
+  {
+   "heading": "6. The diffraction limit",
+   "body": "A round lens or pupil of diameter $D$ blurs a point into a small disc. Two points can just be told apart when the centre of one disc falls on the first dark ring of the other, the **Rayleigh criterion**:\n\n$$\\theta_\\min\\approx1.22\\frac\\lambda D.$$\n\nA 3 mm pupil at 550 nm gives $\\theta_\\min\\approx2.2\\times10^{-4}$ rad, so at 1 km you can just separate two lights 22 cm apart. Bigger telescopes and shorter wavelengths resolve finer detail, which is why astronomers build huge dishes and why electron microscopes beat light microscopes."
+  }
+ ],
+ "traps": [
+  "Using a sinθ = mλ for bright fringes of a single slit: it gives the dark ones.",
+  "Forgetting the half-wave flip on reflection from a higher index.",
+  "Using the small-angle formula y = mλL/d when θ is large, as in a grating.",
+  "Thinking more slits move the grating peaks: they only sharpen them.",
+  "Forgetting the 1.22 for a circular aperture."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Two slits 0.30 mm apart are lit by 500 nm light. How far apart are the fringes on a screen 1.8 m away?",
+   "solution": "3.0 mm.",
+   "steps": [
+    "$\\Delta y=\\lambda L/d$.",
+    "$=500\\times10^{-9}\\times1.8/3.0\\times10^{-4}=3.0\\times10^{-3}$ m."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A grating has 600 lines per mm. Find the first-order angle for 500 nm light and the highest order visible.",
+   "solution": "17.5°; third order.",
+   "steps": [
+    "$d=1/600$ mm $=1.667\\ \\mu$m.",
+    "$\\sin\\theta_1=\\lambda/d=0.500/1.667=0.300$, $\\theta_1=17.5°$.",
+    "$m\\le d/\\lambda=3.33$, so the third order is the last one."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A slit 0.10 mm wide is lit by 600 nm light. How wide is the central bright band on a screen 2.0 m away?",
+   "solution": "24 mm.",
+   "steps": [
+    "First dark band: $\\sin\\theta=\\lambda/a=0.006$.",
+    "On the screen $y_1=L\\lambda/a=12$ mm.",
+    "The central band runs from $-12$ to $+12$ mm: 24 mm wide."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What is the thinnest soap film (n = 1.33) that reflects 550 nm light most strongly?",
+   "solution": "About 103 nm.",
+   "steps": [
+    "One reflection flips, so bright when $2nt=(m+\\tfrac12)\\lambda$.",
+    "Thinnest: $m=0$, $2nt=\\lambda/2$, $t=\\lambda/(4n)$.",
+    "$t=550/(4\\times1.33)\\approx103$ nm."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a double slit with $d=0.25$ mm and slit width $a=0.05$ mm, which bright fringes are missing, and how many bright fringes lie inside the central envelope?",
+   "solution": "Orders ±5, ±10, ... are missing; 9 fringes lie inside the central envelope.",
+   "steps": [
+    "A two-slit maximum $d\\sin\\theta=m\\lambda$ coincides with a single-slit zero $a\\sin\\theta=p\\lambda$ when $m/p=d/a=5$.",
+    "So $m=\\pm5,\\pm10,\\ldots$ vanish.",
+    "Inside the central envelope ($|m|<5$) are $m=0,\\pm1,\\ldots,\\pm4$: 9 fringes."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What path difference gives the first dark fringe beside the centre in a double slit?",
+   "a": "λ/2",
+   "hint": "Half a wave."
+  },
+  {
+   "level": "Foundation",
+   "q": "If the screen is moved twice as far away, what happens to the fringe spacing?",
+   "a": "It doubles",
+   "hint": "$\\lambda L/d$."
+  },
+  {
+   "level": "Core",
+   "q": "Light of 550 nm passes a grating with d = 2.0 µm. What is sin θ for the second order?",
+   "a": "0.55",
+   "hint": "$m\\lambda/d$."
+  },
+  {
+   "level": "Core",
+   "q": "Why does a very thin soap film look black just before it bursts?",
+   "a": "The two reflections differ only by the half-wave flip, so they cancel",
+   "hint": "Let t go to 0."
+  },
+  {
+   "level": "Core",
+   "q": "What resolving power is needed to separate 589.0 nm and 589.6 nm?",
+   "a": "About 980",
+   "hint": "$\\lambda/\\Delta\\lambda$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What thickness of MgF₂ (n = 1.38) on glass best cancels reflected 600 nm light?",
+   "a": "About 109 nm",
+   "hint": "$\\lambda/(4n)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A telescope mirror is 2.4 m across. What is its Rayleigh limit at 500 nm, in radians?",
+   "a": "About 2.5 × 10⁻⁷ rad",
+   "hint": "$1.22\\lambda/D$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Two coherent waves each of intensity I₁ meet with phase difference 60°. What is the resulting intensity?",
+   "a": "3I₁",
+   "hint": "$4I_1\\cos^2(30°)$."
+  }
+ ]
+}

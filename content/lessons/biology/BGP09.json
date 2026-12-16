@@ -1,0 +1,362 @@
+{
+ "unit": "BGP09",
+ "title": "Genetics problems: crosses, linkage, pedigrees and populations",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use the product and sum rules to solve crosses quickly",
+  "Test a ratio with chi-square",
+  "Identify 9:3:4, 9:7, 12:3:1 and 15:1 epistasis",
+  "Build a gene map from a three-point cross",
+  "Decide the mode of inheritance from a pedigree",
+  "Use Hardy–Weinberg and predict the effect of selection"
+ ],
+ "sections": [
+  {
+   "heading": "1. Crosses with probability",
+   "body": "Treat each gene separately and multiply (genes on different chromosomes assort **independently**).\n\n- **Product rule:** the chance of A **and** B is $P(A)\\times P(B)$.\n- **Sum rule:** the chance of A **or** B (exclusive) is $P(A)+P(B)$.\n\nFrom $Aa\\times Aa$: $\\tfrac14$ AA, $\\tfrac12$ Aa, $\\tfrac14$ aa, so 3:1 dominant to recessive.\n\nDihybrid $AaBb\\times AaBb$ gives **9:3:3:1**. With more genes, never draw a big Punnett square. Example: from $AaBbCc\\times AaBbCc$, the chance of $A\\_bbCc$ is $\\tfrac34\\times\\tfrac14\\times\\tfrac12=\\tfrac3{32}$.\n\nA **test cross** with the homozygous recessive shows an unknown genotype directly: $Aa\\times aa$ gives 1:1.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "From $AaBbCcDd\\times AaBbCcDd$, what is the probability of a child showing all four recessive traits? Give a fraction as a decimal to 4 places.",
+     "answer": 0.0039,
+     "tol": 0.0001,
+     "hint": "$(1/4)^4$.",
+     "explain": "$1/256\\approx0.0039$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Is the ratio right? Chi-square",
+   "body": "Real counts never match a ratio exactly. The **chi-square** test asks whether the gap is too big to be chance:\n\n$$\\chi^2=\\sum\\frac{(O-E)^2}{E},$$\n\nwith **degrees of freedom** = number of classes − 1. Compare with the table value at $p=0.05$: 3.84 (1 df), 5.99 (2 df), 7.81 (3 df). Below it, the data fit.\n\nMendel's peas: 315 round yellow, 108 round green, 101 wrinkled yellow, 32 wrinkled green (556 in all). Expected for 9:3:3:1: 312.75, 104.25, 104.25, 34.75. Then $\\chi^2\\approx0.47$, far below 7.81: a very good fit.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A cross gives 88 purple and 12 white flowers. Do they fit 3:1?",
+     "prompt": "Expected 75 and 25.",
+     "steps": [
+      "$\\chi^2=(88-75)^2/75+(12-25)^2/25=2.25+6.76=9.01$.",
+      "1 degree of freedom: critical value 3.84.",
+      "9.01 > 3.84, so reject 3:1.",
+      "Try 13:3 (two genes, dominant suppression): expected 81.25 and 18.75, $\\chi^2=0.56+2.43=2.99<3.84$. That fits, so a second gene is probably involved."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. When genes interact: epistasis",
+   "body": "When two genes control one trait, the 9:3:3:1 classes merge into new ratios. Learn to spot them by their total of 16.\n\n| Ratio | Name | Example |\n| 9:3:4 | recessive epistasis | Labrador coat: ee hides black or brown |\n| 9:7 | complementary genes | sweet pea flower colour: both enzymes needed |\n| 12:3:1 | dominant epistasis | summer squash colour |\n| 15:1 | duplicate genes | shepherd's purse seed shape |\n| 13:3 | dominant suppression | chicken feather colour |\n\nIf an F₂ adds up to 16 parts but is not 9:3:3:1, think epistasis. If two classes are very large and two small, think **linkage**."
+  },
+  {
+   "heading": "4. Linkage and gene maps",
+   "body": "Genes on the same chromosome tend to stay together. **Crossing over** in meiosis separates them in a fraction of gametes, the **recombination frequency** (RF):\n\n$$\\text{RF}=\\frac{\\text{recombinant offspring}}{\\text{total}},\\qquad 1\\%\\ \\text{RF}=1\\ \\text{map unit (cM)}.$$\n\nRF can never exceed 50 % (that looks the same as unlinked).\n\n**Three-point cross.** Cross a triple heterozygote with a triple recessive. The two biggest classes are **parental**, the two smallest are **double crossovers**. The gene that switches between the parental and double-crossover classes is in the **middle**. Then\n\n- distance A–B = (single crossovers between A and B + double crossovers) / total,\n- distance B–C likewise,\n- **coefficient of coincidence** = observed double crossovers / expected ($\\text{RF}_1\\times\\text{RF}_2\\times$ total). Interference $=1-$ coincidence.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a three-point cross, the parentals are ABC and abc and the double crossovers are AbC and aBc. Which gene is in the middle?",
+     "choices": [
+      "A",
+      "B",
+      "C",
+      "Cannot tell"
+     ],
+     "answer": 1,
+     "explain": "Only B has switched relative to the parental combinations, so B lies between A and C."
+    }
+   ]
+  },
+  {
+   "heading": "5. Pedigrees and sex linkage",
+   "body": "Read a pedigree with a few tests:\n\n- **Two unaffected parents with an affected child:** the trait is **recessive**.\n- **Two affected parents with an unaffected child:** **dominant**.\n- **X-linked recessive** (colour blindness, haemophilia): mostly males; passed from carrier mothers; an affected father never passes it to his sons, but all his daughters are carriers.\n- **X-linked dominant:** an affected father passes it to **all** his daughters and none of his sons.\n- **Mitochondrial:** passed only by mothers, to all their children.\n\nFor X-linked genes, males have one copy, so the frequency of affected males equals the allele frequency $q$, and affected females are $q^2$. With 8 % colour-blind men, only $0.08^2=0.64\\%$ of women are."
+  },
+  {
+   "heading": "6. Populations: Hardy–Weinberg and selection",
+   "body": "In a large, randomly mating population with no selection, mutation or migration, allele frequencies $p$ and $q=1-p$ stay fixed, and genotypes settle in one generation at\n\n$$p^2+2pq+q^2=1.$$\n\nThis lets you estimate carriers from the number of affected people. Cystic fibrosis affects about 1 in 2500: $q=0.02$, so carriers $2pq\\approx0.039$, about **1 in 25**.\n\nWith selection, each genotype has a **fitness** $w$. The next generation's frequency is\n\n$$p'=\\frac{p^2w_{AA}+pq\\,w_{Aa}}{\\bar w},\\qquad \\bar w=p^2w_{AA}+2pq\\,w_{Aa}+q^2w_{aa}.$$\n\nA recessive lethal ($w_{aa}=0$) falls as $q'=q/(1+q)$: from 0.1 to 0.05 takes 10 generations (each generation adds 1 to $1/q$), but from 0.01 to 0.005 takes about 100, because carriers hide it. If the heterozygote is fittest (**heterozygote advantage**, as with sickle cell and malaria), both alleles stay at a stable mix.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Hardy–Weinberg genotype frequencies against the allele frequency p. Carriers (2pq) peak at p = 0.5, and when a recessive allele is rare almost all its copies are in carriers.",
+     "params": [
+      {
+       "id": "pp",
+       "label": "allele frequency p",
+       "min": 0,
+       "max": 1,
+       "value": 0.98,
+       "step": 0.005
+      }
+     ],
+     "plots": [
+      {
+       "title": "genotype frequencies",
+       "xmin": 0,
+       "xmax": 1,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "p",
+       "ylabel": "frequency",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2",
+         "label": "AA = p²"
+        },
+        {
+         "kind": "function",
+         "y": "2*x*(1-x)",
+         "label": "Aa = 2pq",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "(1-x)^2",
+         "label": "aa = q²"
+        },
+        {
+         "kind": "marker",
+         "x": "pp",
+         "y": "2*pp*(1-pp)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "carriers 2pq",
+       "expr": "2*pp*(1-pp)",
+       "digits": 4
+      },
+      {
+       "label": "affected q²",
+       "expr": "(1-pp)^2",
+       "digits": 5
+      },
+      {
+       "label": "carriers per affected person",
+       "expr": "2*pp*(1-pp)/max((1-pp)^2,1e-12)",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Natural selection changes allele frequency one generation at a time. Set the fitness of each genotype and press play. A recessive harmful allele falls fast while it is common, then very slowly once it hides in carriers.",
+     "params": [
+      {
+       "id": "p0",
+       "label": "starting frequency of A",
+       "min": 0.01,
+       "max": 0.99,
+       "value": 0.1,
+       "step": 0.01
+      },
+      {
+       "id": "wAA",
+       "label": "fitness of AA",
+       "min": 0,
+       "max": 1,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "wAa",
+       "label": "fitness of Aa",
+       "min": 0,
+       "max": 1,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "waa",
+       "label": "fitness of aa",
+       "min": 0,
+       "max": 1,
+       "value": 0.6,
+       "step": 0.05
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "p",
+        "init": "p0"
+       }
+      ],
+      "next": {
+       "p": "(p^2*wAA+p*(1-p)*wAa)/(p^2*wAA+2*p*(1-p)*wAa+(1-p)^2*waa)"
+      }
+     },
+     "time": {
+      "max": 100,
+      "speed": 10,
+      "unit": "generations"
+     },
+     "plots": [
+      {
+       "title": "frequency of allele A",
+       "xmin": 0,
+       "xmax": 100,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "generation",
+       "ylabel": "p",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "p",
+         "label": "p"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "2*p*(1-p)",
+         "label": "carriers 2pq",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "p (allele A)",
+       "expr": "p",
+       "digits": 3
+      },
+      {
+       "label": "q (allele a)",
+       "expr": "1-p",
+       "digits": 3
+      },
+      {
+       "label": "AA : Aa : aa",
+       "expr": "p^2",
+       "digits": 3
+      },
+      {
+       "label": "Aa",
+       "expr": "2*p*(1-p)",
+       "digits": 3
+      },
+      {
+       "label": "aa",
+       "expr": "(1-p)^2",
+       "digits": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Drawing huge Punnett squares instead of multiplying gene by gene.",
+  "Using the number of classes as the degrees of freedom: it is classes minus one.",
+  "Calling the two smallest classes of a three-point cross single crossovers: they are the double crossovers.",
+  "Forgetting that males show an X-linked trait at frequency q, not q².",
+  "Expecting selection to remove a rare recessive allele quickly."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A brown-eyed woman (Bb) and a blue-eyed man (bb) have three children. What is the chance that all three are blue-eyed?",
+   "solution": "1/8.",
+   "steps": [
+    "Each child: $Bb\\times bb$ gives bb with probability $\\tfrac12$.",
+    "Children are independent: $(\\tfrac12)^3=\\tfrac18$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Labradors: B (black) over b (brown); ee makes a yellow coat whatever B is. Cross BbEe × BbEe. Give the ratio of black : brown : yellow.",
+   "solution": "9 : 3 : 4.",
+   "steps": [
+    "Black needs B_ E_: $\\tfrac34\\times\\tfrac34=\\tfrac9{16}$.",
+    "Brown needs bb E_: $\\tfrac14\\times\\tfrac34=\\tfrac3{16}$.",
+    "Yellow is any ee: $\\tfrac4{16}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A test cross gives 420 AB/ab, 430 ab/ab, 75 Ab/ab and 75 aB/ab. How far apart are the genes?",
+   "solution": "15 map units.",
+   "steps": [
+    "Recombinants $75+75=150$ of 1000.",
+    "RF $=15\\%$, so 15 cM."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A three-point test cross gives: ABC 396, abc 388, ABc 48, abC 52, Abc 54, aBC 50, AbC 6, aBc 6 (total 1000). Order the genes and find the distances and the coefficient of coincidence.",
+   "solution": "Order A–B–C; A–B 11.6 cM, B–C 11.2 cM; coincidence about 0.92.",
+   "steps": [
+    "Parentals ABC and abc; the smallest classes AbC and aBc are the double crossovers. Only B has switched, so B is in the middle.",
+    "A–B recombinants (A and B separated): Abc, aBC, AbC, aBc $=54+50+6+6=116$, so 11.6 cM.",
+    "B–C recombinants: ABc, abC, AbC, aBc $=48+52+6+6=112$, so 11.2 cM.",
+    "Expected doubles $0.116\\times0.112\\times1000\\approx13.0$; observed 12; coincidence $\\approx0.92$, interference $\\approx0.08$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "About 1 in 2500 newborns has cystic fibrosis. A healthy woman whose brother has CF marries an unrelated healthy man. What is the chance their first child has CF?",
+   "solution": "About 1/153.",
+   "steps": [
+    "Her parents are both carriers. A healthy sibling is a carrier with probability $\\tfrac23$.",
+    "The man: $q=0.02$, carrier chance among healthy people $2pq/(1-q^2)\\approx0.0392/0.9996\\approx0.039$.",
+    "Child affected only if both are carriers and the child gets two a's: $\\tfrac23\\times0.039\\times\\tfrac14\\approx0.0065$.",
+    "That is about 1 in 153."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What fraction of offspring from Aa × Aa are heterozygous?",
+   "a": "1/2",
+   "hint": "Two of the four boxes."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the F₂ ratio for complementary genes?",
+   "a": "9:7",
+   "hint": "Both dominant alleles are needed."
+  },
+  {
+   "level": "Core",
+   "q": "From AaBbCc × AaBbCc, what fraction are AaBbCc?",
+   "a": "1/8",
+   "hint": "$(1/2)^3$."
+  },
+  {
+   "level": "Core",
+   "q": "How many degrees of freedom does a chi-square test on a 9:3:3:1 ratio have?",
+   "a": "3",
+   "hint": "Classes minus one."
+  },
+  {
+   "level": "Core",
+   "q": "An affected man with an X-linked recessive disease has children with a non-carrier woman. What fraction of his daughters are carriers?",
+   "a": "All of them",
+   "hint": "Daughters get his X."
+  },
+  {
+   "level": "Advanced",
+   "q": "If 9 % of a population show a recessive trait, what is the frequency of carriers?",
+   "a": "0.42",
+   "hint": "q = 0.3, 2pq."
+  },
+  {
+   "level": "Advanced",
+   "q": "Genes A and B are 10 cM apart. What fraction of gametes from AB/ab are Ab?",
+   "a": "0.05",
+   "hint": "Half of the recombinants."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A recessive lethal allele has frequency 0.2. What is its frequency after one generation of selection?",
+   "a": "1/6 ≈ 0.167",
+   "hint": "$q/(1+q)$."
+  }
+ ]
+}
