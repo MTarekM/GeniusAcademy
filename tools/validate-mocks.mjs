@@ -1,0 +1,50 @@
+// Checks the mock olympiads: every listed paper exists, problems are numbered,
+// answer keys have the right shape, solutions and marking schemes are complete.
+import fs from "node:fs";
+const read = f => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+const errors = [];
+const index = read("content/mocks/index.v1.json");
+const seen = new Set();
+let papers = 0, problems = 0;
+for (const c of index.competitions) {
+  if (!c.id || !c.name || !c.subject || !c.format || !Array.isArray(c.format.facts)) errors.push(`competition ${c.id}: missing fields`);
+  if (seen.has(c.id)) errors.push(`duplicate competition ${c.id}`); seen.add(c.id);
+  for (const b of c.benchmarks || []) if (typeof b.min !== "number" || !b.label || !b.note) errors.push(`${c.id}: bad benchmark`);
+  for (const e of c.papers || []) {
+    if (seen.has(e.id)) errors.push(`duplicate paper ${e.id}`); seen.add(e.id);
+    let p; try { p = read(e.file); } catch (err) { errors.push(`${e.id}: cannot read ${e.file}: ${err.message}`); continue; }
+    papers++;
+    const where = e.id;
+    if (p.id !== e.id) errors.push(`${where}: id ${p.id} does not match index`);
+    if (p.competition !== c.id) errors.push(`${where}: competition ${p.competition} does not match ${c.id}`);
+    if (!p.scoring || !["per_item", "rubric"].includes(p.scoring.mode)) errors.push(`${where}: bad scoring`);
+    const nums = p.problems.map(x => x.n);
+    nums.forEach((n, i) => { if (n !== i + 1) errors.push(`${where}: problem numbers must run 1..N`); });
+    if (c.format.problems && p.problems.length !== c.format.problems) errors.push(`${where}: ${p.problems.length} problems, real format has ${c.format.problems}`);
+    const ss = p.sessions && p.sessions.length ? p.sessions : [{ minutes: p.minutes, problems: nums }];
+    const covered = ss.flatMap(s => s.problems).sort((a, b) => a - b);
+    if (covered.join() !== nums.join()) errors.push(`${where}: sessions must cover every problem once`);
+    for (const s of ss) if (!(s.minutes > 0)) errors.push(`${where}: session without minutes`);
+    for (const q of p.problems) {
+      problems++;
+      const id = `${where} #${q.n}`;
+      if (!q.statement || !q.topic) errors.push(`${id}: missing statement or topic`);
+      const sol = q.solution || {};
+      if (!sol.idea || !Array.isArray(sol.steps) || sol.steps.length < 1) errors.push(`${id}: solution needs a key idea and steps`);
+      if (q.type === "mc") {
+        if (!Array.isArray(q.choices) || q.choices.length !== 5) errors.push(`${id}: needs 5 choices`);
+        if (!"ABCDE".includes(q.answer) || q.answer.length !== 1) errors.push(`${id}: answer must be A to E`);
+        if (new Set(q.choices).size !== q.choices.length) errors.push(`${id}: duplicate choices`);
+      } else if (q.type === "integer") {
+        if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 999) errors.push(`${id}: integer answer must be 0..999`);
+      } else if (q.type === "proof") {
+        const max = p.scoring.max_per_problem;
+        const tot = (q.rubric || []).reduce((t, r) => t + r.points, 0);
+        if (p.scoring.mode !== "rubric" || tot !== max) errors.push(`${id}: rubric points ${tot} must equal ${max}`);
+      } else if (!["numeric", "short"].includes(q.type)) errors.push(`${id}: unknown type ${q.type}`);
+      if (q.type !== "proof" && p.scoring.mode !== "per_item") errors.push(`${id}: answer item in a rubric paper`);
+    }
+  }
+}
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+console.log(`Mock olympiads OK: ${index.competitions.length} competitions, ${papers} papers, ${problems} problems.`);
