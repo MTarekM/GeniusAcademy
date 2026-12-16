@@ -1,0 +1,323 @@
+{
+ "unit": "PTC16",
+ "title": "Thermodynamic processes, heat engines and entropy",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Apply ΔU = Q − W to the four standard processes",
+  "Use PV^γ and TV^(γ−1) constant for adiabatic processes",
+  "Find the efficiency of Otto, Diesel and Carnot cycles",
+  "Use the coefficient of performance",
+  "Compute entropy changes, including for irreversible processes"
+ ],
+ "sections": [
+  {
+   "heading": "1. The first law and the four processes",
+   "body": "The first law: $$\\Delta U = Q - W$$ where Q is heat **added** to the gas and W is work **done by** the gas, $$W = \\int P\\,dV$$ the area under the curve on a P–V diagram. For an ideal gas, U depends only on T: $$\\Delta U = nC_v\\Delta T$$\n\n| process | what is fixed | W by gas | Q |\n|---|---|---|---|\n| isochoric | V | 0 | nC_vΔT |\n| isobaric | P | PΔV | nC_pΔT |\n| isothermal | T | nRT ln(V₂/V₁) | = W |\n| adiabatic | no heat | −nC_vΔT | 0 |\n\nFor an adiabatic process of an ideal gas: $$PV^{\\gamma} = \\text{const},\\quad TV^{\\gamma-1} = \\text{const},\\quad \\gamma = \\frac{C_p}{C_v}$$ with γ = 5/3 for a monatomic gas and 7/5 for a diatomic gas like air near room temperature.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "1 mol of ideal gas at 300 K expands isothermally to double its volume. Work done by the gas, in J (nearest whole number)?",
+     "answer": 1729,
+     "tol": 2,
+     "hint": "W = nRT ln 2.",
+     "explain": "8.314 × 300 × 0.693 ≈ 1729 J. The same amount of heat flows in, since ΔU = 0."
+    }
+   ]
+  },
+  {
+   "heading": "2. Heat engines and the Otto cycle",
+   "body": "A heat engine takes heat Q_h from a hot place, turns part of it into work W and dumps Q_c into a cold place. Its efficiency is $$\\eta = \\frac{W}{Q_h} = 1 - \\frac{Q_c}{Q_h}$$\n\nThe **Otto cycle** models a petrol engine. Both heat flows happen at constant volume, so with the compression ratio r = V_max/V_min: $$\\eta_{Otto} = 1 - r^{1-\\gamma}$$\n\nHigher compression gives higher efficiency, but compressing too much heats the fuel–air mix until it ignites early (knocking). Diesel engines compress air only, so they can use r around 15 to 22.\n\nThe **Diesel cycle** adds heat at constant pressure. With cut-off ratio ρ (volume after heating divided by volume before): $$\\eta_{Diesel} = 1 - \\frac{1}{r^{\\gamma-1}}\\cdot\\frac{\\rho^{\\gamma}-1}{\\gamma(\\rho-1)}$$",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Otto cycle (petrol engine) on a pressure–volume diagram: adiabatic compression, heating at constant volume, adiabatic expansion, cooling at constant volume. The enclosed area is the work per cycle. Efficiency depends only on the compression ratio r and γ.",
+     "params": [
+      {
+       "id": "r",
+       "label": "compression ratio r",
+       "min": 2,
+       "max": 14,
+       "value": 8,
+       "step": 0.5
+      },
+      {
+       "id": "g",
+       "label": "γ = Cp/Cv",
+       "min": 1.1,
+       "max": 1.67,
+       "value": 1.4,
+       "step": 0.01
+      },
+      {
+       "id": "a",
+       "label": "pressure rise during heating",
+       "min": 1.5,
+       "max": 5,
+       "value": 3,
+       "step": 0.1
+      }
+     ],
+     "plots": [
+      {
+       "title": "P–V diagram (V in units of the small volume, P in units of the starting pressure)",
+       "xmin": 0,
+       "xmax": 15,
+       "ymin": 0,
+       "ymax": 120,
+       "xlabel": "V",
+       "ylabel": "P",
+       "curves": [
+        {
+         "kind": "param",
+         "x": "1+s*(r-1)",
+         "y": "(r/(1+s*(r-1)))^g",
+         "smin": 0,
+         "smax": 1,
+         "label": "adiabatic compression"
+        },
+        {
+         "kind": "param",
+         "x": "1+s*(r-1)",
+         "y": "a*(r/(1+s*(r-1)))^g",
+         "smin": 0,
+         "smax": 1,
+         "label": "adiabatic expansion",
+         "dash": true
+        },
+        {
+         "kind": "param",
+         "x": "1",
+         "y": "r^g*(1+s*(a-1))",
+         "smin": 0,
+         "smax": 1,
+         "label": "heating"
+        },
+        {
+         "kind": "param",
+         "x": "r",
+         "y": "1+s*(a-1)",
+         "smin": 0,
+         "smax": 1,
+         "label": "cooling"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "efficiency 1 − r^(1−γ)",
+       "expr": "100*(1-r^(1-g))",
+       "unit": "%",
+       "digits": 1
+      },
+      {
+       "label": "peak pressure",
+       "expr": "a*r^g",
+       "digits": 1
+      },
+      {
+       "label": "temperature rise in compression T₂/T₁",
+       "expr": "r^(g-1)",
+       "digits": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The second law and the Carnot limit",
+   "body": "No engine working between two temperatures can beat a **reversible** (Carnot) engine: $$\\eta_{max} = 1 - \\frac{T_c}{T_h}$$ with temperatures in kelvin.\n\nRun backwards, the cycle moves heat from cold to hot using work:\n\n- A **fridge** is judged by heat removed per joule of work: $$COP_{fridge} = \\frac{Q_c}{W} \\le \\frac{T_c}{T_h - T_c}$$\n- A **heat pump** by heat delivered: $$COP_{HP} = \\frac{Q_h}{W} \\le \\frac{T_h}{T_h - T_c}$$\n\nA heat pump delivers several joules of heat per joule of electricity, which is why it beats an electric heater.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The best any engine, fridge or heat pump can do between two temperatures. Bring the reservoirs closer together and the engine gets worse while the heat pump gets better.",
+     "params": [
+      {
+       "id": "Th",
+       "label": "hot reservoir",
+       "min": 250,
+       "max": 1000,
+       "value": 500,
+       "step": 1,
+       "unit": "K"
+      },
+      {
+       "id": "Tc",
+       "label": "cold reservoir",
+       "min": 200,
+       "max": 400,
+       "value": 300,
+       "step": 1,
+       "unit": "K"
+      }
+     ],
+     "plots": [
+      {
+       "title": "Carnot efficiency against hot temperature",
+       "xmin": 200,
+       "xmax": 1000,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "T_hot (K)",
+       "ylabel": "efficiency",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "max(0,1-Tc/x)",
+         "label": "1 − T_c/T_h"
+        },
+        {
+         "kind": "marker",
+         "x": "Th",
+         "y": "max(0,1-Tc/Th)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "engine efficiency",
+       "expr": "100*max(0,1-Tc/Th)",
+       "unit": "%",
+       "digits": 1
+      },
+      {
+       "label": "fridge COP T_c/(T_h−T_c)",
+       "expr": "if(Th>Tc,Tc/(Th-Tc),0)",
+       "digits": 2
+      },
+      {
+       "label": "heat pump COP T_h/(T_h−T_c)",
+       "expr": "if(Th>Tc,Th/(Th-Tc),0)",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Maximum COP of a heat pump heating a room at 293 K from outdoor air at 263 K (2 decimals)?",
+     "answer": 9.77,
+     "tol": 0.02,
+     "hint": "T_h/(T_h − T_c).",
+     "explain": "293/30 ≈ 9.77. Real heat pumps reach about a third of this."
+    }
+   ]
+  },
+  {
+   "heading": "4. Entropy",
+   "body": "Entropy S is a state function. For a reversible path, $$dS = \\frac{dQ_{rev}}{T}$$ For an ideal gas between any two states: $$\\Delta S = nC_v\\ln\\frac{T_2}{T_1} + nR\\ln\\frac{V_2}{V_1}$$\n\nBecause S depends only on the state, you can use this even for an **irreversible** process: pick any reversible path between the same end states.\n\n- **Free expansion** into a vacuum: no work, no heat, T unchanged, but ΔS = nR ln(V₂/V₁) > 0.\n- **Second law**: the total entropy of an isolated system never decreases. For a Carnot engine, Q_h/T_h = Q_c/T_c exactly; for any real engine Q_c/T_c is larger.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Mixing hot and cold water: where does entropy come from?",
+     "prompt": "1 kg of water at 80 °C is mixed with 1 kg at 20 °C (c = 4186 J/kg·K). Find the total entropy change.",
+     "steps": [
+      "Final temperature 50 °C = 323.15 K.",
+      "Hot water: ΔS = mc ln(323.15/353.15) = 4186 × (−0.0888) ≈ −371.6 J/K.",
+      "Cold water: ΔS = 4186 ln(323.15/293.15) = 4186 × 0.0974 ≈ +407.9 J/K.",
+      "Total ≈ +36.2 J/K > 0: the mixing is irreversible."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using °C in Carnot or entropy formulas: always kelvin.",
+  "Mixing sign conventions: here W is work done BY the gas.",
+  "Applying PV^γ = const to an irreversible or non-adiabatic process.",
+  "Thinking an isothermal process has no heat: Q = W there.",
+  "Forgetting that a heat pump's COP is bigger than 1 by design; that does not break energy conservation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Air (γ = 1.4) at 300 K is compressed adiabatically to one tenth of its volume. Final temperature?",
+   "solution": "About 754 K.",
+   "steps": [
+    "TV^(γ−1) = const, so T₂ = T₁ r^(γ−1).",
+    "T₂ = 300 × 10^0.4.",
+    "= 300 × 2.512 ≈ 754 K. This is why diesel fuel ignites without a spark."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Efficiency of an Otto engine with r = 10, γ = 1.4?",
+   "solution": "About 60%.",
+   "steps": [
+    "η = 1 − r^(1−γ) = 1 − 10^(−0.4).",
+    "10^(−0.4) ≈ 0.398.",
+    "η ≈ 0.602. Real engines lose much more to friction and heat leaks."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A fridge keeps its inside at 273 K in a 298 K kitchen. Maximum COP?",
+   "solution": "About 10.9.",
+   "steps": [
+    "COP = T_c/(T_h − T_c).",
+    "= 273/25.",
+    "≈ 10.9 joules removed per joule of work, at best."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Diesel engine: r = 18, cut-off ratio ρ = 2, γ = 1.4. Efficiency?",
+   "solution": "About 63%.",
+   "steps": [
+    "r^(γ−1) = 18^0.4 ≈ 3.178.",
+    "(ρ^γ − 1)/(γ(ρ − 1)) = (2.639 − 1)/1.4 ≈ 1.171.",
+    "η = 1 − 1.171/3.178 ≈ 0.632."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "1 mol of ideal gas expands freely into a vacuum, doubling its volume. Find ΔS of the gas and of the universe.",
+   "solution": "Both are R ln 2 ≈ 5.76 J/K.",
+   "steps": [
+    "Free expansion: Q = 0, W = 0, so ΔU = 0 and T is unchanged.",
+    "Use a reversible isothermal path between the same states: ΔS = R ln 2.",
+    "The surroundings exchange nothing, so ΔS_universe = R ln 2 > 0: irreversible."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Work done by a gas in a constant-volume process?",
+   "a": "0",
+   "hint": "No change in V."
+  },
+  {
+   "level": "Foundation",
+   "q": "Maximum efficiency of an engine between 600 K and 300 K?",
+   "a": "50%",
+   "hint": "1 − T_c/T_h."
+  },
+  {
+   "level": "Core",
+   "q": "In an isothermal expansion of an ideal gas, how does Q compare with W?",
+   "a": "Q = W (ΔU = 0)",
+   "hint": "U depends only on T."
+  },
+  {
+   "level": "Core",
+   "q": "γ for a monatomic ideal gas?",
+   "a": "5/3",
+   "hint": "C_v = 3R/2."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why can't any engine between the same reservoirs beat a Carnot engine?",
+   "a": "Combining it with a reversed Carnot engine would move heat from cold to hot with no work, violating the second law",
+   "hint": "Run a Carnot engine backwards."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Entropy change of 2 mol of ideal gas heated at constant volume from 300 K to 600 K, with C_v = 3R/2 (J/K, 1 decimal)?",
+   "a": "≈ 17.3 J/K (2 × 1.5 × 8.314 × ln 2)",
+   "hint": "nC_v ln(T₂/T₁)."
+  }
+ ]
+}

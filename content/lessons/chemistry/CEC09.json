@@ -1,0 +1,336 @@
+{
+ "unit": "CEC09",
+ "title": "Electrochemistry in depth: Nernst equation, Latimer diagrams and electrolysis",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Convert between E°, ΔG° and K",
+  "Apply the Nernst equation and concentration cells",
+  "Combine potentials correctly (never add E° directly for a new half-reaction)",
+  "Find Ksp and pH effects from potentials",
+  "Use Faraday's laws"
+ ],
+ "sections": [
+  {
+   "heading": "1. E°, ΔG° and K",
+   "body": "A galvanic cell turns a spontaneous redox reaction into electric work. Three quantities say the same thing in different units:\n\n$$\\Delta G^\\circ = -nFE^\\circ_{cell} = -RT\\ln K$$\n\nAt 25 °C this gives the handy form $$\\log_{10}K = \\frac{nE^\\circ}{0.0592\\text{ V}}$$\n\nE°cell = E°(cathode, reduction) − E°(anode, reduction). For the Daniell cell, Zn | Zn²⁺ || Cu²⁺ | Cu: E° = 0.34 − (−0.76) = 1.10 V, so ΔG° = −2 × 96485 × 1.10 ≈ −212 kJ/mol and K ≈ 10³⁷.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "ΔG° of the Daniell cell reaction in kJ/mol (1 decimal)?",
+     "answer": -212.3,
+     "tol": 0.2,
+     "hint": "−nFE° with n = 2.",
+     "explain": "−2 × 96485 × 1.10 = −212 267 J ≈ −212.3 kJ/mol."
+    }
+   ]
+  },
+  {
+   "heading": "2. The Nernst equation",
+   "body": "Away from standard concentrations: $$E = E^\\circ - \\frac{RT}{nF}\\ln Q = E^\\circ - \\frac{0.0592}{n}\\log_{10}Q \\quad(25\\,^\\circ\\text{C})$$\n\n- As the cell runs, products build up, Q grows and E falls. At equilibrium E = 0 and Q = K: a flat battery.\n- A **concentration cell** has the same electrode on both sides; only the concentrations differ, so E° = 0 and the voltage comes from Q alone.\n- Electrodes involving H⁺ depend on pH. The hydrogen electrode has E = −0.0592 pH (at p(H₂) = 1 bar).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Nernst equation: cell voltage falls as the reaction proceeds (Q grows) and reaches zero at equilibrium, where Q = K. Try the Daniell cell: E° = 1.10 V, n = 2.",
+     "params": [
+      {
+       "id": "E0",
+       "label": "standard cell potential E°",
+       "min": -1,
+       "max": 3,
+       "value": 1.1,
+       "step": 0.01,
+       "unit": "V"
+      },
+      {
+       "id": "n",
+       "label": "electrons transferred n",
+       "min": 1,
+       "max": 6,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "lq",
+       "label": "log₁₀ Q",
+       "min": -10,
+       "max": 45,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "T",
+       "label": "temperature",
+       "min": 250,
+       "max": 400,
+       "value": 298,
+       "step": 1,
+       "unit": "K"
+      }
+     ],
+     "plots": [
+      {
+       "title": "cell potential against log Q",
+       "xmin": -10,
+       "xmax": 45,
+       "ymin": -1.5,
+       "ymax": 3,
+       "xlabel": "log₁₀ Q",
+       "ylabel": "E (V)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "E0-8.314*T*ln(10)/(n*96485)*x",
+         "label": "E = E° − (2.303RT/nF) log Q"
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "dash": true,
+         "label": "equilibrium"
+        },
+        {
+         "kind": "marker",
+         "x": "lq",
+         "y": "E0-8.314*T*ln(10)/(n*96485)*lq"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "cell potential E",
+       "expr": "E0-8.314*T*ln(10)/(n*96485)*lq",
+       "unit": "V",
+       "digits": 3
+      },
+      {
+       "label": "ΔG = −nFE",
+       "expr": "-n*96485*(E0-8.314*T*ln(10)/(n*96485)*lq)/1000",
+       "unit": "kJ/mol",
+       "digits": 1
+      },
+      {
+       "label": "log₁₀ K (where E would reach 0)",
+       "expr": "n*96485*E0/(8.314*T*ln(10))",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Daniell cell with [Zn²⁺] = 1.0 M and [Cu²⁺] = 0.010 M at 25 °C. E in V (3 decimals)?",
+     "answer": 1.041,
+     "tol": 0.002,
+     "hint": "Q = [Zn²⁺]/[Cu²⁺] = 100.",
+     "explain": "1.10 − (0.0592/2) × 2 = 1.10 − 0.059 = 1.041 V."
+    }
+   ]
+  },
+  {
+   "heading": "3. Combining potentials: Latimer diagrams",
+   "body": "Potentials are **intensive**: you cannot add them for a new half-reaction. Add the **free energies** instead, ΔG° = −nFE°, then divide by the new n:\n\n$$E^\\circ_{A\\to C} = \\frac{n_1E^\\circ_1 + n_2E^\\circ_2}{n_1 + n_2}$$\n\nA **Latimer diagram** lists the oxidation states of an element left to right with E° between them. If the potential to the **right** of a species is higher than the one to its left, that species **disproportionates** (reacts with itself to give the higher and lower states). Cu⁺ is the classic case: Cu²⁺ →(0.16 V) Cu⁺ →(0.52 V) Cu, and 0.52 > 0.16, so 2Cu⁺ → Cu²⁺ + Cu in water.\n\nPotentials also give **solubility products**. For AgCl(s) + e⁻ → Ag + Cl⁻ (E° = 0.22 V) and Ag⁺ + e⁻ → Ag (0.80 V), subtracting gives AgCl → Ag⁺ + Cl⁻ with E° = −0.58 V, so log Ksp = −0.58/0.0592 ≈ −9.8.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Worked: E° for Fe³⁺ + 3e⁻ → Fe",
+     "prompt": "Given Fe³⁺ + e⁻ → Fe²⁺, E° = 0.77 V and Fe²⁺ + 2e⁻ → Fe, E° = −0.44 V.",
+     "steps": [
+      "ΔG°₁/(−F) = 1 × 0.77 = 0.77 V·e.",
+      "ΔG°₂/(−F) = 2 × (−0.44) = −0.88 V·e.",
+      "Add: −0.11 V·e for 3 electrons.",
+      "E° = −0.11/3 ≈ −0.037 V, not 0.77 + (−0.44)."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Electrolysis and Faraday's laws",
+   "body": "Electrolysis drives a non-spontaneous reaction with an outside voltage. The amount of substance changed follows the charge passed:\n\n$$n_{e^-} = \\frac{It}{F},\\qquad m = \\frac{ItM}{zF}$$\n\nwith F = 96 485 C/mol. In aqueous solutions, water competes: at the cathode, metals less reactive than hydrogen (Cu, Ag) plate out, while for Na⁺ or K⁺ you get H₂ instead. At the anode, Cl⁻ in concentrated solution gives Cl₂ (helped by the high overpotential for O₂), otherwise O₂ forms.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Faraday's laws: the mass deposited at an electrode is proportional to the charge passed. Copper (M = 63.55 g/mol, n = 2) is the default.",
+     "params": [
+      {
+       "id": "I",
+       "label": "current",
+       "min": 0.1,
+       "max": 10,
+       "value": 2,
+       "step": 0.1,
+       "unit": "A"
+      },
+      {
+       "id": "t",
+       "label": "time",
+       "min": 1,
+       "max": 300,
+       "value": 60,
+       "step": 1,
+       "unit": "min"
+      },
+      {
+       "id": "M",
+       "label": "molar mass of the metal",
+       "min": 1,
+       "max": 210,
+       "value": 63.55,
+       "step": 0.01,
+       "unit": "g/mol"
+      },
+      {
+       "id": "z",
+       "label": "charge on the ion",
+       "min": 1,
+       "max": 4,
+       "value": 2,
+       "step": 1
+      }
+     ],
+     "plots": [
+      {
+       "title": "mass deposited against time",
+       "xmin": 0,
+       "xmax": 300,
+       "ymin": 0,
+       "ymax": 40,
+       "xlabel": "time (min)",
+       "ylabel": "mass (g)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "I*x*60*M/(z*96485)",
+         "label": "m = ItM/(zF)"
+        },
+        {
+         "kind": "marker",
+         "x": "t",
+         "y": "I*t*60*M/(z*96485)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "charge passed",
+       "expr": "I*t*60",
+       "unit": "C",
+       "digits": 0
+      },
+      {
+       "label": "moles of electrons",
+       "expr": "I*t*60/96485",
+       "unit": "mol",
+       "digits": 4
+      },
+      {
+       "label": "mass deposited",
+       "expr": "I*t*60*M/(z*96485)",
+       "unit": "g",
+       "digits": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Multiplying E° by stoichiometric coefficients: E° does not change when you double a half-reaction.",
+  "Adding E° values to get a new half-reaction instead of adding ΔG°.",
+  "Using the oxidation potential sign by mistake: always E°cell = E°cathode − E°anode with both as reductions.",
+  "Writing Q upside down: products over reactants, solids and pure liquids left out.",
+  "Forgetting to convert minutes to seconds in Faraday calculations."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "E°(Ag⁺/Ag) = 0.80 V, E°(Cu²⁺/Cu) = 0.34 V. Which metal is the anode in a Cu–Ag cell, and what is E°cell?",
+   "solution": "Copper is the anode; E°cell = 0.46 V.",
+   "steps": [
+    "The higher reduction potential (Ag) is reduced: cathode.",
+    "Cu is oxidised: anode.",
+    "E° = 0.80 − 0.34 = 0.46 V."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the voltage of Cu | Cu²⁺ (0.010 M) || Cu²⁺ (1.0 M) | Cu at 25 °C.",
+   "solution": "About 0.059 V.",
+   "steps": [
+    "E° = 0 for a concentration cell.",
+    "Q = 0.010/1.0, so log Q = −2.",
+    "E = 0 − (0.0592/2)(−2) = 0.059 V. The dilute side is the anode."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How much copper plates out from CuSO₄ with 2.00 A for 1.00 hour?",
+   "solution": "About 2.37 g.",
+   "steps": [
+    "Q = 2.00 × 3600 = 7200 C.",
+    "Moles of e⁻ = 7200/96485 = 0.0746 mol; Cu = 0.0373 mol.",
+    "Mass = 0.0373 × 63.55 ≈ 2.37 g."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Estimate Ksp of AgCl from E°(AgCl/Ag) = 0.22 V and E°(Ag⁺/Ag) = 0.80 V.",
+   "solution": "Ksp ≈ 1.6 × 10⁻¹⁰.",
+   "steps": [
+    "AgCl + e⁻ → Ag + Cl⁻ minus Ag⁺ + e⁻ → Ag gives AgCl → Ag⁺ + Cl⁻.",
+    "Both have n = 1, so E° = 0.22 − 0.80 = −0.58 V.",
+    "log Ksp = −0.58/0.0592 ≈ −9.80, so Ksp ≈ 1.6 × 10⁻¹⁰ (measured 1.8 × 10⁻¹⁰)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Does Cu⁺ survive in water? Use Cu²⁺/Cu⁺ 0.16 V and Cu⁺/Cu 0.52 V.",
+   "solution": "No: it disproportionates, with K ≈ 10⁶.",
+   "steps": [
+    "2Cu⁺ → Cu²⁺ + Cu: reduction Cu⁺→Cu (0.52 V) is the cathode, oxidation Cu⁺→Cu²⁺ (0.16 V) the anode.",
+    "E° = 0.52 − 0.16 = 0.36 V, n = 1.",
+    "log K = 0.36/0.0592 ≈ 6.1: strongly favoured."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Value of the Faraday constant?",
+   "a": "96 485 C/mol",
+   "hint": "Charge of one mole of electrons."
+  },
+  {
+   "level": "Foundation",
+   "q": "Sign of ΔG° when E°cell > 0?",
+   "a": "Negative",
+   "hint": "ΔG° = −nFE°."
+  },
+  {
+   "level": "Core",
+   "q": "E of a hydrogen electrode at pH 3 (25 °C, 1 bar H₂)?",
+   "a": "−0.178 V",
+   "hint": "−0.0592 × pH."
+  },
+  {
+   "level": "Core",
+   "q": "What is E of any cell at equilibrium?",
+   "a": "0",
+   "hint": "The battery is flat."
+  },
+  {
+   "level": "Advanced",
+   "q": "E° for Fe³⁺ + 3e⁻ → Fe, from 0.77 V (Fe³⁺/Fe²⁺) and −0.44 V (Fe²⁺/Fe)?",
+   "a": "≈ −0.037 V",
+   "hint": "Weight by electrons."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why does electrolysis of concentrated NaCl(aq) give H₂, not Na, at the cathode?",
+   "a": "Water is reduced far more easily than Na⁺ (E° of Na⁺/Na is −2.71 V)",
+   "hint": "Compare reduction potentials."
+  }
+ ]
+}
