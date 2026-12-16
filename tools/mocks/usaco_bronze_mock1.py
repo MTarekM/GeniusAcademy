@@ -220,7 +220,7 @@ int main() {
 '''
 p2 = output(2, None, "Counting with remainders",
     "A courier has $n$ parcels with weights $a_1, a_2, \\ldots, a_n$, and a crate that is only balanced when it holds a total weight that is a multiple of $K$. "
-    "A pair of different parcels $i < j$ is *good* if $a_i + a_j$ is divisible by $K$. How many good pairs are there?\n\n"
+    "A pair of different parcels $i < j$ is good if $a_i + a_j$ is divisible by $K$. How many good pairs are there?\n\n"
     "**Input.** The first line holds $n$, $K$ and $S$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$. "
     "If $S > 0$, the weights are generated in order: $a_i = \\text{next()} \\bmod 10^9 + 1$ for $i = 1, 2, \\ldots, n$.\n\n"
     "**Output.** One number: the number of good pairs.\n\n"
@@ -361,7 +361,7 @@ p3 = output(3, None, "Sliding window",
     "Test 2 has no broken lamp, so the answer is $n = 12$ (no replacement is needed). Test 3 has only broken lamps, so the answer is 1.",
     "Trying every broken lamp and rescanning the row is $O(n^2)$, far too slow when $n = 10^6$. "
     "Do not answer $n + 1$ when nothing is broken: you may make no replacement, but you cannot add a lamp. "
-    "In the generated tests a lamp works when the remainder is *less than* $P$, not at most $P$.",
+    "In the generated tests a lamp works when the remainder is less than $P$, not at most $P$.",
     [("Python", P3_PY), ("C++", P3_CPP)])
 
 problems = [p1, p2, p3]
