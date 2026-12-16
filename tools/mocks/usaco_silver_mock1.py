@@ -98,7 +98,7 @@ int main() {
 '''
 p1 = output(1, None, "Prefix sums",
     "A weather station logs the rainfall on $n$ days in a row: $a_1, a_2, \\ldots, a_n$ millimetres. "
-    "A *stretch* is a run of consecutive days $l, l+1, \\ldots, r$ with $1 \\le l \\le r \\le n$. "
+    "A stretch is a run of consecutive days $l, l+1, \\ldots, r$ with $1 \\le l \\le r \\le n$. "
     "How many stretches have a total rainfall that is a multiple of $K$?\n\n"
     "**Input.** The first line holds $n$, $K$ and $S$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$. "
     "If $S > 0$, the values are generated in order: $a_i = \\text{next()} \\bmod 10^9 + 1$.\n\n"
@@ -274,7 +274,7 @@ int main() {
 '''
 p2 = output(2, None, "Connected components",
     "A school has $n$ students, numbered 1 to $n$, and $m$ friendships. A friendship joins two students both ways. "
-    "Two students are in the same *study group* if you can get from one to the other through a chain of friendships. "
+    "Two students are in the same study group if you can get from one to the other through a chain of friendships. "
     "How many unordered pairs of different students are in the same study group?\n\n"
     "**Input.** The first line holds $n$, $m$ and $S$. If $S = 0$, each of the next $m$ lines holds a friendship $u$ $v$. "
     "If $S > 0$, the friendships are generated: for each one in turn, $u = \\text{next()} \\bmod n + 1$, then $v = \\text{next()} \\bmod n + 1$. "
@@ -438,7 +438,7 @@ p3 = output(3, None, "Binary search on the answer",
     "Sample 1 check: with a limit of 14 the greedy plan reads 7 + 2 + 5, then 10, then 8 + 3, then 4: four days, too many. With 15 it needs three. "
     f"Sample 2: the greedy plan with {G3ans} fits in two days, and with {G3ans - 1} it does not. Test 2 has one day, so the answer is the whole book; test 9 gives each chapter its own day, so the answer is the longest chapter.",
     "Starting the search at 0 or 1 lets the greedy check pass a limit smaller than one chapter, which no real plan can do: start at $\\max a_i$. "
-    "Start a new day only when the next chapter would go *over* the limit; reaching it exactly is allowed. Sums reach $2 \\times 10^{14}$, so use 64-bit integers, "
+    "Start a new day only when the next chapter would go over the limit; reaching it exactly is allowed. Sums reach $2 \\times 10^{14}$, so use 64-bit integers, "
     "and in C++ compute the middle as lo + (hi − lo) / 2.",
     [("Python", P3_PY), ("C++", P3_CPP)])
 
