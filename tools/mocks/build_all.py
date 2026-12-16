@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -76,7 +76,9 @@ C = [
  comp("ipho", "IPhO", "physics", "International olympiad", "The International Physics Olympiad: long theory problems and a separate experimental exam.",
       3, 300, "worked solutions", ["Theory: 3 long problems in 5 hours, 30 points.", "Experiment: a separate 5-hour practical exam, 20 points."], sittings=2),
  comp("usnco", "USNCO Local", "chemistry", "National first round", "The first round of the US National Chemistry Olympiad.",
-      60, 110, "multiple choice", ["60 multiple-choice questions.", "110 minutes."]),
+      60, 110, "multiple choice", ["60 multiple-choice questions with four choices each (A to D).", "110 minutes.", "1 point per correct answer, no penalty for a wrong one (maximum 60).",
+                                   "A non-programmable calculator is allowed; a periodic table and constants are provided."],
+      papers=[("usnco-mock-1", "USNCO Local Mock 1", "content/mocks/chemistry/usnco-mock-1.json")]),
  comp("icho", "IChO", "chemistry", "International olympiad", "The International Chemistry Olympiad: a theory exam and a practical exam.",
       None, 300, "worked solutions", ["Theory: several multi-part problems in 5 hours.", "Practical: a separate 5-hour laboratory exam."], sittings=2),
  comp("usabo", "USABO Open", "biology", "National first round", "The open round of the USA Biology Olympiad.",

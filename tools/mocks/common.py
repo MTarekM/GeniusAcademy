@@ -24,10 +24,18 @@ def mc(n, topic, statement, choices, values, truth, idea, steps, answer, check, 
     """Multiple-choice problem. `values` are the numeric values of the five choices,
     `truth` is the independently computed answer; exactly one value must equal it."""
     hits = [i for i, v in enumerate(values) if close(v, truth)]
-    assert len(choices) == 5 and len(values) == 5, n
+    assert len(choices) in (4, 5) and len(values) == len(choices), n
     assert len(hits) == 1, f"problem {n}: truth {truth} matches choices {hits}"
     return {"n": n, "type": "mc", "topic": topic, "statement": statement, "choices": choices, "answer": LET[hits[0]],
             "solution": {"idea": idea, "steps": steps, "answer": f"({LET[hits[0]]}) {answer}", "check": check, "trap": trap}}
+
+def mct(n, topic, statement, choices, correct, idea, steps, answer, check, trap):
+    """Multiple-choice problem whose choices are words, not numbers. `correct` is the
+    letter of the right choice; the builder must check it with its own code or table."""
+    assert len(choices) in (4, 5) and len(set(choices)) == len(choices), n
+    i = LET.index(correct); assert i < len(choices), n
+    return {"n": n, "type": "mc", "topic": topic, "statement": statement, "choices": choices, "answer": correct,
+            "solution": {"idea": idea, "steps": steps, "answer": f"({correct}) {answer}", "check": check, "trap": trap}}
 
 def integer(n, topic, statement, truth, idea, steps, check, trap, stated=None):
     assert isinstance(truth, int) and 0 <= truth <= 999, (n, truth)
