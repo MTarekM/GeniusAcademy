@@ -1,0 +1,321 @@
+{
+ "unit": "PHA15",
+ "title": "AC circuits, phasors and resonance",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Convert between peak and rms values and find average power",
+  "Find X_L and X_C and add them with phasors",
+  "Solve a series RLC circuit for current and phase",
+  "Find the resonant frequency, Q factor and bandwidth",
+  "Use the transformer equation and power conservation"
+ ],
+ "sections": [
+  {
+   "heading": "1. Alternating current and rms values",
+   "body": "Mains electricity is $V=V_0\\cos\\omega t$, with $\\omega=2\\pi f$. The power in a resistor is $V^2/R$, which averages to $V_0^2/2R$ because $\\cos^2$ averages to $\\tfrac12$.\n\nSo the **root-mean-square** value, which gives the same heating as DC, is\n\n$$V_\\text{rms}=\\frac{V_0}{\\sqrt2},\\qquad I_\\text{rms}=\\frac{I_0}{\\sqrt2}.$$\n\n230 V mains means 230 V rms, so the peak is about 325 V. Meters and labels always give rms values."
+  },
+  {
+   "heading": "2. Reactance: resistors, inductors and capacitors",
+   "body": "| Component | Voltage and current | Opposition | Phase of $V$ against $I$ |\n| resistor | $V=IR$ | $R$ | in phase |\n| inductor | $V=L\\,dI/dt$ | $X_L=\\omega L$ | $V$ leads by 90° |\n| capacitor | $I=C\\,dV/dt$ | $X_C=1/(\\omega C)$ | $V$ lags by 90° |\n\nAn inductor blocks high frequencies; a capacitor blocks low ones (and DC completely). A memory aid: **CIVIL**: in a **C**apacitor **I** leads **V**; **V** leads **I** in an inductor (**L**).\n\nInductors and capacitors store energy and give it back, so on average they use **no power**.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the reactance, in ohms, of a 10 µF capacitor at 50 Hz?",
+     "answer": 318,
+     "tol": 1,
+     "hint": "$X_C=1/(2\\pi fC)$.",
+     "explain": "$1/(2\\pi\\times50\\times10^{-5})\\approx318\\ \\Omega$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Phasors and impedance",
+   "body": "Draw each voltage as an arrow (a **phasor**) rotating at $\\omega$; the real voltage is its projection. In a series circuit the current is the same everywhere, so take it along the $x$-axis:\n\n- $V_R$ along the current,\n- $V_L$ 90° ahead,\n- $V_C$ 90° behind.\n\nAdd the arrows like vectors:\n\n$$V_0=I_0\\sqrt{R^2+(X_L-X_C)^2}=I_0Z,\\qquad \\tan\\phi=\\frac{X_L-X_C}{R}.$$\n\n$Z$ is the **impedance**, and $\\phi$ the phase by which the voltage leads the current. With complex numbers this is neat: $Z=R+i(\\omega L-1/\\omega C)$, and impedances add in series and combine like resistors in parallel.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "R = 30 Ω, X_L = 80 Ω, X_C = 40 Ω in series across 100 V rms. Find the current and the phase.",
+     "prompt": "Use the impedance triangle.",
+     "steps": [
+      "$X_L-X_C=40\\ \\Omega$, so $Z=\\sqrt{30^2+40^2}=50\\ \\Omega$.",
+      "$I_\\text{rms}=100/50=2$ A.",
+      "$\\tan\\phi=40/30$, so $\\phi=53°$: the voltage leads (the circuit is inductive).",
+      "Power $=I_\\text{rms}^2R=120$ W, which equals $V_\\text{rms}I_\\text{rms}\\cos\\phi=100\\times2\\times0.6$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Resonance",
+   "body": "When $X_L=X_C$ the reactances cancel, $Z=R$ is smallest and the current is largest:\n\n$$\\omega_0=\\frac1{\\sqrt{LC}},\\qquad f_0=\\frac1{2\\pi\\sqrt{LC}}.$$\n\nThe sharpness of the peak is the **quality factor**\n\n$$Q=\\frac{\\omega_0L}{R}=\\frac1R\\sqrt{\\frac LC},$$\n\nand the **bandwidth** between the half-power points is $\\Delta\\omega=\\omega_0/Q$. At resonance the voltage across L (or C) is $Q$ times the supply voltage, which can be dangerous in high-Q circuits.\n\nA radio tuner is a high-Q RLC circuit: turning the knob changes $C$, and only the station at $f_0$ gets through.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A series RLC circuit driven by V₀cos ωt, in units where L = 1 H, C = 1 F and V₀ = 1 V, so the natural frequency is ω₀ = 1 rad/s. Press play: the current starts with a messy transient, then settles at the driving frequency. Near ω = 1 it grows large.",
+     "params": [
+      {
+       "id": "R",
+       "label": "resistance R",
+       "min": 0.05,
+       "max": 2,
+       "value": 0.2,
+       "step": 0.05,
+       "unit": "Ω"
+      },
+      {
+       "id": "w",
+       "label": "driving frequency ω",
+       "min": 0.2,
+       "max": 3,
+       "value": 0.9,
+       "step": 0.02,
+       "unit": "rad/s"
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.01,
+      "vars": [
+       {
+        "id": "q",
+        "init": "0"
+       },
+       {
+        "id": "i",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "q": "i",
+       "i": "cos(w*t)-R*i-q"
+      }
+     },
+     "time": {
+      "max": 80,
+      "speed": 4,
+      "unit": "s"
+     },
+     "plots": [
+      {
+       "title": "current and driving voltage",
+       "xmin": 0,
+       "xmax": 80,
+       "ymin": -6,
+       "ymax": 6,
+       "xlabel": "t (s)",
+       "ylabel": "I (A), V (V)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "i",
+         "label": "current"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "cos(w*t)",
+         "label": "drive",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "steady current amplitude",
+       "expr": "1/sqrt(R^2+(w-1/w)^2)",
+       "unit": "A",
+       "digits": 2
+      },
+      {
+       "label": "phase of current behind voltage",
+       "expr": "deg(atan((w-1/w)/R))",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "quality factor Q",
+       "expr": "1/R",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Resonance curves for the same circuit. Lower resistance gives a taller, narrower peak. The width at 1/√2 of the peak is ω₀/Q.",
+     "params": [
+      {
+       "id": "R1",
+       "label": "resistance R",
+       "min": 0.05,
+       "max": 2,
+       "value": 0.2,
+       "step": 0.05,
+       "unit": "Ω"
+      }
+     ],
+     "plots": [
+      {
+       "title": "steady current amplitude against ω",
+       "xmin": 0.2,
+       "xmax": 3,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "ω (rad/s)",
+       "ylabel": "I₀ (A)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "1/sqrt(R1^2+(x-1/x)^2)",
+         "label": "current"
+        },
+        {
+         "kind": "function",
+         "y": "1/(R1*sqrt(2))",
+         "label": "peak / √2",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "peak current",
+       "expr": "1/R1",
+       "unit": "A",
+       "digits": 2
+      },
+      {
+       "label": "Q",
+       "expr": "1/R1",
+       "digits": 1
+      },
+      {
+       "label": "bandwidth ω₀/Q",
+       "expr": "R1",
+       "unit": "rad/s",
+       "digits": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Power factor and transformers",
+   "body": "The average power is\n\n$$P=V_\\text{rms}I_\\text{rms}\\cos\\phi,$$\n\nwhere $\\cos\\phi$ is the **power factor**. Motors are inductive and draw extra current that does no work, so factories add capacitors to bring $\\cos\\phi$ back towards 1.\n\nA **transformer** works only with AC: a changing current in the primary coil makes a changing flux that induces a voltage in the secondary. For an ideal transformer\n\n$$\\frac{V_s}{V_p}=\\frac{N_s}{N_p},\\qquad V_pI_p=V_sI_s.$$\n\nPower lines use very high voltage so the current, and the $I^2R$ loss in the wires, is small: raising the voltage 100 times cuts the loss 10 000 times."
+  },
+  {
+   "heading": "6. LC oscillations",
+   "body": "With no resistor and no supply, a charged capacitor discharges through an inductor, the current overshoots and charges it the other way. Energy swaps between the electric field ($q^2/2C$) and the magnetic field ($LI^2/2$), exactly like a mass on a spring:\n\n| Spring | Circuit |\n| $x$ | $q$ |\n| $m$ | $L$ |\n| $k$ | $1/C$ |\n| friction $b$ | $R$ |\n\nThe equation $L\\ddot q+R\\dot q+q/C=V(t)$ is the driven damped oscillator, so everything from mechanical resonance carries over."
+  }
+ ],
+ "traps": [
+  "Using peak values where rms is meant, or the other way round.",
+  "Adding R, X_L and X_C as plain numbers: they add as perpendicular phasors.",
+  "Thinking a capacitor uses average power: ideal L and C use none.",
+  "Using f instead of ω in X_L = ωL.",
+  "Applying the transformer equation to DC."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A 1000 W kettle runs on 230 V rms. Find the rms current and the peak current.",
+   "solution": "4.35 A rms; 6.15 A peak.",
+   "steps": [
+    "$I_\\text{rms}=P/V_\\text{rms}=1000/230=4.35$ A.",
+    "$I_0=\\sqrt2\\times4.35=6.15$ A."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the resonant frequency of a circuit with L = 10 mH and C = 1.0 µF.",
+   "solution": "About 1.59 kHz.",
+   "steps": [
+    "$\\sqrt{LC}=\\sqrt{10^{-2}\\times10^{-6}}=10^{-4}$ s.",
+    "$f_0=1/(2\\pi\\times10^{-4})\\approx1592$ Hz."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Add R = 10 Ω to that circuit. Find Q and the bandwidth in hertz.",
+   "solution": "Q = 10; bandwidth about 159 Hz.",
+   "steps": [
+    "$Q=\\tfrac1R\\sqrt{L/C}=\\tfrac1{10}\\sqrt{10^{-2}/10^{-6}}=\\tfrac{100}{10}=10$.",
+    "Bandwidth $f_0/Q\\approx159$ Hz."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A transformer steps 230 V down to 12 V for a 24 W lamp. Find the turns ratio and the primary current, assuming it is ideal.",
+   "solution": "About 19:1; 0.104 A.",
+   "steps": [
+    "$N_p/N_s=230/12\\approx19.2$.",
+    "Secondary current $24/12=2$ A.",
+    "Primary current $24/230\\approx0.104$ A."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a series RLC circuit at resonance with Q = 10 and supply 5 V rms, what is the rms voltage across the capacitor? Explain how it can exceed the supply.",
+   "solution": "50 V rms.",
+   "steps": [
+    "At resonance $I=V/R$.",
+    "$V_C=IX_C=\\dfrac VR\\cdot\\omega_0L=QV=50$ V.",
+    "$V_L$ is also 50 V but exactly opposite in phase, so they cancel and the supply only has to push against R. Energy sloshes between L and C, building up large voltages."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the rms value of a voltage with peak 100 V?",
+   "a": "70.7 V",
+   "hint": "Divide by √2."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the reactance of a 0.1 H inductor at 50 Hz, in ohms?",
+   "a": "31.4",
+   "hint": "$2\\pi fL$."
+  },
+  {
+   "level": "Core",
+   "q": "R = 6 Ω and X_L − X_C = 8 Ω. What is the impedance?",
+   "a": "10 Ω",
+   "hint": "3-4-5 triangle."
+  },
+  {
+   "level": "Core",
+   "q": "What is the power factor in that circuit?",
+   "a": "0.6",
+   "hint": "$R/Z$."
+  },
+  {
+   "level": "Core",
+   "q": "If C is made four times larger, what happens to the resonant frequency?",
+   "a": "It halves",
+   "hint": "$1/\\sqrt{LC}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A power line carries 1 MW. How does the wire loss change if the voltage goes from 10 kV to 100 kV?",
+   "a": "It falls to 1/100",
+   "hint": "Current falls 10 times; loss goes as I²."
+  },
+  {
+   "level": "Advanced",
+   "q": "In the simulation units (L = C = 1), what is Q when R = 0.25 Ω?",
+   "a": "4",
+   "hint": "$Q=1/R$ here."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the average power in a pure inductor is zero.",
+   "a": "V and I are 90° apart, so P = V_rms I_rms cos 90° = 0; energy stored in one quarter-cycle is returned in the next",
+   "hint": "Power factor."
+  }
+ ]
+}
