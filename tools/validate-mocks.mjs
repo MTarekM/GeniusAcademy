@@ -37,6 +37,7 @@ for (const c of index.competitions) {
     for (const s of ss) if (!(s.minutes > 0)) errors.push(`${where}: session without minutes`);
     for (const q of p.problems) {
       problems++;
+      if (q.label != null && (typeof q.label !== "string" || !/^[A-Za-z0-9.\- ]{1,8}$/.test(q.label))) errors.push(`${where} #${q.n}: label must be a short plain string`);
       const id = `${where} #${q.n}`;
       if (!q.statement || !q.topic) errors.push(`${id}: missing statement or topic`);
       const sol = q.solution || {};
