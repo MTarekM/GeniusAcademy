@@ -1,0 +1,313 @@
+{
+ "unit": "CMO07",
+ "title": "Molecular orbitals, bond order and metal carbonyls",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Combine atomic orbitals into bonding and antibonding molecular orbitals",
+  "Fill MO diagrams for H₂ to Ne₂ and their ions",
+  "Use bond order to compare bond length and strength",
+  "Explain paramagnetism of O₂ and B₂",
+  "Count electrons in metal carbonyls and explain back-bonding"
+ ],
+ "sections": [
+  {
+   "heading": "1. Why we need molecular orbitals",
+   "body": "Lewis structures draw O₂ as O=O with every electron paired. Yet liquid oxygen sticks to a magnet, so O₂ must have **unpaired electrons**. Molecular orbital (MO) theory explains this, and it also explains why He₂ does not exist and why N₂ is one of the strongest bonds known.\n\nThe idea: when atoms come together, their atomic orbitals **combine** into orbitals that spread over the whole molecule. Electrons then fill these molecular orbitals from the lowest energy upwards, two per orbital, following Hund's rule, just as in atoms."
+  },
+  {
+   "heading": "2. Bonding and antibonding orbitals",
+   "body": "Two 1s orbitals combine in two ways:\n\n- **In phase** (adding): electron density builds up **between** the nuclei and pulls them together. This is the **bonding** orbital σ1s, lower in energy than the atomic orbitals.\n- **Out of phase** (subtracting): there is a **node** between the nuclei. This is the **antibonding** orbital σ*1s, higher in energy, and it pushes the atoms apart.\n\nTwo atomic orbitals always give two molecular orbitals. The antibonding orbital is raised by a little **more** than the bonding orbital is lowered, so filling both gives net repulsion.\n\n$$\\text{bond order} = \\tfrac12\\left(N_{\\text{bonding}} - N_{\\text{antibonding}}\\right)$$\n\n- H₂: σ1s², bond order 1.\n- He₂⁺: σ1s² σ*1s¹, bond order ½ (it exists, weakly).\n- He₂: σ1s² σ*1s², bond order 0: no stable molecule.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Morse curve: energy of two atoms against their distance. The minimum is the bond length; the depth is the bond energy. Make the well deeper and narrower to model a stronger, stiffer bond.",
+     "params": [
+      {
+       "id": "De",
+       "label": "well depth Dₑ",
+       "min": 1,
+       "max": 10,
+       "value": 4.75,
+       "step": 0.05,
+       "unit": "eV"
+      },
+      {
+       "id": "re",
+       "label": "bond length rₑ",
+       "min": 50,
+       "max": 200,
+       "value": 74,
+       "step": 1,
+       "unit": "pm"
+      },
+      {
+       "id": "aa",
+       "label": "stiffness a",
+       "min": 0.5,
+       "max": 3,
+       "value": 1.94,
+       "step": 0.01,
+       "unit": "1/Å"
+      }
+     ],
+     "plots": [
+      {
+       "title": "potential energy",
+       "xmin": 30,
+       "xmax": 400,
+       "ymin": -10,
+       "ymax": 6,
+       "xlabel": "r (pm)",
+       "ylabel": "E (eV)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "De*(1-exp(-aa*(x-re)/100))^2-De",
+         "label": "Morse energy"
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "dash": true,
+         "label": "separated atoms"
+        },
+        {
+         "kind": "marker",
+         "x": "re",
+         "y": "-De"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "bond energy",
+       "expr": "De*96.485",
+       "unit": "kJ/mol",
+       "digits": 0
+      },
+      {
+       "label": "force constant k = 2Dₑa²",
+       "expr": "2*De*1.602e-19*(aa*1e10)^2",
+       "unit": "N/m",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the bond order of H₂⁻ (three electrons)?",
+     "answer": 0.5,
+     "tol": 0.01,
+     "hint": "Two in σ1s, one in σ*1s.",
+     "explain": "(2 − 1)/2 = 0.5."
+    }
+   ]
+  },
+  {
+   "heading": "3. Second-period diatomics",
+   "body": "For Li₂ to Ne₂ we use the valence orbitals 2s and 2p.\n\n- 2s + 2s give σ2s and σ*2s.\n- The two 2p orbitals pointing along the bond give σ2p and σ*2p.\n- The four sideways 2p orbitals give two π2p (same energy) and two π*2p.\n\nThe order of filling has one twist, **s–p mixing**. In Li₂ to N₂, the 2s and 2p are close in energy and mix, pushing σ2p **above** π2p:\n\n$$\\sigma2s < \\sigma^*2s < \\pi2p < \\sigma2p < \\pi^*2p < \\sigma^*2p$$\n\nIn O₂ and F₂ the 2s lies much lower, mixing is weak, and σ2p is **below** π2p. The bond orders come out the same either way; only the magnetism of B₂ and C₂ depends on it. B₂ is paramagnetic (two unpaired π electrons) **because** π2p is lower; without mixing it would be diamagnetic.\n\n| molecule | valence e⁻ | bond order | unpaired |\n|---|---|---|---|\n| B₂ | 6 | 1 | 2 |\n| C₂ | 8 | 2 | 0 |\n| N₂ | 10 | 3 | 0 |\n| O₂ | 12 | 2 | 2 |\n| F₂ | 14 | 1 | 0 |\n| Ne₂ | 16 | 0 | 0 |",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Fill the valence molecular orbitals of a second-period diatomic (Li₂ has 2 valence electrons, N₂ 10, O₂ 12, Ne₂ 16). The bond order is half of (bonding − antibonding electrons); unpaired electrons make the molecule paramagnetic.",
+     "params": [
+      {
+       "id": "n",
+       "label": "valence electrons in the molecule",
+       "min": 2,
+       "max": 16,
+       "value": 12,
+       "step": 1
+      }
+     ],
+     "plots": [
+      {
+       "title": "bond order against electron count",
+       "xmin": 2,
+       "xmax": 16,
+       "ymin": 0,
+       "ymax": 3.5,
+       "xlabel": "valence electrons",
+       "ylabel": "bond order",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(min(x,2)+min(max(x-4,0),6)-min(max(x-2,0),2)-min(max(x-10,0),6))/2",
+         "label": "bond order"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "(min(n,2)+min(max(n-4,0),6)-(min(max(n-2,0),2)+min(max(n-10,0),6)))/2"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "bonding electrons",
+       "expr": "min(n,2)+min(max(n-4,0),6)",
+       "digits": 0
+      },
+      {
+       "label": "antibonding electrons",
+       "expr": "min(max(n-2,0),2)+min(max(n-10,0),6)",
+       "digits": 0
+      },
+      {
+       "label": "bond order",
+       "expr": "(min(n,2)+min(max(n-4,0),6)-(min(max(n-2,0),2)+min(max(n-10,0),6)))/2",
+       "digits": 1
+      },
+      {
+       "label": "unpaired electrons",
+       "expr": "if(min(max(n-4,0),4)<=2,min(max(n-4,0),4),4-min(max(n-4,0),4))+if(min(max(n-10,0),4)<=2,min(max(n-10,0),4),4-min(max(n-10,0),4))",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Arrange by bond length, shortest first: O₂⁺, O₂, O₂⁻, O₂²⁻",
+     "choices": [
+      "O₂⁺ < O₂ < O₂⁻ < O₂²⁻",
+      "O₂²⁻ < O₂⁻ < O₂ < O₂⁺",
+      "O₂ < O₂⁺ < O₂⁻ < O₂²⁻",
+      "all equal"
+     ],
+     "answer": 0,
+     "explain": "Bond orders are 2.5, 2, 1.5 and 1. Higher bond order means a shorter, stronger bond."
+    }
+   ]
+  },
+  {
+   "heading": "4. Heteronuclear diatomics: CO and NO",
+   "body": "When the atoms differ, the more electronegative atom's orbitals sit **lower**. Bonding orbitals then lean towards the more electronegative atom, antibonding orbitals towards the less electronegative one.\n\n- **CO** has 10 valence electrons, like N₂ (isoelectronic), so bond order 3. Its highest occupied orbital (HOMO) is a σ orbital mostly on **carbon**, a lone pair pointing away from O. That is why CO binds to metals through carbon.\n- Its lowest empty orbitals (LUMO) are π*, also larger on carbon. These can **accept** electrons from a metal.\n- **NO** has 11 valence electrons: one electron in π*, bond order 2.5, paramagnetic. Losing that electron gives NO⁺, bond order 3, a shorter bond.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Bond order of CN⁻?",
+     "answer": 3,
+     "tol": 0.01,
+     "hint": "Count valence electrons: 4 + 5 + 1.",
+     "explain": "10 valence electrons, isoelectronic with N₂ and CO: bond order 3."
+    }
+   ]
+  },
+  {
+   "heading": "5. Metal carbonyls: the 18-electron rule and back-bonding",
+   "body": "Many stable transition-metal compounds have **18 valence electrons** around the metal, filling its s, p and d shells, like a noble gas. Count the metal's group number of electrons, plus 2 for each CO.\n\n- Ni(CO)₄: 10 + 4×2 = 18.\n- Fe(CO)₅: 8 + 5×2 = 18.\n- Cr(CO)₆: 6 + 6×2 = 18.\n- Mn₂(CO)₁₀: each Mn has 7 + 5×2 = 17, so the two Mn atoms share a **Mn–Mn bond** to reach 18. An odd-electron metal often pairs up this way.\n\n**Back-bonding.** CO gives its carbon lone pair to the metal (σ donation). The metal then pushes d electrons **back** into CO's empty π* orbitals. Electrons in π* weaken the C≡O bond, so its stretching frequency in the infrared drops from 2143 cm⁻¹ in free CO to about 2000 cm⁻¹ in Cr(CO)₆.\n\nMore electron-rich metals back-bond more. Across the isoelectronic series [V(CO)₆]⁻, Cr(CO)₆, [Mn(CO)₆]⁺ the CO frequency **rises** (about 1860, 2000, 2090 cm⁻¹) as the metal's charge increases and back-donation falls.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Worked count: how many CO ligands in a neutral, mononuclear iron carbonyl?",
+     "prompt": "Use the 18-electron rule.",
+     "steps": [
+      "Fe is in group 8, so it has 8 valence electrons.",
+      "Each CO gives 2, so 8 + 2n = 18.",
+      "n = 5: Fe(CO)₅."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting s–p mixing and calling B₂ diamagnetic.",
+  "Counting core electrons in the bond order: only the valence MOs matter, core σ and σ* cancel.",
+  "Thinking more electrons always strengthen a bond: electrons added to antibonding orbitals weaken it.",
+  "Saying back-bonding strengthens the C–O bond: it fills π*, so C–O weakens while M–C strengthens."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Write the MO configuration and bond order of He₂⁺.",
+   "solution": "σ1s² σ*1s¹, bond order ½.",
+   "steps": [
+    "He₂⁺ has 3 electrons.",
+    "Two fill σ1s, one goes into σ*1s.",
+    "(2 − 1)/2 = ½."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Why is N₂ diamagnetic but O₂ paramagnetic?",
+   "solution": "N₂'s 10 valence electrons fill orbitals up to σ2p, all paired; O₂'s two extra electrons go one each into the two π* orbitals (Hund's rule).",
+   "steps": [
+    "N₂: σ2s² σ*2s² π2p⁴ σ2p², all paired.",
+    "O₂: σ2s² σ*2s² σ2p² π2p⁴ π*2p².",
+    "The two π* orbitals have equal energy, so the two electrons occupy them singly with parallel spins."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Rank N₂, N₂⁺ and N₂⁻ by bond energy.",
+   "solution": "N₂ > N₂⁺ ≈ N₂⁻ (bond orders 3, 2.5, 2.5).",
+   "steps": [
+    "N₂⁺ loses a bonding σ2p electron: 2.5.",
+    "N₂⁻ gains an antibonding π* electron: 2.5.",
+    "Both are weaker than N₂. (Measured: N₂⁺ is slightly stronger than N₂⁻, but the bond-order model only says they are close.)"
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Predict whether Co₂(CO)₈ needs a metal–metal bond.",
+   "solution": "Yes: each Co has 9 + 4×2 = 17 electrons, and a Co–Co bond adds one to each.",
+   "steps": [
+    "Co is in group 9: 9 valence electrons.",
+    "Eight CO give 16 electrons, which is 8 per Co (a bridging CO gives 1 to each metal).",
+    "9 + 8 = 17, so a Co–Co bond adds one more to each Co and completes 18."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "The C–O stretch in [Fe(CO)₄]²⁻ is near 1790 cm⁻¹, far below Ni(CO)₄ (about 2060 cm⁻¹). Explain.",
+   "solution": "Both are 18-electron, but the 2− charge makes iron very electron-rich, so it back-donates strongly into CO π*, weakening C–O.",
+   "steps": [
+    "Fe²⁻ count: 8 + 2 + 8 = 18; Ni: 10 + 8 = 18.",
+    "Negative charge raises the metal d orbitals, closer in energy to CO π*.",
+    "Stronger back-bonding puts more density in π*, lowering the C–O bond order and frequency."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Bond order of Li₂?",
+   "a": "1",
+   "hint": "2 valence electrons in σ2s."
+  },
+  {
+   "level": "Foundation",
+   "q": "Does He₂ exist as a stable molecule? Why?",
+   "a": "No: bond order 0 (σ1s² σ*1s²)",
+   "hint": "Count bonding and antibonding."
+  },
+  {
+   "level": "Core",
+   "q": "Bond order and magnetism of O₂²⁻ (peroxide).",
+   "a": "Bond order 1, diamagnetic",
+   "hint": "14 valence electrons, π* full."
+  },
+  {
+   "level": "Core",
+   "q": "Which is longer: the bond in NO or in NO⁺?",
+   "a": "NO (bond order 2.5 vs 3)",
+   "hint": "NO⁺ loses the π* electron."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many CO ligands does a neutral mononuclear Cr carbonyl have?",
+   "a": "6",
+   "hint": "6 + 2n = 18."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why does CO bind to metals through C rather than O?",
+   "a": "Its HOMO (σ lone pair) and LUMO (π*) are both larger on carbon",
+   "hint": "Think about where the frontier orbitals lie."
+  }
+ ]
+}

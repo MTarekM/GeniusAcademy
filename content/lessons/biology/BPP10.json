@@ -1,0 +1,358 @@
+{
+ "unit": "BPP10",
+ "title": "Plant physiology in depth: water potential, transpiration and C₃, C₄ and CAM",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Use Ψ = Ψs + Ψp and Ψs = −iCRT",
+  "Predict the direction of water movement between cells and solutions",
+  "Explain with numbers why capillarity cannot lift water up a tree",
+  "Read light-response curves and find the compensation point",
+  "Explain photorespiration and how C₄ and CAM plants avoid it"
+ ],
+ "sections": [
+  {
+   "heading": "1. Water potential",
+   "body": "Water moves by its **water potential** Ψ, measured in megapascals (MPa). Pure water at atmospheric pressure has Ψ = 0, and water always flows from **higher** to **lower** Ψ.\n\n$$\\Psi = \\Psi_s + \\Psi_p$$\n\n- **Solute potential** Ψs is negative: dissolved particles lower Ψ. For a dilute solution, $$\\Psi_s = -iCRT$$ with C in mol/L, R = 0.00831 L·MPa/(mol·K), T in kelvin and i the number of particles per formula unit (1 for sucrose, about 2 for NaCl).\n- **Pressure potential** Ψp is the push of the cell wall on a full cell (positive, called turgor), or tension in xylem (negative).\n\nA plant cell in pure water takes up water until the wall pushes back hard enough: Ψp = −Ψs and Ψ = 0. In a strong solution it loses water until the membrane pulls away from the wall (**plasmolysis**), where Ψp = 0.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Water potential of a plant cell placed in a solution. Water always moves from higher (less negative) to lower (more negative) water potential. Change the solution's concentration and watch the cell gain or lose water.",
+     "params": [
+      {
+       "id": "Ps",
+       "label": "cell solute potential Ψs",
+       "min": -3,
+       "max": 0,
+       "value": -0.8,
+       "step": 0.01,
+       "unit": "MPa"
+      },
+      {
+       "id": "Pp",
+       "label": "cell pressure potential Ψp",
+       "min": 0,
+       "max": 1.5,
+       "value": 0.3,
+       "step": 0.01,
+       "unit": "MPa"
+      },
+      {
+       "id": "C",
+       "label": "outside solution concentration (non-electrolyte)",
+       "min": 0,
+       "max": 1,
+       "value": 0.2,
+       "step": 0.01,
+       "unit": "mol/L"
+      },
+      {
+       "id": "T",
+       "label": "temperature",
+       "min": 0,
+       "max": 40,
+       "value": 27,
+       "step": 1,
+       "unit": "°C"
+      }
+     ],
+     "plots": [
+      {
+       "title": "outside water potential against concentration",
+       "xmin": 0,
+       "xmax": 1,
+       "ymin": -3,
+       "ymax": 0.5,
+       "xlabel": "concentration (mol/L)",
+       "ylabel": "Ψ (MPa)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "-x*0.00831*(T+273.15)",
+         "label": "outside solution Ψ = −CRT"
+        },
+        {
+         "kind": "function",
+         "y": "Ps+Pp",
+         "dash": true,
+         "label": "cell Ψ = Ψs + Ψp"
+        },
+        {
+         "kind": "marker",
+         "x": "C",
+         "y": "-C*0.00831*(T+273.15)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "cell water potential",
+       "expr": "Ps+Pp",
+       "unit": "MPa",
+       "digits": 2
+      },
+      {
+       "label": "solution water potential",
+       "expr": "-C*0.00831*(T+273.15)",
+       "unit": "MPa",
+       "digits": 2
+      },
+      {
+       "label": "net flow into the cell (+) or out (−)",
+       "expr": "(-C*0.00831*(T+273.15))-(Ps+Pp)",
+       "unit": "MPa",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Solute potential of 0.1 mol/L sucrose at 25 °C, in MPa (to 2 decimals)?",
+     "answer": -0.25,
+     "tol": 0.01,
+     "hint": "−iCRT with T = 298 K.",
+     "explain": "−1 × 0.1 × 0.00831 × 298 = −0.248 ≈ −0.25 MPa."
+    }
+   ]
+  },
+  {
+   "heading": "2. How water reaches the top of a tree",
+   "body": "The tallest trees are over 100 m. Three ideas compete:\n\n- **Root pressure**: roots pump ions into the xylem and water follows. It gives at most a few tenths of an MPa and is absent in many tall trees.\n- **Capillarity**: water climbs a narrow tube by $$h = \\frac{2\\gamma\\cos\\theta}{\\rho g r}$$ In a xylem vessel of radius 20 µm (γ = 0.073 N/m, θ ≈ 0) this is only about 0.74 m.\n- **Cohesion–tension**: evaporation from leaf cell walls (transpiration) pulls the water column up. Water molecules stick together by hydrogen bonds (cohesion) and to the vessel walls (adhesion), so the tension reaches the roots.\n\nHolding a 100 m column needs ρgh ≈ 1 MPa, plus friction, so leaves of tall trees reach about −2 MPa. Air is far drier still: at 50% relative humidity and 25 °C, $$\\Psi_{air} = \\frac{RT}{\\bar V_w}\\ln(RH) \\approx -95\\text{ MPa}$$ so there is a huge gradient driving evaporation. Stomata control the loss: guard cells take up K⁺, water follows, they swell and open. Abscisic acid (ABA) in drought makes them lose K⁺ and close.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Air bubbles (embolism) in a xylem vessel stop flow in it. Why?",
+     "choices": [
+      "The bubble breaks the continuous column, so tension cannot pull water past it",
+      "Air is denser than water",
+      "Bubbles carry pathogens",
+      "Bubbles raise root pressure"
+     ],
+     "answer": 0,
+     "explain": "Cohesion–tension needs an unbroken water column; a gas bubble expands under tension and the vessel stops conducting. Pits let water detour into neighbouring vessels."
+    }
+   ]
+  },
+  {
+   "heading": "3. Light and photosynthesis",
+   "body": "Net photosynthesis = gross photosynthesis − respiration. In the dark a leaf releases CO₂. As light rises, uptake climbs, then levels off when enzymes (mainly Rubisco and the Calvin cycle) cannot keep up.\n\nA simple model: $$P_{net} = \\frac{P_{max} I}{I + K} - R_d$$\n\n- The **light compensation point** is where P_net = 0: $$I_c = \\frac{R_d K}{P_{max} - R_d}$$\n- Shade leaves have lower R_d and lower P_max: they come out ahead in dim light and lose in bright light.\n\nThe Calvin cycle needs **3 ATP and 2 NADPH per CO₂** fixed; the light reactions make them.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Light-response curve of a leaf: gross photosynthesis saturates, respiration goes on in the dark. Where the curve crosses zero is the light compensation point. Shade plants have lower respiration and saturate earlier.",
+     "params": [
+      {
+       "id": "Pm",
+       "label": "maximum gross rate",
+       "min": 5,
+       "max": 40,
+       "value": 20,
+       "step": 0.5,
+       "unit": "µmol CO₂/m²/s"
+      },
+      {
+       "id": "K",
+       "label": "half-saturation light",
+       "min": 50,
+       "max": 800,
+       "value": 200,
+       "step": 10,
+       "unit": "µmol photons/m²/s"
+      },
+      {
+       "id": "Rd",
+       "label": "dark respiration",
+       "min": 0.2,
+       "max": 5,
+       "value": 2,
+       "step": 0.1,
+       "unit": "µmol CO₂/m²/s"
+      },
+      {
+       "id": "I",
+       "label": "light intensity",
+       "min": 0,
+       "max": 2000,
+       "value": 300,
+       "step": 10,
+       "unit": "µmol photons/m²/s"
+      }
+     ],
+     "plots": [
+      {
+       "title": "net CO₂ uptake against light",
+       "xmin": 0,
+       "xmax": 2000,
+       "ymin": -6,
+       "ymax": 40,
+       "xlabel": "light (µmol photons/m²/s)",
+       "ylabel": "net uptake",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "Pm*x/(x+K)-Rd",
+         "label": "net photosynthesis"
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "dash": true,
+         "label": "zero"
+        },
+        {
+         "kind": "marker",
+         "x": "I",
+         "y": "Pm*I/(I+K)-Rd"
+        },
+        {
+         "kind": "marker",
+         "x": "Rd*K/(Pm-Rd)",
+         "y": "0"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "net uptake at this light",
+       "expr": "Pm*I/(I+K)-Rd",
+       "unit": "µmol/m²/s",
+       "digits": 1
+      },
+      {
+       "label": "light compensation point",
+       "expr": "Rd*K/(Pm-Rd)",
+       "unit": "µmol photons/m²/s",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With P_max = 20, K = 200 and R_d = 2, what is the light compensation point (µmol photons/m²/s, to 1 decimal)?",
+     "answer": 22.2,
+     "tol": 0.1,
+     "hint": "I_c = R_d K / (P_max − R_d).",
+     "explain": "2 × 200 / 18 = 22.2."
+    }
+   ]
+  },
+  {
+   "heading": "4. Photorespiration, C₄ and CAM",
+   "body": "Rubisco can grab **O₂ instead of CO₂**. This makes a 2-carbon compound that the plant must recycle through peroxisomes and mitochondria, releasing CO₂ and spending ATP: **photorespiration**. It gets worse when it is hot, when stomata close (CO₂ falls inside the leaf) and when O₂ is high.\n\n- **C₄ plants** (maize, sugarcane) fix CO₂ first with **PEP carboxylase** in mesophyll cells into a 4-carbon acid. The acid moves to **bundle-sheath** cells around the veins (Kranz anatomy) and releases CO₂ there, so Rubisco works in high CO₂ and photorespiration nearly stops. The cost is about 2 extra ATP per CO₂.\n- **CAM plants** (cacti, pineapple) open stomata at **night**, store CO₂ as malic acid in vacuoles, and release it to Rubisco by day with stomata shut. This saves water: separation in **time** rather than space.\n\n| | C₃ | C₄ | CAM |\n|---|---|---|---|\n| first fixation | Rubisco | PEP carboxylase | PEP carboxylase (night) |\n| separation | none | space (two cell types) | time (night/day) |\n| photorespiration | high when hot | very low | low |\n| best in | cool, moist | hot, bright | very dry |",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A leaf section shows a ring of large cells with many chloroplasts around each vein. The plant is most likely",
+     "choices": [
+      "C₃",
+      "C₄",
+      "CAM",
+      "a moss"
+     ],
+     "answer": 1,
+     "explain": "That ring is Kranz anatomy: bundle-sheath cells where C₄ plants release CO₂ to Rubisco."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling water potential positive in a solution: solutes always make Ψs negative.",
+  "Forgetting Ψp when comparing cells: a turgid cell can have higher Ψ than a flaccid one with the same solutes.",
+  "Using °C instead of kelvin in −iCRT.",
+  "Thinking C₄ plants have no Rubisco: they have it, but in the bundle sheath.",
+  "Saying CAM plants do the Calvin cycle at night: they only fix CO₂ into acids at night."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Cell A has Ψ = −0.4 MPa and its neighbour cell B has Ψ = −0.7 MPa. Which way does water move?",
+   "solution": "From A to B.",
+   "steps": [
+    "Water moves from higher to lower water potential.",
+    "−0.4 is higher than −0.7.",
+    "So water flows A → B."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A cell with Ψs = −0.8 MPa and Ψp = 0.3 MPa is put in 0.2 mol/L sucrose at 27 °C. Predict the net flow.",
+   "solution": "Almost none: both are close to −0.50 MPa.",
+   "steps": [
+    "Cell: Ψ = −0.8 + 0.3 = −0.5 MPa.",
+    "Solution: −1 × 0.2 × 0.00831 × 300 = −0.499 MPa.",
+    "The difference is about 0.001 MPa, so the cell is at equilibrium."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How high can capillarity lift water in a xylem vessel of radius 20 µm?",
+   "solution": "About 0.74 m.",
+   "steps": [
+    "h = 2γ/(ρ g r) with cos θ = 1.",
+    "= 2 × 0.073 / (1000 × 9.81 × 20×10⁻⁶).",
+    "= 0.146 / 0.196 ≈ 0.74 m. Far short of a 100 m tree."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Why does raising CO₂ from 400 to 800 ppm boost wheat (C₃) much more than maize (C₄)?",
+   "solution": "Extra CO₂ outcompetes O₂ at Rubisco in wheat, cutting photorespiration; maize already saturates Rubisco with CO₂ in its bundle sheath.",
+   "steps": [
+    "In C₃ leaves Rubisco sees air-level CO₂ and loses much carbon to photorespiration.",
+    "Doubling CO₂ raises carboxylation and lowers oxygenation.",
+    "C₄ bundle-sheath CO₂ is already several times air level, so more outside CO₂ changes little."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A succulent's leaf sap pH is measured at dawn and at dusk. Which is lower, and what does it show?",
+   "solution": "Dawn sap is more acidic (lower pH): malic acid stored overnight, a sign of CAM.",
+   "steps": [
+    "CAM plants fix CO₂ at night into malate and store it as malic acid in vacuoles.",
+    "By dawn acid peaks, so pH is lowest.",
+    "During the day malate is broken down to release CO₂ for Rubisco, and pH rises by dusk."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Water potential of pure water at atmospheric pressure?",
+   "a": "0 MPa",
+   "hint": "Reference point."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which hormone closes stomata during drought?",
+   "a": "Abscisic acid (ABA)",
+   "hint": "A stress hormone."
+  },
+  {
+   "level": "Core",
+   "q": "Ψs of 0.15 mol/L NaCl (i = 2) at 27 °C, to 2 decimals?",
+   "a": "−0.75 MPa",
+   "hint": "−2 × 0.15 × 0.00831 × 300."
+  },
+  {
+   "level": "Core",
+   "q": "A plasmolysed cell has what pressure potential?",
+   "a": "0 MPa",
+   "hint": "The membrane has left the wall."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why do C₄ plants need more ATP per CO₂ fixed than C₃ plants?",
+   "a": "Regenerating PEP from pyruvate costs ATP (about 2 per CO₂), on top of the Calvin cycle's 3",
+   "hint": "The CO₂ pump is not free."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Estimate the tension needed just to hold a 50 m water column, ignoring friction.",
+   "a": "About 0.49 MPa (ρgh = 1000 × 9.81 × 50 Pa)",
+   "hint": "Pressure of a column."
+  }
+ ]
+}

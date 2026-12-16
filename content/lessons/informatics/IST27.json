@@ -1,0 +1,310 @@
+{
+ "unit": "IST27",
+ "title": "String algorithms: hashing, prefix function and Z-function",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Build prefix hashes and compare any two substrings in O(1)",
+  "Choose moduli that make collisions unlikely",
+  "Compute the prefix function and run KMP",
+  "Compute the Z-function",
+  "Find the shortest period of a string"
+ ],
+ "sections": [
+  {
+   "heading": "1. Polynomial hashing",
+   "body": "Turn a string into a number:\n\n$$h(s)=\\left(s_0B^{n-1}+s_1B^{n-2}+\\cdots+s_{n-1}\\right)\\bmod M,$$\n\nwith letters as numbers (a = 1, b = 2, ...), a base $B$ larger than the alphabet and a large prime $M$. With $B=31$: $h(\\text{abc})=(1\\cdot31^2+2\\cdot31+3)=1026$ and $h(\\text{bca})=2016$.\n\nStore **prefix hashes** $H[i]=h(s[0..i-1])$ and powers $P[i]=B^i$. Then any substring hash is one formula:\n\n$$h(s[l..r])=\\big(H[r+1]-H[l]\\cdot P[r-l+1]\\big)\\bmod M.$$\n\nSo comparing two substrings costs $O(1)$ after $O(n)$ preparation. Equal hashes **probably** mean equal strings; different hashes **certainly** mean different strings.\n\n```\nH = [0]; P = [1]\nfor c in s:\n    H.append((H[-1] * B + ord(c)) % M)\n    P.append(P[-1] * B % M)\ndef sub(l, r): return (H[r+1] - H[l] * P[r-l+1]) % M\n```"
+  },
+  {
+   "heading": "2. Collisions and the birthday problem",
+   "body": "Two different strings can share a hash. With $k$ strings and $M$ possible values, the chance of some collision is about\n\n$$1-e^{-k^2/2M}.$$\n\nFor $k=10^5$ and $M\\approx10^9$ that is about 99 %: one modulus is **not** enough. Fixes:\n\n- use **two** independent moduli (effectively $M\\approx10^{18}$),\n- or one modulus near $2^{61}$, with 128-bit multiplication,\n- and choose $B$ **at random** at run time, so a test designed against a fixed base cannot break you (anti-hash tests are common on Codeforces).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The birthday problem for hashes. With k different strings and a modulus M, the chance that two share a hash is about 1 − e^(−k²/2M). A single modulus near 10⁹ is not enough for 10⁵ strings.",
+     "params": [
+      {
+       "id": "lM",
+       "label": "log₁₀ of the modulus M",
+       "min": 6,
+       "max": 19,
+       "value": 9,
+       "step": 0.5
+      },
+      {
+       "id": "lk",
+       "label": "log₁₀ of the number of strings k",
+       "min": 2,
+       "max": 7,
+       "value": 5,
+       "step": 0.1
+      }
+     ],
+     "plots": [
+      {
+       "title": "chance of at least one collision",
+       "xmin": 2,
+       "xmax": 7,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "log₁₀ k",
+       "ylabel": "probability",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "1-exp(-(10^x)^2/(2*10^lM))",
+         "label": "collision chance"
+        },
+        {
+         "kind": "marker",
+         "x": "lk",
+         "y": "1-exp(-(10^lk)^2/(2*10^lM))"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "collision chance",
+       "expr": "1-exp(-(10^lk)^2/(2*10^lM))",
+       "digits": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The prefix function",
+   "body": "A **border** of a string is a proper prefix that is also a suffix: *aba* in *abacaba*. The **prefix function** $\\pi[i]$ is the length of the longest border of $s[0..i]$. For *abacaba*: $\\pi=[0,0,1,0,1,2,3]$.\n\nThe key fact: if the longest border of $s[0..i-1]$ has length $k$, the next candidates are $k$, then $\\pi[k-1]$, then $\\pi[\\pi[k-1]-1]$, and so on: the borders of a border. So we never restart from scratch.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "The prefix function of s = \"aabaaab\": pi[i] is the length of the longest proper prefix of s[0..i] that is also a suffix of it.",
+     "code": [
+      "pi[0] = 0",
+      "for i in 1 .. n-1:",
+      "  k = pi[i-1]",
+      "  while k > 0 and s[i] != s[k]: k = pi[k-1]",
+      "  if s[i] == s[k]: k += 1",
+      "  pi[i] = k"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "s": "a a b a a a b",
+        "pi": "[0]"
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "i": 1,
+        "k": 1,
+        "pi": "[0, 1]"
+       },
+       "note": "s[1] = a matches s[0] = a."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "i": 2,
+        "k": 0
+       },
+       "note": "s[2] = b ≠ s[1] = a: fall back to pi[0] = 0. Then b ≠ s[0] = a."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "i": 2,
+        "pi": "[0, 1, 0]"
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "i": 3,
+        "k": 1,
+        "pi": "[0, 1, 0, 1]"
+       },
+       "note": "s[3] = a matches s[0]."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "i": 4,
+        "k": 2,
+        "pi": "[0, 1, 0, 1, 2]"
+       },
+       "note": "s[4] = a matches s[1] = a: the border 'aa' grows."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "i": 5,
+        "k": 1
+       },
+       "note": "s[5] = a ≠ s[2] = b: fall back to pi[1] = 1, and s[5] = a matches s[1] = a."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "i": 5,
+        "k": 2,
+        "pi": "[0, 1, 0, 1, 2, 2]"
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "i": 6,
+        "k": 3,
+        "pi": "[0, 1, 0, 1, 2, 2, 3]"
+       },
+       "note": "s[6] = b matches s[2] = b: border 'aab'."
+      },
+      {
+       "line": 5,
+       "out": "[0, 1, 0, 1, 2, 2, 3]",
+       "note": "Each fall-back shortens k, and k grows by at most 1 per step, so the whole loop is O(n)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. KMP search",
+   "body": "To find every occurrence of a pattern $p$ (length $m$) in a text $t$, compute the prefix function of\n\n$$p\\ \\#\\ t,$$\n\nwhere # is a character in neither string. Wherever $\\pi[i]=m$, the pattern ends at position $i$, so it starts at $i-2m$ in the text.\n\nExample: $p=$ aba, $t=$ abacabab. The prefix function of *aba#abacabab* reaches 3 at indices 6 and 10, so the pattern starts at text positions 0 and 4.\n\nTotal time $O(n+m)$, compared with $O(nm)$ for checking every start.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In KMP on $p\\#t$ with $|p|=4$, $\\pi[i]=4$ at index $i=13$. At which position of the text does the match start?",
+     "answer": 5,
+     "tol": 0,
+     "hint": "Start $=i-2m$.",
+     "explain": "$13-8=5$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The Z-function",
+   "body": "$Z[i]$ is the length of the longest common prefix of $s$ and $s[i..]$. For *abacaba*: $Z=[0,0,1,0,3,0,1]$ (we set $Z[0]=0$).\n\nKeep the rightmost window $[l,r)$ that matches a prefix. For $i<r$, $Z[i]$ is at least $\\min(r-i,Z[i-l])$, because $s[i..r)$ copies $s[i-l..r-l)$. Then extend by comparing characters. Each comparison that succeeds moves $r$ right, so the total is $O(n)$.\n\n```\nZ = [0] * n; l = r = 0\nfor i in range(1, n):\n    if i < r: Z[i] = min(r - i, Z[i - l])\n    while i + Z[i] < n and s[Z[i]] == s[i + Z[i]]: Z[i] += 1\n    if i + Z[i] > r: l, r = i, i + Z[i]\n```\n\nFor pattern search, compute Z of $p\\#t$: a match starts wherever $Z[i]=m$."
+  },
+  {
+   "heading": "6. Periods",
+   "body": "A string has **period** $q$ if $s[i]=s[i+q]$ for all valid $i$. Periods and borders are two views of one thing:\n\n$$\\text{shortest period}=n-\\pi[n-1].$$\n\n*abcabcab* has $\\pi[7]=5$, so its shortest period is 3. If that period divides $n$, the string is a whole number of copies of a block: *abab* is (ab)².\n\nThis answers classic tasks like *find the shortest string whose repetition gives s* in one line."
+  }
+ ],
+ "traps": [
+  "Trusting a single 32-bit-range modulus for 10⁵ or more strings.",
+  "Using a fixed, well-known base that anti-hash tests are built against.",
+  "Forgetting the separator # in KMP, so matches run across the boundary.",
+  "Confusing π (border of the prefix ending at i) with Z (match starting at i).",
+  "Taking n − π[n−1] as a repetition count without checking that it divides n."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "With a = 1, b = 2, c = 3 and B = 31, find h('ab') and h('ba').",
+   "solution": "33 and 63.",
+   "steps": [
+    "$h(\\text{ab})=1\\times31+2=33$.",
+    "$h(\\text{ba})=2\\times31+1=63$.",
+    "Order matters, which is the point of a polynomial hash."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute the prefix function of 'abacaba'.",
+   "solution": "[0, 0, 1, 0, 1, 2, 3].",
+   "steps": [
+    "a: 0. ab: 0. aba: 'a', 1. abac: 0.",
+    "abaca: 'a', 1. abacab: 'ab', 2. abacaba: 'aba', 3."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute the Z-function of 'aabaaab'.",
+   "solution": "[0, 1, 0, 2, 3, 1, 0].",
+   "steps": [
+    "i = 1: 'abaaab' shares 'a' with s: 1.",
+    "i = 2: starts with b: 0.",
+    "i = 3: 'aaab' shares 'aa': 2.",
+    "i = 4: 'aab' shares 'aab': 3.",
+    "i = 5: 'ab' shares 'a': 1. i = 6: 'b': 0."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the shortest period of 'abcabcab' and decide whether the string is an exact repetition.",
+   "solution": "Period 3; not an exact repetition.",
+   "steps": [
+    "$\\pi[7]=5$ (border 'abcab').",
+    "Period $=8-5=3$.",
+    "3 does not divide 8, so it is a partial repetition: (abc)(abc)(ab)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "You must count distinct substrings of a string of length 2000 with hashing. Estimate the number of hashes and decide which moduli to use.",
+   "solution": "About 2 million hashes; use two moduli or one near 2⁶¹.",
+   "steps": [
+    "There are $n(n+1)/2\\approx2\\times10^6$ substrings.",
+    "With $M\\approx10^9$: $k^2/2M\\approx2000$, so collisions are certain.",
+    "With $M\\approx10^{18}$: $k^2/2M\\approx2\\times10^{-6}$, negligible.",
+    "Put the $(h_1,h_2)$ pairs in a hash set per length or sort them: about $O(n^2\\log n)$ in total."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the longest border of 'abcab'?",
+   "a": "'ab'",
+   "hint": "A prefix that is also a suffix."
+  },
+  {
+   "level": "Foundation",
+   "q": "Do equal hashes prove two strings are equal?",
+   "a": "No, only that they probably are",
+   "hint": "Collisions."
+  },
+  {
+   "level": "Core",
+   "q": "What is the prefix function of 'aaaa'?",
+   "a": "[0, 1, 2, 3]",
+   "hint": "Borders grow by one each step."
+  },
+  {
+   "level": "Core",
+   "q": "What is the Z-function of 'aaaa' (with Z[0] = 0)?",
+   "a": "[0, 3, 2, 1]",
+   "hint": "Matches run to the end."
+  },
+  {
+   "level": "Core",
+   "q": "In KMP for pattern 'aba' and text 'abacabab', at which text positions does the pattern start?",
+   "a": "0 and 4",
+   "hint": "Look for π = 3."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the shortest period of 'abababab', and how many copies of the block make it?",
+   "a": "Period 2; 4 copies of 'ab'",
+   "hint": "π[7] = 6."
+  },
+  {
+   "level": "Advanced",
+   "q": "About what is the collision chance for 10⁶ strings with a modulus near 10¹⁸?",
+   "a": "About 5 × 10⁻⁷",
+   "hint": "$k^2/2M$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why is the prefix function computed in O(n) even though it has a while loop?",
+   "a": "k rises by at most 1 per step and each fall-back lowers it, so the total number of fall-backs is at most n",
+   "hint": "Amortise on k."
+  }
+ ]
+}
