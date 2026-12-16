@@ -1,0 +1,413 @@
+{
+ "unit": "BCL12",
+ "title": "Microbiology: bacteria and viruses",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Describe the structure of a bacterial cell and explain the Gram stain",
+  "Read and model a bacterial growth curve, and calculate generation time",
+  "Explain transformation, transduction and conjugation",
+  "Explain how antibiotics target bacteria and how resistance spreads",
+  "Describe virus structure and compare lytic, lysogenic and retroviral cycles",
+  "Classify microbes by metabolism: energy source, carbon source and oxygen needs"
+ ],
+ "sections": [
+  {
+   "heading": "1. The bacterial cell",
+   "body": "Bacteria are **prokaryotes**: no nucleus and no membrane-bound organelles. A typical cell is 1 to 5 µm long, about a tenth of the width of a human cell. From the inside out:\n\n- **Nucleoid**: one circular chromosome, not enclosed by a membrane. Many bacteria also carry **plasmids**, small extra circles of DNA that often hold genes for antibiotic resistance or toxins.\n- **Ribosomes** of type **70S** (subunits 30S and 50S), smaller than the 80S ribosomes in our cytoplasm. Several antibiotics exploit this difference.\n- **Plasma membrane**, where respiration and photosynthesis happen, since there are no mitochondria or chloroplasts.\n- **Cell wall** of **peptidoglycan**: chains of sugars (NAG and NAM) cross-linked by short peptides into one huge mesh molecule around the cell. It stops the cell bursting from osmotic water uptake.\n- Optional extras: a **capsule** (sticky polysaccharide that resists immune cells), **pili** or fimbriae (attachment and DNA transfer) and **flagella** (rotating motors driven by a proton gradient, quite unlike the whipping flagella of eukaryotes).\n\nSome species form **endospores**: tough, dormant cells that survive boiling and drying for years (*Bacillus*, *Clostridium*). That is why surgical instruments are sterilised at 121 °C under pressure.\n\n**Archaea** look like bacteria under the microscope but are a separate domain. Their membranes use ether-linked lipids, they lack peptidoglycan, and their transcription machinery resembles ours more than bacteria's."
+  },
+  {
+   "heading": "2. The Gram stain: two kinds of wall",
+   "body": "In 1884 Hans Christian Gram found a stain that splits bacteria into two groups. The cells are stained with crystal violet, fixed with iodine, washed with alcohol, then counterstained with pink safranin.\n\n**Gram-positive** bacteria (purple) have a **thick** peptidoglycan wall (20 to 80 nm) laced with teichoic acids. The thick mesh traps the dye-iodine complex when alcohol dehydrates it. Examples: *Staphylococcus*, *Streptococcus*, *Bacillus*.\n\n**Gram-negative** bacteria (pink) have a **thin** peptidoglycan layer between two membranes. The **outer membrane** contains **lipopolysaccharide** (LPS), whose lipid A part is a powerful toxin (endotoxin) that causes fever and septic shock. Alcohol dissolves the outer membrane and the thin wall lets the dye out, so only the pink counterstain remains. Examples: *E. coli*, *Salmonella*, *Neisseria*.\n\nThe outer membrane is also a barrier to many drugs, so Gram-negative infections are often harder to treat.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Lysozyme, an enzyme in tears, cuts the bonds between NAG and NAM. Which bacteria is it most effective against?",
+     "choices": [
+      "Gram-positive, because their thick peptidoglycan is exposed on the outside",
+      "Gram-negative, because their wall is thin",
+      "Archaea",
+      "Mycoplasma, which has no cell wall"
+     ],
+     "answer": 0,
+     "explain": "Gram-positive walls are exposed; in Gram-negative bacteria the outer membrane shields the thin peptidoglycan."
+    }
+   ]
+  },
+  {
+   "heading": "3. How bacteria grow",
+   "body": "Bacteria divide by **binary fission**: copy the chromosome, grow, and split in two. Under good conditions *E. coli* divides every 20 minutes. If a population doubles every $g$ minutes,\n\n$$N(t) = N_0 \\cdot 2^{t/g}, \\qquad g = \\frac{t \\log 2}{\\log N - \\log N_0}.$$\n\nIn a closed flask (a **batch culture**) the population follows four phases:\n\n1. **Lag phase**: cells adjust to the new medium and make enzymes; little division.\n2. **Exponential (log) phase**: constant doubling time, a straight line on a log scale. Cells are most sensitive to antibiotics that act on growth.\n3. **Stationary phase**: nutrients run out and waste builds up; division balances death.\n4. **Death phase**: cells die faster than they divide, usually exponentially.\n\nThe simulation models this with a nutrient that is used up as cells grow. The vertical axis is $\\log_{10}$ of the cell count, so exponential growth looks like a straight line. You can also add an antibiotic that kills growing cells.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Batch culture: log₁₀(cells per mL) over 12 hours. Nutrient runs out, giving the stationary and death phases. Add a bactericidal antibiotic at a chosen time.",
+     "params": [
+      {
+       "id": "g",
+       "label": "doubling time",
+       "min": 15,
+       "max": 90,
+       "value": 30,
+       "step": 1,
+       "unit": "min"
+      },
+      {
+       "id": "lag",
+       "label": "lag phase",
+       "min": 0,
+       "max": 180,
+       "value": 60,
+       "step": 5,
+       "unit": "min"
+      },
+      {
+       "id": "S0",
+       "label": "nutrient (cells it can support), log₁₀",
+       "min": 7,
+       "max": 10,
+       "value": 9,
+       "step": 0.1
+      },
+      {
+       "id": "tA",
+       "label": "antibiotic added at",
+       "min": 0,
+       "max": 720,
+       "value": 300,
+       "step": 10,
+       "unit": "min"
+      }
+     ],
+     "toggles": [
+      {
+       "id": "abx",
+       "label": "add antibiotic",
+       "value": false
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 1,
+      "vars": [
+       {
+        "id": "N",
+        "init": "1000"
+       },
+       {
+        "id": "S",
+        "init": "10^S0"
+       }
+      ],
+      "rate": {
+       "N": "ln(2)/g*step(t-lag)*S/(S+10^(S0-2))*N - 0.003*N*(1 - S/(S+10^(S0-2))) - abx*step(t-tA)*0.05*S/(S+10^(S0-2))*N",
+       "S": "-ln(2)/g*step(t-lag)*S/(S+10^(S0-2))*N"
+      }
+     },
+     "time": {
+      "max": 720,
+      "speed": 60,
+      "unit": "min"
+     },
+     "plots": [
+      {
+       "title": "growth curve",
+       "xmin": 0,
+       "xmax": 720,
+       "ymin": 2,
+       "ymax": 10.5,
+       "xlabel": "time (min)",
+       "ylabel": "log₁₀ N",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "log10(max(N, 1))",
+         "label": "cells"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "log10(max(S, 1))",
+         "label": "nutrient left",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "cells now",
+       "expr": "N",
+       "digits": 3
+      },
+      {
+       "label": "generations so far log₂(N/1000)",
+       "expr": "log2(max(N,1)/1000)",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A culture grows from $2 \\times 10^3$ to $6.4 \\times 10^4$ cells per mL in 100 minutes of log phase. What is the generation time in minutes?",
+     "answer": 20,
+     "tol": 0.1,
+     "hint": "$6.4\\times10^4 / 2\\times10^3 = 32 = 2^5$.",
+     "explain": "Five doublings in 100 minutes gives $g = 20$ min."
+    }
+   ]
+  },
+  {
+   "heading": "4. Lifestyles: energy, carbon and oxygen",
+   "body": "Microbes are classified by how they get energy and carbon.\n\n| Energy from | Carbon from CO₂ | Carbon from organic molecules |\n|---|---|---|\n| Light | photoautotroph (cyanobacteria) | photoheterotroph (purple non-sulfur bacteria) |\n| Chemicals | chemoautotroph (nitrifying bacteria, which oxidise NH₄⁺) | chemoheterotroph (most bacteria, all fungi and animals) |\n\nOxygen needs:\n- **Obligate aerobes** need O₂ for respiration (*Mycobacterium tuberculosis*).\n- **Obligate anaerobes** are poisoned by O₂ because they lack enzymes such as catalase and superoxide dismutase (*Clostridium*).\n- **Facultative anaerobes** respire with O₂ when they can and ferment otherwise (*E. coli*, yeast).\n- **Aerotolerant anaerobes** ignore O₂ (lactic acid bacteria).\n\nIn a test tube of soft agar, aerobes grow at the top, anaerobes at the bottom, and facultative anaerobes throughout but most densely at the top, where respiration gives more ATP.\n\nBacteria drive the nitrogen cycle: **nitrogen fixers** (*Rhizobium* in root nodules, cyanobacteria) turn N₂ into NH₃ with nitrogenase, which O₂ destroys; **nitrifiers** oxidise NH₄⁺ to NO₂⁻ and NO₃⁻; **denitrifiers** return NO₃⁻ to N₂ under anaerobic conditions."
+  },
+  {
+   "heading": "5. Moving genes: transformation, transduction, conjugation",
+   "body": "Bacteria reproduce asexually, yet they share genes widely by **horizontal gene transfer**:\n\n- **Transformation**: a cell takes up naked DNA from its surroundings, often from dead cells. Griffith's 1928 experiment, in which harmless pneumococci became deadly after meeting heat-killed virulent ones, was transformation. It led Avery, MacLeod and McCarty to show in 1944 that DNA is the genetic material.\n- **Transduction**: a bacteriophage accidentally packages bacterial DNA and injects it into the next host.\n- **Conjugation**: a donor with an **F plasmid** builds a pilus, contacts a recipient and passes a copy of the plasmid. If the F factor has joined the chromosome (an **Hfr** strain), chromosomal genes follow in a fixed order, and interrupting mating at different times maps the genes by minutes.\n\nResistance genes often sit on plasmids and **transposons** (jumping genes), so they spread fast between cells and even between species."
+  },
+  {
+   "heading": "6. Antibiotics and resistance",
+   "body": "Antibiotics work because bacteria have targets that our cells lack or build differently:\n\n- **Cell wall synthesis**: penicillins and cephalosporins (β-lactams) block the enzymes that cross-link peptidoglycan; vancomycin binds the peptide ends. Growing cells then burst.\n- **70S ribosomes**: tetracyclines and aminoglycosides (30S), macrolides such as erythromycin and chloramphenicol (50S).\n- **DNA and folate**: quinolones block DNA gyrase; sulfonamides and trimethoprim block folate synthesis, which we do not need because we take folate from food.\n\nDrugs that kill are **bactericidal**; drugs that only stop growth are **bacteriostatic**.\n\nResistance arises by mutation or by acquiring genes, and spreads by **natural selection**: the antibiotic kills sensitive cells, leaving resistant ones to multiply. Mechanisms include enzymes that destroy the drug (β-lactamase), altered targets (MRSA's altered penicillin-binding protein), pumps that expel the drug, and reduced entry. Resistance usually carries a small fitness cost, so without the drug sensitive cells can slowly win back. In the simulation, compare what happens with and without the drug.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Selection for resistance. One resistant cell per million starts in the population. With the antibiotic, sensitive cells die and resistant cells take over; without it, the fitness cost slowly removes them.",
+     "params": [
+      {
+       "id": "A",
+       "label": "antibiotic strength",
+       "min": 0,
+       "max": 3,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "c",
+       "label": "fitness cost of resistance",
+       "min": 0,
+       "max": 0.3,
+       "value": 0.1,
+       "step": 0.01
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.05,
+      "vars": [
+       {
+        "id": "Sn",
+        "init": "1e6"
+       },
+       {
+        "id": "Rn",
+        "init": "1"
+       }
+      ],
+      "rate": {
+       "Sn": "1.0*Sn*(1-(Sn+Rn)/1e9) - A*Sn",
+       "Rn": "(1-c)*Rn*(1-(Sn+Rn)/1e9)"
+      }
+     },
+     "time": {
+      "max": 60,
+      "speed": 4,
+      "unit": "h"
+     },
+     "plots": [
+      {
+       "title": "population (log scale)",
+       "xmin": 0,
+       "xmax": 60,
+       "ymin": -1,
+       "ymax": 10,
+       "xlabel": "time (h)",
+       "ylabel": "log₁₀ cells",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "log10(max(Sn, 0.1))",
+         "label": "sensitive"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "log10(max(Rn, 0.1))",
+         "label": "resistant"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "fraction resistant",
+       "expr": "Rn/(Sn+Rn)",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Why does finishing a prescribed course of antibiotics matter?",
+     "choices": [
+      "Stopping early leaves the least sensitive survivors to regrow, selecting for resistance",
+      "The antibiotic becomes toxic if stopped",
+      "Bacteria become dormant forever",
+      "It has no effect on resistance"
+     ],
+     "answer": 0,
+     "explain": "Partial killing removes the most sensitive cells first and leaves the more tolerant ones, which is selection in action."
+    }
+   ]
+  },
+  {
+   "heading": "7. Viruses",
+   "body": "A virus is genetic material in a protein coat (**capsid**), sometimes wrapped in a lipid **envelope** taken from the host cell's membrane. Viruses have no ribosomes and no metabolism, so they can only copy themselves inside a host cell. Their genome may be DNA or RNA, single- or double-stranded.\n\n**Bacteriophages** infect bacteria. Phage T4 lands on the cell with its tail fibres, injects its DNA and leaves the empty capsid outside (Hershey and Chase used this in 1952 to prove that DNA, not protein, carries the genes).\n\n- **Lytic cycle**: the phage takes over the cell, makes new phages and bursts (lyses) the cell, releasing about a hundred new viruses.\n- **Lysogenic cycle**: a temperate phage such as λ inserts its DNA into the host chromosome as a **prophage**, which is copied with the host at each division. Stress such as UV light can switch it to the lytic cycle.\n\n**Animal viruses** enter by binding specific receptors (which is why each virus infects certain cell types), then by fusion or endocytosis. Enveloped viruses leave by **budding**.\n\n**Retroviruses** such as HIV carry RNA and the enzyme **reverse transcriptase**, which makes DNA from RNA. The DNA is built into the host genome by **integrase**. Reverse transcriptase makes many errors, so HIV mutates fast and escapes drugs and antibodies; that is why it is treated with combinations of drugs.\n\n**RNA viruses** with a positive-sense genome (such as SARS-CoV-2 and poliovirus) can be translated directly by the host's ribosomes; negative-sense ones (influenza) must bring their own RNA polymerase to make readable copies.\n\n**Prions** are not viruses at all: they are misfolded proteins that convert normal copies of the same protein into the misfolded form.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which drug target is found in HIV but not in human cells?",
+     "choices": [
+      "Reverse transcriptase",
+      "80S ribosomes",
+      "DNA polymerase",
+      "RNA polymerase II"
+     ],
+     "answer": 0,
+     "explain": "Our cells do not copy RNA into DNA in this way, so reverse transcriptase inhibitors such as AZT hit the virus selectively."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Saying bacteria have no ribosomes. They have 70S ribosomes; only membrane-bound organelles are missing.",
+  "Mixing up the Gram colours: Gram-positive is purple (thick wall), Gram-negative is pink (thin wall plus outer membrane).",
+  "Calling viruses living cells or treating viral infections with antibiotics. Antibiotics target bacterial structures that viruses lack.",
+  "Thinking an antibiotic causes the resistance mutation. The mutation is already there or arrives by gene transfer; the drug selects it.",
+  "Using a linear scale for growth curves. Log phase is a straight line only on a logarithmic scale.",
+  "Confusing transduction (by a phage) with transformation (naked DNA) and conjugation (cell contact through a pilus)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A culture of $5 \\times 10^2$ cells grows with a doubling time of 25 minutes and no lag. How many cells after 2.5 hours?",
+   "solution": "$3.2 \\times 10^4$ cells.",
+   "steps": [
+    "2.5 hours is 150 minutes, which is $150/25 = 6$ generations.",
+    "$N = 500 \\times 2^6 = 500 \\times 64 = 32\\,000$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "An unknown bacterium stains pink in the Gram stain and grows throughout a tube of soft agar but most densely at the top. What can you conclude?",
+   "solution": "It is a Gram-negative facultative anaerobe.",
+   "steps": [
+    "Pink after the Gram stain means a thin peptidoglycan layer and an outer membrane: Gram-negative.",
+    "Growth all through the tube means it can live without O₂.",
+    "Denser growth near the top means it does better with O₂ (aerobic respiration yields more ATP): facultative, not aerotolerant."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In an Hfr × F⁻ cross, mating is interrupted at intervals. Gene *thr* appears in recipients after 8 min, *lac* after 17 min, *gal* after 25 min. What is the gene order and how far apart are *thr* and *gal*?",
+   "solution": "Order: origin – *thr* – *lac* – *gal*; *thr* and *gal* are 17 minutes apart.",
+   "steps": [
+    "Genes transfer in order from the origin of transfer, so entry time gives position.",
+    "Distances in minutes: *gal* − *thr* $= 25 - 8 = 17$ min."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Sulfonamides block bacterial folate synthesis but are relatively safe for humans. Explain.",
+   "solution": "Humans do not make folate; we absorb it from food. Bacteria must make their own, so blocking the pathway harms only them.",
+   "steps": [
+    "Find the target: dihydropteroate synthase in the folate pathway.",
+    "Check whether humans have it: no.",
+    "Selective toxicity follows."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A phage infects bacteria at multiplicity 0.1 (one phage per ten cells). After one cycle of 30 minutes each infected cell releases 100 phages. Estimate the phage count per original bacterium after the first burst, and explain why plaques appear on a lawn of bacteria.",
+   "solution": "About 10 phages per original bacterium (0.1 × 100), and each plaque is a clear spot where phages from one initial infection spread outwards, killing cells in rounds.",
+   "steps": [
+    "10% of cells are infected, each releasing 100 phages: $0.1 \\times 100 = 10$ per cell.",
+    "Released phages infect neighbouring cells, so the infection spreads radially.",
+    "After many rounds, the lysed region is visible as a clear plaque; counting plaques counts infective phages (plaque-forming units)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Why does HIV become resistant to a single drug within weeks, but much more slowly to a combination of three drugs?",
+   "solution": "Resistance to one drug needs only one or two mutations, which arise every day given the huge number of viruses and error-prone reverse transcriptase. Resistance to three drugs at once needs several mutations in the same genome simultaneously, which is vastly less likely.",
+   "steps": [
+    "Error rate around one mutation per genome copy and billions of copies a day: every single mutation is tried daily.",
+    "Probability of three specific mutations together is roughly the product of three small numbers.",
+    "So combination therapy keeps the virus suppressed for years."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Name two structures found in all bacteria and two found only in some.",
+   "a": "All: plasma membrane, ribosomes, nucleoid DNA (and a wall in almost all). Some: capsule, flagella, pili, plasmids, endospores.",
+   "hint": "Think about what a cell cannot live without."
+  },
+  {
+   "level": "Foundation",
+   "q": "What does the S in 70S stand for?",
+   "a": "Svedberg units, a measure of how fast a particle sinks in a centrifuge; they are not additive (30S + 50S = 70S).",
+   "hint": "It is about sedimentation."
+  },
+  {
+   "level": "Foundation",
+   "q": "In which growth phase is the number of cells constant?",
+   "a": "Stationary phase.",
+   "hint": "Division balances death."
+  },
+  {
+   "level": "Core",
+   "q": "A culture goes from $10^4$ to $1.6 \\times 10^5$ cells in 80 minutes. Find the generation time.",
+   "a": "Ratio 16 = $2^4$, so 4 generations in 80 min: 20 min.",
+   "hint": "Find the number of doublings first."
+  },
+  {
+   "level": "Core",
+   "q": "Why is penicillin harmless to human cells but deadly to growing bacteria?",
+   "a": "It blocks peptidoglycan cross-linking; human cells have no peptidoglycan. Only growing bacteria build new wall, so they burst.",
+   "hint": "What does penicillin target?"
+  },
+  {
+   "level": "Core",
+   "q": "Distinguish bactericidal from bacteriostatic, with one example of each.",
+   "a": "Bactericidal kills (penicillin); bacteriostatic stops growth (tetracycline).",
+   "hint": "Kill versus pause."
+  },
+  {
+   "level": "Core",
+   "q": "Which kind of horizontal gene transfer did Griffith observe?",
+   "a": "Transformation: uptake of DNA released from heat-killed virulent cells.",
+   "hint": "No phage and no living donor were involved."
+  },
+  {
+   "level": "Advanced",
+   "q": "A temperate phage is in its lysogenic state. What happens to the phage genome when the host cell divides, and what can switch it to the lytic cycle?",
+   "a": "The prophage is copied with the chromosome and passed to both daughter cells; DNA damage (for example UV) triggers the switch to lytic growth.",
+   "hint": "The prophage is part of the chromosome."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why Gram-negative bacteria release endotoxin mainly when they die.",
+   "a": "Endotoxin is the lipid A of LPS, part of the outer membrane; it is released in large amounts when cells lyse, for example after antibiotic treatment.",
+   "hint": "Where is LPS located?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "In the simulation's resistance model, the sensitive cells' net growth rate with the drug is $1 - A$ per hour and the resistant cells' is $1 - c$. With $A = 1.5$ and $c = 0.1$, starting with $10^6$ sensitive and 1 resistant, roughly when do the two counts become equal (ignore the carrying capacity)?",
+   "a": "$10^6 e^{-0.5t} = e^{0.9t}$, so $1.4t = \\ln 10^6 \\approx 13.8$ and $t \\approx 9.9$ h.",
+   "hint": "Set the two exponentials equal and take logs."
+  }
+ ]
+}

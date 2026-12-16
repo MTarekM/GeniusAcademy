@@ -2,7 +2,21 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rich = s => String(s ?? "").split(/\n\n+/).map(b => { const ls = b.split("\n"); if (/^\$\$[\s\S]*\$\$$/.test(b.trim())) return `<div class="math-display">${esc(b.trim())}</div>`; return ls.every(x => x.startsWith("- ")) ? `<ul>${ls.map(x => `<li>${esc(x.slice(2))}</li>`).join("")}</ul>` : `<p>${ls.map(esc).join("<br>")}</p>`; }).join("");
+const inl = t => String(t).split(/(\$[^$]+\$)/).map((x, i) => i % 2 ? esc(x) : esc(x).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>")).join("");
+const rich = s => String(s ?? "").split(/\n\n+/).map(b => {
+  if (/^\$\$[\s\S]*\$\$$/.test(b.trim())) return `<div class="math-display">${esc(b.trim())}</div>`;
+  if (/^```[\s\S]*```$/.test(b.trim())) return `<pre class="lx-code"><code>${esc(b.trim().replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, ""))}</code></pre>`;
+  const ls = b.split("\n"), out = []; let i = 0;
+  while (i < ls.length) {
+    const kind = /^- /.test(ls[i]) ? "ul" : /^\d+\. /.test(ls[i]) ? "ol" : /^\|.*\|\s*$/.test(ls[i]) ? "table" : "p", grp = [];
+    while (i < ls.length && (kind === "ul" ? /^- /.test(ls[i]) : kind === "ol" ? /^\d+\. /.test(ls[i]) : kind === "table" ? /^\|.*\|\s*$/.test(ls[i]) : !/^(- |\d+\. |\|.*\|\s*$)/.test(ls[i]))) grp.push(ls[i++]);
+    if (kind === "ul") out.push(`<ul>${grp.map(x => `<li>${inl(x.slice(2))}</li>`).join("")}</ul>`);
+    else if (kind === "ol") out.push(`<ol start="${parseInt(grp[0], 10)}">${grp.map(x => `<li>${inl(x.replace(/^\d+\.\s/, ""))}</li>`).join("")}</ol>`);
+    else if (kind === "table") { const rows = grp.filter(x => !/^\|[\s:|-]+\|\s*$/.test(x)).map(x => x.trim().slice(1, -1).split("|").map(c => c.trim())); out.push(`<div class="table-wrap"><table><thead><tr>${rows[0].map(c => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`); }
+    else out.push(`<p>${grp.map(inl).join("<br>")}</p>`);
+  }
+  return out.join("");
+}).join("");
 const TEX = {delimiters: [{left: "$$", right: "$$", display: true}, {left: "\\[", right: "\\]", display: true}, {left: "$", right: "$", display: false}, {left: "\\(", right: "\\)", display: false}], ignoredClasses: ["no-tex"], throwOnError: false};
 const typeset = el => { if (el && window.renderMathInElement) try { renderMathInElement(el, TEX); } catch (e) { console.warn(e); } };
 window.GATeX = typeset;

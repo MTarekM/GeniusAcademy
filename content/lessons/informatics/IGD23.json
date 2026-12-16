@@ -1,0 +1,453 @@
+{
+ "unit": "IGD23",
+ "title": "Euler tour, LCA and binary lifting",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Root a tree with DFS and record parent, depth, entry time and exit time",
+  "Use entry and exit times to test ancestry in O(1) and to turn subtrees into array ranges",
+  "Build the binary lifting table in O(n log n)",
+  "Find the k-th ancestor and the lowest common ancestor of two vertices in O(log n)",
+  "Compute path lengths and path sums with the LCA",
+  "Choose between binary lifting, Euler tour with RMQ, and simpler methods for a given problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Trees, rooting and why queries need structure",
+   "body": "A **tree** is a connected graph with $n$ vertices and $n - 1$ edges, so there is exactly one simple path between any two vertices. Many contest problems ask many questions about paths: how long is the path from $u$ to $v$, what is the largest weight on it, which vertex is the first common boss of two employees. Walking each path takes $O(n)$ per query, which is too slow for $n, q \\approx 2 \\times 10^5$.\n\nThe first step is always to **root** the tree: pick a vertex (usually 1 or 0) as the root and run a DFS. Every other vertex then has a **parent**, a **depth** (number of edges from the root) and a **subtree** (itself and everything below it).\n\nThe **lowest common ancestor** $\\text{LCA}(u, v)$ is the deepest vertex that is an ancestor of both. The path from $u$ to $v$ goes up from $u$ to the LCA and down to $v$, so once you can find LCAs quickly, almost every path question becomes easy.\n\nBelow is the tree used in this lesson, rooted at 0. Step through a DFS from the root and note the order in which vertices are first reached.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "algo": "dfs",
+     "graph": {
+      "n": 10,
+      "edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        4,
+        8
+       ],
+       [
+        6,
+        9
+       ]
+      ],
+      "start": 0
+     },
+     "caption": "DFS from the root 0 on the lesson's tree. The order in which vertices are first visited is the Euler tour entry order."
+    }
+   ]
+  },
+  {
+   "heading": "2. Entry and exit times",
+   "body": "During the DFS keep a clock. When you first enter a vertex write $\\text{tin}[u]$ = clock and add 1; when you leave it after all its children, write $\\text{tout}[u]$ = clock and add 1.\n\n```\ntimer = 0\nfunction dfs(u, p):\n    parent[u] = p\n    tin[u] = timer; timer += 1\n    for v in adj[u]:\n        if v != p:\n            depth[v] = depth[u] + 1\n            dfs(v, u)\n    tout[u] = timer; timer += 1\n```\n\nThe key fact: the DFS enters the subtree of $u$ after entering $u$ and finishes it before leaving $u$. So\n\n$$u \\text{ is an ancestor of } v \\iff \\text{tin}[u] \\le \\text{tin}[v] \\text{ and } \\text{tout}[v] \\le \\text{tout}[u].$$\n\nThat is an $O(1)$ ancestor test. For the lesson's tree with neighbours visited in increasing order, $\\text{tin} = [0, 1, 11, 2, 4, 12, 14, 5, 7, 15]$ and $\\text{tout} = [19, 10, 18, 3, 9, 13, 17, 6, 8, 16]$ for vertices 0 to 9.\n\n**Subtrees become ranges.** If you number vertices by entry time only (increase the clock only on entry), the subtree of $u$ is exactly the block of positions $[\\text{tin}[u], \\text{tin}[u] + \\text{size}[u] - 1]$. Then \"add 5 to every value in the subtree of $u$\" or \"sum the subtree of $u$\" becomes a range update or range query on an array, which a Fenwick tree or segment tree handles in $O(\\log n)$. This flattening is what most people mean by the **Euler tour technique**.\n\nOn deep trees ($n = 2\\times10^5$ in a line) recursion can overflow the stack in some languages. In Python, and often in Java, write the DFS with an explicit stack.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the times above, is vertex 1 an ancestor of vertex 8? Answer 1 for yes, 0 for no.",
+     "answer": 1,
+     "hint": "Compare tin[1] = 1 ≤ tin[8] = 7 and tout[8] = 8 ≤ tout[1] = 10.",
+     "explain": "Both inequalities hold, so 8 is in the subtree of 1 (path 1 → 4 → 8)."
+    },
+    {
+     "type": "check",
+     "q": "Is vertex 2 an ancestor of vertex 7? Answer 1 for yes, 0 for no.",
+     "answer": 0,
+     "hint": "tin[2] = 11 but tin[7] = 5.",
+     "explain": "tin[2] > tin[7], so 7 was entered before 2: it is not in 2's subtree."
+    }
+   ]
+  },
+  {
+   "heading": "3. Binary lifting",
+   "body": "To jump up the tree quickly, store for every vertex its ancestors at distances $1, 2, 4, 8, \\dots$:\n\n$$\\text{up}[0][v] = \\text{parent}[v], \\qquad \\text{up}[k][v] = \\text{up}[k-1][\\,\\text{up}[k-1][v]\\,].$$\n\nThe second line says: to go up $2^k$ steps, go up $2^{k-1}$ and then $2^{k-1}$ again. Let the root be its own parent so that jumping past the root stays at the root. With $\\text{LOG} = \\lceil \\log_2 n \\rceil$ levels the table has $n \\cdot \\text{LOG}$ entries, built in $O(n \\log n)$:\n\n```\nfor v in 0..n-1: up[0][v] = parent[v]\nfor k in 1..LOG-1:\n    for v in 0..n-1:\n        up[k][v] = up[k-1][ up[k-1][v] ]\n```\n\nFill level $k - 1$ completely before level $k$, or process vertices in DFS order.\n\n**k-th ancestor.** Write $k$ in binary. For each bit $j$ that is set, jump with $\\text{up}[j]$. For $k = 13 = 8 + 4 + 1$ that is three jumps. Cost $O(\\log n)$.\n\nFor the lesson's tree, $\\text{up}[0] = [0, 0, 0, 1, 1, 2, 2, 4, 4, 6]$ and $\\text{up}[1] = [0, 0, 0, 0, 0, 0, 0, 1, 1, 2]$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the lesson's tree, what is $\\text{up}[1][9]$ (the ancestor two steps above vertex 9)?",
+     "answer": 2,
+     "hint": "9's parent is 6, and 6's parent is 2.",
+     "explain": "$\\text{up}[1][9] = \\text{up}[0][\\text{up}[0][9]] = \\text{up}[0][6] = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "4. LCA with binary lifting",
+   "body": "To find $\\text{LCA}(u, v)$:\n\n1. Make $u$ the deeper vertex. Lift $u$ up by $\\text{depth}[u] - \\text{depth}[v]$ levels using the binary jumps, so both are at the same depth.\n2. If now $u = v$, that vertex is the answer (one was an ancestor of the other).\n3. Otherwise, for $k$ from large to small: if $\\text{up}[k][u] \\ne \\text{up}[k][v]$, jump both up by $2^k$. A jump is only made when it keeps the two vertices apart, so they never pass the LCA.\n4. At the end $u$ and $v$ are different children of the LCA, so the answer is $\\text{up}[0][u]$.\n\nWhy step 3 works: let $d$ be the number of levels from $u$ (and $v$) up to just below the LCA. The loop greedily writes $d$ in binary, from the largest power down, exactly like the $k$-th ancestor query. Each query is $O(\\log n)$.\n\nStep through two queries on the lesson's tree. In the first the vertices start at the same depth; in the second one vertex must be lifted first.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Binary lifting LCA query lca(7, 9) on the lesson's tree (LOG = 4).",
+     "code": [
+      "function lca(u, v):",
+      "  if depth[u] < depth[v]: swap(u, v)",
+      "  for k = LOG-1 down to 0:",
+      "    if depth[u] - 2^k >= depth[v]: u = up[k][u]",
+      "  if u == v: return u",
+      "  for k = LOG-1 down to 0:",
+      "    if up[k][u] != up[k][v]: u = up[k][u]; v = up[k][v]",
+      "  return up[0][u]"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "u": 7,
+        "v": 9
+       },
+       "note": "Query lca(7, 9)."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "u": 7,
+        "v": 9,
+        "depth[u]": 3,
+        "depth[v]": 3
+       },
+       "note": "Make u the deeper vertex."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "u": 7,
+        "v": 9
+       },
+       "note": "Now u and v are at the same depth. They differ, so climb together."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 3,
+        "u": 7,
+        "v": 9
+       },
+       "note": "up[3] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 2,
+        "u": 7,
+        "v": 9
+       },
+       "note": "up[2] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 6,
+       "vars": {
+        "k": 1,
+        "u": 1,
+        "v": 2
+       },
+       "note": "Ancestors 2^1 up differ, so jump both."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 0,
+        "u": 1,
+        "v": 2
+       },
+       "note": "up[0] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "u": 1,
+        "v": 2,
+        "answer": 0
+       },
+       "out": "0",
+       "note": "u and v are now children of the LCA."
+      }
+     ]
+    },
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Query lca(8, 3): vertex 8 is deeper and is lifted first.",
+     "code": [
+      "function lca(u, v):",
+      "  if depth[u] < depth[v]: swap(u, v)",
+      "  for k = LOG-1 down to 0:",
+      "    if depth[u] - 2^k >= depth[v]: u = up[k][u]",
+      "  if u == v: return u",
+      "  for k = LOG-1 down to 0:",
+      "    if up[k][u] != up[k][v]: u = up[k][u]; v = up[k][v]",
+      "  return up[0][u]"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "u": 8,
+        "v": 3
+       },
+       "note": "Query lca(8, 3)."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "u": 8,
+        "v": 3,
+        "depth[u]": 3,
+        "depth[v]": 2
+       },
+       "note": "Make u the deeper vertex."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "k": 0,
+        "u": 4,
+        "v": 3,
+        "depth[u]": 2
+       },
+       "note": "Jump u up 2^0 = 1 levels."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "u": 4,
+        "v": 3
+       },
+       "note": "Now u and v are at the same depth. They differ, so climb together."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 3,
+        "u": 4,
+        "v": 3
+       },
+       "note": "up[3] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 2,
+        "u": 4,
+        "v": 3
+       },
+       "note": "up[2] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 1,
+        "u": 4,
+        "v": 3
+       },
+       "note": "up[1] of both is 0: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "k": 0,
+        "u": 4,
+        "v": 3
+       },
+       "note": "up[0] of both is 1: same vertex, which might be above the LCA, so do not jump."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "u": 4,
+        "v": 3,
+        "answer": 1
+       },
+       "out": "1",
+       "note": "u and v are now children of the LCA."
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In step 3, why do we jump only when $\\text{up}[k][u] \\ne \\text{up}[k][v]$?",
+     "choices": [
+      "Equal ancestors might be the LCA or above it, so jumping could overshoot",
+      "Because the table is not defined otherwise",
+      "To save memory",
+      "It is an arbitrary convention"
+     ],
+     "answer": 0,
+     "explain": "If the $2^k$-th ancestors coincide, that common vertex is at or above the LCA. Jumping there could skip past the answer, so we only jump while the vertices stay apart."
+    }
+   ]
+  },
+  {
+   "heading": "5. Using the LCA: distances and path queries",
+   "body": "**Distance.** With $w = \\text{LCA}(u, v)$, the number of edges on the path is\n\n$$\\text{dist}(u, v) = \\text{depth}[u] + \\text{depth}[v] - 2\\,\\text{depth}[w].$$\n\nWith edge weights, replace depth by $\\text{distRoot}[v]$, the weighted distance from the root, computed in the same DFS.\n\n**Path sums** of vertex values work the same way with prefix sums from the root: $\\text{sum}(u, v) = S[u] + S[v] - 2S[w] + \\text{val}[w]$.\n\n**Path maximum (or minimum).** Store alongside $\\text{up}[k][v]$ the largest edge weight on those $2^k$ edges: $\\text{mx}[k][v] = \\max(\\text{mx}[k-1][v], \\text{mx}[k-1][\\text{up}[k-1][v]])$. During the LCA climb, take the maximum of every jump you make. This answers \"the heaviest edge between $u$ and $v$\" in $O(\\log n)$, a classic step in problems about minimum spanning trees.\n\n**Path counting by difference arrays.** To add 1 to every vertex on many paths and read the totals at the end: add 1 at $u$ and $v$, subtract 1 at $w$ and at $\\text{parent}(w)$, then sum each subtree bottom-up. Each path costs one LCA."
+  },
+  {
+   "heading": "6. Other ways to find the LCA",
+   "body": "- **Naive climbing**: lift the deeper vertex one step at a time, then both together. $O(\\text{depth})$ per query: fine when the tree is shallow or $q$ is tiny.\n- **Euler tour plus range minimum**: write down every vertex each time the DFS passes through it (a sequence of length $2n - 1$). The LCA of $u$ and $v$ is the shallowest vertex between their first appearances. With a sparse table this gives $O(n \\log n)$ preprocessing and $O(1)$ per query.\n- **Offline Tarjan**: if all queries are known in advance, one DFS with a disjoint set union answers them in nearly linear time.\n\nBinary lifting is usually the best first choice: short code, $O(\\log n)$ queries, and it also gives $k$-th ancestors and path maxima. Switch to Euler tour plus sparse table when there are millions of queries."
+  }
+ ],
+ "traps": [
+  "Forgetting to make the root its own parent, so up[k] reads outside the array.",
+  "Building level k before level k − 1 is complete for all vertices.",
+  "Jumping when up[k][u] == up[k][v] in the second loop, which can overshoot the LCA.",
+  "Returning u instead of up[0][u] at the end of the second loop.",
+  "Choosing LOG too small: LOG must satisfy 2^LOG > maximum depth (20 is safe for n up to 10^6).",
+  "Recursive DFS on a path-shaped tree of 2·10^5 vertices overflowing the stack in Python or Java."
+ ],
+ "examples": [
+  {
+   "level": "Core",
+   "prompt": "In the lesson's tree, find dist(7, 9).",
+   "solution": "6 edges.",
+   "steps": [
+    "LCA(7, 9) = 0 (the trace shows it).",
+    "depth[7] = 3, depth[9] = 3, depth[0] = 0.",
+    "dist = 3 + 3 − 0 = 6: the path is 7–4–1–0–2–6–9."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the 3rd ancestor of vertex 9 using binary lifting jumps.",
+   "solution": "Vertex 0.",
+   "steps": [
+    "3 = 2 + 1, so jump with up[1] and up[0].",
+    "up[1][9] = 2.",
+    "up[0][2] = 0.",
+    "Check by walking: 9 → 6 → 2 → 0."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A company tree has 200 000 employees and 200 000 queries 'who is the lowest manager responsible for both a and b?'. Estimate the work for naive climbing and for binary lifting.",
+   "solution": "Naive climbing can need about $4\\times10^{10}$ steps on a deep tree (too slow); binary lifting needs about $200\\,000 \\times 18 \\times 2 \\approx 7\\times10^6$ jumps plus $3.6\\times10^6$ table entries (fast).",
+   "steps": [
+    "Worst case depth is about $2\\times10^5$ for a chain-shaped tree, so naive is $2\\times10^5 \\times 2\\times10^5$.",
+    "Binary lifting uses LOG = 18 because $2^{18} > 2\\times10^5$.",
+    "Each query uses at most 2·LOG table look-ups per loop."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Each vertex of a tree has a value. Support queries 'sum of values in the subtree of u' and updates 'set the value of u to x', with n, q up to $2\\times10^5$.",
+   "solution": "Flatten the tree by entry time and use a Fenwick tree: subtree of u = positions tin[u] to tin[u] + size[u] − 1.",
+   "steps": [
+    "One DFS computes tin (clock only on entry) and size.",
+    "Place val[u] at position tin[u] of an array and build a Fenwick tree.",
+    "Update: add (x − old) at position tin[u]. Query: prefix(tin[u] + size[u] − 1) − prefix(tin[u] − 1).",
+    "Each operation is O(log n)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Many paths (a_i, b_i) are given. For every vertex, count how many of the paths pass through it.",
+   "solution": "Difference on the tree: +1 at a and b, −1 at LCA(a, b) and at its parent; then each vertex's answer is the sum over its subtree.",
+   "steps": [
+    "For one path, the +1 at a and b mark both ends; summing subtrees then counts the path at every vertex on the way up.",
+    "At w = LCA the two climbs meet and would count w twice, so subtract 1 at w.",
+    "Above w the path should not count, so subtract one more at parent(w).",
+    "Process vertices in reverse DFS order, adding each vertex's total to its parent: O((n + m) log n) overall with binary lifting LCAs."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Weighted tree, queries: the largest edge weight on the path from u to v. Describe the data structure.",
+   "solution": "Binary lifting with a second table mx[k][v], the largest edge weight among the 2^k edges above v; combine the maxima of all jumps made while finding the LCA.",
+   "steps": [
+    "mx[0][v] = weight of the edge to the parent.",
+    "mx[k][v] = max(mx[k−1][v], mx[k−1][up[k−1][v]]).",
+    "In the LCA routine, each time u (or v) jumps with level k, update best = max(best, mx[k][u]) before moving.",
+    "Also include mx[0][u] and mx[0][v] for the final step to the LCA.",
+    "Preprocessing O(n log n), queries O(log n)."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A tree has 15 vertices. How many edges does it have?",
+   "a": "14.",
+   "hint": "A tree on n vertices has n − 1 edges."
+  },
+  {
+   "level": "Foundation",
+   "q": "In the lesson's tree, list the vertices in the subtree of 1.",
+   "a": "1, 3, 4, 7, 8.",
+   "hint": "Everything below 1."
+  },
+  {
+   "level": "Core",
+   "q": "Write the condition for u being an ancestor of v using tin and tout.",
+   "a": "tin[u] ≤ tin[v] and tout[v] ≤ tout[u].",
+   "hint": "The subtree of u is entered and left while u is open."
+  },
+  {
+   "level": "Core",
+   "q": "What is the smallest LOG that works for a tree with maximum depth 100 000?",
+   "a": "17, since $2^{17} = 131072 > 100000$.",
+   "hint": "You need $2^{LOG} >$ the largest jump."
+  },
+  {
+   "level": "Core",
+   "q": "In the lesson's tree, find LCA(5, 9) and dist(5, 9).",
+   "a": "LCA = 2; dist = 2 + 3 − 2 = 3 (5–2–6–9).",
+   "hint": "Climb from both."
+  },
+  {
+   "level": "Core",
+   "q": "How many jumps does binary lifting use to find the 22nd ancestor?",
+   "a": "3, since 22 = 16 + 4 + 2.",
+   "hint": "Count the 1 bits of 22."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain how to answer 'is vertex x on the path from u to v?' with LCA.",
+   "a": "Let w = LCA(u, v). x is on the path iff x is an ancestor of u or of v, and w is an ancestor of x. Equivalently dist(u, x) + dist(x, v) = dist(u, v).",
+   "hint": "Use the ancestor test or distances."
+  },
+  {
+   "level": "Advanced",
+   "q": "Give the memory used by a binary lifting table of 32-bit integers for n = 10^6 and LOG = 20.",
+   "a": "$2\\times10^7$ integers, 80 MB: too much for some limits; use Euler tour with sparse table on 2n − 1 entries or store the table in a flat array with fewer levels.",
+   "hint": "n × LOG × 4 bytes."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why does the Euler tour (with repeats) of a tree on n vertices have length 2n − 1?",
+   "a": "Each of the n − 1 edges is walked twice, once down and once back up, and each walk writes the vertex it arrives at. Add the root written at the very start: 2(n − 1) + 1 = 2n − 1.",
+   "hint": "Count edge traversals."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Design an O((n + q) log n) solution: a tree, and q queries 'add x to every vertex on the path from u to v', followed at the end by printing all vertex values.",
+   "a": "Path difference trick: add x at u and v, subtract x at w = LCA(u, v) and at parent(w) (if w is not the root); after all queries, sum subtree totals bottom-up.",
+   "hint": "Same as counting paths through vertices, with weights."
+  }
+ ]
+}

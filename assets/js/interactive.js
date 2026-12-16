@@ -113,5 +113,5 @@
       draw();
     }
   };
-  window.GAIX = {render, bind, matches};
+  window.GAIX = {render, bind, matches, register: (name, fn) => { WIDGETS[name] = fn; }};
 })();

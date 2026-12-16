@@ -1,0 +1,575 @@
+{
+ "unit": "PHB00",
+ "title": "Calculus you need for physics",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Explain a derivative as the slope of a graph and as an instantaneous rate of change",
+  "Differentiate polynomials, sin, cos, exp and ln, using the product and chain rules",
+  "Find velocity and acceleration from position, and find maxima and minima",
+  "Explain an integral as an area and as the total of many small pieces",
+  "Integrate simple functions and use them to get velocity and position from acceleration",
+  "Solve the two differential equations that appear everywhere in physics: exponential decay and simple harmonic motion"
+ ],
+ "sections": [
+  {
+   "heading": "1. Why physics needs calculus",
+   "body": "Physics is full of quantities that change. Speed is how fast position changes. Acceleration is how fast velocity changes. Power is how fast energy changes. Calculus is the mathematics of change, and it does exactly two jobs:\n\n- **Differentiation** answers: how fast is this changing right now? It turns position into velocity and velocity into acceleration.\n- **Integration** answers: how much has built up in total? It turns velocity back into distance travelled, force into work, and current into charge.\n\nThe two jobs undo each other, in the same way that multiplying and dividing undo each other. If you can see a quantity as a graph, differentiation reads off its **slope** and integration reads off the **area** under it. Keep those two pictures in mind and almost every formula in this lesson will make sense on its own.\n\nYou do not need a full calculus course to start olympiad mechanics. You need the ideas in this lesson, practised until they feel natural. The maths track has a full calculus course for later."
+  },
+  {
+   "heading": "2. The derivative: slope of a tangent",
+   "body": "Suppose a ball's position is $x(t) = t^2$ metres after $t$ seconds. Between $t = 1$ and $t = 1 + h$ it moves $(1+h)^2 - 1 = 2h + h^2$ metres, so its **average velocity** over that interval is\n\n$$\\frac{\\Delta x}{\\Delta t} = \\frac{2h + h^2}{h} = 2 + h.$$\n\nOn a graph this is the slope of the straight line (the **secant**) joining the two points. Now shrink the interval. As $h \\to 0$ the average velocity tends to $2$, and the secant turns into the **tangent** line that just touches the curve at $t = 1$. That limiting value is the **instantaneous velocity**, and it is the derivative:\n\n$$\\frac{dx}{dt} = \\lim_{h \\to 0} \\frac{x(t+h) - x(t)}{h}.$$\n\nNotation you will meet: $\\frac{dx}{dt}$, $x'(t)$, and in physics $\\dot{x}$ (a dot means a derivative with respect to time; two dots mean the second derivative). So $v = \\dot{x}$ and $a = \\dot{v} = \\ddot{x}$.\n\nTry it below. Drag the step $h$ towards zero and watch the secant slope approach the tangent slope.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Secant to tangent: the slope of the secant through two points tends to the slope of the tangent as the step h shrinks.",
+     "params": [
+      {
+       "id": "a",
+       "label": "point t",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "h",
+       "label": "step h",
+       "min": 0.01,
+       "max": 2,
+       "value": 1.5,
+       "step": 0.01
+      }
+     ],
+     "choices": [
+      {
+       "id": "f",
+       "label": "function",
+       "options": [
+        "x = t²",
+        "x = sin t",
+        "x = e^(−t)"
+       ],
+       "value": 0
+      }
+     ],
+     "plots": [
+      {
+       "title": "position x(t)",
+       "xmin": -3,
+       "xmax": 4,
+       "ymin": -2,
+       "ymax": 5,
+       "xlabel": "t",
+       "ylabel": "x",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "if(f==0, x^2, if(f==1, sin(x), exp(-x)))",
+         "label": "x(t)"
+        },
+        {
+         "kind": "function",
+         "y": "if(f==0, a^2, if(f==1, sin(a), exp(-a))) + (if(f==0, (a+h)^2, if(f==1, sin(a+h), exp(-a-h))) - if(f==0, a^2, if(f==1, sin(a), exp(-a))))/h*(x-a)",
+         "label": "secant",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "if(f==0, a^2, if(f==1, sin(a), exp(-a))) + if(f==0, 2*a, if(f==1, cos(a), -exp(-a)))*(x-a)",
+         "label": "tangent"
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "if(f==0, a^2, if(f==1, sin(a), exp(-a)))"
+        },
+        {
+         "kind": "marker",
+         "x": "a+h",
+         "y": "if(f==0, (a+h)^2, if(f==1, sin(a+h), exp(-a-h)))"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "secant slope",
+       "expr": "(if(f==0, (a+h)^2, if(f==1, sin(a+h), exp(-a-h))) - if(f==0, a^2, if(f==1, sin(a), exp(-a))))/h",
+       "digits": 4
+      },
+      {
+       "label": "tangent slope (the derivative)",
+       "expr": "if(f==0, 2*a, if(f==1, cos(a), -exp(-a)))",
+       "digits": 4
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For $x(t) = t^2$, what is the average velocity between $t = 3$ and $t = 3.1$ (in m/s)?",
+     "answer": 6.1,
+     "tol": 0.001,
+     "hint": "Compute $(3.1^2 - 3^2)/0.1$.",
+     "explain": "$(9.61 - 9)/0.1 = 6.1$ m/s, close to the instantaneous value $2 \\times 3 = 6$ m/s."
+    }
+   ]
+  },
+  {
+   "heading": "3. Rules that make differentiation quick",
+   "body": "You almost never use the limit directly. A short list of results, each proved once from the limit, covers nearly everything in mechanics.\n\n**Basic derivatives** ($k$ and $n$ are constants):\n- $\\frac{d}{dt}(k) = 0$, and $\\frac{d}{dt}(t^n) = n t^{n-1}$ for any power $n$, including negative and fractional ones, so $\\frac{d}{dt}\\sqrt{t} = \\frac{1}{2\\sqrt{t}}$ and $\\frac{d}{dt}\\frac{1}{t} = -\\frac{1}{t^2}$.\n- $\\frac{d}{dt}\\sin t = \\cos t$ and $\\frac{d}{dt}\\cos t = -\\sin t$ (angles in radians).\n- $\\frac{d}{dt}e^t = e^t$ and $\\frac{d}{dt}\\ln t = \\frac{1}{t}$.\n\n**Combining rules:**\n- Sums and constant multiples: $(kf + g)' = kf' + g'$.\n- Product rule: $(fg)' = f'g + fg'$.\n- Chain rule: if $y$ depends on $u$ and $u$ depends on $t$, then $\\frac{dy}{dt} = \\frac{dy}{du}\\frac{du}{dt}$. For example $\\frac{d}{dt}\\sin(\\omega t) = \\omega\\cos(\\omega t)$ and $\\frac{d}{dt}e^{-kt} = -ke^{-kt}$.\n\nThe chain rule is the one physicists use most, often without naming it. Here is a famous example. Acceleration is $a = \\frac{dv}{dt}$. If you know velocity as a function of position instead of time, write $\\frac{dv}{dt} = \\frac{dv}{dx}\\frac{dx}{dt} = v\\frac{dv}{dx}$. So $a = v\\frac{dv}{dx}$, which is the key step whenever a force depends on position.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Differentiate $x(t) = 4t^3 - 5t + 7$ and evaluate the velocity at $t = 2$.",
+     "answer": 43,
+     "hint": "$\\dot{x} = 12t^2 - 5$.",
+     "explain": "$\\dot{x} = 12t^2 - 5$, so at $t = 2$ the velocity is $48 - 5 = 43$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\frac{d}{dt}\\cos(3t)$?",
+     "choices": [
+      "$-\\sin(3t)$",
+      "$3\\sin(3t)$",
+      "$-3\\sin(3t)$",
+      "$-\\frac{1}{3}\\sin(3t)$"
+     ],
+     "answer": 2,
+     "explain": "Chain rule: the derivative of $\\cos u$ is $-\\sin u$, times $du/dt = 3$."
+    },
+    {
+     "type": "check",
+     "q": "Using the product rule, find $\\frac{d}{dt}(t^2 e^t)$ at $t = 1$. Give a decimal ($e \\approx 2.71828$).",
+     "answer": 8.1548,
+     "tol": 0.01,
+     "hint": "$(t^2)'e^t + t^2(e^t)' = (2t + t^2)e^t$.",
+     "explain": "$(2 + 1)e = 3e \\approx 8.155$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Using derivatives: velocity, extremes and small changes",
+   "body": "**Velocity and acceleration.** Given $x(t)$, differentiate once for $v$ and again for $a$. A body is momentarily at rest where $v = 0$, and it is speeding up when $v$ and $a$ have the same sign.\n\n**Maximum and minimum.** At the top of a smooth hump or the bottom of a smooth dip the tangent is flat, so the derivative is zero. To find the largest or smallest value of a quantity, set its derivative to zero, solve, and check the ends of the allowed range too. Example: a projectile's height $y = ut\\sin\\theta - \\frac{1}{2}gt^2$ is greatest when $\\dot{y} = u\\sin\\theta - gt = 0$, that is at $t = u\\sin\\theta/g$.\n\n**Small changes.** Near a point, a smooth curve looks like its tangent line, so\n\n$$f(x + \\delta) \\approx f(x) + f'(x)\\,\\delta \\quad \\text{for small } \\delta.$$\n\nThe most useful case in physics is $(1 + \\varepsilon)^n \\approx 1 + n\\varepsilon$ when $|\\varepsilon| \\ll 1$. Other favourites: $\\sin\\varepsilon \\approx \\varepsilon$, $\\cos\\varepsilon \\approx 1 - \\frac{\\varepsilon^2}{2}$, $e^{\\varepsilon} \\approx 1 + \\varepsilon$ and $\\ln(1 + \\varepsilon) \\approx \\varepsilon$. Olympiad problems use these constantly: the small-angle pendulum, gravity just above the Earth's surface, and the error in a measurement.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use $(1+\\varepsilon)^n \\approx 1 + n\\varepsilon$ to estimate $\\sqrt{1.02}$.",
+     "answer": 1.01,
+     "tol": 0.0005,
+     "hint": "Here $n = 1/2$ and $\\varepsilon = 0.02$.",
+     "explain": "$1 + \\frac{1}{2}(0.02) = 1.01$. The true value is $1.00995$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why does $g$ fall off by about $2h/R$ at height $h$?",
+     "prompt": "Gravity at distance $r$ from the Earth's centre is $g(r) = GM/r^2$. Estimate $g(R + h)$ for $h \\ll R$.",
+     "steps": [
+      "Write $g(R+h) = \\frac{GM}{R^2}\\left(1 + \\frac{h}{R}\\right)^{-2} = g_0\\left(1 + \\frac{h}{R}\\right)^{-2}$.",
+      "Apply $(1+\\varepsilon)^n \\approx 1 + n\\varepsilon$ with $n = -2$ and $\\varepsilon = h/R$.",
+      "So $g(R+h) \\approx g_0\\left(1 - \\frac{2h}{R}\\right)$. At the top of a 3 km mountain ($R = 6400$ km) gravity is about $0.09\\%$ weaker."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The integral: area under a graph",
+   "body": "Suppose you know a car's velocity at every moment and want the distance it covered. If the velocity were constant, distance would be velocity times time, which is the area of a rectangle under the $v$-$t$ graph. When the velocity changes, cut the time into many short pieces $\\Delta t$. In each piece the velocity barely changes, so the distance is about $v\\,\\Delta t$, a thin rectangle. Add up all the rectangles:\n\n$$\\text{distance} \\approx \\sum v(t_k)\\,\\Delta t.$$\n\nAs the pieces get thinner the sum gets closer to the exact area under the curve. That limit is the **definite integral**:\n\n$$\\int_{0}^{T} v(t)\\,dt = \\lim_{\\Delta t \\to 0} \\sum v(t_k)\\,\\Delta t.$$\n\nThe symbol $\\int$ is a stretched S for sum, and $dt$ reminds you of the thin width $\\Delta t$. Areas below the axis count as negative: if the velocity is negative the body moves backwards and the displacement goes down.\n\nIn the simulation the rectangles use the velocity at the left edge of each strip. Increase the number of strips and watch the sum close in on the exact area.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Rectangles under v(t) = 3t²: their total area tends to the exact integral T³ as the strips get thinner.",
+     "params": [
+      {
+       "id": "N",
+       "label": "number of strips",
+       "min": 1,
+       "max": 40,
+       "value": 4,
+       "step": 1
+      },
+      {
+       "id": "T",
+       "label": "end time T",
+       "min": 0.5,
+       "max": 3,
+       "value": 2,
+       "step": 0.1,
+       "unit": "s"
+      }
+     ],
+     "plots": [
+      {
+       "title": "velocity v(t) = 3t²",
+       "xmin": 0,
+       "xmax": 3.2,
+       "ymin": 0,
+       "ymax": 28,
+       "xlabel": "t (s)",
+       "ylabel": "v (m/s)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "3*x^2",
+         "label": "v(t)"
+        },
+        {
+         "kind": "function",
+         "y": "if(x < T, 3*(floor(x*N/T)*T/N)^2, 0)",
+         "label": "rectangles"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "sum of rectangles",
+       "expr": "3*T^3/N^3*(N-1)*N*(2*N-1)/6",
+       "unit": "m",
+       "digits": 4
+      },
+      {
+       "label": "exact area T³",
+       "expr": "T^3",
+       "unit": "m",
+       "digits": 4
+      },
+      {
+       "label": "error",
+       "expr": "T^3 - 3*T^3/N^3*(N-1)*N*(2*N-1)/6",
+       "unit": "m",
+       "digits": 4
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the simulation, why is the sum of rectangles always a little less than the exact area?",
+     "choices": [
+      "Because $v$ is increasing, so the left edge of each strip is its lowest point",
+      "Because the rectangles are drawn too thin",
+      "Because integrals always overestimate",
+      "Because $T^3$ is rounded"
+     ],
+     "answer": 0,
+     "explain": "For an increasing function, using the left edge gives the smallest value in each strip, so every rectangle sits under the curve."
+    }
+   ]
+  },
+  {
+   "heading": "6. Antiderivatives and the fundamental theorem",
+   "body": "Adding thousands of rectangles by hand is slow. The shortcut is the **fundamental theorem of calculus**: if $F$ is any function with $F' = f$ (an **antiderivative** of $f$), then\n\n$$\\int_a^b f(t)\\,dt = F(b) - F(a).$$\n\nWhy is this true? Let $A(T)$ be the area under $f$ from $a$ to $T$. Increasing $T$ by a tiny $\\delta$ adds a thin strip of area about $f(T)\\,\\delta$, so $A'(T) = f(T)$. The area function is an antiderivative, and it starts at $A(a) = 0$.\n\nIn physics language: displacement is the integral of velocity because velocity is the derivative of displacement.\n\n**Table of antiderivatives** (add any constant $C$):\n- $\\int t^n\\,dt = \\frac{t^{n+1}}{n+1}$ for $n \\ne -1$, and $\\int \\frac{1}{t}\\,dt = \\ln|t|$.\n- $\\int \\sin(\\omega t)\\,dt = -\\frac{1}{\\omega}\\cos(\\omega t)$ and $\\int \\cos(\\omega t)\\,dt = \\frac{1}{\\omega}\\sin(\\omega t)$.\n- $\\int e^{kt}\\,dt = \\frac{1}{k}e^{kt}$.\n\n**Getting motion from acceleration.** Start from $a(t)$, integrate to get $v(t) = v_0 + \\int_0^t a\\,dt'$, then integrate again for $x(t)$. With constant $a$ this gives exactly the formulas you already know: $v = u + at$ and $x = ut + \\frac{1}{2}at^2$. They are not separate facts to memorise; they are two integrations.\n\n**Other physics integrals.** Work done by a varying force is $W = \\int F\\,dx$. Impulse is $\\int F\\,dt$. Charge is $\\int I\\,dt$. Each is \"many small products added up\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_0^2 3t^2\\,dt$.",
+     "answer": 8,
+     "hint": "An antiderivative of $3t^2$ is $t^3$.",
+     "explain": "$2^3 - 0^3 = 8$. Compare with the simulation's exact area for $T = 2$."
+    },
+    {
+     "type": "check",
+     "q": "A spring with $k = 200$ N/m is stretched from $x = 0$ to $x = 0.1$ m. The force needed is $F = kx$. How much work is done, in joules?",
+     "answer": 1,
+     "tol": 0.001,
+     "hint": "$W = \\int_0^{0.1} kx\\,dx = \\frac{1}{2}kx^2$.",
+     "explain": "$\\frac{1}{2}(200)(0.1)^2 = 1$ J."
+    }
+   ]
+  },
+  {
+   "heading": "7. Your first differential equations",
+   "body": "A **differential equation** links a quantity to its own derivatives. Newton's second law is one: $m\\ddot{x} = F$. Two equations appear so often that you should recognise them on sight.\n\n**1. Exponential decay: $\\dot{y} = -ky$.** The rate of loss is proportional to how much is left. Examples: a body slowed by drag $F = -bv$ (so $\\dot{v} = -\\frac{b}{m}v$), a capacitor discharging, radioactive decay, Newton's law of cooling. Separate the variables: $\\frac{dy}{y} = -k\\,dt$, integrate: $\\ln y = -kt + C$, so\n\n$$y(t) = y_0 e^{-kt}.$$\n\nThe time constant $\\tau = 1/k$ is the time to fall to $1/e \\approx 37\\%$, and the half-life is $\\tau\\ln 2$.\n\n**2. Simple harmonic motion: $\\ddot{x} = -\\omega^2 x$.** The acceleration points back to the centre and grows with distance, as for a mass on a spring ($\\omega^2 = k/m$). Guess $x = A\\cos(\\omega t + \\varphi)$. Differentiating twice gives $\\ddot{x} = -\\omega^2 A\\cos(\\omega t + \\varphi) = -\\omega^2 x$, so the guess works for any amplitude $A$ and phase $\\varphi$, which are set by the starting position and velocity. The period is $T = 2\\pi/\\omega$.\n\nThe simulation below solves $\\dot{v} = -\\frac{b}{m}v$ numerically, step by step, and compares it with the formula.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A puck sliding against drag F = −bv. The numerical solution (dots traced in time) sits on the formula v₀e^(−bt/m).",
+     "params": [
+      {
+       "id": "v0",
+       "label": "starting speed v₀",
+       "min": 1,
+       "max": 10,
+       "value": 8,
+       "unit": "m/s",
+       "step": 0.5
+      },
+      {
+       "id": "b",
+       "label": "drag constant b",
+       "min": 0.1,
+       "max": 2,
+       "value": 0.5,
+       "unit": "kg/s",
+       "step": 0.05
+      },
+      {
+       "id": "m",
+       "label": "mass m",
+       "min": 0.5,
+       "max": 5,
+       "value": 1,
+       "unit": "kg",
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "x",
+        "init": "0"
+       },
+       {
+        "id": "v",
+        "init": "v0"
+       }
+      ],
+      "rate": {
+       "x": "v",
+       "v": "-b/m*v"
+      }
+     },
+     "time": {
+      "max": 10,
+      "unit": "s"
+     },
+     "scene": {
+      "xmin": 0,
+      "xmax": 50,
+      "ymin": -1,
+      "ymax": 1,
+      "items": [
+       {
+        "shape": "line",
+        "x1": 0,
+        "y1": -0.4,
+        "x2": 50,
+        "y2": -0.4
+       },
+       {
+        "shape": "rect",
+        "x": "x",
+        "y": -0.35,
+        "w": 2,
+        "h": 0.7
+       },
+       {
+        "shape": "arrow",
+        "x": "x + 1",
+        "y": 0.6,
+        "dx": "-0.6*v",
+        "dy": 0
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "speed against time",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "t (s)",
+       "ylabel": "v (m/s)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "v0*exp(-b*x/m)",
+         "label": "formula",
+         "dash": true
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "v",
+         "label": "numerical"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "time constant m/b",
+       "expr": "m/b",
+       "unit": "s",
+       "digits": 3
+      },
+      {
+       "label": "total distance v₀m/b",
+       "expr": "v0*m/b",
+       "unit": "m",
+       "digits": 3
+      },
+      {
+       "label": "distance so far",
+       "expr": "x",
+       "unit": "m",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A sample decays with $k = 0.2$ per second. What is its half-life in seconds? Give 3 significant figures.",
+     "answer": 3.47,
+     "tol": 0.01,
+     "hint": "Half-life $= \\ln 2 / k$.",
+     "explain": "$0.693/0.2 = 3.47$ s."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using degrees inside $\\frac{d}{dt}\\sin t = \\cos t$. The rule is only true with angles in radians.",
+  "Forgetting the chain rule factor: $\\frac{d}{dt}\\sin(5t)$ is $5\\cos(5t)$, not $\\cos(5t)$.",
+  "Treating $v = u + at$ as always true. It needs constant acceleration; otherwise integrate.",
+  "Dropping the constant of integration. In physics it carries the starting value, such as $v_0$ or $x_0$.",
+  "Confusing distance and displacement: the integral of $v$ is displacement; for distance integrate $|v|$.",
+  "Setting a derivative to zero and forgetting to check the ends of the allowed range for the largest value."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A particle moves along a line with $x(t) = t^3 - 6t^2 + 9t$ (metres, seconds). When is it at rest, and what is its acceleration then?",
+   "solution": "It is at rest at $t = 1$ s (acceleration $-6$ m/s²) and at $t = 3$ s (acceleration $+6$ m/s²).",
+   "steps": [
+    "$v = \\dot{x} = 3t^2 - 12t + 9 = 3(t-1)(t-3)$.",
+    "$v = 0$ at $t = 1$ and $t = 3$.",
+    "$a = \\dot{v} = 6t - 12$, giving $-6$ at $t = 1$ and $+6$ at $t = 3$.",
+    "Check: between 1 and 3 s the velocity is negative, so the particle turns round at $t = 1$ and again at $t = 3$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A car starts from rest with acceleration $a(t) = 2 - 0.2t$ m/s² for $0 \\le t \\le 10$ s. Find its speed and distance at $t = 10$ s.",
+   "solution": "Speed 10 m/s and distance about 66.7 m.",
+   "steps": [
+    "Integrate: $v = \\int_0^t (2 - 0.2t')\\,dt' = 2t - 0.1t^2$, using $v(0) = 0$.",
+    "At $t = 10$: $v = 20 - 10 = 10$ m/s.",
+    "Integrate again: $x = t^2 - \\frac{0.1}{3}t^3$, using $x(0) = 0$.",
+    "At $t = 10$: $x = 100 - 33.3 = 66.7$ m.",
+    "Check: the acceleration falls to zero at 10 s, so the speed is greatest there, as expected."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A ball is thrown at speed $u$ from ground level. Show that the range $R = \\frac{u^2\\sin 2\\theta}{g}$ is largest at $\\theta = 45°$.",
+   "solution": "$\\frac{dR}{d\\theta} = \\frac{2u^2\\cos 2\\theta}{g} = 0$ when $2\\theta = 90°$, so $\\theta = 45°$, with $R_{max} = u^2/g$.",
+   "steps": [
+    "Differentiate with the chain rule: $\\frac{dR}{d\\theta} = \\frac{u^2}{g}\\cdot 2\\cos 2\\theta$.",
+    "Set it to zero: $\\cos 2\\theta = 0$, so $2\\theta = 90°$.",
+    "At the ends $\\theta = 0°$ and $90°$ the range is zero, so this stationary point is the maximum.",
+    "$R_{max} = u^2/g$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A bead moves along a line under a force that gives it acceleration $a = -4x$ (SI units). It passes $x = 0$ with speed 6 m/s. How far does it get?",
+   "solution": "It stops at $x = 3$ m.",
+   "steps": [
+    "The acceleration depends on position, so use $a = v\\frac{dv}{dx}$: $v\\,dv = -4x\\,dx$.",
+    "Integrate from $x = 0$ (speed 6) to $x$ (speed $v$): $\\frac{1}{2}v^2 - 18 = -2x^2$.",
+    "The bead stops when $v = 0$: $2x^2 = 18$, so $x = 3$ m.",
+    "This is energy conservation in disguise: $\\frac{1}{2}v^2 + 2x^2$ stays constant."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Estimate $\\frac{1}{0.98^2}$ without a calculator, and say how big the error is.",
+   "solution": "About $1.04$; the true value is $1.0412$, an error of about $0.1\\%$.",
+   "steps": [
+    "Write $0.98 = 1 - 0.02$, so $\\frac{1}{0.98^2} = (1 - 0.02)^{-2}$.",
+    "Use $(1+\\varepsilon)^n \\approx 1 + n\\varepsilon$ with $n = -2$, $\\varepsilon = -0.02$: $1 + 0.04 = 1.04$.",
+    "The next term is $\\frac{n(n-1)}{2}\\varepsilon^2 = 3(0.0004) = 0.0012$, which explains the small error."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A raindrop falls from rest with drag force $bv$. Find $v(t)$ and the terminal speed.",
+   "solution": "$v(t) = \\frac{mg}{b}\\left(1 - e^{-bt/m}\\right)$, and the terminal speed is $\\frac{mg}{b}$.",
+   "steps": [
+    "Newton's law, taking down as positive: $m\\dot{v} = mg - bv$.",
+    "Let $w = v - \\frac{mg}{b}$. Then $\\dot{w} = \\dot{v} = -\\frac{b}{m}w$, which is exponential decay.",
+    "So $w = w_0 e^{-bt/m}$ with $w_0 = -\\frac{mg}{b}$ (because $v(0) = 0$).",
+    "Therefore $v = \\frac{mg}{b}(1 - e^{-bt/m})$, approaching $mg/b$ after a few time constants $m/b$.",
+    "Check units: $b$ is in kg/s, so $mg/b$ is in m/s."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $x(t) = 0.05\\cos(10t)$ m describes a mass of 0.2 kg on a spring, find the spring constant, and find the greatest speed.",
+   "solution": "$k = 20$ N/m and the greatest speed is $0.5$ m/s.",
+   "steps": [
+    "$\\ddot{x} = -0.05 \\times 100\\cos(10t) = -100x$, so $\\omega^2 = 100$.",
+    "For a spring $\\omega^2 = k/m$, so $k = 100 \\times 0.2 = 20$ N/m.",
+    "$\\dot{x} = -0.5\\sin(10t)$, whose largest size is $0.5$ m/s, reached as the mass passes the centre.",
+    "Check with energy: $\\frac{1}{2}kA^2 = \\frac{1}{2}(20)(0.0025) = 0.025$ J $= \\frac{1}{2}(0.2)(0.5)^2$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Differentiate $x = 5t^2 - 3t + 2$ and find the velocity at $t = 4$.",
+   "a": "$v = 10t - 3$, so $v(4) = 37$.",
+   "hint": "Use the power rule on each term."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\frac{d}{dt}\\left(\\frac{2}{t^2}\\right)$.",
+   "a": "$-\\frac{4}{t^3}$.",
+   "hint": "Write it as $2t^{-2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_1^3 (2t + 1)\\,dt$.",
+   "a": "$[t^2 + t]_1^3 = 12 - 2 = 10$.",
+   "hint": "An antiderivative is $t^2 + t$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A body's velocity is $v = 4 - 2t$ m/s. Find its displacement and the distance travelled from $t = 0$ to $t = 4$ s.",
+   "a": "Displacement $0$ m; distance $8$ m (4 m forwards until $t = 2$, then 4 m back).",
+   "hint": "Find when $v = 0$ and split the integral there."
+  },
+  {
+   "level": "Core",
+   "q": "Differentiate $y = e^{-2t}\\sin(3t)$.",
+   "a": "$e^{-2t}(3\\cos 3t - 2\\sin 3t)$.",
+   "hint": "Product rule, then the chain rule on each factor."
+  },
+  {
+   "level": "Core",
+   "q": "A rectangle has perimeter 20 m. Use calculus to show its largest possible area is 25 m².",
+   "a": "Sides $x$ and $10 - x$; $A = 10x - x^2$; $A' = 10 - 2x = 0$ at $x = 5$; $A = 25$.",
+   "hint": "Write the area in terms of one side."
+  },
+  {
+   "level": "Core",
+   "q": "Use a small-change estimate to find by how much the period $T = 2\\pi\\sqrt{L/g}$ of a pendulum grows if its length grows by 1%.",
+   "a": "By about 0.5%, because $T \\propto L^{1/2}$ and $(1.01)^{1/2} \\approx 1.005$.",
+   "hint": "Use $(1+\\varepsilon)^n \\approx 1 + n\\varepsilon$."
+  },
+  {
+   "level": "Core",
+   "q": "A force $F = 3x^2$ N acts along the $x$-axis. Find the work it does as the body moves from $x = 1$ m to $x = 2$ m.",
+   "a": "$W = [x^3]_1^2 = 7$ J.",
+   "hint": "$W = \\int F\\,dx$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A capacitor's voltage falls as $V = V_0 e^{-t/RC}$ with $RC = 2$ s. How long until the voltage is 10% of $V_0$?",
+   "a": "$t = 2\\ln 10 \\approx 4.6$ s.",
+   "hint": "Solve $e^{-t/2} = 0.1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A particle has acceleration $a = -9x$ and starts at $x = 0.2$ m at rest. Write $x(t)$ and find its period.",
+   "a": "$x = 0.2\\cos(3t)$ m, period $2\\pi/3 \\approx 2.09$ s.",
+   "hint": "Compare with $\\ddot{x} = -\\omega^2 x$."
+  }
+ ]
+}
