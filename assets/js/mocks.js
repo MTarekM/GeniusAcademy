@@ -118,6 +118,7 @@
     const id = root.dataset.paper, { comp } = findPaper(id);
     let paper;
     try { paper = await loadPaper(id); } catch (e) { root.innerHTML = '<div class="container loading">' + esc(e.message) + "</div>"; return; }
+    document.title = paper.title + " | Genius Academy";
     const act = read(ACTIVE, null);
     if (act && act.paper === id) return examView(root, comp, paper, act);
     introView(root, comp, paper);

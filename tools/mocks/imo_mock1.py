@@ -67,7 +67,7 @@ $$\frac{a^3}{a^2+ab+b^2} + \frac{b^3}{b^2+bc+c^2} + \frac{c^3}{c^2+ca+a^2} \ \ge
   (1, "Adds the bounds correctly to finish.")],
  check=r"$a = b = c = 1$: each fraction is $\tfrac13$, so both sides equal 1. Equality holds, which tells you any bound you use must be tight when the variables are equal.",
  trap=r"Using AM-GM on each fraction separately: $\frac{a^3}{a^2+ab+b^2}$ alone can be much smaller than $\frac a3$ (take $b$ huge), so a term-by-term bound in $a$ only cannot work.",
- note="Another full-mark route: prove a^3/(a^2+ab+b^2) >= (2a - b)/3, which reduces to (a+b)(a-b)^2 >= 0, and add the three copies."))
+ note=r"Another full-mark route: prove $\dfrac{a^3}{a^2+ab+b^2} \ge \dfrac{2a-b}{3}$, which reduces to $(a+b)(a-b)^2 \ge 0$, and add the three copies."))
 
 P.append(proof(4, "Geometry: angle chasing",
  r"""Let $ABC$ be a triangle with incentre $I$ and let $J$ be the centre of the excircle opposite $A$ (the circle tangent to side $BC$ and to the extensions of $AB$ and $AC$). The line $AI$ meets the circumcircle of $ABC$ again at $M$.
