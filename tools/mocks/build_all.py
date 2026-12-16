@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -90,7 +90,8 @@ C = [
  comp("chess-tactics", "Genius Academy Tactics Olympiad", "chess", "Academy format", "Our own timed chess exam: positions to solve, from mate-in-one to deep combinations.",
       20, 60, "best move", ["20 positions, easiest first.", "60 minutes.", "Points for the best move and its main line."]),
  comp("reasoning", "Genius Academy Reasoning Olympiad", "reasoning", "Academy format", "Our own timed puzzle exam: patterns, sequences, spatial and logic puzzles.",
-      30, 45, "multiple choice", ["30 puzzles, easiest first.", "45 minutes.", "1 point per correct answer."]),
+      30, 45, "multiple choice", ["30 puzzles, easiest first.", "45 minutes.", "1 point per correct answer."],
+      papers=[("reasoning-mock-1", "Reasoning Olympiad Mock 1", "content/mocks/reasoning/reasoning-mock-1.json")]),
 ]
 
 index = {"version": 1, "updated": "2026-12-16",
