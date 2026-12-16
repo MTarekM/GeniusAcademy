@@ -1,0 +1,416 @@
+{
+ "unit": "PHO13",
+ "title": "Magnetic forces, fields and materials",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use $\\vec F=q\\vec v\\times\\vec B$ to find radius, period and drift of a moving charge",
+  "Find forces and torques on wires and loops",
+  "Find fields of wires, loops and solenoids with Biot–Savart and Ampère's law",
+  "Explain dia-, para- and ferromagnetism and read a hysteresis loop",
+  "Use the Hall effect and magnetic pressure in problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. The Lorentz force",
+   "body": "A charge $q$ moving with velocity $\\vec v$ in fields $\\vec E$ and $\\vec B$ feels\n\n$$\\vec F=q\\left(\\vec E+\\vec v\\times\\vec B\\right).$$\n\nThe magnetic part is always **perpendicular to $\\vec v$**, so it does no work: it turns the charge without changing its speed.\n\nIn a uniform $\\vec B$ with $\\vec v\\perp\\vec B$ the charge moves in a circle:\n\n$$qvB=\\frac{mv^2}{r}\\Rightarrow r=\\frac{mv}{qB},\\qquad \\omega=\\frac{qB}{m},\\qquad T=\\frac{2\\pi m}{qB}.$$\n\nThe period does not depend on the speed: that is why a **cyclotron** can use a fixed-frequency voltage. If $\\vec v$ has a part along $\\vec B$, that part is untouched and the path is a **helix**.\n\n**Crossed fields.** With $\\vec E\\perp\\vec B$, a charge moving at exactly $v=E/B$ feels no force: a **velocity selector**. A charge starting at another speed loops while its centre **drifts** at $\\vec v_d=\\vec E\\times\\vec B/B^2$, the same for both signs of charge. Try it: switch the charge sign and compare the drift.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A charge in a magnetic field pointing out of the screen, with an optional electric field pointing up. Alone, B bends the path into a circle; add E and the circle drifts sideways at speed E/B.",
+     "params": [
+      {
+       "id": "B",
+       "label": "magnetic field B",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.05,
+       "unit": "T"
+      },
+      {
+       "id": "E",
+       "label": "electric field E (up)",
+       "min": 0,
+       "max": 0.5,
+       "value": 0,
+       "step": 0.05,
+       "unit": "V/m"
+      },
+      {
+       "id": "v0",
+       "label": "starting speed (to the right)",
+       "min": 0.5,
+       "max": 4,
+       "value": 2,
+       "step": 0.1,
+       "unit": "m/s"
+      }
+     ],
+     "choices": [
+      {
+       "id": "sg",
+       "label": "charge",
+       "options": [
+        "positive",
+        "negative"
+       ],
+       "value": 0
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.002,
+      "vars": [
+       {
+        "id": "x",
+        "init": "0"
+       },
+       {
+        "id": "y",
+        "init": "0"
+       },
+       {
+        "id": "vx",
+        "init": "v0"
+       },
+       {
+        "id": "vy",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "x": "vx",
+       "y": "vy",
+       "vx": "if(sg==0,1,-1)*vy*B",
+       "vy": "if(sg==0,1,-1)*(E-vx*B)"
+      }
+     },
+     "time": {
+      "max": 40,
+      "speed": 2,
+      "unit": "s"
+     },
+     "scene": {
+      "xmin": -10,
+      "xmax": 30,
+      "ymin": -10,
+      "ymax": 10,
+      "items": [
+       {
+        "shape": "trail",
+        "x": "x",
+        "y": "y",
+        "max": 4000
+       },
+       {
+        "shape": "circle",
+        "x": "x",
+        "y": "y",
+        "r": 0.35,
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "x",
+        "y": "y",
+        "dx": "vx",
+        "dy": "vy",
+        "scale": 1.2,
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "circle radius mv/(qB) (no E)",
+       "expr": "v0/B",
+       "unit": "m",
+       "digits": 2
+      },
+      {
+       "label": "period 2πm/(qB)",
+       "expr": "2*pi/B",
+       "unit": "s",
+       "digits": 2
+      },
+      {
+       "label": "drift speed E/B",
+       "expr": "E/B",
+       "unit": "m/s",
+       "digits": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Forces and torques on currents",
+   "body": "A current is many moving charges, so a wire of length $\\vec L$ carrying current $I$ feels\n\n$$\\vec F=I\\vec L\\times\\vec B.$$\n\nA flat loop of area $A$ carrying current $I$ has **magnetic moment** $\\vec m=IA\\hat n$ (with $N$ turns, multiply by $N$). In a uniform field the net force is zero, but there is a torque\n\n$$\\vec\\tau=\\vec m\\times\\vec B,\\qquad U=-\\vec m\\cdot\\vec B.$$\n\nThe loop turns to line $\\vec m$ up with $\\vec B$, like a compass needle. That is how an electric motor works: a commutator flips the current every half turn so the torque keeps the same sense."
+  },
+  {
+   "heading": "3. Fields made by currents",
+   "body": "**Biot–Savart law:** a short piece $d\\vec l$ of wire with current $I$ adds\n\n$$d\\vec B=\\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec l\\times\\hat r}{r^2},\\qquad \\mu_0=4\\pi\\times10^{-7}\\ \\text{T m/A}.$$\n\n**Ampère's law:** around any closed loop, $\\oint\\vec B\\cdot d\\vec l=\\mu_0 I_{\\text{through}}$. With symmetry this gives fields fast.\n\n| Source | Field |\n| Long straight wire, distance $r$ | $\\mu_0I/(2\\pi r)$ |\n| Centre of a circular loop, radius $R$ | $\\mu_0I/(2R)$ |\n| Long solenoid, $n$ turns per metre | $\\mu_0nI$ inside, about 0 outside |\n| Inside a thick wire of radius $R$ | $\\mu_0Ir/(2\\pi R^2)$ |\n\nTwo parallel wires a distance $d$ apart push or pull each other with force per length $\\mu_0I_1I_2/(2\\pi d)$: attraction for currents in the same direction.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Field of a long straight wire of radius R carrying current I, from Ampère's law: it grows linearly inside and falls as 1/r outside.",
+     "params": [
+      {
+       "id": "I",
+       "label": "current I",
+       "min": 1,
+       "max": 50,
+       "value": 10,
+       "step": 1,
+       "unit": "A"
+      },
+      {
+       "id": "R",
+       "label": "wire radius R",
+       "min": 1,
+       "max": 10,
+       "value": 4,
+       "step": 0.5,
+       "unit": "mm"
+      }
+     ],
+     "plots": [
+      {
+       "title": "B against distance from the axis",
+       "xmin": 0,
+       "xmax": 40,
+       "ymin": 0,
+       "ymax": 5,
+       "xlabel": "r (mm)",
+       "ylabel": "B (mT)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "if(x<R,0.2*I*x/(R*R),0.2*I/x)",
+         "label": "B(r)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "largest field, at the surface",
+       "expr": "0.2*I/R",
+       "unit": "mT",
+       "digits": 3
+      },
+      {
+       "label": "field 20 mm from the axis",
+       "expr": "if(20<R,0.2*I*20/(R*R),0.2*I/20)",
+       "unit": "mT",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A long wire carries 10 A. What is the field 5 cm away, in microtesla?",
+     "answer": 40,
+     "tol": 0.5,
+     "hint": "$\\mu_0I/(2\\pi r)=2\\times10^{-7}I/r$.",
+     "explain": "$2\\times10^{-7}\\times10/0.05=4\\times10^{-5}$ T $=40$ µT."
+    }
+   ]
+  },
+  {
+   "heading": "4. Magnetic materials",
+   "body": "Inside matter, atoms carry tiny magnetic moments from electron spin and orbits. The **magnetisation** $\\vec M$ is the moment per volume, and $\\vec B=\\mu_0(\\vec H+\\vec M)$. For many materials $\\vec M=\\chi\\vec H$, with **susceptibility** $\\chi$.\n\n- **Diamagnetic** ($\\chi<0$, about $-10^{-5}$): water, copper, bismuth, graphite. Weakly pushed out of strong fields. A superconductor is a perfect diamagnet ($\\chi=-1$) and expels field completely.\n- **Paramagnetic** ($\\chi>0$, small): aluminium, oxygen. Atomic moments line up a little with the field; heat jumbles them, so $\\chi=C/T$ (**Curie's law**).\n- **Ferromagnetic** ($\\chi$ huge, not constant): iron, nickel, cobalt. Neighbouring moments line up in **domains**. An applied field grows the domains that point its way. Above the **Curie temperature** (iron: 1043 K) the order is lost and it becomes paramagnetic.\n\nA ferromagnet keeps some magnetisation when the field is removed (**remanence**) and needs a reverse field (**coercivity**) to clear it. Going round and round traces a **hysteresis loop**; its area is the energy lost as heat each cycle.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A hysteresis loop: a ferromagnet's magnetisation depends on its history. A wide loop (big coercive field) makes a permanent magnet; a narrow one makes a transformer core.",
+     "params": [
+      {
+       "id": "Hc",
+       "label": "coercive field Hc",
+       "min": 0,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "a",
+       "label": "softness of the curve",
+       "min": 0.2,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "H0",
+       "label": "largest applied H",
+       "min": 1,
+       "max": 6,
+       "value": 4,
+       "step": 0.1
+      }
+     ],
+     "plots": [
+      {
+       "title": "magnetisation M against applied field H",
+       "xmin": -6,
+       "xmax": 6,
+       "ymin": -1.2,
+       "ymax": 1.2,
+       "xlabel": "H",
+       "ylabel": "M / Ms",
+       "curves": [
+        {
+         "kind": "param",
+         "x": "H0*sin(s)",
+         "y": "tanh((H0*sin(s)-Hc*sign(cos(s)))/a)",
+         "smin": 0,
+         "smax": 6.2832,
+         "label": "loop"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "remanence Mr/Ms (left when H returns to 0)",
+       "expr": "tanh(Hc/a)",
+       "digits": 3
+      },
+      {
+       "label": "coercive field (H needed to bring M to 0)",
+       "expr": "Hc",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which loop suits a transformer core, which runs round its loop 50 times a second?",
+     "choices": [
+      "A wide loop, big coercivity",
+      "A narrow loop, small coercivity",
+      "Any loop",
+      "No loop: use a diamagnet"
+     ],
+     "answer": 1,
+     "explain": "The loop's area is lost as heat every cycle, so a transformer needs a soft magnet with a narrow loop. A permanent magnet needs the opposite."
+    }
+   ]
+  },
+  {
+   "heading": "5. The Hall effect and magnetic pressure",
+   "body": "**Hall effect.** Current $I$ flows along a flat strip of thickness $t$ in a field $B$ across it. The carriers are pushed to one side until the sideways electric field balances the magnetic force. The voltage across the strip is\n\n$$V_H=\\frac{IB}{nqt},$$\n\nwhere $n$ is the carrier density. Its sign tells you whether the carriers are positive or negative; this is how holes in semiconductors were discovered. Hall probes measure $B$.\n\n**Magnetic pressure.** A magnetic field stores energy $B^2/(2\\mu_0)$ per volume, and it pushes on the currents that bound it with pressure $B^2/(2\\mu_0)$. At 1 T that is about $4\\times10^5$ Pa, four atmospheres, which is why strong electromagnets must be built to resist bursting."
+  }
+ ],
+ "traps": [
+  "Forgetting the sign of the charge: electrons circle the other way.",
+  "Saying the magnetic force speeds a charge up: it only turns it.",
+  "Using the long-wire formula close to the end of a short wire.",
+  "Mixing up B and H inside a magnetic material.",
+  "Using $\\mu_0nI$ with $n$ as the total number of turns instead of turns per metre."
+ ],
+ "examples": [
+  {
+   "level": "Core",
+   "prompt": "An electron moves at $1.0\\times10^6$ m/s perpendicular to a 1.0 mT field. Find the radius of its circle.",
+   "solution": "About 5.7 mm.",
+   "steps": [
+    "$r=mv/(eB)$.",
+    "$=9.11\\times10^{-31}\\times10^6/(1.6\\times10^{-19}\\times10^{-3})$.",
+    "$=9.11\\times10^{-25}/1.6\\times10^{-22}=5.7\\times10^{-3}$ m."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the cyclotron frequency of a proton in a 1.0 T field.",
+   "solution": "About 15 MHz.",
+   "steps": [
+    "$f=qB/(2\\pi m)$.",
+    "$=1.6\\times10^{-19}\\times1.0/(2\\pi\\times1.67\\times10^{-27})$.",
+    "$=1.5\\times10^7$ Hz, independent of the proton's speed (until it is relativistic)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A velocity selector has $E=1.0\\times10^4$ V/m and $B=0.050$ T. Which ions pass straight through, and what happens to faster ones?",
+   "solution": "Ions at $2.0\\times10^5$ m/s; faster ones are bent by the magnetic force.",
+   "steps": [
+    "Straight through when $qE=qvB$, so $v=E/B=2.0\\times10^5$ m/s, for any charge or mass.",
+    "For faster ions $qvB>qE$: the magnetic force wins and they curve away."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A 50-turn coil, 2 cm by 3 cm, carries 0.5 A in a 0.20 T field. What is the largest torque?",
+   "solution": "$3.0\\times10^{-3}$ N m.",
+   "steps": [
+    "$m=NIA=50\\times0.5\\times6\\times10^{-4}=1.5\\times10^{-2}$ A m².",
+    "Largest torque when $\\vec m\\perp\\vec B$: $\\tau=mB=1.5\\times10^{-2}\\times0.20=3.0\\times10^{-3}$ N m."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the Hall voltage across a copper strip 1.0 mm thick carrying 10 A in a 1.0 T field ($n=8.5\\times10^{28}$ m⁻³).",
+   "solution": "About 0.74 µV.",
+   "steps": [
+    "$V_H=IB/(net)$.",
+    "$=10\\times1.0/(8.5\\times10^{28}\\times1.6\\times10^{-19}\\times10^{-3})$.",
+    "$=10/1.36\\times10^{7}=7.4\\times10^{-7}$ V. Metals have so many carriers that the Hall voltage is tiny; semiconductors give much more."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the field inside a long solenoid with 1000 turns per metre carrying 2 A?",
+   "a": "About 2.5 mT",
+   "hint": "$\\mu_0nI$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Does doubling a charge's speed change its period in a uniform field?",
+   "a": "No, only the radius doubles",
+   "hint": "$T=2\\pi m/(qB)$."
+  },
+  {
+   "level": "Core",
+   "q": "Two long wires 1 m apart each carry 1 A. What is the force per metre between them?",
+   "a": "$2\\times10^{-7}$ N/m",
+   "hint": "$\\mu_0I_1I_2/(2\\pi d)$."
+  },
+  {
+   "level": "Core",
+   "q": "A proton and an alpha particle (charge 2e, mass 4m) move with the same speed in the same field. Ratio of radii, alpha to proton?",
+   "a": "2",
+   "hint": "$r=mv/(qB)$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the field at the centre of a circular loop of radius 10 cm carrying 5 A?",
+   "a": "About 31 µT",
+   "hint": "$\\mu_0I/(2R)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the magnetic pressure of a 1 T field?",
+   "a": "About $4\\times10^5$ Pa",
+   "hint": "$B^2/(2\\mu_0)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A paramagnet's susceptibility is $3\\times10^{-4}$ at 300 K. What is it at 150 K?",
+   "a": "$6\\times10^{-4}$",
+   "hint": "Curie's law, $\\chi\\propto1/T$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In crossed fields E and B, an electron and a proton start at rest. Compare their drift velocities.",
+   "a": "The same, $E/B$ in the direction of $\\vec E\\times\\vec B$",
+   "hint": "The drift formula has no charge or mass in it."
+  }
+ ]
+}
