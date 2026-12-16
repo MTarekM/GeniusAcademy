@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -53,7 +53,8 @@ C = [
                   (10, "USAMO and USAJMO range", "With a strong AMC score, an AIME score near 10 often reaches the olympiad index (AMC score + 10 × AIME); recent index cut-offs ran from about 180 to 250.")],
       source="AIME medians and index cut-offs from the AoPS wiki page 'AMC historical results' (read 15 December 2026)."),
  comp("usamo", "USAMO and USAJMO", "mathematics", "National olympiad", "The USA's national olympiads: six proof problems over two days, the final step before the IMO team selection.",
-      6, 270, "full proofs", ["6 proof problems over two days, 3 per day.", "4 hours 30 minutes each day.", "Each problem is marked out of 7 (maximum 42)."], sittings=2),
+      6, 270, "full proofs", ["6 proof problems over two days, 3 per day.", "4 hours 30 minutes each day.", "Each problem is marked out of 7 (maximum 42)."], sittings=2,
+      papers=[("usamo-mock-1", "USAMO Mock 1", "content/mocks/usamo/usamo-mock-1.json")]),
  comp("imo", "IMO", "mathematics", "International olympiad", "The International Mathematical Olympiad: six problems in algebra, combinatorics, geometry and number theory, each needing a full written proof.",
       6, 270, "full proofs", ["6 proof problems over two consecutive days, 3 per day.", "4 hours 30 minutes each day.", "Each problem is marked out of 7 (maximum 42).",
                               "Medals go to about half of the contestants, in the ratio gold : silver : bronze of roughly 1 : 2 : 3."],
