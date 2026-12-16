@@ -26,6 +26,7 @@ for (const c of index.competitions) {
     const where = e.id;
     if (p.id !== e.id) errors.push(`${where}: id ${p.id} does not match index`);
     if (p.competition !== c.id) errors.push(`${where}: competition ${p.competition} does not match ${c.id}`);
+    if (p.instructions && !Array.isArray(p.instructions)) errors.push(`${where}: instructions must be a list`);
     if (!p.scoring || !["per_item", "rubric"].includes(p.scoring.mode)) errors.push(`${where}: bad scoring`);
     const nums = p.problems.map(x => x.n);
     nums.forEach((n, i) => { if (n !== i + 1) errors.push(`${where}: problem numbers must run 1..N`); });
