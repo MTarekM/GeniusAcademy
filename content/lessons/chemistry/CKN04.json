@@ -1,0 +1,465 @@
+{
+ "unit": "CKN04",
+ "title": "Chemical kinetics: rate laws, half-lives and mechanisms",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Find reaction orders and the rate constant from a table of initial rates",
+  "Use the integrated rate laws and half-life formulas for orders 0, 1 and 2",
+  "Find an activation energy from rate constants at two temperatures",
+  "Derive a rate law from a mechanism using the rate-determining step, pre-equilibrium or steady-state approximation"
+ ],
+ "sections": [
+  {
+   "heading": "1. Rate and the rate law",
+   "body": "For $aA+bB\\to cC$ the **rate** is how fast concentrations change, scaled by the coefficients so that it is one number:\n\n$$\\text{rate}=-\\frac1a\\frac{d[A]}{dt}=-\\frac1b\\frac{d[B]}{dt}=\\frac1c\\frac{d[C]}{dt}.$$\n\nExperiments show that the rate usually follows a **rate law**\n\n$$\\text{rate}=k[A]^m[B]^n,$$\n\nwhere $m$ and $n$ are the **orders** and $k$ is the **rate constant**. The orders are found by experiment. They are *not* the coefficients of the balanced equation, except for a single elementary step.\n\nThe units of $k$ depend on the overall order $m+n$: M s⁻¹ for zeroth order, s⁻¹ for first, M⁻¹ s⁻¹ for second."
+  },
+  {
+   "heading": "2. Orders from initial rates",
+   "body": "Run the reaction several times, changing one starting concentration at a time, and measure the rate at the very start.\n\n| Run | [A] (M) | [B] (M) | initial rate (M/s) |\n| 1 | 0.10 | 0.10 | $2.0\\times10^{-3}$ |\n| 2 | 0.20 | 0.10 | $8.0\\times10^{-3}$ |\n| 3 | 0.10 | 0.20 | $2.0\\times10^{-3}$ |\n\n- Runs 1 and 2: [A] doubles, rate goes up by 4, so $2^m=4$ and $m=2$.\n- Runs 1 and 3: [B] doubles, rate is unchanged, so $n=0$.\n\nSo $\\text{rate}=k[A]^2$, and from run 1, $k=2.0\\times10^{-3}/(0.10)^2=0.20$ M⁻¹ s⁻¹.\n\nIf a ratio is not a neat power, take logs: $m=\\log(\\text{rate ratio})/\\log(\\text{concentration ratio})$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Tripling [A] makes the rate 9 times bigger. What is the order in A?",
+     "answer": 2,
+     "tol": 0,
+     "hint": "$3^m=9$.",
+     "explain": "$3^2=9$, so the order is 2."
+    }
+   ]
+  },
+  {
+   "heading": "3. Integrated rate laws",
+   "body": "Solving $-d[A]/dt=k[A]^n$ gives how $[A]$ changes with time.\n\n| Order | Integrated law | Straight-line plot | Half-life |\n| 0 | $[A]=[A]_0-kt$ | $[A]$ vs $t$ | $[A]_0/2k$ |\n| 1 | $\\ln[A]=\\ln[A]_0-kt$ | $\\ln[A]$ vs $t$ | $\\ln2/k$ |\n| 2 | $1/[A]=1/[A]_0+kt$ | $1/[A]$ vs $t$ | $1/(k[A]_0)$ |\n\nTo find the order from data that follow one run over time, plot all three and see which is straight. The slope gives $k$.\n\nFirst order is special: its half-life does not depend on how much you start with. Radioactive decay is first order, which is why carbon-14 has a fixed half-life of 5730 years.\n\nIn the simulation, switch the order and watch which of the lower graphs becomes a straight line.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "One reactant disappearing by a zeroth-, first- or second-order rate law. Only one of the three lower graphs is a straight line: that is how you find the order from data.",
+     "params": [
+      {
+       "id": "k",
+       "label": "rate constant k",
+       "min": 0.05,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "A0",
+       "label": "starting [A]",
+       "min": 0.2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1,
+       "unit": "M"
+      }
+     ],
+     "choices": [
+      {
+       "id": "f",
+       "label": "order",
+       "options": [
+        "zeroth order",
+        "first order",
+        "second order"
+       ],
+       "value": 1
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.005,
+      "vars": [
+       {
+        "id": "A",
+        "init": "A0"
+       }
+      ],
+      "rate": {
+       "A": "-k*if(A>0,pow(A,f),0)"
+      }
+     },
+     "time": {
+      "max": 10,
+      "speed": 1.5,
+      "unit": "s"
+     },
+     "plots": [
+      {
+       "title": "[A] against time",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": 0,
+       "ymax": 2,
+       "xlabel": "t",
+       "ylabel": "[A]",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "max(A,0)",
+         "label": "[A]"
+        }
+       ]
+      },
+      {
+       "title": "ln[A] against time (straight for first order)",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": -6,
+       "ymax": 1,
+       "xlabel": "t",
+       "ylabel": "ln[A]",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "ln(max(A,0.0025))",
+         "label": "ln[A]"
+        }
+       ]
+      },
+      {
+       "title": "1/[A] against time (straight for second order)",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": 0,
+       "ymax": 25,
+       "xlabel": "t",
+       "ylabel": "1/[A]",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "min(1/max(A,0.04),25)",
+         "label": "1/[A]"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "half-life from the formula",
+       "expr": "if(f==0,A0/(2*k),if(f==1,ln(2)/k,1/(k*A0)))",
+       "unit": "s",
+       "digits": 2
+      },
+      {
+       "label": "[A] now",
+       "expr": "max(A,0)",
+       "unit": "M",
+       "digits": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Temperature and the Arrhenius equation",
+   "body": "Rate constants grow quickly with temperature:\n\n$$k=A\\,e^{-E_a/RT},\\qquad \\ln k=\\ln A-\\frac{E_a}{R}\\cdot\\frac1T.$$\n\n$E_a$ is the **activation energy**, the energy barrier a collision must clear. $e^{-E_a/RT}$ is the fraction of collisions with enough energy, and $A$ collects how often molecules collide and whether they hit the right way round.\n\nWith rate constants at two temperatures,\n\n$$\\ln\\frac{k_2}{k_1}=\\frac{E_a}{R}\\left(\\frac1{T_1}-\\frac1{T_2}\\right).$$\n\nThe old rule that a 10 K rise doubles the rate is true only for $E_a$ near 50 kJ/mol at room temperature. Use the slider to see how it changes.\n\nA **catalyst** gives a different path with a lower $E_a$. It speeds up the forward and reverse reactions equally, so it does not move the equilibrium.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Arrhenius plot: ln k against 1/T is a straight line with slope −Ea/R. A bigger activation energy makes the rate far more sensitive to temperature.",
+     "params": [
+      {
+       "id": "Ea",
+       "label": "activation energy Ea",
+       "min": 10,
+       "max": 150,
+       "value": 50,
+       "step": 1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "T",
+       "label": "temperature",
+       "min": 250,
+       "max": 450,
+       "value": 298,
+       "step": 1,
+       "unit": "K"
+      }
+     ],
+     "plots": [
+      {
+       "title": "ln(k/A) against 1000/T",
+       "xmin": 2.2,
+       "xmax": 4,
+       "ymin": -75,
+       "ymax": 0,
+       "xlabel": "1000/T (1/K)",
+       "ylabel": "ln(k/A)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "-Ea*x/8.314",
+         "label": "Arrhenius line"
+        },
+        {
+         "kind": "marker",
+         "x": "1000/T",
+         "y": "-Ea*1000/(8.314*T)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "k(T+10) ÷ k(T)",
+       "expr": "exp(Ea*1000/8.314*(1/T-1/(T+10)))",
+       "digits": 2
+      },
+      {
+       "label": "log10 of the fraction of collisions with energy ≥ Ea",
+       "expr": "-Ea*1000/(8.314*T)/ln(10)",
+       "digits": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Mechanisms and the slow step",
+   "body": "A **mechanism** is the list of **elementary steps** that add up to the overall reaction. For an elementary step the rate law *does* follow the molecularity: $A+B\\to$ products has rate $k[A][B]$.\n\n**Rate-determining step.** If one step is much slower than the others, the overall rate equals the rate of that step.\n\n**Pre-equilibrium.** Suppose\n\n$$A+B\\rightleftharpoons I\\ (\\text{fast},\\ K=k_1/k_{-1}),\\qquad I\\to P\\ (\\text{slow},\\ k_2).$$\n\nThe fast step stays at equilibrium, so $[I]=K[A][B]$ and $\\text{rate}=k_2K[A][B]$.\n\n**Steady state.** If the intermediate is used up as fast as it forms, set $d[I]/dt=0$:\n\n$$k_1[A][B]-k_{-1}[I]-k_2[I]=0\\Rightarrow [I]=\\frac{k_1[A][B]}{k_{-1}+k_2},\\qquad\\text{rate}=\\frac{k_1k_2[A][B]}{k_{-1}+k_2}.$$\n\nWhen $k_2\\ll k_{-1}$ this becomes the pre-equilibrium answer. When $k_2\\gg k_{-1}$ it becomes $k_1[A][B]$: the first step is then the slow one.\n\nA proposed mechanism must add up to the overall equation **and** give the observed rate law. Matching the rate law does not prove a mechanism, but failing to match rules it out."
+  },
+  {
+   "heading": "6. Consecutive reactions",
+   "body": "For $A\\xrightarrow{k_1}B\\xrightarrow{k_2}C$, with only A at the start,\n\n$$[B]=[A]_0\\frac{k_1}{k_2-k_1}\\left(e^{-k_1t}-e^{-k_2t}\\right).$$\n\nThe intermediate peaks at $t_{\\max}=\\dfrac{\\ln(k_1/k_2)}{k_1-k_2}$. If you want to collect B, stop the reaction then.\n\nIf $k_2\\gg k_1$, B never builds up: this is when the steady-state approximation is good. If $k_1\\gg k_2$, almost all of A turns into B first, and then B slowly turns into C.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Consecutive first-order steps A → B → C. The intermediate B rises, peaks, and falls.",
+     "params": [
+      {
+       "id": "k1",
+       "label": "k1 (A → B)",
+       "min": 0.1,
+       "max": 3,
+       "value": 1,
+       "step": 0.05,
+       "unit": "1/s"
+      },
+      {
+       "id": "k2",
+       "label": "k2 (B → C)",
+       "min": 0.1,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "1/s"
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.005,
+      "vars": [
+       {
+        "id": "A",
+        "init": "1"
+       },
+       {
+        "id": "B",
+        "init": "0"
+       },
+       {
+        "id": "C",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "A": "-k1*A",
+       "B": "k1*A-k2*B",
+       "C": "k2*B"
+      }
+     },
+     "time": {
+      "max": 12,
+      "speed": 2,
+      "unit": "s"
+     },
+     "plots": [
+      {
+       "title": "amounts (fraction of starting A)",
+       "xmin": 0,
+       "xmax": 12,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "t (s)",
+       "ylabel": "fraction",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "A",
+         "label": "A"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "B",
+         "label": "B"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "C",
+         "label": "C"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "time of the peak in B",
+       "expr": "if(abs(k1-k2)<0.001,1/k1,ln(k1/k2)/(k1-k2))",
+       "unit": "s",
+       "digits": 2
+      },
+      {
+       "label": "largest amount of B",
+       "expr": "if(abs(k1-k2)<0.001,exp(-1),pow(k2/k1,k2/(k1-k2)))",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the simulation set $k_2$ much larger than $k_1$. What happens to B?",
+     "choices": [
+      "It builds up to nearly all of the material",
+      "It stays small all the time",
+      "It never forms",
+      "It peaks at the same time whatever the k values"
+     ],
+     "answer": 1,
+     "explain": "B is used up almost as soon as it forms, so it stays small and roughly steady. That is the steady-state approximation."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Taking the orders from the coefficients of the overall equation instead of from data.",
+  "Forgetting that the units of k change with the order.",
+  "Using Celsius in the Arrhenius equation: T must be in kelvin.",
+  "Saying a catalyst shifts the equilibrium: it speeds up both directions equally.",
+  "Leaving an intermediate's concentration in the final rate law: express it through reactants."
+ ],
+ "examples": [
+  {
+   "level": "Core",
+   "prompt": "A first-order reaction has $k=0.0231$ min⁻¹. Find its half-life and the fraction left after 2 hours.",
+   "solution": "30 min; 1/16 is left.",
+   "steps": [
+    "$t_{1/2}=\\ln2/k=0.693/0.0231=30$ min.",
+    "2 hours is 120 min, which is 4 half-lives.",
+    "Fraction left $=(1/2)^4=1/16=6.25\\%$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A second-order reaction ($2A\\to$ products, rate $=k[A]^2$) has $k=0.50$ M⁻¹ s⁻¹ and $[A]_0=0.20$ M. Find the first half-life and the time for $[A]$ to fall to 0.05 M.",
+   "solution": "10 s, then 30 s in total.",
+   "steps": [
+    "$t_{1/2}=1/(k[A]_0)=1/(0.50\\times0.20)=10$ s.",
+    "$1/[A]=1/[A]_0+kt$: $1/0.05=1/0.20+0.50t$, so $20=5+0.5t$ and $t=30$ s.",
+    "Note the second half-life (0.10 to 0.05 M) took 20 s: second-order half-lives double each time."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A rate constant doubles when the temperature rises from 300 K to 310 K. Find $E_a$.",
+   "solution": "About 54 kJ/mol.",
+   "steps": [
+    "$\\ln2=\\frac{E_a}{R}\\left(\\frac1{300}-\\frac1{310}\\right)$.",
+    "$\\frac1{300}-\\frac1{310}=1.075\\times10^{-4}$ K⁻¹.",
+    "$E_a=8.314\\times0.693/1.075\\times10^{-4}\\approx5.36\\times10^4$ J/mol."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For $2\\text{NO}+\\text{O}_2\\to2\\text{NO}_2$ the observed rate law is $k[\\text{NO}]^2[\\text{O}_2]$. Show that the mechanism $2\\text{NO}\\rightleftharpoons\\text{N}_2\\text{O}_2$ (fast, $K$), then $\\text{N}_2\\text{O}_2+\\text{O}_2\\to2\\text{NO}_2$ (slow, $k_2$) fits.",
+   "solution": "Rate $=k_2K[\\text{NO}]^2[\\text{O}_2]$, so $k=k_2K$.",
+   "steps": [
+    "The steps add up to the overall equation.",
+    "The slow step sets the rate: $\\text{rate}=k_2[\\text{N}_2\\text{O}_2][\\text{O}_2]$.",
+    "Pre-equilibrium: $[\\text{N}_2\\text{O}_2]=K[\\text{NO}]^2$.",
+    "So $\\text{rate}=k_2K[\\text{NO}]^2[\\text{O}_2]$, matching the data."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For $A\\to B\\to C$ with $k_1=1.0$ s⁻¹ and $k_2=0.50$ s⁻¹, when does B peak and how much of the starting A is B then?",
+   "solution": "At 1.39 s; half of it.",
+   "steps": [
+    "$t_{\\max}=\\ln(k_1/k_2)/(k_1-k_2)=\\ln2/0.5=1.39$ s.",
+    "$[B]_{\\max}/[A]_0=(k_2/k_1)^{k_2/(k_1-k_2)}=(0.5)^{1}=0.50$.",
+    "Check with the simulation: set k1 = 1 and k2 = 0.5."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "For $2A\\to B$, $[A]$ falls at 0.040 M/s. How fast does $[B]$ rise?",
+   "a": "0.020 M/s",
+   "hint": "Divide by the coefficients."
+  },
+  {
+   "level": "Foundation",
+   "q": "What are the units of k for a first-order reaction?",
+   "a": "s⁻¹",
+   "hint": "rate = k[A]."
+  },
+  {
+   "level": "Core",
+   "q": "Doubling [B] doubles the rate and doubling [A] has no effect. Write the rate law.",
+   "a": "rate = k[B]",
+   "hint": "Order 1 in B, 0 in A."
+  },
+  {
+   "level": "Core",
+   "q": "Carbon-14 has a half-life of 5730 years. A sample has 25% of its original C-14. How old is it?",
+   "a": "11 460 years",
+   "hint": "Two half-lives."
+  },
+  {
+   "level": "Core",
+   "q": "A zeroth-order reaction with $k=0.010$ M/s starts at 0.50 M. How long until it is used up?",
+   "a": "50 s",
+   "hint": "$[A]=[A]_0-kt$."
+  },
+  {
+   "level": "Core",
+   "q": "A first-order reaction is 75% done after 40 min. What is its half-life?",
+   "a": "20 min",
+   "hint": "75% done means 25% left: two half-lives."
+  },
+  {
+   "level": "Advanced",
+   "q": "With $E_a=50$ kJ/mol, by what factor does k grow from 298 K to 308 K?",
+   "a": "About 1.9",
+   "hint": "$\\ln(k_2/k_1)=\\frac{E_a}{R}(1/T_1-1/T_2)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "For $A+B\\rightleftharpoons I$ ($k_1$, $k_{-1}$), $I\\to P$ ($k_2$), what is the steady-state rate law?",
+   "a": "rate = k1k2[A][B]/(k−1 + k2)",
+   "hint": "Set $d[I]/dt=0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A plot of $1/[A]$ against $t$ is a straight line with slope 0.30 M⁻¹ min⁻¹. What are the order and k?",
+   "a": "Second order, k = 0.30 M⁻¹ min⁻¹",
+   "hint": "Look at the table in section 3."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A catalyst lowers $E_a$ from 80 to 60 kJ/mol at 300 K, with A unchanged. By what factor does the rate grow?",
+   "a": "About 3000",
+   "hint": "$e^{20000/(8.314\\times300)}$."
+  }
+ ]
+}

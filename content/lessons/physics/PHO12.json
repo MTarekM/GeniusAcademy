@@ -1,0 +1,535 @@
+{
+ "unit": "PHO12",
+ "title": "Fluids and surface tension",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Use $p=p_0+\\rho g h$, Pascal's principle and Archimedes' principle",
+  "Find how deep a floating body sits and how fast it bobs",
+  "Apply continuity and Bernoulli's equation to pipes, jets and draining tanks",
+  "Use Stokes' law to find terminal velocity and check when it is valid",
+  "Use surface tension to find the pressure in drops and bubbles and the rise in a capillary"
+ ],
+ "sections": [
+  {
+   "heading": "1. Pressure in a fluid at rest",
+   "body": "**Pressure** is force per area, $p=F/A$, measured in pascals ($1\\,\\text{Pa}=1\\,\\text{N/m}^2$). Air at sea level presses with about $1.0\\times10^5$ Pa.\n\nIn a fluid at rest, take a thin vertical column of height $h$ and cross-section $A$. The fluid below must hold up its weight $\\rho A h g$, so the pressure grows with depth:\n\n$$p = p_0 + \\rho g h.$$\n\nThree facts follow.\n\n- Pressure depends only on depth, not on the shape of the container.\n- At one depth the pressure is the same in every direction.\n- 10 m of water adds about one atmosphere: $1000\\times9.8\\times10\\approx 9.8\\times10^4$ Pa.\n\n**Pascal's principle:** a pressure change applied to an enclosed liquid reaches every part of it. In a hydraulic press the same $p$ acts on a small piston $A_1$ and a big one $A_2$, so $F_2/F_1=A_2/A_1$. You gain force, but the big piston moves a shorter distance, so the work is the same."
+  },
+  {
+   "heading": "2. Buoyancy and floating",
+   "body": "**Archimedes' principle:** a body in a fluid feels an upward force equal to the weight of fluid it pushes aside,\n\n$$F_B=\\rho_f V_{\\text{sub}}\\, g.$$\n\nThe reason is just section 1: the pressure under the body is larger than the pressure on top.\n\nA floating body sinks until $F_B$ equals its weight. For a uniform block of density $\\rho_b$,\n\n$$\\frac{V_{\\text{sub}}}{V}=\\frac{\\rho_b}{\\rho_f}.$$\n\nIce ($917$ kg/m³) in fresh water floats with 91.7% under water.\n\n**Bobbing.** Push a floating block of cross-section $A$ down by a small extra $x$. The extra buoyant force is $\\rho_f A x g$ upward, a spring with $k=\\rho_f A g$. The mass is $\\rho_b A H$, so\n\n$$\\omega^2=\\frac{\\rho_f g}{\\rho_b H}=\\frac{g}{d},\\qquad T=2\\pi\\sqrt{\\frac{d}{g}},$$\n\nwhere $d=\\rho_b H/\\rho_f$ is how deep it floats. A block that floats deep bobs slowly, just like a long pendulum. The simulation drops the block from the surface; watch it overshoot and settle.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A floating block bobbing in water. Change its density and height; it settles where the buoyant force equals its weight.",
+     "params": [
+      {
+       "id": "rb",
+       "label": "block density",
+       "min": 100,
+       "max": 990,
+       "value": 600,
+       "step": 10,
+       "unit": "kg/m³"
+      },
+      {
+       "id": "H",
+       "label": "block height",
+       "min": 0.1,
+       "max": 0.9,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "m"
+      },
+      {
+       "id": "c",
+       "label": "damping",
+       "min": 0,
+       "max": 3,
+       "value": 0.4,
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.002,
+      "vars": [
+       {
+        "id": "y",
+        "init": "0"
+       },
+       {
+        "id": "v",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "y": "v",
+       "v": "9.8*(1000*clamp(y,0,H)/(rb*H)-1)-c*v"
+      }
+     },
+     "time": {
+      "max": 12,
+      "speed": 1,
+      "unit": "s"
+     },
+     "scene": {
+      "xmin": -1,
+      "xmax": 1,
+      "ymin": -1.4,
+      "ymax": 1,
+      "items": [
+       {
+        "shape": "rect",
+        "x": -1,
+        "y": -1.4,
+        "w": 2,
+        "h": 1.4,
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": -0.25,
+        "y": "-y",
+        "w": 0.5,
+        "h": "H",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": -1,
+        "y1": 0,
+        "x2": 1,
+        "y2": 0
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "depth under water",
+       "xmin": 0,
+       "xmax": 12,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "t (s)",
+       "ylabel": "draft (m)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "y",
+         "label": "draft"
+        },
+        {
+         "kind": "function",
+         "y": "rb*H/1000",
+         "label": "floating level",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "floating draft",
+       "expr": "rb*H/1000",
+       "unit": "m",
+       "digits": 3
+      },
+      {
+       "label": "fraction under water",
+       "expr": "rb/10",
+       "unit": "%",
+       "digits": 1
+      },
+      {
+       "label": "bobbing period",
+       "expr": "2*pi*sqrt(rb*H/(1000*9.8))",
+       "unit": "s",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A block floats with 0.25 m of it under water. Using $g=9.8$ m/s², what is its bobbing period in seconds?",
+     "answer": 1.0,
+     "tol": 0.02,
+     "hint": "$T=2\\pi\\sqrt{d/g}$.",
+     "explain": "$T=2\\pi\\sqrt{0.25/9.8}=2\\pi\\times0.160=1.00$ s."
+    }
+   ]
+  },
+  {
+   "heading": "3. Moving fluids: continuity and Bernoulli",
+   "body": "For an incompressible fluid in a pipe, the same volume passes every cross-section each second:\n\n$$A_1v_1=A_2v_2\\qquad\\text{(continuity)}.$$\n\nFor steady flow without friction, energy per volume is conserved along a streamline:\n\n$$p+\\tfrac12\\rho v^2+\\rho g h=\\text{constant}\\qquad\\text{(Bernoulli)}.$$\n\nWhere the fluid moves faster, its pressure is lower. A Venturi meter uses this: a narrow section has higher speed and lower pressure, and the pressure drop tells you the flow rate.\n\n**Torricelli's law.** A small hole a depth $h$ below the surface of an open tank: the top and the jet are both at air pressure, and the top barely moves, so\n\n$$v=\\sqrt{2gh},$$\n\nthe same speed as a stone dropped from height $h$."
+  },
+  {
+   "heading": "4. Draining a tank",
+   "body": "Let the tank have area $A$ and the hole area $a$. The level falls as water leaves:\n\n$$A\\frac{dh}{dt}=-a\\sqrt{2gh}.$$\n\nSeparate the variables: $\\dfrac{dh}{\\sqrt h}=-\\dfrac{a}{A}\\sqrt{2g}\\,dt$, so $\\sqrt h$ falls at a **constant rate**:\n\n$$\\sqrt{h}=\\sqrt{H}-\\frac{a}{A}\\sqrt{\\frac{g}{2}}\\,t,\\qquad T_{\\text{empty}}=\\frac{A}{a}\\sqrt{\\frac{2H}{g}}.$$\n\nThe level drops quickly at first and slowly at the end. Compare the simulation (solid) with the formula (dashed).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A tank draining through a small hole. The jet speed follows Torricelli's law, so the level falls fast at first and slowly at the end.",
+     "params": [
+      {
+       "id": "k",
+       "label": "tank area ÷ hole area",
+       "min": 20,
+       "max": 400,
+       "value": 100,
+       "step": 10
+      },
+      {
+       "id": "H0",
+       "label": "starting depth",
+       "min": 0.2,
+       "max": 2,
+       "value": 1.25,
+       "step": 0.05,
+       "unit": "m"
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.02,
+      "vars": [
+       {
+        "id": "h",
+        "init": "H0"
+       }
+      ],
+      "rate": {
+       "h": "-sqrt(2*9.8*max(h,0))/k"
+      }
+     },
+     "time": {
+      "max": 300,
+      "speed": 15,
+      "unit": "s"
+     },
+     "scene": {
+      "xmin": -1,
+      "xmax": 2,
+      "ymin": -0.2,
+      "ymax": 2.2,
+      "items": [
+       {
+        "shape": "rect",
+        "x": -0.6,
+        "y": 0,
+        "w": 1.2,
+        "h": 2.05,
+        "color": 3,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": -0.6,
+        "y": 0,
+        "w": 1.2,
+        "h": "max(h,0)",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": 0.6,
+        "y": 0.05,
+        "dx": "sqrt(2*9.8*max(h,0))",
+        "dy": 0,
+        "scale": 0.2,
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": -0.5,
+        "y": 2.12,
+        "text": "h = {max(h,0):2} m"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "water depth",
+       "xmin": 0,
+       "xmax": 300,
+       "ymin": 0,
+       "ymax": 2,
+       "xlabel": "t (s)",
+       "ylabel": "h (m)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "max(h,0)",
+         "label": "simulation"
+        },
+        {
+         "kind": "function",
+         "y": "if(x<k*sqrt(2*H0/9.8),(sqrt(H0)-sqrt(19.6)*x/(2*k))^2,0)",
+         "label": "formula",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "time to empty",
+       "expr": "k*sqrt(2*H0/9.8)",
+       "unit": "s",
+       "digits": 1
+      },
+      {
+       "label": "jet speed now",
+       "expr": "sqrt(2*9.8*max(h,0))",
+       "unit": "m/s",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "You double the starting depth $H$ of the tank. How does the time to empty change?",
+     "choices": [
+      "It doubles",
+      "It goes up by $\\sqrt2$",
+      "It stays the same",
+      "It halves"
+     ],
+     "answer": 1,
+     "explain": "$T\\propto\\sqrt H$, so it grows by $\\sqrt2\\approx1.41$. Try it with the slider."
+    }
+   ]
+  },
+  {
+   "heading": "5. Viscosity and terminal velocity",
+   "body": "Real fluids resist shearing. **Viscosity** $\\eta$ (Pa·s) measures this: water about $1.0\\times10^{-3}$, glycerol about $1.4$.\n\nFor a small sphere of radius $r$ moving slowly at speed $v$, the drag is **Stokes' law**:\n\n$$F=6\\pi\\eta r v.$$\n\nA sphere falling through a fluid speeds up until drag plus buoyancy balance its weight:\n\n$$6\\pi\\eta r v_t=\\tfrac43\\pi r^3(\\rho_s-\\rho_f)g\\quad\\Rightarrow\\quad v_t=\\frac{2r^2(\\rho_s-\\rho_f)g}{9\\eta}.$$\n\nNote $v_t\\propto r^2$: fine dust and fog droplets fall very slowly.\n\nStokes' law holds only when the **Reynolds number** $Re=\\rho_f v d/\\eta$ is small (below about 1). For a fast car or a falling person, drag is instead about $\\tfrac12 C\\rho A v^2$. Always check $Re$ after you compute $v_t$."
+  },
+  {
+   "heading": "6. Surface tension",
+   "body": "Molecules at a liquid surface have fewer neighbours than those inside, so making more surface costs energy. **Surface tension** $\\gamma$ is that energy per area (J/m²), or the same thing as a force per length (N/m) pulling along the surface. Water: $\\gamma\\approx0.072$ N/m. Soapy water: about $0.025$.\n\n**Laplace pressure.** A curved surface pushes inward, so the pressure inside a drop is higher. Cut a drop of radius $r$ in half: the surface pulls with $\\gamma\\cdot2\\pi r$ around the cut, which must balance $\\Delta p\\,\\pi r^2$:\n\n$$\\Delta p_{\\text{drop}}=\\frac{2\\gamma}{r},\\qquad \\Delta p_{\\text{soap bubble}}=\\frac{4\\gamma}{r}.$$\n\nA soap bubble has two surfaces, inside and outside, which is why it gets $4\\gamma$.\n\n**Capillary rise.** A liquid that wets glass meets it at a contact angle $\\theta$. In a thin tube of radius $r$ the surface pulls up with $2\\pi r\\gamma\\cos\\theta$, which holds a column of weight $\\pi r^2 h\\rho g$:\n\n$$h=\\frac{2\\gamma\\cos\\theta}{\\rho g r}.$$\n\nIf $\\theta>90^\\circ$ (mercury on glass), $\\cos\\theta<0$ and the liquid is pushed down.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Capillary rise in a thin tube: the narrower the tube, the higher the liquid climbs.",
+     "params": [
+      {
+       "id": "gam",
+       "label": "surface tension γ",
+       "min": 0.02,
+       "max": 0.08,
+       "value": 0.072,
+       "step": 0.001,
+       "unit": "N/m",
+       "digits": 3
+      },
+      {
+       "id": "th",
+       "label": "contact angle θ",
+       "min": 0,
+       "max": 85,
+       "value": 0,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "r",
+       "label": "tube radius",
+       "min": 0.1,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "mm"
+      }
+     ],
+     "plots": [
+      {
+       "title": "rise height against tube radius (water density)",
+       "xmin": 0.1,
+       "xmax": 2,
+       "ymin": 0,
+       "ymax": 150,
+       "xlabel": "r (mm)",
+       "ylabel": "h (mm)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "2*gam*cos(rad(th))/(1000*9.8*x*0.001)*1000",
+         "label": "h(r)"
+        },
+        {
+         "kind": "marker",
+         "x": "r",
+         "y": "2*gam*cos(rad(th))/(1000*9.8*r*0.001)*1000"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "rise height",
+       "expr": "2*gam*cos(rad(th))/(1000*9.8*r*0.001)*1000",
+       "unit": "mm",
+       "digits": 1
+      },
+      {
+       "label": "pressure jump under the meniscus",
+       "expr": "2*gam*cos(rad(th))/(r*0.001)",
+       "unit": "Pa",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Water ($\\gamma=0.072$ N/m, $\\theta=0$) in a glass tube of radius 0.2 mm. How high does it rise, in cm? Use $g=9.8$.",
+     "answer": 7.35,
+     "tol": 0.1,
+     "hint": "$h=2\\gamma/(\\rho g r)$ with $r=2\\times10^{-4}$ m.",
+     "explain": "$h=0.144/(1000\\times9.8\\times2\\times10^{-4})=0.144/1.96=0.0735$ m."
+    }
+   ]
+  },
+  {
+   "heading": "7. How to attack a fluids problem",
+   "body": "1. **Static or moving?** At rest use $p_0+\\rho gh$ and Archimedes. Moving use continuity first, then Bernoulli.\n2. **Pick two points** on the same streamline where you know most things, often the open surface and a jet, where the pressure is atmospheric.\n3. **Check the assumptions.** Bernoulli needs steady flow with no friction. Stokes needs $Re\\ll1$. Surface tension matters when the size is about a few millimetres or less; compare $\\gamma/r$ with $\\rho g r$.\n4. **Check the answer by scaling.** Drain time grows like $\\sqrt H$; capillary rise like $1/r$; terminal speed like $r^2$."
+  }
+ ],
+ "traps": [
+  "Using total depth instead of depth below the free surface in $\\rho g h$.",
+  "Forgetting buoyancy when finding the terminal velocity: it is $\\rho_s-\\rho_f$, not $\\rho_s$.",
+  "Using $2\\gamma/r$ for a soap bubble: it has two surfaces, so $4\\gamma/r$.",
+  "Applying Bernoulli between points on different streamlines in a flow with friction or across a pump.",
+  "Using Stokes' law for large or fast objects where the Reynolds number is big."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A crown weighs 10.0 N in air and 9.4 N when hung fully under water. Is it pure gold (19 300 kg/m³)?",
+   "solution": "No. Its density is about 16 700 kg/m³.",
+   "steps": [
+    "The weight loss is the buoyant force: $F_B=10.0-9.4=0.6$ N.",
+    "$F_B=\\rho_w V g$, and the weight is $W=\\rho_c V g$.",
+    "Divide: $\\rho_c/\\rho_w=W/F_B=10.0/0.6=16.7$.",
+    "So $\\rho_c\\approx16\\,700$ kg/m³, well below gold. Some lighter metal is mixed in."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A tank 1.25 m deep drains through a hole whose area is 1/100 of the tank's. How long until it is empty, and how long until it is half empty? Use $g=10$.",
+   "solution": "50 s to empty; about 14.6 s to lose half its depth.",
+   "steps": [
+    "$T=\\frac{A}{a}\\sqrt{2H/g}=100\\sqrt{2.5/10}=100\\times0.5=50$ s.",
+    "Since $\\sqrt h$ falls at a constant rate, the time to go from $H$ to $H/2$ is $T(1-1/\\sqrt2)$.",
+    "$50\\times0.293=14.6$ s. The second half of the depth takes the remaining 35 s."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Water flows at 2 m/s in a pipe that then narrows to half the area, at the same height. Find the pressure drop.",
+   "solution": "6000 Pa.",
+   "steps": [
+    "Continuity: $v_2=2v_1=4$ m/s.",
+    "Bernoulli at the same height: $p_1-p_2=\\tfrac12\\rho(v_2^2-v_1^2)$.",
+    "$=\\tfrac12\\times1000\\times(16-4)=6000$ Pa."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A steel ball (7800 kg/m³) of radius 1 mm falls through glycerol (1260 kg/m³, $\\eta=1.4$ Pa·s). Find its terminal velocity and check Stokes' law applies. Use $g=9.8$.",
+   "solution": "About 1.0 cm/s; $Re\\approx0.02$, so Stokes' law is fine.",
+   "steps": [
+    "$v_t=\\frac{2r^2(\\rho_s-\\rho_f)g}{9\\eta}=\\frac{2\\times10^{-6}\\times6540\\times9.8}{9\\times1.4}$.",
+    "Numerator $=0.128$, denominator $=12.6$, so $v_t\\approx0.0102$ m/s.",
+    "$Re=\\rho_f v d/\\eta=1260\\times0.0102\\times0.002/1.4\\approx0.018$, much less than 1."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Two soap bubbles of radii 1 cm and 2 cm ($\\gamma=0.025$ N/m) are joined by a thin tube. Which way does air flow, and what is the pressure difference at the start?",
+   "solution": "From the small bubble into the large one; 5 Pa.",
+   "steps": [
+    "Inside pressure above air: $\\Delta p=4\\gamma/r$.",
+    "Small: $4\\times0.025/0.01=10$ Pa. Large: $4\\times0.025/0.02=5$ Pa.",
+    "Air flows from high to low pressure, so the small bubble empties into the large one, and the difference is 5 Pa.",
+    "This is unstable: as the small one shrinks its pressure rises further, until it is only a cap on the tube with the same radius of curvature as the big bubble."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that a floating block of draft $d$ bobs with period $2\\pi\\sqrt{d/g}$, whatever its density.",
+   "solution": "The restoring force acts like a spring with $k=\\rho_f A g$, and the mass is $\\rho_f A d$.",
+   "steps": [
+    "At equilibrium the weight equals the buoyant force: $m g=\\rho_f A d g$, so $m=\\rho_f A d$.",
+    "Push down an extra $x$: the net upward force is $\\rho_f A g x$.",
+    "$m\\ddot x=-\\rho_f A g x$, so $\\omega^2=\\rho_f A g/(\\rho_f A d)=g/d$.",
+    "$T=2\\pi\\sqrt{d/g}$, the period of a pendulum of length $d$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How much extra pressure is there 5 m below the surface of a lake? Use $g=10$.",
+   "a": "50 kPa",
+   "hint": "$\\rho g h$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A hydraulic press has pistons of 2 cm² and 200 cm². You push the small one with 50 N. What force does the large one give?",
+   "a": "5000 N",
+   "hint": "Same pressure on both."
+  },
+  {
+   "level": "Foundation",
+   "q": "Water leaves a pipe of radius 2 cm at 1 m/s and enters one of radius 1 cm. What is its new speed?",
+   "a": "4 m/s",
+   "hint": "Area scales with $r^2$."
+  },
+  {
+   "level": "Core",
+   "q": "What percentage of an iceberg (917 kg/m³) is above sea water (1025 kg/m³)?",
+   "a": "About 10.5%",
+   "hint": "Fraction under water is $\\rho_{ice}/\\rho_{sea}$."
+  },
+  {
+   "level": "Core",
+   "q": "A hole is 0.8 m below the water surface of an open tank. How fast does the jet leave? Use $g=10$.",
+   "a": "4 m/s",
+   "hint": "$v=\\sqrt{2gh}$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the extra pressure inside a water drop of radius 0.5 mm?",
+   "a": "288 Pa",
+   "hint": "$2\\gamma/r$ with $\\gamma=0.072$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the extra pressure inside a soap bubble of radius 2 cm with $\\gamma=0.025$ N/m?",
+   "a": "5 Pa",
+   "hint": "Two surfaces: $4\\gamma/r$."
+  },
+  {
+   "level": "Advanced",
+   "q": "You double the radius of a small sphere sinking slowly through oil. By what factor does its terminal speed change?",
+   "a": "4 times faster",
+   "hint": "$v_t\\propto r^2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A block floats with 0.1 m under water. What is its bobbing period? Use $g=9.8$.",
+   "a": "About 0.63 s",
+   "hint": "$T=2\\pi\\sqrt{d/g}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A tank empties in 60 s from 2 m depth. How long would it take from 0.5 m depth with the same hole?",
+   "a": "30 s",
+   "hint": "$T\\propto\\sqrt H$."
+  }
+ ]
+}

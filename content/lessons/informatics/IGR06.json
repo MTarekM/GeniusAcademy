@@ -1,0 +1,496 @@
+{
+ "unit": "IGR06",
+ "title": "Greedy algorithms and exchange arguments",
+ "estimatedMinutes": 100,
+ "goals": [
+  "Tell a safe greedy choice from a tempting wrong one",
+  "Write an exchange-argument proof",
+  "Solve the classic scheduling problems with the right sort order",
+  "Design a sort comparator from a two-element swap",
+  "Find small counterexamples to a wrong greedy"
+ ],
+ "sections": [
+  {
+   "heading": "1. What makes an algorithm greedy",
+   "body": "A **greedy algorithm** builds its answer one piece at a time, always taking the choice that looks best right now, and never goes back.\n\nGreedy algorithms are short and fast, often just a sort and one loop, $O(n\\log n)$. The hard part is knowing that they are **correct**. Many natural greedy ideas are wrong, so in a contest you need either a proof or a quick search for a counterexample before you code.\n\nTwo properties make greedy work:\n\n1. **Greedy choice:** some optimal solution starts with the greedy choice.\n2. **Optimal substructure:** after making it, what is left is a smaller copy of the same problem."
+  },
+  {
+   "heading": "2. The exchange argument",
+   "body": "The standard way to prove a greedy choice is safe:\n\n1. Take **any** optimal solution $O$.\n2. If it does not agree with greedy, find the first place where it differs.\n3. **Swap** in the greedy choice and show the solution is still valid and no worse.\n4. Repeat: every optimal solution can be turned into the greedy one without getting worse, so greedy is optimal.\n\nThe key step is always a local swap of two neighbouring elements. Most of the time you only need to compare two orders, $a$ then $b$ against $b$ then $a$."
+  },
+  {
+   "heading": "3. Interval scheduling: earliest finish first",
+   "body": "**Problem.** Given $n$ meetings $[s_i,e_i)$, choose as many as possible with no two overlapping.\n\n**Greedy.** Sort by end time. Take a meeting whenever it starts at or after the end of the last one taken.\n\n**Proof.** Let $g_1$ be the meeting that ends first, and let $O$ be an optimal schedule whose first meeting is $o_1$. Since $g_1$ ends no later than $o_1$, replacing $o_1$ by $g_1$ cannot create an overlap with $o_2,o_3,\\dots$. So some optimal schedule starts with $g_1$, and the rest is the same problem on the meetings that start after $g_1$ ends.\n\nTempting wrong rules: *shortest first* fails on $[0,5),[4,6),[5,10)$ (the short one blocks two). *Earliest start* fails when the first meeting is very long.\n\n```\nsort(a.begin(), a.end(), [](auto x, auto y){ return x.e < y.e; });\nlong long last = LLONG_MIN; int cnt = 0;\nfor (auto [s, e] : a) if (s >= last) { cnt++; last = e; }\n```",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Earliest finish time first, on nine meetings. Step through and watch which ones are kept.",
+     "code": [
+      "sort intervals by end time",
+      "last = -infinity; chosen = []",
+      "for (s, e) in intervals:",
+      "  if s >= last:",
+      "    chosen.append((s, e)); last = e",
+      "print(len(chosen), chosen)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "intervals": "[1,3) [2,5) [4,7) [1,8) [5,9) [8,10) [9,11) [11,14) [13,16)"
+       },
+       "note": "Already sorted by end time."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "last": "-inf",
+        "chosen": "[]"
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 1,
+        "e": 3,
+        "last": "-inf",
+        "chosen": "[]"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 1,
+        "e": 3,
+        "last": "-inf",
+        "chosen": "[]"
+       },
+       "note": "Nothing chosen yet: it fits."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "s": 1,
+        "e": 3,
+        "last": 3,
+        "chosen": "[1,3)"
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 2,
+        "e": 5,
+        "last": 3,
+        "chosen": "[1,3)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 2,
+        "e": 5,
+        "last": 3,
+        "chosen": "[1,3)"
+       },
+       "note": "2 < 3: it overlaps the last chosen interval, skip."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 4,
+        "e": 7,
+        "last": 3,
+        "chosen": "[1,3)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 4,
+        "e": 7,
+        "last": 3,
+        "chosen": "[1,3)"
+       },
+       "note": "4 ≥ 3: it fits."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "s": 4,
+        "e": 7,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 1,
+        "e": 8,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 1,
+        "e": 8,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       },
+       "note": "1 < 7: it overlaps the last chosen interval, skip."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 5,
+        "e": 9,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 5,
+        "e": 9,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       },
+       "note": "5 < 7: it overlaps the last chosen interval, skip."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 8,
+        "e": 10,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 8,
+        "e": 10,
+        "last": 7,
+        "chosen": "[1,3) [4,7)"
+       },
+       "note": "8 ≥ 7: it fits."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "s": 8,
+        "e": 10,
+        "last": 10,
+        "chosen": "[1,3) [4,7) [8,10)"
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 9,
+        "e": 11,
+        "last": 10,
+        "chosen": "[1,3) [4,7) [8,10)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 9,
+        "e": 11,
+        "last": 10,
+        "chosen": "[1,3) [4,7) [8,10)"
+       },
+       "note": "9 < 10: it overlaps the last chosen interval, skip."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 11,
+        "e": 14,
+        "last": 10,
+        "chosen": "[1,3) [4,7) [8,10)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 11,
+        "e": 14,
+        "last": 10,
+        "chosen": "[1,3) [4,7) [8,10)"
+       },
+       "note": "11 ≥ 10: it fits."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "s": 11,
+        "e": 14,
+        "last": 14,
+        "chosen": "[1,3) [4,7) [8,10) [11,14)"
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "s": 13,
+        "e": 16,
+        "last": 14,
+        "chosen": "[1,3) [4,7) [8,10) [11,14)"
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "s": 13,
+        "e": 16,
+        "last": 14,
+        "chosen": "[1,3) [4,7) [8,10) [11,14)"
+       },
+       "note": "13 < 14: it overlaps the last chosen interval, skip."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "chosen": "[1,3) [4,7) [8,10) [11,14)"
+       },
+       "out": "4 [1,3) [4,7) [8,10) [11,14)",
+       "note": "Four meetings, and the exchange argument proves no schedule has more."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Scheduling on one machine",
+   "body": "Jobs have lengths $t_i$ and run one after another.\n\n**Minimise the sum of finishing times.** Run the **shortest job first**. Swap test: if $a$ and $b$ are next to each other, putting $a$ first adds $t_a$ to $b$'s finishing time; putting $b$ first adds $t_b$ to $a$'s. All other jobs are unaffected. So $a$ goes first exactly when $t_a<t_b$.\n\n**Weights (Smith's rule).** If job $i$ has weight $w_i$ and you minimise $\\sum w_iC_i$, the swap gives: $a$ first costs $w_bt_a$ extra, $b$ first costs $w_at_b$. So $a$ goes first when $t_a/w_a<t_b/w_b$. Sort by the ratio $t/w$.\n\n**Minimise the largest lateness.** Each job has a deadline $d_i$; lateness is $\\max(0,C_i-d_i)$. Sort by **earliest deadline**. If two neighbours are out of order ($d_a>d_b$ but $a$ first), swapping them never makes the worse of the two later than before.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Jobs take 3, 1 and 2 minutes. In the best order, what is the sum of their finishing times?",
+     "answer": 10,
+     "tol": 0,
+     "hint": "Shortest first: 1, 2, 3.",
+     "explain": "Finishing times 1, 3, 6, total 10. The worst order (3, 2, 1) gives 3 + 5 + 6 = 14."
+    }
+   ]
+  },
+  {
+   "heading": "5. Sorting with a custom comparator",
+   "body": "Many problems ask for the best **order** of items, where the cost of an order comes from pairs of neighbours. Do the swap test on two neighbours $a,b$ and turn the result into a comparator.\n\n**Largest number from pieces.** Given strings of digits like 9, 34, 3, 30, 5, join them to make the largest number. Compare by concatenation: $a$ goes before $b$ when $a+b>b+a$ as strings. Result: 9 5 34 3 30, giving 9534330.\n\n**Warning.** A comparator must be a strict weak order (if $a<b$ and $b<c$ then $a<c$). Concatenation order and ratio order have this property; check it for your own rule. A comparator that is not transitive can crash `std::sort` or give a wrong order.\n\nFor ratios, compare $t_a w_b<t_b w_a$ with integers instead of dividing, to avoid floating-point errors.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Pieces 3, 30 and 34. Which order makes the largest number?",
+     "choices": [
+      "3 30 34",
+      "34 3 30",
+      "30 34 3",
+      "34 30 3"
+     ],
+     "answer": 1,
+     "explain": "343 > 334 puts 34 before 3, and 330 > 303 puts 3 before 30: 34330."
+    }
+   ]
+  },
+  {
+   "heading": "6. When greedy fails, and how to check fast",
+   "body": "Coin change with coins 1, 5, 10, 25 works greedily, but with coins 1, 3, 4 and amount 6 greedy gives 4 + 1 + 1 while 3 + 3 is better. Those coin systems need dynamic programming.\n\n**How to test a greedy idea in a contest:**\n\n1. Write the greedy and a brute force (try all orders or all subsets) for tiny inputs, $n\\le8$.\n2. Compare them on thousands of random tiny cases.\n3. If they disagree, print the smallest failing case: it usually shows you why greedy is wrong.\n\nThis takes ten minutes and saves hours of debugging a wrong idea.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "dp",
+     "caption": "Coins 1, 3 and 4, amount 6. Greedy takes 4 + 1 + 1 (three coins); the DP table finds 3 + 3 (two coins).",
+     "problem": "coin-change",
+     "coins": [
+      1,
+      3,
+      4
+     ],
+     "amount": 6,
+     "mode": "min"
+    }
+   ]
+  },
+  {
+   "heading": "7. Greedy on graphs",
+   "body": "Two famous graph algorithms are greedy and are proved by exchange.\n\n- **Kruskal's minimum spanning tree:** sort edges by weight; add an edge if it joins two different components. Cut property: the lightest edge across any cut is in some minimum spanning tree, because swapping it in for a heavier edge crossing the same cut cannot cost more.\n- **Dijkstra's shortest paths:** repeatedly settle the unsettled vertex with the smallest distance. With non-negative edges no later path can beat it.\n\nBoth fail without their conditions: Dijkstra with negative edges, and a greedy that adds the lightest edge *at a vertex* instead of across a cut.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Kruskal's algorithm: always take the cheapest edge that does not close a cycle. Its correctness is an exchange argument.",
+     "algo": "kruskal",
+     "graph": {
+      "n": 6,
+      "edges": [
+       [
+        0,
+        1,
+        4
+       ],
+       [
+        0,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        1
+       ],
+       [
+        1,
+        3,
+        2
+       ],
+       [
+        2,
+        3,
+        4
+       ],
+       [
+        3,
+        4,
+        2
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        3,
+        5,
+        5
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Trusting a greedy rule because it works on the sample: always try to break it with a tiny case or a brute force.",
+  "Sorting intervals by length or by start time for maximum non-overlapping meetings.",
+  "Dividing to compare ratios: cross-multiply with 64-bit integers.",
+  "Writing a comparator that is not transitive, or that returns true for equal items.",
+  "Using greedy coin change for any coin set."
+ ],
+ "examples": [
+  {
+   "level": "Core",
+   "prompt": "Meetings [1,4), [2,3), [3,6), [5,7), [6,8). How many can one room hold, and which?",
+   "solution": "3: [2,3), [3,6), [6,8).",
+   "steps": [
+    "Sort by end: [2,3), [1,4), [3,6), [5,7), [6,8).",
+    "Take [2,3), last = 3. Skip [1,4) since 1 < 3.",
+    "Take [3,6), last = 6. Skip [5,7). Take [6,8).",
+    "Three meetings."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Jobs (length, weight): A (3, 1), B (2, 4), C (4, 2). Order them to minimise $\\sum w_iC_i$.",
+   "solution": "B, C, A with total 29.",
+   "steps": [
+    "Ratios $t/w$: A = 3, B = 0.5, C = 2.",
+    "Sort increasing: B, C, A.",
+    "Finishing times 2, 6, 9; weighted sum $4\\times2+2\\times6+1\\times9=8+12+9=29$.",
+    "Check another order, B A C: times 2, 5, 9, sum $8+5+18=31$, worse."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that earliest deadline first minimises the maximum lateness.",
+   "solution": "Swapping an inverted neighbouring pair never increases the maximum lateness.",
+   "steps": [
+    "Suppose an optimal order has neighbours $a$ then $b$ with $d_a>d_b$, finishing at $C-t_b$ and $C$.",
+    "After swapping, $b$ finishes earlier, so its lateness does not grow.",
+    "$a$ now finishes at $C$, with lateness $C-d_a<C-d_b$, which was $b$'s lateness before.",
+    "So the larger of the two latenesses does not grow, and others are unchanged. Repeat until sorted by deadline."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$n$ cows each have weight $w_i$ and strength $s_i$ and stand in one tower. A cow's risk is the total weight above it minus its strength. Order them to minimise the largest risk.",
+   "solution": "Sort by $w_i+s_i$, with the largest sum at the bottom.",
+   "steps": [
+    "Look at two neighbours, $a$ above $b$, with weight $W$ above both.",
+    "Risks: $a$: $W-s_a$; $b$: $W+w_a-s_b$.",
+    "Swapped: $b$: $W-s_b$; $a$: $W+w_b-s_a$.",
+    "The worst is smaller with $a$ on top exactly when $w_a+s_a<w_b+s_b$ (compare $W+w_a-s_b$ with $W+w_b-s_a$).",
+    "So sort by $w+s$ increasing from top to bottom."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the running time of interval scheduling by earliest finish time?",
+   "a": "O(n log n), for the sort",
+   "hint": "The loop is linear."
+  },
+  {
+   "level": "Foundation",
+   "q": "Give a set of meetings where taking the shortest one first is wrong.",
+   "a": "[0,5), [4,6), [5,10): shortest is [4,6), which blocks both others; the best is 2",
+   "hint": "Make the short one overlap two long ones."
+  },
+  {
+   "level": "Core",
+   "q": "Jobs take 5, 2, 8 and 1 minutes. What is the smallest possible sum of finishing times?",
+   "a": "1+3+8+16 = 28",
+   "hint": "Shortest first."
+  },
+  {
+   "level": "Core",
+   "q": "Pieces 9, 34, 3, 30, 5. What is the largest number you can make?",
+   "a": "9534330",
+   "hint": "Compare a+b with b+a."
+  },
+  {
+   "level": "Core",
+   "q": "With coins 1, 6 and 10, find an amount where greedy is not optimal.",
+   "a": "12: greedy 10+1+1 (3 coins), better 6+6 (2 coins)",
+   "hint": "Try amounts just above 10."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why compare $t_a w_b<t_b w_a$ instead of $t_a/w_a<t_b/w_b$?",
+   "a": "Integer comparison avoids rounding errors and division",
+   "hint": "Floating point."
+  },
+  {
+   "level": "Advanced",
+   "q": "Fractional knapsack: items can be cut. Which greedy is optimal?",
+   "a": "Take items in decreasing value per weight, cutting the last one",
+   "hint": "Exchange a little of a worse item for a better one."
+  },
+  {
+   "level": "Advanced",
+   "q": "Does sorting by value per weight solve the 0/1 knapsack (no cutting)?",
+   "a": "No; for example capacity 10, items (weight 6, value 7) and two of (weight 5, value 5): greedy takes 7, best is 10",
+   "hint": "Try leaving space unused."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Points on a line; place the fewest unit-length segments to cover all of them. Describe the greedy.",
+   "a": "Sort points; put a segment starting at the leftmost uncovered point; repeat",
+   "hint": "The leftmost point must be covered by some segment; push that segment right as far as possible."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Each task has a deadline and a profit and takes one day. Which tasks to do to maximise profit?",
+   "a": "Sort by profit decreasing; put each task in the latest free day before its deadline (use a DSU or set)",
+   "hint": "A high-profit task should take the latest slot it can, leaving earlier slots free."
+  }
+ ]
+}

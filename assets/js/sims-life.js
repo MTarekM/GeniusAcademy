@@ -364,6 +364,8 @@
   /* ======================= 4. Enzyme kinetics ======================= */
   const INHIB = ["none", "competitive", "noncompetitive", "uncompetitive", "mixed"];
   // alpha multiplies Km (binding to E), alpha' multiplies [S] term (binding to ES). Mixed: Ki' = alpha·Ki.
+  // The inhibitor type is "inhibitor" in a lesson block, whose own "type" is "widget"; a bare config may still use "type".
+  function inhibOf(b) { return b.inhibitor || (b.type && b.type !== "widget" ? b.type : "competitive"); }
   function enzymeFactors(c) {
     const I = c.type === "none" ? 0 : Math.max(0, num(c.I, 0)), Ki = Math.max(1e-9, num(c.Ki, 1)), al = Math.max(1e-9, num(c.alpha, 4));
     let a = 1, a2 = 1;
@@ -374,7 +376,7 @@
 
   function enzymeWidget(stage, b) {
     const errs = S.checkers.enzyme(b); if (errs.length) { fail(stage, "This enzyme widget could not start: " + errs.join("; ")); return; }
-    const c = {Vmax: num(b.Vmax, 10), Km: num(b.Km, 2), I: num(b.I, 0), Ki: num(b.Ki, 1), alpha: num(b.alpha, 4), type: b.type || "competitive", S: num(b.S, num(b.Km, 2))};
+    const c = {Vmax: num(b.Vmax, 10), Km: num(b.Km, 2), I: num(b.I, 0), Ki: num(b.Ki, 1), alpha: num(b.alpha, 4), type: inhibOf(b), S: num(b.S, num(b.Km, 2))};
     const Smax = num(b.Smax, 10 * c.Km), wrap = h("div", "sim", stage), views = h("div", "sim-views en-views", wrap), ctrl = h("div", "sim-ctrl", wrap), read = h("div", "sim-read", wrap), note = h("div", "sim-note", wrap);
     const vMaxSl = num(b.VmaxMax, Math.max(20, 2 * c.Vmax)), kmMaxSl = num(b.KmMax, Math.max(10, 3 * c.Km));
     slider(ctrl, "Vmax", 0.5, vMaxSl, vMaxSl / 100, c.Vmax, "µM/s", v => { c.Vmax = v; draw(); }, 2);
@@ -412,7 +414,7 @@
     }
     draw();
   }
-  S.checkers.enzyme = b => { const e = []; if (b.type !== undefined && !INHIB.includes(b.type)) e.push(`type must be one of ${INHIB.join(", ")}`);
+  S.checkers.enzyme = b => { const e = []; const it = b.inhibitor !== undefined ? b.inhibitor : (b.type === "widget" ? undefined : b.type); if (it !== undefined && !INHIB.includes(it)) e.push(`inhibitor must be one of ${INHIB.join(", ")}`);
     for (const k of ["Vmax", "Km", "Ki", "alpha"]) if (b[k] !== undefined && !(typeof b[k] === "number" && b[k] > 0)) e.push(`${k} must be a positive number`);
     for (const k of ["I", "S", "Smax"]) if (b[k] !== undefined && !(typeof b[k] === "number" && b[k] >= 0)) e.push(`${k} must be a number ≥ 0`);
     if (!e.length) { const c = {Vmax: num(b.Vmax, 10), Km: num(b.Km, 2), I: num(b.I, 0), Ki: num(b.Ki, 1), alpha: num(b.alpha, 4), type: b.type || "competitive"}; if (!Number.isFinite(rate(c, c.Km))) e.push("rate is not finite"); } return e; };
