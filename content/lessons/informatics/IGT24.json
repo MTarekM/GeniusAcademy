@@ -1,0 +1,369 @@
+{
+ "unit": "IGT24",
+ "title": "Tree DP: diameter, centre and rerooting",
+ "estimatedMinutes": 100,
+ "goals": [
+  "Find a tree's diameter with two BFS runs and explain why it works",
+  "Find the diameter of a weighted tree with one DFS",
+  "Find the centre of a tree",
+  "Write subtree DP for sizes, depths and sums",
+  "Use rerooting to answer a question for every possible root in O(n)"
+ ],
+ "sections": [
+  {
+   "heading": "1. Trees and why DP works on them",
+   "body": "A tree with $n$ nodes has $n-1$ edges and exactly one path between any two nodes. Root it anywhere and every node has one parent and a **subtree** of descendants.\n\nSubtrees of different children do not overlap, so a value for a node can be built from the values of its children: that is **tree DP**. Compute it in **post-order** (children before parent). In C++, use an explicit stack or BFS order for deep trees, since recursion with $n=2\\times10^5$ can overflow the stack."
+  },
+  {
+   "heading": "2. The diameter by two searches",
+   "body": "The **diameter** is the length of the longest path between two nodes.\n\n**Algorithm.** BFS from any node $s$; let $u$ be the farthest node. BFS from $u$; let $v$ be the farthest. Then $\\text{dist}(u,v)$ is the diameter.\n\n**Why.** Let $a$–$b$ be a longest path. Suppose the farthest node $u$ from $s$ were not an end of any longest path. Following the paths from $s$ to $u$ and to $a$, $b$, you can always build a path from $u$ to $a$ or $b$ at least as long as $a$–$b$, which is a contradiction. (The full case check uses that the paths meet at one point.) This only works with **non-negative** edge weights.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Breadth-first search from node 0. The last node reached is an end of a longest path; a second BFS from it finds the diameter.",
+     "algo": "bfs",
+     "graph": {
+      "n": 8,
+      "edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        0,
+        7
+       ]
+      ],
+      "start": 0
+     }
+    },
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "The second BFS, from node 6. The farthest node, 7, is 5 edges away: that is the diameter.",
+     "algo": "bfs",
+     "graph": {
+      "n": 8,
+      "edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        0,
+        7
+       ]
+      ],
+      "start": 6
+     }
+    },
+    {
+     "type": "check",
+     "q": "How many edges long is the diameter of the tree in the widgets?",
+     "answer": 5,
+     "tol": 0,
+     "hint": "Read the largest distance in the second BFS.",
+     "explain": "The farthest node from 6 is 7, at distance 5."
+    }
+   ]
+  },
+  {
+   "heading": "3. Diameter by DP (works with weights)",
+   "body": "Root the tree. For each node $u$ let $h(u)$ be the longest downward path from $u$. Then\n\n$$h(u)=\\max_{c}\\big(h(c)+w(u,c)\\big).$$\n\nThe longest path whose **highest** node is $u$ goes down into its two best children, so\n\n$$\\text{diam}=\\max_u\\big(\\text{best}_1(u)+\\text{best}_2(u)\\big),$$\n\nwhere $\\text{best}_1,\\text{best}_2$ are the two largest values of $h(c)+w(u,c)$ (0 if missing).\n\n```\nlong long diam = 0;\nlong long dfs(int u, int p) {\n  long long b1 = 0, b2 = 0;\n  for (auto [c, w] : g[u]) if (c != p) {\n    long long x = dfs(c, u) + w;\n    if (x > b1) { b2 = b1; b1 = x; } else if (x > b2) b2 = x;\n  }\n  diam = max(diam, b1 + b2);\n  return b1;\n}\n```"
+  },
+  {
+   "heading": "4. The centre",
+   "body": "The **eccentricity** of a node is its distance to the farthest node. The **centre** is the node (or the two neighbouring nodes) with the smallest eccentricity, and that value is the **radius**.\n\nThe centre is always the middle of any diameter path: with diameter $D$, the radius is $\\lceil D/2\\rceil$. So find the path $u\\to v$ from section 2 (keep parents in the second BFS) and walk $\\lfloor D/2\\rfloor$ steps from $v$.\n\nAnother way: repeatedly delete all leaves at once. The last one or two nodes left are the centre."
+  },
+  {
+   "heading": "5. Rerooting",
+   "body": "Some questions ask for an answer **for every root**: for example, the sum of distances from each node to all others. Running a BFS from each node is $O(n^2)$.\n\n**Rerooting** does it in two passes.\n\n1. Root at 0. In post-order compute $sz(u)$ and $down(u)=\\sum_{c}(down(c)+sz(c))$, the sum of distances from $u$ to the nodes of its subtree. Then $ans(0)=down(0)$.\n2. In pre-order, move the root from a parent $p$ to its child $u$. The $sz(u)$ nodes in $u$'s subtree get one step closer and the other $n-sz(u)$ get one step farther:\n\n$$ans(u)=ans(p)-sz(u)+\\big(n-sz(u)\\big).$$\n\nThe same idea works whenever you can **remove a child's contribution** from the parent's answer and **add the parent side** to the child's. For max-type answers (like eccentricity) keep the best two children, as in section 3, so that removing one child still leaves the best of the others.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Rerooting: the sum of distances from every node, found in two passes instead of n searches.",
+     "code": [
+      "dfs from root 0: sz[u] = subtree size, down[u] = sum of distances inside the subtree",
+      "ans[0] = down[0]",
+      "for u in preorder, u != 0:",
+      "  ans[u] = ans[parent] - sz[u] + (n - sz[u])",
+      "print(ans)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "sz": "[8, 6, 1, 4, 1, 2, 1, 1]",
+        "down": "[16, 9, 0, 4, 0, 1, 0, 0]"
+       },
+       "note": "One pass from the leaves up."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "ans[0]": 16
+       },
+       "note": "Distances from the root are known after the first pass."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 7,
+        "parent": 0,
+        "ans[parent]": 16,
+        "sz[u]": 1
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 7,
+        "ans[u]": 22
+       },
+       "note": "Moving the root from 0 to 7: 1 nodes get 1 closer, 7 get 1 farther. 16 − 1 + 7 = 22."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 1,
+        "parent": 0,
+        "ans[parent]": 16,
+        "sz[u]": 6
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 1,
+        "ans[u]": 12
+       },
+       "note": "Moving the root from 0 to 1: 6 nodes get 1 closer, 2 get 1 farther. 16 − 6 + 2 = 12."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 3,
+        "parent": 1,
+        "ans[parent]": 12,
+        "sz[u]": 4
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 3,
+        "ans[u]": 12
+       },
+       "note": "Moving the root from 1 to 3: 4 nodes get 1 closer, 4 get 1 farther. 12 − 4 + 4 = 12."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 5,
+        "parent": 3,
+        "ans[parent]": 12,
+        "sz[u]": 2
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 5,
+        "ans[u]": 16
+       },
+       "note": "Moving the root from 3 to 5: 2 nodes get 1 closer, 6 get 1 farther. 12 − 2 + 6 = 16."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 6,
+        "parent": 5,
+        "ans[parent]": 16,
+        "sz[u]": 1
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 6,
+        "ans[u]": 22
+       },
+       "note": "Moving the root from 5 to 6: 1 nodes get 1 closer, 7 get 1 farther. 16 − 1 + 7 = 22."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 4,
+        "parent": 3,
+        "ans[parent]": 12,
+        "sz[u]": 1
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 4,
+        "ans[u]": 18
+       },
+       "note": "Moving the root from 3 to 4: 1 nodes get 1 closer, 7 get 1 farther. 12 − 1 + 7 = 18."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "u": 2,
+        "parent": 1,
+        "ans[parent]": 12,
+        "sz[u]": 1
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "u": 2,
+        "ans[u]": 18
+       },
+       "note": "Moving the root from 1 to 2: 1 nodes get 1 closer, 7 get 1 farther. 12 − 1 + 7 = 18."
+      },
+      {
+       "line": 4,
+       "vars": {},
+       "out": "16 12 18 12 18 16 22 22"
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the trace, which nodes have the smallest sum of distances?",
+     "choices": [
+      "0",
+      "1 and 3",
+      "2 and 4",
+      "6 and 7"
+     ],
+     "answer": 1,
+     "explain": "The sums are [16, 12, 18, 12, 18, 16, 22, 22]. Nodes 1 and 3 tie at 12: either is the best place for a shared facility, and both are centroids of the tree."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Recursing to depth $2\\times10^5$ in C++ without raising the stack: use an iterative order.",
+  "Using double BFS with negative edge weights.",
+  "Forgetting the node itself can be the top of the longest path with only one child (best2 = 0).",
+  "In rerooting for max-type answers, removing the child that gave the maximum without keeping the second best."
+ ],
+ "examples": [
+  {
+   "level": "Core",
+   "prompt": "A path of 5 nodes 1-2-3-4-5. Find the diameter, the centre and the radius.",
+   "solution": "Diameter 4, centre node 3, radius 2.",
+   "steps": [
+    "The longest path is from 1 to 5: 4 edges.",
+    "The middle of that path is node 3.",
+    "Its farthest node is 2 edges away, and $\\lceil 4/2\\rceil=2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Check the rerooting formula on the tree above for the edge from 0 to 1.",
+   "solution": "ans(1) = 16 − 6 + 2 = 12.",
+   "steps": [
+    "From root 0, the sum of distances is 16.",
+    "Node 1's subtree has 6 nodes; they each get 1 closer when the root moves to 1.",
+    "The other 2 nodes get 1 farther.",
+    "So ans(1) = 16 − 6 + 2 = 12, matching a direct BFS from 1."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For every node, find its eccentricity (distance to the farthest node) in O(n).",
+   "solution": "Each node's farthest node is an end of the diameter: ecc(x) = max(dist(u, x), dist(v, x)).",
+   "steps": [
+    "Find a diameter u–v with two BFS runs.",
+    "Run one more BFS from v (you already have distances from u).",
+    "For every x, the farthest node is u or v, so ecc(x) = max(du[x], dv[x]).",
+    "Total: three BFS runs, O(n). Rerooting with best-two values also works."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many edges does a tree with 100 nodes have?",
+   "a": "99",
+   "hint": "n − 1."
+  },
+  {
+   "level": "Core",
+   "q": "A star has one centre joined to 6 leaves. What is its diameter and its centre?",
+   "a": "Diameter 2, centre is the middle node",
+   "hint": "Leaf to leaf goes through the middle."
+  },
+  {
+   "level": "Core",
+   "q": "Why must the second BFS start from the farthest node of the first, not from any node?",
+   "a": "Only the farthest node is guaranteed to be an end of a longest path",
+   "hint": "Try a path starting in its middle."
+  },
+  {
+   "level": "Advanced",
+   "q": "In the DP for the weighted diameter, what do you return from dfs(u)?",
+   "a": "The longest downward path from u, best1",
+   "hint": "The parent adds the edge weight."
+  },
+  {
+   "level": "Advanced",
+   "q": "How does sz change the sum of distances when the root moves from p to its child u?",
+   "a": "It drops by sz[u] and rises by n − sz[u]",
+   "hint": "Who gets closer, who gets farther?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the node that minimises the sum of distances to all others in a tree with 10⁵ nodes. Which algorithm and complexity?",
+   "a": "Rerooting, O(n); the answer is a centroid of the tree",
+   "hint": "Section 5."
+  }
+ ]
+}
