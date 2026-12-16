@@ -1,6 +1,15 @@
 // Checks the mock olympiads: every listed paper exists, problems are numbered,
 // answer keys have the right shape, solutions and marking schemes are complete.
 import fs from "node:fs";
+import { createRequire } from "node:module";
+const Chess = createRequire(import.meta.url)("../assets/js/chess-rules.js");
+// Mate search on the site's own rules engine, used to prove every chess answer.
+const isMate = g => g.inCheck() && g._legal().length === 0;
+const canMate = (g, n) => { for (const m of g._legal()) { const u = g._make(m); const ok = isMate(g) || (n > 1 && allLose(g, n - 1)); g._unmake(u); if (ok) return true; } return false; };
+const allLose = (g, n) => { const rs = g._legal(); if (!rs.length) return false; for (const r of rs) { const u = g._make(r); const ok = canMate(g, n); g._unmake(u); if (!ok) return false; } return true; };
+const mateKeys = (fen, n) => { const g = new Chess.Game(fen), L = g._legal(), out = [];
+  for (const m of L) { const u = g._make(m); const ok = isMate(g) || (n > 1 && allLose(g, n - 1)); g._unmake(u); if (ok) out.push(g._decorate(m, L).uci); }
+  return out; };
 const read = f => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
 const errors = [];
 const index = read("content/mocks/index.v1.json");
@@ -41,6 +50,17 @@ for (const c of index.competitions) {
         const max = p.scoring.max_per_problem;
         const tot = (q.rubric || []).reduce((t, r) => t + r.points, 0);
         if (p.scoring.mode !== "rubric" || tot !== max) errors.push(`${id}: rubric points ${tot} must equal ${max}`);
+      } else if (q.type === "move") {
+        try {
+          const g = new Chess.Game(q.fen), flip = q.fen.split(" "); flip[1] = flip[1] === "w" ? "b" : "w";
+          if (new Chess.Game(flip.join(" ")).inCheck()) errors.push(`${id}: side not to move is in check`);
+          const n = q.mate_in, keys = mateKeys(q.fen, n).sort();
+          const acc = (q.accept || [q.answer]).map(a => { const m = new Chess.Game(q.fen).find(a); return m ? m.uci : "?" + a; }).sort();
+          if (!g.find(q.answer)) errors.push(`${id}: answer ${q.answer} is not a legal move`);
+          if (acc.join() !== keys.join()) errors.push(`${id}: accepted moves ${acc} but moves that mate in ${n} are ${keys}`);
+          for (let k = 1; k < n; k++) if (canMate(new Chess.Game(q.fen), k)) errors.push(`${id}: also mates in ${k}`);
+          if (q.points !== n) errors.push(`${id}: points should equal mate_in`);
+        } catch (e) { errors.push(`${id}: chess check failed: ${e.message}`); }
       } else if (!["numeric", "short"].includes(q.type)) errors.push(`${id}: unknown type ${q.type}`);
       if (q.type !== "proof" && p.scoring.mode !== "per_item") errors.push(`${id}: answer item in a rubric paper`);
     }
