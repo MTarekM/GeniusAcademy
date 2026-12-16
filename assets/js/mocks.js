@@ -44,11 +44,20 @@
 
   /* ---------- scoring ---------- */
   const normInt = v => { const t = String(v ?? "").trim(); return /^\d{1,3}$/.test(t) ? String(+t) : null; };
+  // Chess answers: a first move typed as SAN ("Qh7", "qh7", "Nxf7+") or UCI ("h5h7"), read on the site's rules engine.
+  const readMove = (p, a) => {
+    const R = window.GAChessRules; if (!R || a == null) return null;
+    const t = String(a).trim(); if (!t) return null;
+    for (const x of [t, t[0].toUpperCase() + t.slice(1)]) { const m = new R.Game(p.fen).find(x); if (m) return m; }
+    return null;
+  };
+  const acceptUci = p => (p.accept || [p.answer]).map(x => { const m = window.GAChessRules && new window.GAChessRules.Game(p.fen).find(x); return m ? m.uci : null; }).filter(Boolean);
   const verdict = (p, a) => {
     if (p.type === "proof") return "self";
     if (a == null || String(a).trim() === "") return "blank";
     if (p.type === "mc") return a === p.answer ? "correct" : "wrong";
     if (p.type === "integer") { const x = normInt(a); return x !== null && x === String(+p.answer) ? "correct" : "wrong"; }
+    if (p.type === "move") { const m = readMove(p, a); return m && acceptUci(p).includes(m.uci) ? "correct" : "wrong"; }
     if (p.type === "numeric") { const x = parseFloat(String(a).replace(",", ".")); return Number.isFinite(x) && Math.abs(x - p.answer) <= (p.tolerance ?? 1e-9) * Math.max(1, Math.abs(p.answer)) ? "correct" : "wrong"; }
     const ok = [p.answer, ...(p.accept || [])].map(x => String(x).trim().toLowerCase().replace(/\s+/g, ""));
     return ok.includes(String(a).trim().toLowerCase().replace(/\s+/g, "")) ? "correct" : "wrong";
@@ -85,7 +94,7 @@
       (s.check ? '<div class="mk-check"><b>Check.</b> ' + rich(s.check) + "</div>" : "") +
       (s.trap ? '<div class="mk-trap"><b>Common trap.</b> ' + rich(s.trap) + "</div>" : "") + "</details>";
   };
-  const statement = p => '<div class="mk-stmt">' + rich(p.statement) + "</div>" +
+  const statement = p => (p.fen ? '<div class="mk-board" data-n="' + p.n + '"></div>' : "") + '<div class="mk-stmt">' + rich(p.statement) + "</div>" +
     (p.type === "mc" ? '<ol class="mk-choices" type="A">' + p.choices.map((c, i) => '<li><b>(' + LETTERS[i] + ")</b> " + esc(c) + "</li>").join("") + "</ol>" : "");
 
   /* ---------- list view ---------- */
@@ -149,12 +158,34 @@
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 
+  // Draw each position. In the exam a tap on a piece then a square fills in the move; in the review an arrow shows the key move.
+  function boards(root, paper, onPick, review) {
+    const C = window.GAChess, R = window.GAChessRules;
+    root.querySelectorAll(".mk-board").forEach(h => {
+      const p = problem(paper, +h.dataset.n), orientation = p.fen.split(" ")[1] === "b" ? "black" : "white";
+      if (!C || !R) { h.innerHTML = '<p class="muted small">Position (FEN): ' + esc(p.fen) + "</p>"; return; }
+      const key = review ? acceptUci(p).slice(0, 1) : [];
+      try { C.render(h, p.fen, { orientation, arrows: key }); } catch (e) { h.innerHTML = '<p class="muted small">Position (FEN): ' + esc(p.fen) + "</p>"; return; }
+      if (!onPick) return;
+      let sel = null;
+      const clear = () => h.querySelectorAll(".gac-sq.sel,.gac-sq.tgt").forEach(d => d.classList.remove("sel", "tgt"));
+      h.addEventListener("click", e => {
+        const d = e.target.closest(".gac-sq"); if (!d) return;
+        const sq = d.dataset.sq, g = new R.Game(p.fen);
+        if (sel && sel !== sq) { const m = g.find({ from: sel, to: sq, promotion: "q" }); if (m) { clear(); sel = null; onPick(p.n, m.san); return; } }
+        clear(); const ms = sel === sq ? [] : g.moves({ square: sq }); sel = ms.length ? sq : null;
+        if (sel) { d.classList.add("sel"); ms.forEach(m => { const t = h.querySelector('.gac-sq[data-sq="' + m.to + '"]'); if (t) t.classList.add("tgt"); }); }
+      });
+    });
+  }
+
   function examView(root, comp, paper, att) {
     const ss = sessionsOf(paper), sess = ss[att.session], nums = sess.problems;
     const answerUI = p => {
       const a = att.answers[p.n];
       if (p.type === "mc") return '<div class="mk-mc" role="radiogroup" aria-label="Answer to problem ' + p.n + '">' + LETTERS.slice(0, p.choices.length).map(L => '<button type="button" class="mk-opt' + (a === L ? " on" : "") + '" data-n="' + p.n + '" data-l="' + L + '" aria-pressed="' + (a === L) + '">' + L + "</button>").join("") + '<span class="muted small">Tap again to leave it blank.</span></div>';
       if (p.type === "proof") return '<label class="mk-lab">Your working and proof notes (only you see these; mark them after the time is up)<textarea class="mk-notes" rows="6" data-n="' + p.n + '">' + esc(a || "") + "</textarea></label>";
+      if (p.type === "move") return '<label class="mk-lab">Your first move, for example Qh7 or Nxf7 (or tap a piece, then its square) <input class="mk-int mk-move" data-n="' + p.n + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(a || "") + '"></label><p class="muted small mk-mvnote" id="mk-mv' + p.n + '"></p>';
       if (p.type === "integer") return '<label class="mk-lab">Answer (a whole number from 0 to 999) <input class="mk-int" inputmode="numeric" maxlength="3" data-n="' + p.n + '" value="' + esc(a || "") + '"></label>';
       return '<label class="mk-lab">Answer <input class="mk-int" data-n="' + p.n + '" value="' + esc(a || "") + '"></label>';
     };
@@ -170,6 +201,10 @@
       root.querySelectorAll('.mk-opt[data-n="' + n + '"]').forEach(x => { const on = x.dataset.l === att.answers[n]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); dots();
     });
     root.querySelectorAll(".mk-int,.mk-notes").forEach(i => i.oninput = () => { att.answers[+i.dataset.n] = i.value; save(); dots(); });
+    const moveNote = n => { const p = problem(paper, n), el = $("#mk-mv" + n, root), a = att.answers[n]; if (!el) return;
+      const m = readMove(p, a); el.textContent = a && String(a).trim() ? (m ? "Reads as " + m.san + "." : "Not a legal move in this position yet.") : ""; };
+    root.querySelectorAll(".mk-move").forEach(i => { i.addEventListener("input", () => moveNote(+i.dataset.n)); moveNote(+i.dataset.n); });
+    boards(root, paper, (n, san) => { const i = root.querySelector('.mk-move[data-n="' + n + '"]'); if (!i) return; i.value = san; att.answers[n] = san; save(); dots(); moveNote(n); });
     root.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); const t = $("#mk-p" + a.dataset.jump, root); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
     const finish = auto => { if (!auto && !confirm("Finish now and see your score?")) return; stopTimer(); submit(root, comp, paper, att); };
     $("#mk-finish", root).onclick = () => finish(false); $("#mk-finish2", root).onclick = () => finish(false);
@@ -207,7 +242,7 @@
       return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : (comp.benchmarks || []).length ? "Below the first benchmark. Review the solutions and try the next mock." : "This is our own contest, so there are no outside cut-offs. You scored " + Math.round(100 * tot / (cb ? cb.max : sc.max)) + "%: review every problem you missed and try the next mock.");
     };
     const counts = { correct: 0, wrong: 0, blank: 0 }; Object.values(sc.per).forEach(x => { if (counts[x.v] != null) counts[x.v]++; });
-    const yourAns = (p, a) => p.type === "mc" ? (a ? "(" + a + ") " + p.choices[LETTERS.indexOf(a)] : "blank") : (a != null && String(a).trim() !== "" ? String(a) : "blank");
+    const yourAns = (p, a) => p.type === "move" ? (a && String(a).trim() ? (readMove(p, a) ? readMove(p, a).san : String(a) + " (not a legal move)") : "blank") : p.type === "mc" ? (a ? "(" + a + ") " + p.choices[LETTERS.indexOf(a)] : "blank") : (a != null && String(a).trim() !== "" ? String(a) : "blank");
     const correctAns = p => p.type === "mc" ? "(" + p.answer + ") " + p.choices[LETTERS.indexOf(p.answer)] : String(p.answer);
     const rubricUI = p => {
       const got = (rec.marks || {})[p.n];
@@ -228,6 +263,7 @@
             : '<p class="mk-cmp"><span><b>Your answer:</b> ' + esc(yourAns(p, a)) + "</span><span><b>Correct answer:</b> " + esc(correctAns(p)) + "</span></p>" + solution(p, v !== "correct")) + "</article>";
       }).join("") +
       '<div class="mk-end"><a class="btn" href="#/mocks/' + esc(paper.id) + '" id="mk-back">Back to this mock</a> <a class="btn quiet" href="#/mocks">All mocks</a></div></div></section>';
+    boards(root, paper, null, true);
     $("#mk-back", root).onclick = e => { e.preventDefault(); introView(root, comp, paper); window.scrollTo(0, 0); };
     if (isRubric) {
       root.querySelectorAll(".mk-rb input").forEach(cb => cb.onchange = () => {
