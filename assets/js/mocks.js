@@ -24,14 +24,14 @@
   let timerId = null;
 
   const loadIndex = async () => {
-    if (!index) { const r = await fetch("content/mocks/index.v1.json"); if (!r.ok) throw Error("Mock list unavailable"); index = await r.json(); }
+    if (!index) { const r = await fetch("content/mocks/index.v1.json", { cache: "no-cache" }); if (!r.ok) throw Error("Mock list unavailable"); index = await r.json(); }
     return index;
   };
   const findPaper = id => { for (const c of index.competitions) for (const p of c.papers || []) if (p.id === id) return { comp: c, entry: p }; return null; };
   const loadPaper = async id => {
     if (!papers.has(id)) {
       const hit = findPaper(id); if (!hit) throw Error("No such mock");
-      papers.set(id, fetch(hit.entry.file).then(r => { if (!r.ok) throw Error("Mock paper unavailable"); return r.json(); }));
+      papers.set(id, fetch(hit.entry.file, { cache: "no-cache" }).then(r => { if (!r.ok) throw Error("Mock paper unavailable"); return r.json(); }));
     }
     return papers.get(id);
   };
