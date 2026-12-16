@@ -1,0 +1,414 @@
+{
+ "unit": "CCL05",
+ "title": "Solutions, colligative properties and phase changes",
+ "estimatedMinutes": 100,
+ "goals": [
+  "Convert between molarity, molality and mole fraction",
+  "Use Raoult's law for the pressure and vapour composition of an ideal mixture",
+  "Calculate ΔTf, ΔTb and osmotic pressure with the van 't Hoff factor",
+  "Find a molar mass from colligative data",
+  "Use the Clausius–Clapeyron equation and read a phase diagram"
+ ],
+ "sections": [
+  {
+   "heading": "1. Concentration units",
+   "body": "| Unit | Definition | Changes with temperature? |\n| molarity $c$ | mol solute per litre of **solution** | yes (volume expands) |\n| molality $m$ | mol solute per kg of **solvent** | no |\n| mole fraction $x$ | mol of one part per total mol | no |\n\nColligative formulas use **molality**, because it does not change when the solution is heated or cooled. For dilute water solutions, molarity and molality are nearly equal."
+  },
+  {
+   "heading": "2. Raoult's law and distillation",
+   "body": "In an **ideal** mixture each liquid contributes in proportion to its mole fraction:\n\n$$P_A=x_AP_A^*,\\qquad P_B=x_BP_B^*,\\qquad P=x_AP_A^*+x_BP_B^*.$$\n\nThe **vapour** composition follows from Dalton's law: $y_A=P_A/P$. The vapour is richer in the more volatile liquid. Condense it and boil again, and it gets richer still: that is **fractional distillation**.\n\nReal mixtures deviate. If A–B attractions are **stronger** than A–A and B–B (acetone and chloroform), the pressure is lower than Raoult predicts: a **negative deviation**. If they are weaker (ethanol and hexane), it is higher. Big deviations make an **azeotrope**, a mixture that boils without changing composition; ethanol and water stop at about 96 % ethanol.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An ideal mixture of two volatile liquids. The straight line is the total vapour pressure (Raoult's law); the curve is the composition of the vapour. The vapour is always richer in the more volatile liquid, which is why distillation works.",
+     "params": [
+      {
+       "id": "PA",
+       "label": "pure A vapour pressure",
+       "min": 10,
+       "max": 150,
+       "value": 80,
+       "step": 1,
+       "unit": "kPa"
+      },
+      {
+       "id": "PB",
+       "label": "pure B vapour pressure",
+       "min": 10,
+       "max": 150,
+       "value": 30,
+       "step": 1,
+       "unit": "kPa"
+      },
+      {
+       "id": "xA",
+       "label": "mole fraction of A in the liquid",
+       "min": 0,
+       "max": 1,
+       "value": 0.4,
+       "step": 0.01
+      }
+     ],
+     "plots": [
+      {
+       "title": "pressure against composition",
+       "xmin": 0,
+       "xmax": 1,
+       "ymin": 0,
+       "ymax": 150,
+       "xlabel": "mole fraction of A",
+       "ylabel": "P (kPa)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x*PA+(1-x)*PB",
+         "label": "liquid (bubble line)"
+        },
+        {
+         "kind": "param",
+         "x": "s*PA/(s*PA+(1-s)*PB)",
+         "y": "s*PA+(1-s)*PB",
+         "smin": 0,
+         "smax": 1,
+         "label": "vapour (dew line)",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "xA",
+         "y": "xA*PA+(1-xA)*PB"
+        },
+        {
+         "kind": "marker",
+         "x": "xA*PA/(xA*PA+(1-xA)*PB)",
+         "y": "xA*PA+(1-xA)*PB"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "total pressure",
+       "expr": "xA*PA+(1-xA)*PB",
+       "unit": "kPa",
+       "digits": 1
+      },
+      {
+       "label": "mole fraction of A in the vapour",
+       "expr": "xA*PA/(xA*PA+(1-xA)*PB)",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$P_A^*=80$ kPa, $P_B^*=30$ kPa and $x_A=0.4$. What is the mole fraction of A in the vapour?",
+     "answer": 0.64,
+     "tol": 0.01,
+     "hint": "Find $P_A$ and the total $P$ first.",
+     "explain": "$P_A=32$, $P_B=18$, $P=50$ kPa, so $y_A=32/50=0.64$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Vapour pressure lowering and the colligative family",
+   "body": "A non-volatile solute takes up part of the surface, so fewer solvent molecules escape: $P=x_\\text{solvent}P^*$, and the **relative lowering** is $\\Delta P/P^*=x_\\text{solute}$.\n\nLower vapour pressure has three consequences, the other **colligative properties**:\n\n$$\\Delta T_b=iK_bm,\\qquad \\Delta T_f=iK_fm,\\qquad \\Pi=icRT.$$\n\n- **Boiling-point elevation:** the solution needs a higher temperature to reach 1 atm.\n- **Freezing-point depression:** the solid solvent forms at a lower temperature. Water: $K_f=1.86$, $K_b=0.512$ K kg/mol. Benzene: $K_f=5.12$. Camphor: about 40, which makes it good for measuring molar masses.\n- **Osmotic pressure** $\\Pi$: the pressure needed to stop pure solvent flowing through a semipermeable membrane into the solution.\n\nThe **van 't Hoff factor** $i$ counts particles per formula unit: 1 for glucose, about 2 for NaCl, 3 for CaCl₂. For a weak electrolyte with degree of dissociation $\\alpha$ into $\\nu$ ions, $i=1+\\alpha(\\nu-1)$. Solutes that pair up, like acetic acid in benzene, give $i<1$ (about 0.5).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Freezing-point depression and boiling-point elevation, ΔT = i·K·m. Choose the solvent constants and the solute's van 't Hoff factor.",
+     "params": [
+      {
+       "id": "m",
+       "label": "molality",
+       "min": 0,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "mol/kg"
+      },
+      {
+       "id": "ii",
+       "label": "van 't Hoff factor i",
+       "min": 1,
+       "max": 4,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "Kf",
+       "label": "freezing constant Kf",
+       "min": 1,
+       "max": 40,
+       "value": 1.86,
+       "step": 0.01,
+       "unit": "K kg/mol"
+      },
+      {
+       "id": "Kb",
+       "label": "boiling constant Kb",
+       "min": 0.3,
+       "max": 6,
+       "value": 0.512,
+       "step": 0.001,
+       "unit": "K kg/mol"
+      }
+     ],
+     "plots": [
+      {
+       "title": "temperature change against molality",
+       "xmin": 0,
+       "xmax": 3,
+       "ymin": 0,
+       "ymax": 15,
+       "xlabel": "m (mol/kg)",
+       "ylabel": "ΔT (K)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "ii*Kf*x",
+         "label": "freezing point falls"
+        },
+        {
+         "kind": "function",
+         "y": "ii*Kb*x",
+         "label": "boiling point rises",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "m",
+         "y": "ii*Kf*m"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "freezing point lowered by",
+       "expr": "ii*Kf*m",
+       "unit": "K",
+       "digits": 2
+      },
+      {
+       "label": "boiling point raised by",
+       "expr": "ii*Kb*m",
+       "unit": "K",
+       "digits": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Molar mass from colligative data",
+   "body": "Measure $\\Delta T$ or $\\Pi$, work out the moles of solute, and divide the mass by the moles.\n\n$$M=\\frac{\\text{mass of solute}}{m\\times\\text{kg of solvent}},\\qquad m=\\frac{\\Delta T_f}{iK_f}.$$\n\nOsmotic pressure is the most sensitive: a 0.001 M protein solution gives a freezing-point change of only 0.002 K but an osmotic pressure of about 2.5 kPa, easy to read as a 25 cm column of water. That is why osmometry is used for polymers and proteins.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "2.0 g of a solid in 25 g of benzene lowers the freezing point by 1.00 K. Find its molar mass.",
+     "prompt": "Benzene $K_f=5.12$ K kg/mol, and the solute does not dissociate.",
+     "steps": [
+      "$m=\\Delta T_f/K_f=1.00/5.12=0.195$ mol/kg.",
+      "Moles $=0.195\\times0.025=4.88\\times10^{-3}$ mol.",
+      "$M=2.0/4.88\\times10^{-3}\\approx410$ g/mol."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Phase changes and Clausius–Clapeyron",
+   "body": "A liquid **boils** when its vapour pressure equals the outside pressure. Vapour pressure rises steeply with temperature:\n\n$$\\ln\\frac{P_2}{P_1}=-\\frac{\\Delta H_\\text{vap}}{R}\\left(\\frac1{T_2}-\\frac1{T_1}\\right).$$\n\nWater ($\\Delta H_\\text{vap}=40.7$ kJ/mol) at 0.7 atm: $1/T_2=1/373.15-8.314\\ln0.7/40\\,700$, so $T_2\\approx363$ K, about **90 °C**. On Everest (about 0.33 atm) it is near 71 °C, too cool to cook an egg quickly. A pressure cooker does the reverse.\n\n**Phase diagrams** show which phase is stable at each $T$ and $P$. Three lines meet at the **triple point**; the liquid–gas line ends at the **critical point**, beyond which liquid and gas cannot be told apart. Water's solid–liquid line slopes **backwards** (ice is less dense than water), so pressure melts ice. For CO₂ the triple point is above 1 atm (5.1 atm), so dry ice **sublimes** at normal pressure instead of melting.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Clausius–Clapeyron: the boiling point at lower pressure, for a liquid that boils at T₀ at 1 atm. Water on a high mountain boils well below 100 °C.",
+     "params": [
+      {
+       "id": "Pa",
+       "label": "outside pressure",
+       "min": 0.2,
+       "max": 2,
+       "value": 0.7,
+       "step": 0.01,
+       "unit": "atm"
+      },
+      {
+       "id": "dH",
+       "label": "enthalpy of vaporisation",
+       "min": 20,
+       "max": 60,
+       "value": 40.7,
+       "step": 0.1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "T0",
+       "label": "normal boiling point",
+       "min": 250,
+       "max": 450,
+       "value": 373.15,
+       "step": 0.05,
+       "unit": "K"
+      }
+     ],
+     "plots": [
+      {
+       "title": "vapour pressure curve",
+       "xmin": 250,
+       "xmax": 450,
+       "ymin": 0,
+       "ymax": 2,
+       "xlabel": "T (K)",
+       "ylabel": "P (atm)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "exp(-dH*1000/8.314*(1/x-1/T0))",
+         "label": "vapour pressure"
+        },
+        {
+         "kind": "function",
+         "y": "Pa",
+         "label": "outside pressure",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "1/(1/T0-8.314*ln(Pa)/(dH*1000))",
+         "y": "Pa"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "boiling point",
+       "expr": "1/(1/T0-8.314*ln(Pa)/(dH*1000))-273.15",
+       "unit": "°C",
+       "digits": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using molarity instead of molality in ΔT = iKm.",
+  "Forgetting the van 't Hoff factor for salts.",
+  "Using °C instead of kelvin in Π = icRT or in Clausius–Clapeyron.",
+  "Thinking the vapour has the same composition as the liquid.",
+  "Saying dissolving raises the freezing point: it always lowers it."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the freezing point of a 0.50 mol/kg NaCl solution in water ($K_f=1.86$).",
+   "solution": "−1.86 °C.",
+   "steps": [
+    "NaCl gives two ions: $i=2$.",
+    "$\\Delta T_f=2\\times1.86\\times0.50=1.86$ K.",
+    "The solution freezes at −1.86 °C."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "What is the osmotic pressure of 0.10 M glucose at 298 K?",
+   "solution": "About 2.48 bar (2.45 atm).",
+   "steps": [
+    "$\\Pi=cRT$ with $c=0.10$ mol/L $=100$ mol/m³.",
+    "$\\Pi=100\\times8.314\\times298=2.48\\times10^5$ Pa.",
+    "That is 2.48 bar, about 25 m of water."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A weak acid HA is 20 % dissociated in water. What is its van 't Hoff factor?",
+   "solution": "1.2.",
+   "steps": [
+    "HA ⇌ H⁺ + A⁻ gives $\\nu=2$.",
+    "$i=1+\\alpha(\\nu-1)=1+0.2\\times1=1.2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Liquids A ($P^*=80$ kPa) and B ($P^*=30$ kPa) form an ideal mixture with $x_A=0.4$. The vapour is condensed and boiled again. What is the mole fraction of A in the second vapour?",
+   "solution": "About 0.83.",
+   "steps": [
+    "First vapour: $y_A=0.64$ (section 2).",
+    "Treat 0.64 as the new liquid: $P_A=0.64\\times80=51.2$, $P_B=0.36\\times30=10.8$, $P=62.0$.",
+    "$y_A=51.2/62.0\\approx0.83$. Each stage enriches the volatile liquid."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Acetic acid (M = 60) in benzene: 1.20 g in 100 g benzene lowers the freezing point by 0.512 K ($K_f=5.12$). Find the apparent molar mass and the fraction of molecules present as dimers.",
+   "solution": "Apparent M = 120 g/mol; essentially all of it is dimerised.",
+   "steps": [
+    "$m=0.512/5.12=0.100$ mol/kg of particles, so $0.0100$ mol of particles in 0.100 kg.",
+    "Apparent $M=1.20/0.0100=120$ g/mol, twice the true 60.",
+    "Moles of monomer units $=1.20/60=0.0200$. Particles $=0.0100$, so $i=0.5$.",
+    "For dimerisation $i=1-\\beta/2$ where $\\beta$ is the fraction paired: $0.5=1-\\beta/2$ gives $\\beta=1$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Which is independent of temperature: molarity or molality?",
+   "a": "Molality",
+   "hint": "Mass does not expand."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the van 't Hoff factor of CaCl₂, assuming full dissociation?",
+   "a": "3",
+   "hint": "Count the ions."
+  },
+  {
+   "level": "Foundation",
+   "q": "By how much does 1.0 mol/kg glucose raise the boiling point of water ($K_b=0.512$)?",
+   "a": "0.512 K",
+   "hint": "$i=1$."
+  },
+  {
+   "level": "Core",
+   "q": "In an ideal mixture with $P_A^*=60$ kPa, $P_B^*=20$ kPa and $x_A=0.5$, what is the total pressure in kPa?",
+   "a": "40",
+   "hint": "Average weighted by mole fraction."
+  },
+  {
+   "level": "Core",
+   "q": "Why is salt spread on icy roads?",
+   "a": "It lowers the freezing point of water, so the ice melts at temperatures below 0 °C",
+   "hint": "Freezing-point depression."
+  },
+  {
+   "level": "Core",
+   "q": "At what pressure does CO₂ have its triple point, and what does that mean for dry ice at 1 atm?",
+   "a": "About 5.1 atm; at 1 atm dry ice sublimes instead of melting",
+   "hint": "Liquid CO₂ needs more than 5 atm."
+  },
+  {
+   "level": "Advanced",
+   "q": "5.0 g of a non-electrolyte in 100 g water freezes at −0.93 °C. Find its molar mass ($K_f=1.86$).",
+   "a": "100 g/mol",
+   "hint": "$m=0.5$ mol/kg, so 0.05 mol."
+  },
+  {
+   "level": "Advanced",
+   "q": "Using Clausius–Clapeyron with ΔHvap = 40.7 kJ/mol, about what temperature does water boil at 0.7 atm?",
+   "a": "About 90 °C",
+   "hint": "Solve for $1/T_2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A 0.010 mol/kg solution of a salt MX₂ freezes at −0.0484 °C ($K_f=1.86$). What is the degree of dissociation?",
+   "a": "0.80",
+   "hint": "$i=2.6$ and $i=1+2\\alpha$."
+  }
+ ]
+}

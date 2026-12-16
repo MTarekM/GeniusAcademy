@@ -1,0 +1,321 @@
+{
+ "unit": "ISQ25",
+ "title": "Square-root decomposition and Mo's algorithm",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Build block sums and answer range-sum queries in O(√n)",
+  "Handle point updates in O(1) and range updates with lazy block tags",
+  "Choose the block size by balancing costs",
+  "Apply Mo's algorithm to offline queries such as counting distinct values"
+ ],
+ "sections": [
+  {
+   "heading": "1. The problem",
+   "body": "You have an array of $n$ numbers and $q$ queries: *what is the sum of $a[l..r]$?*, mixed with updates *set $a[i]=x$*.\n\n- Scanning each range costs $O(n)$ per query: too slow for $n=q=10^5$ ($10^{10}$ steps).\n- Prefix sums answer a query in $O(1)$ but an update costs $O(n)$ to rebuild.\n\nWe want something in between, fast enough for both. **Square-root decomposition** gives $O(\\sqrt n)$ for each, so $q$ operations cost about $10^5\\times316\\approx3\\times10^7$ steps: fine."
+  },
+  {
+   "heading": "2. Blocks and block sums",
+   "body": "Cut the array into consecutive **blocks** of size $B$. For each block keep its total $s[k]$.\n\nA query $[l,r]$ splits into three parts:\n\n1. a **loose head**: elements before the first whole block,\n2. **whole blocks**: add their totals, one step each,\n3. a **loose tail**: elements after the last whole block.\n\nThere are at most $n/B$ whole blocks and fewer than $2B$ loose elements.\n\n```\nB = int(sqrt(n)) or 1\ns = [0] * (n // B + 1)\nfor i in range(n): s[i // B] += a[i]\n\ndef update(i, x):\n    s[i // B] += x - a[i]\n    a[i] = x\n```",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "a = [5, 2, 8, 1, 9, 3, 7, 4, 6], blocks of 3. Query the sum of a[1..7]: a loose head, whole blocks, a loose tail.",
+     "code": [
+      "blocks of size B = 3: s = [15, 13, 17]",
+      "sum(l, r):",
+      "  while l <= r and l % B != 0: ans += a[l]; l += 1",
+      "  while l + B - 1 <= r: ans += s[l / B]; l += B",
+      "  while l <= r: ans += a[l]; l += 1",
+      "  return ans"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "a": "[5,2,8 | 1,9,3 | 7,4,6]",
+        "s": "[15, 13, 17]"
+       },
+       "note": "Built once in O(n)."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "l": 1,
+        "r": 7,
+        "ans": 0
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "l": 2,
+        "ans": 2
+       },
+       "note": "a[1] = 2 is not at a block start, add it alone."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "l": 3,
+        "ans": 10
+       },
+       "note": "a[2] = 8. Now l = 3 starts block 1."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "l": 6,
+        "ans": 23
+       },
+       "note": "Block 1 (indices 3 to 5) fits inside the range: add s[1] = 13 in one step."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "l": 7,
+        "ans": 30
+       },
+       "note": "Block 2 does not fit (index 8 is outside), so add a[6] = 7 alone."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "l": 8,
+        "ans": 34
+       },
+       "note": "a[7] = 4."
+      },
+      {
+       "line": 5,
+       "out": "34",
+       "note": "7 additions instead of a scan, and for large n the saving is huge."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Choosing B",
+   "body": "A query costs about $\\dfrac nB+2B$ steps. A small $B$ means many blocks; a large $B$ means long loose ends. The sum is smallest when the two terms balance:\n\n$$\\frac{d}{dB}\\left(\\frac nB+2B\\right)=-\\frac n{B^2}+2=0\\ \\Rightarrow\\ B=\\sqrt{n/2},$$\n\ngiving about $2\\sqrt{2n}$ steps. In practice any $B$ near $\\sqrt n$ works; the constant hardly matters.\n\nThe same balancing trick appears everywhere in olympiad problems: whenever one cost grows with a parameter and another shrinks, set them equal.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Cost of one range-sum query with blocks of size B: at most about n/B whole blocks plus 2B loose elements. Slide B and n and watch the minimum sit at B = √n.",
+     "params": [
+      {
+       "id": "n",
+       "label": "array length n",
+       "min": 100,
+       "max": 100000,
+       "value": 10000,
+       "step": 100
+      },
+      {
+       "id": "Bs",
+       "label": "block size B",
+       "min": 1,
+       "max": 1000,
+       "value": 40,
+       "step": 1
+      }
+     ],
+     "plots": [
+      {
+       "title": "steps per query",
+       "xmin": 1,
+       "xmax": 1000,
+       "ymin": 0,
+       "ymax": 2000,
+       "xlabel": "B",
+       "ylabel": "steps",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "n/x+2*x",
+         "label": "n/B + 2B"
+        },
+        {
+         "kind": "marker",
+         "x": "Bs",
+         "y": "n/Bs+2*Bs"
+        },
+        {
+         "kind": "marker",
+         "x": "sqrt(n/2)",
+         "y": "2*sqrt(2*n)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "steps with your B",
+       "expr": "n/Bs+2*Bs",
+       "digits": 0
+      },
+      {
+       "label": "best B",
+       "expr": "sqrt(n/2)",
+       "digits": 0
+      },
+      {
+       "label": "best steps",
+       "expr": "2*sqrt(2*n)",
+       "digits": 0
+      },
+      {
+       "label": "naive steps (scan the range)",
+       "expr": "n",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Beyond sums: minimum, counting and lazy tags",
+   "body": "Any summary you can **combine** works per block: minimum, maximum, a count of values below $k$ (keep each block sorted and binary search, $O(\\sqrt n\\log n)$ per query).\n\n**Range updates** such as *add $v$ to $a[l..r]$*: for whole blocks keep a **lazy tag** $\\text{add}[k]$ instead of touching every element; for the loose ends update elements directly. A query then counts $a[i]+\\text{add}[i/B]$ for loose elements and $s[k]+B\\cdot\\text{add}[k]$ for whole blocks.\n\n| Operation | Whole blocks | Loose ends |\n| range add | add[k] += v | a[i] += v, s[k] += v |\n| range sum | s[k] + B·add[k] | a[i] + add[i/B] |\n\nThis is the same idea as a lazy segment tree, with one level instead of $\\log n$, and it is much easier to write correctly under contest pressure.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "An array of size 9 is in blocks of 3 with s = [15, 13, 17]. You add 2 to a[3..5] (exactly block 1). What changes?",
+     "choices": [
+      "a[3], a[4], a[5] each by 2",
+      "add[1] = 2 only",
+      "s[1] = 19 and a[3..5] change",
+      "Nothing until the next query"
+     ],
+     "answer": 1,
+     "explain": "The range is one whole block, so only the lazy tag changes. A query then counts s[1] + 3·add[1] = 13 + 6 = 19."
+    }
+   ]
+  },
+  {
+   "heading": "5. Mo's algorithm for offline queries",
+   "body": "Some queries have no easy block summary, for example *how many distinct values are in $a[l..r]$?* If all queries are known in advance (**offline**), we can answer them in a clever order.\n\nKeep a current window $[L,R]$ and a count of each value in it. Moving $L$ or $R$ by one adds or removes one element in $O(1)$, updating the number of distinct values.\n\n**Mo's order:** sort the queries by the block of $l$ (block size $B\\approx\\sqrt n$), and inside each block by $r$.\n\n- Inside one block $R$ only moves right: $O(n)$ per block, $O(n\\sqrt n)$ in total.\n- $L$ moves at most $B$ per query: $O(q\\sqrt n)$.\n\nTotal $O((n+q)\\sqrt n)$ instead of $O(nq)$.\n\n**Small example**, $B=3$, queries (0,5), (1,3), (2,8), (4,6), (6,8), (3,7). Mo's order is (1,3), (0,5), (2,8), (4,6), (3,7), (6,8). The pointers move 23 steps instead of 27; for big inputs the gap is a factor of hundreds.\n\n```\nqueries.sort(key=lambda q: (q.l // B, q.r))\nL, R, distinct = 0, -1, 0\nfor q in queries:\n    while R < q.r: R += 1; add(a[R])\n    while L > q.l: L -= 1; add(a[L])\n    while R > q.r: remove(a[R]); R -= 1\n    while L < q.l: remove(a[L]); L += 1\n    ans[q.id] = distinct\n```",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $n=q=10^5$, roughly how many pointer moves does Mo's algorithm make, in millions? Use $(n+q)\\sqrt n$.",
+     "answer": 63,
+     "tol": 2,
+     "hint": "$\\sqrt{10^5}\\approx316$.",
+     "explain": "$2\\times10^5\\times316\\approx6.3\\times10^7$, about 63 million."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using a block size of 1 or n: both fall back to O(n) per query.",
+  "Forgetting the lazy tag when summing a loose element after a range add.",
+  "Mixing up r and l in Mo's sort key: the block is taken from l.",
+  "Expanding the window in the wrong order and removing an element before adding it; expand first, then shrink.",
+  "Using Mo's algorithm when queries arrive online: it needs all queries in advance."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "a = [5, 2, 8, 1, 9, 3, 7, 4, 6] with blocks of 3. List the block sums and find the sum of a[3..8].",
+   "solution": "s = [15, 13, 17]; the sum is 30.",
+   "steps": [
+    "Blocks: [5,2,8], [1,9,3], [7,4,6] with sums 15, 13, 17.",
+    "a[3..8] covers blocks 1 and 2 exactly.",
+    "$13+17=30$, two steps."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In the same array set a[4] = 0. What changes, and what is the new sum of a[1..7]?",
+   "solution": "s[1] becomes 4; the sum becomes 25.",
+   "steps": [
+    "a[4] was 9, so s[1] changes by $0-9$: $13\\to4$.",
+    "The earlier query gave 34. Index 4 is inside the range, so the sum drops by 9.",
+    "New sum $34-9=25$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For $n=10^6$, what block size minimises $n/B+2B$, and about how many steps does a query take?",
+   "solution": "$B\\approx707$, about 2830 steps.",
+   "steps": [
+    "$B=\\sqrt{n/2}=\\sqrt{500\\,000}\\approx707$.",
+    "Steps $\\approx2\\sqrt{2n}=2\\sqrt{2\\times10^6}\\approx2828$.",
+    "Compare with up to $10^6$ for a plain scan."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Sort the queries (0,5), (1,3), (2,8), (4,6), (6,8), (3,7) in Mo's order with $B=3$.",
+   "solution": "(1,3), (0,5), (2,8), (4,6), (3,7), (6,8).",
+   "steps": [
+    "Block of l: 0,0,0 for l = 0, 1, 2; 1 for l = 4, 3; 2 for l = 6.",
+    "Block 0 sorted by r: (1,3), (0,5), (2,8).",
+    "Block 1 sorted by r: (4,6), (3,7).",
+    "Block 2: (6,8)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "You must answer $q$ queries 'how many values in a[l..r] are less than k' with point updates. Design an $O(\\sqrt n\\log n)$ per-operation method.",
+   "solution": "Keep each block sorted; binary search whole blocks, scan loose ends; on update, fix one block's sorted order.",
+   "steps": [
+    "Store a sorted copy of each block.",
+    "Query: for a whole block count with a binary search ($O(\\log B)$); for loose elements compare directly.",
+    "Cost per query $O(\\tfrac nB\\log B+B)$, about $O(\\sqrt{n\\log n})$ with a tuned $B$.",
+    "Update: remove the old value from the block's sorted list and insert the new one, $O(B)$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "An array has 400 elements. What block size does the rule B ≈ √n suggest?",
+   "a": "20",
+   "hint": "√400."
+  },
+  {
+   "level": "Foundation",
+   "q": "For a = [5, 2, 8, 1, 9, 3, 7, 4, 6] with blocks of 3, what is the sum of a[0..5]?",
+   "a": "28",
+   "hint": "Two whole blocks."
+  },
+  {
+   "level": "Core",
+   "q": "What does a point update cost with block sums?",
+   "a": "O(1)",
+   "hint": "Change one element and one block total."
+  },
+  {
+   "level": "Core",
+   "q": "With blocks of size B, how many loose elements can a query touch at most?",
+   "a": "2(B − 1)",
+   "hint": "A partial head and a partial tail."
+  },
+  {
+   "level": "Core",
+   "q": "Why must Mo's algorithm know all queries in advance?",
+   "a": "It answers them in a sorted order, not the order they arrive",
+   "hint": "Offline."
+  },
+  {
+   "level": "Advanced",
+   "q": "In Mo's algorithm, within one block of l, why does R move only O(n) in total?",
+   "a": "Queries in the block are sorted by r, so R only moves right",
+   "hint": "Monotone pointer."
+  },
+  {
+   "level": "Advanced",
+   "q": "After adding 2 to block 1 by a lazy tag (B = 3, s[1] = 13), what is the true sum of that block?",
+   "a": "19",
+   "hint": "s + B·add."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A query costs n/B + 2B and an update costs B. With equal numbers of each, what B is best?",
+   "a": "√(n/3)",
+   "hint": "Minimise n/B + 3B."
+  }
+ ]
+}

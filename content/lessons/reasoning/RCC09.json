@@ -1,0 +1,368 @@
+{
+ "unit": "RCC09",
+ "title": "Clocks and calendars",
+ "estimatedMinutes": 75,
+ "goals": [
+  "Compute the angle between the hands at any time",
+  "Use relative speed to find when the hands overlap, are opposite or at right angles",
+  "Correct the reading of a fast or slow clock",
+  "Count odd days and find the day of the week for any date",
+  "Decide when a calendar repeats"
+ ],
+ "sections": [
+  {
+   "heading": "1. Clock hands as two runners",
+   "body": "Think of the clock face as a 360° circular track.\n\n- The **minute hand** goes round once an hour: $360/60=$ **6° per minute**.\n- The **hour hand** goes round once in 12 hours: $360/720=$ **0.5° per minute**.\n\nAt $H$ hours and $M$ minutes, measured clockwise from 12:\n\n$$\\text{hour hand}=30H+0.5M,\\qquad \\text{minute hand}=6M,$$\n\nso the angle between them is\n\n$$\\theta=|30H-5.5M|,$$\n\nand if this is over 180° the smaller angle is $360°-\\theta$.\n\nThe common mistake is to forget that the hour hand moves during the hour: at 3:40 it is not on the 3 but two-thirds of the way to 4.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Set the time with the sliders. The hour hand moves 0.5° per minute and the minute hand 6° per minute, so the angle between them is |30H − 5.5M|.",
+     "params": [
+      {
+       "id": "H",
+       "label": "hour",
+       "min": 0,
+       "max": 11,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "M",
+       "label": "minutes",
+       "min": 0,
+       "max": 59.5,
+       "value": 40,
+       "step": 0.5
+      }
+     ],
+     "scene": {
+      "xmin": -1.3,
+      "xmax": 1.3,
+      "ymin": -1.3,
+      "ymax": 1.3,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "1",
+        "fill": false,
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "0.82",
+        "text": "12"
+       },
+       {
+        "shape": "text",
+        "x": "0.85",
+        "y": "-0.03",
+        "text": "3"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-0.9",
+        "text": "6"
+       },
+       {
+        "shape": "text",
+        "x": "-0.85",
+        "y": "-0.03",
+        "text": "9"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0.5*sin(rad(30*H+0.5*M))",
+        "y2": "0.5*cos(rad(30*H+0.5*M))",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0.8*sin(rad(6*M))",
+        "y2": "0.8*cos(rad(6*M))",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.04",
+        "color": 0
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "hour hand",
+       "expr": "30*H+0.5*M",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "minute hand",
+       "expr": "6*M",
+       "unit": "°",
+       "digits": 0
+      },
+      {
+       "label": "smaller angle between hands",
+       "expr": "min(mod(abs(30*H-5.5*M),360),360-mod(abs(30*H-5.5*M),360))",
+       "unit": "°",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the smaller angle between the hands at 7:20, in degrees?",
+     "answer": 100,
+     "tol": 0,
+     "hint": "$|30\\times7-5.5\\times20|$.",
+     "explain": "$|210-110|=100°$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Overlaps, right angles and straight lines",
+   "body": "The minute hand **gains 5.5° per minute** on the hour hand. Every timing question is a chase.\n\n- **Overlap:** the gap closes to 0°. Starting from 12:00 the minute hand must gain 360° to overlap again, which takes $360/5.5=720/11=65\\tfrac{5}{11}$ minutes. So the hands overlap **11 times in 12 hours**, 22 times a day, not 24.\n- **Straight line (opposite):** gap 180°, also 11 times in 12 hours.\n- **Right angle:** gap 90°, twice per overlap cycle, so **22 times in 12 hours**, 44 a day.\n\n**Method for 'between H and H+1':** solve $|30H-5.5M|=\\theta$ for $M$ and keep the answers between 0 and 60.\n\nExample: between 4 and 5, when are the hands at right angles? $|120-5.5M|=90$ gives $5.5M=30$ or $210$, so $M=5\\tfrac{5}{11}$ or $38\\tfrac{2}{11}$ minutes past 4.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "At what time between 2 and 3 do the hands overlap?",
+     "choices": [
+      "2:10",
+      "2:10 10/11",
+      "2:11",
+      "2:12"
+     ],
+     "answer": 1,
+     "explain": "$30\\times2=5.5M$ gives $M=60/5.5=10\\tfrac{10}{11}$ minutes."
+    }
+   ]
+  },
+  {
+   "heading": "3. Fast and slow clocks",
+   "body": "A clock that **gains** $g$ minutes every hour shows $60+g$ minutes while 60 real minutes pass. So\n\n$$\\text{real time passed}=\\text{shown time passed}\\times\\frac{60}{60+g}.$$\n\nFor a clock that **loses**, use $60-g$.\n\nA stopped or wrong clock is right again only when its error adds up to a whole 12 hours (720 minutes). A clock that gains 1 minute a day is right again after 720 days.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A clock gains 5 minutes every hour. It is set right at noon. What is the real time when it shows 6 pm?",
+     "prompt": "Work in minutes.",
+     "steps": [
+      "The clock shows 360 minutes have passed.",
+      "Each 65 shown minutes are 60 real minutes.",
+      "Real time passed $=360\\times60/65=332\\tfrac{4}{13}$ minutes, which is 5 h 32 4/13 min.",
+      "So the real time is about 5:32 pm."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Calendars and odd days",
+   "body": "Only the **remainder after dividing by 7** matters for the day of the week. Those leftover days are called **odd days**.\n\n- A normal year has 365 days $=52$ weeks $+1$: **1 odd day**.\n- A **leap year** has 366 days: **2 odd days**.\n- Leap year rule: divisible by 4, except century years, which must be divisible by 400. So 2000 was a leap year; 1900 and 2100 are not.\n\nOdd days in centuries: 100 years has 24 leap years, so $76+2\\times24=124$ odd days, which is **5** mod 7. Then 200 years gives 3, 300 years gives 1, and 400 years gives **0**. So the calendar repeats exactly every 400 years.\n\nMonth odd days (non-leap): Jan 3, Feb 0, Mar 3, Apr 2, May 3, Jun 2, Jul 3, Aug 3, Sep 2, Oct 3, Nov 2, Dec 3. Add 1 for February in a leap year.\n\n**Moving forward.** If 1 January is a Thursday in a normal year, 1 January the next year is a Friday; after a leap year it jumps two days.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "1 January 2026 is a Thursday. What day number is 1 January 2028 if Monday = 1, Tuesday = 2, ..., Sunday = 7? (2026 and 2027 are normal years.)",
+     "answer": 6,
+     "tol": 0,
+     "hint": "Each normal year adds one odd day.",
+     "explain": "Thursday + 2 = Saturday, which is 6."
+    }
+   ]
+  },
+  {
+   "heading": "5. Any date: Zeller's rule",
+   "body": "For a date with day $q$, month $m$ and year $Y$, treat January and February as months 13 and 14 of the **previous** year. Let $K$ be the last two digits of that year and $J$ the century. Then\n\n$$h=\\left(q+\\left\\lfloor\\frac{13(m+1)}{5}\\right\\rfloor+K+\\left\\lfloor\\frac K4\\right\\rfloor+\\left\\lfloor\\frac J4\\right\\rfloor+5J\\right)\\bmod 7,$$\n\nwith $h=0$ for Saturday, 1 Sunday, ..., 6 Friday.\n\nCheck 16 December 2026: $q=16$, $m=12$, $K=26$, $J=20$. $\\lfloor13\\times13/5\\rfloor=33$, $\\lfloor26/4\\rfloor=6$, $\\lfloor20/4\\rfloor=5$, $5J=100$. Sum $16+33+26+6+5+100=186=7\\times26+4$, so $h=4$: **Wednesday**.\n\n**When does a calendar repeat?** Two years share a calendar when they start on the same day and are both leap or both normal. 2026 repeats in **2037**: the odd days from 2026 to 2036 add up to a multiple of 7.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A day-of-week calculator using Zeller's rule. January and February count as months 13 and 14 of the year before. Day numbers: 0 Saturday, 1 Sunday, 2 Monday, 3 Tuesday, 4 Wednesday, 5 Thursday, 6 Friday.",
+     "params": [
+      {
+       "id": "Y",
+       "label": "year",
+       "min": 1600,
+       "max": 2400,
+       "value": 2026,
+       "step": 1
+      },
+      {
+       "id": "Mo",
+       "label": "month",
+       "min": 1,
+       "max": 12,
+       "value": 12,
+       "step": 1
+      },
+      {
+       "id": "Dd",
+       "label": "day",
+       "min": 1,
+       "max": 31,
+       "value": 16,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "mm",
+       "if(Mo<3,Mo+12,Mo)"
+      ],
+      [
+       "yy",
+       "if(Mo<3,Y-1,Y)"
+      ],
+      [
+       "K",
+       "mod(yy,100)"
+      ],
+      [
+       "J",
+       "floor(yy/100)"
+      ]
+     ],
+     "readouts": [
+      {
+       "label": "day number (0 = Saturday)",
+       "expr": "mod(Dd+floor(13*(mm+1)/5)+K+floor(K/4)+floor(J/4)+5*J,7)",
+       "digits": 0
+      },
+      {
+       "label": "leap year? (1 = yes)",
+       "expr": "if(mod(Y,400)==0,1,if(mod(Y,100)==0,0,if(mod(Y,4)==0,1,0)))",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Leaving the hour hand on the hour mark: it moves 0.5° every minute.",
+  "Saying the hands overlap 24 times a day: it is 22.",
+  "Calling 1900 or 2100 a leap year.",
+  "Forgetting that January and February belong to the previous year in Zeller's rule.",
+  "For a gaining clock, dividing by 60−g instead of 60+g."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the smaller angle between the hands at 2:30.",
+   "solution": "105°.",
+   "steps": [
+    "Hour hand: $30\\times2+0.5\\times30=75°$.",
+    "Minute hand: $6\\times30=180°$.",
+    "Difference $180-75=105°$, which is under 180°."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "At what time between 7 and 8 are the hands in a straight line, pointing opposite ways?",
+   "solution": "At $5\\tfrac{5}{11}$ minutes past 7.",
+   "steps": [
+    "At 7:00 the hour hand is at 210° and the minute hand at 0°, so the gap is 210°.",
+    "We need a gap of 180°: $|210-5.5M|=180$.",
+    "$5.5M=30$ gives $M=5\\tfrac{5}{11}$. The other case, $5.5M=390$, gives $M>60$.",
+    "So the hands are opposite at $7{:}05\\tfrac{5}{11}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A clock loses 4 minutes every hour. It is set right at 8 am. What does it show at 8 pm real time?",
+   "solution": "7:12 pm.",
+   "steps": [
+    "In 12 real hours it loses $12\\times4=48$ minutes.",
+    "It shows 11 h 12 min after 8 am, which is 7:12 pm."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What day of the week was 15 August 1947?",
+   "solution": "Friday.",
+   "steps": [
+    "$q=15$, $m=8$, $K=47$, $J=19$.",
+    "$\\lfloor13\\times9/5\\rfloor=23$, $\\lfloor47/4\\rfloor=11$, $\\lfloor19/4\\rfloor=4$, $5J=95$.",
+    "Sum $15+23+47+11+4+95=195=7\\times27+6$.",
+    "$h=6$: Friday."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A clock gains 1 minute every day. After how many days will it next show the correct time, and what if it gains 1 minute every hour?",
+   "solution": "720 days; 30 days.",
+   "steps": [
+    "A 12-hour dial is correct again when the total error is 12 hours $=720$ minutes.",
+    "At 1 minute a day: 720 days.",
+    "At 1 minute an hour: 720 hours $=30$ days."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the angle between the hands at 9:00?",
+   "a": "90°",
+   "hint": "The hands point at 9 and 12."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many odd days are in a leap year?",
+   "a": "2",
+   "hint": "366 mod 7."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is 2100 a leap year?",
+   "a": "No",
+   "hint": "Century years need 400."
+  },
+  {
+   "level": "Core",
+   "q": "How many times in a day are the hands at right angles?",
+   "a": "44",
+   "hint": "22 in 12 hours."
+  },
+  {
+   "level": "Core",
+   "q": "At how many minutes past 3 do the hands overlap? Give the answer as a mixed number.",
+   "a": "16 4/11",
+   "hint": "$90=5.5M$."
+  },
+  {
+   "level": "Core",
+   "q": "If 1 January of a leap year is a Monday, what day is 1 January of the next year?",
+   "a": "Wednesday",
+   "hint": "Add two odd days."
+  },
+  {
+   "level": "Advanced",
+   "q": "What day of the week was 1 January 2000?",
+   "a": "Saturday",
+   "hint": "January counts as month 13 of 1999."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many odd days are there in 300 years?",
+   "a": "1",
+   "hint": "100 years give 5; multiply by 3 and reduce mod 7."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Which is the next year after 2026 with exactly the same calendar?",
+   "a": "2037",
+   "hint": "Same first weekday, and both non-leap."
+  }
+ ]
+}
