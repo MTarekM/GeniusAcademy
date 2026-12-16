@@ -273,6 +273,9 @@ P.append(proof(12, "B6. Number theory: harmonic sums",
  check=r"For $p = 5$: $1 + \frac12 + \frac13 + \frac14 = \frac{25}{12}$, and $25 = 5^2$. For $p = 3$: $1 + \frac12 = \frac32$, divisible by 3 but not 9, so (b) really needs $p \ge 5$. A computer check confirms both parts for every prime up to 73.",
  trap=r"In (b), using $\sum j^2 = \frac{(p-1)p(2p-1)}{6}$ for $p = 3$: the 6 then shares the factor 3 with $p$, and the conclusion fails.", note=NOTE, max_points=10))
 
+for q in P:
+    q["label"], q["topic"] = q["topic"].split(". ", 1)
+
 paper = {
  "id": "putnam-mock-1", "competition": "putnam", "title": "Putnam Mock 1",
  "description": "Twelve original proof problems in the Putnam format: session A and session B, 3 hours each, marked out of 10 per problem. As in the real contest, A1 and B1 are the most approachable and A6 and B6 the hardest.",

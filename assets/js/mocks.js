@@ -40,6 +40,7 @@
   const fmtMins = m => m >= 60 ? (Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "")) : m + " min";
   const sessionsOf = paper => paper.sessions && paper.sessions.length ? paper.sessions : [{ title: "Paper", minutes: paper.minutes, problems: paper.problems.map(p => p.n) }];
   const problem = (paper, n) => paper.problems.find(p => p.n === n);
+  const lab = p => esc(p.label || String(p.n));
   const results = () => read(RESULTS, []);
 
   /* ---------- scoring ---------- */
@@ -190,9 +191,9 @@
       return '<label class="mk-lab">Answer <input class="mk-int" data-n="' + p.n + '" value="' + esc(a || "") + '"></label>';
     };
     root.innerHTML = '<div class="mk-bar"><div class="container mk-bar-in"><b>' + esc(paper.title) + (ss.length > 1 ? " · " + esc(sess.title) : "") + '</b><span class="mk-clock" id="mk-clock" aria-live="off">' + (att.timed ? "" : "Untimed") + '</span><span class="mk-count" id="mk-count"></span><button class="btn small" id="mk-finish">Finish and mark</button></div>' +
-      '<div class="container mk-nav" aria-label="Problems">' + nums.map(n => '<a href="#mk-p' + n + '" data-jump="' + n + '" class="mk-dot" id="mk-dot' + n + '">' + n + "</a>").join("") + "</div></div>" +
+      '<div class="container mk-nav" aria-label="Problems">' + nums.map(n => '<a href="#mk-p' + n + '" data-jump="' + n + '" class="mk-dot" id="mk-dot' + n + '">' + lab(problem(paper, n)) + "</a>").join("") + "</div></div>" +
       '<section class="block"><div class="container mk-paper">' + (paper.instructions && att.session === 0 ? "" : "") +
-      nums.map(n => { const p = problem(paper, n); return '<article class="mk-prob" id="mk-p' + n + '"><header><span class="mk-n">' + n + "</span>" + (p.points && p.points !== 1 ? '<span class="tag">' + p.points + " points</span>" : "") + "</header>" + statement(p) + answerUI(p) + "</article>"; }).join("") +
+      nums.map(n => { const p = problem(paper, n); return '<article class="mk-prob" id="mk-p' + n + '"><header><span class="mk-n">' + lab(p) + "</span>" + (p.points && p.points !== 1 ? '<span class="tag">' + p.points + " points</span>" : "") + "</header>" + statement(p) + answerUI(p) + "</article>"; }).join("") +
       '<div class="mk-end"><button class="btn" id="mk-finish2">Finish and mark</button> <button class="btn quiet" id="mk-quit">Abandon without a score</button></div></div></section>';
     const save = () => write(ACTIVE, att);
     const dots = () => { let k = 0; for (const n of nums) { const done = att.answers[n] != null && String(att.answers[n]).trim() !== ""; if (done) k++; const d = $("#mk-dot" + n, root); if (d) d.classList.toggle("on", done); } $("#mk-count", root).textContent = k + "/" + nums.length + " answered"; };
@@ -258,7 +259,7 @@
       sc.nums.map(n => {
         const p = problem(paper, n), v = sc.per[n].v, a = rec.answers[n];
         const tag = v === "correct" ? '<span class="tag good">correct</span>' : v === "wrong" ? '<span class="tag bad">wrong</span>' : v === "blank" ? '<span class="tag">blank</span>' : "";
-        return '<article class="mk-prob mk-' + v + '"><header><span class="mk-n">' + n + "</span>" + tag + (p.topic ? '<span class="tag">' + esc(p.topic) + "</span>" : "") + "</header>" + statement(p) +
+        return '<article class="mk-prob mk-' + v + '"><header><span class="mk-n">' + lab(p) + "</span>" + tag + (p.topic ? '<span class="tag">' + esc(p.topic) + "</span>" : "") + "</header>" + statement(p) +
           (p.type === "proof" ? (a ? '<div class="mk-yours"><div class="kicker">Your notes</div><pre class="mk-pre">' + esc(a) + "</pre></div>" : "") + solution(p, false) + rubricUI(p)
             : '<p class="mk-cmp"><span><b>Your answer:</b> ' + esc(yourAns(p, a)) + "</span><span><b>Correct answer:</b> " + esc(correctAns(p)) + "</span></p>" + solution(p, v !== "correct")) + "</article>";
       }).join("") +
