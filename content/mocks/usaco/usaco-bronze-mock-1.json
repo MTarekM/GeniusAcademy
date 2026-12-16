@@ -1,0 +1,275 @@
+{
+ "id": "usaco-bronze-mock-1",
+ "competition": "usaco",
+ "title": "USACO Bronze Mock 1",
+ "description": "Three original Bronze-level problems in the USACO format: 4 hours, 1000 points, ten tests per problem. Every test input is on the page, so you run your own program and type its output.",
+ "minutes": 240,
+ "instructions": [
+  "3 problems, 4 hours, 1000 points in all (333 or 334 per problem, about 33 per test).",
+  "On the real contest you submit code and a hidden judge runs it. Here each problem shows its 10 test inputs: run your own program on each one and type what it prints. Each correct output earns that test's points.",
+  "Small tests give the data in full. Large tests give only a seed, and your program builds the data with the generator in the statement, so a slow program will not finish them. Aim for every test to run in a few seconds.",
+  "Use any programming language and your own editor. Work alone, without AI tools or anyone else's code.",
+  "After you finish, every problem shows its key idea and a full program in Python and in C++."
+ ],
+ "scoring": {
+  "mode": "per_item",
+  "correct": 1,
+  "blank": 0,
+  "wrong": 0
+ },
+ "problems": [
+  {
+   "n": 1,
+   "label": null,
+   "type": "output",
+   "topic": "Difference arrays",
+   "statement": "A corridor has $n$ lamps, numbered 1 to $n$, and all of them start off. A caretaker walks the corridor $m$ times. On each walk the switch of every lamp from $l$ to $r$ (inclusive) is pressed once: a lamp that was off turns on, and a lamp that was on turns off. How many lamps are on after all $m$ walks?\n\n**Input.** The first line holds $n$, $m$ and $S$. If $S = 0$, each of the next $m$ lines holds one walk, $l$ and $r$, with $1 \\le l \\le r \\le n$. If $S > 0$, the walks are generated: for each walk in turn, let $a = \\text{next()} \\bmod n + 1$, then $b = \\text{next()} \\bmod n + 1$, and set $l = \\min(a, b)$, $r = \\max(a, b)$.\n\n**Output.** One number: how many lamps are on at the end.\n\n**Limits.** $1 \\le n \\le 10^6$, $1 \\le m \\le 10^6$, $0 \\le S < 2147483647$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n5 3 0\n1 3\n2 5\n3 3\n```\n\nOutput: 4. Lamps 1 to 5 are pressed 1, 2, 3, 1 and 1 times, so lamps 1, 3, 4 and 5 are on.\n\n**Sample 2.** Input:\n\n```\n6 4 7\n```\n\nThe four walks are (1, 2), (2, 3), (2, 5), (3, 4). Output: 4.",
+   "points": 333,
+   "tests": [
+    {
+     "input": "5 3 0\n1 3\n2 5\n3 3",
+     "answer": "4",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "8 6 0\n2 8\n4 8\n3 8\n1 5\n1 8\n5 7",
+     "answer": "4",
+     "points": 33
+    },
+    {
+     "input": "10 7 0\n1 10\n1 10\n4 4\n10 10\n1 1\n2 9\n5 6",
+     "answer": "7",
+     "points": 33
+    },
+    {
+     "input": "6 4 7",
+     "answer": "4",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "1000 1000 424242",
+     "answer": "492",
+     "points": 33
+    },
+    {
+     "input": "5000 4000 98765",
+     "answer": "2533",
+     "points": 33
+    },
+    {
+     "input": "100000 100000 31337",
+     "answer": "49963",
+     "points": 33
+    },
+    {
+     "input": "1000000 1000000 2026",
+     "answer": "500140",
+     "points": 33
+    },
+    {
+     "input": "1 999999 5551212",
+     "answer": "1",
+     "points": 33,
+     "note": "one lamp"
+    },
+    {
+     "input": "1000000 999983 1234567",
+     "answer": "499401",
+     "points": 36
+    }
+   ],
+   "solution": {
+    "idea": "A lamp ends up on exactly when it was pressed an odd number of times. Count the presses on every lamp at once with a difference array: add 1 at $l$ and subtract 1 at $r + 1$ for each walk, then a running total gives each lamp's count. That is $O(n + m)$ work instead of $O(nm)$.",
+    "steps": [
+     "Pressing a switch twice changes nothing, so only whether a lamp's press count is odd or even matters.",
+     "Keep an array $d$ of size $n + 2$, all zero. For a walk from $l$ to $r$, do $d[l] \\mathrel{+}= 1$ and $d[r+1] \\mathrel{-}= 1$.",
+     "The running total $c_i = d[1] + d[2] + \\cdots + d[i]$ counts the walks covering lamp $i$: a walk adds 1 to every running total from $l$ on, and the $-1$ at $r + 1$ cancels it after $r$.",
+     "Count the lamps with an odd $c_i$. Generating the walks takes $2m$ calls to next(), so the whole program runs in $O(n + m)$: well under a second in C++ for the largest tests."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, m, s = int(data[0]), int(data[1]), int(data[2])\n    d = [0] * (n + 2)          # difference array: d[l] += 1, d[r + 1] -= 1\n    x = s\n    for i in range(m):\n        if s == 0:\n            l, r = int(data[3 + 2 * i]), int(data[4 + 2 * i])\n        else:\n            x = x * 48271 % 2147483647\n            a = x % n + 1\n            x = x * 48271 % 2147483647\n            b = x % n + 1\n            l, r = min(a, b), max(a, b)\n        d[l] += 1\n        d[r + 1] -= 1\n    on = presses = 0\n    for i in range(1, n + 1):\n        presses += d[i]        # how many passes cover lamp i\n        on += presses & 1      # odd number of presses: the lamp is on\n    print(on)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, m, s;\n    scanf(\"%lld %lld %lld\", &n, &m, &s);\n    vector<int> d(n + 2, 0);          // difference array\n    long long x = s;\n    for (long long i = 0; i < m; i++) {\n        long long l, r;\n        if (s == 0) {\n            scanf(\"%lld %lld\", &l, &r);\n        } else {\n            x = x * 48271 % 2147483647;\n            long long a = x % n + 1;\n            x = x * 48271 % 2147483647;\n            long long b = x % n + 1;\n            l = min(a, b);\n            r = max(a, b);\n        }\n        d[l]++;\n        d[r + 1]--;\n    }\n    long long on = 0, presses = 0;\n    for (long long i = 1; i <= n; i++) {\n        presses += d[i];\n        on += presses & 1;\n    }\n    printf(\"%lld\\n\", on);\n}\n"
+     }
+    ],
+    "check": "Sample 2 by hand: the walks press lamps 1 to 6 1, 3, 3, 2, 1, 0 times, and 4 of those counts are odd. Test 9 has a single lamp, so every walk presses it: $999999$ presses is odd, and the answer is 1.",
+    "trap": "Flipping every lamp of every walk is $O(nm)$, about $10^{12}$ steps on the largest tests, so it never finishes. Also call next() twice for every walk, $a$ first and then $b$, even when they come out equal; otherwise your walks drift away from ours. Make the array $n + 2$ long, because $r + 1$ can be $n + 1$."
+   }
+  },
+  {
+   "n": 2,
+   "label": null,
+   "type": "output",
+   "topic": "Counting with remainders",
+   "statement": "A courier has $n$ parcels with weights $a_1, a_2, \\ldots, a_n$, and a crate that is only balanced when it holds a total weight that is a multiple of $K$. A pair of different parcels $i < j$ is *good* if $a_i + a_j$ is divisible by $K$. How many good pairs are there?\n\n**Input.** The first line holds $n$, $K$ and $S$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$. If $S > 0$, the weights are generated in order: $a_i = \\text{next()} \\bmod 10^9 + 1$ for $i = 1, 2, \\ldots, n$.\n\n**Output.** One number: the number of good pairs.\n\n**Limits.** $1 \\le n \\le 10^6$, $1 \\le K \\le 10^6$, $1 \\le a_i \\le 10^9$, $0 \\le S < 2147483647$. The answer can be larger than $2^{31}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n6 4 0\n1 3 2 6 4 5\n```\n\nOutput: 3. The good pairs have weights 1 + 3, 2 + 6 and 3 + 5.\n\n**Sample 2.** Input:\n\n```\n5 3 11\n```\n\nThe weights are 530982, 8663735, 320441865, 734574185, 390522982. Output: 3.",
+   "points": 333,
+   "tests": [
+    {
+     "input": "6 4 0\n1 3 2 6 4 5",
+     "answer": "3",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "10 3 0\n47 21 3 42 43 28 37 28 9 39",
+     "answer": "14",
+     "points": 33
+    },
+    {
+     "input": "8 5 0\n115 45 50 145 160 65 175 185",
+     "answer": "28",
+     "points": 33
+    },
+    {
+     "input": "5 3 11",
+     "answer": "3",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "2000 10 777",
+     "answer": "199422",
+     "points": 33
+    },
+    {
+     "input": "3000 2 8128",
+     "answer": "2249944",
+     "points": 33
+    },
+    {
+     "input": "100000 1000 4096",
+     "answer": "5002468",
+     "points": 33
+    },
+    {
+     "input": "1000000 1 1999",
+     "answer": "499999500000",
+     "points": 33,
+     "note": "K = 1"
+    },
+    {
+     "input": "1000000 999983 271828",
+     "answer": "501089",
+     "points": 33
+    },
+    {
+     "input": "1000000 1000000 314159",
+     "answer": "499863",
+     "points": 36
+    }
+   ],
+   "solution": {
+    "idea": "Whether $a_i + a_j$ is a multiple of $K$ depends only on the remainders of $a_i$ and $a_j$ when divided by $K$. Go through the weights once, keeping a count of how many earlier weights have each remainder: a new weight with remainder $r$ makes a good pair with every earlier weight whose remainder is $(K - r) \\bmod K$.",
+    "steps": [
+     "$a_i + a_j$ is divisible by $K$ exactly when $(a_i \\bmod K) + (a_j \\bmod K)$ is $0$ or $K$.",
+     "So a weight with remainder $r$ pairs with remainder $K - r$, except that remainder 0 pairs with remainder 0. Writing the partner as $(K - r) \\bmod K$ covers both cases.",
+     "Read the weights in order. For each one, add the count of earlier weights with the partner remainder to the answer, then add this weight to its own count. Each pair $i < j$ is counted exactly once, when $j$ is read.",
+     "That is $O(n + K)$ time and $O(K)$ memory. With $n = 10^6$ the answer can reach about $5 \\times 10^{11}$, so it needs a 64-bit integer."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, k, s = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        a = [int(v) for v in data[3:3 + n]]\n    else:\n        a, x = [], s\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            a.append(x % 1000000000 + 1)\n    cnt = [0] * k              # cnt[r] = earlier weights with remainder r\n    pairs = 0\n    for v in a:\n        r = v % k\n        pairs += cnt[(k - r) % k]   # earlier weights that complete v to a multiple of k\n        cnt[r] += 1\n    print(pairs)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, k, s;\n    scanf(\"%lld %lld %lld\", &n, &k, &s);\n    vector<long long> cnt(k, 0);\n    long long x = s, pairs = 0;\n    for (long long i = 0; i < n; i++) {\n        long long v;\n        if (s == 0) {\n            scanf(\"%lld\", &v);\n        } else {\n            x = x * 48271 % 2147483647;\n            v = x % 1000000000 + 1;\n        }\n        long long r = v % k;\n        pairs += cnt[(k - r) % k];\n        cnt[r]++;\n    }\n    printf(\"%lld\\n\", pairs);\n}\n"
+     }
+    ],
+    "check": "Test 8 has $K = 1$, so every pair is good: the answer is $\\binom{10^6}{2} = 499999500000$. Sample 1 by remainders mod 4: 1, 3, 2, 2, 0, 1. Remainder 1 pairs with 3 (two pairs), and the two 2s pair with each other (one pair), so 3.",
+    "trap": "Comparing every pair is $O(n^2)$, about $5 \\times 10^{11}$ steps for the large tests. A 32-bit counter overflows on tests 8 to 10. Indexing the count array with $K - r$ when $r = 0$ reads past its end: use $(K - r) \\bmod K$. Counting pairs in both orders gives twice the answer."
+   }
+  },
+  {
+   "n": 3,
+   "label": null,
+   "type": "output",
+   "topic": "Sliding window",
+   "statement": "A shelf has $n$ reading lamps in a row. Each lamp works (written 1) or is broken (written 0). You may replace at most one broken lamp with a working one. What is the longest block of consecutive working lamps you can end up with?\n\n**Input.** The first line holds $n$, $P$ and $S$. If $S = 0$, then $P = 0$ and the second line is a string of $n$ characters, each 0 or 1. If $S > 0$, the lamps are generated in order: lamp $i$ works when $\\text{next()} \\bmod 100 < P$, and is broken otherwise.\n\n**Output.** One number: the longest block of working lamps after at most one replacement.\n\n**Limits.** $1 \\le n \\le 10^6$, $1 \\le P \\le 99$ when $S > 0$, $0 \\le S < 2147483647$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n10 0 0\n1101110111\n```\n\nOutput: 7. Replacing the broken lamp at position 7 gives 1101111111, with seven working lamps in a row.\n\n**Sample 2.** Input:\n\n```\n20 70 5\n```\n\nThe lamps are 10001110111111011000. Output: 10.",
+   "points": 334,
+   "tests": [
+    {
+     "input": "10 0 0\n1101110111",
+     "answer": "7",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "12 0 0\n111111111111",
+     "answer": "12",
+     "points": 33,
+     "note": "nothing broken"
+    },
+    {
+     "input": "7 0 0\n0000000",
+     "answer": "1",
+     "points": 33,
+     "note": "everything broken"
+    },
+    {
+     "input": "40 0 0\n1000111101000111110111111111110011111111",
+     "answer": "17",
+     "points": 33
+    },
+    {
+     "input": "20 70 5",
+     "answer": "10",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "3000 80 60606",
+     "answer": "35",
+     "points": 33
+    },
+    {
+     "input": "100000 90 99991",
+     "answer": "128",
+     "points": 33
+    },
+    {
+     "input": "1000000 95 4444",
+     "answer": "238",
+     "points": 33
+    },
+    {
+     "input": "1000000 99 7777777",
+     "answer": "1152",
+     "points": 33
+    },
+    {
+     "input": "1000000 50 13",
+     "answer": "23",
+     "points": 37
+    }
+   ],
+   "solution": {
+    "idea": "After the replacement, the best block is a stretch of the original row that contains at most one broken lamp. So the answer is the longest window with at most one 0, which a sliding window finds in one pass.",
+    "steps": [
+     "Any block of working lamps in the final row was, in the original row, a stretch with at most one 0 (the one we replaced). Conversely, any stretch with at most one 0 becomes all working after replacing that 0.",
+     "So find the longest stretch with at most one 0. Move a right end along the row and keep the left end as far left as allowed.",
+     "When the window gets a second 0, move the left end past the first 0 in the window. Each end moves only forward, so the whole scan is $O(n)$.",
+     "Record the window length after each step; the largest one is the answer."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, p, s = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        row = data[3].decode()\n    else:\n        bits, x = [], s\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            bits.append(\"1\" if x % 100 < p else \"0\")\n        row = \"\".join(bits)\n    best = left = zeros = 0\n    for right in range(n):             # window row[left..right] holds at most one 0\n        if row[right] == \"0\":\n            zeros += 1\n        while zeros > 1:\n            if row[left] == \"0\":\n                zeros -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    print(best)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, p, s;\n    scanf(\"%lld %lld %lld\", &n, &p, &s);\n    string row;\n    if (s == 0) {\n        static char buf[1000005];\n        scanf(\"%s\", buf);\n        row = buf;\n    } else {\n        row.resize(n);\n        long long x = s;\n        for (long long i = 0; i < n; i++) {\n            x = x * 48271 % 2147483647;\n            row[i] = (x % 100 < p) ? '1' : '0';\n        }\n    }\n    long long best = 0, left = 0, zeros = 0;\n    for (long long right = 0; right < n; right++) {\n        if (row[right] == '0') zeros++;\n        while (zeros > 1) {\n            if (row[left] == '0') zeros--;\n            left++;\n        }\n        best = max(best, right - left + 1);\n    }\n    printf(\"%lld\\n\", best);\n}\n"
+     }
+    ],
+    "check": "Sample 2: in 10001110111111011000 the longest stretch with at most one 0 has length 10. Test 2 has no broken lamp, so the answer is $n = 12$ (no replacement is needed). Test 3 has only broken lamps, so the answer is 1.",
+    "trap": "Trying every broken lamp and rescanning the row is $O(n^2)$, far too slow when $n = 10^6$. Do not answer $n + 1$ when nothing is broken: you may make no replacement, but you cannot add a lamp. In the generated tests a lamp works when the remainder is *less than* $P$, not at most $P$."
+   }
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "id": "usaco-silver-mock-1",
+ "competition": "usaco",
+ "title": "USACO Silver Mock 1",
+ "description": "Three original Silver-level problems in the USACO format: prefix sums, connected components and binary search on the answer. 4 hours, 1000 points, ten tests per problem, every test input on the page.",
+ "minutes": 240,
+ "instructions": [
+  "3 problems, 4 hours, 1000 points in all (333 or 334 per problem, about 33 per test).",
+  "On the real contest you submit code and a hidden judge runs it. Here each problem shows its 10 test inputs: run your own program on each one and type what it prints. Each correct output earns that test's points.",
+  "Small tests give the data in full. Large tests give only a seed, and your program builds the data with the generator in the statement, so a slow program will not finish them. Aim for every test to run in a few seconds.",
+  "Use any programming language and your own editor. Work alone, without AI tools or anyone else's code.",
+  "After you finish, every problem shows its key idea and a full program in Python and in C++."
+ ],
+ "scoring": {
+  "mode": "per_item",
+  "correct": 1,
+  "blank": 0,
+  "wrong": 0
+ },
+ "problems": [
+  {
+   "n": 1,
+   "label": null,
+   "type": "output",
+   "topic": "Prefix sums",
+   "statement": "A weather station logs the rainfall on $n$ days in a row: $a_1, a_2, \\ldots, a_n$ millimetres. A *stretch* is a run of consecutive days $l, l+1, \\ldots, r$ with $1 \\le l \\le r \\le n$. How many stretches have a total rainfall that is a multiple of $K$?\n\n**Input.** The first line holds $n$, $K$ and $S$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$. If $S > 0$, the values are generated in order: $a_i = \\text{next()} \\bmod 10^9 + 1$.\n\n**Output.** One number: the number of stretches whose total is divisible by $K$.\n\n**Limits.** $1 \\le n \\le 10^6$, $1 \\le K \\le 10^6$, $1 \\le a_i \\le 10^9$, $0 \\le S < 2147483647$. The answer can be larger than $2^{31}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n6 5 0\n4 1 3 2 5 1\n```\n\nOutput: 6. The stretches are days 1 to 2, 1 to 4, 1 to 5, 3 to 4, 3 to 5, day 5 alone.\n\n**Sample 2.** Input:\n\n```\n5 4 23\n```\n\nThe rainfall values are 1110234, 52449616, 784794968, 88901712, 564747710. Output: 7.",
+   "points": 333,
+   "tests": [
+    {
+     "input": "6 5 0\n4 1 3 2 5 1",
+     "answer": "6",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "10 3 0\n14 23 22 19 5 21 22 7 4 16",
+     "answer": "17",
+     "points": 33
+    },
+    {
+     "input": "8 7 0\n133 133 112 91 42 42 49 126",
+     "answer": "36",
+     "points": 33,
+     "note": "all multiples of K"
+    },
+    {
+     "input": "5 4 23",
+     "answer": "7",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "2000 7 1001",
+     "answer": "285778",
+     "points": 33
+    },
+    {
+     "input": "3000 2 65537",
+     "answer": "2250006",
+     "points": 33
+    },
+    {
+     "input": "100000 97 8675309",
+     "answer": "51545243",
+     "points": 33
+    },
+    {
+     "input": "1000000 1 42",
+     "answer": "500000500000",
+     "points": 33,
+     "note": "K = 1"
+    },
+    {
+     "input": "1000000 1000000 600613",
+     "answer": "500336",
+     "points": 33
+    },
+    {
+     "input": "1000000 999983 1618033",
+     "answer": "499628",
+     "points": 36
+    }
+   ],
+   "solution": {
+    "idea": "Let $P_0 = 0$ and $P_r = a_1 + \\cdots + a_r$. The stretch from $l$ to $r$ has total $P_r - P_{l-1}$, which is a multiple of $K$ exactly when $P_r$ and $P_{l-1}$ leave the same remainder mod $K$. So count pairs of equal remainders among $P_0, P_1, \\ldots, P_n$.",
+    "steps": [
+     "Every stretch is the difference of two prefix sums: days $l$ to $r$ total $P_r - P_{l-1}$, with $0 \\le l - 1 < r \\le n$.",
+     "$K$ divides $P_r - P_{l-1}$ exactly when $P_r \\bmod K = P_{l-1} \\bmod K$. So the answer is the number of pairs $i < j$ in $0..n$ with equal remainders of $P_i$ and $P_j$.",
+     "Scan the days once, keeping the current remainder $p = P_r \\bmod K$ and a count of how many earlier prefixes had each remainder. Add that count for $p$ to the answer, then increase it. Start with the count for remainder 0 at 1, for $P_0$.",
+     "This is $O(n + K)$. Only remainders are stored, so nothing overflows; the answer itself can reach about $5 \\times 10^{11}$ and needs 64 bits."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, k, s = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        a = [int(v) for v in data[3:3 + n]]\n    else:\n        a, x = [], s\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            a.append(x % 1000000000 + 1)\n    cnt = [0] * k\n    cnt[0] = 1                 # the empty prefix: P_0 = 0\n    p = total = 0\n    for v in a:\n        p = (p + v) % k        # P_r mod k, kept small so it never overflows\n        total += cnt[p]        # every earlier prefix with the same remainder\n        cnt[p] += 1\n    print(total)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, k, s;\n    scanf(\"%lld %lld %lld\", &n, &k, &s);\n    vector<long long> cnt(k, 0);\n    cnt[0] = 1;                       // the empty prefix\n    long long x = s, p = 0, total = 0;\n    for (long long i = 0; i < n; i++) {\n        long long v;\n        if (s == 0) {\n            scanf(\"%lld\", &v);\n        } else {\n            x = x * 48271 % 2147483647;\n            v = x % 1000000000 + 1;\n        }\n        p = (p + v) % k;\n        total += cnt[p];\n        cnt[p]++;\n    }\n    printf(\"%lld\\n\", total);\n}\n"
+     }
+    ],
+    "check": "Sample 1: the prefix remainders mod 5 are 0, 4, 0, 3, 0, 0, 1. Equal pairs among them give 6, matching the list of stretches. Test 8 has $K = 1$, so every stretch counts: $\\frac{n(n+1)}{2} = 500000500000$.",
+    "trap": "Forgetting $P_0$ misses every stretch that starts on day 1. Adding up each stretch separately is $O(n^2)$ or worse. Raw prefix sums reach $10^{15}$, which overflows 32-bit integers; keeping only the remainder avoids that. And the count of stretches itself needs 64 bits."
+   }
+  },
+  {
+   "n": 2,
+   "label": null,
+   "type": "output",
+   "topic": "Connected components",
+   "statement": "A school has $n$ students, numbered 1 to $n$, and $m$ friendships. A friendship joins two students both ways. Two students are in the same *study group* if you can get from one to the other through a chain of friendships. How many unordered pairs of different students are in the same study group?\n\n**Input.** The first line holds $n$, $m$ and $S$. If $S = 0$, each of the next $m$ lines holds a friendship $u$ $v$. If $S > 0$, the friendships are generated: for each one in turn, $u = \\text{next()} \\bmod n + 1$, then $v = \\text{next()} \\bmod n + 1$. A friendship may join a student to themself or repeat an earlier one; that changes nothing.\n\n**Output.** One number: the number of pairs of students in the same study group.\n\n**Limits.** $1 \\le n \\le 10^6$, $1 \\le m \\le 10^6$, $0 \\le S < 2147483647$. The answer can be larger than $2^{31}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n7 5 0\n1 2\n2 3\n4 5\n6 6\n5 4\n```\n\nOutput: 4. The groups are {1, 2, 3}, {4, 5}, {6} and {7}, giving $3 + 1 + 0 + 0 = 4$ pairs.\n\n**Sample 2.** Input:\n\n```\n8 5 99\n```\n\nThe friendships are 6–7, 6–8, 3–4, 6–3, 4–7. The group sizes are 5, 1, 1, 1, so the output is 10.",
+   "points": 333,
+   "tests": [
+    {
+     "input": "7 5 0\n1 2\n2 3\n4 5\n6 6\n5 4",
+     "answer": "4",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "10 8 0\n10 9\n3 7\n7 5\n8 10\n6 8\n5 3\n9 8\n4 5",
+     "answer": "12",
+     "points": 33
+    },
+    {
+     "input": "12 11 0\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12",
+     "answer": "66",
+     "points": 33,
+     "note": "one long chain"
+    },
+    {
+     "input": "8 5 99",
+     "answer": "10",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "2000 1000 2718",
+     "answer": "14371",
+     "points": 33
+    },
+    {
+     "input": "3000 3000 1414",
+     "answer": "2874118",
+     "points": 33
+    },
+    {
+     "input": "100000 50000 1729",
+     "answer": "1710791",
+     "points": 33
+    },
+    {
+     "input": "1000000 1000000 6174",
+     "answer": "317378660433",
+     "points": 33
+    },
+    {
+     "input": "1000000 400000 8128128",
+     "answer": "2000327",
+     "points": 33
+    },
+    {
+     "input": "1000000 500000 196",
+     "answer": "154708677",
+     "points": 36
+    }
+   ],
+   "solution": {
+    "idea": "Find the study groups, which are the connected components of the friendship graph. A group of $c$ students holds $\\binom{c}{2} = \\frac{c(c-1)}{2}$ pairs, so the answer is the sum of $\\frac{c(c-1)}{2}$ over all groups. Union-find (or a breadth-first search) finds the groups in about $O(n + m)$.",
+    "steps": [
+     "Two students are in the same group exactly when they are in the same connected component of the graph whose edges are the friendships.",
+     "Union-find: every student starts as their own group. For each friendship, find the group leaders of $u$ and $v$; if they differ, merge the smaller group into the larger and add up the sizes.",
+     "Path compression (pointing every visited student straight at the leader) plus merging by size keeps each operation almost constant time, so $10^6$ friendships take well under a second in C++.",
+     "At the end, every leader $r$ has its group size $c$; add $\\frac{c(c-1)}{2}$ for each. The total reaches about $5 \\times 10^{11}$ on the large tests, so use 64 bits."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, m, s = int(data[0]), int(data[1]), int(data[2])\n    parent = list(range(n + 1))\n    size = [1] * (n + 1)\n\n    def find(v):                       # loop, not recursion: chains can be very long\n        root = v\n        while parent[root] != root:\n            root = parent[root]\n        while parent[v] != root:       # path compression\n            parent[v], v = root, parent[v]\n        return root\n\n    x = s\n    for i in range(m):\n        if s == 0:\n            u, v = int(data[3 + 2 * i]), int(data[4 + 2 * i])\n        else:\n            x = x * 48271 % 2147483647\n            u = x % n + 1\n            x = x * 48271 % 2147483647\n            v = x % n + 1\n        a, b = find(u), find(v)\n        if a != b:                     # union by size\n            if size[a] < size[b]:\n                a, b = b, a\n            parent[b] = a\n            size[a] += size[b]\n    print(sum(size[r] * (size[r] - 1) // 2 for r in range(1, n + 1) if parent[r] == r))\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> parent_, sz;\n\nint find_root(int v) {                // iterative, with path compression\n    int root = v;\n    while (parent_[root] != root) root = parent_[root];\n    while (parent_[v] != root) {\n        int next_v = parent_[v];\n        parent_[v] = root;\n        v = next_v;\n    }\n    return root;\n}\n\nint main() {\n    long long n, m, s;\n    scanf(\"%lld %lld %lld\", &n, &m, &s);\n    parent_.resize(n + 1);\n    sz.assign(n + 1, 1);\n    for (int i = 0; i <= n; i++) parent_[i] = i;\n    long long x = s;\n    for (long long i = 0; i < m; i++) {\n        long long u, v;\n        if (s == 0) {\n            scanf(\"%lld %lld\", &u, &v);\n        } else {\n            x = x * 48271 % 2147483647;\n            u = x % n + 1;\n            x = x * 48271 % 2147483647;\n            v = x % n + 1;\n        }\n        int a = find_root(u), b = find_root(v);\n        if (a != b) {\n            if (sz[a] < sz[b]) swap(a, b);\n            parent_[b] = a;\n            sz[a] += sz[b];\n        }\n    }\n    long long pairs = 0;\n    for (int r = 1; r <= n; r++)\n        if (parent_[r] == r) pairs += (long long)sz[r] * (sz[r] - 1) / 2;\n    printf(\"%lld\\n\", pairs);\n}\n"
+     }
+    ],
+    "check": "Test 3 is a chain 1–2–…–12, so everyone is in one group: $\\binom{12}{2} = 66$ pairs. Tests 7 and 10 have $m = n/2$, right where a random graph starts to form one giant group, so the answer there depends heavily on getting every merge right.",
+    "trap": "A recursive depth-first search can crash on a long chain of $10^6$ students (Python's recursion limit, or the stack in C++): use a loop or union-find. Checking every pair of students for a path is $O(n^2)$ searches. Counting ordered pairs doubles the answer, and 32-bit sums overflow."
+   }
+  },
+  {
+   "n": 3,
+   "label": null,
+   "type": "output",
+   "topic": "Binary search on the answer",
+   "statement": "A book has $n$ chapters, and chapter $i$ has $a_i$ pages. You want to read the whole book, in order, in at most $k$ days. Each day you read a block of whole consecutive chapters. Plan the days so that the most pages you read on any single day is as small as possible. What is that smallest possible maximum?\n\n**Input.** The first line holds $n$, $k$ and $S$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$. If $S > 0$, the page counts are generated in order: $a_i = \\text{next()} \\bmod 10^9 + 1$.\n\n**Output.** One number: the smallest possible number of pages on the busiest day.\n\n**Limits.** $1 \\le k \\le n \\le 2 \\times 10^5$, $1 \\le a_i \\le 10^9$, $0 \\le S < 2147483647$. Page totals can exceed $2^{31}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Sample 1.** Input:\n\n```\n7 3 0\n7 2 5 10 8 3 4\n```\n\nOutput: 15. Read 7 + 2 + 5 = 14 pages, then 10, then 8 + 3 + 4 = 15. No plan keeps every day at 14 or fewer.\n\n**Sample 2.** Input:\n\n```\n6 2 314\n```\n\nThe page counts are 15157095, 503644495, 771068569, 74342506, 14533834, 208149290. Output: 1068094199.",
+   "points": 334,
+   "tests": [
+    {
+     "input": "7 3 0\n7 2 5 10 8 3 4",
+     "answer": "15",
+     "points": 33,
+     "note": "sample 1"
+    },
+    {
+     "input": "10 1 0\n21 15 90 93 74 60 26 83 4 83",
+     "answer": "549",
+     "points": 33,
+     "note": "one day"
+    },
+    {
+     "input": "9 9 0\n35 93 65 48 80 45 67 24 97",
+     "answer": "97",
+     "points": 33,
+     "note": "a day per chapter"
+    },
+    {
+     "input": "6 2 314",
+     "answer": "1068094199",
+     "points": 33,
+     "note": "sample 2"
+    },
+    {
+     "input": "120 7 2468",
+     "answer": "8028713014",
+     "points": 33
+    },
+    {
+     "input": "5000 50 1357",
+     "answer": "47345611619",
+     "points": 33
+    },
+    {
+     "input": "50000 1000 8642",
+     "answer": "23861625452",
+     "points": 33
+    },
+    {
+     "input": "200000 2 97531",
+     "answer": "47073561690288",
+     "points": 33
+    },
+    {
+     "input": "200000 200000 11235",
+     "answer": "999997803",
+     "points": 33
+    },
+    {
+     "input": "200000 777 3141593",
+     "answer": "121185621446",
+     "points": 37
+    }
+   ],
+   "solution": {
+    "idea": "Turn the question around: for a daily limit $X$, can the book be read in $k$ days? A greedy plan (read as much as fits each day) answers that in $O(n)$, and if $X$ works then every larger limit works too. So binary search for the smallest $X$ that works.",
+    "steps": [
+     "For a limit $X$, the fewest days you need comes from the greedy plan: keep adding chapters to today until the next one would go over $X$, then start a new day. Starting a day earlier can never save a day later.",
+     "A limit below the largest chapter is impossible, and a limit equal to the whole book needs one day. So the answer lies between $\\max a_i$ and $\\sum a_i$.",
+     "If $X$ works, so does any $X' > X$ (the same plan still fits). This monotone yes/no lets us binary search: try the middle value, and keep the half where the answer must be.",
+     "Each test costs $O(n)$ and the search takes about $\\log_2(2 \\times 10^{14}) \\approx 48$ steps, so the program runs in about $48n$ operations."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, k, s = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        a = [int(v) for v in data[3:3 + n]]\n    else:\n        a, x = [], s\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            a.append(x % 1000000000 + 1)\n\n    def days_needed(limit):            # greedy: read as much as possible each day\n        days, today = 1, 0\n        for v in a:\n            if today + v > limit:\n                days += 1\n                today = 0\n            today += v\n        return days\n\n    lo, hi = max(a), sum(a)            # the answer is somewhere in [lo, hi]\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if days_needed(mid) <= k:\n            hi = mid\n        else:\n            lo = mid + 1\n    print(lo)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, k, s;\n    scanf(\"%lld %lld %lld\", &n, &k, &s);\n    vector<long long> a(n);\n    long long x = s;\n    for (long long i = 0; i < n; i++) {\n        if (s == 0) {\n            scanf(\"%lld\", &a[i]);\n        } else {\n            x = x * 48271 % 2147483647;\n            a[i] = x % 1000000000 + 1;\n        }\n    }\n    auto days_needed = [&](long long limit) {\n        long long days = 1, today = 0;\n        for (long long v : a) {\n            if (today + v > limit) { days++; today = 0; }\n            today += v;\n        }\n        return days;\n    };\n    long long lo = *max_element(a.begin(), a.end());\n    long long hi = accumulate(a.begin(), a.end(), 0LL);\n    while (lo < hi) {\n        long long mid = lo + (hi - lo) / 2;\n        if (days_needed(mid) <= k) hi = mid;\n        else lo = mid + 1;\n    }\n    printf(\"%lld\\n\", lo);\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: with a limit of 14 the greedy plan reads 7 + 2 + 5, then 10, then 8 + 3, then 4: four days, too many. With 15 it needs three. Sample 2: the greedy plan with 1068094199 fits in two days, and with 1068094198 it does not. Test 2 has one day, so the answer is the whole book; test 9 gives each chapter its own day, so the answer is the longest chapter.",
+    "trap": "Starting the search at 0 or 1 lets the greedy check pass a limit smaller than one chapter, which no real plan can do: start at $\\max a_i$. Start a new day only when the next chapter would go *over* the limit; reaching it exactly is allowed. Sums reach $2 \\times 10^{14}$, so use 64-bit integers, and in C++ compute the middle as lo + (hi − lo) / 2."
+   }
+  }
+ ]
+}
