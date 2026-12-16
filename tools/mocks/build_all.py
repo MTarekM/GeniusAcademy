@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -82,7 +82,9 @@ C = [
  comp("icho", "IChO", "chemistry", "International olympiad", "The International Chemistry Olympiad: a theory exam and a practical exam.",
       None, 300, "worked solutions", ["Theory: several multi-part problems in 5 hours.", "Practical: a separate 5-hour laboratory exam."], sittings=2),
  comp("usabo", "USABO Open", "biology", "National first round", "The open round of the USA Biology Olympiad.",
-      50, 50, "multiple choice", ["50 multiple-choice questions.", "50 minutes."]),
+      50, 50, "multiple choice", ["Multiple choice, one answer per question; recent Open Exams have had about 50 questions.", "50 minutes, online, proctored at a school or approved centre.", "No penalty for guessing.",
+                                  "The top 10% (US citizens and permanent residents) go on to the Semifinal Exam."],
+      papers=[("usabo-mock-1", "USABO Open Mock 1", "content/mocks/biology/usabo-mock-1.json")]),
  comp("ibo", "IBO", "biology", "International olympiad", "The International Biology Olympiad: theory papers and practical tasks.",
       None, 360, "mixed", ["Theory exams with many short items, mostly true/false and data questions.", "Practical exams in separate sessions."], sittings=2),
  comp("usaco", "USACO", "informatics", "Online contest", "The USA Computing Olympiad: programming problems marked by hidden tests, in Bronze, Silver, Gold and Platinum divisions.",
