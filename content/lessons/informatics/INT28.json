@@ -1,0 +1,330 @@
+{
+ "unit": "INT28",
+ "title": "Number theory for programmers: gcd, modular arithmetic, sieves and inverses",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Compute gcd and Bézout coefficients in O(log n)",
+  "Use modular arithmetic without overflow",
+  "Compute aᵉ mod m in O(log e)",
+  "Generate primes up to 10⁷ with a sieve",
+  "Find modular inverses and solve CRT systems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Euclid's algorithm",
+   "body": "$$\\gcd(a,b) = \\gcd(b, a \\bmod b),\\qquad \\gcd(a,0) = a$$\n\nEach two steps at least halve the larger number, so it takes O(log min(a, b)) steps. lcm(a, b) = a / gcd(a, b) × b (divide first to avoid overflow).\n\n**Extended Euclid** also finds integers x, y with ax + by = gcd(a, b) (Bézout). Run Euclid, then substitute back up the chain, or carry x and y along in the loop.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Euclid's algorithm on gcd(240, 46): replace (a, b) by (b, a mod b) until b = 0.",
+     "code": [
+      "def gcd(a, b):",
+      "  while b != 0:",
+      "    a, b = b, a % b",
+      "  return a"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "a": 240,
+        "b": 46
+       }
+      },
+      {
+       "line": 2,
+       "vars": {
+        "a": 46,
+        "b": 10
+       },
+       "note": "240 = 5·46 + 10"
+      },
+      {
+       "line": 2,
+       "vars": {
+        "a": 10,
+        "b": 6
+       },
+       "note": "46 = 4·10 + 6"
+      },
+      {
+       "line": 2,
+       "vars": {
+        "a": 6,
+        "b": 4
+       },
+       "note": "10 = 1·6 + 4"
+      },
+      {
+       "line": 2,
+       "vars": {
+        "a": 4,
+        "b": 2
+       },
+       "note": "6 = 1·4 + 2"
+      },
+      {
+       "line": 2,
+       "vars": {
+        "a": 2,
+        "b": 0
+       },
+       "note": "4 = 2·2 + 0"
+      },
+      {
+       "line": 3,
+       "vars": {
+        "a": 2,
+        "b": 0
+       },
+       "out": "2",
+       "note": "gcd(240, 46) = 2. Running the steps backwards gives 240·(−9) + 46·47 = 2."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "gcd(1071, 462)?",
+     "answer": 21,
+     "tol": 0,
+     "hint": "1071 = 2·462 + 147, then 462 = 3·147 + 21.",
+     "explain": "147 = 7·21, so the gcd is 21."
+    }
+   ]
+  },
+  {
+   "heading": "2. Modular arithmetic and fast power",
+   "body": "Addition, subtraction and multiplication can be reduced mod m at every step: $$(a+b)\\bmod m,\\ (a\\cdot b)\\bmod m$$ stay correct. With m = 10⁹ + 7, a product of two residues is about 10¹⁸ at most, which fits in a 64-bit integer but **not** a 32-bit one. In C, C++ and Java use long long / long.\n\nSubtraction can go negative in C++ and Java: write (a − b + m) % m.\n\n**Fast exponentiation** reads e in binary: square the base each round and multiply it into the answer when the bit is 1. It takes O(log e) multiplications, so even e = 10¹⁸ needs only about 60 rounds.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Fast exponentiation: 3¹³ mod 1000. 13 = 1101 in binary, so we multiply in the squares 3, 3⁴ and 3⁸.",
+     "code": [
+      "def power(b, e, m):",
+      "  r = 1",
+      "  while e > 0:",
+      "    if e % 2 == 1: r = r * b % m",
+      "    b = b * b % m",
+      "    e = e // 2",
+      "  return r"
+     ],
+     "steps": [
+      {
+       "line": 1,
+       "vars": {
+        "b": 3,
+        "e": 13,
+        "r": 1
+       }
+      },
+      {
+       "line": 3,
+       "vars": {
+        "b": 3,
+        "e": 13,
+        "r": 3
+       },
+       "note": "Lowest bit of 13 is 1: multiply r by 3."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "b": 9,
+        "e": 6,
+        "r": 3
+       },
+       "note": "Square b, halve e."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "b": 81,
+        "e": 3,
+        "r": 3
+       },
+       "note": "Bit is 0: only square."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "b": 81,
+        "e": 3,
+        "r": 243
+       },
+       "note": "Bit is 1: r = 3·81 = 243."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "b": 561,
+        "e": 1,
+        "r": 243
+       },
+       "note": "81² = 6561 ≡ 561."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "b": 561,
+        "e": 1,
+        "r": 323
+       },
+       "note": "r = 243·561 = 136323 ≡ 323."
+      },
+      {
+       "line": 6,
+       "vars": {
+        "r": 323
+       },
+       "out": "323",
+       "note": "4 loop rounds instead of 12 multiplications."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Primes and the sieve",
+   "body": "To list all primes up to n, the **sieve of Eratosthenes** crosses out multiples of each prime p, starting at p² (smaller multiples were already crossed out by smaller primes). It runs in O(n log log n), fast enough for n = 10⁷.\n\nA variant stores the **smallest prime factor** spf[x] of every x. Then any x ≤ n factorises in O(log x) steps: divide by spf[x] repeatedly.\n\nFrom a factorisation $$n = p_1^{a_1}\\cdots p_k^{a_k}$$\n\n- number of divisors: (a₁ + 1)⋯(a_k + 1);\n- Euler's totient: $$\\varphi(n) = n\\prod_i\\left(1 - \\frac{1}{p_i}\\right)$$ the count of 1 ≤ k ≤ n with gcd(k, n) = 1.\n\nFor a single large number, trial division up to √n is enough: 10¹² needs only 10⁶ trials.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many divisors does 360 = 2³·3²·5 have?",
+     "answer": 24,
+     "tol": 0,
+     "hint": "(3+1)(2+1)(1+1).",
+     "explain": "4 × 3 × 2 = 24."
+    },
+    {
+     "type": "mcq",
+     "q": "How many primes are below 100?",
+     "choices": [
+      "21",
+      "25",
+      "27",
+      "30"
+     ],
+     "answer": 1,
+     "explain": "There are 25 primes below 100."
+    }
+   ]
+  },
+  {
+   "heading": "4. Modular inverse and the Chinese remainder theorem",
+   "body": "Division mod m means multiplying by an **inverse**: a⁻¹ with a·a⁻¹ ≡ 1 (mod m). It exists only when gcd(a, m) = 1.\n\n- If m is prime, Fermat's little theorem gives $$a^{-1} \\equiv a^{m-2} \\pmod m$$ one fast power.\n- Otherwise use extended Euclid: from ax + my = 1, x is the inverse.\n\nThis is how contest problems ask for answers like \"n choose k modulo 10⁹ + 7\": precompute factorials and inverse factorials.\n\n**Chinese remainder theorem:** if m₁, …, m_k are pairwise coprime, the system x ≡ r_i (mod m_i) has exactly one solution modulo m₁m₂⋯m_k. Combine two congruences at a time using an inverse.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Worked CRT: x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7)",
+     "prompt": "Find the smallest non-negative x.",
+     "steps": [
+      "From the first: x = 2 + 3t. Then 2 + 3t ≡ 3 (mod 5), so 3t ≡ 1, t ≡ 2 (mod 5) because 3·2 = 6 ≡ 1.",
+      "So x = 2 + 3·2 = 8 (mod 15).",
+      "Now x = 8 + 15s ≡ 2 (mod 7): 8 ≡ 1 and 15 ≡ 1, so 1 + s ≡ 2, s ≡ 1.",
+      "x = 8 + 15 = 23 (mod 105). Check: 23 = 7·3 + 2 = 4·5 + 3 = 3·7 + 2."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Overflow: multiplying two residues near 10⁹ in 32-bit integers.",
+  "Negative results of % in C, C++ and Java.",
+  "Using Fermat's inverse when m is not prime.",
+  "Starting the sieve's inner loop at 2p instead of p² (correct but slower) or at p (crosses out p itself).",
+  "Computing lcm as a·b/gcd and overflowing in a·b."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute gcd(84, 36) with Euclid.",
+   "solution": "12",
+   "steps": [
+    "84 = 2·36 + 12.",
+    "36 = 3·12 + 0.",
+    "gcd = 12."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the inverse of 7 modulo 26.",
+   "solution": "15",
+   "steps": [
+    "Extended Euclid: 26 = 3·7 + 5, 7 = 1·5 + 2, 5 = 2·2 + 1.",
+    "Back-substitute: 1 = 5 − 2·2 = 5 − 2(7 − 5) = 3·5 − 2·7 = 3(26 − 3·7) − 2·7 = 3·26 − 11·7.",
+    "So 7·(−11) ≡ 1, and −11 ≡ 15 (mod 26). Check: 7·15 = 105 = 4·26 + 1."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "φ(36)?",
+   "solution": "12",
+   "steps": [
+    "36 = 2²·3².",
+    "φ = 36 · (1 − 1/2)(1 − 1/3).",
+    "= 36 · 1/2 · 2/3 = 12."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How do you compute C(n, k) mod p for many queries with n ≤ 10⁶ and p = 10⁹ + 7?",
+   "solution": "Precompute fact[i] and invfact[i] once; each query is fact[n]·invfact[k]·invfact[n−k] mod p.",
+   "steps": [
+    "fact[i] = fact[i−1]·i mod p for i up to 10⁶.",
+    "invfact[N] = fact[N]^(p−2) mod p by fast power.",
+    "invfact[i−1] = invfact[i]·i mod p going down.",
+    "Each query is then O(1)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Why does Euclid's algorithm take O(log) steps?",
+   "solution": "After two steps the first number at least halves.",
+   "steps": [
+    "If b ≤ a/2, then a mod b < b ≤ a/2.",
+    "If b > a/2, then a mod b = a − b < a/2.",
+    "Either way the number two steps later is less than half, so there are at most about 2 log₂ a steps."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "lcm(12, 18)?",
+   "a": "36",
+   "hint": "12·18/gcd."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is (−7) mod 5 as a value from 0 to 4?",
+   "a": "3",
+   "hint": "−7 = −2·5 + 3."
+  },
+  {
+   "level": "Core",
+   "q": "3¹³ mod 1000?",
+   "a": "323",
+   "hint": "Use the trace above."
+  },
+  {
+   "level": "Core",
+   "q": "Number of divisors of 2¹⁰?",
+   "a": "11",
+   "hint": "(10 + 1)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Bézout coefficients for 240 and 46?",
+   "a": "x = −9, y = 47 (240·(−9) + 46·47 = 2)",
+   "hint": "Back-substitute Euclid."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Smallest x ≥ 0 with x ≡ 1 (mod 4) and x ≡ 2 (mod 9)?",
+   "a": "29",
+   "hint": "Try x = 2, 11, 20, 29 …"
+  }
+ ]
+}

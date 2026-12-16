@@ -1,0 +1,234 @@
+{
+ "unit": "RCN11",
+ "title": "Cubes, nets and counting shapes",
+ "estimatedMinutes": 55,
+ "goals": [
+  "Find opposite faces in any cube net",
+  "Count painted unit cubes by position",
+  "Use the opposite-faces-sum-to-7 rule on dice",
+  "Count squares and rectangles in grids with formulas"
+ ],
+ "sections": [
+  {
+   "heading": "1. Nets of a cube",
+   "body": "A **net** is a flat shape of six squares that folds into a cube. There are exactly **11** different nets.\n\nUse these rules instead of folding in your head:\n\n- In a **straight line of three** squares, the two ends are opposite.\n\nTwo squares that share an edge in the net are always **adjacent** on the cube, never opposite.\n\nA quick test for a fake net: if four squares meet at one corner (a 2 × 2 block), it cannot fold into a cube."
+  },
+  {
+   "heading": "2. Painted cubes",
+   "body": "Paint the outside of an n × n × n cube and cut it into unit cubes. Sort the small cubes by **where** they were:\n\n| position | how many | painted faces |\n|---|---|---|\n| corners | 8 | 3 |\n| edges (not corners) | 12(n − 2) | 2 |\n| face centres | 6(n − 2)² | 1 |\n| inside | (n − 2)³ | 0 |\n\nThe four counts add up to n³, which is a good check. For a cuboid a × b × c the same idea works: the inside has (a − 2)(b − 2)(c − 2) cubes.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Paint the outside of an n × n × n cube, then cut it into n³ unit cubes. Corners get 3 painted faces, edge pieces 2, face centres 1, and the hidden core none. Check that the four counts always add to n³.",
+     "params": [
+      {
+       "id": "n",
+       "label": "cube size n",
+       "min": 2,
+       "max": 12,
+       "value": 4,
+       "step": 1
+      }
+     ],
+     "plots": [
+      {
+       "title": "how the counts grow with n",
+       "xmin": 2,
+       "xmax": 12,
+       "ymin": 0,
+       "ymax": 1000,
+       "xlabel": "n",
+       "ylabel": "number of unit cubes",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "12*(x-2)",
+         "label": "2 faces: 12(n−2)"
+        },
+        {
+         "kind": "function",
+         "y": "6*(x-2)^2",
+         "label": "1 face: 6(n−2)²"
+        },
+        {
+         "kind": "function",
+         "y": "(x-2)^3",
+         "label": "0 faces: (n−2)³",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "(n-2)^3"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "3 painted faces (corners)",
+       "expr": "8",
+       "digits": 0
+      },
+      {
+       "label": "2 painted faces (edges)",
+       "expr": "12*(n-2)",
+       "digits": 0
+      },
+      {
+       "label": "1 painted face",
+       "expr": "6*(n-2)^2",
+       "digits": 0
+      },
+      {
+       "label": "no paint",
+       "expr": "(n-2)^3",
+       "digits": 0
+      },
+      {
+       "label": "total check",
+       "expr": "8+12*(n-2)+6*(n-2)^2+(n-2)^3",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A 6 × 6 × 6 painted cube is cut into unit cubes. How many have exactly one painted face?",
+     "answer": 96,
+     "tol": 0,
+     "hint": "6(n − 2)².",
+     "explain": "6 × 4² = 96."
+    }
+   ]
+  },
+  {
+   "heading": "3. Dice",
+   "body": "On a standard die the opposite faces add to **7**: 1–6, 2–5, 3–4. So from any view showing three faces you can name the three hidden ones.\n\nIn puzzles with several views of the **same** die, find a face that appears in two views. The faces that sit in the same place relative to it tell you which numbers are adjacent, and a number never seen next to another is often opposite it.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A die shows 1 on top, 2 in front and 3 on the right. What is on the bottom, back and left?",
+     "choices": [
+      "6, 5, 4",
+      "5, 6, 4",
+      "4, 5, 6",
+      "6, 4, 5"
+     ],
+     "answer": 0,
+     "explain": "Opposites add to 7: bottom 6, back 5, left 4."
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting shapes in grids",
+   "body": "Count by **size** and add up.\n\n- Squares in an n × n grid: $$1^2 + 2^2 + \\dots + n^2 = \\frac{n(n+1)(2n+1)}{6}$$ because a k × k square fits in (n − k + 1)² positions.\n- Rectangles in an n × n grid: pick 2 of the n + 1 vertical lines and 2 of the n + 1 horizontal lines: $$\\binom{n+1}{2}^2$$\n- Cubes in an n × n × n block: $$1^3 + 2^3 + \\dots + n^3 = \\left(\\frac{n(n+1)}{2}\\right)^2$$",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many rectangles (including squares) are in a 4 × 4 grid?",
+     "answer": 100,
+     "tol": 0,
+     "hint": "C(5, 2)².",
+     "explain": "10² = 100."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling two squares opposite when they share an edge in the net.",
+  "Forgetting that corners are not counted among the edge cubes.",
+  "Using n instead of n − 2 for the inner part.",
+  "Counting only unit squares in a grid question."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A 3 × 3 × 3 painted cube is cut up. How many small cubes have paint on exactly two faces?",
+   "solution": "12",
+   "steps": [
+    "Edge cubes that are not corners have two painted faces.",
+    "There are 12 edges, each with n − 2 = 1 such cube.",
+    "12 × 1 = 12."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A 4 × 3 × 2 painted cuboid is cut into unit cubes. How many have no paint?",
+   "solution": "0",
+   "steps": [
+    "The inside is (4 − 2)(3 − 2)(2 − 2).",
+    "One factor is 0.",
+    "Every small cube touches the outside."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many squares are on a chessboard?",
+   "solution": "204",
+   "steps": [
+    "Sum of k² for k = 1 to 8.",
+    "= 8 × 9 × 17 / 6.",
+    "= 204."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many unit cubes must be removed from a 5 × 5 × 5 cube to leave only the painted ones, if it was painted outside?",
+   "solution": "27",
+   "steps": [
+    "Unpainted cubes are the inside (5 − 2)³.",
+    "= 27."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For which n is the number of unpainted cubes equal to the number with exactly one painted face?",
+   "solution": "n = 8",
+   "steps": [
+    "Set (n − 2)³ = 6(n − 2)².",
+    "For n > 2 divide by (n − 2)²: n − 2 = 6.",
+    "So n = 8: 216 of each."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many different nets does a cube have?",
+   "a": "11",
+   "hint": "A classic fact."
+  },
+  {
+   "level": "Foundation",
+   "q": "Opposite of 3 on a standard die?",
+   "a": "4",
+   "hint": "Sum to 7."
+  },
+  {
+   "level": "Core",
+   "q": "4 × 4 × 4 painted cube: cubes with exactly 2 painted faces?",
+   "a": "24",
+   "hint": "12(n − 2)."
+  },
+  {
+   "level": "Core",
+   "q": "Squares in a 5 × 5 grid?",
+   "a": "55",
+   "hint": "1 + 4 + 9 + 16 + 25."
+  },
+  {
+   "level": "Advanced",
+   "q": "Cubes of any size in a 3 × 3 × 3 block?",
+   "a": "36",
+   "hint": "1 + 8 + 27."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Rectangles in a 2 × 3 grid of unit squares?",
+   "a": "18",
+   "hint": "C(3, 2) × C(4, 2)."
+  }
+ ]
+}

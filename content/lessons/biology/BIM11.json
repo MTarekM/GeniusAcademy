@@ -1,0 +1,259 @@
+{
+ "unit": "BIM11",
+ "title": "Immunology: innate defences, antibodies, T cells and vaccines",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Describe the cells and molecules of innate immunity",
+  "Draw an antibody and name the five classes",
+  "Explain how V(D)J recombination creates diversity",
+  "Match MHC classes to T-cell types",
+  "Explain memory, vaccines and herd immunity"
+ ],
+ "sections": [
+  {
+   "heading": "1. Two layers of defence",
+   "body": "**Innate immunity** acts within minutes to hours and is the same against every encounter:\n\n- barriers: skin, mucus, stomach acid, lysozyme in tears;\n- phagocytes: neutrophils (first to arrive) and macrophages;\n- natural killer (NK) cells, which kill cells that have lost their MHC I \"ID card\";\n- complement proteins, which punch holes in bacteria and tag them for eating;\n- inflammation and fever.\n\nInnate cells recognise broad patterns common to microbes (such as bacterial cell-wall molecules or viral RNA) with **pattern-recognition receptors** like Toll-like receptors.\n\n**Adaptive immunity** takes days the first time, is highly specific, and **remembers**. It is carried by lymphocytes: B cells and T cells."
+  },
+  {
+   "heading": "2. Antibodies and B cells",
+   "body": "An antibody is a Y-shaped protein of **two heavy and two light chains** joined by disulfide bonds. The tips of the arms (variable regions) bind the antigen; the stem (constant region) decides what the antibody does.\n\n| class | main feature |\n|---|---|\n| IgM | pentamer, first in a primary response |\n| IgG | most abundant in blood, crosses the placenta |\n| IgA | dimer, in secretions such as milk and saliva |\n| IgE | binds mast cells: allergy and parasites |\n| IgD | on naive B-cell surfaces |\n\n**Where does the diversity come from?** Each B cell cuts and joins gene segments: one V, one D and one J for the heavy chain, one V and one J for the light chain (**V(D)J recombination**). With roughly 40 V, 23 D and 6 J heavy-chain segments, that is about 5 500 heavy chains; with about 200 kappa light chains, about a million pairs. Sloppy joining (junctional diversity) multiplies this many times more, and in an ongoing response **somatic hypermutation** fine-tunes the binding (affinity maturation).\n\n**Clonal selection:** an antigen activates only the few B cells whose receptor fits it. They divide into a clone of plasma cells (antibody factories) and memory cells.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With 40 V, 23 D and 6 J heavy-chain segments, how many heavy-chain combinations are possible (ignoring junctional diversity)?",
+     "answer": 5520,
+     "tol": 0,
+     "hint": "Multiply.",
+     "explain": "40 × 23 × 6 = 5520."
+    }
+   ]
+  },
+  {
+   "heading": "3. T cells and MHC",
+   "body": "T cells cannot see free antigen. They see short **peptides** held in **MHC** molecules on other cells.\n\n- **MHC class I** is on all nucleated cells and shows peptides made **inside** the cell. **CD8⁺ cytotoxic T cells** read it and kill infected or cancerous cells.\n- **MHC class II** is on antigen-presenting cells (dendritic cells, macrophages, B cells) and shows peptides from material they **took in**. **CD4⁺ helper T cells** read it and then release cytokines that activate B cells, macrophages and cytotoxic T cells.\n\nHIV infects CD4⁺ cells; losing them cripples both antibody and cytotoxic responses, which is why AIDS opens the door to many infections.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A red blood cell infected by malaria parasites is poorly recognised by cytotoxic T cells. Why?",
+     "choices": [
+      "Mature red blood cells have no nucleus and very little MHC I",
+      "Red cells carry too much MHC II",
+      "Antibodies cannot bind red cells",
+      "T cells cannot enter blood"
+     ],
+     "answer": 0,
+     "explain": "Mature human red blood cells lack a nucleus and display almost no MHC I, so CD8⁺ T cells have nothing to read."
+    }
+   ]
+  },
+  {
+   "heading": "4. Memory, vaccines and herd immunity",
+   "body": "After the first (**primary**) response, memory B and T cells remain. A second encounter gives a **secondary** response that starts sooner, is much larger, lasts longer and is mostly high-affinity IgG.\n\nA **vaccine** trains this memory with a harmless form of the antigen: killed or weakened microbes, purified proteins, toxoids, or mRNA that makes cells produce one viral protein.\n\nVaccines also protect people who are not vaccinated. If each case would infect R₀ people, an outbreak only grows while R₀ × (fraction still susceptible) > 1. So it cannot spread once the immune fraction is above $$p_c = 1 - \\frac{1}{R_0}$$ For measles, with R₀ around 12 to 18, that is about 92 to 94%.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An epidemic in a population (SIR model). Each infected person infects R₀ others in a fully susceptible population. Vaccinate a fraction p: once p passes 1 − 1/R₀, the outbreak cannot take off (herd immunity).",
+     "params": [
+      {
+       "id": "R0",
+       "label": "basic reproduction number R₀",
+       "min": 0.5,
+       "max": 18,
+       "value": 3,
+       "step": 0.1
+      },
+      {
+       "id": "D",
+       "label": "infectious period",
+       "min": 2,
+       "max": 20,
+       "value": 7,
+       "step": 1,
+       "unit": "days"
+      },
+      {
+       "id": "p",
+       "label": "fraction vaccinated p",
+       "min": 0,
+       "max": 0.99,
+       "value": 0.3,
+       "step": 0.01
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.05,
+      "vars": [
+       {
+        "id": "S",
+        "init": "1-p-0.001"
+       },
+       {
+        "id": "I",
+        "init": "0.001"
+       }
+      ],
+      "rate": {
+       "S": "-R0/D*S*I",
+       "I": "R0/D*S*I-I/D"
+      }
+     },
+     "time": {
+      "max": 300,
+      "speed": 20,
+      "unit": "days"
+     },
+     "plots": [
+      {
+       "title": "fractions of the population",
+       "xmin": 0,
+       "xmax": 300,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "days",
+       "ylabel": "fraction",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "S",
+         "label": "susceptible"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "I",
+         "label": "infected"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "1-S-I",
+         "label": "immune (vaccinated or recovered)",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "herd immunity threshold 1 − 1/R₀",
+       "expr": "100*max(0,1-1/R0)",
+       "unit": "%",
+       "digits": 1
+      },
+      {
+       "label": "effective reproduction number now R₀·S",
+       "expr": "R0*S",
+       "digits": 2
+      },
+      {
+       "label": "infected now",
+       "expr": "100*I",
+       "unit": "%",
+       "digits": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Saying antibodies kill bacteria directly: they mostly tag them for complement and phagocytes, or neutralise toxins.",
+  "Mixing up MHC I/CD8 and MHC II/CD4: remember 1 × 8 = 8 and 2 × 4 = 8.",
+  "Thinking each antibody gene is inherited separately: diversity is made by recombination in each B cell.",
+  "Treating the herd immunity threshold as the share of people who will catch the disease."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Why does a second infection with the same virus usually cause milder illness?",
+   "solution": "Memory cells mount a faster, bigger secondary response.",
+   "steps": [
+    "The first infection leaves memory B and T cells.",
+    "They recognise the virus at once on re-entry.",
+    "High-affinity IgG and killer T cells clear it before it spreads far."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A baby is protected against some infections for its first months without having met them. Explain.",
+   "solution": "Maternal IgG crossed the placenta (and IgA comes in breast milk): passive immunity.",
+   "steps": [
+    "IgG is the only class that crosses the placenta.",
+    "IgA in milk protects the gut.",
+    "These antibodies fade over months, because the baby has no memory cells for them."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "R₀ = 5 and 70% of people are immune. Can an outbreak grow?",
+   "solution": "Yes, barely: R = 5 × 0.3 = 1.5 > 1.",
+   "steps": [
+    "Effective R = R₀ × susceptible fraction.",
+    "= 5 × 0.30 = 1.5.",
+    "The threshold is 1 − 1/5 = 80% immune."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "An Rh⁻ mother carries a second Rh⁺ baby. Why can the baby's red cells be destroyed, and how is this prevented?",
+   "solution": "Memory from the first birth makes anti-Rh IgG that crosses the placenta; giving anti-D antibodies after the first birth prevents sensitisation.",
+   "steps": [
+    "At the first birth some Rh⁺ fetal cells enter the mother's blood.",
+    "She makes a primary response and memory cells.",
+    "In the next Rh⁺ pregnancy, a secondary IgG response crosses the placenta.",
+    "Anti-D given to the mother clears fetal cells before her immune system responds."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Mice lacking the RAG genes (needed for V(D)J recombination) are infected with a virus. Predict which defences work.",
+   "solution": "Innate defences only: no B or T cells mature, so there are no antibodies or cytotoxic T cells.",
+   "steps": [
+    "RAG enzymes cut DNA for V(D)J recombination.",
+    "Without receptors, B and T cells cannot develop.",
+    "Phagocytes, NK cells, complement and interferons still work, so early control may happen, but no memory forms."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Which white blood cells arrive first at a bacterial infection?",
+   "a": "Neutrophils",
+   "hint": "The most common phagocyte in blood."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which antibody class is involved in hay fever?",
+   "a": "IgE",
+   "hint": "It binds mast cells."
+  },
+  {
+   "level": "Core",
+   "q": "Which T cells does HIV infect?",
+   "a": "CD4⁺ helper T cells",
+   "hint": "The helpers."
+  },
+  {
+   "level": "Core",
+   "q": "Herd immunity threshold for R₀ = 10?",
+   "a": "90%",
+   "hint": "1 − 1/R₀."
+  },
+  {
+   "level": "Advanced",
+   "q": "Name the process that raises antibody affinity during a response.",
+   "a": "Somatic hypermutation with selection (affinity maturation)",
+   "hint": "Happens in germinal centres."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why do NK cells attack cells that lack MHC I?",
+   "a": "Some viruses and tumours hide from CD8⁺ T cells by removing MHC I; NK cells kill cells missing it (\"missing self\")",
+   "hint": "A back-up for T cells."
+  }
+ ]
+}
