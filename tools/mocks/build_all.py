@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -66,7 +66,8 @@ C = [
  comp("egmo", "EGMO", "mathematics", "International olympiad", "The European Girls' Mathematical Olympiad, in the IMO format.",
       6, 270, "full proofs", ["6 proof problems over two days, 3 per day.", "4 hours 30 minutes each day.", "Each problem is marked out of 7 (maximum 42)."], sittings=2),
  comp("putnam", "Putnam", "mathematics", "University", "The William Lowell Putnam Competition for undergraduates in the USA and Canada.",
-      12, 180, "full proofs", ["12 problems in two sessions (A and B) of 6 problems.", "3 hours per session.", "Each problem is marked out of 10 (maximum 120)."], sittings=2),
+      12, 180, "full proofs", ["12 problems in two sessions (A and B) of 6 problems.", "3 hours per session.", "Each problem is marked out of 10 (maximum 120)."], sittings=2,
+      papers=[("putnam-mock-1", "Putnam Mock 1", "content/mocks/putnam/putnam-mock-1.json")]),
  comp("fma", "F=ma", "physics", "National first round", "The first round of the US Physics Team selection: mechanics only.",
       25, 75, "multiple choice", ["25 multiple-choice mechanics questions with five choices each.", "75 minutes.", "1 point per correct answer (maximum 25).", "The top scorers are invited to the USAPhO."],
       papers=[("fma-mock-1", "F=ma Mock 1", "content/mocks/physics/fma-mock-1.json")],
