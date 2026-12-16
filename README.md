@@ -21,6 +21,7 @@ Live site: https://mtarekm.github.io/GeniusAcademy/
 - Guided tutor mode is available on all 169 bank problems. One item (M01-Q1) has a bespoke authored tutor guide. The other 168 use a transparent, subject-aware guided scaffold with staged prompts, progressive hints, a recorded solution, and a transfer exercise where one exists in the lesson data.
 - Tutor responses and attempts are saved only in the current browser. The tutor does not automatically grade free-text work, provide adaptive AI dialogue, certify mastery or sync progress between devices.
 - A resource registry maps official archives, syllabi and community/expert resources across IMO, Putnam, IPhO, IBO, IOI, ICPC and IChO. It is a curated research index, not a claim that every source has been ingested or licensed.
+- Mock olympiads (`#/mocks`): Genius Academy versions of real competitions in their real format, timing and scoring, with our own problems and full worked solutions, a timer, automatic marking for answer papers, self-marking schemes for proof papers and comparison with recent real cut-offs. First papers: AMC 10, AMC 12, AIME and IMO. Answer keys are checked by `tools/mocks/build_all.py`; see `tools/validate-mocks.mjs`.
 - GitHub Actions checks JavaScript syntax and curriculum/content integrity before publishing to GitHub Pages.
 
 ## Important limitations

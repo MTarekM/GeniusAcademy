@@ -288,11 +288,12 @@ async function route() {
   document.querySelectorAll(".nav a").forEach(a => { if (a.getAttribute("href") === "#/" + view) a.setAttribute("aria-current", "page"); });
   $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
   try {
-    const views = {"": home, tracks, track, unit, placement, progress: progressView, problems, evidence, resources};
+    const views = {"": home, tracks, track, unit, placement, progress: progressView, problems, evidence, resources, mocks: a => window.GAMocks ? GAMocks.view(a) : notFound()};
     const html = await (views[view] || notFound)(arg);
     main.innerHTML = html;
     typeset(main);
     if (view === "progress") bindProgress();
+    if (view === "mocks" && window.GAMocks) GAMocks.bind(main);
     const t = main.querySelector("h1"); document.title = (view ? (t?.textContent || "") + " | " : "") + "Genius Academy";
     window.scrollTo(0, 0);
   } catch (err) { main.innerHTML = `<div class="container loading">Something went wrong: ${esc(err.message)}. Please refresh.</div>`; }
