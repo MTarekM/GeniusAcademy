@@ -63,6 +63,20 @@ for (const c of index.competitions) {
           for (let k = 1; k < n; k++) if (canMate(new Chess.Game(q.fen), k)) errors.push(`${id}: also mates in ${k}`);
           if (q.points !== n) errors.push(`${id}: points should equal mate_in`);
         } catch (e) { errors.push(`${id}: chess check failed: ${e.message}`); }
+      } else if (q.type === "output") {
+        if (!Array.isArray(q.tests) || !q.tests.length) errors.push(`${id}: an output problem needs tests`);
+        else {
+          let tot = 0;
+          q.tests.forEach((t, i) => {
+            if (typeof t.input !== "string" || !t.input.trim()) errors.push(`${id} test ${i + 1}: missing input`);
+            else if (t.input.length > 4000) errors.push(`${id} test ${i + 1}: input too long to show on the page`);
+            if (typeof t.answer !== "string" || !/^\S(.{0,60}\S)?$/.test(t.answer)) errors.push(`${id} test ${i + 1}: answer must be one short line`);
+            if (!Number.isInteger(t.points) || t.points < 1) errors.push(`${id} test ${i + 1}: points must be a positive whole number`);
+            else tot += t.points;
+          });
+          if (q.points !== tot) errors.push(`${id}: points ${q.points} must equal the tests' total ${tot}`);
+        }
+        for (const c of sol.code || []) if (!c.lang || !c.src) errors.push(`${id}: a code block needs lang and src`);
       } else if (!["numeric", "short"].includes(q.type)) errors.push(`${id}: unknown type ${q.type}`);
       if (q.type !== "proof" && p.scoring.mode !== "per_item") errors.push(`${id}: answer item in a rubric paper`);
     }

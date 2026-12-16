@@ -8,6 +8,7 @@
   const md = h => h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   const rich = s => String(s ?? "").split(/\n\n+/).map(b => {
     const t = b.trim();
+    if (/^```/.test(t) && /```$/.test(t)) return '<pre class="mk-code no-tex"><code>' + esc(t.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, "")) + "</code></pre>";
     if (/^\$\$[\s\S]*\$\$$/.test(t)) return '<div class="math-display">' + esc(t) + "</div>";
     const ls = b.split("\n");
     return ls.every(x => x.startsWith("- ")) ? "<ul>" + ls.map(x => "<li>" + md(esc(x.slice(2))) + "</li>").join("") + "</ul>" : "<p>" + ls.map(x => md(esc(x))).join("<br>") + "</p>";
@@ -44,6 +45,11 @@
   const results = () => read(RESULTS, []);
 
   /* ---------- scoring ---------- */
+  // Output-only informatics problems: one typed output per test, each test worth its own points.
+  const normOut = v => String(v ?? "").trim().replace(/\s+/g, " ");
+  const filled = a => Array.isArray(a) ? a.some(x => normOut(x) !== "") : a != null && String(a).trim() !== "";
+  const testHits = (p, a) => p.tests.map((t, i) => Array.isArray(a) && normOut(a[i]) !== "" && normOut(a[i]) === normOut(t.answer));
+  const testTotal = p => p.tests.reduce((t, x) => t + x.points, 0);
   const normInt = v => { const t = String(v ?? "").trim(); return /^\d{1,3}$/.test(t) ? String(+t) : null; };
   // Chess answers: a first move typed as SAN ("Qh7", "qh7", "Nxf7+") or UCI ("h5h7"), read on the site's rules engine.
   const readMove = (p, a) => {
@@ -55,6 +61,7 @@
   const acceptUci = p => (p.accept || [p.answer]).map(x => { const m = window.GAChessRules && new window.GAChessRules.Game(p.fen).find(x); return m ? m.uci : null; }).filter(Boolean);
   const verdict = (p, a) => {
     if (p.type === "proof") return "self";
+    if (p.type === "output") { if (!filled(a)) return "blank"; const h = testHits(p, a); return h.every(Boolean) ? "correct" : h.some(Boolean) ? "partial" : "wrong"; }
     if (a == null || String(a).trim() === "") return "blank";
     if (p.type === "mc") return a === p.answer ? "correct" : "wrong";
     if (p.type === "integer") { const x = normInt(a); return x !== null && x === String(+p.answer) ? "correct" : "wrong"; }
@@ -63,17 +70,18 @@
     const ok = [p.answer, ...(p.accept || [])].map(x => String(x).trim().toLowerCase().replace(/\s+/g, ""));
     return ok.includes(String(a).trim().toLowerCase().replace(/\s+/g, "")) ? "correct" : "wrong";
   };
-  const pointsFor = (paper, p, v, mark) => {
+  const pointsFor = (paper, p, v, mark, a) => {
     const s = paper.scoring;
     if (s.mode === "rubric") return mark ?? 0;
+    if (p.type === "output") return testHits(p, a).reduce((t, h, i) => t + (h ? p.tests[i].points : 0), 0);
     const w = p.points ?? 1;
     return v === "correct" ? s.correct * w : v === "blank" ? (s.blank || 0) * w : (s.wrong || 0) * w;
   };
-  const maxFor = (paper, nums) => paper.scoring.mode === "rubric" ? nums.length * paper.scoring.max_per_problem : nums.reduce((t, n) => t + paper.scoring.correct * (problem(paper, n).points ?? 1), 0);
+  const maxFor = (paper, nums) => paper.scoring.mode === "rubric" ? nums.length * paper.scoring.max_per_problem : nums.reduce((t, n) => { const p = problem(paper, n); return t + (p.type === "output" ? testTotal(p) : paper.scoring.correct * (p.points ?? 1)); }, 0);
   const scoreAttempt = (paper, att) => {
     const nums = sessionsOf(paper)[att.session].problems;
     let score = 0; const per = {};
-    for (const n of nums) { const p = problem(paper, n), v = verdict(p, att.answers[n]); const pts = pointsFor(paper, p, v, att.marks && att.marks[n]); per[n] = { v, pts }; score += pts; }
+    for (const n of nums) { const p = problem(paper, n), v = verdict(p, att.answers[n]); const pts = pointsFor(paper, p, v, att.marks && att.marks[n], att.answers[n]); per[n] = { v, pts }; score += pts; }
     return { score, max: maxFor(paper, nums), per, nums };
   };
   // For papers sat over several days, the contest total is the latest marked attempt of each day added up.
@@ -91,6 +99,7 @@
     return '<details class="mk-sol"' + (open ? " open" : "") + "><summary>Full solution</summary>" +
       (s.idea ? '<div class="mk-idea"><b>Key idea.</b> ' + rich(s.idea) + "</div>" : "") +
       (s.steps ? '<ol class="mk-steps">' + s.steps.map(x => "<li>" + rich(x) + "</li>").join("") + "</ol>" : "") +
+      (s.code ? s.code.map(c => '<div class="mk-codebox"><div class="kicker">' + esc(c.lang) + '</div><pre class="mk-code no-tex"><code>' + esc(c.src) + "</code></pre></div>").join("") : "") +
       (s.answer ? '<p class="mk-ans"><b>Answer:</b> ' + esc(s.answer) + "</p>" : "") +
       (s.check ? '<div class="mk-check"><b>Check.</b> ' + rich(s.check) + "</div>" : "") +
       (s.trap ? '<div class="mk-trap"><b>Common trap.</b> ' + rich(s.trap) + "</div>" : "") + "</details>";
@@ -187,6 +196,7 @@
       if (p.type === "mc") return '<div class="mk-mc" role="radiogroup" aria-label="Answer to problem ' + p.n + '">' + LETTERS.slice(0, p.choices.length).map(L => '<button type="button" class="mk-opt' + (a === L ? " on" : "") + '" data-n="' + p.n + '" data-l="' + L + '" aria-pressed="' + (a === L) + '">' + L + "</button>").join("") + '<span class="muted small">Tap again to leave it blank.</span></div>';
       if (p.type === "proof") return '<label class="mk-lab">Your working and proof notes (only you see these; mark them after the time is up)<textarea class="mk-notes" rows="6" data-n="' + p.n + '">' + esc(a || "") + "</textarea></label>";
       if (p.type === "move") return '<label class="mk-lab">Your first move, for example Qh7 or Nxf7 (or tap a piece, then its square) <input class="mk-int mk-move" data-n="' + p.n + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(a || "") + '"></label><p class="muted small mk-mvnote" id="mk-mv' + p.n + '"></p>';
+      if (p.type === "output") return '<div class="mk-tests"><p class="muted small">Run your program on each test and type what it prints. Each correct output earns that test\'s points.</p>' + p.tests.map((t, i) => '<div class="mk-test"><div class="mk-test-h"><b>Test ' + (i + 1) + '</b><span class="muted small">' + t.points + " points" + (t.note ? " · " + esc(t.note) : "") + '</span><button type="button" class="btn small quiet mk-copy" data-n="' + p.n + '" data-t="' + i + '">Copy input</button></div><pre class="mk-in no-tex">' + esc(t.input) + '</pre><label class="mk-lab mk-outlab">Your output <input class="mk-out" data-n="' + p.n + '" data-t="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc((Array.isArray(a) && a[i]) || "") + '"></label></div>').join("") + "</div>";
       if (p.type === "integer") return '<label class="mk-lab">Answer (a whole number from 0 to 999) <input class="mk-int" inputmode="numeric" maxlength="3" data-n="' + p.n + '" value="' + esc(a || "") + '"></label>';
       return '<label class="mk-lab">Answer <input class="mk-int" data-n="' + p.n + '" value="' + esc(a || "") + '"></label>';
     };
@@ -196,12 +206,17 @@
       nums.map(n => { const p = problem(paper, n); return '<article class="mk-prob" id="mk-p' + n + '"><header><span class="mk-n">' + lab(p) + "</span>" + (p.points && p.points !== 1 ? '<span class="tag">' + p.points + " points</span>" : "") + "</header>" + statement(p) + answerUI(p) + "</article>"; }).join("") +
       '<div class="mk-end"><button class="btn" id="mk-finish2">Finish and mark</button> <button class="btn quiet" id="mk-quit">Abandon without a score</button></div></div></section>';
     const save = () => write(ACTIVE, att);
-    const dots = () => { let k = 0; for (const n of nums) { const done = att.answers[n] != null && String(att.answers[n]).trim() !== ""; if (done) k++; const d = $("#mk-dot" + n, root); if (d) d.classList.toggle("on", done); } $("#mk-count", root).textContent = k + "/" + nums.length + " answered"; };
+    const dots = () => { let k = 0; for (const n of nums) { const done = filled(att.answers[n]); if (done) k++; const d = $("#mk-dot" + n, root); if (d) d.classList.toggle("on", done); } $("#mk-count", root).textContent = k + "/" + nums.length + " answered"; };
     root.querySelectorAll(".mk-opt").forEach(b => b.onclick = () => {
       const n = +b.dataset.n, L = b.dataset.l; att.answers[n] = att.answers[n] === L ? null : L; save();
       root.querySelectorAll('.mk-opt[data-n="' + n + '"]').forEach(x => { const on = x.dataset.l === att.answers[n]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); dots();
     });
     root.querySelectorAll(".mk-int,.mk-notes").forEach(i => i.oninput = () => { att.answers[+i.dataset.n] = i.value; save(); dots(); });
+    root.querySelectorAll(".mk-out").forEach(i => i.oninput = () => { const n = +i.dataset.n, arr = Array.isArray(att.answers[n]) ? att.answers[n] : []; arr[+i.dataset.t] = i.value; att.answers[n] = arr; save(); dots(); });
+    root.querySelectorAll(".mk-copy").forEach(b => b.onclick = () => {
+      const t = problem(paper, +b.dataset.n).tests[+b.dataset.t].input, done = m => { b.textContent = m; setTimeout(() => { b.textContent = "Copy input"; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => done("Copied"), () => done("Select the text to copy")); else done("Select the text to copy");
+    });
     const moveNote = n => { const p = problem(paper, n), el = $("#mk-mv" + n, root), a = att.answers[n]; if (!el) return;
       const m = readMove(p, a); el.textContent = a && String(a).trim() ? (m ? "Reads as " + m.san + "." : "Not a legal move in this position yet.") : ""; };
     root.querySelectorAll(".mk-move").forEach(i => { i.addEventListener("input", () => moveNote(+i.dataset.n)); moveNote(+i.dataset.n); });
@@ -242,9 +257,11 @@
       const tot = cb ? cb.score : rec.score, bb = band(comp, tot);
       return (cb ? "All days together: <b>" + tot + " / " + cb.max + "</b>. " : "") + (bb ? "<b>" + esc(bb.label) + ".</b> " + esc(bb.note) : (comp.benchmarks || []).length ? "Below the first benchmark. Review the solutions and try the next mock." : (comp.level === "Academy format" ? "This is our own contest, so there are no outside cut-offs. " : "We don't list published cut-offs for this contest yet. ") + "You scored " + Math.round(100 * tot / (cb ? cb.max : sc.max)) + "%: review every problem you missed and try the next mock.");
     };
-    const counts = { correct: 0, wrong: 0, blank: 0 }; Object.values(sc.per).forEach(x => { if (counts[x.v] != null) counts[x.v]++; });
+    const counts = { correct: 0, partial: 0, wrong: 0, blank: 0 }; Object.values(sc.per).forEach(x => { if (counts[x.v] != null) counts[x.v]++; });
     const yourAns = (p, a) => p.type === "move" ? (a && String(a).trim() ? (readMove(p, a) ? readMove(p, a).san : String(a) + " (not a legal move)") : "blank") : p.type === "mc" ? (a ? "(" + a + ") " + p.choices[LETTERS.indexOf(a)] : "blank") : (a != null && String(a).trim() !== "" ? String(a) : "blank");
     const correctAns = p => p.type === "mc" ? "(" + p.answer + ") " + p.choices[LETTERS.indexOf(p.answer)] : String(p.answer);
+    const testTable = (p, a) => { const h = testHits(p, a); return '<div class="table-wrap"><table class="mk-ttab"><thead><tr><th>Test</th><th>Your output</th><th>Correct output</th><th>Points</th></tr></thead><tbody>' +
+      p.tests.map((t, i) => '<tr class="' + (h[i] ? "ok" : "no") + '"><td>' + (i + 1) + "</td><td>" + esc((Array.isArray(a) && normOut(a[i])) || "blank") + "</td><td>" + esc(t.answer) + "</td><td>" + (h[i] ? t.points : 0) + " / " + t.points + "</td></tr>").join("") + "</tbody></table></div>"; };
     const rubricUI = p => {
       const got = (rec.marks || {})[p.n];
       return '<div class="mk-rubric"><div class="kicker">Mark yourself against the official-style scheme</div><p class="muted small">Tick each step your written proof really contains. Be strict: a claim without proof earns nothing. Points are capped at ' + paper.scoring.max_per_problem + ".</p>" +
@@ -253,14 +270,15 @@
     };
     root.innerHTML = '<section class="page-head mk-head"><div class="container"><div class="kicker"><a href="#/mocks">Mock olympiads</a> · ' + esc(comp.name) + "</div><h1>" + esc(paper.title) + (ss.length > 1 ? " · " + esc(ss[rec.session].title) : "") + '</h1></div></section><section class="block"><div class="container">' +
       '<div class="grid g3 mk-score"><div class="card"><div class="kicker">Your score</div><div class="mk-big" id="mk-total">' + sc.score + "<small> / " + sc.max + "</small></div>" + (rec.timed ? '<p class="muted">' + rec.minutesUsed + " of " + ss[rec.session].minutes + " minutes used</p>" : '<p class="muted">Untimed practice</p>') + "</div>" +
-      '<div class="card"><div class="kicker">' + (isRubric ? "Marking" : "Answers") + "</div>" + (isRubric ? '<p>Proof papers are marked by hand. Read each full solution below, then tick the steps your proof contains. Your total updates as you mark.</p>' : "<p><b>" + counts.correct + "</b> correct · <b>" + counts.wrong + "</b> wrong · <b>" + counts.blank + "</b> blank</p>" + (paper.scoring.blank ? '<p class="muted small">Scoring: ' + paper.scoring.correct + " for correct, " + paper.scoring.blank + " for blank, " + (paper.scoring.wrong || 0) + " for wrong.</p>" : "")) + "</div>" +
+      '<div class="card"><div class="kicker">' + (isRubric ? "Marking" : "Answers") + "</div>" + (isRubric ? '<p>Proof papers are marked by hand. Read each full solution below, then tick the steps your proof contains. Your total updates as you mark.</p>' : "<p><b>" + counts.correct + "</b> correct · " + (counts.partial ? "<b>" + counts.partial + "</b> partly right · " : "") + "<b>" + counts.wrong + "</b> wrong · <b>" + counts.blank + "</b> blank</p>" + (paper.scoring.blank ? '<p class="muted small">Scoring: ' + paper.scoring.correct + " for correct, " + paper.scoring.blank + " for blank, " + (paper.scoring.wrong || 0) + " for wrong.</p>" : "")) + "</div>" +
       '<div class="card"><div class="kicker">' + ((comp.benchmarks || []).length ? "Against the real contest" : "How you did") + '</div><p id="mk-band">' + bandText() + "</p>" + (paper.scaled_note ? '<p class="muted small">' + esc(paper.scaled_note) + "</p>" : "") + "</div></div>" +
       '<h2 style="margin-top:32px">Problem by problem</h2>' +
       sc.nums.map(n => {
         const p = problem(paper, n), v = sc.per[n].v, a = rec.answers[n];
-        const tag = v === "correct" ? '<span class="tag good">correct</span>' : v === "wrong" ? '<span class="tag bad">wrong</span>' : v === "blank" ? '<span class="tag">blank</span>' : "";
+        const tag = v === "correct" ? '<span class="tag good">correct</span>' : v === "wrong" ? '<span class="tag bad">wrong</span>' : v === "partial" ? '<span class="tag">partly right</span>' : v === "blank" ? '<span class="tag">blank</span>' : "";
         return '<article class="mk-prob mk-' + v + '"><header><span class="mk-n">' + lab(p) + "</span>" + tag + (p.topic ? '<span class="tag">' + esc(p.topic) + "</span>" : "") + "</header>" + statement(p) +
           (p.type === "proof" ? (a ? '<div class="mk-yours"><div class="kicker">Your notes</div><pre class="mk-pre">' + esc(a) + "</pre></div>" : "") + solution(p, false) + rubricUI(p)
+            : p.type === "output" ? testTable(p, a) + solution(p, v !== "correct")
             : '<p class="mk-cmp"><span><b>Your answer:</b> ' + esc(yourAns(p, a)) + "</span><span><b>Correct answer:</b> " + esc(correctAns(p)) + "</span></p>" + solution(p, v !== "correct")) + "</article>";
       }).join("") +
       '<div class="mk-end"><a class="btn" href="#/mocks/' + esc(paper.id) + '" id="mk-back">Back to this mock</a> <a class="btn quiet" href="#/mocks">All mocks</a></div></div></section>';
