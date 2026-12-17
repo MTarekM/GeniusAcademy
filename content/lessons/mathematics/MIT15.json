@@ -1,0 +1,379 @@
+{
+ "unit": "MIT15",
+ "title": "Sequences and recurrences at olympiad level",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Write the closed form of $a_{n} = pa_{n - 1} + qa_{n - 2}$ from its characteristic equation, also when the roots repeat",
+  "Handle an extra term such as $2^{n}$ or a constant by finding one particular solution",
+  "Prove integrality of sequences like $a_{n + 2} = \\frac{a_{n + 1}^{2} + 2}{a_{n}}$ by finding an invariant",
+  "Estimate $a_{100}$ for $a_{n + 1} = a_{n} + \\frac{1}{a_{n}}$ to within one unit",
+  "Solve $a_{n + 1} = a_{n}^{2} - 2$ and $a_{n + 1} = \\sqrt{2 + a_{n}}$ with the right substitution"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: proof by induction (including strong induction), solving quadratic equations, the binomial theorem, modular arithmetic, and the Fibonacci numbers $F_{0} = 0$, $F_{1} = 1$, $F_{n + 1} = F_{n} + F_{n - 1}$. It also helps to know geometric series and the idea of a limit.\n\nA sequence is a list $a_{0}, a_{1}, a_{2}, \\dots$. A recurrence tells you how to get each term from earlier ones, like $a_{n} = 2a_{n - 1} + 1$. Olympiads ask four kinds of question about recurrences: find a closed formula; prove every term has a property (an integer, a square, divisible by something); find a pattern modulo $m$; or estimate how big the terms get.\n\nA first taste. Define $a_{0} = 0$ and $a_{n} = 2a_{n - 1} + 1$. The first terms are $0, 1, 3, 7, 15, 31$. You can guess $a_{n} = 2^{n} - 1$ and prove it by induction: if $a_{n - 1} = 2^{n - 1} - 1$ then $a_{n} = 2^{n} - 2 + 1 = 2^{n} - 1$. So $a_{10} = 1{,}023$. This is the Tower of Hanoi count. Guess and prove is a perfectly good method; this unit gives you methods that work when guessing is hard.\n\nThe golden rule of this unit: compute the first six or eight terms by hand before doing anything clever. The numbers will tell you whether the sequence grows like a power, repeats, or hides a pattern such as perfect squares. Most mistakes in recurrence problems come from skipping this step and proving the wrong conjecture.\n\nHow this fits: in earlier units you met Fibonacci numbers and simple induction. Here we add the systematic theory (characteristic equations) and the olympiad tricks (invariants, substitutions, telescoping estimates). The next two units are mixed problem sets, where recurrences appear inside algebra and number theory problems.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{0} = 0$ and $a_{n} = 2a_{n - 1} + 1$. What is $a_{10}$?",
+     "answer": "1023",
+     "hint": "Guess $a_{n} = 2^{n} - 1$ from the first few terms.",
+     "explain": "The closed form is $2^{n} - 1$, so $a_{10} = 1{,}024 - 1 = 1{,}023$.",
+     "accept": [
+      "1,023"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Linear recurrences and the characteristic equation",
+   "body": "Consider $a_{n} = pa_{n - 1} + qa_{n - 2}$ with constants $p$, $q$. Try a geometric sequence $a_{n} = r^{n}$. Substituting and dividing by $r^{n - 2}$ gives the characteristic equation\n\n$$r^{2} = pr + q.$$\n\nIf it has two different roots $r_{1}$, $r_{2}$, then every solution is $a_{n} = Ar_{1}^{n} + Br_{2}^{n}$, with $A$, $B$ fixed by the first two terms. Why every solution: the right side is a solution for any $A$, $B$ (the recurrence is linear, so sums and multiples of solutions are solutions), and two starting values determine the whole sequence, so once $A$, $B$ match $a_{0}$, $a_{1}$ the two sequences agree forever.\n\nExample. $a_{n} = 5a_{n - 1} - 6a_{n - 2}$, $a_{0} = 1$, $a_{1} = 4$. Characteristic equation $r^{2} = 5r - 6$, roots $2$ and $3$. So $a_{n} = A \\cdot 2^{n} + B \\cdot 3^{n}$ with $A + B = 1$ and $2A + 3B = 4$, giving $B = 2$, $A = -1$. Closed form $a_{n} = 2 \\cdot 3^{n} - 2^{n}$. Check: the recurrence gives $a_{2} = 20 - 6 = 14$ and the formula gives $18 - 4 = 14$.\n\nRepeated roots. If the characteristic equation has a double root $r$, the solutions are $a_{n} = (A + Bn)r^{n}$. Example: $a_{n} = 4a_{n - 1} - 4a_{n - 2}$, $a_{0} = 1$, $a_{1} = 4$. The equation $r^{2} - 4r + 4 = 0$ has the double root $2$, so $a_{n} = (A + Bn)2^{n}$; $A = 1$ and $2(1 + B) = 4$ give $B = 1$. So $a_{n} = (n + 1)2^{n}$, and $a_{5} = 192$.\n\nThe same theory works for higher order: $a_{n} = c_{1}a_{n - 1} + \\dots + c_{k}a_{n - k}$ has characteristic equation $r^{k} = c_{1}r^{k - 1} + \\dots + c_{k}$, and a root of multiplicity $m$ contributes $(A_{0} + A_{1}n + \\dots + A_{m - 1}n^{m - 1})r^{n}$. Complex roots are allowed; they come in conjugate pairs and produce real sequences, often with cosines.\n\nCommon slip: using $a_{1}$ and $a_{2}$ as if they were $a_{0}$ and $a_{1}$. Write the two equations for the indices you were actually given.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $a_{n} = 4a_{n - 1} - 4a_{n - 2}$ with $a_{0} = 1$, $a_{1} = 4$. What is $a_{5}$?",
+     "answer": "192",
+     "hint": "Double root $2$: $a_{n} = (A + Bn)2^{n}$.",
+     "explain": "$a_{n} = (n + 1)2^{n}$, so $a_{5} = 6 \\cdot 32 = 192$. Check by the recurrence: $1, 4, 12, 32, 80, 192$."
+    },
+    {
+     "type": "mcq",
+     "q": "What are the roots of the characteristic equation of $a_{n} = 7a_{n - 1} - 10a_{n - 2}$?",
+     "choices": [
+      "$2$ and $5$",
+      "$-2$ and $-5$",
+      "$7$ and $-10$",
+      "$1$ and $10$"
+     ],
+     "answer": 0,
+     "explain": "$r^{2} = 7r - 10$, i.e. $r^{2} - 7r + 10 = (r - 2)(r - 5) = 0$. The coefficients themselves are not the roots."
+    }
+   ]
+  },
+  {
+   "heading": "3. Extra terms: particular solutions",
+   "body": "Now add a term that does not depend on earlier terms, as in $a_{n} = 3a_{n - 1} + 2^{n}$. The method: the general solution is (one particular solution) plus (the general solution of the recurrence without the extra term). The reason is linearity again: the difference of two solutions of the full recurrence solves the plain one.\n\nTo find a particular solution, guess a sequence that looks like the extra term. For $2^{n}$ guess $c \\cdot 2^{n}$: then $c \\cdot 2^{n} = 3c \\cdot 2^{n - 1} + 2^{n}$, divide by $2^{n - 1}$: $2c = 3c + 2$, so $c = -2$. The plain recurrence $a_{n} = 3a_{n - 1}$ has solutions $A \\cdot 3^{n}$. So $a_{n} = A \\cdot 3^{n} - 2^{n + 1}$, and with $a_{0} = 1$ we get $A = 3$: $a_{n} = 3^{n + 1} - 2^{n + 1}$. Check: $a_{1} = 9 - 4 = 5$ and the recurrence gives $3 \\cdot 1 + 2 = 5$.\n\nGuessing table. For a constant extra term guess a constant; for a polynomial of degree $d$ guess a polynomial of degree $d$; for $s^{n}$ guess $c \\cdot s^{n}$. If your guess already solves the plain recurrence (for example the extra term is $3^{n}$ and $3$ is a characteristic root), multiply the guess by $n$.\n\nExample with a constant: $a_{n} = 2a_{n - 1} + 3$, $a_{0} = 1$. Guess $a_{n} = c$: $c = 2c + 3$ gives $c = -3$. So $a_{n} = A \\cdot 2^{n} - 3$ with $A = 4$: $a_{n} = 4 \\cdot 2^{n} - 3$, giving $1, 5, 13, 29, 61$. A neat shortcut for this first-order case: the sequence $b_{n} = a_{n} + 3$ satisfies $b_{n} = 2b_{n - 1}$, a pure geometric sequence. Shifting by the fixed point is often the fastest route.\n\nWhy olympiads care: many problems ask for which starting values a sequence stays positive, stays increasing, or stays an integer. With a closed form in hand, the question becomes an inequality about powers. The dominant power (the largest base) decides the long-run behaviour, so look at its coefficient first.\n\nCommon slip: forgetting to fit $A$ and $B$ after adding the particular solution. The initial values must be matched by the whole formula, not by the plain part alone.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{0} = 1$ and $a_{n} = 2a_{n - 1} + 3$. What is $a_{4}$?",
+     "answer": "61",
+     "hint": "Shift by the fixed point: $b_{n} = a_{n} + 3$ doubles each step.",
+     "explain": "$b_{0} = 4$, so $b_{4} = 64$ and $a_{4} = 61$. Directly: $1, 5, 13, 29, 61$."
+    },
+    {
+     "type": "reveal",
+     "title": "A starting value question",
+     "prompt": "For which real $a_{0}$ is the sequence $a_{n + 1} = 3a_{n} - 2^{n}$ strictly increasing?",
+     "steps": [
+      "Particular solution: guess $c \\cdot 2^{n}$. Then $2c \\cdot 2^{n} = 3c \\cdot 2^{n} - 2^{n}$, so $c = 1$.",
+      "General solution: $a_{n} = (a_{0} - 1)3^{n} + 2^{n}$ (check $n = 0$).",
+      "Difference: $a_{n + 1} - a_{n} = 2(a_{0} - 1)3^{n} + 2^{n}$.",
+      "If $a_{0} \\ge 1$ both terms are $\\ge 0$ and the second is positive, so it increases. If $a_{0} < 1$, the term $2(a_{0} - 1)3^{n}$ is negative and grows faster than $2^{n}$, so eventually the difference is negative.",
+      "Answer: exactly $a_{0} \\ge 1$. (For $a_{0} = 0.99$ the sequence rises for many steps before falling: computing terms alone would mislead you.)"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Hidden integers and invariants",
+   "body": "A favourite olympiad type: a sequence is defined by division, yet every term turns out to be an integer. Example: $a_{1} = a_{2} = 1$ and\n\n$$a_{n + 2} = \\frac{a_{n + 1}^{2} + 2}{a_{n}}.$$\n\nThe terms are $1, 1, 3, 11, 41, 153, 571$. Why should $a_{n}$ always divide $a_{n + 1}^{2} + 2$? Direct induction is hopeless. The trick is to find a linear recurrence. Rewrite the definition as $a_{n + 2}a_{n} - a_{n + 1}^{2} = 2$. This holds for every $n$, so\n\n$$a_{n + 2}a_{n} - a_{n + 1}^{2} = a_{n + 1}a_{n - 1} - a_{n}^{2}.$$\n\nRearrange: $a_{n}(a_{n + 2} + a_{n}) = a_{n + 1}(a_{n + 1} + a_{n - 1})$, i.e. $\\frac{a_{n + 2} + a_{n}}{a_{n + 1}} = \\frac{a_{n + 1} + a_{n - 1}}{a_{n}}$. This ratio is the same for all $n$, so it equals its first value $\\frac{a_{3} + a_{1}}{a_{2}} = \\frac{3 + 1}{1} = 4$. Hence $a_{n + 2} = 4a_{n + 1} - a_{n}$, an integer recurrence with integer starting values, so every term is an integer. (All terms are positive, so the divisions above are legal.) Check: $4 \\cdot 11 - 3 = 41$.\n\nThe invariant idea in general. For any sequence with $a_{n + 1} = pa_{n} - a_{n - 1}$, the quantity $a_{n}^{2} - pa_{n}a_{n - 1} + a_{n - 1}^{2}$ is the same for all $n$. Proof: replace $a_{n + 1}$ and simplify; the expression in terms of $(a_{n + 1}, a_{n})$ equals the one in $(a_{n}, a_{n - 1})$. Such invariants connect recurrences with Pell equations and Vieta jumping.\n\nA Pell example. With $x_{0} = 1$, $x_{1} = 2$, $x_{n + 1} = 4x_{n} - x_{n - 1}$ we get $1, 2, 7, 26, 97, 362$. These are the numbers with $x_{n} + y_{n}\\sqrt{3} = (2 + \\sqrt{3})^{n}$, so $x_{n}^{2} - 3y_{n}^{2} = 1$, and therefore $\\frac{x_{n}^{2} - 1}{3}$ is always a perfect square: $0, 1, 16, 225, 3{,}136$.\n\nCommon slip: dividing by a term that could be $0$. State why all terms are nonzero (here, positive) before you divide.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{1} = a_{2} = 1$ and $a_{n + 2} = \\frac{a_{n + 1}^{2} + 2}{a_{n}}$. Using $a_{n + 2} = 4a_{n + 1} - a_{n}$, find $a_{6}$.",
+     "answer": "153",
+     "hint": "The terms start $1, 1, 3, 11, 41$.",
+     "explain": "$a_{6} = 4 \\cdot 41 - 11 = 153$. Check with the original rule: $\\frac{41^{2} + 2}{11} = \\frac{1{,}683}{11} = 153$."
+    },
+    {
+     "type": "mcq",
+     "q": "For the integer sequence $x_{0} = 1$, $x_{1} = 2$, $x_{n + 1} = 4x_{n} - x_{n - 1}$, which expression is always a perfect square?",
+     "choices": [
+      "$x_{n}^{2} + 1$",
+      "$\\frac{x_{n}^{2} - 1}{3}$",
+      "$x_{n} - 1$",
+      "$2x_{n} + 1$"
+     ],
+     "answer": 1,
+     "explain": "$x_{n}^{2} - 3y_{n}^{2} = 1$ from $(2 + \\sqrt{3})^{n}$, so $\\frac{x_{n}^{2} - 1}{3} = y_{n}^{2}$. For $x_{2} = 7$: $\\frac{48}{3} = 16$. The other choices fail at $x_{2} = 7$: $50$, $6$, $15$ are not squares."
+    }
+   ]
+  },
+  {
+   "heading": "5. Periodicity modulo m and divisibility",
+   "body": "A recurrence where each term depends on the previous $k$ terms becomes periodic modulo any $m$. Reason: there are only $m^{k}$ possible blocks of $k$ consecutive residues, so some block repeats, and from then on the sequence repeats. If the recurrence can also be run backwards (for Fibonacci, $F_{n - 1} = F_{n + 1} - F_{n}$), the sequence is purely periodic from the start.\n\nFibonacci modulo $3$: $0, 1, 1, 2, 0, 2, 2, 1, 0, 1, \\dots$ The block $0, 1$ returns after $8$ terms, so the period is $8$. To find $F_{2026}$ modulo $3$, reduce the index: $2026 = 8 \\cdot 253 + 2$, so $F_{2026} \\equiv F_{2} = 1 \\pmod{3}$.\n\nThe gcd property. For Fibonacci numbers, $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$. The proof uses two facts. First, the addition formula $F_{m + n} = F_{m}F_{n + 1} + F_{m - 1}F_{n}$ (prove it by induction on $n$). Second, consecutive Fibonacci numbers are coprime (any common divisor of $F_{n}$ and $F_{n + 1}$ divides $F_{n - 1}$, and so on down to $F_{1} = 1$). The addition formula shows $\\gcd(F_{m + n}, F_{n}) = \\gcd(F_{m}F_{n + 1}, F_{n}) = \\gcd(F_{m}, F_{n})$, so the indices behave exactly like Euclid's algorithm. Example: $\\gcd(F_{60}, F_{84}) = F_{12} = 144$.\n\nDivisibility from closed forms. For $a_{n} = 2 \\cdot 3^{n} - 2^{n}$ (section 2), working modulo $5$: $3^{n}$ and $2^{n}$ have period $4$, so $a_{n}$ modulo $5$ has period dividing $4$. One computes $a_{0}, \\dots, a_{3} \\equiv 1, 4, 4, 1$, so no term is divisible by $5$. Such arguments settle questions like \"is any term a multiple of $m$?\" in a few lines.\n\nHow to remember: \"finite states force repetition\". Common slip: claiming pure periodicity for a recurrence that cannot be reversed modulo $m$ (for example $a_{n + 1} = a_{n}^{2}$ modulo $8$); then the sequence may only become periodic after a while.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the period $8$ of the Fibonacci numbers modulo $3$, find the remainder of $F_{2026}$ when divided by $3$.",
+     "answer": "1",
+     "hint": "$2026 = 8 \\cdot 253 + 2$.",
+     "explain": "$F_{2026} \\equiv F_{2} = 1 \\pmod{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Estimates: squaring and telescoping",
+   "body": "Some sequences have no closed form, and the question is how large they get. The classic example: $a_{1} = 1$ and\n\n$$a_{n + 1} = a_{n} + \\frac{1}{a_{n}}.$$\n\nEstimate $a_{100}$. Squaring is the key move, because it turns the awkward $\\frac{1}{a_{n}}$ into a constant: $a_{n + 1}^{2} = a_{n}^{2} + 2 + \\frac{1}{a_{n}^{2}}$. Add these equations from $1$ to $n - 1$ (a telescoping sum):\n\n$$a_{n}^{2} = 1 + 2(n - 1) + \\sum_{k = 1}^{n - 1} \\frac{1}{a_{k}^{2}}.$$\n\nLower bound: the sum is positive, so $a_{n}^{2} > 2n - 1$, and $a_{100}^{2} > 199$, giving $a_{100} > 14$ (since $14^{2} = 196$). Upper bound: use the lower bound inside the sum, $\\frac{1}{a_{k}^{2}} \\le \\frac{1}{2k - 1}$. Then $\\sum_{k = 1}^{99} \\frac{1}{2k - 1} < 3.3$ (it is about $3.28$; a rough bound like $1 + \\frac{1}{2}\\ln 197 + 1$ also works). So $a_{100}^{2} < 199 + 3.3 = 202.3 < 225$, giving $a_{100} < 15$. Hence $\\lfloor a_{100} \\rfloor = 14$. A computer gives $a_{100} \\approx 14.214$.\n\nThe general lesson: if $a_{n + 1} = a_{n} + f(a_{n})$, look for a function $g$ with $g(a_{n + 1}) - g(a_{n})$ close to a constant. Here $g(x) = x^{2}$. For $a_{n + 1} = a_{n} + \\frac{1}{a_{n}^{2}}$ you would use $g(x) = x^{3}$.\n\nLimits of contracting maps. For $a_{n + 1} = \\sqrt{2 + a_{n}}$ with $a_{0} = 0$, the terms $1.414, 1.848, 1.962, \\dots$ increase towards $2$. Proof: by induction $0 \\le a_{n} < 2$ (if $a_{n} < 2$ then $a_{n + 1} < \\sqrt{4} = 2$), and $a_{n + 1} > a_{n}$ is equivalent to $2 + a_{n} > a_{n}^{2}$, true for $0 \\le a_{n} < 2$. An increasing bounded sequence has a limit $L$ with $L = \\sqrt{2 + L}$, so $L = 2$.\n\nCommon slip: concluding $L = 2$ from $L = \\sqrt{2 + L}$ without first proving that the limit exists. Monotone and bounded is the standard way to prove existence.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $a_{1} = 1$, $a_{n + 1} = a_{n} + \\frac{1}{a_{n}}$, what is $\\lfloor a_{100} \\rfloor$?",
+     "answer": "14",
+     "hint": "Show $199 < a_{100}^{2} < 225$.",
+     "explain": "$a_{100}^{2} = 199 + \\sum_{k = 1}^{99} \\frac{1}{a_{k}^{2}}$, and the sum is between $0$ and about $3.3$. So $14 < a_{100} < 15$."
+    },
+    {
+     "type": "reveal",
+     "title": "Upper bound in detail",
+     "prompt": "Show $\\sum_{k = 1}^{99} \\frac{1}{2k - 1} < 4.4$, enough to get $a_{100}^{2} < 204 < 225$.",
+     "steps": [
+      "Group the terms: $1 + \\left(\\frac{1}{3}\\right) + \\left(\\frac{1}{5} + \\frac{1}{7}\\right) + \\left(\\frac{1}{9} + \\dots + \\frac{1}{15}\\right) + \\dots$",
+      "The group from $\\frac{1}{2^{j} + 1}$ to $\\frac{1}{2^{j + 1} - 1}$ has $2^{j - 1}$ terms, each less than $\\frac{1}{2^{j}}$, so the group is below $\\frac{1}{2}$.",
+      "The terms up to $\\frac{1}{197}$ fit in $1 + \\frac{1}{3}$ plus the groups for $j = 2, \\dots, 7$ (since $2^{8} - 1 = 255 > 197$): at most $6 \\cdot \\frac{1}{2} = 3$.",
+      "Total below $1 + \\frac{1}{3} + 3 < 4.4$; a finer count gives about $3.28$. Either way $a_{100}^{2} < 199 + 4.4 < 225$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Substitutions for nonlinear recurrences",
+   "body": "Some nonlinear recurrences become trivial after the right change of variable. Recognising three patterns covers most contest cases.\n\nPattern 1: reciprocals. If $a_{n + 1} = \\frac{a_{n}}{1 + a_{n}}$, then $\\frac{1}{a_{n + 1}} = \\frac{1}{a_{n}} + 1$. With $a_{1} = 1$ this gives $\\frac{1}{a_{n}} = n$, so $a_{n} = \\frac{1}{n}$. More generally, a recurrence $a_{n + 1} = \\frac{pa_{n} + q}{ra_{n} + s}$ (a Möbius map) can be solved by finding its fixed points and looking at $\\frac{a_{n} - \\alpha}{a_{n} - \\beta}$, which is geometric.\n\nPattern 2: $x + \\frac{1}{x}$. If $a_{n + 1} = a_{n}^{2} - 2$ and $a_{0} = t + \\frac{1}{t}$, then $a_{1} = t^{2} + 2 + \\frac{1}{t^{2}} - 2 = t^{2} + \\frac{1}{t^{2}}$, and in general\n\n$$a_{n} = t^{2^{n}} + t^{-2^{n}}.$$\n\nFor $a_{0} = \\frac{5}{2} = 2 + \\frac{1}{2}$ we get $a_{3} = 2^{8} + 2^{-8} = 256 + \\frac{1}{256}$. For $a_{0} = 3$, $t = \\frac{3 + \\sqrt{5}}{2}$ is the square of the golden ratio, and the terms $7, 47, 2{,}207$ are Lucas numbers $L_{4}, L_{8}, L_{16}$.\n\nPattern 3: cosines. If $a_{n + 1} = 2a_{n}^{2} - 1$ and $a_{0} = \\cos\\theta$, then $a_{n} = \\cos(2^{n}\\theta)$, by the double angle formula. Similarly $\\sqrt{2 + 2\\cos\\theta} = 2\\cos\\frac{\\theta}{2}$ explains section 6: with $a_{0} = 0 = 2\\cos\\frac{\\pi}{2}$ the recurrence $a_{n + 1} = \\sqrt{2 + a_{n}}$ gives $a_{n} = 2\\cos\\frac{\\pi}{2^{n + 1}}$, which tends to $2$. When $|a_{0}| > 2$ in $a_{n + 1} = a_{n}^{2} - 2$, use Pattern 2; when $|a_{0}| \\le 2$, use cosines with $a_{0} = 2\\cos\\theta$.\n\nHow to spot them: squares with a constant suggest Pattern 2 or 3; fractions with $a_{n}$ in the denominator suggest Pattern 1. Common slip: choosing $t$ in Pattern 2 without checking that $t + \\frac{1}{t} = a_{0}$ has a real solution; for $|a_{0}| < 2$ the root is complex, and the cosine form is the right one.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$a_{0} = \\frac{5}{2}$ and $a_{n + 1} = a_{n}^{2} - 2$. Give $a_{3}$ as a fraction.",
+     "answer": "65537/256",
+     "hint": "$\\frac{5}{2} = 2 + \\frac{1}{2}$, so $a_{n} = 2^{2^{n}} + 2^{-2^{n}}$.",
+     "explain": "$a_{3} = 2^{8} + 2^{-8} = 256 + \\frac{1}{256} = \\frac{65{,}537}{256}$. Directly: $a_{1} = \\frac{17}{4}$, $a_{2} = \\frac{257}{16}$, $a_{3} = \\frac{65{,}537}{256}$.",
+     "accept": [
+      "256+1/256"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How recurrences appear in olympiads, from easier to harder.\n\nNational olympiad level: solve a linear recurrence, find a period modulo $m$, or prove a term formula by induction. These reward the systematic methods of sections 2, 3 and 5 and should take you under thirty minutes.\n\nIMO problem 1 or 4 level: integrality of a sequence defined by division (section 4); a starting value question (\"for which $a_{0}$ is the sequence increasing / positive / eventually periodic?\"), where the closed form and the dominant term decide; or an estimate like section 6. The trap at this level is to rely on computed terms. As the starting value question showed, a sequence can look increasing for many steps and then turn down.\n\nIMO problem 3 or 6 level: sequences defined by a rule involving the whole history (for example \"the smallest integer not yet used such that ...\"), or sequences of integers with a divisibility condition for all pairs of indices. Here the tools are invariants, strong induction on a cleverly chosen statement, and extremal arguments, often combined with modular periodicity.\n\nA checklist when you meet a sequence problem:\ncompute the first six to ten terms exactly;\nlook for a linear recurrence among them (test whether $a_{n + 2} = pa_{n + 1} + qa_{n}$ fits with constant $p$, $q$);\nlook for an invariant: a combination of consecutive terms that stays constant;\ntry the substitutions of section 7;\nfor growth questions, find $g$ with $g(a_{n + 1}) - g(a_{n})$ nearly constant and telescope;\nfor divisibility, reduce modulo small primes and find the period.\n\nWrite-ups: state the closed form, prove it by induction (even if you found it by the characteristic equation, the induction makes the proof airtight), and treat every division carefully. Graders deduct for \"clearly all terms are positive\" when it is not obvious.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A sequence satisfies $a_{n + 1} = a_{n} + \\frac{1}{a_{n}^{2}}$ with $a_{1} = 1$. Which function $g$ makes $g(a_{n + 1}) - g(a_{n})$ close to a constant?",
+     "choices": [
+      "$g(x) = x$",
+      "$g(x) = x^{2}$",
+      "$g(x) = x^{3}$",
+      "$g(x) = \\frac{1}{x}$"
+     ],
+     "answer": 2,
+     "explain": "$\\left(a + \\frac{1}{a^{2}}\\right)^{3} = a^{3} + 3 + \\frac{3}{a^{3}} + \\frac{1}{a^{6}}$, so $a_{n + 1}^{3} - a_{n}^{3} = 3 + (\\text{small})$, and $a_{n}^{3} \\approx 3n$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Proving a pattern guessed from too few terms, or trusting early terms about long-run behaviour.",
+  "Fitting constants with the wrong indices, such as treating $a_{1}$, $a_{2}$ as $a_{0}$, $a_{1}$.",
+  "Forgetting to multiply the guess by n when the extra term already solves the plain recurrence.",
+  "Dividing by a term of the sequence without proving it is nonzero.",
+  "Solving L = f(L) for a limit without first proving that the limit exists.",
+  "Claiming a recurrence is purely periodic modulo m when it cannot be run backwards."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Solve $a_{n} = 5a_{n - 1} - 6a_{n - 2}$ with $a_{0} = 1$, $a_{1} = 4$.",
+   "solution": "The characteristic equation $r^{2} - 5r + 6 = 0$ has roots $2$ and $3$. So $a_{n} = A \\cdot 2^{n} + B \\cdot 3^{n}$. From $n = 0$: $A + B = 1$. From $n = 1$: $2A + 3B = 4$. Subtracting twice the first gives $B = 2$, so $A = -1$. Answer $a_{n} = 2 \\cdot 3^{n} - 2^{n}$. Check: the recurrence gives $1, 4, 14, 46, 146$ and the formula gives $2 - 1$, $6 - 2$, $18 - 4$, $54 - 8$, $162 - 16$.",
+   "steps": [
+    "Write the characteristic equation $r^{2} = 5r - 6$.",
+    "Roots $2$ and $3$.",
+    "Fit $A + B = 1$, $2A + 3B = 4$.",
+    "$a_{n} = 2 \\cdot 3^{n} - 2^{n}$; check several terms."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find a closed form for $a_{0} = 1$, $a_{n} = 2a_{n - 1} + 3$, and compute $a_{4}$.",
+   "solution": "The fixed point of $x \\mapsto 2x + 3$ is $x = -3$. Put $b_{n} = a_{n} + 3$; then $b_{n} = 2a_{n - 1} + 6 = 2b_{n - 1}$, so $b_{n} = 4 \\cdot 2^{n}$ and $a_{n} = 2^{n + 2} - 3$. Then $a_{4} = 64 - 3 = 61$. Check: $1, 5, 13, 29, 61$.",
+   "steps": [
+    "Find the fixed point $-3$.",
+    "Shift: $b_{n} = a_{n} + 3$ is geometric with ratio $2$.",
+    "$b_{0} = 4$, so $a_{n} = 2^{n + 2} - 3$.",
+    "$a_{4} = 61$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $a_{n} = 4a_{n - 1} - 4a_{n - 2}$ with $a_{0} = 1$, $a_{1} = 4$.",
+   "solution": "The characteristic equation $r^{2} - 4r + 4 = 0$ has the double root $2$, so $a_{n} = (A + Bn)2^{n}$. Then $A = 1$ and $(1 + B) \\cdot 2 = 4$, so $B = 1$: $a_{n} = (n + 1)2^{n}$. Terms: $1, 4, 12, 32, 80, 192$. Why the extra factor $n$: when $r$ is a double root, $nr^{n}$ also solves the recurrence, which you can check directly: $4(n - 1)2^{n - 1} - 4(n - 2)2^{n - 2} = (2n - 2 - n + 2)2^{n} = n2^{n}$.",
+   "steps": [
+    "Double root $2$.",
+    "General form $(A + Bn)2^{n}$.",
+    "Fit $A = 1$, $B = 1$.",
+    "Verify that $n2^{n}$ solves the recurrence."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $a_{n} = 3a_{n - 1} + 2^{n}$ with $a_{0} = 1$.",
+   "solution": "Particular solution: try $c \\cdot 2^{n}$. Then $c \\cdot 2^{n} = 3c \\cdot 2^{n - 1} + 2^{n}$; dividing by $2^{n - 1}$ gives $2c = 3c + 2$, so $c = -2$. General solution $a_{n} = A \\cdot 3^{n} - 2^{n + 1}$. From $a_{0} = 1$: $A - 2 = 1$, so $A = 3$, and $a_{n} = 3^{n + 1} - 2^{n + 1}$. Check: $1, 5, 19, 65, 211$ from the recurrence; the formula gives $3 - 2$, $9 - 4$, $27 - 8$, $81 - 16$, $243 - 32$.",
+   "steps": [
+    "Guess $c \\cdot 2^{n}$ for the extra term.",
+    "Solve $2c = 3c + 2$: $c = -2$.",
+    "Add $A \\cdot 3^{n}$ and fit $a_{0}$.",
+    "Check against the first terms."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the remainder of $F_{2026}$ on division by $3$, and find all $n$ with $3 \\mid F_{n}$.",
+   "solution": "Modulo $3$ the Fibonacci numbers run $0, 1, 1, 2, 0, 2, 2, 1$ and then repeat with period $8$. Since $2026 = 8 \\cdot 253 + 2$, $F_{2026} \\equiv F_{2} = 1$. The zeros in one period are at indices $0$ and $4$, so $3 \\mid F_{n}$ exactly when $4 \\mid n$. This matches the gcd property: $3 = F_{4}$ divides $F_{n}$ iff $F_{\\gcd(4, n)}$ is divisible by $3$, iff $\\gcd(4, n) = 4$.",
+   "steps": [
+    "List Fibonacci numbers modulo $3$ until $0, 1$ repeats.",
+    "Period $8$.",
+    "Reduce $2026$ modulo $8$.",
+    "Read off the zeros: $4 \\mid n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a_{1} = a_{2} = 1$ and $a_{n + 2} = \\frac{a_{n + 1}^{2} + 2}{a_{n}}$. Prove every $a_{n}$ is a positive integer.",
+   "solution": "First, all terms are positive by induction (a positive numerator over a positive denominator). The definition says $a_{n + 2}a_{n} - a_{n + 1}^{2} = 2$ for all $n \\ge 1$. Comparing index $n$ with $n - 1$: $a_{n + 2}a_{n} - a_{n + 1}^{2} = a_{n + 1}a_{n - 1} - a_{n}^{2}$, so $a_{n}(a_{n + 2} + a_{n}) = a_{n + 1}(a_{n + 1} + a_{n - 1})$ and $\\frac{a_{n + 2} + a_{n}}{a_{n + 1}}$ does not depend on $n$. Its value at $n = 1$ is $\\frac{3 + 1}{1} = 4$. Therefore $a_{n + 2} = 4a_{n + 1} - a_{n}$, and by induction every term is an integer. The terms are $1, 1, 3, 11, 41, 153, 571$.",
+   "steps": [
+    "Positivity, so divisions are legal.",
+    "Rewrite as $a_{n + 2}a_{n} - a_{n + 1}^{2} = 2$.",
+    "Subtract consecutive instances and factor.",
+    "The ratio $\\frac{a_{n + 2} + a_{n}}{a_{n + 1}}$ is constant, equal to $4$.",
+    "Linear recurrence with integer coefficients gives integers."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For $a_{1} = 1$ and $a_{n + 1} = a_{n} + \\frac{1}{a_{n}}$, find $\\lfloor a_{50} \\rfloor$.",
+   "solution": "Squaring gives $a_{n + 1}^{2} = a_{n}^{2} + 2 + \\frac{1}{a_{n}^{2}}$, so $a_{50}^{2} = 1 + 2 \\cdot 49 + \\sum_{k = 1}^{49} \\frac{1}{a_{k}^{2}} = 99 + S$. Lower bound: the first term of $S$ is $\\frac{1}{a_{1}^{2}} = 1$ and the other terms are positive, so $S > 1$ and $a_{50}^{2} > 100$. Upper bound: since $a_{k}^{2} \\ge 2k - 1$, $S \\le \\sum_{k = 1}^{49} \\frac{1}{2k - 1} < 3$, so $a_{50}^{2} < 102 < 121$. Hence $10 < a_{50} < 11$ and $\\lfloor a_{50} \\rfloor = 10$ (numerically $a_{50} \\approx 10.084$).",
+   "steps": [
+    "Square the recurrence.",
+    "Telescope: $a_{50}^{2} = 99 + S$.",
+    "Lower bound: $S > 1$ because the first term of $S$ is $1$.",
+    "Upper bound: $S < 3$.",
+    "$100 < a_{50}^{2} < 121$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a_{0} = 3$ and $a_{n + 1} = a_{n}^{2} - 2$. Find a closed form and the first three terms after $a_{0}$.",
+   "solution": "Write $3 = t + \\frac{1}{t}$: $t^{2} - 3t + 1 = 0$, $t = \\frac{3 + \\sqrt{5}}{2}$, which is $\\varphi^{2}$ where $\\varphi = \\frac{1 + \\sqrt{5}}{2}$. Then $a_{n} = t^{2^{n}} + t^{-2^{n}} = \\varphi^{2^{n + 1}} + \\varphi^{-2^{n + 1}}$, which is the Lucas number $L_{2^{n + 1}}$ (Lucas numbers satisfy $L_{m} = \\varphi^{m} + (-\\varphi)^{-m}$, and the exponent here is even). Terms: $a_{1} = 7$, $a_{2} = 47$, $a_{3} = 2{,}207$, which are $L_{4}$, $L_{8}$, $L_{16}$.",
+   "steps": [
+    "Solve $t + \\frac{1}{t} = 3$.",
+    "Each step squares $t$: $a_{n} = t^{2^{n}} + t^{-2^{n}}$.",
+    "Recognise $t = \\varphi^{2}$ and Lucas numbers.",
+    "Compute $7$, $47$, $2{,}207$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all real $a_{0}$ for which the sequence $a_{n + 1} = 3a_{n} - 2^{n}$ is strictly increasing.",
+   "solution": "Guess a particular solution $c \\cdot 2^{n}$: $2c = 3c - 1$, so $c = 1$. Hence $a_{n} = (a_{0} - 1)3^{n} + 2^{n}$ (check $n = 0$). Then $a_{n + 1} - a_{n} = 2(a_{0} - 1)3^{n} + 2^{n}$. If $a_{0} \\ge 1$, this is at least $2^{n} > 0$, so the sequence increases. If $a_{0} < 1$, write $\\varepsilon = 1 - a_{0} > 0$: the difference is $2^{n}\\left(1 - 2\\varepsilon\\left(\\frac{3}{2}\\right)^{n}\\right)$, negative once $\\left(\\frac{3}{2}\\right)^{n} > \\frac{1}{2\\varepsilon}$. So the answer is $a_{0} \\ge 1$. Note how deceptive numerics are: for $a_{0} = 0.99$ the first several differences are positive.",
+   "steps": [
+    "Find the particular solution $2^{n}$.",
+    "Closed form $a_{n} = (a_{0} - 1)3^{n} + 2^{n}$.",
+    "Compute the difference of consecutive terms.",
+    "Case $a_{0} \\ge 1$: always positive.",
+    "Case $a_{0} < 1$: the $3^{n}$ term wins eventually."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$ and compute $\\gcd(F_{60}, F_{84})$.",
+   "solution": "Step 1: $\\gcd(F_{k}, F_{k + 1}) = 1$, since a common divisor divides $F_{k - 1} = F_{k + 1} - F_{k}$ and, going down, $F_{1} = 1$. Step 2: the addition formula $F_{m + n} = F_{m}F_{n + 1} + F_{m - 1}F_{n}$, proved by induction on $n$. Step 3: then $\\gcd(F_{m + n}, F_{n}) = \\gcd(F_{m}F_{n + 1}, F_{n}) = \\gcd(F_{m}, F_{n})$, using step 1 to drop the factor $F_{n + 1}$. So $\\gcd(F_{a}, F_{b}) = \\gcd(F_{a - b}, F_{b})$, and repeating this subtraction is Euclid's algorithm on the indices, ending at $\\gcd(F_{d}, F_{0}) = F_{d}$ with $d = \\gcd(a, b)$. For $60$ and $84$, $d = 12$ and $F_{12} = 144$.",
+   "steps": [
+    "Consecutive Fibonacci numbers are coprime.",
+    "Addition formula.",
+    "Reduce $\\gcd(F_{m + n}, F_{n})$ to $\\gcd(F_{m}, F_{n})$.",
+    "Run Euclid on the indices.",
+    "$\\gcd(60, 84) = 12$, $F_{12} = 144$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "$a_{0} = 2$ and $a_{n} = 3a_{n - 1}$. Find $a_{5}$.",
+   "a": "$a_{n} = 2 \\cdot 3^{n}$, so $a_{5} = 2 \\cdot 243 = 486$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write the characteristic equation of $a_{n} = 7a_{n - 1} - 10a_{n - 2}$, and solve it with $a_{0} = 0$, $a_{1} = 1$; give $a_{3}$.",
+   "a": "$r^{2} - 7r + 10 = 0$, roots $2$ and $5$. $a_{n} = A2^{n} + B5^{n}$ with $A + B = 0$, $2A + 5B = 1$: $B = \\frac{1}{3}$, $A = -\\frac{1}{3}$, so $a_{n} = \\frac{5^{n} - 2^{n}}{3}$ and $a_{3} = \\frac{125 - 8}{3} = 39$. Check: $0, 1, 7, 39$.",
+   "hint": "Factor $r^{2} - 7r + 10$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many strings of $10$ digits, each $0$ or $1$, contain no two adjacent $1$s?",
+   "a": "Let $s_{n}$ count such strings of length $n$. A valid string ends in $0$ (after any valid string of length $n - 1$) or in $01$ (after any of length $n - 2$), so $s_{n} = s_{n - 1} + s_{n - 2}$ with $s_{1} = 2$, $s_{2} = 3$. Thus $s_{n} = F_{n + 2}$ and $s_{10} = F_{12} = 144$.",
+   "hint": "Split by the last digit."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $a_{n} = 6a_{n - 1} - 9a_{n - 2}$ with $a_{0} = 2$, $a_{1} = 9$, and find $a_{3}$.",
+   "a": "Double root $3$: $a_{n} = (A + Bn)3^{n}$, $A = 2$, $3(2 + B) = 9$ gives $B = 1$. So $a_{n} = (n + 2)3^{n}$ and $a_{3} = 5 \\cdot 27 = 135$. Check: $2, 9, 36, 135$.",
+   "hint": "Repeated root: include a factor $n$."
+  },
+  {
+   "level": "Core",
+   "q": "A $1 \\times n$ strip is tiled with $1 \\times 2$ tiles and $1 \\times 1$ tiles, and each $1 \\times 1$ tile is red or blue. Find the number of tilings of a $1 \\times 5$ strip.",
+   "a": "The last tile is a red or blue square ($2a_{n - 1}$ ways) or a domino ($a_{n - 2}$ ways): $a_{n} = 2a_{n - 1} + a_{n - 2}$, $a_{0} = 1$, $a_{1} = 2$. Terms $1, 2, 5, 12, 29, 70$, so $a_{5} = 70$.",
+   "hint": "Look at the last tile."
+  },
+  {
+   "level": "Core",
+   "q": "$a_{1} = 1$ and $a_{n + 1} = \\frac{a_{n}}{1 + a_{n}}$. Find $a_{n}$.",
+   "a": "$\\frac{1}{a_{n + 1}} = \\frac{1 + a_{n}}{a_{n}} = \\frac{1}{a_{n}} + 1$, so $\\frac{1}{a_{n}} = n$ and $a_{n} = \\frac{1}{n}$. Check $a_{2} = \\frac{1}{2}$.",
+   "hint": "Take reciprocals."
+  },
+  {
+   "level": "Core",
+   "q": "Show that no term of $a_{n} = 2 \\cdot 3^{n} - 2^{n}$ is divisible by $5$.",
+   "a": "Modulo $5$, $3^{n}$ runs $1, 3, 4, 2$ and $2^{n}$ runs $1, 2, 4, 3$ (period $4$). So $a_{n} \\equiv 2 - 1, 6 - 2, 8 - 4, 4 - 3 \\equiv 1, 4, 4, 1$, repeating. None is $0$.",
+   "hint": "Both powers have period $4$ modulo $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$a_{1} = a_{2} = 1$ and $a_{n + 2} = \\frac{a_{n + 1}^{2} + 1}{a_{n}}$. Prove all terms are integers and find a linear recurrence.",
+   "a": "As in the worked example, $a_{n + 2}a_{n} - a_{n + 1}^{2} = 1$ for all $n$ gives $\\frac{a_{n + 2} + a_{n}}{a_{n + 1}}$ constant, equal to $\\frac{2 + 1}{1} = 3$. So $a_{n + 2} = 3a_{n + 1} - a_{n}$, giving $1, 1, 2, 5, 13, 34, 89$, the Fibonacci numbers with odd index.",
+   "hint": "Compare two consecutive instances of the defining equation."
+  },
+  {
+   "level": "Advanced",
+   "q": "$a_{0} = 0$ and $a_{n + 1} = \\sqrt{2 + a_{n}}$. Find a closed form and the limit.",
+   "a": "Write $a_{n} = 2\\cos\\theta_{n}$. Then $a_{n + 1} = \\sqrt{2 + 2\\cos\\theta_{n}} = 2\\cos\\frac{\\theta_{n}}{2}$. Since $a_{0} = 2\\cos\\frac{\\pi}{2}$, $a_{n} = 2\\cos\\frac{\\pi}{2^{n + 1}}$, and as $n \\to \\infty$ the angle tends to $0$, so the limit is $2$. Check: $a_{1} = 2\\cos\\frac{\\pi}{4} = \\sqrt{2}$.",
+   "hint": "Use $1 + \\cos\\theta = 2\\cos^{2}\\frac{\\theta}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$x_{0} = 1$, $x_{1} = 2$, $x_{n + 1} = 4x_{n} - x_{n - 1}$. Prove $\\frac{x_{n}^{2} - 1}{3}$ is a perfect square for every $n$.",
+   "a": "Let $(2 + \\sqrt{3})^{n} = u_{n} + v_{n}\\sqrt{3}$ with integers $u_{n}, v_{n}$. Since $2 + \\sqrt{3}$ and $2 - \\sqrt{3}$ are the roots of $r^{2} = 4r - 1$, the sequence $u_{n} = \\frac{(2 + \\sqrt{3})^{n} + (2 - \\sqrt{3})^{n}}{2}$ satisfies the same recurrence, with $u_{0} = 1$, $u_{1} = 2$, so $u_{n} = x_{n}$. Multiplying by the conjugate, $u_{n}^{2} - 3v_{n}^{2} = \\big((2 + \\sqrt{3})(2 - \\sqrt{3})\\big)^{n} = 1$. So $\\frac{x_{n}^{2} - 1}{3} = v_{n}^{2}$. Examples: $x_{2} = 7$ gives $16$, $x_{3} = 26$ gives $225$.",
+   "hint": "Relate the recurrence to powers of $2 + \\sqrt{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Compute $\\gcd(F_{60}, F_{84})$ and $\\gcd(F_{100}, F_{75})$.",
+   "a": "$\\gcd(F_{60}, F_{84}) = F_{12} = 144$; $\\gcd(F_{100}, F_{75}) = F_{25} = 75{,}025$.",
+   "hint": "Use $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For $a_{1} = 1$ and $a_{n + 1} = a_{n} + \\frac{1}{a_{n}}$, prove $14 < a_{100} < 15$.",
+   "a": "Squaring and telescoping: $a_{100}^{2} = 199 + \\sum_{k = 1}^{99} \\frac{1}{a_{k}^{2}}$. The sum is positive, so $a_{100}^{2} > 199 > 196$. Using $a_{k}^{2} \\ge 2k - 1$, the sum is at most $\\sum_{k = 1}^{99} \\frac{1}{2k - 1} < 4.4$ (group the terms between powers of $2$), so $a_{100}^{2} < 204 < 225$.",
+   "hint": "Square the recurrence and sum."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all real $a_{0}$ such that the sequence $a_{n + 1} = 2a_{n} + 3^{n}$ has every term positive.",
+   "a": "Particular solution $c \\cdot 3^{n}$: $3c = 2c + 1$, $c = 1$. So $a_{n} = (a_{0} - 1)2^{n} + 3^{n}$. If $a_{0} \\ge 1$ all terms are positive (at least $3^{n}$). If $a_{0} < 1$, then $a_{n} = 3^{n} - (1 - a_{0})2^{n} > 0$ iff $\\left(\\frac{3}{2}\\right)^{n} > 1 - a_{0}$; at $n = 0$ this needs $a_{0} > 0$, and for $n \\ge 1$ the left side is at least $\\frac{3}{2} > 1 - a_{0}$ whenever $a_{0} > 0$. So the answer is all $a_{0} > 0$.",
+   "hint": "Find the closed form; the $3^{n}$ term dominates."
+  }
+ ]
+}

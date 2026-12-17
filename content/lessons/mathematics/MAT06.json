@@ -1,0 +1,381 @@
+{
+ "unit": "MAT06",
+ "title": "Geometric maxima and minima",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Minimise $PA + PB$ for $P$ on a line by reflecting $A$ in the line",
+  "Minimise $PA + PB + PC$ with a $60^{\\circ}$ rotation and compute the minimum $\\sqrt{\\frac{a^{2} + b^{2} + c^{2}}{2} + 2\\sqrt{3}\\Delta}$",
+  "Show that among triangles inscribed in an acute triangle the orthic triangle has the least perimeter, equal to $\\frac{2\\Delta}{R}$",
+  "Prove that a triangle with perimeter $2s$ has area at most $\\frac{s^{2}}{3\\sqrt{3}}$ and that a quadrilateral with given sides has largest area when cyclic",
+  "Find the point on a line that sees a segment under the largest angle"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the triangle inequality ($XY + YZ \\ge XZ$, with equality exactly when $Y$ is on segment $XZ$), reflections and rotations and the fact that they preserve lengths, the inscribed angle theorem, Heron's formula, the law of cosines, AM-GM and Jensen's inequality.\n\nGeometric optimisation problems ask for the largest or smallest value of a length, a sum of lengths, an angle or an area. Calculus can sometimes grind them out, but olympiad solutions almost always use one of a few geometric ideas instead, and those ideas also explain where the optimum is.\n\nThe most important idea is straightening. A broken path $X \\to Y \\to Z$ is never shorter than the straight segment $XZ$. If you can transform a problem so that the quantity to minimise becomes the length of a broken path with fixed endpoints, the minimum is the straight distance, reached when the path is straight. Reflections and rotations are the tools that make a path \"unfold\" into one with fixed ends.\n\nA first illustration. Points $A = (0, 3)$ and $B = (8, 5)$ lie above the $x$-axis. Find the point $P$ on the $x$-axis that minimises $PA + PB$. Reflect $A$ in the axis to $A' = (0, -3)$. For every $P$ on the axis, $PA = PA'$, so $PA + PB = PA' + PB \\ge A'B = \\sqrt{8^{2} + 8^{2}} = 8\\sqrt{2} \\approx 11.31$. Equality when $P$ is on segment $A'B$, which crosses the axis at $P = (3, 0)$. That is Heron's problem, and its answer is also the path of a light ray bouncing off a mirror (equal angles).\n\nHow this fits: the previous units treated inequalities algebraically. This unit is the geometric side, and you will often combine both: geometry to find the extremal configuration, algebra (AM-GM, Jensen) to prove it is extremal.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$A = (1, 2)$ and $B = (7, 6)$. What is the least value of $PA + PB$ for $P$ on the $x$-axis?",
+     "answer": "10",
+     "hint": "Reflect $A$ to $(1, -2)$.",
+     "explain": "$A'B = \\sqrt{6^{2} + 8^{2}} = 10$, reached where segment $A'B$ crosses the axis, at $P = (2.5, 0)$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Reflections and shortest paths",
+   "body": "Heron's problem generalises in many directions, always with the same three steps.\n\nStep 1: find a transformation that preserves the length you want to minimise but moves one endpoint across the constraint. For a point on a line, reflect in that line.\nStep 2: the quantity becomes a broken path between two fixed points, so it is at least their distance.\nStep 3: check that equality can occur, i.e. that the straight segment really crosses the constraint where needed.\n\nWhy reflection gives equal angles: on the straight segment $A'B$, the angle between $PA'$ and the line equals the angle between $PB$ and the line (vertical angles), and $PA$ makes the same angle as $PA'$ by symmetry. So at the optimum the incoming and outgoing angles are equal, which is the law of reflection.\n\nTwo mirrors. To go from $A$ to a point $P$ on line $\\ell_{1}$, then to $Q$ on line $\\ell_{2}$, then to $B$, reflect $A$ in $\\ell_{1}$ and $B$ in $\\ell_{2}$; the minimum is the distance between the two images (when the segment crosses the mirrors in the right order).\n\nA useful companion: when both endpoints are on opposite sides of the line, no reflection is needed; the straight segment already crosses the line. When the problem asks for the largest value of $|PA - PB|$ for $P$ on a line, reflect so that both points are on the same side: then $|PA - PB| \\le AB$ with equality when $P$ is on line $AB$.\n\nNumeric illustration: a river runs along the $x$-axis. A house is at $(0, 4)$, a well-placed garden at $(9, 2)$, and you must fetch water on the way. The shortest walk is $\\sqrt{9^{2} + 6^{2}} = \\sqrt{117} = 3\\sqrt{13} \\approx 10.82$, by reflecting the garden to $(9, -2)$.\n\nHow to remember: \"unfold, draw the straight line, fold back\". Common slip: reflecting the wrong point, or reflecting when the points are already on opposite sides of the line, which turns a minimum into a wrong answer.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "To minimise $PA + PB$ for $P$ on a line $\\ell$ when $A$ and $B$ are on the SAME side of $\\ell$, you should",
+     "choices": [
+      "take $P$ as the foot of the perpendicular from $A$",
+      "reflect $A$ in $\\ell$ and join the image to $B$",
+      "take $P$ as the midpoint of the projections of $A$ and $B$",
+      "join $A$ to $B$ directly"
+     ],
+     "answer": 1,
+     "explain": "Reflection keeps $PA$ unchanged and puts the two endpoints on opposite sides; the straight segment from the image to $B$ crosses $\\ell$ at the optimal $P$."
+    },
+    {
+     "type": "check",
+     "q": "A house at $(0, 4)$ and a garden at $(9, 2)$ are on the same side of a river along the $x$-axis. What is the length of the shortest path from the house to the river and on to the garden? Give a decimal to 2 places.",
+     "answer": "10.82",
+     "hint": "Reflect the garden to $(9, -2)$.",
+     "explain": "Distance from $(0, 4)$ to $(9, -2)$ is $\\sqrt{81 + 36} = \\sqrt{117} \\approx 10.82$.",
+     "accept": [
+      "3sqrt(13)",
+      "sqrt(117)",
+      "10.8"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "3. Fagnano's problem: the shortest inscribed triangle",
+   "body": "Problem: in an acute triangle $ABC$, choose $X$ on $BC$, $Y$ on $CA$, $Z$ on $AB$ so that the perimeter of $XYZ$ is as small as possible.\n\nFix $X$ first. Reflect $X$ in line $AB$ to $X_{1}$ and in line $AC$ to $X_{2}$. Then $ZX = ZX_{1}$ and $YX = YX_{2}$, so the perimeter is $X_{1}Z + ZY + YX_{2} \\ge X_{1}X_{2}$. For fixed $X$ the best $Y, Z$ are where segment $X_{1}X_{2}$ crosses the sides (this is where acuteness is used: the segment does cross both sides).\n\nNow compute $X_{1}X_{2}$. Reflections in the two sides through $A$ give $AX_{1} = AX_{2} = AX$, and the angle $X_{1}AX_{2}$ is twice angle $A$. So triangle $AX_{1}X_{2}$ is isosceles with apex angle $2A$, and $X_{1}X_{2} = 2 \\cdot AX \\cdot \\sin A$. This is smallest when $AX$ is smallest, which is when $X$ is the foot of the altitude from $A$.\n\nBy the same argument at $B$ and at $C$, the best $Y$ and $Z$ are also feet of altitudes. So the minimum is the orthic triangle (the triangle of the three altitude feet). Its perimeter is $2h_{a}\\sin A$, where $h_{a} = \\frac{2\\Delta}{a}$ and $\\sin A = \\frac{a}{2R}$:\n\n$$\\text{least perimeter} = 2 \\cdot \\frac{2\\Delta}{a} \\cdot \\frac{a}{2R} = \\frac{2\\Delta}{R}.$$\n\nNumeric illustration: the $13$-$14$-$15$ triangle has $\\Delta = 84$ and $R = \\frac{abc}{4\\Delta} = \\frac{2730}{336} = \\frac{65}{8}$. So the least perimeter is $\\frac{2 \\cdot 84 \\cdot 8}{65} = \\frac{1344}{65} \\approx 20.68$. A random search over inscribed triangles gets close to this value but never below it.\n\nA bonus fact from the proof: at the optimum, each side of the orthic triangle makes equal angles with the side of $ABC$ it touches, so a light ray travelling along the orthic triangle bounces around forever. Common slip: applying Fagnano to an obtuse triangle; there the segment $X_{1}X_{2}$ misses a side, no genuine inscribed triangle is optimal, and the best inscribed triangles flatten towards a doubled segment.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The key computation",
+     "prompt": "Why is $X_{1}X_{2} = 2 \\cdot AX \\cdot \\sin A$?",
+     "steps": [
+      "Reflection in $AB$ keeps $A$ fixed, so $AX_{1} = AX$; likewise $AX_{2} = AX$.",
+      "Reflection in $AB$ doubles the angle from $AX$ to $AB$, reflection in $AC$ doubles the angle from $AX$ to $AC$; together $\\angle X_{1}AX_{2} = 2\\angle BAC = 2A$.",
+      "In an isosceles triangle with legs $L$ and apex angle $2A$, the base is $2L\\sin A$.",
+      "So $X_{1}X_{2} = 2 \\cdot AX \\cdot \\sin A$, smallest when $AX$ is the altitude."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The Fermat point and a 60-degree rotation",
+   "body": "Problem: for a triangle $ABC$, find the point $P$ minimising $PA + PB + PC$.\n\nThe trick is to rotate. Rotate triangle $APB$ about $B$ by $60^{\\circ}$ away from $C$; let $A'$ and $P'$ be the images of $A$ and $P$. Then $BP = BP'$ and $\\angle PBP' = 60^{\\circ}$, so triangle $BPP'$ is equilateral and $PP' = PB$. Also $P'A' = PA$. Hence\n\n$$PA + PB + PC = A'P' + P'P + PC \\ge A'C,$$\n\na broken path from $A'$ to $C$. The point $A'$ does not depend on $P$: it is the apex of the equilateral triangle erected outward on $AB$. So the minimum is $A'C$, reached when $A', P', P, C$ are collinear. Collinearity gives $\\angle BPC = 180^{\\circ} - \\angle BPP' = 120^{\\circ}$, and similarly the other angles at $P$ are $120^{\\circ}$. This point is the Fermat point: it sees all three sides under $120^{\\circ}$.\n\nThe construction needs every angle of $ABC$ to be less than $120^{\\circ}$. If one angle, say $A$, is at least $120^{\\circ}$, the minimum is at the vertex $A$ itself, with value $b + c$.\n\nThe minimum value. By the law of cosines in triangle $A'BC$, where $BA' = c$ and $\\angle A'BC = B + 60^{\\circ}$, a short computation gives\n\n$$(PA + PB + PC)_{\\min}^{2} = \\frac{a^{2} + b^{2} + c^{2}}{2} + 2\\sqrt{3}\\,\\Delta.$$\n\nIllustration: the $3$-$4$-$5$ right triangle has $\\frac{9 + 16 + 25}{2} = 25$ and $\\Delta = 6$, so the minimum is $\\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$. A numerical search confirms $6.766$. For an equilateral triangle with side $6$ the formula gives $\\sqrt{54 + 54} = 6\\sqrt{3} \\approx 10.39$, which is three times the circumradius $2\\sqrt{3}$, as it should be.\n\nHow to remember: \"rotate by $60^{\\circ}$ to turn $PB$ into a side of an equilateral triangle\". Common slip: forgetting the $120^{\\circ}$ condition and putting the Fermat point inside a very obtuse triangle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the least value of $PA + PB + PC$ for the triangle with sides $3$, $4$, $5$? Give a decimal to 2 places.",
+     "answer": "6.77",
+     "hint": "$\\frac{a^{2} + b^{2} + c^{2}}{2} = 25$ and $\\Delta = 6$.",
+     "explain": "$\\sqrt{25 + 12\\sqrt{3}} \\approx 6.766$.",
+     "accept": [
+      "6.766",
+      "6.8"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "Triangle $ABC$ has $\\angle A = 150^{\\circ}$, $AB = 4$, $AC = 3$. What is the least value of $PA + PB + PC$?",
+     "choices": [
+      "$7$",
+      "$5$",
+      "$\\sqrt{25 + 12\\sqrt{3}}$",
+      "It is not attained"
+     ],
+     "answer": 0,
+     "explain": "An angle of at least $120^{\\circ}$ puts the minimiser at that vertex: $P = A$ gives $0 + 4 + 3 = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Isoperimetric problems: Heron, AM-GM and the right angle",
+   "body": "Many problems fix a perimeter or two sides and ask for the largest area.\n\nFixed perimeter, triangle. Let the semiperimeter be $s$. Heron gives $\\Delta^{2} = s(s - a)(s - b)(s - c)$. The three factors $s - a$, $s - b$, $s - c$ are positive with sum $s$, so by AM-GM their product is at most $\\left(\\frac{s}{3}\\right)^{3}$. Hence\n\n$$\\Delta \\le \\sqrt{s \\cdot \\frac{s^{3}}{27}} = \\frac{s^{2}}{3\\sqrt{3}},$$\n\nwith equality exactly for the equilateral triangle. For perimeter $12$ ($s = 6$) the largest area is $\\frac{36}{3\\sqrt{3}} = 4\\sqrt{3} \\approx 6.93$.\n\nFixed two sides. Area $= \\frac{1}{2}bc\\sin A \\le \\frac{1}{2}bc$, with equality when $A = 90^{\\circ}$. So two sticks of lengths $5$ and $7$ enclose at most $\\frac{35}{2}$.\n\nFixed perimeter, rectangle: sides $x, y$ with $x + y = h$ give area $xy \\le \\frac{h^{2}}{4}$, the square. Rectangle in a circle of radius $r$: the diagonal is $2r$, so $x^{2} + y^{2} = 4r^{2}$ and $xy \\le \\frac{x^{2} + y^{2}}{2} = 2r^{2}$, again the square.\n\nQuadrilaterals with given sides. Bretschneider's formula says that a quadrilateral with sides $a, b, c, d$, semiperimeter $s$ and opposite angles $B, D$ has\n$$\\text{Area}^{2} = (s - a)(s - b)(s - c)(s - d) - abcd\\cos^{2}\\frac{B + D}{2}.$$\nThe subtracted term is never negative and vanishes exactly when $B + D = 180^{\\circ}$. So the cyclic quadrilateral has the largest area, $\\sqrt{(s - a)(s - b)(s - c)(s - d)}$ (Brahmagupta). For sides $3, 4, 5, 6$: $s = 9$ and the largest area is $\\sqrt{6 \\cdot 5 \\cdot 4 \\cdot 3} = 6\\sqrt{10} \\approx 18.97$.\n\nThe pattern behind all of these: \"equal parts are best\" (AM-GM) or \"make the variable angle right or the figure cyclic\". Common slip: maximising a product with a fixed sum when the factors are not all free (for instance, forgetting that $s - a$, $s - b$, $s - c$ must be positive).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has perimeter $18$. What is its largest possible area? Give a decimal to 2 places.",
+     "answer": "15.59",
+     "hint": "$s = 9$ and the bound is $\\frac{s^{2}}{3\\sqrt{3}}$.",
+     "explain": "$\\frac{81}{3\\sqrt{3}} = 9\\sqrt{3} \\approx 15.59$, the equilateral triangle with side $6$.",
+     "accept": [
+      "9sqrt(3)",
+      "9sqrt3",
+      "15.6"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "6. The largest viewing angle",
+   "body": "Problem: a painting hangs on a wall between heights $h_{1}$ and $h_{2}$ above eye level ($h_{1} < h_{2}$). How far from the wall should you stand to see it under the largest angle?\n\nModel: the painting is the segment from $A = (0, h_{1})$ to $B = (0, h_{2})$, and you stand at $P = (x, 0)$ on the line of eye level. Consider the circles through $A$ and $B$. One of them touches the $x$-axis, at a point $T$. Every other point of the axis lies outside this circle. By the inscribed angle theorem, points on the circle see $AB$ under one fixed angle, points inside see it under a larger angle, and points outside under a smaller one. So $T$ is the best place.\n\nWhere is $T$? The origin $O$ lies on line $AB$, outside the circle, so its power gives $OT^{2} = OA \\cdot OB$, that is\n\n$$x = \\sqrt{h_{1}h_{2}},$$\n\nthe geometric mean of the heights.\n\nNumeric illustration: $h_{1} = 2$, $h_{2} = 8$ give $x = 4$. The angle satisfies $\\tan\\theta = \\frac{\\frac{8}{4} - \\frac{2}{4}}{1 + \\frac{8}{4} \\cdot \\frac{2}{4}} = \\frac{1.5}{2} = 0.75$, so $\\theta \\approx 36.87^{\\circ}$. Standing at $x = 2$ or at $x = 8$ gives $\\tan\\theta = \\frac{6}{2 + 8} = 0.6$, a smaller angle.\n\nAn algebraic check: $\\tan\\theta = \\frac{\\frac{h_{2}}{x} - \\frac{h_{1}}{x}}{1 + \\frac{h_{1}h_{2}}{x^{2}}} = \\frac{h_{2} - h_{1}}{x + \\frac{h_{1}h_{2}}{x}}$, and by AM-GM the denominator is at least $2\\sqrt{h_{1}h_{2}}$, with equality at $x = \\sqrt{h_{1}h_{2}}$. Two methods, one answer.\n\nThe same idea solves many olympiad problems: \"the point on a line from which a segment subtends the largest angle is the tangency point of a circle through the segment's ends\". Common slip: choosing the circle tangent on the wrong side of the line, or forgetting that if the segment crosses the line the answer is different (any point on the segment sees it at $180^{\\circ}$).",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A segment on a vertical wall runs from height $1$ to height $9$ above eye level. At what distance from the wall is the viewing angle largest?",
+     "choices": [
+      "$5$",
+      "$4$",
+      "$3$",
+      "$9$"
+     ],
+     "answer": 2,
+     "explain": "$x = \\sqrt{1 \\cdot 9} = 3$, the geometric mean of the heights (power of the point $O$)."
+    },
+    {
+     "type": "reveal",
+     "title": "Two proofs, one answer",
+     "prompt": "Show that $x = \\sqrt{h_{1}h_{2}}$ maximises the angle, without circles.",
+     "steps": [
+      "With $\\theta = \\arctan\\frac{h_{2}}{x} - \\arctan\\frac{h_{1}}{x}$, the subtraction formula gives $\\tan\\theta = \\frac{h_{2} - h_{1}}{x + \\frac{h_{1}h_{2}}{x}}$.",
+      "Since $\\theta$ is acute, maximising $\\theta$ means maximising $\\tan\\theta$, i.e. minimising $x + \\frac{h_{1}h_{2}}{x}$.",
+      "AM-GM: $x + \\frac{h_{1}h_{2}}{x} \\ge 2\\sqrt{h_{1}h_{2}}$, with equality at $x = \\sqrt{h_{1}h_{2}}$.",
+      "So the largest angle has $\\tan\\theta = \\frac{h_{2} - h_{1}}{2\\sqrt{h_{1}h_{2}}}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Inscribed polygons, Jensen and sums of squares",
+   "body": "Polygons inscribed in a circle of radius $R$ are controlled by their central angles. A chord with central angle $\\varphi$ has length $2R\\sin\\frac{\\varphi}{2}$, and the triangle it forms with the centre has area $\\frac{1}{2}R^{2}\\sin\\varphi$.\n\nTriangles in a circle. With angles $A, B, C$, the perimeter is $2R(\\sin A + \\sin B + \\sin C)$ and the area is $2R^{2}\\sin A\\sin B\\sin C$. Since $\\sin$ is concave on $[0^{\\circ}, 180^{\\circ}]$, Jensen gives $\\sin A + \\sin B + \\sin C \\le \\frac{3\\sqrt{3}}{2}$, and AM-GM then gives $\\sin A\\sin B\\sin C \\le \\left(\\frac{\\sqrt{3}}{2}\\right)^{3}$. So\n\n$$\\text{perimeter} \\le 3\\sqrt{3}R, \\qquad \\text{area} \\le \\frac{3\\sqrt{3}}{4}R^{2},$$\n\nboth with equality only for the equilateral triangle. For $R = 2$ the largest area is $3\\sqrt{3} \\approx 5.20$.\n\n$n$-gons in a circle. The area is $\\frac{1}{2}R^{2}(\\sin\\varphi_{1} + \\dots + \\sin\\varphi_{n})$ with $\\varphi_{1} + \\dots + \\varphi_{n} = 360^{\\circ}$. If some $\\varphi_{i} > 180^{\\circ}$ the centre is outside and the polygon is smaller than a nearby one; otherwise Jensen gives the maximum $\\frac{n}{2}R^{2}\\sin\\frac{360^{\\circ}}{n}$ at the regular polygon. For a square ($n = 4$) this is $2R^{2}$.\n\nSums of squared distances. For any point $P$ and triangle $ABC$ with centroid $G$,\n$$PA^{2} + PB^{2} + PC^{2} = 3PG^{2} + GA^{2} + GB^{2} + GC^{2}.$$\n(Use vectors from $G$: the cross terms vanish because $\\vec{GA} + \\vec{GB} + \\vec{GC} = \\vec{0}$.) So the minimum is at $P = G$, and it equals $GA^{2} + GB^{2} + GC^{2} = \\frac{a^{2} + b^{2} + c^{2}}{3}$. For the $3$-$4$-$5$ triangle the minimum is $\\frac{50}{3}$.\n\nCompare the three \"centres\": sums of distances are minimised at the Fermat point, sums of squared distances at the centroid, and a sum like $PA + PC$ along a diagonal is minimised anywhere on segment $AC$. Common slip: confusing these.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the largest area of a triangle inscribed in a circle of radius $2$? Give a decimal to 2 places.",
+     "answer": "5.2",
+     "hint": "$\\frac{3\\sqrt{3}}{4}R^{2}$.",
+     "explain": "$\\frac{3\\sqrt{3}}{4} \\cdot 4 = 3\\sqrt{3} \\approx 5.196$, for the equilateral triangle.",
+     "accept": [
+      "3sqrt(3)",
+      "3sqrt3",
+      "5.196",
+      "5.20"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How geometric extremum problems appear in competitions.\n\nLevel 1 (national olympiad, early problems): a direct reflection or AM-GM argument. Typical: a shortest path touching one or two lines, the largest area with a fixed perimeter, the point on a line seeing a segment under the largest angle. Write the transformation and the equality case explicitly.\n\nLevel 2 (harder national and shortlist geometry): Fermat point arguments with $60^{\\circ}$ rotations, Fagnano-type double reflections, and problems where the extremal configuration is a known special triangle (orthic, pedal, medial). Often the problem hides the minimisation inside a statement like \"prove $PA + PB + PC \\ge \\dots$\". Recognise the rotation trick when you see $60^{\\circ}$ angles or equilateral triangles erected on sides.\n\nLevel 3 (shortlist, IMO): mixed problems where geometry identifies the extremal configuration and an algebraic inequality (Jensen, Cauchy, Ptolemy's inequality) proves it. Ptolemy's inequality $AB \\cdot CD + BC \\cdot DA \\ge AC \\cdot BD$ for any four points, with equality only for cyclic quadrilaterals in order, is a frequent finishing tool. The Erdős-Mordell inequality ($PA + PB + PC \\ge 2(d_{a} + d_{b} + d_{c})$ for distances to the sides) is a famous result in this family worth looking up.\n\nChecklist:\n1. Sum of lengths? Try to straighten it with reflections or rotations.\n2. Area with a fixed perimeter or fixed sides? Heron plus AM-GM, or \"make it cyclic\".\n3. Largest angle? A circle tangent to the line.\n4. Inscribed in a circle? Central angles plus Jensen.\n5. Always state where the optimum is attained and check that this point is allowed (inside the triangle, on the segment, angles under $120^{\\circ}$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For the triangle with vertices $(0, 0)$, $(6, 0)$, $(0, 6)$, what is the least value of $PA^{2} + PB^{2} + PC^{2}$?",
+     "answer": "48",
+     "hint": "The minimum is at the centroid and equals $\\frac{a^{2} + b^{2} + c^{2}}{3}$.",
+     "explain": "Sides squared: $36$, $36$, $72$; their sum over $3$ is $48$. Directly at $G = (2, 2)$: $8 + 20 + 20 = 48$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reflecting a point when both points are already on opposite sides of the line, or reflecting the wrong point.",
+  "Placing the Fermat point inside a triangle with an angle of at least $120^{\\circ}$; then the minimum is at that vertex.",
+  "Applying Fagnano's orthic triangle to an obtuse triangle, where the reflected segment misses a side.",
+  "Confusing the minimisers: Fermat point for $\\sum PA$, centroid for $\\sum PA^{2}$.",
+  "Using AM-GM on factors that are not free (for example forgetting that $s - a$, $s - b$, $s - c$ must be positive and sum to $s$).",
+  "Not checking that the claimed optimal point is actually allowed by the problem's constraints."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "$A = (0, 3)$, $B = (8, 5)$. Find the point $P$ on the $x$-axis minimising $PA + PB$, and the minimum.",
+   "solution": "Reflect $A$ to $A' = (0, -3)$. Then $PA + PB = PA' + PB \\ge A'B = \\sqrt{64 + 64} = 8\\sqrt{2} \\approx 11.31$. The segment from $(0, -3)$ to $(8, 5)$ has slope $1$ and crosses the axis at $x = 3$, so $P = (3, 0)$.",
+   "steps": [
+    "Both points are above the axis: reflect one.",
+    "$PA = PA'$ for every $P$ on the axis.",
+    "Straight line: $A'B = 8\\sqrt{2}$.",
+    "Intersection with the axis: $P = (3, 0)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A triangle has perimeter $12$. Find its largest possible area.",
+   "solution": "$s = 6$. By Heron and AM-GM, $\\Delta^{2} = 6(6 - a)(6 - b)(6 - c) \\le 6 \\cdot \\left(\\frac{6}{3}\\right)^{3} = 48$, so $\\Delta \\le 4\\sqrt{3} \\approx 6.93$, with equality for the equilateral triangle of side $4$: $\\frac{\\sqrt{3}}{4} \\cdot 16 = 4\\sqrt{3}$.",
+   "steps": [
+    "Write Heron with $s = 6$.",
+    "The factors $6 - a, 6 - b, 6 - c$ add to $6$.",
+    "AM-GM bounds their product by $8$.",
+    "$\\Delta \\le \\sqrt{48} = 4\\sqrt{3}$; check the equilateral triangle."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A segment on a wall runs from height $2$ to height $8$ above eye level. Where should you stand, and what is the largest viewing angle?",
+   "solution": "The best point is where a circle through the ends touches the eye line: $x = \\sqrt{2 \\cdot 8} = 4$. There $\\tan\\theta = \\frac{8 - 2}{4 + \\frac{16}{4}} = \\frac{6}{8} = 0.75$, so $\\theta \\approx 36.87^{\\circ}$.",
+   "steps": [
+    "Power of the foot of the wall: $x^{2} = 2 \\cdot 8$.",
+    "So $x = 4$.",
+    "$\\tan\\theta = \\frac{h_{2} - h_{1}}{x + h_{1}h_{2}/x}$.",
+    "$\\tan\\theta = 0.75$, $\\theta \\approx 36.87^{\\circ}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the least value of $PA + PB + PC$ for the right triangle with legs $3$ and $4$.",
+   "solution": "All angles are below $120^{\\circ}$, so the minimum is at the Fermat point and equals $\\sqrt{\\frac{a^{2} + b^{2} + c^{2}}{2} + 2\\sqrt{3}\\Delta} = \\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$. For comparison, at the right-angle vertex the sum is $0 + 3 + 4 = 7$, slightly bigger.",
+   "steps": [
+    "Check all angles are below $120^{\\circ}$.",
+    "$\\frac{9 + 16 + 25}{2} = 25$ and $\\Delta = 6$.",
+    "Minimum $\\sqrt{25 + 12\\sqrt{3}}$.",
+    "Compare with a vertex: $7$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the least value of $PA^{2} + PB^{2} + PC^{2}$ for the $3$-$4$-$5$ triangle.",
+   "solution": "By the centroid identity, the sum is $3PG^{2} + \\frac{a^{2} + b^{2} + c^{2}}{3}$, so the minimum is at $P = G$ and equals $\\frac{9 + 16 + 25}{3} = \\frac{50}{3}$.",
+   "steps": [
+    "Write $PA^{2} + PB^{2} + PC^{2} = 3PG^{2} + \\sum GA^{2}$.",
+    "Minimum at $P = G$.",
+    "$\\sum GA^{2} = \\frac{a^{2} + b^{2} + c^{2}}{3}$.",
+    "Value $\\frac{50}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In the acute triangle with sides $13$, $14$, $15$, find the least perimeter of a triangle with one vertex on each side.",
+   "solution": "By Fagnano the minimum is the orthic triangle, with perimeter $\\frac{2\\Delta}{R}$. Here $\\Delta = 84$ and $R = \\frac{abc}{4\\Delta} = \\frac{2730}{336} = \\frac{65}{8}$, so the least perimeter is $\\frac{1344}{65} \\approx 20.68$. Check with angles: $a\\cos A + b\\cos B + c\\cos C$ gives the same value.",
+   "steps": [
+    "Check the triangle is acute ($15^{2} < 13^{2} + 14^{2}$).",
+    "Fagnano: the orthic triangle is optimal.",
+    "$R = \\frac{65}{8}$.",
+    "Perimeter $\\frac{2 \\cdot 84}{65/8} = \\frac{1344}{65}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$ABCD$ is a square of side $2$. Find the point $P$ in the plane minimising $PA + PB + PC + PD$.",
+   "solution": "Pair opposite vertices: $PA + PC \\ge AC = 2\\sqrt{2}$ and $PB + PD \\ge BD = 2\\sqrt{2}$, with equalities when $P$ is on both diagonals. So the minimum is $4\\sqrt{2} \\approx 5.66$, at the centre.",
+   "steps": [
+    "Group the four distances into two pairs of opposite vertices.",
+    "Triangle inequality for each pair: at least the diagonal.",
+    "Both equalities at the intersection of the diagonals.",
+    "Minimum $4\\sqrt{2}$ at the centre."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A quadrilateral has sides $3, 4, 5, 6$ in this order. What is its largest possible area?",
+   "solution": "Bretschneider: $\\text{Area}^{2} = (s - a)(s - b)(s - c)(s - d) - abcd\\cos^{2}\\frac{B + D}{2}$, maximal when the quadrilateral is cyclic. With $s = 9$ the maximum is $\\sqrt{6 \\cdot 5 \\cdot 4 \\cdot 3} = \\sqrt{360} = 6\\sqrt{10} \\approx 18.97$. A numerical search over all shapes with these sides gives the same value.",
+   "steps": [
+    "Semiperimeter $s = 9$.",
+    "The cosine term is non-negative and vanishes when cyclic.",
+    "Brahmagupta: $\\sqrt{6 \\cdot 5 \\cdot 4 \\cdot 3}$.",
+    "Answer $6\\sqrt{10}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that if all angles of triangle $ABC$ are less than $120^{\\circ}$, then $PA + PB + PC \\ge \\sqrt{\\frac{a^{2} + b^{2} + c^{2}}{2} + 2\\sqrt{3}\\Delta}$ for every point $P$.",
+   "solution": "Rotate about $B$ by $60^{\\circ}$ away from $C$, sending $A \\to A'$, $P \\to P'$. Triangle $BPP'$ is equilateral, so $PP' = PB$, and $P'A' = PA$. Hence $PA + PB + PC = A'P' + P'P + PC \\ge A'C$. In triangle $A'BC$: $BA' = c$, $BC = a$, $\\angle A'BC = B + 60^{\\circ}$, so $A'C^{2} = a^{2} + c^{2} - 2ac\\cos(B + 60^{\\circ}) = a^{2} + c^{2} - ac\\cos B + \\sqrt{3}ac\\sin B$. Using $2ac\\cos B = a^{2} + c^{2} - b^{2}$ and $ac\\sin B = 2\\Delta$, this is $\\frac{a^{2} + b^{2} + c^{2}}{2} + 2\\sqrt{3}\\Delta$.",
+   "steps": [
+    "Rotate triangle $APB$ by $60^{\\circ}$ about $B$.",
+    "$PB = PP'$ and $PA = P'A'$: the sum is a broken path from $A'$ to $C$.",
+    "So the sum is at least $A'C$.",
+    "Law of cosines with angle $B + 60^{\\circ}$, expand $\\cos(B + 60^{\\circ})$, substitute."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that among all triangles inscribed in a circle of radius $R$, the equilateral one has the largest perimeter and the largest area.",
+   "solution": "For angles $A, B, C$ the sides are $2R\\sin A$ etc. The perimeter $2R(\\sin A + \\sin B + \\sin C)$ is at most $2R \\cdot 3\\sin 60^{\\circ} = 3\\sqrt{3}R$ by Jensen, since $\\sin$ is concave on $[0^{\\circ}, 180^{\\circ}]$. The area is $\\frac{abc}{4R} = 2R^{2}\\sin A\\sin B\\sin C \\le 2R^{2}\\left(\\frac{\\sin A + \\sin B + \\sin C}{3}\\right)^{3} \\le 2R^{2}\\left(\\frac{\\sqrt{3}}{2}\\right)^{3} = \\frac{3\\sqrt{3}}{4}R^{2}$. Equality in both only when $A = B = C = 60^{\\circ}$.",
+   "steps": [
+    "Express sides by the extended law of sines.",
+    "Jensen for the concave $\\sin$: sum at most $\\frac{3\\sqrt{3}}{2}$.",
+    "Area $= 2R^{2}\\sin A\\sin B\\sin C$; AM-GM then Jensen.",
+    "Equality only for $60^{\\circ}, 60^{\\circ}, 60^{\\circ}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "$A = (1, 2)$, $B = (7, 6)$. Find $P$ on the $x$-axis minimising $PA + PB$.",
+   "a": "Reflect $A$ to $(1, -2)$. The segment to $(7, 6)$ crosses $y = 0$ one quarter of the way along, at $x = 1 + \\frac{6}{4} = 2.5$. So $P = (2.5, 0)$ and the minimum is $10$.",
+   "hint": "Parametrise the segment from $(1, -2)$ to $(7, 6)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A rectangle has perimeter $20$. What is its largest area?",
+   "a": "Sides $x + y = 10$; $xy \\le 25$ by AM-GM, the $5 \\times 5$ square."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two sides of a triangle are $5$ and $7$. What is its largest area?",
+   "a": "$\\frac{1}{2} \\cdot 5 \\cdot 7 \\cdot \\sin\\theta \\le \\frac{35}{2}$, at $\\theta = 90^{\\circ}$."
+  },
+  {
+   "level": "Core",
+   "q": "A triangle has perimeter $18$. Find its largest area.",
+   "a": "$s = 9$: $\\Delta \\le \\frac{81}{3\\sqrt{3}} = 9\\sqrt{3}$, for the equilateral triangle of side $6$.",
+   "hint": "Heron plus AM-GM."
+  },
+  {
+   "level": "Core",
+   "q": "A segment on a wall runs from height $1$ to height $9$ above eye level. How far from the wall should you stand, and what is $\\tan$ of the largest angle?",
+   "a": "$x = \\sqrt{9} = 3$; $\\tan\\theta = \\frac{9 - 1}{3 + 3} = \\frac{4}{3}$, about $53.13^{\\circ}$.",
+   "hint": "Use $x = \\sqrt{h_{1}h_{2}}$."
+  },
+  {
+   "level": "Core",
+   "q": "For the triangle with vertices $(0, 0)$, $(6, 0)$, $(0, 6)$, find the minimum of $PA^{2} + PB^{2} + PC^{2}$ and where it occurs.",
+   "a": "At the centroid $(2, 2)$: $8 + 20 + 20 = 48$, which equals $\\frac{36 + 36 + 72}{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the largest area of a rectangle inscribed in a circle of radius $5$.",
+   "a": "$x^{2} + y^{2} = 100$, so $xy \\le 50$: the square with side $5\\sqrt{2}$.",
+   "hint": "The diagonal is a diameter."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the least value of $PA + PB + PC$ for an equilateral triangle with side $6$.",
+   "a": "The Fermat point is the centre; each distance is the circumradius $2\\sqrt{3}$, total $6\\sqrt{3}$. The formula agrees: $\\sqrt{54 + 2\\sqrt{3} \\cdot 9\\sqrt{3}} = \\sqrt{108}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Triangle $ABC$ has $\\angle A = 150^{\\circ}$, $AB = 4$, $AC = 3$. Show that the least value of $PA + PB + PC$ is $7$.",
+   "a": "Let $\\mathbf{u}, \\mathbf{v}$ be unit vectors along $\\vec{AB}$ and $\\vec{AC}$. Since $A \\ge 120^{\\circ}$, $|\\mathbf{u} + \\mathbf{v}|^{2} = 2 + 2\\cos A \\le 1$. Now $PB \\ge \\vec{PB} \\cdot \\mathbf{u} = c + \\vec{PA} \\cdot \\mathbf{u}$ and $PC \\ge \\vec{PC} \\cdot \\mathbf{v} = b + \\vec{PA} \\cdot \\mathbf{v}$. Adding, $PB + PC \\ge b + c + \\vec{PA} \\cdot (\\mathbf{u} + \\mathbf{v}) \\ge b + c - PA$. So $PA + PB + PC \\ge b + c = 7$, attained at $P = A$.",
+   "hint": "When an angle is at least $120^{\\circ}$ the minimiser is that vertex."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the perimeter of the orthic triangle of an equilateral triangle with side $2$, and check it equals $\\frac{2\\Delta}{R}$.",
+   "a": "The altitude feet are the midpoints, so the orthic triangle is the medial triangle with perimeter $3$. And $\\Delta = \\sqrt{3}$, $R = \\frac{2}{\\sqrt{3}}$, so $\\frac{2\\Delta}{R} = 3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A quadrilateral has sides $3, 4, 5, 6$. Show that its area is at most $6\\sqrt{10}$.",
+   "a": "Bretschneider's formula with $s = 9$: $\\text{Area}^{2} \\le (s - a)(s - b)(s - c)(s - d) = 360$, with equality for the cyclic quadrilateral.",
+   "hint": "The cosine term is never negative."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove the centroid identity $PA^{2} + PB^{2} + PC^{2} = 3PG^{2} + GA^{2} + GB^{2} + GC^{2}$.",
+   "a": "Write $\\vec{PA} = \\vec{PG} + \\vec{GA}$ and similarly. Squaring and adding: $3PG^{2} + \\sum GA^{2} + 2\\vec{PG} \\cdot (\\vec{GA} + \\vec{GB} + \\vec{GC})$, and the bracket is $\\vec{0}$ because $G$ is the centroid.",
+   "hint": "Vectors from $G$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that among all $n$-gons inscribed in a circle of radius $R$ (with the centre inside), the regular one has the largest area.",
+   "a": "With central angles $\\varphi_{1}, \\dots, \\varphi_{n}$, each in $(0^{\\circ}, 180^{\\circ})$ and summing to $360^{\\circ}$, the area is $\\frac{1}{2}R^{2}\\sum \\sin\\varphi_{i} \\le \\frac{n}{2}R^{2}\\sin\\frac{360^{\\circ}}{n}$ by Jensen, with equality when all central angles are equal.",
+   "hint": "$\\sin$ is concave on $[0^{\\circ}, 180^{\\circ}]$."
+  }
+ ]
+}

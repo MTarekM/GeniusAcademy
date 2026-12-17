@@ -1,0 +1,355 @@
+{
+ "unit": "MAT09",
+ "title": "Chebyshev polynomials",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Compute $T_{n}$ from $T_{n+1}(x) = 2xT_{n}(x) - T_{n-1}(x)$ and explain why $T_{n}(\\cos\\theta) = \\cos n\\theta$",
+  "List the roots $\\cos\\frac{(2k-1)\\pi}{2n}$ and the extreme points $\\cos\\frac{k\\pi}{n}$ of $T_{n}$",
+  "Use $T_{m}(T_{n}(x)) = T_{mn}(x)$ and the second kind $U_{n-1}(\\cos\\theta) = \\frac{\\sin n\\theta}{\\sin\\theta}$",
+  "Compute $t^{n} + t^{-n}$ from $t + t^{-1}$ with the monic polynomials $C_{n}(x) = 2T_{n}\\left(\\frac{x}{2}\\right)$",
+  "Prove that if $\\cos r\\pi$ is rational for rational $r$ then it lies in $\\left\\{0, \\pm\\frac{1}{2}, \\pm 1\\right\\}$",
+  "Prove that every monic polynomial of degree $n$ has $\\max_{[-1,1]}|P| \\ge \\frac{1}{2^{n-1}}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the cosine and sine of a sum, $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$, the double-angle formula $\\cos 2\\theta = 2\\cos^{2}\\theta - 1$, proof by induction, and the previous unit (polynomials fixed by values, counting roots).\n\nStart with something you already know. Writing $c = \\cos\\theta$,\n\n$$\\cos 2\\theta = 2c^{2} - 1.$$\n\nSo $\\cos 2\\theta$ is a polynomial in $\\cos\\theta$. Is $\\cos 3\\theta$ one too? Yes: $\\cos 3\\theta = \\cos(2\\theta + \\theta) = \\cos 2\\theta\\cos\\theta - \\sin 2\\theta\\sin\\theta = (2c^{2} - 1)c - 2c(1 - c^{2}) = 4c^{3} - 3c$.\n\nThis unit is about the whole family. For each $n$ there is a polynomial $T_{n}$, the Chebyshev polynomial of the first kind, with\n\n$$T_{n}(\\cos\\theta) = \\cos n\\theta \\quad \\text{for every } \\theta.$$\n\nWhy should an olympiad student care? Because $T_{n}$ connects three worlds. In trigonometry it gives exact values like $\\cos 36^{\\circ}$. In number theory it shows that most cosines of rational angles are irrational. In algebra it gives the answer to a deep extremal question: how small can a monic polynomial stay on an interval? You will see all three.\n\nWhy the name $T$? Chebyshev's name is often spelled Tchebycheff in French and German, and the letter stuck.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $T_{2}(x) = 2x^{2} - 1$, compute $T_{2}\\left(\\frac{1}{2}\\right)$. (Check: $\\frac{1}{2} = \\cos 60^{\\circ}$.)",
+     "answer": "-1/2",
+     "hint": "$2 \\cdot \\frac{1}{4} - 1$.",
+     "explain": "$T_{2}\\left(\\frac{1}{2}\\right) = \\frac{1}{2} - 1 = -\\frac{1}{2}$, and indeed $\\cos 120^{\\circ} = -\\frac{1}{2}$.",
+     "accept": [
+      "-0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The recurrence and the first few polynomials",
+   "body": "Add the two formulas $\\cos(n + 1)\\theta = \\cos n\\theta\\cos\\theta - \\sin n\\theta\\sin\\theta$ and $\\cos(n - 1)\\theta = \\cos n\\theta\\cos\\theta + \\sin n\\theta\\sin\\theta$. The sine terms cancel:\n\n$$\\cos(n + 1)\\theta + \\cos(n - 1)\\theta = 2\\cos\\theta\\cos n\\theta.$$\n\nSo if $\\cos n\\theta$ and $\\cos(n - 1)\\theta$ are polynomials in $c = \\cos\\theta$, so is $\\cos(n + 1)\\theta$. This proves by induction that $T_{n}$ exists, and gives the recurrence\n\n$$T_{0} = 1, \\quad T_{1} = x, \\quad T_{n+1}(x) = 2xT_{n}(x) - T_{n-1}(x).$$\n\nRunning it:\n$T_{2} = 2x^{2} - 1$,\n$T_{3} = 4x^{3} - 3x$,\n$T_{4} = 8x^{4} - 8x^{2} + 1$,\n$T_{5} = 16x^{5} - 20x^{3} + 5x$,\n$T_{6} = 32x^{6} - 48x^{4} + 18x^{2} - 1$.\n\nPatterns you can prove from the recurrence by induction:\n1. $T_{n}$ has integer coefficients and degree $n$.\n2. The leading coefficient is $2^{n-1}$ for $n \\ge 1$ (each step multiplies it by $2$).\n3. $T_{n}$ is even when $n$ is even and odd when $n$ is odd: only powers of the same parity as $n$ appear.\n4. $T_{n}(1) = 1$ and $T_{n}(-1) = (-1)^{n}$ (take $\\theta = 0$ and $\\theta = \\pi$).\n\nIllustration: $T_{3}\\left(\\frac{1}{2}\\right) = 4 \\cdot \\frac{1}{8} - \\frac{3}{2} = -1$, and $\\cos(3 \\cdot 60^{\\circ}) = \\cos 180^{\\circ} = -1$.\n\nCommon slip: using $T_{n+1} = xT_{n} - T_{n-1}$ without the factor $2$. That is a different family (see section 5); check against $T_{2} = 2x^{2} - 1$ to catch it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $T_{3}\\left(\\frac{1}{2}\\right)$.",
+     "answer": "-1",
+     "hint": "$T_{3}(x) = 4x^{3} - 3x$.",
+     "explain": "$4 \\cdot \\frac{1}{8} - 3 \\cdot \\frac{1}{2} = \\frac{1}{2} - \\frac{3}{2} = -1 = \\cos 180^{\\circ}$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the leading coefficient of $T_{6}$?",
+     "choices": [
+      "$6$",
+      "$16$",
+      "$32$",
+      "$64$"
+     ],
+     "answer": 2,
+     "explain": "For $n \\ge 1$ the leading coefficient is $2^{n-1}$, so $2^{5} = 32$. Indeed $T_{6} = 32x^{6} - 48x^{4} + 18x^{2} - 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Roots, extremes and composition",
+   "body": "Everything about $T_{n}$ on the interval $[-1, 1]$ can be read from cosine, because every $x$ there is $\\cos\\theta$ for some $\\theta \\in [0, \\pi]$.\n\nSize. $|T_{n}(x)| = |\\cos n\\theta| \\le 1$ for $-1 \\le x \\le 1$. Outside the interval $T_{n}$ grows fast (it has degree $n$ and positive leading coefficient).\n\nRoots. $\\cos n\\theta = 0$ when $n\\theta = \\frac{(2k - 1)\\pi}{2}$. Taking $k = 1, \\dots, n$ gives $n$ different angles in $(0, \\pi)$, hence $n$ different roots\n\n$$x_{k} = \\cos\\frac{(2k - 1)\\pi}{2n}, \\quad k = 1, \\dots, n.$$\n\nA degree-$n$ polynomial has at most $n$ roots, so these are all of them and $T_{n}(x) = 2^{n-1}\\prod_{k}(x - x_{k})$.\n\nExtremes. $\\cos n\\theta = \\pm 1$ when $\\theta = \\frac{k\\pi}{n}$, so at the $n + 1$ points $y_{k} = \\cos\\frac{k\\pi}{n}$ ($k = 0, \\dots, n$) we get $T_{n}(y_{k}) = (-1)^{k}$. The graph swings between $+1$ and $-1$ exactly $n$ times. This alternation is the key to section 6.\n\nComposition. $T_{m}(T_{n}(\\cos\\theta)) = T_{m}(\\cos n\\theta) = \\cos mn\\theta = T_{mn}(\\cos\\theta)$. Two polynomials that agree on all of $[-1, 1]$ (infinitely many points) are equal, so\n\n$$T_{m}(T_{n}(x)) = T_{mn}(x).$$\n\nIllustration: $T_{2}(T_{3}(x)) = 2(4x^{3} - 3x)^{2} - 1 = 32x^{6} - 48x^{4} + 18x^{2} - 1 = T_{6}(x)$.\n\nCommon slip: listing the roots as $\\cos\\frac{k\\pi}{n}$. Those are the extreme points, where $T_{n} = \\pm 1$, not the zeros.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The roots of $T_{3}$",
+     "prompt": "Find the roots of $T_{3}(x) = 4x^{3} - 3x$ in two ways.",
+     "steps": [
+      "Algebra: $4x^{3} - 3x = x(4x^{2} - 3)$, so $x = 0$ or $x = \\pm\\frac{\\sqrt{3}}{2}$.",
+      "Cosine: $x_{k} = \\cos\\frac{(2k - 1)\\pi}{6}$ for $k = 1, 2, 3$.",
+      "These are $\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$, $\\cos 90^{\\circ} = 0$, $\\cos 150^{\\circ} = -\\frac{\\sqrt{3}}{2}$.",
+      "Both methods agree."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "At how many points of $[-1, 1]$ does $|T_{5}(x)| = 1$?",
+     "choices": [
+      "$4$",
+      "$5$",
+      "$6$",
+      "$10$"
+     ],
+     "answer": 2,
+     "explain": "The points are $\\cos\\frac{k\\pi}{5}$ for $k = 0, 1, \\dots, 5$: six points, with values alternating $1, -1, 1, -1, 1, -1$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The second kind and derivatives",
+   "body": "Sine has a companion family. Since $\\sin(n + 1)\\theta + \\sin(n - 1)\\theta = 2\\cos\\theta\\sin n\\theta$, dividing by $\\sin\\theta$ shows that $\\frac{\\sin n\\theta}{\\sin\\theta}$ is also a polynomial in $\\cos\\theta$. Define $U_{n-1}$ by\n\n$$U_{n-1}(\\cos\\theta) = \\frac{\\sin n\\theta}{\\sin\\theta}.$$\n\nThen $U_{0} = 1$, $U_{1} = 2x$ (because $\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$), and the same recurrence holds: $U_{n+1} = 2xU_{n} - U_{n-1}$. So $U_{2} = 4x^{2} - 1$, $U_{3} = 8x^{3} - 4x$. The leading coefficient of $U_{n}$ is $2^{n}$.\n\nLink with $T_{n}$. Differentiate $T_{n}(\\cos\\theta) = \\cos n\\theta$ with respect to $\\theta$: $-\\sin\\theta\\,T_{n}'(\\cos\\theta) = -n\\sin n\\theta$. Hence\n\n$$T_{n}'(x) = nU_{n-1}(x).$$\n\nTwo quick consequences. Letting $\\theta \\to 0$ in $\\frac{\\sin n\\theta}{\\sin\\theta}$ gives $U_{n-1}(1) = n$, so $T_{n}'(1) = n^{2}$: the graph leaves the interval at $x = 1$ with slope $n^{2}$. Check: $T_{3}' = 12x^{2} - 3$ gives $9$ at $x = 1$.\n\nThe roots of $U_{n-1}$ are $\\cos\\frac{k\\pi}{n}$ for $k = 1, \\dots, n - 1$, the interior extreme points of $T_{n}$. That is exactly what $T_{n}' = nU_{n-1}$ predicts: the derivative vanishes at the turning points.\n\nWhere $U$ appears in contests: sums such as $\\sin\\theta + \\sin 3\\theta + \\dots$, products of sines, and linear recurrences $a_{n+1} = 2ka_{n} - a_{n-1}$, whose solutions are $T_{n}(k)$ and $U_{n}(k)$ combinations (you will meet this again with Pell equations).\n\nCommon slip: an index shift. $U_{n-1}$, not $U_{n}$, goes with $\\sin n\\theta$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $U_{2}(1)$, where $U_{2}(x) = 4x^{2} - 1$.",
+     "answer": "3",
+     "hint": "$U_{n-1}(1) = n$.",
+     "explain": "$4 - 1 = 3$, matching $U_{n-1}(1) = n$ with $n = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The t + 1/t form and rational cosines",
+   "body": "Put $x = \\frac{1}{2}\\left(t + \\frac{1}{t}\\right)$. When $t = e^{i\\theta}$ this is $\\cos\\theta$, and $\\frac{1}{2}(t^{n} + t^{-n}) = \\cos n\\theta$. Since both sides are polynomial identities in $t$, it is true for every nonzero $t$:\n\n$$T_{n}\\left(\\frac{t + t^{-1}}{2}\\right) = \\frac{t^{n} + t^{-n}}{2}.$$\n\nTo avoid fractions, use the rescaled family $C_{n}(x) = 2T_{n}\\left(\\frac{x}{2}\\right)$. It satisfies $C_{n}(t + t^{-1}) = t^{n} + t^{-n}$ and the recurrence $C_{n+1} = xC_{n} - C_{n-1}$ with $C_{0} = 2$, $C_{1} = x$. So\n\n$$C_{2} = x^{2} - 2, \\quad C_{3} = x^{3} - 3x, \\quad C_{4} = x^{4} - 4x^{2} + 2, \\quad C_{5} = x^{5} - 5x^{3} + 5x.$$\n\nEach $C_{n}$ is monic with integer coefficients. Two uses.\n\nUse 1: powers of $t + \\frac{1}{t}$. If $t + \\frac{1}{t} = 3$, then $t^{5} + \\frac{1}{t^{5}} = C_{5}(3) = 243 - 135 + 15 = 123$. In particular, if $t + \\frac{1}{t}$ is an integer, so is every $t^{n} + t^{-n}$.\n\nUse 2: rational cosines. Suppose $r = \\frac{a}{b}$ is rational and $\\cos r\\pi$ is rational. Let $u = 2\\cos r\\pi$. Then $C_{2b}(u) = 2\\cos(2a\\pi) = 2$, so $u$ is a rational root of the monic integer polynomial $C_{2b}(x) - 2$. By the rational root theorem a rational root of a monic integer polynomial is an integer. Since $|u| \\le 2$, we get $u \\in \\{0, \\pm 1, \\pm 2\\}$ and\n\n$$\\cos r\\pi \\in \\left\\{0, \\pm\\tfrac{1}{2}, \\pm 1\\right\\}.$$\n\nSo $\\cos 20^{\\circ}$, $\\cos 36^{\\circ}$, $\\cos 1^{\\circ}$ are all irrational.\n\nCommon slip: applying the rational root theorem to $T_{n}$ itself. $T_{n}$ is not monic (leading coefficient $2^{n-1}$), which is exactly why we rescale to $C_{n}$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "From $t + \\frac{1}{t} = 3$ to $t^{5} + \\frac{1}{t^{5}}$",
+     "prompt": "Let $a_{n} = t^{n} + t^{-n}$ with $a_{1} = 3$. Find $a_{5}$ with the recurrence.",
+     "steps": [
+      "$a_{n+1} = (t + t^{-1})a_{n} - a_{n-1} = 3a_{n} - a_{n-1}$, with $a_{0} = 2$.",
+      "$a_{2} = 9 - 2 = 7$, $a_{3} = 21 - 3 = 18$.",
+      "$a_{4} = 54 - 7 = 47$, $a_{5} = 141 - 18 = 123$.",
+      "Same as $C_{5}(3) = 3^{5} - 5 \\cdot 3^{3} + 5 \\cdot 3 = 123$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "If $t + \\frac{1}{t} = 4$, find $t^{4} + \\frac{1}{t^{4}}$.",
+     "answer": "194",
+     "hint": "$C_{4}(x) = x^{4} - 4x^{2} + 2$, or use $a_{n+1} = 4a_{n} - a_{n-1}$.",
+     "explain": "$C_{4}(4) = 256 - 64 + 2 = 194$. By recurrence: $2, 4, 14, 52, 194$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The minimal-deviation theorem",
+   "body": "Question: among all monic polynomials of degree $n$, which one stays closest to $0$ on $[-1, 1]$? The answer is $\\frac{T_{n}}{2^{n-1}}$, which is monic and has maximum $\\frac{1}{2^{n-1}}$.\n\nTheorem. If $P$ is monic of degree $n \\ge 1$, then $\\max_{-1 \\le x \\le 1}|P(x)| \\ge \\frac{1}{2^{n-1}}$.\n\nProof. Suppose instead $|P(x)| < \\frac{1}{2^{n-1}}$ on the whole interval. Let\n\n$$D(x) = \\frac{T_{n}(x)}{2^{n-1}} - P(x).$$\n\nBoth terms are monic of degree $n$, so the $x^{n}$ terms cancel and $D$ has degree at most $n - 1$. At the extreme points $y_{k} = \\cos\\frac{k\\pi}{n}$, the first term equals $\\frac{(-1)^{k}}{2^{n-1}}$, and $P$ is strictly smaller in size, so $D(y_{k})$ has the sign of $(-1)^{k}$. The signs alternate at $n + 1$ points $y_{0} > y_{1} > \\dots > y_{n}$, so $D$ changes sign $n$ times and has at least $n$ roots. A polynomial of degree at most $n - 1$ with $n$ roots is zero, so $D = 0$ and $P = \\frac{T_{n}}{2^{n-1}}$, which reaches $\\frac{1}{2^{n-1}}$. Contradiction.\n\nIllustration with $n = 2$: every $x^{2} + bx + c$ reaches at least $\\frac{1}{2}$ in absolute value on $[-1, 1]$, and $x^{2} - \\frac{1}{2} = \\frac{T_{2}}{2}$ attains exactly $\\frac{1}{2}$ (at $0$ and $\\pm 1$).\n\nA useful reformulation. If $|P(x)| \\le 1$ on $[-1, 1]$ and $P$ has degree $n$, then its leading coefficient satisfies $|a_{n}| \\le 2^{n-1}$: otherwise $\\frac{P}{a_{n}}$ would be monic with maximum less than $\\frac{1}{2^{n-1}}$.\n\nHow to remember: \"equal ripples are best\". Any monic polynomial that is smaller somewhere must be bigger somewhere else, and the alternation count is what forces it.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A monic cubic on $[-1, 1]$",
+     "prompt": "Show that every monic cubic $x^{3} + ax^{2} + bx + c$ has $|P(x)| \\ge \\frac{1}{4}$ somewhere on $[-1, 1]$.",
+     "steps": [
+      "Compare with $\\frac{T_{3}}{4} = x^{3} - \\frac{3}{4}x$, which equals $\\pm\\frac{1}{4}$ alternately at $1, \\frac{1}{2}, -\\frac{1}{2}, -1$.",
+      "If $|P| < \\frac{1}{4}$ everywhere, $D = \\frac{T_{3}}{4} - P$ has degree at most $2$.",
+      "$D$ is positive at $1$, negative at $\\frac{1}{2}$, positive at $-\\frac{1}{2}$, negative at $-1$: three sign changes.",
+      "Three roots for a degree $\\le 2$ polynomial forces $D = 0$, contradiction."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: exact values and minimal polynomials",
+   "body": "A favourite contest move is to turn an angle equation into a Chebyshev equation and factor it.\n\nExample: $\\cos 36^{\\circ}$. Let $\\theta = 36^{\\circ}$ and $c = \\cos\\theta$. Since $3\\theta = 180^{\\circ} - 2\\theta$, we have $\\cos 3\\theta = -\\cos 2\\theta$, so\n\n$$4c^{3} - 3c = -(2c^{2} - 1) \\quad \\Longrightarrow \\quad 4c^{3} + 2c^{2} - 3c - 1 = 0.$$\n\nThis factors as $(c + 1)(4c^{2} - 2c - 1) = 0$. Since $c \\ne -1$ and $c > 0$, $c = \\frac{1 + \\sqrt{5}}{4}$.\n\nExample: the minimal polynomial of $\\cos\\frac{2\\pi}{7}$. With $\\theta = \\frac{2\\pi}{7}$, $4\\theta = 2\\pi - 3\\theta$, so $\\cos 4\\theta = \\cos 3\\theta$: $8c^{4} - 8c^{2} + 1 = 4c^{3} - 3c$. This is $(c - 1)(8c^{3} + 4c^{2} - 4c - 1) = 0$, and $c \\ne 1$, so $\\cos\\frac{2\\pi}{7}$ is a root of $8x^{3} + 4x^{2} - 4x - 1$. The other two roots are $\\cos\\frac{4\\pi}{7}$ and $\\cos\\frac{6\\pi}{7}$ (same argument), so by Vieta their sum is $-\\frac{1}{2}$ and their product is $\\frac{1}{8}$.\n\nExample: angle trisection. $\\cos 20^{\\circ}$ satisfies $T_{3}(c) = \\cos 60^{\\circ} = \\frac{1}{2}$, i.e. $8c^{3} - 6c - 1 = 0$. This cubic has no rational root (try $\\pm 1, \\pm\\frac{1}{2}, \\pm\\frac{1}{4}, \\pm\\frac{1}{8}$), which is the algebra behind the classical impossibility of trisecting $60^{\\circ}$ with ruler and compass.\n\nProducts of roots. Since $T_{n} = 2^{n-1}\\prod(x - x_{k})$, setting $x = 0$ gives products of cosines. For $n = 4$: $\\prod_{k=1}^{4}\\cos\\frac{(2k - 1)\\pi}{8} = \\frac{T_{4}(0)}{2^{3}} = \\frac{1}{8}$.\n\nLevel: exact-value problems appear early in national olympiads; the minimal-deviation theorem and rational-cosine results appear as mid-level algebra or number theory problems (for example on IMO shortlists), usually disguised.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The three numbers $\\cos\\frac{2\\pi}{7}$, $\\cos\\frac{4\\pi}{7}$, $\\cos\\frac{6\\pi}{7}$ are the roots of $8x^{3} + 4x^{2} - 4x - 1$. What is their sum?",
+     "choices": [
+      "$0$",
+      "$-\\frac{1}{2}$",
+      "$\\frac{1}{2}$",
+      "$-1$"
+     ],
+     "answer": 1,
+     "explain": "By Vieta, the sum of roots is $-\\frac{4}{8} = -\\frac{1}{2}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Dropping the factor $2$ in the recurrence: it is $T_{n+1} = 2xT_{n} - T_{n-1}$, not $xT_{n} - T_{n-1}$.",
+  "Confusing the roots $\\cos\\frac{(2k - 1)\\pi}{2n}$ with the extreme points $\\cos\\frac{k\\pi}{n}$.",
+  "Applying the rational root theorem to $T_{n}$, which is not monic; use $C_{n}(x) = 2T_{n}\\left(\\frac{x}{2}\\right)$.",
+  "Mixing up the index of the second kind: $\\frac{\\sin n\\theta}{\\sin\\theta} = U_{n-1}(\\cos\\theta)$.",
+  "Forgetting that the minimal-deviation bound $\\frac{1}{2^{n-1}}$ is for monic polynomials on $[-1, 1]$ only; rescaling the interval changes it."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Use the recurrence to find $T_{4}$ and check it at $x = \\frac{1}{2}$.",
+   "solution": "$T_{4} = 2xT_{3} - T_{2} = 2x(4x^{3} - 3x) - (2x^{2} - 1) = 8x^{4} - 8x^{2} + 1$. At $\\frac{1}{2}$: $\\frac{8}{16} - \\frac{8}{4} + 1 = -\\frac{1}{2}$, and $\\cos 240^{\\circ} = -\\frac{1}{2}$.",
+   "steps": [
+    "Start from $T_{2} = 2x^{2} - 1$, $T_{3} = 4x^{3} - 3x$.",
+    "$2xT_{3} = 8x^{4} - 6x^{2}$.",
+    "Subtract $T_{2}$: $8x^{4} - 8x^{2} + 1$.",
+    "Check with $\\theta = 60^{\\circ}$: $\\cos 240^{\\circ} = -\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "If $\\cos\\theta = \\frac{1}{3}$, find $\\cos 3\\theta$.",
+   "solution": "$\\cos 3\\theta = T_{3}\\left(\\frac{1}{3}\\right) = 4 \\cdot \\frac{1}{27} - 1 = \\frac{4}{27} - \\frac{27}{27} = -\\frac{23}{27}$.",
+   "steps": [
+    "$\\cos 3\\theta = 4c^{3} - 3c$.",
+    "$c^{3} = \\frac{1}{27}$, so $4c^{3} = \\frac{4}{27}$.",
+    "$3c = 1$.",
+    "Answer $-\\frac{23}{27}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Express $\\cos 5\\theta$ as a polynomial in $\\cos\\theta$.",
+   "solution": "$T_{5} = 2xT_{4} - T_{3} = 2x(8x^{4} - 8x^{2} + 1) - (4x^{3} - 3x) = 16x^{5} - 20x^{3} + 5x$. So $\\cos 5\\theta = 16c^{5} - 20c^{3} + 5c$.",
+   "steps": [
+    "Use $T_{3}$ and $T_{4}$.",
+    "$2xT_{4} = 16x^{5} - 16x^{3} + 2x$.",
+    "Subtract $4x^{3} - 3x$.",
+    "Check at $\\theta = 0$: $16 - 20 + 5 = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Verify $T_{2}(T_{3}(x)) = T_{6}(x)$ by expanding.",
+   "solution": "$T_{2}(T_{3}) = 2(4x^{3} - 3x)^{2} - 1 = 2(16x^{6} - 24x^{4} + 9x^{2}) - 1 = 32x^{6} - 48x^{4} + 18x^{2} - 1$, which is $T_{6}$ from the recurrence.",
+   "steps": [
+    "Square $4x^{3} - 3x$: $16x^{6} - 24x^{4} + 9x^{2}$.",
+    "Double and subtract $1$.",
+    "Compare with $T_{6} = 2xT_{5} - T_{4}$.",
+    "They match, as $\\cos(2 \\cdot 3\\theta) = \\cos 6\\theta$ predicts."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\cos 36^{\\circ}$ exactly.",
+   "solution": "With $c = \\cos 36^{\\circ}$, $\\cos 108^{\\circ} = -\\cos 72^{\\circ}$ gives $4c^{3} - 3c = -(2c^{2} - 1)$, i.e. $(c + 1)(4c^{2} - 2c - 1) = 0$. The positive root of $4c^{2} - 2c - 1$ is $\\frac{2 + \\sqrt{20}}{8} = \\frac{1 + \\sqrt{5}}{4}$.",
+   "steps": [
+    "$3 \\cdot 36^{\\circ} = 180^{\\circ} - 2 \\cdot 36^{\\circ}$.",
+    "So $T_{3}(c) = -T_{2}(c)$.",
+    "Factor out $c + 1$.",
+    "Solve the quadratic and keep the positive root $\\frac{1 + \\sqrt{5}}{4} \\approx 0.809$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "If $t + \\frac{1}{t} = 3$, compute $t^{5} + \\frac{1}{t^{5}}$.",
+   "solution": "$C_{5}(x) = x^{5} - 5x^{3} + 5x$, so the answer is $243 - 135 + 15 = 123$. The recurrence $a_{n+1} = 3a_{n} - a_{n-1}$ gives $2, 3, 7, 18, 47, 123$ as a check.",
+   "steps": [
+    "$t^{n} + t^{-n} = C_{n}\\left(t + t^{-1}\\right)$.",
+    "$C_{5}(x) = x^{5} - 5x^{3} + 5x$.",
+    "Substitute $x = 3$.",
+    "Cross-check with the recurrence."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\cos\\frac{\\pi}{8}\\cos\\frac{3\\pi}{8}\\cos\\frac{5\\pi}{8}\\cos\\frac{7\\pi}{8}$.",
+   "solution": "These are the four roots of $T_{4}$, so $T_{4}(x) = 8\\prod(x - x_{k})$. At $x = 0$: $T_{4}(0) = 1 = 8\\prod(-x_{k}) = 8\\prod x_{k}$ (four minus signs). The product is $\\frac{1}{8}$.",
+   "steps": [
+    "Roots of $T_{4}$: $\\cos\\frac{(2k - 1)\\pi}{8}$, $k = 1, \\dots, 4$.",
+    "Factor: $T_{4}(x) = 2^{3}\\prod(x - x_{k})$.",
+    "Put $x = 0$: $1 = 8\\prod x_{k}$.",
+    "Answer $\\frac{1}{8}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $\\cos\\frac{2\\pi}{7}$ is a root of $8x^{3} + 4x^{2} - 4x - 1$, and find $\\cos\\frac{2\\pi}{7}\\cos\\frac{4\\pi}{7}\\cos\\frac{6\\pi}{7}$.",
+   "solution": "With $\\theta = \\frac{2\\pi}{7}$, $\\cos 4\\theta = \\cos 3\\theta$ gives $8c^{4} - 4c^{3} - 8c^{2} + 3c + 1 = 0$, which factors as $(c - 1)(8c^{3} + 4c^{2} - 4c - 1)$. The same holds for $2\\theta$ and $3\\theta$ (since $4k\\theta \\equiv -3k\\theta$ modulo $2\\pi$), giving three different roots. By Vieta the product of the roots is $\\frac{1}{8}$.",
+   "steps": [
+    "$7\\theta = 2\\pi$, so $4\\theta$ and $3\\theta$ have equal cosines.",
+    "Write it as $T_{4}(c) = T_{3}(c)$.",
+    "Remove the root $c = 1$.",
+    "The three cosines are the roots of the cubic.",
+    "Product $= -\\frac{-1}{8} = \\frac{1}{8}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that if $r$ is rational and $\\cos r\\pi$ is rational, then $\\cos r\\pi \\in \\left\\{0, \\pm\\frac{1}{2}, \\pm 1\\right\\}$.",
+   "solution": "Write $r = \\frac{a}{b}$ with $b \\ge 1$ and let $u = 2\\cos r\\pi$. The polynomial $C_{2b}(x) = 2T_{2b}\\left(\\frac{x}{2}\\right)$ is monic with integer coefficients and $C_{2b}(u) = 2\\cos 2a\\pi = 2$. So $u$ is a rational root of the monic integer polynomial $C_{2b}(x) - 2$, hence an integer. As $|u| \\le 2$, $u \\in \\{0, \\pm 1, \\pm 2\\}$, so $\\cos r\\pi = \\frac{u}{2}$ is in the set.",
+   "steps": [
+    "Rescale: $u = 2\\cos r\\pi$.",
+    "$C_{n}$ is monic with integer coefficients (recurrence $C_{n+1} = xC_{n} - C_{n-1}$).",
+    "$C_{2b}(u) = 2\\cos(2a\\pi) = 2$.",
+    "Rational root of a monic integer polynomial is an integer.",
+    "$|u| \\le 2$ leaves five values."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that a monic polynomial $P$ of degree $n$ satisfies $\\max_{[-1,1]}|P| \\ge \\frac{1}{2^{n-1}}$, and deduce that a polynomial of degree $n$ with $|P| \\le 1$ on $[-1, 1]$ has leading coefficient of size at most $2^{n-1}$.",
+   "solution": "If $|P| < \\frac{1}{2^{n-1}}$ on $[-1, 1]$, then $D = \\frac{T_{n}}{2^{n-1}} - P$ has degree at most $n - 1$ and alternates in sign at the $n + 1$ points $\\cos\\frac{k\\pi}{n}$, so it has $n$ roots and is $0$; then $P = \\frac{T_{n}}{2^{n-1}}$ reaches $\\frac{1}{2^{n-1}}$, a contradiction. For the second part, if $|a_{n}| > 2^{n-1}$, the monic $\\frac{P}{a_{n}}$ would have maximum at most $\\frac{1}{|a_{n}|} < \\frac{1}{2^{n-1}}$.",
+   "steps": [
+    "Assume the opposite and form $D = \\frac{T_{n}}{2^{n-1}} - P$.",
+    "Leading terms cancel: $\\deg D \\le n - 1$.",
+    "Sign of $D(y_{k})$ is $(-1)^{k}$ at $y_{k} = \\cos\\frac{k\\pi}{n}$.",
+    "$n$ sign changes give $n$ roots: $D = 0$, contradiction.",
+    "Divide a general $P$ by its leading coefficient for the corollary."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $T_{5}$ from $T_{3}$ and $T_{4}$ and check that $T_{5}(1) = 1$.",
+   "a": "$T_{5} = 2x(8x^{4} - 8x^{2} + 1) - (4x^{3} - 3x) = 16x^{5} - 20x^{3} + 5x$, and $16 - 20 + 5 = 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\cos 20^{\\circ}$ is a root of $8x^{3} - 6x - 1$.",
+   "a": "$T_{3}(\\cos 20^{\\circ}) = \\cos 60^{\\circ} = \\frac{1}{2}$, so $4c^{3} - 3c = \\frac{1}{2}$; multiply by $2$.",
+   "hint": "$3 \\cdot 20^{\\circ} = 60^{\\circ}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $U_{2}$ and check that $U_{2}(\\cos\\theta) = \\frac{\\sin 3\\theta}{\\sin\\theta}$ at $\\theta = 90^{\\circ}$.",
+   "a": "$U_{2} = 2x \\cdot 2x - 1 = 4x^{2} - 1$. At $\\theta = 90^{\\circ}$: $U_{2}(0) = -1$ and $\\frac{\\sin 270^{\\circ}}{\\sin 90^{\\circ}} = -1$."
+  },
+  {
+   "level": "Core",
+   "q": "If $t + \\frac{1}{t} = 4$, find $t^{4} + \\frac{1}{t^{4}}$.",
+   "a": "$C_{4}(4) = 256 - 64 + 2 = 194$; the recurrence $a_{n+1} = 4a_{n} - a_{n-1}$ gives $2, 4, 14, 52, 194$.",
+   "hint": "Use $C_{4}(x) = x^{4} - 4x^{2} + 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all real $x$ with $T_{3}(x) = x$.",
+   "a": "$4x^{3} - 3x = x$ gives $4x(x^{2} - 1) = 0$, so $x \\in \\{-1, 0, 1\\}$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $T_{n}(0) = \\cos\\frac{n\\pi}{2}$ and find $T_{6}(0)$.",
+   "a": "$0 = \\cos\\frac{\\pi}{2}$, so $T_{n}(0) = \\cos\\frac{n\\pi}{2}$; for $n = 6$ this is $\\cos 3\\pi = -1$, matching the constant term of $T_{6}$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove by induction that $T_{n}$ has leading coefficient $2^{n-1}$ for $n \\ge 1$.",
+   "a": "True for $T_{1} = x$ and $T_{2} = 2x^{2} - 1$. If $T_{n}$ has leading term $2^{n-1}x^{n}$, then $2xT_{n}$ has leading term $2^{n}x^{n+1}$ and $T_{n-1}$ has lower degree, so $T_{n+1}$ has leading coefficient $2^{n}$.",
+   "hint": "Look at the top term of $2xT_{n}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $T_{n}'(1) = n^{2}$.",
+   "a": "$T_{n}' = nU_{n-1}$ and $U_{n-1}(1) = \\lim_{\\theta \\to 0}\\frac{\\sin n\\theta}{\\sin\\theta} = n$. So $T_{n}'(1) = n^{2}$; for example $T_{3}' = 12x^{2} - 3$ gives $9$.",
+   "hint": "Differentiate $T_{n}(\\cos\\theta) = \\cos n\\theta$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\cos 1^{\\circ}$ is irrational.",
+   "a": "If it were rational, then $\\cos 30^{\\circ} = T_{30}(\\cos 1^{\\circ})$ would be rational, since $T_{30}$ has integer coefficients. But $\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$ is irrational.",
+   "hint": "Push the angle up to one with a known irrational cosine."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that if $t + \\frac{1}{t}$ is an integer then $t^{n} + \\frac{1}{t^{n}}$ is an integer for all $n \\ge 0$.",
+   "a": "$t^{n} + t^{-n} = C_{n}(t + t^{-1})$ and $C_{n}$ has integer coefficients (from $C_{0} = 2$, $C_{1} = x$, $C_{n+1} = xC_{n} - C_{n-1}$).",
+   "hint": "Use the recurrence."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every monic polynomial of degree $4$ satisfies $|P(x)| \\ge \\frac{1}{8}$ for some $x \\in [-1, 1]$, and give one where $\\frac{1}{8}$ is the exact maximum.",
+   "a": "This is the minimal-deviation theorem with $n = 4$: $\\frac{1}{2^{3}} = \\frac{1}{8}$. The extremal polynomial is $\\frac{T_{4}}{8} = x^{4} - x^{2} + \\frac{1}{8}$.",
+   "hint": "Compare with $\\frac{T_{4}}{8}$ at the five points $\\cos\\frac{k\\pi}{4}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For which positive integers $n$ is $\\cos\\frac{2\\pi}{n}$ rational?",
+   "a": "By the rational-cosine theorem, $\\cos\\frac{2\\pi}{n} \\in \\left\\{0, \\pm\\frac{1}{2}, \\pm 1\\right\\}$, i.e. $\\frac{2\\pi}{n} \\in \\left\\{2\\pi, \\pi, \\frac{2\\pi}{3}, \\frac{\\pi}{2}, \\frac{\\pi}{3}\\right\\}$ in $(0, 2\\pi]$. So $n \\in \\{1, 2, 3, 4, 6\\}$.",
+   "hint": "List the angles in $(0, 2\\pi]$ with those cosines."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ is a real polynomial of degree $3$ with $|P(x)| \\le 1$ for all $x \\in [-1, 1]$. Prove that the coefficient of $x^{3}$ is at most $4$ in absolute value.",
+   "a": "If $|a_{3}| > 4$, then $\\frac{P}{a_{3}}$ is monic with $\\left|\\frac{P}{a_{3}}\\right| \\le \\frac{1}{|a_{3}|} < \\frac{1}{4}$ on $[-1, 1]$, contradicting the theorem with $n = 3$. Equality: $P = T_{3}$.",
+   "hint": "Divide by the leading coefficient."
+  }
+ ]
+}

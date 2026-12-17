@@ -1,0 +1,357 @@
+{
+ "unit": "MAT10",
+ "title": "Irreducibility criteria",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Decide irreducibility of quadratics and cubics over $\\mathbb{Q}$ with the rational root theorem",
+  "State and prove Gauss's lemma: a factorisation over $\\mathbb{Q}$ gives one over $\\mathbb{Z}$",
+  "Prove Eisenstein's criterion and apply it to $\\frac{x^{p} - 1}{x - 1}$ after the shift $x \\to x + 1$",
+  "Use reduction modulo a prime, as in $x^{4} + 4x^{3} + 2x^{2} + 3x + 5 \\equiv x^{4} + x + 1 \\pmod{2}$",
+  "Prove irreducibility when $|a_{0}|$ is a prime larger than $|a_{1}| + \\dots + |a_{n}|$",
+  "Prove that $(x - a_{1})\\cdots(x - a_{n}) - 1$ is irreducible for distinct integers $a_{i}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: polynomials with integer coefficients, the rational root theorem (a rational root $\\frac{r}{s}$ in lowest terms of $a_{n}x^{n} + \\dots + a_{0}$ has $r \\mid a_{0}$ and $s \\mid a_{n}$), arithmetic modulo a prime $p$, and the fact that a product of complex numbers has absolute value equal to the product of their absolute values.\n\nIntegers factor into primes. Polynomials factor too: $x^{2} - 1 = (x - 1)(x + 1)$ and $x^{4} + 4 = (x^{2} + 2x + 2)(x^{2} - 2x + 2)$. A polynomial that cannot be written as a product of two polynomials of smaller degree is called irreducible. Irreducible polynomials are the \"primes\" of polynomial arithmetic.\n\nOver which numbers? It matters. $x^{2} - 2$ factors over the reals as $(x - \\sqrt{2})(x + \\sqrt{2})$, but not over the rationals $\\mathbb{Q}$. In this unit \"irreducible\" always means over $\\mathbb{Q}$ (equivalently, as we will see, over $\\mathbb{Z}$).\n\nDegrees 2 and 3 are easy: a factorisation of a quadratic or cubic must include a factor of degree $1$, that is, a rational root. So $x^{3} - 3x + 1$ is irreducible, because its only possible rational roots $\\pm 1$ give $f(1) = -1$ and $f(-1) = 3$.\n\nFrom degree 4 on, \"no rational root\" is not enough: $x^{4} + 4$ has no rational root but factors into two quadratics. We need real criteria, and that is this unit. Olympiads love them, because a proof of irreducibility usually needs one clever idea.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many rational roots does $x^{3} - 3x + 1$ have?",
+     "answer": "0",
+     "hint": "Only $\\pm 1$ are candidates.",
+     "explain": "$f(1) = 1 - 3 + 1 = -1$ and $f(-1) = -1 + 3 + 1 = 3$, so there are no rational roots, and the cubic is irreducible over $\\mathbb{Q}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Gauss's lemma: from the rationals to the integers",
+   "body": "A factorisation over $\\mathbb{Q}$ may have fractions: $x^{2} - \\frac{1}{4} = \\left(x - \\frac{1}{2}\\right)\\left(x + \\frac{1}{2}\\right)$. Fractions are hard to control. Gauss's lemma removes them.\n\nThe content of an integer polynomial is the gcd of its coefficients; the polynomial is primitive if the content is $1$. For example $6x^{2} + 4x + 2$ has content $2$.\n\nKey fact. The product of two primitive polynomials is primitive.\n\nWhy. Suppose a prime $p$ divided every coefficient of $gh$. Reduce mod $p$: then $\\overline{g}\\,\\overline{h} = 0$ as polynomials mod $p$. But mod a prime, a product of two nonzero polynomials is nonzero (multiply the leading terms: their product is a nonzero number mod $p$ times a power of $x$). So $\\overline{g} = 0$ or $\\overline{h} = 0$, meaning $p$ divides all coefficients of $g$ or of $h$, which contradicts primitivity.\n\nGauss's lemma. If $f \\in \\mathbb{Z}[x]$ factors as $f = GH$ with $G, H \\in \\mathbb{Q}[x]$ of positive degree, then $f = gh$ with $g, h \\in \\mathbb{Z}[x]$ of the same degrees as $G, H$.\n\nSketch: clear denominators and pull out contents to write $G = \\alpha g_{0}$, $H = \\beta h_{0}$ with $g_{0}, h_{0}$ primitive and $\\alpha, \\beta$ rational. Then $f = \\alpha\\beta\\,g_{0}h_{0}$ with $g_{0}h_{0}$ primitive, which forces $\\alpha\\beta$ to be an integer (the content of $f$).\n\nConsequence: to prove irreducibility over $\\mathbb{Q}$, it is enough to rule out factorisations with integer coefficients. All the criteria below use this.\n\nCommon slip: calling $2x + 2$ reducible because $2x + 2 = 2(x + 1)$. Over $\\mathbb{Q}$ the constant $2$ is a unit (it has an inverse), so $2x + 2$ is irreducible: only factorisations into smaller degrees count.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which polynomial is irreducible over $\\mathbb{Q}$?",
+     "choices": [
+      "$x^{4} + 4$",
+      "$x^{3} + 2x + 1$",
+      "$6x^{2} + 5x + 1$",
+      "$x^{4} - 1$"
+     ],
+     "answer": 1,
+     "explain": "$x^{3} + 2x + 1$ is a cubic whose only rational root candidates $\\pm 1$ give $4$ and $-2$, so it is irreducible. The others factor: $x^{4} + 4 = (x^{2} + 2x + 2)(x^{2} - 2x + 2)$, $6x^{2} + 5x + 1 = (2x + 1)(3x + 1)$, $x^{4} - 1 = (x^{2} - 1)(x^{2} + 1)$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why a primitive product stays primitive",
+     "prompt": "Show that $g = 2x + 3$ and $h = 3x + 2$ (both primitive) have a primitive product, and explain the general reason.",
+     "steps": [
+      "$gh = 6x^{2} + 13x + 6$, whose coefficients have gcd $1$.",
+      "General reason: if $p$ divided every coefficient of $gh$, then $\\overline{g}\\,\\overline{h} = 0$ mod $p$.",
+      "Mod a prime, nonzero times nonzero is nonzero (look at leading terms).",
+      "So $p$ divides all of $g$ or all of $h$, contradicting primitivity."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Eisenstein's criterion",
+   "body": "Eisenstein's criterion. Let $f(x) = a_{n}x^{n} + \\dots + a_{1}x + a_{0}$ have integer coefficients. If a prime $p$ satisfies\n\n$$p \\nmid a_{n}, \\qquad p \\mid a_{i} \\text{ for } 0 \\le i < n, \\qquad p^{2} \\nmid a_{0},$$\n\nthen $f$ is irreducible over $\\mathbb{Q}$.\n\nProof. By Gauss's lemma suppose $f = gh$ in $\\mathbb{Z}[x]$ with degrees $k, n - k \\ge 1$. Reduce mod $p$: $\\overline{f} = \\overline{a_{n}}x^{n}$. Factorisation mod $p$ is unique, so $\\overline{g} = bx^{k}$ and $\\overline{h} = cx^{n-k}$ (the degrees cannot drop, because $p \\nmid a_{n}$). Since $k \\ge 1$ and $n - k \\ge 1$, the constant terms of $g$ and $h$ are both divisible by $p$. Then $a_{0} = g(0)h(0)$ is divisible by $p^{2}$, a contradiction.\n\nIllustrations.\n1. $x^{n} - 2$ is irreducible for every $n \\ge 1$ ($p = 2$). So $\\sqrt[n]{2}$ has degree exactly $n$.\n2. $x^{5} + 6x^{3} - 12x + 18$: take $p = 2$. The leading coefficient $1$ is odd; $6, 0, -12, 18$ are even; $18$ is not divisible by $4$. Irreducible. (With $p = 3$ the test fails, because $9 \\mid 18$.)\n3. $x^{4} + 10x + 5$: $p = 5$ works.\n\nHow to remember: \"the prime divides everything except the top, and divides the bottom exactly once.\"\n\nCommon slip: Eisenstein is a sufficient test only. If no prime works, the polynomial may still be irreducible (for example $x^{2} + 1$ fails for every prime as written, but see the next section).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Which prime makes Eisenstein's criterion work for $x^{5} + 6x^{3} - 12x + 18$?",
+     "answer": "2",
+     "hint": "Check $p^{2} \\nmid 18$.",
+     "explain": "$2$ divides $6, -12, 18$ and $4 \\nmid 18$. With $3$ the last condition fails since $9 \\mid 18$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Shifting before testing",
+   "body": "A polynomial $f(x)$ is irreducible exactly when $f(x + a)$ is, for any integer $a$: a factorisation of one turns into a factorisation of the other by the same substitution, with the same degrees. So if Eisenstein does not apply to $f$, try $f(x + 1)$ or $f(x - 1)$.\n\nThe cyclotomic polynomial. For a prime $p$,\n\n$$\\Phi_{p}(x) = \\frac{x^{p} - 1}{x - 1} = x^{p-1} + x^{p-2} + \\dots + x + 1.$$\n\nAs written, no prime works (all coefficients are $1$). Shift:\n\n$$\\Phi_{p}(x + 1) = \\frac{(x + 1)^{p} - 1}{x} = x^{p-1} + \\binom{p}{1}x^{p-2} + \\binom{p}{2}x^{p-3} + \\dots + \\binom{p}{p-1}.$$\n\nEvery $\\binom{p}{k}$ with $0 < k < p$ is divisible by $p$ (the $p$ in $p!$ is not cancelled by $k!(p - k)!$), and the constant term is $\\binom{p}{p-1} = p$, not divisible by $p^{2}$. Eisenstein applies, so $\\Phi_{p}$ is irreducible.\n\nIllustration with $p = 5$: $\\Phi_{5}(x + 1) = x^{4} + 5x^{3} + 10x^{2} + 10x + 5$.\n\nAnother shift. $x^{4} + 1$: as written no prime works. But $(x + 1)^{4} + 1 = x^{4} + 4x^{3} + 6x^{2} + 4x + 2$, which is Eisenstein at $2$. So $x^{4} + 1$ is irreducible. The same trick works for $x^{2^{k}} + 1$, because $\\binom{2^{k}}{j}$ is even for $0 < j < 2^{k}$.\n\nHow to choose the shift: look for a value $a$ where $f(a)$ is a prime $p$ (or $p$ times something not divisible by $p$) and where $f$ looks like a power of $(x - a)$ modulo $p$. For $x^{4} + 1$, mod $2$ it is $(x + 1)^{4}$, so shift by $1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Eisenstein for $\\Phi_{5}$ after a shift",
+     "prompt": "Prove that $x^{4} + x^{3} + x^{2} + x + 1$ is irreducible over $\\mathbb{Q}$.",
+     "steps": [
+      "It equals $\\frac{x^{5} - 1}{x - 1}$; replace $x$ by $x + 1$.",
+      "$\\frac{(x + 1)^{5} - 1}{x} = x^{4} + 5x^{3} + 10x^{2} + 10x + 5$.",
+      "$p = 5$: divides $5, 10, 10, 5$, not the leading $1$, and $25 \\nmid 5$.",
+      "So the shifted polynomial is irreducible, and hence so is the original."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which shift makes Eisenstein's criterion apply to $x^{4} + 1$?",
+     "choices": [
+      "$x \\to x + 1$ with $p = 2$",
+      "$x \\to x + 2$ with $p = 2$",
+      "$x \\to 2x$ with $p = 2$",
+      "no shift works"
+     ],
+     "answer": 0,
+     "explain": "$(x + 1)^{4} + 1 = x^{4} + 4x^{3} + 6x^{2} + 4x + 2$: the lower coefficients $4, 6, 4, 2$ are even and $4 \\nmid 2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Reduction modulo a prime",
+   "body": "Criterion. Let $f \\in \\mathbb{Z}[x]$ and let $p$ be a prime not dividing the leading coefficient. If $\\overline{f}$ (coefficients reduced mod $p$) is irreducible over the integers mod $p$, then $f$ is irreducible over $\\mathbb{Q}$.\n\nWhy. A factorisation $f = gh$ in $\\mathbb{Z}[x]$ reduces to $\\overline{f} = \\overline{g}\\,\\overline{h}$. Since $p$ does not divide the leading coefficient of $f$, it does not divide those of $g$ and $h$, so the degrees do not drop, and $\\overline{f}$ would factor too.\n\nMod $2$ is the easiest. The polynomials of degree $2$ mod $2$ are $x^{2}$, $x^{2} + 1 = (x + 1)^{2}$, $x^{2} + x = x(x + 1)$ and $x^{2} + x + 1$. Only $x^{2} + x + 1$ is irreducible. A polynomial of degree $4$ mod $2$ is irreducible exactly when it has no root ($f(0) = f(1) = 1$) and is not $(x^{2} + x + 1)^{2} = x^{4} + x^{2} + 1$.\n\nIllustration. $f = x^{4} + 4x^{3} + 2x^{2} + 3x + 5$. Mod $2$: $x^{4} + x + 1$. Values at $0$ and $1$ are $1$ and $1$ (no roots), and it is not $x^{4} + x^{2} + 1$. So $\\overline{f}$ is irreducible mod $2$, and $f$ is irreducible over $\\mathbb{Q}$.\n\nThe limits of the test. It can only prove irreducibility, never reducibility. Worse, some irreducible polynomials are reducible modulo every prime. The famous example is $x^{4} + 1$: mod $2$ it is $(x + 1)^{4}$, mod $3$ it is $(x^{2} + x + 2)(x^{2} + 2x + 2)$, mod $5$ it is $(x^{2} + 2)(x^{2} - 2)$, and so on for every prime. Yet section 4 showed it is irreducible over $\\mathbb{Q}$.\n\nCommon slip: reducing modulo a prime that divides the leading coefficient. Then the degree drops and the test says nothing.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $x^{3} + 4x^{2} + 3x + 9$ modulo $2$, and what does that show?",
+     "choices": [
+      "$x^{3} + x + 1$, irreducible mod $2$, so the polynomial is irreducible over $\\mathbb{Q}$",
+      "$x^{3} + 1$, reducible, so the polynomial is reducible",
+      "$x^{3} + x + 1$, which proves nothing",
+      "$x^{3} + x^{2} + x + 1$, reducible"
+     ],
+     "answer": 0,
+     "explain": "Reducing gives $x^{3} + 0x^{2} + x + 1$, which has no root mod $2$ (values $1, 1$), so as a cubic it is irreducible mod $2$. The leading coefficient is odd, so the criterion applies."
+    },
+    {
+     "type": "check",
+     "q": "How many irreducible polynomials of degree $2$ are there modulo $2$ (with leading coefficient $1$)?",
+     "answer": "1",
+     "hint": "List $x^{2} + bx + c$ with $b, c \\in \\{0, 1\\}$.",
+     "explain": "Of the four, $x^{2}$, $x^{2} + 1$, $x^{2} + x$ have a root; only $x^{2} + x + 1$ is irreducible."
+    }
+   ]
+  },
+  {
+   "heading": "6. Root size: when one coefficient dominates",
+   "body": "A completely different method looks at where the complex roots are. The basic fact: if $f = gh$ with integer coefficients and $g = b_{k}\\prod(x - z_{i})$, then\n\n$$|g(0)| = |b_{k}| \\prod_{i}|z_{i}|,$$\n\nand $|g(0)|$ is a positive integer if $g(0) \\ne 0$. So information on the sizes $|z_{i}|$ turns into information on integers.\n\nDominant constant criterion. Let $f = a_{n}x^{n} + \\dots + a_{1}x + a_{0}$ with integer coefficients, where $|a_{0}|$ is a prime $p$ and\n\n$$p > |a_{n}| + |a_{n-1}| + \\dots + |a_{1}|.$$\n\nThen $f$ is irreducible.\n\nProof. Step 1: every root $z$ has $|z| > 1$. Indeed, if $|z| \\le 1$ then $p = |a_{0}| = |a_{n}z^{n} + \\dots + a_{1}z| \\le |a_{n}| + \\dots + |a_{1}| < p$, impossible. Step 2: if $f = gh$ with both factors of positive degree, then $g(0)h(0) = \\pm p$, so one factor, say $g$, has $|g(0)| = 1$. Step 3: then $1 = |b_{k}|\\prod|z_{i}| > |b_{k}| \\ge 1$, since every $|z_{i}| > 1$. Contradiction.\n\nIllustration. $x^{4} + x^{3} - x + 5$: the other coefficients have sizes $1, 1, 0, 1$ summing to $3 < 5$, and $5$ is prime. Irreducible.\n\nThe same root-size idea, with more care, proves Perron's criterion (a dominant second coefficient) and the irreducibility of families like $x^{n} + 7x^{n-1} + 5$ (Example 9). The pattern is always: find where the roots are, then use the product of roots of a factor, which must be an integer or the reciprocal of one.\n\nCommon slip: forgetting that the constant must be prime. For $x^{2} + x + 4$ the inequality $4 > 2$ holds, and it happens to be irreducible, but the proof breaks: $4 = 2 \\cdot 2$ does not force a factor with $|g(0)| = 1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A dominant-constant check",
+     "prompt": "Prove that $x^{5} + 2x^{3} - x + 7$ is irreducible.",
+     "steps": [
+      "$a_{0} = 7$ is prime; the other coefficient sizes are $1, 0, 2, 0, 1$ with sum $4 < 7$.",
+      "So every complex root has $|z| > 1$.",
+      "In a factorisation $f = gh$, one factor has constant term $\\pm 1$.",
+      "That factor's roots multiply to size $\\frac{1}{|b_{k}|} \\le 1$, impossible when each root exceeds $1$ in size."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: value arguments",
+   "body": "Olympiad problems often ask about polynomials built from integers, like $(x - 1)(x - 2)(x - 3)(x - 4) - 1$. The weapon is evaluation: plug in the special integers and look at what the factors must equal.\n\nExample. $f(x) = (x - 1)(x - 2)(x - 3)(x - 4) - 1$ is irreducible.\n\nSuppose $f = gh$ with integer coefficients and both degrees less than $4$. For $i = 1, 2, 3, 4$ we have $g(i)h(i) = f(i) = -1$, so $\\{g(i), h(i)\\} = \\{1, -1\\}$ and in particular $g(i) + h(i) = 0$. Then $g + h$ has degree at most $3$ and four roots, so $g + h = 0$, that is $h = -g$. But then $f = -g^{2}$, whose leading coefficient is negative, while $f$ is monic. Contradiction.\n\nWatch the sign! With $+1$ instead of $-1$ the statement is false:\n\n$$(x - 1)(x - 2)(x - 3)(x - 4) + 1 = (x^{2} - 5x + 5)^{2}.$$\n\nA second classic idea combines the root-size method with a well-chosen evaluation. For $f(x) = x^{n} + 7x^{n-1} + 5$ (with $n \\ge 2$), the special points are $x = 0$ (where $f(0) = 5$, a prime) and $x = -7$ (where the first two terms cancel and $f(-7) = 5$). Example 9 shows how these two values together kill every factorisation. A famous IMO problem from 1993 (Problem 1) uses exactly this pattern with other numbers.\n\nLevel: Eisenstein with a shift and mod-$p$ reduction are standard tools for national olympiads. Value and root-size arguments appear as IMO problem 1 or 4 level algebra. The first question to ask: \"what is $f$ at its special points, and what are its roots like?\" ",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why the minus sign matters",
+     "prompt": "Explain why the proof that $(x - 1)(x - 2)(x - 3)(x - 4) - 1$ is irreducible fails for $+1$.",
+     "steps": [
+      "With $+1$, $g(i)h(i) = 1$ forces $g(i) = h(i) = \\pm 1$, so we learn $g(i) - h(i) = 0$.",
+      "Then $g - h$ has four roots and degree below $4$, so $g = h$.",
+      "That gives $f = g^{2}$, which is perfectly possible for a monic polynomial.",
+      "Indeed $f = (x^{2} - 5x + 5)^{2}$: the argument finds the factorisation instead of excluding it."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Concluding irreducibility of a quartic from the absence of rational roots: $x^{4} + 4$ has none but factors into two quadratics.",
+  "Using Eisenstein with $p^{2} \\mid a_{0}$ or $p \\mid a_{n}$; both conditions are essential.",
+  "Thinking that if no prime works for Eisenstein, the polynomial is reducible; try a shift or another method.",
+  "Reducing modulo a prime that divides the leading coefficient, so the degree drops and the test proves nothing.",
+  "Believing reducible modulo every prime means reducible over $\\mathbb{Q}$: $x^{4} + 1$ is a counterexample.",
+  "Copying the value argument for $(x - a_{1})\\cdots(x - a_{n}) + 1$, which can be a perfect square."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Is $x^{3} - 3x + 1$ irreducible over $\\mathbb{Q}$?",
+   "solution": "A cubic factors only if it has a linear factor, i.e. a rational root. By the rational root theorem the candidates are $\\pm 1$, and $f(1) = -1$, $f(-1) = 3$. So it is irreducible.",
+   "steps": [
+    "Degree $3$: any factorisation includes degree $1$.",
+    "Rational roots must divide $1$: only $\\pm 1$.",
+    "$f(1) = -1 \\ne 0$, $f(-1) = 3 \\ne 0$.",
+    "Irreducible."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x^{5} + 6x^{3} - 12x + 18$ is irreducible.",
+   "solution": "Eisenstein at $p = 2$: the leading coefficient $1$ is odd, the coefficients $0, 6, 0, -12, 18$ are even, and $18 = 2 \\cdot 9$ is not divisible by $4$.",
+   "steps": [
+    "Try $p = 3$: fails since $9 \\mid 18$.",
+    "Try $p = 2$: all lower coefficients even.",
+    "Leading coefficient odd; $4 \\nmid 18$.",
+    "Eisenstein: irreducible."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $x^{4} + 1$ is irreducible over $\\mathbb{Q}$.",
+   "solution": "Shift: $(x + 1)^{4} + 1 = x^{4} + 4x^{3} + 6x^{2} + 4x + 2$, which satisfies Eisenstein at $2$. Since shifting preserves irreducibility, $x^{4} + 1$ is irreducible.",
+   "steps": [
+    "No prime works directly.",
+    "Mod $2$, $x^{4} + 1 = (x + 1)^{4}$: suggests shifting by $1$.",
+    "Expand: $x^{4} + 4x^{3} + 6x^{2} + 4x + 2$.",
+    "Eisenstein at $2$ applies."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $x^{4} + 4x^{3} + 2x^{2} + 3x + 5$ is irreducible.",
+   "solution": "Mod $2$ it becomes $x^{4} + x + 1$. It has no roots mod $2$ (both values are $1$), and the only product of two irreducible quadratics mod $2$ is $(x^{2} + x + 1)^{2} = x^{4} + x^{2} + 1 \\ne x^{4} + x + 1$. So it is irreducible mod $2$; the leading coefficient is odd, hence $f$ is irreducible over $\\mathbb{Q}$.",
+   "steps": [
+    "Reduce coefficients mod $2$: $x^{4} + 0 + 0 + x + 1$.",
+    "No root: $\\overline{f}(0) = \\overline{f}(1) = 1$.",
+    "No quadratic times quadratic: only $(x^{2} + x + 1)^{2}$ is possible.",
+    "That square is $x^{4} + x^{2} + 1$, different.",
+    "Leading coefficient odd: conclude irreducible."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $x^{4} + 4$ has no rational root but is reducible.",
+   "solution": "For real $x$, $x^{4} + 4 \\ge 4 > 0$, so no real (let alone rational) roots. Yet $x^{4} + 4 = (x^{2} + 2)^{2} - 4x^{2} = (x^{2} + 2x + 2)(x^{2} - 2x + 2)$.",
+   "steps": [
+    "$x^{4} + 4 > 0$ for all real $x$.",
+    "Complete the square: $x^{4} + 4x^{2} + 4 - 4x^{2}$.",
+    "Difference of squares with $(2x)^{2}$.",
+    "Two quadratic factors."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $x^{4} + x^{3} - x + 5$ is irreducible.",
+   "solution": "$a_{0} = 5$ is prime and the other coefficients have sizes $1, 1, 0, 1$ with sum $3 < 5$. Any root with $|z| \\le 1$ would give $5 = |z^{4} + z^{3} - z| \\le 3$, so all roots have $|z| > 1$. In a factorisation, one factor $g$ would have $|g(0)| = 1$, but $|g(0)| = |b|\\prod|z_{i}| > 1$. Contradiction.",
+   "steps": [
+    "Check the dominant-constant condition: $3 < 5$, $5$ prime.",
+    "All complex roots lie outside the unit circle.",
+    "$g(0)h(0) = 5$: one factor has constant $\\pm 1$.",
+    "Its roots multiply to size at most $1$: contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $(x - 1)(x - 2)(x - 3)(x - 4) - 1$ is irreducible, and factor the version with $+1$.",
+   "solution": "If $f = gh$ with smaller degrees, then $g(i)h(i) = -1$ for $i = 1, \\dots, 4$, so $g(i) = -h(i)$. The polynomial $g + h$ of degree at most $3$ has four roots, so $h = -g$ and $f = -g^{2}$ has negative leading coefficient, impossible. With $+1$: $(x^{2} - 5x + 4)(x^{2} - 5x + 6) + 1 = u(u + 2) + 1 = (u + 1)^{2}$ where $u = x^{2} - 5x + 4$, giving $(x^{2} - 5x + 5)^{2}$.",
+   "steps": [
+    "Integer values with product $-1$ are $\\{1, -1\\}$.",
+    "So $g + h$ vanishes at $1, 2, 3, 4$.",
+    "Degree too small: $g + h = 0$.",
+    "$f = -g^{2}$ contradicts $f$ monic.",
+    "For $+1$, pair $(x - 1)(x - 4)$ and $(x - 2)(x - 3)$ and complete the square."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $x^{4} - 10x^{2} + 1$ is irreducible over $\\mathbb{Q}$.",
+   "solution": "Rational roots: $\\pm 1$ give $-8$. Quadratic factors: since $f$ is monic and has no $x^{3}$ term, write $f = (x^{2} + ax + b)(x^{2} - ax + c)$ with integers. The $x$-coefficient gives $a(c - b) = 0$. If $a = 0$: $b + c = -10$, $bc = 1$, impossible in integers. If $b = c$: $b^{2} = 1$ and $2b - a^{2} = -10$, so $a^{2} = 12$ or $8$, not squares. So $f$ is irreducible.",
+   "steps": [
+    "No linear factor: $f(\\pm 1) = -8$.",
+    "Gauss: a quadratic split would have integer coefficients.",
+    "Match coefficients: $a(c - b) = 0$.",
+    "Case $a = 0$ fails; case $b = c = \\pm 1$ needs $a^{2} \\in \\{12, 8\\}$.",
+    "No case works: irreducible."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $n \\ge 2$. Prove that $f(x) = x^{n} + 7x^{n-1} + 5$ is irreducible.",
+   "solution": "Suppose $f = gh$ with monic integer factors of degrees $k, n - k \\ge 1$. As $g(0)h(0) = 5$, one factor, say $g$, has $|g(0)| = 1$, so its roots $z_{1}, \\dots, z_{k}$ satisfy $\\prod|z_{i}| = 1$. Each root of $f$ satisfies $z^{n-1}(z + 7) = -5$, so $|z_{i} + 7| = \\frac{5}{|z_{i}|^{n-1}}$. Hence $|g(-7)| = \\prod|-7 - z_{i}| = \\frac{5^{k}}{\\left(\\prod|z_{i}|\\right)^{n-1}} = 5^{k}$. But $g(-7)$ divides $f(-7) = 5$, so $5^{k} \\le 5$ and $k = 1$. Then $g = x \\mp 1$, so $f(1) = 13$ or $f(-1) \\in \\{-1, 11\\}$ would be $0$, which is false.",
+   "steps": [
+    "$f(0) = 5$ prime: one factor has constant $\\pm 1$.",
+    "Then its roots have product of size $1$.",
+    "From $f(z) = 0$: $|z + 7| \\cdot |z|^{n-1} = 5$.",
+    "So $|g(-7)| = 5^{k}$, which must divide $f(-7) = 5$.",
+    "So $k = 1$, a root $\\pm 1$, but $f(\\pm 1) \\ne 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\Phi_{p}(x) = x^{p-1} + \\dots + x + 1$ is irreducible for every prime $p$.",
+   "solution": "$\\Phi_{p}(x + 1) = \\frac{(x + 1)^{p} - 1}{x} = \\sum_{k=1}^{p}\\binom{p}{k}x^{k-1}$. The leading coefficient is $\\binom{p}{p} = 1$; every other coefficient $\\binom{p}{k}$ with $1 \\le k \\le p - 1$ is divisible by $p$; the constant $\\binom{p}{1} = p$ is not divisible by $p^{2}$. Eisenstein at $p$ applies, so $\\Phi_{p}(x + 1)$, and therefore $\\Phi_{p}(x)$, is irreducible.",
+   "steps": [
+    "Use $\\Phi_{p}(x) = \\frac{x^{p} - 1}{x - 1}$.",
+    "Shift $x \\to x + 1$ and expand by the binomial theorem.",
+    "$p \\mid \\binom{p}{k}$ for $0 < k < p$.",
+    "Constant term $p$, leading term $1$: Eisenstein."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Is $x^{3} + 2x + 1$ irreducible over $\\mathbb{Q}$?",
+   "a": "Yes: a cubic factors only with a rational root, and $f(1) = 4$, $f(-1) = -2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use Eisenstein to show $x^{4} + 10x + 5$ is irreducible.",
+   "a": "$p = 5$ divides $0, 0, 10, 5$, does not divide the leading $1$, and $25 \\nmid 5$.",
+   "hint": "Try the prime dividing the constant."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{n} - 2$ is irreducible for every $n \\ge 1$.",
+   "a": "Eisenstein at $p = 2$: the only lower coefficient is $-2$, divisible by $2$ but not $4$, and the leading coefficient is $1$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $x^{3} + 4x^{2} + 3x + 9$ is irreducible by reducing modulo $2$.",
+   "a": "Mod $2$ it is $x^{3} + x + 1$, with values $1$ at $0$ and $1$, so no roots: an irreducible cubic mod $2$. The leading coefficient is odd.",
+   "hint": "A cubic mod $2$ is irreducible iff it has no root."
+  },
+  {
+   "level": "Core",
+   "q": "List all irreducible polynomials of degree $2$ and $3$ modulo $2$.",
+   "a": "Degree $2$: only $x^{2} + x + 1$. Degree $3$: those with no root, i.e. constant term $1$ and an odd number of nonzero terms: $x^{3} + x + 1$ and $x^{3} + x^{2} + 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Factor $x^{4} + 1$ modulo $3$ and modulo $5$.",
+   "a": "Mod $3$: $(x^{2} + x + 2)(x^{2} + 2x + 2)$, since the product is $x^{4} + 3x^{3} + 6x^{2} + 6x + 4 \\equiv x^{4} + 1$. Mod $5$: $(x^{2} + 2)(x^{2} - 2) = x^{4} - 4 \\equiv x^{4} + 1$.",
+   "hint": "Look for $x^{2} + ax + b$ times $x^{2} - ax + b$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $x^{6} + x^{5} + x^{4} + x^{3} + x^{2} + x + 1$ is irreducible.",
+   "a": "It is $\\Phi_{7}$. Shifting gives $x^{6} + 7x^{5} + 21x^{4} + 35x^{3} + 35x^{2} + 21x + 7$, Eisenstein at $7$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $x^{5} + 2x^{3} - x + 7$ is irreducible.",
+   "a": "Dominant constant: $7$ is prime and $1 + 2 + 1 = 4 < 7$, so every root has $|z| > 1$; a factor with constant $\\pm 1$ would have roots of product size at most $1$.",
+   "hint": "Compare $|a_{0}|$ with the other coefficients."
+  },
+  {
+   "level": "Advanced",
+   "q": "Is $(x - 1)(x - 2)(x - 3)(x - 4) + 1$ irreducible?",
+   "a": "No. With $u = x^{2} - 5x + 4$, the product is $u(u + 2) + 1 = (u + 1)^{2} = (x^{2} - 5x + 5)^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $x^{8} + 1$ is irreducible.",
+   "a": "$(x + 1)^{8} + 1 = x^{8} + 8x^{7} + 28x^{6} + 56x^{5} + 70x^{4} + 56x^{3} + 28x^{2} + 8x + 2$: all lower coefficients even, constant $2$ not divisible by $4$. Eisenstein at $2$.",
+   "hint": "Shift by $1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a_{1}, \\dots, a_{n}$ be distinct integers. Prove that $(x - a_{1})\\cdots(x - a_{n}) - 1$ is irreducible.",
+   "a": "If $f = gh$ with smaller degrees, $g(a_{i})h(a_{i}) = -1$ gives $g(a_{i}) + h(a_{i}) = 0$ for all $n$ values. Since $\\deg(g + h) < n$, $g + h = 0$, so $f = -g^{2}$, which has negative leading coefficient. Contradiction.",
+   "hint": "Look at $g + h$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $n \\ge 2$. Prove that $x^{n} + 9x^{n-1} + 7$ is irreducible.",
+   "a": "Same method as Example 9: a factor $g$ with $|g(0)| = 1$ has roots of product size $1$; each root has $|z + 9| = \\frac{7}{|z|^{n-1}}$, so $|g(-9)| = 7^{k}$ divides $f(-9) = 7$, giving $k = 1$. But $f(1) = 17$ and $f(-1) \\in \\{-1, 15\\}$ are nonzero.",
+   "hint": "Evaluate at $0$ and at $-9$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $x^{2^{k}} + 1$ is irreducible for every $k \\ge 0$.",
+   "a": "Shift: $(x + 1)^{2^{k}} + 1$ has leading coefficient $1$, constant $2$, and middle coefficients $\\binom{2^{k}}{j}$, $0 < j < 2^{k}$, which are all even. Eisenstein at $2$.",
+   "hint": "Why is $\\binom{2^{k}}{j}$ even? Mod $2$, $(x + 1)^{2^{k}} = x^{2^{k}} + 1$."
+  }
+ ]
+}

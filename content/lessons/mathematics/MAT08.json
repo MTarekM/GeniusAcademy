@@ -1,0 +1,365 @@
+{
+ "unit": "MAT08",
+ "title": "Lagrange interpolation",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Prove that two polynomials of degree at most $n$ that agree at $n + 1$ points are identical",
+  "Write the Lagrange basis polynomials $L_{i}(x)$ and use them to build $P(x)$ from its values",
+  "Find values such as $P(n+1)$ by studying an auxiliary polynomial like $(x+1)P(x) - 1$",
+  "Use the formula for the leading coefficient to prove $\\sum_{k=0}^{n} (-1)^{k}\\binom{n}{k}k^{m} = 0$ for $m < n$",
+  "Write integer-valued polynomials in the basis $\\binom{x}{k}$",
+  "Prove bounds such as: a monic polynomial of degree $n$ has $|P(x_{i})| \\ge \\frac{n!}{2^{n}}$ at one of any $n+1$ distinct integers"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: what a polynomial and its degree are, the factor theorem ($P(a) = 0$ exactly when $(x - a)$ divides $P(x)$), and the fact from the previous unit that a nonzero polynomial of degree $n$ has at most $n$ roots.\n\nHere is the question of this unit. Two points fix a line. Three points (with different $x$-values) fix a parabola $y = ax^{2} + bx + c$. In general:\n\n$$n + 1 \\text{ values fix a polynomial of degree at most } n.$$\n\nLagrange interpolation is the formula that rebuilds the polynomial from those values. It sounds like a tool for computing, and it is, but in olympiads it is mostly a tool for proving. It lets us turn information about values, such as \"$P(k) = 2^{k}$ for $k = 0, 1, \\dots, n$\", into information about the whole polynomial: its coefficients, its value at a new point, or a bound on its size.\n\nA quick warm-up. The quadratic through $(0, 1)$, $(1, 3)$, $(2, 7)$: from $P(0) = 1$ we get $c = 1$. Then $a + b = 2$ and $4a + 2b = 6$, so $a = 1$, $b = 1$ and $P(x) = x^{2} + x + 1$. Solving equations works for three points, but it becomes painful for ten. The aim is a method that never solves a system at all.\n\nHow the lesson runs: uniqueness first (why the answer is unique), then the formula (how to build it), then four ways olympiad problems use it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many values (at different points) are needed to fix a polynomial of degree at most $3$?",
+     "answer": "4",
+     "hint": "A line needs $2$ points and has degree $1$.",
+     "explain": "Degree at most $n$ needs $n + 1$ values, so a cubic needs $4$. It has four coefficients $a, b, c, d$ to find."
+    }
+   ]
+  },
+  {
+   "heading": "2. Uniqueness: why n+1 values are enough",
+   "body": "Claim. If $P$ and $Q$ have degree at most $n$ and $P(x_{i}) = Q(x_{i})$ at $n + 1$ different numbers $x_{0}, x_{1}, \\dots, x_{n}$, then $P = Q$.\n\nProof. Look at $D(x) = P(x) - Q(x)$. Its degree is at most $n$, and it has the $n + 1$ roots $x_{0}, \\dots, x_{n}$. A nonzero polynomial of degree at most $n$ has at most $n$ roots, so $D$ must be the zero polynomial. Hence $P = Q$.\n\nThat short argument is worth memorising, because it is the engine behind almost every problem in this unit. The pattern is: build some polynomial, count its roots, and if there are too many, it is zero.\n\nIllustration. Is $(x + 1)^{2}$ the same polynomial as $x^{2} + 2x + 1$? We could expand, but we can also check three values: at $x = 0, 1, 2$ both give $1, 4, 9$. Both sides have degree at most $2$, three values agree, so they are equal everywhere.\n\nThe same idea gives a useful corollary. If $P$ has degree at most $n$ and vanishes at $x_{1}, \\dots, x_{n}$, then\n\n$$P(x) = c(x - x_{1})(x - x_{2})\\cdots(x - x_{n})$$\n\nfor some constant $c$. Indeed each $(x - x_{i})$ divides $P$, so their product (degree $n$) divides $P$, and the quotient has degree $0$.\n\nCommon slip: forgetting the degree condition. Infinitely many polynomials of degree $5$ pass through three given points. Uniqueness needs \"degree at most $n$\" together with \"$n + 1$ points\".",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Polynomials $P$ and $Q$ both have degree at most $5$. At how many distinct points must they agree to be sure that $P = Q$?",
+     "choices": [
+      "$5$",
+      "$6$",
+      "$7$",
+      "$10$"
+     ],
+     "answer": 1,
+     "explain": "The difference has degree at most $5$, so it can have at most $5$ roots unless it is zero. Agreement at $6$ points forces $P - Q = 0$. Five points are not enough: $P - Q$ could be $(x - x_{1})\\cdots(x - x_{5})$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Lagrange's formula",
+   "body": "Fix distinct nodes $x_{0}, \\dots, x_{n}$ and target values $y_{0}, \\dots, y_{n}$. The trick is to first solve an easier problem: find a polynomial $L_{i}$ that equals $1$ at $x_{i}$ and $0$ at every other node. To vanish at all $x_{j}$ with $j \\ne i$, put those factors in the numerator; to equal $1$ at $x_{i}$, divide by the same product evaluated at $x_{i}$:\n\n$$L_{i}(x) = \\prod_{j \\ne i} \\frac{x - x_{j}}{x_{i} - x_{j}}.$$\n\nEach $L_{i}$ has degree $n$. Now combine them like building blocks:\n\n$$P(x) = \\sum_{i=0}^{n} y_{i} L_{i}(x).$$\n\nAt the node $x_{k}$ every term vanishes except $y_{k} \\cdot 1$, so $P(x_{k}) = y_{k}$. Existence is proved, and section 2 gives uniqueness.\n\nIllustration. Nodes $1, 2, 4$ with values $2, 3, 11$.\n$L_{0}(x) = \\frac{(x - 2)(x - 4)}{(1 - 2)(1 - 4)} = \\frac{(x - 2)(x - 4)}{3}$,\n$L_{1}(x) = \\frac{(x - 1)(x - 4)}{(2 - 1)(2 - 4)} = -\\frac{(x - 1)(x - 4)}{2}$,\n$L_{2}(x) = \\frac{(x - 1)(x - 2)}{(4 - 1)(4 - 2)} = \\frac{(x - 1)(x - 2)}{6}$.\nThen $P = 2L_{0} + 3L_{1} + 11L_{2}$, which expands to $x^{2} - 2x + 3$. Check: $P(4) = 16 - 8 + 3 = 11$.\n\nHow to remember: \"numerator kills the other nodes, denominator makes it $1$ at its own node.\" A useful check is that the basis polynomials always add up to $1$, since $\\sum L_{i}$ interpolates the constant $1$.\n\nCommon slip: mixing up the sign in the denominator. It is $x_{i} - x_{j}$ (own node minus other node), exactly the numerator with $x = x_{i}$ put in.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Nodes $0, 1, 3$. Compute $L_{0}(2)$, where $L_{0}$ is the basis polynomial for the node $0$. Give a fraction.",
+     "answer": "-1/3",
+     "hint": "$L_{0}(x) = \\frac{(x - 1)(x - 3)}{(0 - 1)(0 - 3)}$.",
+     "explain": "$L_{0}(x) = \\frac{(x - 1)(x - 3)}{3}$, so $L_{0}(2) = \\frac{1 \\cdot (-1)}{3} = -\\frac{1}{3}$.",
+     "accept": [
+      "-0.333"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Interpolate through $(1, 4)$, $(2, 1)$, $(3, 6)$",
+     "prompt": "Find the quadratic $P$ with $P(1) = 4$, $P(2) = 1$, $P(3) = 6$, and compute $P(4)$.",
+     "steps": [
+      "Basis: $L_{0} = \\frac{(x - 2)(x - 3)}{2}$, $L_{1} = -(x - 1)(x - 3)$, $L_{2} = \\frac{(x - 1)(x - 2)}{2}$.",
+      "$P = 4L_{0} + 1 \\cdot L_{1} + 6L_{2}$.",
+      "Expanding: $P(x) = 4x^{2} - 15x + 15$.",
+      "Check: $P(1) = 4$, $P(2) = 16 - 30 + 15 = 1$, $P(3) = 36 - 45 + 15 = 6$.",
+      "$P(4) = 64 - 60 + 15 = 19$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The multiply-and-subtract trick",
+   "body": "Many contest problems give $P(k)$ for $k = 0, 1, \\dots, n$ (or $1, \\dots, n + 1$) and ask for $P$ at one more point. Writing out all $L_{i}$ is possible but messy. A faster idea: build a new polynomial that is zero at every given node, then use the corollary of section 2.\n\nExample. $P$ has degree at most $3$ and $P(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Find $P(5)$.\n\nThe values are fractions, but $kP(k) = 1$ is clean. So set\n\n$$Q(x) = xP(x) - 1.$$\n\n$Q$ has degree at most $4$ and roots $1, 2, 3, 4$. Hence $Q(x) = c(x - 1)(x - 2)(x - 3)(x - 4)$. To find $c$, use a point where we know $Q$ without knowing $P$: at $x = 0$, $Q(0) = -1$, while the product gives $c \\cdot 24$. So $c = -\\frac{1}{24}$. Then $Q(5) = -\\frac{1}{24} \\cdot 24 = -1$, so $5P(5) - 1 = -1$ and $P(5) = 0$.\n\nThe pattern has three moves:\n1. Clear the given values into a polynomial identity that is zero at the nodes.\n2. Factor it as $c \\times$ (product over the nodes).\n3. Find $c$ from a special point (often where the multiplier vanishes), then evaluate.\n\nWhy choose $x = 0$ in step 3? Because there the unknown $P(0)$ is multiplied by $0$ and disappears. Choosing the special point is the whole art.\n\nCommon slip: forgetting that the new polynomial has degree one higher than $P$. With $n + 1$ nodes and degree $n + 1$, the factorisation still has a free constant $c$, which must be found.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Values $\\frac{1}{k+1}$",
+     "prompt": "$P$ has degree at most $n$ and $P(k) = \\frac{1}{k + 1}$ for $k = 0, 1, \\dots, n$. Find $P(n + 1)$.",
+     "steps": [
+      "Let $Q(x) = (x + 1)P(x) - 1$: degree at most $n + 1$, roots $0, 1, \\dots, n$.",
+      "So $Q(x) = c\\,x(x - 1)\\cdots(x - n)$.",
+      "At $x = -1$: $Q(-1) = -1$ and the product is $(-1)(-2)\\cdots(-(n + 1)) = (-1)^{n+1}(n + 1)!$, so $c = \\frac{(-1)^{n}}{(n + 1)!}$.",
+      "At $x = n + 1$: $Q(n + 1) = c(n + 1)! = (-1)^{n}$.",
+      "So $(n + 2)P(n + 1) = 1 + (-1)^{n}$ and $P(n + 1) = \\frac{1 + (-1)^{n}}{n + 2}$: it is $0$ for odd $n$ and $\\frac{2}{n + 2}$ for even $n$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$P$ has degree at most $2$ with $P(1) = 1$, $P(2) = \\frac{1}{2}$, $P(3) = \\frac{1}{3}$. Which auxiliary polynomial is the best first step?",
+     "choices": [
+      "$P(x) - \\frac{1}{x}$",
+      "$xP(x) - 1$",
+      "$P(x)^{2} - 1$",
+      "$P(x + 1) - P(x)$"
+     ],
+     "answer": 1,
+     "explain": "$xP(x) - 1$ is a polynomial (degree at most $3$) with roots $1, 2, 3$. The first choice is not a polynomial at all, and the others do not have known roots."
+    }
+   ]
+  },
+  {
+   "heading": "5. Leading coefficients and finite differences",
+   "body": "Compare the coefficient of $x^{n}$ on both sides of $P = \\sum y_{i}L_{i}$. Each $L_{i}$ has leading coefficient $\\frac{1}{\\prod_{j \\ne i}(x_{i} - x_{j})}$, so\n\n$$[x^{n}]\\,P = \\sum_{i=0}^{n} \\frac{y_{i}}{\\prod_{j \\ne i}(x_{i} - x_{j})}.$$\n\nThis is a formula for the top coefficient straight from the values.\n\nEqually spaced nodes. Take $x_{i} = i$ for $i = 0, \\dots, n$. Then $\\prod_{j \\ne i}(i - j) = i! \\cdot (-1)^{n-i}(n - i)!$. Multiplying the formula by $n!$:\n\n$$n! \\cdot [x^{n}]\\,P = \\sum_{i=0}^{n} (-1)^{n-i}\\binom{n}{i} P(i).$$\n\nThe right side is the $n$-th finite difference of $P$. Now choose $P(x) = x^{m}$:\nif $m < n$, the coefficient of $x^{n}$ is $0$, so $\\sum_{i} (-1)^{i}\\binom{n}{i} i^{m} = 0$;\nif $m = n$, the coefficient is $1$, so $\\sum_{i} (-1)^{n-i}\\binom{n}{i} i^{n} = n!$.\n\nIllustration with $n = 4$: $\\sum_{i=0}^{4} (-1)^{i}\\binom{4}{i}i^{4} = 0 - 4 + 6 \\cdot 16 - 4 \\cdot 81 + 256 = 24 = 4!$. (Here $(-1)^{n-i} = (-1)^{i}$ because $n$ is even.)\n\nWhy this matters: an $(n+1)$-term alternating sum of values of a degree-$n$ polynomial is not random; it is $n!$ times the leading coefficient. Many identities with binomial coefficients are exactly this fact.\n\nHow to remember: taking a difference $P(x + 1) - P(x)$ lowers the degree by one and multiplies the leading coefficient by the degree. Doing it $n$ times leaves the constant $n! \\cdot a_{n}$; doing it once more gives $0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{k=0}^{5} (-1)^{k}\\binom{5}{k}k^{3}$.",
+     "answer": "0",
+     "hint": "The exponent $3$ is smaller than $5$.",
+     "explain": "$k^{3}$ has degree $3 < 5$, so its coefficient of $k^{5}$ is $0$ and the fifth difference vanishes. The sum is $0$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Integer-valued polynomials",
+   "body": "A polynomial with integer coefficients takes integer values at integers. The converse is false: $\\frac{x(x - 1)}{2}$ has a non-integer coefficient but always gives an integer, because one of two consecutive integers is even.\n\nThe right description uses the binomial polynomials\n\n$$\\binom{x}{k} = \\frac{x(x - 1)\\cdots(x - k + 1)}{k!},$$\n\nwhich take integer values at every integer (for $x \\ge 0$ they count subsets; for negative $x$ use $\\binom{x}{k} = (-1)^{k}\\binom{k - x - 1}{k}$).\n\nTheorem. A polynomial $P$ of degree $n$ takes integer values at all integers if and only if\n\n$$P(x) = c_{0}\\binom{x}{0} + c_{1}\\binom{x}{1} + \\dots + c_{n}\\binom{x}{n}$$\n\nwith integers $c_{k}$. Moreover $c_{k}$ is the $k$-th forward difference $\\Delta^{k}P(0)$.\n\nWhy. Any polynomial can be written in this basis (the degrees are $0, 1, \\dots, n$). Applying $\\Delta P(x) = P(x + 1) - P(x)$ uses $\\Delta\\binom{x}{k} = \\binom{x}{k - 1}$, so the constants come out as the differences at $0$. If $P(0), P(1), \\dots$ are integers, then so are all their differences.\n\nIllustration. $P(x) = \\frac{x(x + 1)(2x + 1)}{6}$ (the sum of the first $x$ squares). Values at $0, 1, 2, 3$: $0, 1, 5, 14$. First differences: $1, 4, 9$. Second: $3, 5$. Third: $2$. So $P(x) = \\binom{x}{1} + 3\\binom{x}{2} + 2\\binom{x}{3}$, which is integer-valued.\n\nA practical corollary: if a polynomial of degree $n$ takes integer values at $n + 1$ consecutive integers, it takes integer values at all integers.\n\nCommon slip: concluding from integer values that $a - b$ divides $P(a) - P(b)$. That divisibility holds for integer coefficients, not for integer-valued polynomials: $\\binom{x}{2}$ gives $\\binom{2}{2} - \\binom{0}{2} = 1$, which is not divisible by $2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these polynomials takes an integer value at every integer $x$?",
+     "choices": [
+      "$\\frac{x^{2}}{2}$",
+      "$\\frac{x^{3} - x}{6}$",
+      "$\\frac{x^{2} + 1}{2}$",
+      "$\\frac{x^{3}}{3}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{x^{3} - x}{6} = \\frac{(x - 1)x(x + 1)}{6}$ is a product of three consecutive integers over $6$, which equals $\\binom{x + 1}{3}$. The others fail at $x = 1$ ($\\frac{1}{2}$), $x = 0$ ($\\frac{1}{2}$) and $x = 1$ ($\\frac{1}{3}$)."
+    },
+    {
+     "type": "check",
+     "q": "$P$ has degree $3$ with $P(0) = 0$, $P(1) = 1$, $P(2) = 5$, $P(3) = 14$. In $P = c_{1}\\binom{x}{1} + c_{2}\\binom{x}{2} + c_{3}\\binom{x}{3}$, what is $c_{2}$?",
+     "answer": "3",
+     "hint": "Take differences twice and read the first entry.",
+     "explain": "First differences $1, 4, 9$; second differences $3, 5$. The first second difference is $c_{2} = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: bounds from interpolation",
+   "body": "Lagrange's formula writes the value at a new point as a weighted sum of known values:\n\n$$P(t) = \\sum_{i} P(x_{i})L_{i}(t).$$\n\nIf we know $|P(x_{i})| \\le 1$, the triangle inequality gives $|P(t)| \\le \\sum_{i}|L_{i}(t)|$. So bounding a polynomial becomes bounding the basis numbers $L_{i}(t)$.\n\nExample. Nodes $0, 1, \\dots, n$ and $t = n + 1$. Then\n\n$$L_{k}(n + 1) = \\prod_{j \\ne k}\\frac{n + 1 - j}{k - j} = (-1)^{n-k}\\binom{n + 1}{k}.$$\n\nSo if $|P(k)| \\le 1$ for $k = 0, \\dots, n$, then $|P(n + 1)| \\le \\sum_{k=0}^{n}\\binom{n + 1}{k} = 2^{n+1} - 1$. Equality holds when $P(k) = (-1)^{n-k}$, so the bound is sharp. For $n = 3$ that polynomial has $P(4) = 15$.\n\nThe leading-coefficient formula gives a second kind of bound. If $P$ is monic of degree $n$ (leading coefficient $1$) and $x_{0} < x_{1} < \\dots < x_{n}$ are integers, then\n\n$$1 = \\sum_{i}\\frac{P(x_{i})}{\\prod_{j \\ne i}(x_{i} - x_{j})}.$$\n\nIntegers in increasing order satisfy $|\\prod_{j \\ne i}(x_{i} - x_{j})| \\ge i!\\,(n - i)!$, because the gaps to the left are at least $1, 2, \\dots, i$ and those to the right at least $1, 2, \\dots, n - i$. With $M = \\max|P(x_{i})|$, this gives $1 \\le M\\sum_{i}\\frac{1}{i!(n - i)!} = M\\frac{2^{n}}{n!}$, so $M \\ge \\frac{n!}{2^{n}}$.\n\nWhere this appears: national olympiads and shortlist algebra problems at a medium level (problem 1 to 2 of a day, or 4 to 5 for the bound ideas). The signal is a polynomial with given values at many points, or a question about how large a monic polynomial must be. Your first thought should be: \"write $P$ in Lagrange form\" or \"build $Q$ that vanishes at all the nodes\".",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A sharp bound at $n + 1$",
+     "prompt": "$P$ has degree at most $n$ and $|P(k)| \\le 1$ for $k = 0, \\dots, n$. Prove $|P(n + 1)| \\le 2^{n+1} - 1$.",
+     "steps": [
+      "Lagrange: $P(n + 1) = \\sum_{k} P(k)L_{k}(n + 1)$.",
+      "Numerator of $L_{k}(n + 1)$: $\\prod_{j \\ne k}(n + 1 - j) = \\frac{(n + 1)!}{n + 1 - k}$.",
+      "Denominator: $\\prod_{j \\ne k}(k - j) = k!\\,(-1)^{n-k}(n - k)!$. Dividing gives $(-1)^{n-k}\\binom{n + 1}{k}$.",
+      "Triangle inequality: $|P(n + 1)| \\le \\sum_{k=0}^{n}\\binom{n + 1}{k} = 2^{n+1} - 1$.",
+      "Equality for $P(k) = (-1)^{n-k}$, so the bound cannot be improved."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the degree condition: agreement at $n + 1$ points proves equality only for polynomials of degree at most $n$.",
+  "Writing the Lagrange denominator as $x_{j} - x_{i}$ instead of $x_{i} - x_{j}$, which flips signs.",
+  "Factoring the auxiliary polynomial $Q$ without the unknown constant $c$, or finding $c$ at a point where $P$ is unknown.",
+  "Assuming an integer-valued polynomial has integer coefficients, as with $\\frac{x(x - 1)}{2}$.",
+  "Using the finite-difference identity with $m \\ge n$ when it only gives $0$ for $m < n$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the polynomial of degree at most $2$ with $P(0) = 1$, $P(1) = 3$, $P(2) = 7$.",
+   "solution": "With $P = ax^{2} + bx + c$: $c = 1$, $a + b = 2$, $4a + 2b = 6$, so $a = b = 1$. Or by Lagrange with nodes $0, 1, 2$: $P = \\frac{(x - 1)(x - 2)}{2} - 3x(x - 2) + \\frac{7x(x - 1)}{2}$, which expands to $x^{2} + x + 1$.",
+   "steps": [
+    "Three values, degree at most $2$: the answer is unique.",
+    "$P(0) = 1$ gives $c = 1$.",
+    "$P(1) = 3$, $P(2) = 7$ give $a + b = 2$ and $2a + b = 3$.",
+    "So $a = b = 1$: $P(x) = x^{2} + x + 1$.",
+    "Check $P(2) = 4 + 2 + 1 = 7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write the three Lagrange basis polynomials for the nodes $1, 2, 3$ and check that they add up to $1$.",
+   "solution": "$L_{0} = \\frac{(x - 2)(x - 3)}{2} = \\frac{x^{2}}{2} - \\frac{5x}{2} + 3$, $L_{1} = -(x - 1)(x - 3) = -x^{2} + 4x - 3$, $L_{2} = \\frac{(x - 1)(x - 2)}{2} = \\frac{x^{2}}{2} - \\frac{3x}{2} + 1$. Adding: $x^{2}$ terms cancel, $x$ terms give $-\\frac{5}{2} + 4 - \\frac{3}{2} = 0$, constants give $3 - 3 + 1 = 1$.",
+   "steps": [
+    "Denominators: $(1 - 2)(1 - 3) = 2$, $(2 - 1)(2 - 3) = -1$, $(3 - 1)(3 - 2) = 2$.",
+    "Write each $L_{i}$ and expand.",
+    "Add coefficient by coefficient.",
+    "The sum is $1$, as it must be: it interpolates the constant $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$P$ has degree at most $3$ and $P(k) = 2^{k}$ for $k = 0, 1, 2, 3$. Find $P(4)$.",
+   "solution": "Use differences. Values $1, 2, 4, 8$; first differences $1, 2, 4$; second $1, 2$; third $1$. For a cubic the third difference is constant, so extend: third $1$, second $2 + 1 = 3$, first $4 + 3 = 7$, value $8 + 7 = 15$. So $P(4) = 15 = 2^{4} - 1$.",
+   "steps": [
+    "Table of values $1, 2, 4, 8$.",
+    "Differences: $1, 2, 4$ then $1, 2$ then $1$.",
+    "Degree $3$ means the third difference stays $1$.",
+    "Build back up: $3$, then $7$, then $15$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$P$ is a cubic with $P(0) = P(1) = P(2) = 5$ and $P(3) = 11$. Find $P(4)$.",
+   "solution": "$P(x) - 5$ has roots $0, 1, 2$ and degree $3$, so $P(x) = 5 + c\\,x(x - 1)(x - 2)$. From $P(3) = 5 + 6c = 11$, $c = 1$. Then $P(4) = 5 + 4 \\cdot 3 \\cdot 2 = 29$.",
+   "steps": [
+    "Subtract the repeated value: $P(x) - 5$.",
+    "It vanishes at $0, 1, 2$: factor as $c\\,x(x - 1)(x - 2)$.",
+    "Use $P(3) = 11$: $6c = 6$, so $c = 1$.",
+    "$P(4) = 5 + 24 = 29$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$P$ has degree at most $3$ and $P(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Find $P(5)$ and $P(0)$.",
+   "solution": "$Q(x) = xP(x) - 1$ has roots $1, 2, 3, 4$, so $Q = c(x - 1)(x - 2)(x - 3)(x - 4)$. At $0$: $-1 = 24c$, $c = -\\frac{1}{24}$. At $5$: $Q(5) = -\\frac{24}{24} = -1$, so $P(5) = 0$. For $P(0)$, compare the coefficient of $x$ in $Q$: $Q = xP(x) - 1$ has $x$-coefficient $P(0)$, and in $c(x - 1)(x - 2)(x - 3)(x - 4)$ the $x$-coefficient is $c \\cdot (-50) = \\frac{50}{24} = \\frac{25}{12}$.",
+   "steps": [
+    "Clear denominators: $Q(x) = xP(x) - 1$.",
+    "Roots $1, 2, 3, 4$; degree at most $4$.",
+    "$Q(0) = -1$ gives $c = -\\frac{1}{24}$.",
+    "$Q(5) = -1$, hence $5P(5) = 0$.",
+    "$P(0)$ is the $x$-coefficient of $Q$: $-\\frac{1}{24} \\cdot (-50) = \\frac{25}{12}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ has degree at most $n$ and $P(k) = 3^{k}$ for $k = 0, 1, \\dots, n$. Find $P(n + 1)$.",
+   "solution": "Write $3^{k} = (1 + 2)^{k} = \\sum_{j \\ge 0}\\binom{k}{j}2^{j}$. The polynomial $R(x) = \\sum_{j=0}^{n}\\binom{x}{j}2^{j}$ has degree $n$ and agrees with $3^{k}$ at $k = 0, \\dots, n$ (the terms with $j > k$ are zero there). By uniqueness $P = R$. So $P(n + 1) = \\sum_{j=0}^{n}\\binom{n + 1}{j}2^{j} = 3^{n+1} - 2^{n+1}$, the full binomial sum minus its last term.",
+   "steps": [
+    "Expand $3^{k}$ by the binomial theorem.",
+    "Cut the sum at $j = n$ to get a polynomial $R$ of degree $n$.",
+    "$R(k) = 3^{k}$ for $0 \\le k \\le n$, so $R = P$.",
+    "At $n + 1$ the missing term is $\\binom{n + 1}{n + 1}2^{n+1}$.",
+    "Answer $3^{n+1} - 2^{n+1}$; for $n = 2$ it is $19$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\sum_{k=0}^{4}(-1)^{k}\\binom{4}{k}k^{4}$ without expanding, then check by expanding.",
+   "solution": "By section 5, $\\sum_{k}(-1)^{n-k}\\binom{n}{k}P(k) = n! \\cdot [x^{n}]P$. With $n = 4$ and $P = x^{4}$ the answer is $4! = 24$ (the sign $(-1)^{4-k}$ equals $(-1)^{k}$). Check: $0 - 4 + 96 - 324 + 256 = 24$.",
+   "steps": [
+    "Recognise a fourth finite difference.",
+    "The polynomial $k^{4}$ has degree $4$ and leading coefficient $1$.",
+    "So the sum is $4! \\cdot 1 = 24$.",
+    "Direct check: $-4 + 6 \\cdot 16 - 4 \\cdot 81 + 256 = 24$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ has degree at most $2n$, $P(k) = 0$ for even $k$ and $P(k) = 1$ for odd $k$, where $k = 0, 1, \\dots, 2n$. Find $P(2n + 1)$.",
+   "solution": "The values are $\\frac{1 - (-1)^{k}}{2}$. Write $(-1)^{k} = (1 - 2)^{k} = \\sum_{j}\\binom{k}{j}(-2)^{j}$ and cut at $j = 2n$ to get the polynomial matching $(-1)^{k}$ on $0, \\dots, 2n$. At $2n + 1$ it gives $(-1)^{2n+1} - (-2)^{2n+1} = -1 + 2^{2n+1}$. So $P(2n + 1) = \\frac{1 - (2^{2n+1} - 1)}{2} = 1 - 2^{2n}$. For $n = 1$: $-3$.",
+   "steps": [
+    "Express the data as $\\frac{1 - (-1)^{k}}{2}$.",
+    "Interpolate $(-1)^{k}$ by the cut binomial series.",
+    "At $2n + 1$, subtract the missing top term: $-1 + 2^{2n+1}$.",
+    "Combine: $P(2n + 1) = 1 - 2^{2n}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $P$ be monic of degree $n$ and let $x_{0} < x_{1} < \\dots < x_{n}$ be integers. Prove that $|P(x_{i})| \\ge \\frac{n!}{2^{n}}$ for at least one $i$.",
+   "solution": "The leading coefficient formula gives $1 = \\sum_{i}\\frac{P(x_{i})}{\\prod_{j \\ne i}(x_{i} - x_{j})}$. For integers in increasing order, $|x_{i} - x_{j}| \\ge |i - j|$, so the denominator has absolute value at least $i!\\,(n - i)!$. If every $|P(x_{i})| < \\frac{n!}{2^{n}}$, then $1 < \\frac{n!}{2^{n}}\\sum_{i}\\frac{1}{i!(n - i)!} = \\frac{n!}{2^{n}} \\cdot \\frac{2^{n}}{n!} = 1$, a contradiction.",
+   "steps": [
+    "Monic means $[x^{n}]P = 1$; write it by the leading-coefficient formula.",
+    "Integer gaps: $|x_{i} - x_{j}| \\ge |i - j|$.",
+    "So $\\left|\\prod_{j \\ne i}(x_{i} - x_{j})\\right| \\ge i!\\,(n - i)!$.",
+    "Sum of $\\frac{1}{i!(n - i)!}$ is $\\frac{2^{n}}{n!}$.",
+    "Assuming all values are small gives $1 < 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$P$ has degree at most $n$ and $|P(k)| \\le 1$ for $k = 0, 1, \\dots, n$. Prove that $|P(-1)| \\le 2^{n+1} - 1$, and find when equality holds.",
+   "solution": "For the node $k$, $L_{k}(-1) = \\prod_{j \\ne k}\\frac{-1 - j}{k - j}$. The numerator is $(-1)^{n}\\frac{(n + 1)!}{k + 1}$ and the denominator is $(-1)^{n-k}k!\\,(n - k)!$, so $L_{k}(-1) = (-1)^{k}\\binom{n + 1}{k + 1}$. Then $|P(-1)| \\le \\sum_{k}\\binom{n + 1}{k + 1} = 2^{n+1} - 1$. Equality needs every term to have the same sign at full size: $P(k) = (-1)^{k}$ (or its negative).",
+   "steps": [
+    "Write $P(-1) = \\sum_{k}P(k)L_{k}(-1)$.",
+    "Compute $L_{k}(-1) = (-1)^{k}\\binom{n + 1}{k + 1}$.",
+    "Triangle inequality with $|P(k)| \\le 1$.",
+    "Sum $\\binom{n + 1}{1} + \\dots + \\binom{n + 1}{n + 1} = 2^{n+1} - 1$.",
+    "Equality: $P(k) = \\pm(-1)^{k}$ for all $k$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the polynomial of degree at most $2$ through $(-1, 6)$, $(0, 2)$, $(1, 0)$.",
+   "a": "$c = 2$; $a - b + 2 = 6$ and $a + b + 2 = 0$ give $a = 1$, $b = -3$. So $P(x) = x^{2} - 3x + 2 = (x - 1)(x - 2)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Nodes $0, 1, 3$: write $L_{0}(x)$ and compute $L_{0}(2)$.",
+   "a": "$L_{0}(x) = \\frac{(x - 1)(x - 3)}{(0 - 1)(0 - 3)} = \\frac{(x - 1)(x - 3)}{3}$, so $L_{0}(2) = -\\frac{1}{3}$.",
+   "hint": "Numerator kills nodes $1$ and $3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Explain why no nonzero polynomial of degree at most $2$ vanishes at $1$, $2$ and $3$.",
+   "a": "A nonzero polynomial of degree at most $2$ has at most $2$ roots; three roots force it to be the zero polynomial."
+  },
+  {
+   "level": "Core",
+   "q": "$P$ has degree at most $3$ and $P(k) = k^{4}$ for $k = 0, 1, 2, 3$. Find $P(4)$.",
+   "a": "$x^{4} - P(x)$ has degree $4$, is monic, and vanishes at $0, 1, 2, 3$, so it equals $x(x - 1)(x - 2)(x - 3)$. Then $P(4) = 256 - 24 = 232$.",
+   "hint": "Look at $x^{4} - P(x)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the leading coefficient of the polynomial of degree at most $3$ through $(0, 1)$, $(1, 2)$, $(2, 4)$, $(3, 8)$.",
+   "a": "$\\frac{1}{3!}\\left(8 - 3 \\cdot 4 + 3 \\cdot 2 - 1\\right) = \\frac{1}{6}$. (The full polynomial is $\\frac{x^{3}}{6} + \\frac{5x}{6} + 1$.)",
+   "hint": "Third finite difference over $3!$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\sum_{k=0}^{5}(-1)^{k}\\binom{5}{k}k^{3}$.",
+   "a": "$0$, because $k^{3}$ has degree $3 < 5$ and the fifth difference of a cubic vanishes."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\frac{x(x + 1)(2x + 1)}{6}$ is an integer for every integer $x$.",
+   "a": "Its values at $0, 1, 2, 3$ are $0, 1, 5, 14$, with differences giving $P = \\binom{x}{1} + 3\\binom{x}{2} + 2\\binom{x}{3}$. Binomial polynomials are integer-valued and the coefficients are integers.",
+   "hint": "Use the binomial basis."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P$ has degree at most $n$ and $P(k) = 2^{k}$ for $k = 0, \\dots, n$. Find $P(n + 1)$.",
+   "a": "$P(x) = \\sum_{j=0}^{n}\\binom{x}{j}$ matches $2^{k} = \\sum_{j}\\binom{k}{j}$ on $0, \\dots, n$. So $P(n + 1) = 2^{n+1} - \\binom{n + 1}{n + 1} = 2^{n+1} - 1$.",
+   "hint": "$2 = 1 + 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P$ has degree at most $n$ and $P(k) = \\frac{1}{k + 1}$ for $k = 0, \\dots, n$. Find $P(n + 1)$.",
+   "a": "$Q(x) = (x + 1)P(x) - 1 = c\\,x(x - 1)\\cdots(x - n)$; at $x = -1$, $c = \\frac{(-1)^{n}}{(n + 1)!}$. So $Q(n + 1) = (-1)^{n}$ and $P(n + 1) = \\frac{1 + (-1)^{n}}{n + 2}$.",
+   "hint": "Evaluate the auxiliary polynomial at $-1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sum_{k=0}^{n}(-1)^{k}\\binom{n}{k}(k + 1)^{n} = (-1)^{n}n!$.",
+   "a": "$(x + 1)^{n}$ is a degree-$n$ polynomial with leading coefficient $1$. So $\\sum_{k}(-1)^{n-k}\\binom{n}{k}(k + 1)^{n} = n!$; multiply by $(-1)^{n}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ is monic of degree $3$ and $x_{0} < x_{1} < x_{2} < x_{3}$ are integers. Prove that $|P(x_{i})| \\ge \\frac{3}{4}$ for some $i$.",
+   "a": "This is the bound $\\frac{n!}{2^{n}}$ with $n = 3$: $\\frac{6}{8} = \\frac{3}{4}$. Write $1 = \\sum\\frac{P(x_{i})}{\\prod_{j \\ne i}(x_{i} - x_{j})}$, bound the denominators below by $i!(3 - i)!$, and use $\\sum\\frac{1}{i!(3 - i)!} = \\frac{8}{6}$.",
+   "hint": "Leading-coefficient formula."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ has degree at most $n$ and $|P(k)| \\le 1$ for $k = 0, 1, \\dots, n$. Prove $|P(n + 1)| \\le 2^{n+1} - 1$.",
+   "a": "$L_{k}(n + 1) = (-1)^{n-k}\\binom{n + 1}{k}$, so $|P(n + 1)| \\le \\sum_{k=0}^{n}\\binom{n + 1}{k} = 2^{n+1} - 1$. Equality for $P(k) = (-1)^{n-k}$.",
+   "hint": "Compute the basis values at $n + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ has degree at most $2n$, $P(k) = 0$ for even $k$ and $1$ for odd $k$ ($0 \\le k \\le 2n$). Find $P(2n + 1)$.",
+   "a": "Interpolating $(-1)^{k}$ by $\\sum_{j \\le 2n}\\binom{x}{j}(-2)^{j}$ gives $-1 + 2^{2n+1}$ at $2n + 1$. Hence $P(2n + 1) = \\frac{1 - (2^{2n+1} - 1)}{2} = 1 - 2^{2n}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if a polynomial of degree $n$ takes integer values at $n + 1$ consecutive integers $a, a + 1, \\dots, a + n$, then it takes integer values at every integer.",
+   "a": "$R(x) = P(x + a)$ takes integer values at $0, \\dots, n$. Its differences at $0$ are integers, so $R = \\sum_{k}c_{k}\\binom{x}{k}$ with integers $c_{k}$, which is integer-valued at every integer; hence so is $P(x) = R(x - a)$.",
+   "hint": "Shift so the integers start at $0$."
+  }
+ ]
+}

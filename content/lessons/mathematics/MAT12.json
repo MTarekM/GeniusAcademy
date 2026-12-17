@@ -1,0 +1,362 @@
+{
+ "unit": "MAT12",
+ "title": "Polynomial methods in combinatorics",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Read counts off products such as $(x + x^{2} + \\dots + x^{6})^{3}$",
+  "Count with the filter $\\frac{f(1) + f(\\omega) + f(\\omega^{2})}{3}$ where $\\omega^{3} = 1$, $\\omega \\ne 1$",
+  "State the Combinatorial Nullstellensatz and verify that a chosen coefficient is nonzero",
+  "Prove $|A + B| \\ge \\min(p, |A| + |B| - 1)$ in $\\mathbb{Z}_{p}$",
+  "Prove that among $2p - 1$ integers some $p$ have sum divisible by $p$",
+  "Prove that $n$ hyperplanes are needed to cover $\\{0, 1\\}^{n}$ without the origin"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the binomial theorem $(1 + x)^{n} = \\sum_{k}\\binom{n}{k}x^{k}$, arithmetic modulo a prime $p$, Fermat's little theorem $a^{p-1} \\equiv 1 \\pmod{p}$ for $p \\nmid a$, complex cube roots of unity, and the root-counting facts from the units on polynomials: a nonzero polynomial of degree $d$ has at most $d$ roots.\n\nCombinatorics asks \"how many?\" or \"does one exist?\". Polynomials help with both. For \"how many\", we build a polynomial whose coefficients are the counts, then evaluate it at clever points. For \"does one exist\", we build a polynomial that would have to vanish everywhere if the object did not exist, and then show it cannot, by root counting.\n\nA first taste. In $(1 + x)^{5}$, the coefficient of $x^{3}$ is $\\binom{5}{3} = 10$. Why does this count 3-element subsets of a 5-element set? Expanding the product $(1 + x)(1 + x)(1 + x)(1 + x)(1 + x)$ means choosing $1$ or $x$ from each bracket; each way of getting $x^{3}$ is a choice of which three brackets gave $x$. So coefficients count choices.\n\nThis unit climbs from such counting (sections 2 and 3) to three powerful existence theorems (sections 4 to 6) that appear in hard olympiad problems: the Combinatorial Nullstellensatz, the Chevalley-Warning theorem, and their applications.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the coefficient of $x^{3}$ in $(1 + x)^{5}$?",
+     "answer": "10",
+     "hint": "$\\binom{5}{3}$.",
+     "explain": "$\\binom{5}{3} = \\frac{5 \\cdot 4 \\cdot 3}{6} = 10$: the number of ways to pick which three brackets give $x$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Generating polynomials",
+   "body": "Rule of products. If an object is built by making independent choices, and choice $i$ contributes an amount recorded by $f_{i}(x) = \\sum_{k}(\\text{number of options of size } k)\\,x^{k}$, then the number of objects of total size $s$ is the coefficient of $x^{s}$ in $f_{1}f_{2}\\cdots f_{m}$. Exponents add when we multiply, exactly as sizes add when we combine choices.\n\nDice. One die is $x + x^{2} + \\dots + x^{6}$. The number of ways three dice show total $10$ is the coefficient of $x^{10}$ in $(x + \\dots + x^{6})^{3}$, which is $27$.\n\nCoins. The number of ways to pay $20$ with coins of value $1, 2, 5$ is the coefficient of $x^{20}$ in\n\n$$(1 + x + x^{2} + \\dots)(1 + x^{2} + x^{4} + \\dots)(1 + x^{5} + x^{10} + \\dots).$$\n\nOrganising by the number $f$ of fives: for $f = 0, 1, 2, 3, 4$ the rest $20 - 5f$ is paid with ones and twos in $\\left\\lfloor\\frac{20 - 5f}{2}\\right\\rfloor + 1$ ways: $11, 8, 6, 3, 1$. Total $29$.\n\nIdentities. Comparing coefficients of $x^{r}$ in $(1 + x)^{m}(1 + x)^{n} = (1 + x)^{m+n}$ gives Vandermonde's identity\n\n$$\\sum_{k}\\binom{m}{k}\\binom{n}{r - k} = \\binom{m + n}{r}.$$\n\nPutting $x = 1$ and $x = -1$ into $(1 + x)^{n}$ gives $\\sum_{k}\\binom{n}{k} = 2^{n}$ and $\\sum_{k}(-1)^{k}\\binom{n}{k} = 0$; adding, the even-$k$ binomials sum to $2^{n-1}$.\n\nA neat surprise: the dice $\\{1, 2, 2, 3, 3, 4\\}$ and $\\{1, 3, 4, 5, 6, 8\\}$ give the same distribution of sums as two ordinary dice, because their polynomials multiply to $(x + \\dots + x^{6})^{2}$. Factoring polynomials can discover such things.\n\nCommon slip: forgetting the zero option. If a choice may contribute nothing, its polynomial must include the term $1 = x^{0}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can two ordinary dice show a total of $7$?",
+     "answer": "6",
+     "hint": "Coefficient of $x^{7}$ in $(x + \\dots + x^{6})^{2}$.",
+     "explain": "The pairs $(1, 6), (2, 5), \\dots, (6, 1)$: six ways, the largest coefficient of the square."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number equals $\\sum_{k=0}^{3}\\binom{5}{k}\\binom{4}{3 - k}$?",
+     "choices": [
+      "$\\binom{9}{3} = 84$",
+      "$\\binom{5}{3}\\binom{4}{3} = 40$",
+      "$2^{9} = 512$",
+      "$\\binom{9}{4} = 126$"
+     ],
+     "answer": 0,
+     "explain": "Vandermonde: the coefficient of $x^{3}$ in $(1 + x)^{5}(1 + x)^{4} = (1 + x)^{9}$ is $\\binom{9}{3} = 84$. Directly: $4 + 30 + 40 + 10 = 84$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The roots of unity filter",
+   "body": "Often we want the sum of only some coefficients, for example those with exponent divisible by $3$. Let $\\omega$ be a complex number with $\\omega^{3} = 1$, $\\omega \\ne 1$. Then $1 + \\omega + \\omega^{2} = 0$, and\n\n$$1 + \\omega^{k} + \\omega^{2k} = \\begin{cases} 3 & 3 \\mid k \\\\ 0 & 3 \\nmid k. \\end{cases}$$\n\nSo for $f(x) = \\sum_{k}a_{k}x^{k}$,\n\n$$\\sum_{3 \\mid k}a_{k} = \\frac{f(1) + f(\\omega) + f(\\omega^{2})}{3}.$$\n\nThe same works with any $m$: use all $m$-th roots of unity. To pick out $k \\equiv r \\pmod{m}$, use $\\frac{1}{m}\\sum_{j}\\omega^{-jr}f(\\omega^{j})$.\n\nIllustration: $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$. Here $f = (1 + x)^{9}$. Since $1 + \\omega = -\\omega^{2}$ has the form $e^{i\\pi/3}$, we get $(1 + \\omega)^{9} = e^{3i\\pi} = -1$, and the same for $\\omega^{2}$. So the sum is $\\frac{512 - 1 - 1}{3} = 170$. Check: $1 + 84 + 84 + 1 = 170$.\n\nSubset sums. How many subsets of $\\{1, 2, \\dots, 9\\}$ have element sum divisible by $3$? Use $F(x) = \\prod_{k=1}^{9}(1 + x^{k})$, where choosing $x^{k}$ means \"take $k$\". Now $\\omega^{k}$ only depends on $k \\bmod 3$, so\n\n$$F(\\omega) = \\left[(1 + \\omega)(1 + \\omega^{2})(1 + 1)\\right]^{3} = (1 \\cdot 2)^{3} = 8,$$\n\nusing $(1 + \\omega)(1 + \\omega^{2}) = 1 + \\omega + \\omega^{2} + 1 = 1$. The same holds for $\\omega^{2}$. Answer: $\\frac{512 + 8 + 8}{3} = 176$.\n\nCommon slip: dividing by $3$ before checking that the non-real terms are conjugates. They always are for real coefficients, so the total is real, but compute both.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Filter for $\\binom{9}{3k}$",
+     "prompt": "Compute $\\sum_{k}\\binom{9}{3k}$ with the filter.",
+     "steps": [
+      "$f(1) = 2^{9} = 512$.",
+      "$1 + \\omega = -\\omega^{2}$, a unit complex number at angle $60^{\\circ}$.",
+      "Its ninth power has angle $540^{\\circ} \\equiv 180^{\\circ}$: $(1 + \\omega)^{9} = -1$; likewise $(1 + \\omega^{2})^{9} = -1$.",
+      "Sum $= \\frac{512 - 2}{3} = 170$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many subsets of $\\{1, 2, 3, 4, 5, 6\\}$ (including the empty set) have element sum divisible by $3$?",
+     "answer": "24",
+     "hint": "$F(\\omega) = \\left[(1 + \\omega)(1 + \\omega^{2}) \\cdot 2\\right]^{2}$.",
+     "explain": "$F(\\omega) = F(\\omega^{2}) = 2^{2} = 4$ and $F(1) = 64$, so the count is $\\frac{64 + 4 + 4}{3} = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The Combinatorial Nullstellensatz",
+   "body": "Now existence. In one variable: a nonzero polynomial of degree $d$ cannot vanish on a set of $d + 1$ numbers. Here is the many-variable version, due to Noga Alon (1999), which works over any field, in particular over $\\mathbb{Z}_{p}$ (the integers mod a prime).\n\nCombinatorial Nullstellensatz. Let $f(x_{1}, \\dots, x_{n})$ have total degree $t_{1} + t_{2} + \\dots + t_{n}$, and suppose the coefficient of $x_{1}^{t_{1}}x_{2}^{t_{2}}\\cdots x_{n}^{t_{n}}$ is nonzero. If $S_{1}, \\dots, S_{n}$ are sets with $|S_{i}| > t_{i}$, then there are $s_{i} \\in S_{i}$ with\n\n$$f(s_{1}, \\dots, s_{n}) \\ne 0.$$\n\nHow to read it: \"a top-degree monomial whose exponents are each smaller than the corresponding set size prevents $f$ from vanishing on the whole grid $S_{1} \\times \\dots \\times S_{n}$.\"\n\nWhy it is believable. For $n = 1$ it is the root-counting fact: degree $t_{1}$, $|S_{1}| \\ge t_{1} + 1$. For more variables the proof reduces $f$ modulo the polynomials $\\prod_{s \\in S_{i}}(x_{i} - s)$, which vanish on the grid, until each $x_{i}$ has degree less than $|S_{i}|$; the special top monomial survives this reduction, and a polynomial with small degrees in each variable that vanishes on the grid must be zero (induction on $n$ using the one-variable fact).\n\nHow it is used. Suppose we want to show some object exists. Assume it does not; build $f$ that vanishes on the whole grid because of that assumption; find a top monomial with a nonzero coefficient and exponents below the set sizes. Contradiction.\n\nThe coefficient condition is the whole difficulty. Typically $f$ is a product of linear forms and the coefficient is a binomial or multinomial number, which is nonzero mod $p$ when it is a product of numbers smaller than $p$ divided by others.\n\nCommon slip: using a monomial that is not of top degree. If $\\deg f$ is larger than $t_{1} + \\dots + t_{n}$, the theorem says nothing.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$f(x, y) = (x + y)^{3}$ over $\\mathbb{Z}_{5}$. Which choice satisfies the Combinatorial Nullstellensatz hypotheses for the monomial $x^{2}y$?",
+     "choices": [
+      "$|S_{1}| = 2$, $|S_{2}| = 1$",
+      "$|S_{1}| = 3$, $|S_{2}| = 2$",
+      "$|S_{1}| = 2$, $|S_{2}| = 2$",
+      "$|S_{1}| = 3$, $|S_{2}| = 1$"
+     ],
+     "answer": 1,
+     "explain": "The coefficient of $x^{2}y$ is $3 \\ne 0$ mod $5$ and the degree is $3 = 2 + 1$. We need $|S_{1}| > 2$ and $|S_{2}| > 1$, so sizes $3$ and $2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Cauchy-Davenport",
+   "body": "For sets $A, B$ of residues mod $p$, let $A + B = \\{a + b : a \\in A, b \\in B\\}$.\n\nCauchy-Davenport. If $p$ is prime and $A, B \\subseteq \\mathbb{Z}_{p}$ are nonempty, then\n\n$$|A + B| \\ge \\min(p, |A| + |B| - 1).$$\n\nThe bound is sharp: arithmetic progressions with the same difference give equality, for example $A = \\{0, 1, 2\\}$, $B = \\{0, 1, 2, 3\\}$ mod $11$ give $A + B = \\{0, \\dots, 5\\}$, size $6 = 3 + 4 - 1$.\n\nProof with the Nullstellensatz (case $|A| + |B| - 1 \\le p$; the other case follows by shrinking $B$). Suppose $|A + B| \\le |A| + |B| - 2$. Choose a set $C \\supseteq A + B$ with exactly $|A| + |B| - 2$ elements and let\n\n$$f(x, y) = \\prod_{c \\in C}(x + y - c).$$\n\nThen $f(a, b) = 0$ for every $a \\in A$, $b \\in B$, since $a + b \\in C$. The degree is $|A| + |B| - 2$. Take $t_{1} = |A| - 1$, $t_{2} = |B| - 1$. The coefficient of $x^{t_{1}}y^{t_{2}}$ comes only from $(x + y)^{|A| + |B| - 2}$ and equals $\\binom{|A| + |B| - 2}{|A| - 1}$, which is not divisible by $p$ because $|A| + |B| - 2 < p$. Since $|A| > t_{1}$ and $|B| > t_{2}$, the Nullstellensatz gives $a, b$ with $f(a, b) \\ne 0$. Contradiction.\n\nWhy primes matter: mod $4$, $A = B = \\{0, 2\\}$ gives $A + B = \\{0, 2\\}$ of size $2 < 3$. The binomial step uses that $p$ is prime.\n\nQuick corollary. If $A \\subseteq \\mathbb{Z}_{p}$ has more than $\\frac{p}{2}$ elements, then $A + A = \\mathbb{Z}_{p}$, since $2|A| - 1 \\ge p$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The key coefficient",
+     "prompt": "In the proof, why is the coefficient of $x^{|A|-1}y^{|B|-1}$ in $\\prod_{c \\in C}(x + y - c)$ nonzero mod $p$?",
+     "steps": [
+      "The product has degree $N = |A| + |B| - 2$.",
+      "Top-degree terms come only from $(x + y)^{N}$; the constants $-c$ lower the degree.",
+      "So the coefficient is $\\binom{N}{|A| - 1} = \\frac{N!}{(|A| - 1)!(|B| - 1)!}$.",
+      "$N < p$, so no factor of $N!$ is divisible by $p$: the coefficient is nonzero mod $p$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$A, B \\subseteq \\mathbb{Z}_{11}$ with $|A| = 3$ and $|B| = 4$. What is the smallest possible size of $A + B$?",
+     "answer": "6",
+     "hint": "$\\min(11, 3 + 4 - 1)$.",
+     "explain": "Cauchy-Davenport gives at least $6$, and $\\{0, 1, 2\\} + \\{0, 1, 2, 3\\}$ reaches $6$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Chevalley-Warning and zero sums",
+   "body": "Chevalley-Warning theorem. Let $f_{1}, \\dots, f_{m}$ be polynomials in $n$ variables over $\\mathbb{Z}_{p}$ with\n\n$$\\deg f_{1} + \\dots + \\deg f_{m} < n.$$\n\nThen the number of common zeros in $\\mathbb{Z}_{p}^{n}$ is divisible by $p$. In particular, if there is one common zero (such as $0$ when all $f_{i}$ have no constant term), there is another.\n\nProof idea. By Fermat, $1 - f_{i}(x)^{p-1}$ is $1$ when $f_{i}(x) = 0$ and $0$ otherwise. So the number of common zeros is congruent mod $p$ to $\\sum_{x}\\prod_{i}(1 - f_{i}(x)^{p-1})$. The product has degree less than $n(p - 1)$, so each monomial has some variable with exponent less than $p - 1$. Summing that variable over $\\mathbb{Z}_{p}$ gives $\\sum_{t}t^{e} \\equiv 0$ for $0 \\le e < p - 1$ (for $e = 0$ it is $p \\cdot 1$). So every monomial sums to $0$.\n\nIllustration. $x^{2} + y^{2} + z^{2}$ has degree $2 < 3$, so the number of solutions of $x^{2} + y^{2} + z^{2} \\equiv 0 \\pmod{p}$ is a multiple of $p$; besides $(0, 0, 0)$ there is a nonzero solution. For $p = 5$ the count is $25$; for example $(0, 1, 2)$ works since $1 + 4 = 5$.\n\nThe Erdos-Ginzburg-Ziv theorem (prime case). Among any $2p - 1$ integers, some $p$ of them have a sum divisible by $p$.\n\nProof. With integers $a_{1}, \\dots, a_{2p-1}$, consider over $\\mathbb{Z}_{p}$:\n\n$$f_{1} = \\sum_{i}x_{i}^{p-1}, \\qquad f_{2} = \\sum_{i}a_{i}x_{i}^{p-1}.$$\n\nTotal degree $2(p - 1) < 2p - 1$, and $0$ is a common zero, so there is a nonzero common zero. Let $I$ be the set of $i$ with $x_{i} \\ne 0$; for those, $x_{i}^{p-1} = 1$. Then $f_{1} = 0$ says $|I| \\equiv 0 \\pmod{p}$, and $1 \\le |I| \\le 2p - 1$ forces $|I| = p$; $f_{2} = 0$ says $\\sum_{i \\in I}a_{i} \\equiv 0$.\n\nThe number $2p - 1$ is best possible: $p - 1$ zeros and $p - 1$ ones contain no such $p$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many solutions does $x^{2} + y^{2} + z^{2} \\equiv 0 \\pmod{3}$ have in $\\{0, 1, 2\\}^{3}$?",
+     "choices": [
+      "$1$",
+      "$6$",
+      "$9$",
+      "$27$"
+     ],
+     "answer": 2,
+     "explain": "Squares mod $3$ are $0$ or $1$, so we need all three squares $0$ (just the zero triple) or all three equal to $1$ ($2^{3} = 8$ triples). Total $9$, a multiple of $3$ as Chevalley-Warning predicts."
+    },
+    {
+     "type": "reveal",
+     "title": "Erdos-Ginzburg-Ziv for $p = 3$",
+     "prompt": "Check the statement on the five integers $1, 1, 2, 2, 2$, and show four integers are not enough.",
+     "steps": [
+      "Need three of them with sum divisible by $3$.",
+      "$2 + 2 + 2 = 6$ works.",
+      "With $0, 0, 1, 1$ the triples have sums $1$ or $2$, never divisible by $3$.",
+      "So $2p - 1 = 5$ is exactly the right number."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: covering the cube",
+   "body": "Problem type (IMO 2007 Problem 6 is a famous example in three dimensions). How many hyperplanes are needed to cover all points of $\\{0, 1\\}^{n}$ except the origin, without covering the origin?\n\nClearly $n$ suffice: the hyperplanes $x_{1} + x_{2} + \\dots + x_{n} = k$ for $k = 1, \\dots, n$. Fewer is impossible:\n\nClaim. If hyperplanes $\\langle a_{i}, x\\rangle = b_{i}$, $i = 1, \\dots, m$, cover $\\{0, 1\\}^{n} \\setminus \\{0\\}$ but not $0$, then $m \\ge n$.\n\nProof. Not covering $0$ means every $b_{i} \\ne 0$. Suppose $m < n$ and set\n\n$$P(x) = \\prod_{i=1}^{m}(\\langle a_{i}, x\\rangle - b_{i}) - c\\prod_{j=1}^{n}(x_{j} - 1),$$\n\nwith the constant $c$ chosen so that $P(0) = 0$, namely $c = (-1)^{n}\\prod_{i}(-b_{i}) \\ne 0$. At a nonzero vertex, some hyperplane passes through it, so the first product is $0$; some coordinate equals $1$, so the second product is $0$. Hence $P$ vanishes on all of $\\{0, 1\\}^{n}$. But the first product has degree $m < n$, so the coefficient of $x_{1}x_{2}\\cdots x_{n}$ in $P$ is $-c \\ne 0$, and $\\deg P = n = 1 + \\dots + 1$. The Nullstellensatz with $S_{j} = \\{0, 1\\}$ (size $2 > 1$) gives a point of the cube where $P \\ne 0$. Contradiction.\n\nThe general recipe for existence problems:\n1. Assume the object does not exist.\n2. Write a polynomial that the assumption forces to vanish on a grid.\n3. Add a correction term (like the $c\\prod(x_{j} - 1)$ above) if needed to handle one exceptional point.\n4. Find a top monomial with nonzero coefficient and small exponents.\n\nLevel: counting with generating polynomials and filters appears in national rounds; the Nullstellensatz, Chevalley-Warning and zero-sum results belong to the hardest IMO and shortlist combinatorics and number theory problems.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why $P$ vanishes at every nonzero vertex",
+     "prompt": "Take a vertex $v \\ne 0$ of $\\{0, 1\\}^{n}$. Show $P(v) = 0$.",
+     "steps": [
+      "$v$ is covered, so some factor $\\langle a_{i}, v\\rangle - b_{i} = 0$ and the first product is $0$.",
+      "$v \\ne 0$ has some coordinate $v_{j} = 1$, so $(v_{j} - 1) = 0$ and the second product is $0$.",
+      "So $P(v) = 0 - c \\cdot 0 = 0$.",
+      "At the origin, the choice of $c$ makes $P(0) = 0$ as well."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Leaving out the term $1 = x^{0}$ for a choice that may contribute nothing.",
+  "Forgetting that $1 + \\omega + \\omega^{2} = 0$ only for a primitive cube root $\\omega \\ne 1$.",
+  "Applying the Nullstellensatz with a monomial that is not of top total degree.",
+  "Using Cauchy-Davenport modulo a composite number, where it can fail.",
+  "In Chevalley-Warning, checking the sum of degrees against the number of equations instead of the number of variables.",
+  "Concluding a nonzero solution exists from Chevalley-Warning without first knowing one common zero."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "In how many ways can three dice show a total of $10$?",
+   "solution": "It is the coefficient of $x^{10}$ in $(x + x^{2} + \\dots + x^{6})^{3}$. Writing $a + b + c = 10$ with $1 \\le a, b, c \\le 6$: put $a' = a - 1$ etc., so $a' + b' + c' = 7$ with each at most $5$. Without the upper limit there are $\\binom{9}{2} = 36$ solutions; those with some value at least $6$ number $3 \\cdot \\binom{3}{2} = 9$. Answer $27$.",
+   "steps": [
+    "Translate to a coefficient.",
+    "Shift to $a' + b' + c' = 7$, $0 \\le a', b', c' \\le 5$.",
+    "Stars and bars: $36$.",
+    "Subtract $9$ with a value $\\ge 6$.",
+    "$27$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $\\sum_{k \\text{ even}}\\binom{n}{k} = 2^{n-1}$ for $n \\ge 1$.",
+   "solution": "$(1 + 1)^{n} = \\sum\\binom{n}{k}$ and $(1 - 1)^{n} = \\sum(-1)^{k}\\binom{n}{k} = 0$. Adding, the odd terms cancel and the even terms double: $2\\sum_{\\text{even}}\\binom{n}{k} = 2^{n}$.",
+   "steps": [
+    "Evaluate $(1 + x)^{n}$ at $x = 1$.",
+    "Evaluate at $x = -1$: $0$ for $n \\ge 1$.",
+    "Add the two equations.",
+    "Divide by $2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can you pay $20$ with coins of value $1$, $2$ and $5$?",
+   "solution": "Coefficient of $x^{20}$ in $\\frac{1}{(1 - x)(1 - x^{2})(1 - x^{5})}$. Split by the number $f$ of fives: the remaining $20 - 5f$ uses ones and twos in $\\left\\lfloor\\frac{20 - 5f}{2}\\right\\rfloor + 1$ ways. For $f = 0, \\dots, 4$: $11, 8, 6, 3, 1$. Total $29$.",
+   "steps": [
+    "Each coin type gives a geometric series.",
+    "Fix the number of fives.",
+    "Ones and twos: choose the number of twos from $0$ to $\\left\\lfloor\\frac{r}{2}\\right\\rfloor$.",
+    "Add $11 + 8 + 6 + 3 + 1 = 29$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$ with the roots of unity filter.",
+   "solution": "$\\frac{f(1) + f(\\omega) + f(\\omega^{2})}{3}$ with $f = (1 + x)^{9}$. Since $1 + \\omega = e^{i\\pi/3}$, $(1 + \\omega)^{9} = e^{3i\\pi} = -1$; similarly for $\\omega^{2}$. So $\\frac{512 - 2}{3} = 170$.",
+   "steps": [
+    "Choose the filter for $k \\equiv 0 \\pmod 3$.",
+    "$f(1) = 512$.",
+    "$(1 + \\omega)^{9} = (1 + \\omega^{2})^{9} = -1$.",
+    "$\\frac{510}{3} = 170$; directly $1 + 84 + 84 + 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many subsets of $\\{1, 2, \\dots, 9\\}$ have element sum divisible by $3$?",
+   "solution": "$F(x) = \\prod_{k=1}^{9}(1 + x^{k})$. $F(1) = 512$, and $F(\\omega) = F(\\omega^{2}) = \\left[(1 + \\omega)(1 + \\omega^{2}) \\cdot 2\\right]^{3} = 8$. Answer $\\frac{512 + 16}{3} = 176$.",
+   "steps": [
+    "Choosing $x^{k}$ in factor $k$ means the subset contains $k$.",
+    "$\\omega^{k}$ depends only on $k \\bmod 3$: three full cycles.",
+    "$(1 + \\omega)(1 + \\omega^{2}) = 1$, so each cycle gives $2$.",
+    "$\\frac{512 + 8 + 8}{3} = 176$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that the dice with faces $\\{1, 2, 2, 3, 3, 4\\}$ and $\\{1, 3, 4, 5, 6, 8\\}$ give the same sum distribution as two ordinary dice.",
+   "solution": "An ordinary die is $D = x + \\dots + x^{6} = x(1 + x)(1 + x + x^{2})(1 - x + x^{2})$. The unusual dice are $x + 2x^{2} + 2x^{3} + x^{4} = x(1 + x)(1 + x + x^{2})$ and $x + x^{3} + x^{4} + x^{5} + x^{6} + x^{8} = x(1 + x)(1 + x + x^{2})(1 - x + x^{2})^{2}$. Multiplying the two unusual dice gives $x^{2}(1 + x)^{2}(1 + x + x^{2})^{2}(1 - x + x^{2})^{2} = D^{2}$: the same four factors, just shared out differently. So every total appears equally often: $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$ ways for totals $2$ to $12$.",
+   "steps": [
+    "Write each die as a polynomial.",
+    "Multiply the two unusual dice.",
+    "Multiply two ordinary dice.",
+    "The coefficients agree: $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that if $A \\subseteq \\mathbb{Z}_{p}$ has more than $\\frac{p}{2}$ elements, then every residue is a sum of two elements of $A$.",
+   "solution": "By Cauchy-Davenport, $|A + A| \\ge \\min(p, 2|A| - 1)$. Since $|A| > \\frac{p}{2}$, $2|A| \\ge p + 1$ and $2|A| - 1 \\ge p$. So $|A + A| = p$. (A direct argument also works: for each $r$, the sets $A$ and $r - A$ have total size more than $p$, so they meet.)",
+   "steps": [
+    "Apply Cauchy-Davenport with $B = A$.",
+    "$2|A| - 1 \\ge p$.",
+    "So $A + A$ is everything.",
+    "Pigeonhole check: $A \\cap (r - A) \\ne \\emptyset$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that for every prime $p$ the congruence $x^{2} + y^{2} + z^{2} \\equiv 0 \\pmod{p}$ has a solution other than $(0, 0, 0)$.",
+   "solution": "The polynomial has degree $2 < 3$ variables, so by Chevalley-Warning the number of solutions in $\\mathbb{Z}_{p}^{3}$ is divisible by $p$. Since $(0, 0, 0)$ is one solution, there are at least $p \\ge 2$, hence a nonzero one.",
+   "steps": [
+    "Count variables: $n = 3$.",
+    "Degree $2 < 3$.",
+    "Number of zeros is a multiple of $p$.",
+    "One known zero forces at least $p$ zeros."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that among any $2p - 1$ integers ($p$ prime), some $p$ have a sum divisible by $p$.",
+   "solution": "Use $f_{1} = \\sum_{i}x_{i}^{p-1}$ and $f_{2} = \\sum_{i}a_{i}x_{i}^{p-1}$ over $\\mathbb{Z}_{p}$ in $2p - 1$ variables. Degrees sum to $2p - 2 < 2p - 1$, and $0$ is a common zero, so a nonzero common zero exists. With $I = \\{i : x_{i} \\ne 0\\}$ and Fermat, $f_{1} = |I|$ and $f_{2} = \\sum_{i \\in I}a_{i}$ mod $p$. So $p \\mid |I|$, forcing $|I| = p$, and $p \\mid \\sum_{i \\in I}a_{i}$.",
+   "steps": [
+    "Encode choosing a subset $I$ by $x_{i}^{p-1} \\in \\{0, 1\\}$.",
+    "$f_{1} = 0$ means $|I| \\equiv 0 \\pmod p$.",
+    "$f_{2} = 0$ means the chosen sum is $0 \\bmod p$.",
+    "Chevalley-Warning: degree $2p - 2 < 2p - 1$.",
+    "$1 \\le |I| \\le 2p - 1$ gives $|I| = p$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that covering $\\{0, 1\\}^{n} \\setminus \\{0\\}$ by hyperplanes that miss the origin needs at least $n$ hyperplanes.",
+   "solution": "With $m < n$ hyperplanes $\\langle a_{i}, x\\rangle = b_{i}$ ($b_{i} \\ne 0$), put $P(x) = \\prod_{i}(\\langle a_{i}, x\\rangle - b_{i}) - c\\prod_{j}(x_{j} - 1)$ where $c = (-1)^{n}\\prod(-b_{i})$. Then $P$ vanishes on the whole cube, $\\deg P = n$, and the coefficient of $x_{1}\\cdots x_{n}$ is $-c \\ne 0$. The Nullstellensatz with $S_{j} = \\{0, 1\\}$ gives a point where $P \\ne 0$, a contradiction. The hyperplanes $\\sum x_{j} = k$, $k = 1, \\dots, n$, show $n$ is enough.",
+   "steps": [
+    "Assume $m < n$; note each $b_{i} \\ne 0$.",
+    "Build $P$ with a correction term so that $P(0) = 0$.",
+    "$P$ vanishes at every vertex.",
+    "Top monomial $x_{1}\\cdots x_{n}$ has coefficient $-c \\ne 0$.",
+    "Nullstellensatz contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the coefficient of $x^{5}$ in $(1 + x + x^{2} + x^{3})^{3}$ and say what it counts.",
+   "a": "It counts solutions of $a + b + c = 5$ with $0 \\le a, b, c \\le 3$: $\\binom{7}{2} = 21$ minus $3 \\cdot 3 = 9$ with a value $\\ge 4$, giving $12$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many solutions has $a + b + c = 10$ with integers $0 \\le a, b, c \\le 4$?",
+   "a": "The coefficient of $x^{10}$ in $(1 + \\dots + x^{4})^{3}$. The solutions are permutations of $(4, 4, 2)$ and $(4, 3, 3)$: $3 + 3 = 6$.",
+   "hint": "The sum is large, so list from the top."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use $(1 + x)^{m}(1 + x)^{n}$ to prove $\\sum_{k}\\binom{m}{k}\\binom{n}{r - k} = \\binom{m + n}{r}$.",
+   "a": "The coefficient of $x^{r}$ on the left collects $x^{k}$ from the first factor and $x^{r-k}$ from the second; on the right it is $\\binom{m + n}{r}$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\binom{10}{1} + \\binom{10}{4} + \\binom{10}{7} + \\binom{10}{10}$.",
+   "a": "$10 + 210 + 120 + 1 = 341$. (The filter $\\frac{1}{3}\\sum_{j}\\omega^{-j}(1 + \\omega^{j})^{10}$ gives the same.)",
+   "hint": "Use the filter for $k \\equiv 1 \\pmod 3$, or add directly."
+  },
+  {
+   "level": "Core",
+   "q": "How many subsets of $\\{1, \\dots, 6\\}$ have element sum divisible by $3$?",
+   "a": "$F(\\omega) = \\left[(1 + \\omega)(1 + \\omega^{2}) \\cdot 2\\right]^{2} = 4$, so $\\frac{64 + 4 + 4}{3} = 24$.",
+   "hint": "Two full cycles of residues."
+  },
+  {
+   "level": "Core",
+   "q": "Show that the number of subsets of $\\{1, 2, \\dots, 3n\\}$ with sum divisible by $3$ is $\\frac{2^{3n} + 2^{n+1}}{3}$.",
+   "a": "$F(\\omega) = F(\\omega^{2}) = \\left[(1 + \\omega)(1 + \\omega^{2}) \\cdot 2\\right]^{n} = 2^{n}$ and $F(1) = 2^{3n}$, so the count is $\\frac{2^{3n} + 2 \\cdot 2^{n}}{3}$. For $n = 3$ this is $176$."
+  },
+  {
+   "level": "Core",
+   "q": "In how many ways can you pay $20$ using coins of value $1$, $2$ and $5$?",
+   "a": "$29$: for $0, 1, 2, 3, 4$ fives, the rest gives $11, 8, 6, 3, 1$ choices.",
+   "hint": "Fix the number of fives first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that Cauchy-Davenport fails modulo $4$.",
+   "a": "$A = B = \\{0, 2\\}$ gives $A + B = \\{0, 2\\}$, of size $2 < \\min(4, 3) = 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $p$ be prime and $A, B \\subseteq \\mathbb{Z}_{p}$ with $|A| + |B| > p$. Prove that $A + B = \\mathbb{Z}_{p}$ without Cauchy-Davenport.",
+   "a": "For any $r$, the sets $A$ and $r - B$ both lie in $\\mathbb{Z}_{p}$ and have total size more than $p$, so they share an element $a = r - b$, giving $r = a + b$.",
+   "hint": "Pigeonhole on $A$ and $r - B$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Count the solutions of $x^{2} + y^{2} + z^{2} \\equiv 0 \\pmod{3}$ and check Chevalley-Warning.",
+   "a": "Squares mod $3$ are $0, 1$. Either all three squares are $0$ (one triple) or all are $1$ ($8$ triples). Total $9$, divisible by $3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $p$ be an odd prime and $a, b, c$ integers not divisible by $p$. Prove that $ax^{2} + by^{2} + cz^{2} \\equiv 0 \\pmod{p}$ has a solution with $(x, y, z) \\not\\equiv (0, 0, 0)$.",
+   "a": "The form has degree $2 < 3$ variables and the zero solution, so by Chevalley-Warning it has at least $p$ solutions, hence a nonzero one.",
+   "hint": "Chevalley-Warning."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that among any $5$ integers there are $3$ whose sum is divisible by $3$, and that $4$ integers do not suffice.",
+   "a": "This is Erdos-Ginzburg-Ziv with $p = 3$. (Directly: if all three residues appear, take one of each; otherwise by pigeonhole some residue appears $3$ times.) The four integers $0, 0, 1, 1$ have triple sums $1$ or $2$.",
+   "hint": "Pigeonhole on residues."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In the hyperplane covering proof, explain why the coefficient of $x_{1}x_{2}\\cdots x_{n}$ in $\\prod_{i=1}^{m}(\\langle a_{i}, x\\rangle - b_{i})$ is $0$ when $m < n$.",
+   "a": "That product has total degree at most $m < n$, so it contains no monomial of degree $n$. The only contribution to $x_{1}\\cdots x_{n}$ in $P$ is from $-c\\prod(x_{j} - 1)$, giving $-c$."
+  }
+ ]
+}

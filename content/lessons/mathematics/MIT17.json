@@ -1,0 +1,387 @@
+{
+ "unit": "MIT17",
+ "title": "IMO shortlist practice II: combinatorics and geometry",
+ "estimatedMinutes": 180,
+ "goals": [
+  "Count one quantity in two ways to get an equation or an inequality",
+  "Build pigeonhole boxes and invariants that fit the problem",
+  "Find winning and losing positions in a take-away game and prove the pattern",
+  "Prove concyclicity and equal lengths with angle chasing, power of a point and rotations",
+  "Give both a construction and a proof for every extremal answer",
+  "Name the key idea of each solution in one sentence"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This is the second practice unit. It covers the combinatorics (C) and geometry (G) sections of a shortlist-style set. You need the olympiad units on counting, graphs, invariants, the extremal principle, and all the geometry units, including the last three: combinatorial geometry, projective tools and coordinates.\n\nCombinatorics problems are the least predictable part of the IMO: there is no fixed toolbox, and a problem can look like nothing you have seen. Still, most solutions use one of a handful of ideas: count something in two ways, put objects into boxes, find a quantity that never changes, look at the biggest or smallest object, or work backwards from the end of a game. Geometry problems are the most predictable: angle chasing, cyclic quadrilaterals, power of a point and a few transformations solve a large share, with coordinates as a reliable backup.\n\nAs in the last unit, our problems are original but written in the shortlist spirit. Use them with a timer: $10$ minutes for Foundation, $20$ for Core, $40$ for Advanced, $60$ or more for Olympiad. Read the solution one step at a time and stop as soon as you can continue on your own.\n\nA first warm-up. Can $25$ people each shake hands with exactly $3$ others? Count handshake ends: each person contributes $3$, so the total is $75$. But each handshake has exactly $2$ ends, so the total must be even. Contradiction, so it is impossible. This is double counting in its simplest form: one quantity, two ways to count it, and the two answers must agree. The same idea, with more care, proves deep results such as the triangle bound for graphs later in this unit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In a group of $10$ people, each person belongs to exactly $3$ clubs and each club has exactly $5$ members. How many clubs are there?",
+     "answer": "6",
+     "hint": "Count pairs (person, club with that person in it) in two ways.",
+     "explain": "By people: $10 \\cdot 3 = 30$ pairs. By clubs: $5$ pairs per club. So there are $\\frac{30}{5} = 6$ clubs."
+    }
+   ]
+  },
+  {
+   "heading": "2. Combinatorics tools I: double counting and pigeonhole",
+   "body": "Double counting. Choose a set of pairs or configurations and count it once from each side. The handshake lemma counts (person, handshake) pairs. In a tournament, counting triples by their winner gives a formula for the number of cyclic triples. In graphs, counting (edge, endpoint) pairs gives $\\sum \\deg(v) = 2e$, and counting (edge, vertex adjacent to both ends) pairs counts triangles three times each.\n\nA typical inequality via double counting: if a graph on $n$ vertices has no triangle, then for every edge $uv$ the neighbourhoods of $u$ and $v$ are disjoint, so $\\deg u + \\deg v \\le n$. Summing over all edges, each vertex $v$ appears $\\deg v$ times, so $\\sum_{v} (\\deg v)^{2} \\le en$. By the inequality between the quadratic and arithmetic means, $\\sum (\\deg v)^{2} \\ge \\frac{(2e)^{2}}{n}$. So $\\frac{4e^{2}}{n} \\le en$ and $e \\le \\frac{n^{2}}{4}$. Any graph with more edges has a triangle (Mantel's theorem).\n\nPigeonhole. If more than $k$ objects go into $k$ boxes, some box has two. The whole art is designing the boxes. Example: among any $8$ integers, two have a sum or difference divisible by $12$. Boxes: residues modulo $12$ grouped as $\\{0\\}, \\{6\\}, \\{1, 11\\}, \\{2, 10\\}, \\{3, 9\\}, \\{4, 8\\}, \\{5, 7\\}$, which is $7$ boxes. Two integers in the same box have equal residues (difference divisible by $12$) or opposite residues (sum divisible by $12$). And $8$ is sharp: $0, 1, 2, 3, 4, 5, 6$ are $7$ integers with no such pair.\n\nThe two halves of an extremal answer. Whenever a problem asks for the smallest number with a property, you must show two things: the number works (the pigeonhole argument) and one less does not (the example). Students often forget the second half, which costs points.\n\nCommon slip: pigeonhole boxes that do not cover every possible object, or boxes where two objects in one box do not actually give what you need.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest $k$ such that any $k$ numbers chosen from $1, 2, \\dots, 30$ must contain two with sum $31$?",
+     "answer": "16",
+     "hint": "Pair $1$ with $30$, $2$ with $29$, and so on.",
+     "explain": "There are $15$ pairs with sum $31$; any $16$ numbers put two in one pair. The $15$ numbers $1, \\dots, 15$ contain no such pair, so $15$ is not enough."
+    },
+    {
+     "type": "mcq",
+     "q": "A graph has $10$ vertices and $26$ edges. What can you conclude?",
+     "choices": [
+      "It must contain a triangle",
+      "It must be connected",
+      "It must contain a cycle of length $4$ but maybe no triangle",
+      "Nothing"
+     ],
+     "answer": 0,
+     "explain": "Mantel's theorem: a triangle-free graph on $10$ vertices has at most $\\frac{10^{2}}{4} = 25$ edges, so $26$ edges force a triangle. Connectedness is not forced: for example, a complete graph on $8$ vertices has $28$ edges, and $26$ of them plus two isolated vertices is a disconnected graph."
+    }
+   ]
+  },
+  {
+   "heading": "3. Combinatorics tools II: invariants and games",
+   "body": "Invariants. When a process changes a configuration step by step, look for a quantity that never changes (an invariant) or always moves one way (a monovariant). Parity and residues are the most common invariants. Example: the numbers $1, 2, \\dots, 10$ are on a board. A move erases two numbers $a, b$ and writes $|a - b|$. After nine moves one number is left. It must be odd, because $a + b$ and $|a - b|$ have the same parity, so the parity of the total sum never changes, and the starting sum is $55$, which is odd.\n\nColourings are invariants too. Remove the two cells $(1, 1)$ and $(1, 3)$ from a $6 \\times 6$ board. Colour like a chessboard: a cell $(r, c)$ is black when $r + c$ is even. Both removed cells are black, so $16$ black and $18$ white cells remain. Each domino covers one cell of each colour, so a tiling would need equal numbers. No tiling exists.\n\nGames. In a finite game where the last player to move wins, call a position losing if the player to move loses with best play. The rules: a position is losing exactly when every move leads to a winning position, and winning when some move leads to a losing position. Compute small cases, guess the pattern, then prove it by checking both rules.\n\nExample. From a pile of $n$ stones, players alternately remove any power of $2$ ($1, 2, 4, 8, \\dots$) stones; whoever takes the last stone wins. Small cases give losing positions $0, 3, 6, 9, \\dots$. Proof: a power of $2$ is never divisible by $3$, so from a multiple of $3$ every move leads to a non-multiple; from a non-multiple of $3$, removing $1$ or $2$ stones (both powers of $2$) reaches a multiple of $3$. So the second player wins exactly when $3 \\mid n$.\n\nHow to remember: \"losing positions are closed under no moves; winning positions can reach a losing one\". Common slip: proving only one of the two rules, which does not establish the pattern.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Stones: a move removes $1$, $3$ or $4$ stones, and taking the last stone wins. Starting from $9$ stones, the player to move loses with best play. What is the next losing position after $9$?",
+     "answer": "14",
+     "hint": "Losing positions start $0, 2, 7, 9$; the pattern repeats with period $7$.",
+     "explain": "Working upwards: losing positions are $0, 2, 7, 9, 14, 16, \\dots$, i.e. $n \\equiv 0$ or $2 \\pmod{7}$. After $9$ comes $14$."
+    },
+    {
+     "type": "reveal",
+     "title": "Parity on the board",
+     "prompt": "The numbers $1, \\dots, 10$ are on a board. A move replaces two numbers $a, b$ by $|a - b|$. Can the final number be $0$?",
+     "steps": [
+      "Look for an invariant: compare $a + b$ with $|a - b|$.",
+      "They differ by $2\\min(a, b)$, an even number, so the parity of the total sum is unchanged.",
+      "The starting sum is $1 + \\dots + 10 = 55$, which is odd.",
+      "So the final number is odd and cannot be $0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Combinatorics tools III: extremal problems and constructions",
+   "body": "Many shortlist combinatorics problems ask for a maximum or minimum. The answer always has two halves: a bound (no configuration does better) and a construction (some configuration achieves it).\n\nBounds from disjoint pieces. On a $7 \\times 7$ board, what is the least number of marked cells so that every $2 \\times 2$ square contains a mark? The nine $2 \\times 2$ squares with top-left corners at rows and columns $1, 3, 5$ are disjoint, and each needs its own mark, so at least $9$ marks. Construction: mark the cells whose row and column are both even, $(2, 2), (2, 4), \\dots, (6, 6)$: that is $9$ cells, and every $2 \\times 2$ square covers two consecutive rows and two consecutive columns, which always include an even row and an even column. So the answer is $9$.\n\nBounds from counting. In a tournament on $7$ players (each pair plays once, no draws), how many cyclic triples ($A$ beats $B$, $B$ beats $C$, $C$ beats $A$) can there be at most? A non-cyclic triple has exactly one player who beats both others. So the number of non-cyclic triples is $\\sum \\binom{w_{i}}{2}$, where $w_{i}$ is the number of wins of player $i$. Since $\\sum w_{i} = \\binom{7}{2} = 21$ and $\\binom{w}{2}$ is convex, the sum is smallest when all $w_{i} = 3$, giving $7 \\cdot 3 = 21$. So there are at most $35 - 21 = 14$ cyclic triples. Construction: seat the players in a circle and let each beat the next three clockwise; then everyone has $3$ wins and the count is exactly $14$.\n\nBounds from smoothing. When a quantity like $\\sum \\binom{w_{i}}{2}$ is convex, moving two values closer together (one up, one down by $1$) never increases it. Repeat until all values are as equal as possible. This is the extremal principle applied to the whole configuration.\n\nCommon slip: proving the bound and announcing the answer without a construction, or giving a construction without checking that it really meets every condition (for example that each player's wins add up correctly).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In a tournament with $9$ players (no draws), what is the largest possible number of cyclic triples?",
+     "answer": "30",
+     "hint": "$\\binom{9}{3} = 84$ triples; non-cyclic ones number $\\sum \\binom{w_{i}}{2}$ with $\\sum w_{i} = 36$.",
+     "explain": "The sum is smallest when every $w_{i} = 4$: $9 \\cdot 6 = 54$. So at most $84 - 54 = 30$ cyclic triples, achieved when each player beats the next four around a circle."
+    }
+   ]
+  },
+  {
+   "heading": "5. Geometry tools I: angles, cyclic quadrilaterals and power of a point",
+   "body": "Angle chasing. Mark every angle you know, express the others in terms of the triangle's angles $A, B, C$, and look for equal angles that reveal cyclic quadrilaterals. The facts you use constantly: angles in the same segment are equal; opposite angles of a cyclic quadrilateral add to $180°$; the tangent-chord angle equals the inscribed angle on the other side; the central angle is twice the inscribed angle.\n\nTwo standard angles in an acute triangle: with $H$ the orthocentre and $O$ the circumcentre, $\\angle BHC = 180° - A$ and $\\angle BOC = 2A$. Example: if $A = 60°$, both equal $120°$, and $H$, $O$ are on the same side of $BC$, so $B$, $O$, $H$, $C$ lie on one circle. A two-line angle chase proves a concyclicity that is far from obvious in a picture.\n\nPower of a point. For a point $P$ and a circle with centre $O$ and radius $r$, every line through $P$ meeting the circle at $X$ and $Y$ has $PX \\cdot PY = |OP^{2} - r^{2}|$, the same for all lines. Inside the circle: two chords $AB$ and $CD$ through $P$ give $PA \\cdot PB = PC \\cdot PD$. Outside: a tangent $PT$ and a secant $PXY$ give $PT^{2} = PX \\cdot PY$.\n\nNumbers. Chords $AB$ and $CD$ cross at $P$ with $PA = 3$, $PB = 8$, $PC = 4$: then $PD = \\frac{24}{4} = 6$. A tangent from $P$ has length $6$ and a secant from $P$ meets the circle at distances $4$ and $x$: then $36 = 4x$, $x = 9$, and the chord inside the circle has length $5$.\n\nConverse use. If $PA \\cdot PB = PC \\cdot PD$ with $A, B$ on one line through $P$ and $C, D$ on another (and $P$ on the same side or between in both cases), then $A, B, C, D$ are concyclic. This is a quick way to prove concyclicity from lengths.\n\nCommon slip: in angle chasing, assuming a configuration (a point inside a triangle, two points on the same side of a line) that the problem does not guarantee. State the configuration or use directed angles.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two chords $AB$ and $CD$ of a circle cross at $P$, with $PA = 3$, $PB = 8$ and $PC = 4$. Find $PD$.",
+     "answer": "6",
+     "hint": "$PA \\cdot PB = PC \\cdot PD$.",
+     "explain": "$3 \\cdot 8 = 4 \\cdot PD$ gives $PD = 6$."
+    },
+    {
+     "type": "mcq",
+     "q": "In an acute triangle with $\\angle A = 60°$, $H$ is the orthocentre and $O$ the circumcentre. Which statement is true?",
+     "choices": [
+      "$\\angle BHC = 60°$",
+      "$B$, $H$, $O$, $C$ are concyclic",
+      "$H = O$",
+      "$\\angle BOC = 60°$"
+     ],
+     "answer": 1,
+     "explain": "$\\angle BHC = 180° - 60° = 120°$ and $\\angle BOC = 2 \\cdot 60° = 120°$, with $H$ and $O$ on the same side of $BC$, so the four points are concyclic. $H = O$ only for an equilateral triangle."
+    }
+   ]
+  },
+  {
+   "heading": "6. Geometry tools II: radical axes and rotations",
+   "body": "Radical axis. For two circles, the points with equal power with respect to both form a line, the radical axis, perpendicular to the line of centres. If the circles meet, it is the line through their two common points. In coordinates you get it by subtracting the two circle equations. Example: $x^{2} + y^{2} = 25$ and $(x - 6)^{2} + y^{2} = 13$. Subtracting, $0 = 12x - 36 - 25 + 13$, so $x = 4$; the circles meet at $(4, 3)$ and $(4, -3)$.\n\nRadical centre. For three circles with non-collinear centres, the three radical axes meet at one point: a point with equal power to circles 1 and 2, and to circles 2 and 3, has equal power to circles 1 and 3. Consequence: if three circles meet pairwise, their three common chords are concurrent. This is one of the most used concurrency tools in olympiad geometry.\n\nRotations. A rotation keeps lengths and turns every segment through the same angle. If a rotation about $A$ by $90°$ sends $B$ to $D$ and $E$ to $G$, then it sends segment $BE$ to segment $DG$, so $BE = DG$ and $BE \\perp DG$. This is how you handle two squares or two equilateral triangles sharing a vertex.\n\nSpiral similarity. More generally, a rotation combined with a scaling about the same centre is a spiral similarity. If segments $AB$ and $CD$ are not parallel, there is a unique spiral similarity sending $A \\to C$ and $B \\to D$, and its centre is the second intersection of the circles $ABX$ and $CDX$ where $X = AC \\cap BD$. You do not need to memorise this to start, but recognise the pattern: two similar triangles sharing a vertex suggest a spiral similarity, and then a second pair of similar triangles comes for free.\n\nCommon slip: using a rotation in the wrong direction. With complex numbers or a sketch, check that the rotation really sends $B$ to $D$, not to the reflection of $D$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two squares sharing a vertex",
+     "prompt": "Squares $ABCD$ and $AEFG$ both run anticlockwise and share the vertex $A$. Prove $BE = DG$ and $BE \\perp DG$.",
+     "steps": [
+      "In an anticlockwise square $ABCD$, the side $AD$ is $AB$ turned through $90°$ anticlockwise about $A$. So the rotation $\\rho$ about $A$ by $90°$ sends $B \\to D$.",
+      "In the same way $\\rho$ sends $E \\to G$.",
+      "So $\\rho$ sends segment $BE$ to segment $DG$.",
+      "Rotations preserve length and turn every line by the rotation angle: $BE = DG$ and $BE \\perp DG$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Circles $x^{2} + y^{2} = 16$ and $(x - 5)^{2} + y^{2} = 9$ meet at two points. What is the length of their common chord?",
+     "answer": "4.8",
+     "hint": "Subtract the equations to find the line $x = 3.2$, then find $y$.",
+     "explain": "Subtracting: $10x - 25 = 7$, so $x = 3.2$ and $y^{2} = 16 - 10.24 = 5.76$, $y = \\pm 2.4$. The chord has length $4.8$.",
+     "accept": [
+      "24/5"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "7. Geometry tools III: lengths and the incentre lemma",
+   "body": "Lengths in triangles come from three sources: the law of sines $a = 2R\\sin A$, the law of cosines, and the tangent lengths $s - a$, $s - b$, $s - c$ from the vertices to the incircle. A combination of these solves most computational geometry.\n\nThe incentre lemma. Let the bisector of angle $A$ meet the circumcircle of $ABC$ again at $M$. Then $MB = MC = MI$, where $I$ is the incentre (and also $= MI_{A}$ for the excentre opposite $A$). Proof: $M$ is the midpoint of arc $BC$, so $MB = MC$. For $MI$, chase angles in triangle $MBI$: $\\angle MBI = \\angle MBC + \\angle CBI = \\frac{A}{2} + \\frac{B}{2}$ (since $\\angle MBC = \\angle MAC = \\frac{A}{2}$), and $\\angle MIB$ is an exterior angle of triangle $ABI$, equal to $\\frac{A}{2} + \\frac{B}{2}$. So triangle $MBI$ is isosceles with $MB = MI$.\n\nSo $M$ is the centre of the circle through $B$, $I$, $C$. This lemma appears in a large share of olympiad problems involving the incentre, often hidden.\n\nNumbers. Since $\\angle BAM = \\frac{A}{2}$ subtends chord $MB$, the law of sines gives $MB = 2R\\sin\\frac{A}{2}$, and with $a = 2R\\sin A = 4R\\sin\\frac{A}{2}\\cos\\frac{A}{2}$ this becomes $MB = \\frac{a}{2\\cos(A/2)}$. For a triangle with $BC = 8$ and $A = 60°$: $MI = \\frac{8}{2\\cos 30°} = \\frac{8}{\\sqrt{3}} = \\frac{8\\sqrt{3}}{3} \\approx 4.62$.\n\nThe $13, 14, 15$ triangle is a favourite for checking: with $a = 14$, $b = 15$, $c = 13$, $\\cos A = \\frac{15^{2} + 13^{2} - 14^{2}}{2 \\cdot 15 \\cdot 13} = \\frac{33}{65}$, so $\\cos^{2}\\frac{A}{2} = \\frac{1 + \\cos A}{2} = \\frac{49}{65}$ and $MI = \\frac{14}{2 \\cdot 7/\\sqrt{65}} = \\sqrt{65}$. Coordinates confirm it: with $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$, the point $M$ is $(7, -4)$ and $MB = \\sqrt{49 + 16} = \\sqrt{65}$.\n\nCommon slip: writing $\\angle MBC = \\frac{B}{2}$ instead of $\\frac{A}{2}$; the angle at $B$ subtending arc $MC$ equals the angle at $A$ subtending the same arc.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $BC = 8$ and $\\angle A = 60°$. The bisector from $A$ meets the circumcircle again at $M$. Find $MI$ to two decimal places.",
+     "answer": "4.62",
+     "hint": "$MI = MB = \\frac{a}{2\\cos(A/2)}$.",
+     "explain": "$\\frac{8}{2\\cos 30°} = \\frac{8}{\\sqrt{3}} \\approx 4.62$.",
+     "accept": [
+      "8/sqrt(3)"
+     ],
+     "tol": 0.01
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: attacking combinatorics and geometry",
+   "body": "Combinatorics routine. First, play: draw small cases ($n = 1, 2, 3, 4$), find the answer for each and guess the general pattern. Many students lose an hour trying to prove a wrong guess, so compute at least four cases. Second, classify the problem: is it about an extreme value (bound plus construction), a process (invariant or monovariant), existence (pigeonhole, probabilistic or extremal choice), or a game (losing positions, strategy stealing, pairing)? Third, look for the right object to count twice or to choose extremally. Fourth, write the solution in two clearly separated parts when there is a bound and a construction.\n\nGeometry routine. Draw a large, accurate figure with a compass and ruler; an inaccurate figure suggests false facts. Mark all equal angles and look for cyclic quadrilaterals. Identify standard configurations: the incentre lemma, the orthocentre reflections, harmonic bundles from the projective unit, two circles with their radical axis. If after twenty minutes no synthetic route appears, decide whether complex numbers (one main circle) or barycentrics (a triangle with cevians) fit, and compute.\n\nLevel guide. Our Foundation and Core problems are like C1, G1 or easier national olympiad problems. Advanced problems are like C2 to C4 and G2 to G4. Olympiad problems are like C4 to C6 and G4 to G6 in spirit, though shorter. At the real IMO, combinatorics problems 3 and 6 are often the hardest on the paper, because they need a new idea rather than a known tool.\n\nWriting. In combinatorics, define every object precisely before using it (\"call a triple cyclic if...\"), and make the counting explicit (\"we count pairs $(v, T)$ where...\"). In geometry, state the configuration you assume and why it holds, cite named theorems, and in a computation explain what each equation means geometrically. In both, end with a sentence that answers exactly the question asked.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A problem asks for the minimum number of marked cells on a board so that every $2 \\times 2$ square contains a mark. A complete solution must contain:",
+     "choices": [
+      "Only a marking that works",
+      "Only a proof that fewer marks fail",
+      "Both a marking that works and a proof that fewer marks fail",
+      "A computer search"
+     ],
+     "answer": 2,
+     "explain": "An extremal answer needs a construction (the value is achievable) and a bound (nothing smaller works). Either half alone proves nothing about the minimum."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Giving the bound in an extremal problem without a construction, or a construction without the bound.",
+  "Proving only one of the two rules (no move to a losing position; some move to a losing position) for a guessed game pattern.",
+  "Pigeonhole boxes that do not cover every object, or where two objects in one box do not give the required property.",
+  "Angle chasing from a figure whose configuration the problem does not guarantee.",
+  "Rotating in the wrong direction when using a rotation between two squares or equilateral triangles.",
+  "Guessing a combinatorial pattern from too few small cases."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Can $25$ people each shake hands with exactly $3$ of the others? Key idea: double counting (handshake lemma).",
+   "solution": "Count pairs (person, handshake that person took part in). Counting by people gives $25 \\cdot 3 = 75$. Counting by handshakes gives $2$ per handshake, an even number. Since $75$ is odd, this is impossible. Key idea: the sum of all degrees in a graph is twice the number of edges, so it is even.",
+   "steps": [
+    "Model as a graph: people are vertices, handshakes are edges.",
+    "Sum of degrees $= 75$.",
+    "Sum of degrees $= 2 \\times$ (number of edges), even.",
+    "Contradiction."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "From a point $P$ outside a circle, a tangent touches the circle at $T$ with $PT = 6$. A line through $P$ meets the circle at $B$ and $C$ with $PB = 4$. Find $BC$. Key idea: power of a point.",
+   "solution": "Power of a point gives $PT^{2} = PB \\cdot PC$, so $36 = 4 \\cdot PC$ and $PC = 9$. Since $B$ lies between $P$ and $C$, $BC = PC - PB = 5$.",
+   "steps": [
+    "Recall $PT^{2} = PB \\cdot PC$ for a tangent and a secant from $P$.",
+    "$PC = \\frac{36}{4} = 9$.",
+    "$B$ is between $P$ and $C$.",
+    "$BC = 9 - 4 = 5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that among any $8$ integers there are two whose sum or difference is divisible by $12$, and that $7$ integers are not always enough. Key idea: pigeonhole with paired residues.",
+   "solution": "Group the residues modulo $12$ into the $7$ boxes $\\{0\\}, \\{6\\}, \\{1, 11\\}, \\{2, 10\\}, \\{3, 9\\}, \\{4, 8\\}, \\{5, 7\\}$. With $8$ integers, two land in one box. If they have the same residue, their difference is divisible by $12$; if they have residues $r$ and $12 - r$, their sum is. For sharpness, the $7$ integers $0, 1, 2, 3, 4, 5, 6$ have all pairwise sums between $1$ and $11$ and all differences between $1$ and $6$, none divisible by $12$.",
+   "steps": [
+    "Pair each residue with its negative.",
+    "Count the boxes: $7$.",
+    "Eight integers force two in a box.",
+    "Same box gives a sum or difference divisible by $12$.",
+    "Example with $7$ integers for sharpness."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "The numbers $1, 2, \\dots, 10$ are written on a board. A move erases two numbers $a$, $b$ and writes $|a - b|$. Prove the last number is odd. Key idea: a parity invariant.",
+   "solution": "$a + b - |a - b| = 2\\min(a, b)$ is even, so each move keeps the parity of the sum of all numbers on the board. The initial sum is $55$, odd. After nine moves only one number remains, and it equals the sum, so it is odd.",
+   "steps": [
+    "Find a quantity unchanged by each move: the parity of the sum.",
+    "Check: $a + b$ and $|a - b|$ have the same parity.",
+    "Initial sum $55$ is odd.",
+    "The final number is the final sum."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In an acute triangle $ABC$ with $\\angle A = 60°$, $H$ is the orthocentre and $O$ the circumcentre. Prove that $B$, $H$, $O$, $C$ lie on one circle. Key idea: compare $\\angle BHC$ and $\\angle BOC$.",
+   "solution": "Let $BE$ and $CF$ be altitudes. In quadrilateral $AFHE$, the angles at $E$ and $F$ are $90°$, so $\\angle FHE = 180° - A$, and $\\angle BHC = \\angle FHE = 120°$ (vertical angles). The central angle $\\angle BOC = 2A = 120°$. In an acute triangle both $H$ and $O$ are inside the triangle, hence on the same side of $BC$, and they see $BC$ under the same angle. So $B$, $H$, $O$, $C$ are concyclic.",
+   "steps": [
+    "Compute $\\angle BHC = 180° - A$ from the quadrilateral of altitudes.",
+    "Compute $\\angle BOC = 2A$.",
+    "Both are $120°$.",
+    "Same side of $BC$, equal angles: concyclic."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Seven players play a round-robin tournament without draws. Find the largest possible number of cyclic triples. Key idea: count non-cyclic triples by their winner, then smooth.",
+   "solution": "There are $\\binom{7}{3} = 35$ triples. A triple is non-cyclic exactly when one of its players beats the other two, and then that player is unique. So the number of non-cyclic triples is $\\sum_{i} \\binom{w_{i}}{2}$, where $w_{i}$ counts the wins of player $i$, and $\\sum w_{i} = 21$. If two players had $w_{i} \\ge w_{j} + 2$, replacing them by $w_{i} - 1$, $w_{j} + 1$ would lower $\\binom{w_{i}}{2} + \\binom{w_{j}}{2}$ by $w_{i} - w_{j} - 1 > 0$; so the minimum of the sum (over all integer sequences with sum $21$) is at $w_{i} = 3$ for all $i$, giving $21$. Hence at most $35 - 21 = 14$ cyclic triples. Construction: each player beats the next three players clockwise around a circle; everyone has $3$ wins, so exactly $14$ triples are cyclic.",
+   "steps": [
+    "Classify triples: cyclic or with a unique winner.",
+    "Non-cyclic triples $= \\sum \\binom{w_{i}}{2}$.",
+    "Minimise with $\\sum w_{i} = 21$ by smoothing: all $w_{i} = 3$.",
+    "Bound: $35 - 21 = 14$.",
+    "Circular construction attains it."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Squares $ABDE$ and $ACFG$ are erected outwards on sides $AB$ and $AC$ of triangle $ABC$. Prove that $BG = CE$ and $BG \\perp CE$. Key idea: a $90°$ rotation about $A$.",
+   "solution": "Suppose $ABC$ is anticlockwise. The outward square on $AB$ puts $E$ with $AE = AB$ and $AE$ obtained from $AB$ by turning $90°$ clockwise about $A$; similarly $G$ comes from $C$ by turning $90°$ anticlockwise about $A$. Consider the rotation $\\rho$ about $A$ by $90°$ anticlockwise. It sends $E \\to B$ and $C \\to G$. So it sends segment $EC$ to segment $BG$. Rotations keep lengths and turn lines by the angle of rotation, so $BG = CE$ and $BG \\perp CE$.",
+   "steps": [
+    "Fix orientation: $ABC$ anticlockwise.",
+    "Identify where the outward squares put $E$ and $G$.",
+    "The $90°$ rotation about $A$ sends $E \\to B$ and $C \\to G$.",
+    "Conclude equal length and perpendicular."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "From a pile of $n$ stones two players alternately remove a power of $2$ (that is $1, 2, 4, 8, \\dots$ stones). Whoever takes the last stone wins. For which $n$ does the second player win? Key idea: losing positions modulo $3$.",
+   "solution": "Claim: the losing positions are the multiples of $3$. Rule 1 (no move from a losing position to a losing position): powers of $2$ are never divisible by $3$, so from a multiple of $3$ every move gives a non-multiple. Rule 2 (from a winning position there is a move to a losing one): if $n \\equiv 1 \\pmod{3}$ remove $1$ stone, if $n \\equiv 2$ remove $2$, reaching a multiple of $3$. Position $0$ is losing (the player to move has no move and the opponent took the last stone). So the second player wins exactly when $3 \\mid n$.",
+   "steps": [
+    "Compute small cases: losing positions $0, 3, 6, 9$.",
+    "Guess: multiples of $3$.",
+    "Check that no power of $2$ is divisible by $3$.",
+    "Check that $1$ or $2$ reaches a multiple of $3$ from elsewhere.",
+    "Conclude."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "The $15$ edges of a complete graph on $6$ vertices are coloured red or blue. Prove that there are at least $2$ monochromatic triangles. Key idea: count two-coloured angles.",
+   "solution": "Call a pair of edges at a common vertex with different colours a mixed angle. A vertex with $r$ red and $5 - r$ blue edges is the tip of $r(5 - r) \\le 6$ mixed angles, so there are at most $6 \\cdot 6 = 36$ mixed angles. A triangle that is not monochromatic has two edges of one colour and one of the other, so exactly $2$ of its angles are mixed; a monochromatic triangle has none. Each mixed angle lies in exactly one triangle. So the number of non-monochromatic triangles is at most $\\frac{36}{2} = 18$, and the number of monochromatic triangles is at least $\\binom{6}{3} - 18 = 20 - 18 = 2$. (A computer check over all $2^{15}$ colourings confirms that $2$ is attained.)",
+   "steps": [
+    "Define mixed angles at a vertex.",
+    "Each vertex has at most $r(5 - r) \\le 6$ of them: total at most $36$.",
+    "A non-monochromatic triangle contains exactly $2$ mixed angles.",
+    "So at most $18$ non-monochromatic triangles.",
+    "At least $20 - 18 = 2$ monochromatic ones."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In triangle $ABC$, $AB = 13$, $BC = 14$, $CA = 15$. The bisector of angle $A$ meets the circumcircle again at $M$, and $I$ is the incentre. Find $MI$. Key idea: the incentre lemma $MB = MC = MI$.",
+   "solution": "By the incentre lemma, $MI = MB$. The angle $\\angle BAM = \\frac{A}{2}$ subtends chord $MB$, so $MB = 2R\\sin\\frac{A}{2}$, and $a = 2R\\sin A$ gives $MB = \\frac{a}{2\\cos(A/2)}$. Here $\\cos A = \\frac{15^{2} + 13^{2} - 14^{2}}{2 \\cdot 15 \\cdot 13} = \\frac{198}{390} = \\frac{33}{65}$, so $\\cos^{2}\\frac{A}{2} = \\frac{1 + 33/65}{2} = \\frac{49}{65}$ and $\\cos\\frac{A}{2} = \\frac{7}{\\sqrt{65}}$. Thus $MI = \\frac{14}{2 \\cdot 7/\\sqrt{65}} = \\sqrt{65}$. Coordinate check: $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$ gives $I = (6, 4)$, $M = (7, -4)$ and $MI = \\sqrt{1 + 64} = \\sqrt{65}$.",
+   "steps": [
+    "Use the incentre lemma: $MI = MB$.",
+    "Express $MB = \\frac{a}{2\\cos(A/2)}$.",
+    "Compute $\\cos A = \\frac{33}{65}$ by the law of cosines.",
+    "Half-angle: $\\cos\\frac{A}{2} = \\frac{7}{\\sqrt{65}}$.",
+    "$MI = \\sqrt{65}$; confirm with coordinates."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Chords $AB$ and $CD$ of a circle cross at $P$ with $PA = 3$, $PB = 8$, $PC = 4$. Find $PD$ and the length of chord $CD$.",
+   "a": "$PA \\cdot PB = PC \\cdot PD$ gives $PD = 6$, so $CD = 4 + 6 = 10$. Key idea: power of a point."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many diagonals does a convex $12$-gon have?",
+   "a": "Each vertex joins to $12 - 3 = 9$ non-adjacent vertices; each diagonal is counted from both ends, so there are $\\frac{12 \\cdot 9}{2} = 54$. Key idea: double counting endpoints.",
+   "hint": "Count (vertex, diagonal at that vertex) pairs."
+  },
+  {
+   "level": "Foundation",
+   "q": "The cells $(1, 1)$ and $(1, 3)$ are removed from a $6 \\times 6$ board. Can the rest be tiled by $1 \\times 2$ dominoes?",
+   "a": "No. Colour cell $(r, c)$ black when $r + c$ is even. Both removed cells are black, leaving $16$ black and $18$ white cells, but every domino covers one of each colour. Key idea: a colouring invariant.",
+   "hint": "Chessboard colouring."
+  },
+  {
+   "level": "Core",
+   "q": "What is the least $k$ such that any $k$ numbers from $1, 2, \\dots, 30$ include two with sum $31$? Prove your answer.",
+   "a": "$16$. The $15$ pairs $\\{1, 30\\}, \\{2, 29\\}, \\dots, \\{15, 16\\}$ are boxes; $16$ numbers put two in one pair. The set $\\{1, \\dots, 15\\}$ has $15$ numbers and no pair with sum $31$. Key idea: pigeonhole plus a sharp example.",
+   "hint": "Pair numbers with sum $31$."
+  },
+  {
+   "level": "Core",
+   "q": "A cyclic quadrilateral $ABCD$ has $\\angle ABD = 35°$ and $\\angle ADB = 40°$. Find $\\angle BCD$.",
+   "a": "In triangle $ABD$, $\\angle BAD = 180° - 35° - 40° = 105°$. Opposite angles of a cyclic quadrilateral add to $180°$, so $\\angle BCD = 75°$. Key idea: cyclic quadrilateral angle sum.",
+   "hint": "Find $\\angle BAD$ first."
+  },
+  {
+   "level": "Core",
+   "q": "Find the common chord of the circles $x^{2} + y^{2} = 16$ and $(x - 5)^{2} + y^{2} = 9$ and its length.",
+   "a": "Subtracting the equations gives the radical axis $x = 3.2$. Then $y^{2} = 16 - 10.24 = 5.76$, $y = \\pm 2.4$. The chord joins $(3.2, 2.4)$ and $(3.2, -2.4)$, length $4.8$. Key idea: radical axis by subtraction.",
+   "hint": "Subtract the circle equations."
+  },
+  {
+   "level": "Core",
+   "q": "Each of $10$ people is in exactly $3$ clubs and each club has $5$ members. How many clubs are there?",
+   "a": "Pairs (person, club containing the person): $10 \\cdot 3 = 30$ counted by people, $5c$ counted by clubs. So $c = 6$. Key idea: double counting."
+  },
+  {
+   "level": "Advanced",
+   "q": "A graph on $10$ vertices has $26$ edges. Prove it contains a triangle.",
+   "a": "Suppose not. For each edge $uv$ the neighbourhoods of $u$ and $v$ are disjoint, so $\\deg u + \\deg v \\le 10$. Summing over edges, $\\sum_{v} (\\deg v)^{2} \\le 10e$. By QM-AM, $\\sum (\\deg v)^{2} \\ge \\frac{(2e)^{2}}{10}$. So $\\frac{4e^{2}}{10} \\le 10e$, i.e. $e \\le 25$, contradicting $e = 26$. Key idea: double count over edges (Mantel).",
+   "hint": "In a triangle-free graph, adjacent vertices share no neighbour."
+  },
+  {
+   "level": "Advanced",
+   "q": "From a pile of stones, players alternately remove $1$, $3$ or $4$ stones; taking the last stone wins. Find all $n$ for which the second player wins.",
+   "a": "Losing positions are $n \\equiv 0$ or $2 \\pmod{7}$. Check rule 1: from $0$ or $2$ modulo $7$, moves of $1, 3, 4$ lead to residues $6, 4, 3$ or $1, 6, 5$, none of them $0$ or $2$. Rule 2: from residue $1$ remove $1$; from $3$ remove $3$; from $4$ remove $4$; from $5$ remove $3$ (to $2$); from $6$ remove $4$ (to $2$). So the second player wins iff $n \\equiv 0, 2 \\pmod{7}$. Key idea: compute small positions, find the period, verify both rules.",
+   "hint": "Compute positions $0$ to $14$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the least number of marked cells on a $7 \\times 7$ board such that every $2 \\times 2$ square contains a marked cell.",
+   "a": "$9$. Bound: the nine $2 \\times 2$ squares with top-left corners in rows and columns $1, 3, 5$ are disjoint and each needs a mark. Construction: mark the $9$ cells with both coordinates even; any $2 \\times 2$ square spans two consecutive rows and columns, which contain an even row and an even column. Key idea: disjoint pieces for the bound, a lattice for the construction.",
+   "hint": "Find nine disjoint $2 \\times 2$ squares."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that in a triangle with $\\angle A = 60°$, the distance from $A$ to the orthocentre equals the circumradius.",
+   "a": "Put the circumcentre at the origin, so $|A| = |B| = |C| = R$ and $H = A + B + C$ (as vectors). Then $AH = |B + C|$. The angle $\\angle BOC = 2A = 120°$, and for two vectors of length $R$ at angle $120°$, $|B + C|^{2} = 2R^{2} + 2R^{2}\\cos 120° = R^{2}$. So $AH = R$. Key idea: vector form of the orthocentre (or the formula $AH = 2R|\\cos A|$).",
+   "hint": "Use $H = A + B + C$ with $O$ at the origin."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In a tournament of $9$ players without draws, find the maximum number of cyclic triples.",
+   "a": "Non-cyclic triples number $\\sum \\binom{w_{i}}{2}$ with $\\sum w_{i} = 36$; by smoothing the minimum is at all $w_{i} = 4$, giving $9 \\cdot 6 = 54$. So at most $\\binom{9}{3} - 54 = 84 - 54 = 30$ cyclic triples, attained when each player beats the next four around a circle. Key idea: count non-cyclic triples by winner.",
+   "hint": "Copy the method of the worked example."
+  },
+  {
+   "level": "Olympiad",
+   "q": "The edges of a complete graph on $7$ vertices are coloured red and blue. Prove that there are at least $4$ monochromatic triangles.",
+   "a": "A vertex with $r$ red and $6 - r$ blue edges is the tip of $r(6 - r) \\le 9$ mixed angles, so there are at most $63$. Each non-monochromatic triangle has exactly $2$ mixed angles, so there are at most $\\lfloor 63/2 \\rfloor = 31$ such triangles. Hence at least $\\binom{7}{3} - 31 = 35 - 31 = 4$ monochromatic triangles. (A computer search over all $2^{21}$ colourings shows $4$ is attained.) Key idea: count mixed angles.",
+   "hint": "Each vertex has degree $6$; maximise $r(6 - r)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In triangle $ABC$, $BC = 8$ and $\\angle A = 60°$. The bisector from $A$ meets the circumcircle again at $M$. Prove that $M$ is the centre of the circle through $B$, $I$, $C$ and find its radius.",
+   "a": "By the incentre lemma, $MB = MC = MI$, so $M$ is the centre of circle $BIC$. The radius is $MB = \\frac{a}{2\\cos(A/2)} = \\frac{8}{2\\cos 30°} = \\frac{8}{\\sqrt{3}} = \\frac{8\\sqrt{3}}{3} \\approx 4.62$. Key idea: angle chase $\\angle MBI = \\angle MIB = \\frac{A + B}{2}$.",
+   "hint": "Show triangle $MBI$ is isosceles by angle chasing."
+  }
+ ]
+}
