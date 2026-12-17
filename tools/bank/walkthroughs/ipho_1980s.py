@@ -212,3 +212,20 @@ q("OFF-IPHO-1989-T3",
    "(b) Resolution is limited by the de Broglie wavelength λ = h/p; protons have 35 times the momentum, so their wavelength is 35 times shorter."],
   "The electron here is relativistic (speed 0.87c), the proton is not (speed about 0.033c), which is why the ratio is √(1224) and not simply √1836 ✓.",
   "Using p = √(2mE) for the electron. At 511 keV the electron is relativistic, and that formula would give the wrong ratio (about 43 instead of 35).")
+
+q("OFF-IPHO-1987-T1",
+  "Moist air flows over a mountain range without exchanging heat with its surroundings (adiabatically). Stations M0 (foot, windward side) and M3 (foot, far side) both measure 100 kPa; station M2 on the ridge measures 70 kPa. "
+  "At M0 the air is at 20 °C. Rising air starts forming clouds at 84.5 kPa (station M1). Each square metre of ground has 2000 kg of air above it moving up the slope, and this air takes 1500 s to reach the ridge; on the way it rains out 2.45 g of water per kg of air. "
+  "Treat air as an ideal gas with γ = 1.4, molar mass 29 g/mol, cp = 1005 J/(kg K); latent heat of water 2.5 × 10⁶ J/kg.\n"
+  "(a) Find the temperature T1 at the cloud base.\n(b) Find the height of the cloud base above M0, assuming the air density falls linearly with height.\n"
+  "(c) Find the temperature T2 at the ridge.\n(d) How much rain (in mm) falls in 3 hours, spread evenly between M1 and M2?\n(e) Find the temperature T3 at M3 and compare it with M0.",
+  "(a) about 279 K (6 °C); (b) about 1410 m; (c) about 271 K (−2 °C); (d) about 35 mm; (e) about 300 K (27 °C): the air arrives on the far side about 7 K warmer and drier than it started (a föhn wind).",
+  "Rising air expands and cools: T ∝ p^((γ − 1)/γ). Once clouds form, the condensing water gives back its latent heat, so the air cools less. Going down the far side it warms at the full dry rate, so it ends up warmer.",
+  ["(a) Dry adiabatic rise: T1 = T0(p1/p0)^(0.4/1.4) = 293.15 × 0.845^0.286 ≈ 279.4 K.",
+   "(b) Densities from pV = nRT: ρ0 = p0M/(RT0) = 1.190 kg/m³, ρ1 = 1.055 kg/m³. With a linear fall, p0 − p1 = ½(ρ0 + ρ1)gh1, so h1 = 15 500/(1.122 × 9.81) ≈ 1410 m.",
+   "(c) Without condensation the air would cool to Tx = T1(70/84.5)^0.286 ≈ 264.7 K.",
+   "Condensing 2.45 g of water per kg releases 2.45e-3 × 2.5e6 = 6.1 kJ per kg of air, which warms it by 6.1e3/1005 ≈ 6.1 K. So T2 ≈ 270.8 K.",
+   "(d) Water rained per square metre: 2000 kg × 2.45 g/kg = 4.9 kg every 1500 s. In 3 h (10 800 s): 4.9 × 7.2 = 35.3 kg per m², i.e. a 35 mm layer of water.",
+   "(e) Descending to 100 kPa without clouds (dry adiabatic): T3 = T2(100/70)^0.286 ≈ 299.9 K, about 6.7 K warmer than at M0."],
+  "The extra warmth on the far side, cp × 6.7 K ≈ 6.8 kJ/kg, matches the latent heat left behind by the rain (6.1 kJ/kg) within rounding ✓. This is the warm, dry föhn wind of the Alps.",
+  "Using the dry rate all the way up. Above the cloud base, condensation heats the air, so it must be added separately.")
