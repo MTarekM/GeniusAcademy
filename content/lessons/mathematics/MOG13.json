@@ -1,0 +1,355 @@
+{
+ "unit": "MOG13",
+ "title": "Triangle formulas: Stewart, Heron, Ptolemy, inradius and circumradius",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Compute $\\text{area} = \\sqrt{s(s - a)(s - b)(s - c)}$ and derive it from the law of cosines",
+  "Use $r = \\frac{\\text{area}}{s}$, $R = \\frac{abc}{4 \\cdot \\text{area}}$ and $r_{a} = \\frac{\\text{area}}{s - a}$",
+  "Apply Stewart's theorem $b^{2}m + c^{2}n = a(d^{2} + mn)$, and the median and bisector formulas that follow from it",
+  "Prove Ptolemy's theorem $AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$ and use it on cyclic quadrilaterals and regular polygons",
+  "Compute the area of a cyclic quadrilateral with Brahmagupta's formula",
+  "Prove Euler's formula $OI^{2} = R^{2} - 2Rr$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the law of cosines $c^{2} = a^{2} + b^{2} - 2ab\\cos C$, the area formula $\\frac{1}{2}ab\\sin C$, the extended law of sines $a = 2R\\sin A$ from the trigonometry unit, similar triangles, and the incircle tangent lengths $s - a$, $s - b$, $s - c$ (where $s = \\frac{a + b + c}{2}$ is the semiperimeter).\n\nQuick recap with one triangle we will use all lesson long: the $13$-$14$-$15$ triangle, with $a = BC = 14$, $b = CA = 15$, $c = AB = 13$. Put $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$. Its height from $A$ is $12$, so its area is $\\frac{1}{2} \\times 14 \\times 12 = 84$, and $s = 21$. Having a triangle where you know every answer is a great way to test each new formula.\n\nWhy this unit? Olympiad geometry often asks for a length, an area or a radius, or needs one in the middle of a proof. The formulas here let you compute any of these from the side lengths alone, without coordinates. They are also the bridge between synthetic geometry and algebra: Stewart turns a cevian into an equation, Ptolemy turns a circle into an equation.\n\nHow the lesson runs: Heron's formula; the three radii $r$, $R$ and $r_{a}$; Stewart's theorem and its two famous special cases; Ptolemy's theorem; cyclic quadrilaterals and Brahmagupta's formula; and finally how these combine in contest proofs such as Euler's formula for $OI$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For the triangle with sides $13$, $14$, $15$, what is the semiperimeter $s$?",
+     "answer": "21",
+     "hint": "Half the perimeter.",
+     "explain": "$\\frac{13 + 14 + 15}{2} = 21$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Heron's formula",
+   "body": "The area of a triangle with sides $a, b, c$ and semiperimeter $s$ is\n\n$$\\text{area} = \\sqrt{s(s - a)(s - b)(s - c)}$$\n\nCheck on $13$-$14$-$15$: $\\sqrt{21 \\times 7 \\times 6 \\times 8} = \\sqrt{7{,}056} = 84$. That matches the area we found with the height.\n\nWhy it works. Start from $\\text{area} = \\frac{1}{2}ab\\sin C$, so $16 \\cdot \\text{area}^{2} = 4a^{2}b^{2}\\sin^{2}C = 4a^{2}b^{2} - 4a^{2}b^{2}\\cos^{2}C$. The law of cosines says $2ab\\cos C = a^{2} + b^{2} - c^{2}$. So\n\n$$16 \\cdot \\text{area}^{2} = (2ab)^{2} - (a^{2} + b^{2} - c^{2})^{2}$$\n\nThis is a difference of two squares, so it factors as $(2ab - a^{2} - b^{2} + c^{2})(2ab + a^{2} + b^{2} - c^{2}) = (c^{2} - (a - b)^{2})((a + b)^{2} - c^{2})$. Each bracket is again a difference of squares: $(c - a + b)(c + a - b)(a + b - c)(a + b + c)$. Now $a + b + c = 2s$, $-a + b + c = 2(s - a)$, and so on, so the product is $16s(s - a)(s - b)(s - c)$. Divide by $16$ and take the square root.\n\nHow to use it well: first compute $s$, then the three numbers $s - a$, $s - b$, $s - c$ (they are the tangent lengths, so they must be positive and add up to $s$; that is a quick check). Then look for perfect squares before multiplying everything out. For $5$-$5$-$6$: $s = 8$ and the product is $8 \\times 3 \\times 3 \\times 2 = 144$, so the area is $12$.\n\nCommon slip: using the perimeter instead of the semiperimeter. If your three brackets do not add to $s$, something is wrong.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the triangle with sides $5$, $5$, $6$.",
+     "answer": "12",
+     "hint": "$s = 8$; the brackets are $3$, $3$, $2$.",
+     "explain": "$\\sqrt{8 \\times 3 \\times 3 \\times 2} = \\sqrt{144} = 12$. Check: the height to the side $6$ is $4$, and $\\frac{1}{2} \\times 6 \\times 4 = 12$."
+    },
+    {
+     "type": "reveal",
+     "title": "Heron for 7-8-9",
+     "prompt": "Find the area of the triangle with sides $7$, $8$, $9$.",
+     "steps": [
+      "$s = \\frac{24}{2} = 12$.",
+      "$s - a = 5$, $s - b = 4$, $s - c = 3$; check $5 + 4 + 3 = 12 = s$.",
+      "$\\text{area}^{2} = 12 \\times 5 \\times 4 \\times 3 = 720 = 144 \\times 5$.",
+      "$\\text{area} = 12\\sqrt{5} \\approx 26.83$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Inradius, circumradius and exradii",
+   "body": "Three radii come straight from the area.\n\nInradius: join the incentre $I$ to the three vertices. This cuts the triangle into three triangles with bases $a$, $b$, $c$ and the same height $r$. Their areas add up: $\\text{area} = \\frac{1}{2}r(a + b + c) = rs$. So $r = \\frac{\\text{area}}{s}$.\n\nCircumradius: $\\text{area} = \\frac{1}{2}ab\\sin C$ and $\\sin C = \\frac{c}{2R}$ (extended law of sines), so $\\text{area} = \\frac{abc}{4R}$ and\n\n$$R = \\frac{abc}{4 \\cdot \\text{area}}$$\n\nExradius: the $A$-excircle has centre $I_{a}$ and radius $r_{a}$. Triangles $I_{a}AB$ and $I_{a}AC$ together cover $ABC$ plus triangle $I_{a}BC$, so $\\text{area} = \\frac{1}{2}r_{a}c + \\frac{1}{2}r_{a}b - \\frac{1}{2}r_{a}a = r_{a}(s - a)$. So $r_{a} = \\frac{\\text{area}}{s - a}$.\n\nNumbers for $13$-$14$-$15$: $r = \\frac{84}{21} = 4$, $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2{,}730}{336} = \\frac{65}{8}$, and $r_{a} = \\frac{84}{7} = 12$, $r_{b} = \\frac{84}{6} = 14$, $r_{c} = \\frac{84}{8} = \\frac{21}{2}$.\n\nTwo neat consequences: $\\frac{1}{r_{a}} + \\frac{1}{r_{b}} + \\frac{1}{r_{c}} = \\frac{(s - a) + (s - b) + (s - c)}{\\text{area}} = \\frac{s}{\\text{area}} = \\frac{1}{r}$, and $r \\cdot r_{a}r_{b}r_{c} = \\frac{\\text{area}^{4}}{s(s - a)(s - b)(s - c)} = \\text{area}^{2}$.\n\nCommon slip: the biggest exradius belongs to the biggest side (because $s - a$ is smallest there). In $13$-$14$-$15$ the largest is $r_{b} = 14$, opposite the side $15$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the circumradius of the $13$-$14$-$15$ triangle (fraction or decimal).",
+     "answer": "65/8",
+     "hint": "$R = \\frac{abc}{4 \\cdot \\text{area}}$ with area $84$.",
+     "explain": "$\\frac{2{,}730}{336} = \\frac{65}{8} = 8.125$.",
+     "accept": [
+      "8.125"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which exradius of the $13$-$14$-$15$ triangle is the largest?",
+     "choices": [
+      "$r_{a}$ (opposite $14$)",
+      "$r_{b}$ (opposite $15$)",
+      "$r_{c}$ (opposite $13$)",
+      "They are all equal"
+     ],
+     "answer": 1,
+     "explain": "$r_{b} = \\frac{84}{s - b} = \\frac{84}{6} = 14$, the largest because $s - b$ is the smallest."
+    }
+   ]
+  },
+  {
+   "heading": "4. Stewart's theorem: the length of any cevian",
+   "body": "Let $D$ be a point on side $BC$ with $BD = m$, $DC = n$ (so $m + n = a$), and let $AD = d$. Stewart's theorem says\n\n$$b^{2}m + c^{2}n = a(d^{2} + mn)$$\n\nA memory aid: \"a man and his dad put a bomb in the sink\": $man + dad = bmb + cnc$. Notice that $b$ (the side $AC$, which touches $C$) is multiplied by $m$ (the piece next to $B$): each side is paired with the far piece.\n\nWhy it works: let $\\theta = \\angle ADB$, so $\\angle ADC = 180^{\\circ} - \\theta$ and $\\cos\\angle ADC = -\\cos\\theta$. The law of cosines in the two small triangles gives $c^{2} = m^{2} + d^{2} - 2md\\cos\\theta$ and $b^{2} = n^{2} + d^{2} + 2nd\\cos\\theta$. Multiply the first by $n$, the second by $m$, and add: the cosine terms cancel, leaving $c^{2}n + b^{2}m = mn(m + n) + d^{2}(m + n)$, which is the theorem.\n\nSpecial case 1, the median ($m = n = \\frac{a}{2}$):\n\n$$m_{a}^{2} = \\frac{2b^{2} + 2c^{2} - a^{2}}{4}$$\n\nFor $13$-$14$-$15$ the median from $A$ has $m_{a}^{2} = \\frac{450 + 338 - 196}{4} = 148$; check with coordinates: from $(5, 12)$ to $(7, 0)$ gives $4 + 144 = 148$.\n\nSpecial case 2, the angle bisector ($m : n = c : b$): $d^{2} = bc\\left(1 - \\frac{a^{2}}{(b + c)^{2}}\\right)$.\n\nCommon slip: pairing $b$ with $n$. If you get a negative $d^{2}$, you have swapped the pieces.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 5$, $AC = 7$, $BC = 8$, and $D$ on $BC$ has $BD = 3$. Find $AD^{2}$.",
+     "answer": "19",
+     "hint": "$b^{2}m + c^{2}n = a(d^{2} + mn)$ with $b = 7$, $c = 5$, $m = 3$, $n = 5$.",
+     "explain": "$49 \\times 3 + 25 \\times 5 = 272 = 8(d^{2} + 15)$, so $d^{2} = 34 - 15 = 19$."
+    },
+    {
+     "type": "check",
+     "q": "Find the length of the median to the side $8$ in the triangle with sides $7$, $8$, $9$.",
+     "answer": "7",
+     "hint": "$m^{2} = \\frac{2 \\cdot 7^{2} + 2 \\cdot 9^{2} - 8^{2}}{4}$.",
+     "explain": "$\\frac{98 + 162 - 64}{4} = 49$, so the median is $7$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Ptolemy's theorem",
+   "body": "For a cyclic quadrilateral $ABCD$ (vertices in this order on a circle), the product of the diagonals equals the sum of the products of opposite sides:\n\n$$AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$$\n\nWhy it works. Choose the point $E$ on diagonal $BD$ with $\\angle BAE = \\angle CAD$. Since $ABCD$ is cyclic, $\\angle ABE = \\angle ABD = \\angle ACD$ (same arc $AD$). So triangles $ABE$ and $ACD$ are similar, which gives $\\frac{BE}{CD} = \\frac{AB}{AC}$, that is $AC \\cdot BE = AB \\cdot CD$. Also $\\angle EAD = \\angle BAC$ (add $\\angle EAC$ to both equal angles) and $\\angle ADE = \\angle ADB = \\angle ACB$ (same arc $AB$), so triangles $AED$ and $ABC$ are similar, giving $AC \\cdot ED = AD \\cdot BC$. Adding, $AC(BE + ED) = AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$.\n\nFirst check: a rectangle with sides $3$ and $4$ is cyclic with both diagonals $5$. Ptolemy gives $5 \\times 5 = 3 \\times 3 + 4 \\times 4$: Pythagoras is a special case.\n\nSecond check: equilateral triangle $ABC$ and a point $P$ on arc $BC$ not containing $A$. In quadrilateral $ABPC$, Ptolemy gives $PA \\cdot BC = PB \\cdot AC + PC \\cdot AB$, and the three sides are equal, so $PA = PB + PC$. With $PB = 3$, $PC = 5$ we get $PA = 8$ (and $BC = 7$, from the law of cosines with $\\angle BPC = 120^{\\circ}$).\n\nFor any four points, $AC \\cdot BD \\le AB \\cdot CD + AD \\cdot BC$ (Ptolemy's inequality), with equality exactly for a cyclic quadrilateral in this order. Common slip: using the wrong pairing. The diagonals join non-neighbours; the products on the right pair opposite sides.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Ptolemy's equality $AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$ holds exactly when $ABCD$ is:",
+     "choices": [
+      "Any convex quadrilateral",
+      "A cyclic quadrilateral (in the order $A, B, C, D$)",
+      "A parallelogram",
+      "A quadrilateral with perpendicular diagonals"
+     ],
+     "answer": 1,
+     "explain": "For four points in general we only get the inequality $\\le$; equality is exactly the cyclic case. A non-rectangular parallelogram is not cyclic, so it fails."
+    },
+    {
+     "type": "reveal",
+     "title": "The golden ratio in a regular pentagon",
+     "prompt": "In a regular pentagon with side $1$, every diagonal has the same length $x$. Find $x$.",
+     "steps": [
+      "Any four vertices of the pentagon lie on its circumcircle, so they form a cyclic quadrilateral.",
+      "Take four consecutive vertices: three sides equal $1$, the fourth side and both diagonals equal $x$.",
+      "Ptolemy: $x \\cdot x = 1 \\cdot 1 + x \\cdot 1$, so $x^{2} = x + 1$.",
+      "The positive root is $x = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618$, the golden ratio."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Cyclic quadrilaterals: Brahmagupta's formula and diagonals",
+   "body": "Heron's formula has a cousin for cyclic quadrilaterals. If a cyclic quadrilateral has sides $a, b, c, d$ and semiperimeter $s = \\frac{a + b + c + d}{2}$, then\n\n$$\\text{area} = \\sqrt{(s - a)(s - b)(s - c)(s - d)}$$\n\nThis is Brahmagupta's formula. Why it is believable: if you shrink side $d$ to $0$, the quadrilateral becomes a triangle and the formula becomes Heron's (the factor $s - d$ becomes $s$). The proof splits the quadrilateral along a diagonal, uses that opposite angles add to $180^{\\circ}$ (so their sines are equal and their cosines opposite), and then repeats the difference-of-squares trick from Section 2.\n\nExample: the quadrilateral with sides $25$, $60$, $52$, $39$ in order, inscribed in a circle of diameter $65$, is made of two right triangles $25$-$60$-$65$ and $39$-$52$-$65$ glued along the diameter. Their areas are $750$ and $1{,}014$, total $1{,}764$. Brahmagupta: $s = 88$ and $\\sqrt{63 \\times 28 \\times 36 \\times 49} = \\sqrt{3{,}111{,}696} = 1{,}764$.\n\nPtolemy then gives the other diagonal: $65 \\cdot BD = 25 \\times 52 + 60 \\times 39 = 3{,}640$, so $BD = 56$.\n\nA second useful formula gives the ratio of the diagonals of a cyclic quadrilateral $ABCD$:\n\n$$\\frac{AC}{BD} = \\frac{AB \\cdot AD + CB \\cdot CD}{BA \\cdot BC + DA \\cdot DC}$$\n\n(each diagonal is paired with the sides at the ends of the other diagonal). Together with Ptolemy, which gives the product $AC \\cdot BD$, this finds both diagonals from the four sides.\n\nCommon slip: using Brahmagupta for a quadrilateral that is not cyclic. Then the true area is smaller than the formula's value.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A cyclic quadrilateral has sides $2$, $3$, $4$, $5$. Find its area squared.",
+     "answer": "120",
+     "hint": "$s = 7$; the brackets are $5, 4, 3, 2$.",
+     "explain": "$5 \\times 4 \\times 3 \\times 2 = 120$, so the area is $\\sqrt{120} = 2\\sqrt{30}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Putting it together: Euler's formula and contest use",
+   "body": "The formulas of this unit combine into one of the most famous results about a triangle:\n\n$$OI^{2} = R^{2} - 2Rr$$\n\nProof plan. Let the bisector $AI$ meet the circumcircle again at $M$, the midpoint of arc $BC$. By the incentre-excentre lemma, $MI = MB$. The power of the point $I$ with respect to the circumcircle is $R^{2} - OI^{2}$ (it lies inside), and it also equals $IA \\cdot IM$ (the chord through $I$). Now $IA = \\frac{r}{\\sin(A/2)}$, and $MB = 2R\\sin\\frac{A}{2}$ by the extended law of sines in triangle $ABM$ (the angle $\\angle BAM = \\frac{A}{2}$ stands on chord $BM$). So $IA \\cdot IM = \\frac{r}{\\sin(A/2)} \\cdot 2R\\sin\\frac{A}{2} = 2Rr$, and $R^{2} - OI^{2} = 2Rr$.\n\nCheck on $13$-$14$-$15$: $O = (7, \\frac{33}{8})$, $I = (6, 4)$, so $OI^{2} = 1 + \\frac{1}{64} = \\frac{65}{64}$; and $R(R - 2r) = \\frac{65}{8} \\cdot \\frac{1}{8} = \\frac{65}{64}$. Since $OI^{2} \\ge 0$, we also get Euler's inequality $R \\ge 2r$, with equality only for the equilateral triangle.\n\nHow these formulas appear in contests. Lower levels ask for a length or an area: compute $s$, use Heron, then $r$ or $R$. Middle levels hide a cevian whose length you need: Stewart. Cyclic quadrilaterals with given sides call for Ptolemy (one equation for free). At olympiad level, these formulas are steps inside proofs: Euler's formula, identities like $\\text{area}^{2} = r\\,r_{a}r_{b}r_{c}$, or showing that a configuration forces a right angle. Always test a formula you remember on the $13$-$14$-$15$ triangle or the $3$-$4$-$5$ triangle before relying on it.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A triangle has $R = 5$ and $r = 2$. What is $OI^{2}$?",
+     "choices": [
+      "$1$",
+      "$5$",
+      "$21$",
+      "$25$"
+     ],
+     "answer": 1,
+     "explain": "$OI^{2} = R^{2} - 2Rr = 25 - 20 = 5$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using the perimeter instead of the semiperimeter in Heron's formula; the three numbers $s - a$, $s - b$, $s - c$ must add to $s$.",
+  "Writing $R = \\frac{abc}{\\text{area}}$ and forgetting the factor $4$ in $R = \\frac{abc}{4 \\cdot \\text{area}}$.",
+  "In Stewart's theorem, pairing each side with the piece next to it instead of the far piece ($b^{2}m + c^{2}n$, where $m = BD$).",
+  "Applying Ptolemy's equality to a quadrilateral that is not cyclic, or pairing adjacent sides instead of opposite sides.",
+  "Using Brahmagupta's formula for a quadrilateral that is not cyclic."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the area, inradius and circumradius of the triangle with sides $13$, $14$, $15$.",
+   "solution": "$s = 21$, so $\\text{area} = \\sqrt{21 \\times 7 \\times 6 \\times 8} = \\sqrt{7{,}056} = 84$. Then $r = \\frac{84}{21} = 4$ and $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2{,}730}{336} = \\frac{65}{8}$.",
+   "steps": [
+    "$s = 21$; brackets $7, 6, 8$ (they add to $21$).",
+    "$\\text{area} = \\sqrt{7{,}056} = 84$.",
+    "$r = \\frac{\\text{area}}{s} = 4$.",
+    "$R = \\frac{abc}{4 \\cdot \\text{area}} = \\frac{65}{8}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the area of the triangle with sides $6$, $25$, $29$, and its inradius and circumradius.",
+   "solution": "$s = 30$, brackets $24$, $5$, $1$, so $\\text{area} = \\sqrt{30 \\times 24 \\times 5 \\times 1} = \\sqrt{3{,}600} = 60$. Then $r = \\frac{60}{30} = 2$ and $R = \\frac{6 \\times 25 \\times 29}{240} = \\frac{4{,}350}{240} = \\frac{145}{8}$.",
+   "steps": [
+    "$s = 30$; $s - a = 24$, $s - b = 5$, $s - c = 1$.",
+    "$\\text{area}^{2} = 3{,}600$, so the area is $60$.",
+    "$r = 2$.",
+    "$R = \\frac{145}{8} = 18.125$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the $13$-$14$-$15$ triangle, find the three exradii and check $\\frac{1}{r_{a}} + \\frac{1}{r_{b}} + \\frac{1}{r_{c}} = \\frac{1}{r}$.",
+   "solution": "$r_{a} = \\frac{84}{7} = 12$, $r_{b} = \\frac{84}{6} = 14$, $r_{c} = \\frac{84}{8} = \\frac{21}{2}$. Then $\\frac{1}{12} + \\frac{1}{14} + \\frac{2}{21} = \\frac{7 + 6 + 8}{84} = \\frac{21}{84} = \\frac{1}{4} = \\frac{1}{r}$.",
+   "steps": [
+    "$r_{a} = \\frac{\\text{area}}{s - a}$ with $s - a = 7$.",
+    "$s - b = 6$, $s - c = 8$.",
+    "Common denominator $84$.",
+    "Sum $\\frac{1}{4}$, matching $r = 4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In triangle $ABC$, $AB = 5$, $AC = 7$, $BC = 8$, and $D$ on $BC$ has $BD = 3$. Find $AD$, and check with the law of cosines.",
+   "solution": "Stewart with $m = BD = 3$, $n = DC = 5$: $49 \\times 3 + 25 \\times 5 = 8(d^{2} + 15)$, so $272 = 8d^{2} + 120$ and $d^{2} = 19$, $AD = \\sqrt{19}$. Check: $\\cos B = \\frac{64 + 25 - 49}{2 \\times 8 \\times 5} = \\frac{1}{2}$, and in triangle $ABD$, $AD^{2} = 25 + 9 - 2 \\times 5 \\times 3 \\times \\frac{1}{2} = 19$.",
+   "steps": [
+    "Set $m = 3$ (next to $B$), $n = 5$.",
+    "$b^{2}m + c^{2}n = 147 + 125 = 272$.",
+    "$a(d^{2} + mn) = 8d^{2} + 120$, so $d^{2} = 19$.",
+    "Check with angle $B = 60^{\\circ}$: same answer."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Equilateral triangle $ABC$ has $P$ on the arc $BC$ that does not contain $A$, with $PB = 3$ and $PC = 5$. Find $PA$ and the side of the triangle.",
+   "solution": "Quadrilateral $ABPC$ is cyclic, so Ptolemy gives $PA \\cdot BC = PB \\cdot AC + PC \\cdot AB$, and with equal sides $PA = PB + PC = 8$. Also $\\angle BPC = 180^{\\circ} - 60^{\\circ} = 120^{\\circ}$ (opposite angles of a cyclic quadrilateral), so $BC^{2} = 9 + 25 + 15 = 49$ and the side is $7$.",
+   "steps": [
+    "$A, B, P, C$ lie on one circle in this order.",
+    "Ptolemy: $PA \\cdot BC = PB \\cdot AC + PC \\cdot AB$.",
+    "Divide by the common side: $PA = 8$.",
+    "Law of cosines with $\\angle BPC = 120^{\\circ}$: side $7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the length of the bisector from $A$ in the triangle with $AB = 5$, $AC = 7$, $BC = 8$.",
+   "solution": "The bisector cuts $BC$ in ratio $5 : 7$, so $m = \\frac{10}{3}$, $n = \\frac{14}{3}$. Stewart gives $d^{2} = bc\\left(1 - \\frac{a^{2}}{(b + c)^{2}}\\right) = 35\\left(1 - \\frac{64}{144}\\right) = \\frac{175}{9}$, so $AD = \\frac{5\\sqrt{7}}{3} \\approx 4.41$. Check with trigonometry: $\\cos A = \\frac{1}{7}$, $\\cos\\frac{A}{2} = \\frac{2}{\\sqrt{7}}$, and $\\frac{2bc\\cos(A/2)}{b + c} = \\frac{140}{12\\sqrt{7}} = \\frac{5\\sqrt{7}}{3}$.",
+   "steps": [
+    "Bisector theorem: $m : n = 5 : 7$, so $m = \\frac{10}{3}$, $n = \\frac{14}{3}$.",
+    "Stewart simplifies to $d^{2} = bc - mn$.",
+    "$35 - \\frac{140}{9} = \\frac{175}{9}$.",
+    "$AD = \\frac{5\\sqrt{7}}{3}$; the trig formula agrees."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cyclic quadrilateral $ABCD$ has $AB = 25$, $BC = 60$, $CD = 52$, $DA = 39$. Find its area and both diagonals.",
+   "solution": "Brahmagupta: $s = 88$, area $= \\sqrt{63 \\times 28 \\times 36 \\times 49} = 1{,}764$. Since $25^{2} + 60^{2} = 65^{2}$ and $39^{2} + 52^{2} = 65^{2}$, the diagonal $AC = 65$ makes right angles at $B$ and $D$ (consistent with the areas $750 + 1{,}014 = 1{,}764$). Ptolemy: $65 \\cdot BD = 25 \\times 52 + 60 \\times 39 = 3{,}640$, so $BD = 56$.",
+   "steps": [
+    "$s = 88$; brackets $63, 28, 36, 49$.",
+    "Area $= \\sqrt{3{,}111{,}696} = 1{,}764$.",
+    "Spot the right triangles: $AC = 65$.",
+    "Ptolemy: $BD = \\frac{3{,}640}{65} = 56$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a regular pentagon $ABCDE$ with side $1$, the diagonals $AC$ and $BD$ meet at $X$. Find $AX$.",
+   "solution": "The diagonal is $\\varphi = \\frac{1 + \\sqrt{5}}{2}$ by Ptolemy. Angle chasing in the pentagon (each interior angle $108^{\\circ}$, each small angle between a side and a diagonal $36^{\\circ}$) gives the angles we need. In triangle $XBC$, $\\angle XBC = \\angle XCB = 36^{\\circ}$, so $XB = XC$. In triangle $ABX$, $\\angle BAX = 36^{\\circ}$ and $\\angle ABX = 108^{\\circ} - 36^{\\circ} = 72^{\\circ}$, so $\\angle AXB = 72^{\\circ}$ too, and the sides opposite these equal angles are equal: $AX = AB = 1$. So $AX = 1$ and $XC = \\varphi - 1 \\approx 0.618$.",
+   "steps": [
+    "Diagonal length $\\varphi$ from Ptolemy.",
+    "Angles: $\\angle BAC = \\angle BCA = 36^{\\circ}$ and $\\angle CBD = 36^{\\circ}$.",
+    "In triangle $ABX$: $\\angle ABX = 108^{\\circ} - 36^{\\circ} = 72^{\\circ}$ and $\\angle AXB = 180^{\\circ} - 36^{\\circ} - 72^{\\circ} = 72^{\\circ}$.",
+    "So $AX = AB = 1$ and $XC = \\varphi - 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $AI^{2} = \\frac{bc(s - a)}{s}$, and check it on the $13$-$14$-$15$ triangle.",
+   "solution": "The tangent length from $A$ is $s - a$, and $AI$ is the hypotenuse of the right triangle with legs $s - a$ and $r$, so $AI^{2} = (s - a)^{2} + r^{2}$. Use $r^{2} = \\frac{\\text{area}^{2}}{s^{2}} = \\frac{(s - a)(s - b)(s - c)}{s}$: then $AI^{2} = \\frac{s - a}{s}\\left(s(s - a) + (s - b)(s - c)\\right)$. Expanding, $s(s - a) + (s - b)(s - c) = 2s^{2} - s(a + b + c) + bc = bc$, since $a + b + c = 2s$. So $AI^{2} = \\frac{bc(s - a)}{s}$. Check: $\\frac{15 \\times 13 \\times 7}{21} = 65$, and with $A = (5, 12)$, $I = (6, 4)$: $1 + 64 = 65$.",
+   "steps": [
+    "Right triangle: $AI^{2} = (s - a)^{2} + r^{2}$.",
+    "Heron: $r^{2} = \\frac{(s - a)(s - b)(s - c)}{s}$.",
+    "Factor $\\frac{s - a}{s}$ and expand: the bracket is $bc$.",
+    "Numeric check: $65$ both ways."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove Euler's formula $OI^{2} = R^{2} - 2Rr$.",
+   "solution": "Let line $AI$ meet the circumcircle again at $M$. By the incentre-excentre lemma $MI = MB$. In triangle $ABM$, the chord $BM$ subtends the inscribed angle $\\angle BAM = \\frac{A}{2}$, so $MB = 2R\\sin\\frac{A}{2}$. Also $AI = \\frac{r}{\\sin(A/2)}$. The power of $I$ is $R^{2} - OI^{2} = IA \\cdot IM = \\frac{r}{\\sin(A/2)} \\cdot 2R\\sin\\frac{A}{2} = 2Rr$.",
+   "steps": [
+    "Power of the point $I$: $R^{2} - OI^{2} = IA \\cdot IM$.",
+    "$IM = MB$ (incentre-excentre lemma).",
+    "$MB = 2R\\sin\\frac{A}{2}$ and $IA = \\frac{r}{\\sin(A/2)}$.",
+    "Product $2Rr$, so $OI^{2} = R^{2} - 2Rr$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the area of the triangle with sides $7$, $8$, $9$.",
+   "a": "$s = 12$, brackets $5, 4, 3$; $\\text{area} = \\sqrt{720} = 12\\sqrt{5}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $r$ and $R$ for the triangle with sides $5$, $5$, $6$.",
+   "a": "Area $12$, $s = 8$, so $r = \\frac{12}{8} = \\frac{3}{2}$ and $R = \\frac{5 \\times 5 \\times 6}{4 \\times 12} = \\frac{150}{48} = \\frac{25}{8}$.",
+   "hint": "Find the area first with Heron."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that Ptolemy's theorem applied to a rectangle gives Pythagoras' theorem.",
+   "a": "A rectangle with sides $p, q$ and diagonal $d$ is cyclic, with both diagonals equal to $d$ and opposite sides equal. Ptolemy: $d \\cdot d = p \\cdot p + q \\cdot q$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the median to the side $8$ in the triangle with sides $7$, $8$, $9$.",
+   "a": "$m^{2} = \\frac{2 \\times 49 + 2 \\times 81 - 64}{4} = \\frac{196}{4} = 49$, so the median is $7$.",
+   "hint": "Median formula from Stewart."
+  },
+  {
+   "level": "Core",
+   "q": "In the right triangle with $AB = 6$, $AC = 8$, $BC = 10$, point $D$ on $BC$ has $BD = 4$. Find $AD^{2}$.",
+   "a": "Stewart with $m = 4$, $n = 6$: $64 \\times 4 + 36 \\times 6 = 472 = 10(d^{2} + 24)$, so $d^{2} = 47.2 - 24 = 23.2 = \\frac{116}{5}$. Check with coordinates $A = (0, 0)$, $B = (6, 0)$, $C = (0, 8)$: $D = (3.6, 3.2)$ and $3.6^{2} + 3.2^{2} = 23.2$.",
+   "hint": "$b = AC = 8$ goes with $m = BD = 4$."
+  },
+  {
+   "level": "Core",
+   "q": "For the triangle $5$, $5$, $6$, find the three exradii and check $\\frac{1}{r_{a}} + \\frac{1}{r_{b}} + \\frac{1}{r_{c}} = \\frac{1}{r}$.",
+   "a": "Area $12$, $s = 8$. For the sides $5$: $r = \\frac{12}{3} = 4$ (twice); for the side $6$: $\\frac{12}{2} = 6$. Sum of reciprocals $\\frac{1}{4} + \\frac{1}{4} + \\frac{1}{6} = \\frac{2}{3} = \\frac{1}{3/2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Equilateral triangle $ABC$ has $P$ on arc $BC$ (not containing $A$) with $PB = 2$, $PC = 3$. Find $PA$ and the side length.",
+   "a": "Ptolemy gives $PA = PB + PC = 5$. With $\\angle BPC = 120^{\\circ}$, $BC^{2} = 4 + 9 + 6 = 19$, so the side is $\\sqrt{19}$.",
+   "hint": "Use Ptolemy on $ABPC$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the length of the bisector of the right angle in the triangle $6$-$8$-$10$.",
+   "a": "$d^{2} = bc\\left(1 - \\frac{a^{2}}{(b + c)^{2}}\\right) = 48\\left(1 - \\frac{100}{196}\\right) = \\frac{1{,}152}{49}$, so $d = \\frac{24\\sqrt{2}}{7}$. Check: $\\frac{2bc\\cos 45^{\\circ}}{b + c} = \\frac{96 \\cdot \\frac{\\sqrt{2}}{2}}{14} = \\frac{24\\sqrt{2}}{7}$.",
+   "hint": "Bisector formula from Stewart."
+  },
+  {
+   "level": "Advanced",
+   "q": "A cyclic quadrilateral has sides $2$, $3$, $4$, $5$. Find its area.",
+   "a": "$s = 7$; $\\sqrt{5 \\times 4 \\times 3 \\times 2} = \\sqrt{120} = 2\\sqrt{30} \\approx 10.95$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $r_{a} = s\\tan\\frac{A}{2}$. (Hint: the tangent length from $A$ to the $A$-excircle.)",
+   "a": "The $A$-excircle touches line $AB$ at a point at distance $s$ from $A$ (the two tangent lengths from $A$ to the excircle add up to the perimeter, so each is $s$). The excentre lies on the bisector of angle $A$, so in the right triangle formed by $A$, the touch point and $I_{a}$, $\\tan\\frac{A}{2} = \\frac{r_{a}}{s}$.",
+   "hint": "Each tangent from $A$ to the $A$-excircle has length $s$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\text{area}^{2} = r \\cdot r_{a} \\cdot r_{b} \\cdot r_{c}$, and check it on the $13$-$14$-$15$ triangle.",
+   "a": "$r\\,r_{a}r_{b}r_{c} = \\frac{\\text{area}^{4}}{s(s - a)(s - b)(s - c)} = \\frac{\\text{area}^{4}}{\\text{area}^{2}} = \\text{area}^{2}$ by Heron. Check: $4 \\times 12 \\times 14 \\times 10.5 = 7{,}056 = 84^{2}$.",
+   "hint": "Write each radius as the area divided by something."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Check Euler's formula on the triangle with sides $5$, $5$, $6$ using coordinates $B = (-3, 0)$, $C = (3, 0)$, $A = (0, 4)$.",
+   "a": "$I = (0, \\frac{3}{2})$ since $r = \\frac{3}{2}$. $O = (0, y)$ with $9 + y^{2} = (4 - y)^{2}$, so $y = \\frac{7}{8}$. $OI^{2} = \\left(\\frac{3}{2} - \\frac{7}{8}\\right)^{2} = \\frac{25}{64}$, and $R(R - 2r) = \\frac{25}{8} \\cdot \\frac{1}{8} = \\frac{25}{64}$.",
+   "hint": "Find $O$ on the axis of symmetry."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that in a cyclic quadrilateral $ABCD$, $\\frac{AC}{BD} = \\frac{AB \\cdot AD + CB \\cdot CD}{BA \\cdot BC + DA \\cdot DC}$, and check it on the quadrilateral $25, 60, 52, 39$ (where $AC = 65$, $BD = 56$).",
+   "a": "Compute the area in two ways. Splitting along $AC$: $\\text{area} = \\frac{1}{2}\\sin B(AB \\cdot BC + AD \\cdot DC)$, since $\\sin D = \\sin B$ (opposite angles add to $180^{\\circ}$). Splitting along $BD$: $\\text{area} = \\frac{1}{2}\\sin A(AB \\cdot AD + CB \\cdot CD)$. By the extended law of sines $\\sin B = \\frac{AC}{2R}$ and $\\sin A = \\frac{BD}{2R}$. Equating gives $AC(AB \\cdot BC + AD \\cdot DC) = BD(AB \\cdot AD + CB \\cdot CD)$. Check: $\\frac{25 \\times 39 + 60 \\times 52}{25 \\times 60 + 39 \\times 52} = \\frac{4{,}095}{3{,}528} = \\frac{65}{56}$.",
+   "hint": "Find the area twice and use $\\sin B = \\frac{AC}{2R}$."
+  }
+ ]
+}

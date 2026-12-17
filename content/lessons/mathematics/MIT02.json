@@ -1,0 +1,404 @@
+{
+ "unit": "MIT02",
+ "title": "Olympiad inequalities: Schur, Muirhead, SOS",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Expand and compare symmetric sums such as $\\sum_{\\text{sym}} a^{2}b$ and $\\sum_{\\text{sym}} abc$",
+  "Check whether one exponent vector majorizes another and apply Muirhead's theorem",
+  "Prove Schur's inequality $\\sum a(a-b)(a-c) \\ge 0$ and use its form $p^{3} - 4pq + 9r \\ge 0$",
+  "Write a symmetric difference as $S_{a}(b-c)^{2} + S_{b}(c-a)^{2} + S_{c}(a-b)^{2}$ and decide when it is nonnegative",
+  "Turn a constraint such as $a + b + c = 3$ into a homogeneous inequality",
+  "Recognise which of the three tools fits a given problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the AM-GM inequality, the Cauchy-Schwarz inequality and the basic idea of an inequality proof from the previous unit, plus comfortable algebra with three variables $a$, $b$, $c$. We always work with real numbers, and from section 3 on with nonnegative ones.\n\nQuick recap: AM-GM says that for nonnegative numbers the average is at least the geometric mean, for example $\\frac{x + y}{2} \\ge \\sqrt{xy}$. The simplest inequality of all is that a square is never negative: $(a - b)^{2} \\ge 0$. Almost everything in this unit grows from that one fact.\n\nMany olympiad inequalities have the same shape: a polynomial in $a, b, c$ that does not change when you swap the letters, and a claim that it is never negative. For example\n\n$$a^{3} + b^{3} + c^{3} + 3abc \\ge a^{2}b + a^{2}c + b^{2}a + b^{2}c + c^{2}a + c^{2}b.$$\n\nYou can try AM-GM on such a thing for an hour and get nowhere. This unit gives you three tools built for exactly this shape. Muirhead's theorem compares two symmetric sums by looking only at their exponents. Schur's inequality handles a famous family that Muirhead cannot touch (the line above is one of them). The SOS method rewrites the difference as a combination of squares like $(a - b)^{2}$, so you can see why it is nonnegative.\n\nHow it fits: the next unit adds Jensen, Karamata and tangent-line tricks. Together they cover most algebraic inequalities seen at the IMO. Keep a notebook of identities as you go; olympiad inequality work is mostly knowing the right identity.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Expand $(a - b)^{2} + (b - c)^{2} + (c - a)^{2}$ and divide by $2$. The result is $a^{2} + b^{2} + c^{2} - k$ where $k$ is an expression. At $a = 1, b = 2, c = 3$, what is the value of the whole result?",
+     "answer": "3",
+     "hint": "Compute the three squares directly: $1 + 1 + 4$.",
+     "explain": "$(1 + 1 + 4)/2 = 3$. In general the result is $a^{2} + b^{2} + c^{2} - ab - bc - ca$, and at $(1, 2, 3)$ that is $14 - 11 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Symmetric sums and exponent vectors",
+   "body": "To compare long expressions we need short names for them. For three variables, the symmetric sum $\\sum_{\\text{sym}} a^{p}b^{q}c^{r}$ means: write $a^{p}b^{q}c^{r}$, then add up the six terms you get by putting the letters $a, b, c$ into the three slots in all $3! = 6$ orders.\n\n$$\\sum_{\\text{sym}} a^{2}b = a^{2}b + a^{2}c + b^{2}a + b^{2}c + c^{2}a + c^{2}b$$\n\nAlways six terms, even when some coincide. So $\\sum_{\\text{sym}} a^{2} = 2(a^{2} + b^{2} + c^{2})$, because $a^{2}b^{0}c^{0}$ and $a^{2}c^{0}b^{0}$ are the same term counted twice. Likewise $\\sum_{\\text{sym}} abc = 6abc$. This double counting is deliberate: it makes the rules of section 3 clean. The most common slip in this unit is to forget it.\n\nWe record a symmetric sum by its exponent vector, written in decreasing order: $\\sum_{\\text{sym}} a^{2}b$ has vector $(2, 1, 0)$, and $\\sum_{\\text{sym}} abc$ has vector $(1, 1, 1)$. The degree is the sum of the entries; both of these have degree $3$.\n\nA polynomial is homogeneous if every term has the same degree. Homogeneous inequalities have a great property: if it holds for $(a, b, c)$ it holds for $(ta, tb, tc)$, since both sides get multiplied by $t^{d}$. So we may scale the variables freely, for example to make $a + b + c = 1$.\n\nCompare this with a cyclic sum, written $\\sum_{\\text{cyc}}$, which only rotates $a \\to b \\to c \\to a$ and has three terms: $\\sum_{\\text{cyc}} a^{2}b = a^{2}b + b^{2}c + c^{2}a$. Cyclic sums are not symmetric, and the tools of this unit do not apply to them directly.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many terms (counted with repetition) does $\\sum_{\\text{sym}} a^{3}b$ have, and what is its value at $a = 1, b = 1, c = 0$?",
+     "answer": "2",
+     "hint": "List the six terms $a^{3}b, a^{3}c, b^{3}a, b^{3}c, c^{3}a, c^{3}b$ and substitute.",
+     "explain": "It always has six terms. At $(1, 1, 0)$ only $a^{3}b = 1$ and $b^{3}a = 1$ survive, so the value is $2$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is a symmetric sum with exponent vector $(1, 1, 0)$?",
+     "choices": [
+      "$ab + bc + ca$",
+      "$2(ab + bc + ca)$",
+      "$a^{2} + b^{2} + c^{2}$",
+      "$a + b + c$"
+     ],
+     "answer": 1,
+     "explain": "$\\sum_{\\text{sym}} ab$ has six terms: $ab, ac, ba, bc, ca, cb$. Each product appears twice, giving $2(ab + bc + ca)$. Choice A is half of the symmetric sum, a correct expression but not the symmetric sum itself."
+    }
+   ]
+  },
+  {
+   "heading": "3. Majorization and Muirhead's theorem",
+   "body": "Muirhead's theorem compares two symmetric sums of the same degree using only their exponent vectors. First we need the rule for comparing vectors.\n\nDefinition. Let $x = (x_{1}, x_{2}, x_{3})$ and $y = (y_{1}, y_{2}, y_{3})$ be sorted in decreasing order with the same total. We say $x$ majorizes $y$, written $x \\succ y$, when\n\n$$x_{1} \\ge y_{1}, \\quad x_{1} + x_{2} \\ge y_{1} + y_{2}, \\quad x_{1} + x_{2} + x_{3} = y_{1} + y_{2} + y_{3}.$$\n\nIntuition: $x$ is more spread out, $y$ more balanced. For example $(3, 0, 0) \\succ (2, 1, 0) \\succ (1, 1, 1)$: the totals are all $3$ and the partial sums go $3 \\ge 2 \\ge 1$ and $3 \\ge 3 \\ge 2$.\n\nMuirhead's theorem. If $x \\succ y$, then for all nonnegative $a, b, c$,\n\n$$\\sum_{\\text{sym}} a^{x_{1}}b^{x_{2}}c^{x_{3}} \\ge \\sum_{\\text{sym}} a^{y_{1}}b^{y_{2}}c^{y_{3}}.$$\n\nWhy it is true, in one line: moving one unit of exponent from a big entry to a smaller one is exactly an AM-GM step. For instance $(2, 0, 0) \\to (1, 1, 0)$ is $a^{2} + b^{2} \\ge 2ab$, and every majorization can be reached by a chain of such moves.\n\nIllustration: $(2, 0, 0) \\succ (1, 1, 0)$ gives $2(a^{2} + b^{2} + c^{2}) \\ge 2(ab + bc + ca)$. And $(3, 0, 0) \\succ (2, 1, 0)$ gives $2(a^{3} + b^{3} + c^{3}) \\ge \\sum_{\\text{sym}} a^{2}b$.\n\nNot every pair is comparable. Take $(4, 1, 1)$ and $(3, 3, 0)$: the first entries give $4 \\ge 3$, but the first two give $5 < 6$. Neither majorizes the other, and Muirhead says nothing.\n\nThree conditions to check every time: the variables are nonnegative, both sides are full symmetric sums (not cyclic ones), and both have the same degree.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement about $(4, 1, 1)$ and $(3, 3, 0)$ is true?",
+     "choices": [
+      "$(4, 1, 1) \\succ (3, 3, 0)$",
+      "$(3, 3, 0) \\succ (4, 1, 1)$",
+      "Neither majorizes the other",
+      "They cannot be compared because the totals differ"
+     ],
+     "answer": 2,
+     "explain": "The totals are both $6$. First entries: $4 \\ge 3$ favours $(4, 1, 1)$. First two: $5 < 6$ favours $(3, 3, 0)$. The partial-sum tests disagree, so neither majorizes the other."
+    },
+    {
+     "type": "check",
+     "q": "Does $(5, 0, 0)$ majorize $(2, 2, 1)$? Answer yes or no.",
+     "answer": "yes",
+     "hint": "Compare $5$ with $2$ and $5 + 0$ with $2 + 2$.",
+     "explain": "$5 \\ge 2$, $5 \\ge 4$ and the totals are both $5$. So yes, and Muirhead gives $\\sum_{\\text{sym}} a^{5} \\ge \\sum_{\\text{sym}} a^{2}b^{2}c$.",
+     "accept": [
+      "Yes",
+      "YES",
+      "y"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Schur's inequality",
+   "body": "Here is a symmetric inequality of degree $3$ that Muirhead cannot prove:\n\n$$a(a - b)(a - c) + b(b - a)(b - c) + c(c - a)(c - b) \\ge 0 \\quad (a, b, c \\ge 0).$$\n\nThis is Schur's inequality. Expanding it gives\n\n$$a^{3} + b^{3} + c^{3} + 3abc \\ge \\sum_{\\text{sym}} a^{2}b.$$\n\nIn exponent vectors the left side is $\\frac{1}{2}(3, 0, 0) + \\frac{1}{2}(1, 1, 1)$ (in symmetric-sum units) and the right side is $(2, 1, 0)$. The right side sits between the two left terms: $(3, 0, 0) \\succ (2, 1, 0) \\succ (1, 1, 1)$. Muirhead lets you compare with one side only, so Schur is genuinely new.\n\nProof. The expression is symmetric, so we may assume $a \\ge b \\ge c$. Group the first two terms:\n\n$$a(a - b)(a - c) + b(b - a)(b - c) = (a - b)\\big[a(a - c) - b(b - c)\\big].$$\n\nHere $a - b \\ge 0$, and $a \\ge b \\ge 0$ together with $a - c \\ge b - c \\ge 0$ give $a(a - c) \\ge b(b - c)$. So the bracket is nonnegative. The last term is $c(c - a)(c - b)$, a nonnegative number times two nonpositive numbers, so it is also nonnegative. Done.\n\nEquality holds when $a = b = c$, and also when two are equal and the third is $0$, such as $(1, 1, 0)$. Remember this unusual equality case: when an inequality has equality at both $(1, 1, 1)$ and $(1, 1, 0)$, Schur is the first tool to try.\n\nIllustration at $(2, 1, 0)$: the terms are $2 \\cdot 1 \\cdot 2 = 4$, $1 \\cdot (-1) \\cdot 1 = -1$ and $0$, total $3$. The expanded form agrees: $9 + 0 - 6 = 3$.\n\nThere is a family: for any $t > 0$, $\\sum a^{t}(a - b)(a - c) \\ge 0$ with the same proof. The case $t = 2$ reads $a^{4} + b^{4} + c^{4} + abc(a + b + c) \\ge \\sum_{\\text{sym}} a^{3}b$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate the Schur expression $a(a - b)(a - c) + b(b - a)(b - c) + c(c - a)(c - b)$ at $a = 3, b = 1, c = 1$.",
+     "answer": "12",
+     "hint": "Two of the three terms contain a factor $b - c = 0$.",
+     "explain": "First term $3 \\cdot 2 \\cdot 2 = 12$; the other two contain $(1 - 1) = 0$. Expanded check: $29 + 9 - 26 = 12$."
+    },
+    {
+     "type": "reveal",
+     "title": "Prove Schur by ordering the variables",
+     "prompt": "Show $\\sum a(a-b)(a-c) \\ge 0$ for $a, b, c \\ge 0$.",
+     "steps": [
+      "The expression is unchanged by any swap of letters, so assume $a \\ge b \\ge c$.",
+      "Factor the first two terms: $(a - b)[a(a - c) - b(b - c)]$.",
+      "$a \\ge b$ and $a - c \\ge b - c \\ge 0$, so $a(a - c) \\ge b(b - c)$; the whole product is $\\ge 0$.",
+      "The third term $c(c - a)(c - b)$ is $c$ times a product of two numbers $\\le 0$, so it is $\\ge 0$.",
+      "Add: the sum is $\\ge 0$, with equality at $a = b = c$ or at two equal and one zero."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The p, q, r language",
+   "body": "Symmetric polynomials in $a, b, c$ can always be written using\n\n$$p = a + b + c, \\quad q = ab + bc + ca, \\quad r = abc.$$\n\nThis is useful because constraints are often given in these terms (\"$a + b + c = 3$\", \"$ab + bc + ca = 3$\"), and once the constraint fixes $p$ or $q$, the inequality becomes a statement about fewer quantities.\n\nThe key expansions, worth checking yourself once:\n\n$$a^{2} + b^{2} + c^{2} = p^{2} - 2q, \\qquad pq = \\sum_{\\text{sym}} a^{2}b + 3r, \\qquad p^{3} = \\sum a^{3} + 3\\sum_{\\text{sym}} a^{2}b + 6r.$$\n\nUsing them, Schur's inequality $\\sum a^{3} - \\sum_{\\text{sym}} a^{2}b + 3r \\ge 0$ becomes\n\n$$p^{3} - 4pq + 9r \\ge 0.$$\n\nCheck: $p^{3} - 4pq + 9r = \\sum a^{3} + 3\\sum_{\\text{sym}} a^{2}b + 6r - 4\\sum_{\\text{sym}} a^{2}b - 12r + 9r$, which is exactly Schur.\n\nThe other basic facts among $p, q, r$ for nonnegative variables are $p^{2} \\ge 3q$ (that is $a^{2} + b^{2} + c^{2} \\ge ab + bc + ca$) and $q^{2} \\ge 3pr$ (the same inequality applied to $ab, bc, ca$). Schur gives a lower bound for $r$; the inequality $q^{2} \\ge 3pr$ gives an upper bound. Knowing which direction you need tells you which fact to use.\n\nIllustration: at $(2, 1, 0)$ we have $p = 3$, $q = 2$, $r = 0$, and $p^{3} - 4pq + 9r = 27 - 24 = 3$, the same value as in section 4.\n\nCommon slip: writing $pq = \\sum_{\\text{sym}} a^{2}b + abc$. Each of the three products $a \\cdot bc$, $b \\cdot ca$, $c \\cdot ab$ gives $abc$, so the correct term is $3r$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $a = 3, b = 1, c = 1$, compute $p^{3} - 4pq + 9r$.",
+     "answer": "12",
+     "hint": "$p = 5$, $q = 3 + 1 + 3 = 7$, $r = 3$.",
+     "explain": "$125 - 140 + 27 = 12$, the same as the Schur expression in section 4."
+    },
+    {
+     "type": "mcq",
+     "q": "Given only $ab + bc + ca = 3$ and $a, b, c \\ge 0$, you want an upper bound for $abc$ in terms of $p$. Which fact gives it?",
+     "choices": [
+      "Schur: $p^{3} - 4pq + 9r \\ge 0$",
+      "$q^{2} \\ge 3pr$",
+      "$p^{2} \\ge 3q$",
+      "Muirhead with $(2, 1, 0) \\succ (1, 1, 1)$"
+     ],
+     "answer": 1,
+     "explain": "$q^{2} \\ge 3pr$ rearranges to $r \\le \\frac{q^{2}}{3p} = \\frac{3}{p}$, an upper bound. Schur rearranges to a lower bound $r \\ge \\frac{4pq - p^{3}}{9}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The SOS method",
+   "body": "SOS stands for sum of squares. The idea: write the difference $F = \\text{LHS} - \\text{RHS}$ of a symmetric inequality in the form\n\n$$F = S_{a}(b - c)^{2} + S_{b}(c - a)^{2} + S_{c}(a - b)^{2},$$\n\nwhere $S_{a}, S_{b}, S_{c}$ are simple expressions. Then decide whether this is nonnegative.\n\nBasic identities to build such forms:\n\n$$a^{2} + b^{2} + c^{2} - ab - bc - ca = \\tfrac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right]$$\n\n$$a^{3} + b^{3} + c^{3} - 3abc = \\tfrac{1}{2}(a + b + c)\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right]$$\n\n$$\\sum_{\\text{sym}} a^{2}b - 6abc = a(b - c)^{2} + b(c - a)^{2} + c(a - b)^{2}.$$\n\nCriterion 1. If $S_{a}, S_{b}, S_{c} \\ge 0$, then $F \\ge 0$. Obvious, and often enough.\n\nCriterion 2. Suppose $a \\ge b \\ge c$, $S_{b} \\ge 0$, $S_{a} + S_{b} \\ge 0$ and $S_{c} + S_{b} \\ge 0$. Then $F \\ge 0$. Reason: since $a - b$ and $b - c$ have the same sign,\n\n$$(a - c)^{2} = \\big((a - b) + (b - c)\\big)^{2} \\ge (a - b)^{2} + (b - c)^{2}.$$\n\nWith $S_{b} \\ge 0$ this gives $F \\ge (S_{a} + S_{b})(b - c)^{2} + (S_{c} + S_{b})(a - b)^{2} \\ge 0$.\n\nCriterion 2 is what makes SOS powerful: one of $S_{a}, S_{c}$ may be negative, as long as the middle coefficient $S_{b}$ (the one in front of the largest gap $(a - c)^{2}$) can pay for it.\n\nIllustration: Schur's expression is $\\frac{1}{2}\\left[(b + c - a)(b - c)^{2} + (c + a - b)(c - a)^{2} + (a + b - c)(a - b)^{2}\\right]$. With $a \\ge b \\ge c$: $S_{b} = \\frac{c + a - b}{2} \\ge 0$, $S_{a} + S_{b} = c \\ge 0$, $S_{b} + S_{c} = a \\ge 0$. Criterion 2 proves Schur again. Note that $S_{a} = \\frac{b + c - a}{2}$ can be negative, so criterion 1 alone fails.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the SOS form of $2(a^{3} + b^{3} + c^{3}) - \\sum_{\\text{sym}} a^{2}b$, the coefficient of $(a - b)^{2}$ is $S_{c} = a + b$. Use the identity $x^{3} + y^{3} - x^{2}y - xy^{2} = (x + y)(x - y)^{2}$ to evaluate the whole expression at $a = 2, b = 1, c = 0$.",
+     "answer": "12",
+     "hint": "Sum $(x + y)(x - y)^{2}$ over the three pairs.",
+     "explain": "Pairs: $(2, 1)$ gives $3 \\cdot 1 = 3$; $(1, 0)$ gives $1 \\cdot 1 = 1$; $(2, 0)$ gives $2 \\cdot 4 = 8$. Total $3 + 1 + 8 = 12$. Direct check: $2 \\cdot 9 - (4 + 2) = 12$."
+    },
+    {
+     "type": "reveal",
+     "title": "Prove an inequality with SOS criterion 1",
+     "prompt": "Prove $(a + b + c)(a^{2} + b^{2} + c^{2}) \\ge 9abc$ for $a, b, c \\ge 0$.",
+     "steps": [
+      "Expand: the left side is $\\sum a^{3} + \\sum_{\\text{sym}} a^{2}b$.",
+      "Split $9abc = 3abc + 6abc$: $F = \\left(\\sum a^{3} - 3abc\\right) + \\left(\\sum_{\\text{sym}} a^{2}b - 6abc\\right)$.",
+      "Use the identities: $F = \\frac{p}{2}\\sum (a - b)^{2} + \\sum c(a - b)^{2}$.",
+      "So $S_{c} = \\frac{p}{2} + c \\ge 0$, and similarly for $S_{a}, S_{b}$.",
+      "Criterion 1 gives $F \\ge 0$, with equality only when $a = b = c$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Homogenizing and choosing a tool",
+   "body": "Olympiad problems often add a condition such as $a + b + c = 3$ and then state an inequality whose terms have different degrees. Muirhead, Schur and SOS all want homogeneous inequalities, so the first job is to homogenize: multiply terms by suitable powers of the condition until every term has the same degree.\n\nExample. Let $a, b, c \\ge 0$ with $a + b + c = 3$. Prove $4(ab + bc + ca) \\le 9 + 3abc$. The terms have degrees $2$, $0$ and $3$. Since $p = 3$, replace $9$ by $\\frac{p^{3}}{3}$ and $4q$ by $\\frac{4pq}{3}$: the claim becomes $\\frac{4pq}{3} \\le \\frac{p^{3}}{3} + 3r$, that is $p^{3} - 4pq + 9r \\ge 0$. That is Schur. Equality at $(1, 1, 1)$ and at $(\\frac{3}{2}, \\frac{3}{2}, 0)$, as Schur predicts.\n\nThe reverse direction also helps: a homogeneous inequality may be normalized, for instance to $a + b + c = 3$, if that makes the algebra lighter.\n\nHow to choose:\n\n1. Find the equality cases first. Try $(1, 1, 1)$, $(1, 1, 0)$, $(1, 0, 0)$, $(2, 1, 1)$. Equality at $(1, 1, 0)$ as well as $(1, 1, 1)$ points to Schur. Equality only at $(1, 1, 1)$ suggests Muirhead or SOS with criterion 1.\n2. Homogenize and expand into symmetric sums.\n3. If every term on the right is majorized by terms on the left with matching weights, use Muirhead (or AM-GM directly).\n4. If a middle vector appears on the right, use Schur, or combine Schur with Muirhead.\n5. If the expansion is messy, try SOS: compute the $S$'s and test the criteria.\n\nCommon slip: testing only $(1, 1, 1)$. Almost every symmetric inequality is an equality there, so it tells you little. The boundary points with a zero are far more informative.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "An inequality in nonnegative $a, b, c$ is an equality at $(1, 1, 1)$ and at $(1, 1, 0)$. Which first move is most promising?",
+     "choices": [
+      "Muirhead alone",
+      "Schur's inequality, possibly combined with Muirhead",
+      "AM-GM on all terms at once",
+      "Substituting $a = b = c$"
+     ],
+     "answer": 1,
+     "explain": "Muirhead and AM-GM give strict inequality at $(1, 1, 0)$ unless both sides already agree term by term, so they rarely capture this equality case. Schur is the classical inequality with exactly these equality cases. Substituting $a = b = c$ checks one case and proves nothing."
+    },
+    {
+     "type": "check",
+     "q": "Let $a + b + c = 1$. Homogenize $ab + bc + ca \\le \\frac{1 + 9abc}{4}$ to degree $3$ and write it as $p^{3} - k\\,pq + 9r \\ge 0$. What is $k$?",
+     "answer": "4",
+     "hint": "Replace $1$ by $p^{3}$ and $q$ by $pq$.",
+     "explain": "$4pq \\le p^{3} + 9r$, so $p^{3} - 4pq + 9r \\ge 0$: it is Schur, and $k = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How these tools appear in competitions, by level.\n\nNational olympiad level. A three-variable symmetric inequality, often with a condition such as $a + b + c = 3$ or $abc = 1$. After homogenizing it falls to Schur plus Muirhead or to a short SOS computation. Expect to spend most of your time on careful expansion, so practise expanding into symmetric sums quickly and checking with numbers.\n\nIMO shortlist level (A1 to A3). The inequality is not symmetric at first sight, or it has fractions. Typical preparation: clear denominators (positive ones), then the polynomial that remains is symmetric. Sometimes a substitution such as $a = \\frac{x}{y}$ is needed before the tools apply. Contest names to look up later for practice: IMO 2000 Problem 2 and IMO 2005 Problem 3 both have solutions where these ideas appear.\n\nHow to write it up. Graders want every step checkable. State which inequality you use, with its exponent vectors for Muirhead, or the explicit $S_{a}, S_{b}, S_{c}$ for SOS. Write the equality cases at the end. Never write \"by Muirhead\" for a cyclic sum, and never apply Muirhead when variables may be negative.\n\nA warning about expanding blindly. Muirhead is a heavy tool and some graders frown on a solution that expands a degree-$9$ polynomial; it is correct but painful, and errors creep in. If the expansion gets out of hand, step back and look for SOS or a substitution.\n\nSelf-check list before you write \"done\": (1) Are all variables nonnegative? (2) Is everything homogeneous? (3) Are the sums symmetric, with the six-term convention? (4) Did you check the equality cases against your tool?\n\nDifficulty guide: the examples marked Foundation and Core match the easiest problems of a national olympiad; Advanced matches a middle national problem; Olympiad matches an IMO problem 1 or 4 in the inequality slot.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Combine Schur and Muirhead",
+     "prompt": "Prove $a^{4} + b^{4} + c^{4} + abc(a + b + c) \\ge 2(a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2})$ for $a, b, c \\ge 0$.",
+     "steps": [
+      "Schur with $t = 2$: $a^{4} + b^{4} + c^{4} + abc(a + b + c) \\ge \\sum_{\\text{sym}} a^{3}b$.",
+      "Muirhead with $(3, 1, 0) \\succ (2, 2, 0)$: $\\sum_{\\text{sym}} a^{3}b \\ge \\sum_{\\text{sym}} a^{2}b^{2} = 2\\sum a^{2}b^{2}$.",
+      "Chain the two inequalities.",
+      "Equality: at $(1, 1, 1)$ both are equalities; at $(1, 1, 0)$ both sides equal $2$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting that $\\sum_{\\text{sym}}$ has six terms, so that $\\sum_{\\text{sym}} a^{2} = 2(a^{2} + b^{2} + c^{2})$, not $a^{2} + b^{2} + c^{2}$.",
+  "Applying Muirhead to cyclic sums: $a^{2}b + b^{2}c + c^{2}a$ and $ab^{2} + bc^{2} + ca^{2}$ are not comparable (try $(1, 2, 0)$ and $(2, 1, 0)$).",
+  "Using Muirhead when a variable may be negative: at $(-1, 0, 0)$, $\\sum_{\\text{sym}} a^{3} = -2$ is less than $\\sum_{\\text{sym}} a^{2}b = 0$.",
+  "Applying Muirhead or Schur to an inequality that is not homogeneous, instead of homogenizing first with the given condition.",
+  "Concluding $F \\ge 0$ from an SOS form in which some $S$ is negative, without checking criterion 2 or another valid criterion.",
+  "Believing Schur follows from Muirhead; it does not, because $(2, 1, 0)$ lies strictly between $(3, 0, 0)$ and $(1, 1, 1)$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove $a^{2} + b^{2} + c^{2} \\ge ab + bc + ca$ for all real $a, b, c$, in two ways.",
+   "solution": "SOS: twice the difference is $(a - b)^{2} + (b - c)^{2} + (c - a)^{2}$, a sum of squares, so the difference is $\\ge 0$ for all real numbers, with equality exactly when $a = b = c$. Muirhead (for nonnegative variables): $(2, 0, 0) \\succ (1, 1, 0)$ gives $\\sum_{\\text{sym}} a^{2} \\ge \\sum_{\\text{sym}} ab$, i.e. $2\\sum a^{2} \\ge 2\\sum ab$. The SOS proof is stronger because it does not need $a, b, c \\ge 0$.",
+   "steps": [
+    "Write $F = a^{2} + b^{2} + c^{2} - ab - bc - ca$.",
+    "Check $2F = (a - b)^{2} + (b - c)^{2} + (c - a)^{2}$ by expanding.",
+    "Squares are $\\ge 0$, so $F \\ge 0$.",
+    "Muirhead route: $(2, 0, 0) \\succ (1, 1, 0)$ since $2 \\ge 1$ and $2 \\ge 2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $(3, 1, 0) \\succ (2, 2, 0)$ and write the resulting inequality in full.",
+   "solution": "Both vectors are sorted and have total $4$. Partial sums: $3 \\ge 2$ and $3 + 1 = 4 \\ge 2 + 2 = 4$. So $(3, 1, 0)$ majorizes $(2, 2, 0)$. Muirhead gives $\\sum_{\\text{sym}} a^{3}b \\ge \\sum_{\\text{sym}} a^{2}b^{2}$, that is $a^{3}b + ab^{3} + b^{3}c + bc^{3} + c^{3}a + ca^{3} \\ge 2(a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2})$ for $a, b, c \\ge 0$. A direct check: $a^{3}b + ab^{3} - 2a^{2}b^{2} = ab(a - b)^{2} \\ge 0$, and the three pairs add up to the claim.",
+   "steps": [
+    "Totals: $3 + 1 + 0 = 4 = 2 + 2 + 0$.",
+    "First entries: $3 \\ge 2$.",
+    "First two: $4 \\ge 4$.",
+    "Write both symmetric sums with six terms each."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate both forms of Schur's inequality at $(a, b, c) = (2, 1, 0)$ and confirm they agree.",
+   "solution": "Factored form: $a(a - b)(a - c) = 2 \\cdot 1 \\cdot 2 = 4$, $b(b - a)(b - c) = 1 \\cdot (-1) \\cdot 1 = -1$, $c(\\dots) = 0$, total $3$. Expanded form: $a^{3} + b^{3} + c^{3} + 3abc = 8 + 1 + 0 + 0 = 9$ and $\\sum_{\\text{sym}} a^{2}b = a^{2}b + b^{2}a = 4 + 2 = 6$ (the other four terms contain $c$). Difference $9 - 6 = 3$. Both give $3$, positive as promised.",
+   "steps": [
+    "Factored form: $4 - 1 + 0 = 3$.",
+    "Expanded left side: $9$.",
+    "Expanded right side: only terms without $c$ survive, $4 + 2 = 6$.",
+    "Difference $3$, matching."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $2(a^{3} + b^{3} + c^{3}) \\ge \\sum_{\\text{sym}} a^{2}b$ for $a, b, c \\ge 0$ by SOS.",
+   "solution": "For two numbers, $x^{3} + y^{3} - x^{2}y - xy^{2} = (x + y)(x^{2} - xy + y^{2}) - xy(x + y) = (x + y)(x - y)^{2}$. Sum this over the pairs $(a, b), (b, c), (c, a)$: each cube appears twice and each term of $\\sum_{\\text{sym}} a^{2}b$ once, so $2\\sum a^{3} - \\sum_{\\text{sym}} a^{2}b = (a + b)(a - b)^{2} + (b + c)(b - c)^{2} + (c + a)(c - a)^{2}$. All coefficients are $\\ge 0$ (criterion 1). Equality iff $a = b = c$. (Muirhead with $(3, 0, 0) \\succ (2, 1, 0)$ gives the same.)",
+   "steps": [
+    "Two-variable identity: $x^{3} + y^{3} - xy(x + y) = (x + y)(x - y)^{2}$.",
+    "Sum over the three pairs.",
+    "Read off $S_{c} = a + b$ and so on.",
+    "All $S \\ge 0$, so the sum is $\\ge 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $(a + b + c)(a^{2} + b^{2} + c^{2}) \\ge 9abc$ for $a, b, c \\ge 0$.",
+   "solution": "Expand: $(a + b + c)(a^{2} + b^{2} + c^{2}) = \\sum a^{3} + \\sum_{\\text{sym}} a^{2}b$. Split $9abc$ as $3abc + 6abc$. Then the difference is $\\left(\\sum a^{3} - 3abc\\right) + \\left(\\sum_{\\text{sym}} a^{2}b - 6abc\\right) = \\frac{p}{2}\\sum (a - b)^{2} + \\sum c(a - b)^{2}$ by the two SOS identities. So $S_{c} = \\frac{p}{2} + c \\ge 0$ and similarly for the others; the difference is $\\ge 0$. Equality only at $a = b = c$. (AM-GM on each factor also works: $p \\ge 3\\sqrt[3]{abc}$ and $\\sum a^{2} \\ge 3\\sqrt[3]{a^{2}b^{2}c^{2}}$.)",
+   "steps": [
+    "Expand the left side.",
+    "Split $9abc = 3abc + 6abc$ to match two known identities.",
+    "Substitute the SOS identities.",
+    "All coefficients nonnegative: criterion 1."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that Schur's inequality is equivalent to $p^{3} - 4pq + 9r \\ge 0$, where $p = a + b + c$, $q = ab + bc + ca$, $r = abc$.",
+   "solution": "Expand $p^{3} = \\sum a^{3} + 3\\sum_{\\text{sym}} a^{2}b + 6r$ (the $6r$ comes from the $3! = 6$ ways to choose one letter from each bracket). Expand $pq = \\sum_{\\text{sym}} a^{2}b + 3r$. Then $p^{3} - 4pq + 9r = \\sum a^{3} + (3 - 4)\\sum_{\\text{sym}} a^{2}b + (6 - 12 + 9)r = \\sum a^{3} - \\sum_{\\text{sym}} a^{2}b + 3abc$, which is exactly the expanded Schur expression. So the two statements are the same inequality.",
+   "steps": [
+    "Expand $p^{3}$: cubes, $3\\sum_{\\text{sym}} a^{2}b$, and $6abc$.",
+    "Expand $pq$: $\\sum_{\\text{sym}} a^{2}b + 3abc$.",
+    "Combine: coefficients $1$, $-1$ and $3$.",
+    "Recognise Schur's expanded form."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a, b, c \\ge 0$ with $a + b + c = 3$. Prove $4(ab + bc + ca) \\le 9 + 3abc$.",
+   "solution": "Homogenize using $p = 3$: $9 = \\frac{p^{3}}{3}$ and $4q = \\frac{4pq}{3}$. The inequality becomes $\\frac{4pq}{3} \\le \\frac{p^{3}}{3} + 3r$; multiplying by $3$ gives $p^{3} - 4pq + 9r \\ge 0$, which is Schur. Equality: $(1, 1, 1)$ gives $12 = 12$, and $(\\frac{3}{2}, \\frac{3}{2}, 0)$ gives $4 \\cdot \\frac{9}{4} = 9 = 9$, the two Schur equality cases scaled to sum $3$.",
+   "steps": [
+    "Note the degrees: $2$, $0$, $3$.",
+    "Use $p = 3$ to write $9 = p^{3}/3$ and $4q = 4pq/3$.",
+    "Clear the denominator: $p^{3} - 4pq + 9r \\ge 0$.",
+    "Quote Schur and list the equality cases."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $a^{4} + b^{4} + c^{4} + abc(a + b + c) \\ge \\sum_{\\text{sym}} a^{3}b$ for $a, b, c \\ge 0$.",
+   "solution": "This is $\\sum a^{2}(a - b)(a - c) \\ge 0$: expanding, $a^{2}(a - b)(a - c) = a^{4} - a^{3}b - a^{3}c + a^{2}bc$, and summing gives $\\sum a^{4} - \\sum_{\\text{sym}} a^{3}b + abc(a + b + c)$. To prove it, assume $a \\ge b \\ge c$. The first two terms equal $(a - b)\\left[a^{2}(a - c) - b^{2}(b - c)\\right] \\ge 0$ because $a^{2} \\ge b^{2}$ and $a - c \\ge b - c \\ge 0$. The third term $c^{2}(c - a)(c - b)$ is $\\ge 0$ as a product of $c^{2}$ and two nonpositive factors.",
+   "steps": [
+    "Recognise the expansion of $\\sum a^{2}(a - b)(a - c)$.",
+    "Assume $a \\ge b \\ge c$ by symmetry.",
+    "Factor $(a - b)$ out of the first two terms; the bracket is $\\ge 0$.",
+    "The last term is $\\ge 0$; add up."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $a, b, c \\ge 0$ with $ab + bc + ca = 3$. Prove $a + b + c \\ge abc + 2$.",
+   "solution": "In $p, q, r$ language, $q = 3$ and we must show $p \\ge r + 2$. We need an upper bound on $r$: from $q^{2} \\ge 3pr$ we get $r \\le \\frac{9}{3p} = \\frac{3}{p}$. So it suffices to show $p \\ge \\frac{3}{p} + 2$, i.e. $p^{2} - 2p - 3 \\ge 0$, i.e. $(p - 3)(p + 1) \\ge 0$. Since $p^{2} \\ge 3q = 9$ and $p \\ge 0$, we have $p \\ge 3$, and we are done. Equality needs $p = 3$, so $a = b = c = 1$.",
+   "steps": [
+    "Translate: $q = 3$, show $p - r \\ge 2$.",
+    "Decide the direction: we need $r$ from above, so use $q^{2} \\ge 3pr$.",
+    "Reduce to $p^{2} - 2p - 3 \\ge 0 \\iff (p - 3)(p + 1) \\ge 0$.",
+    "Use $p^{2} \\ge 3q = 9$ to get $p \\ge 3$.",
+    "Equality only at $(1, 1, 1)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove $a^{4} + b^{4} + c^{4} + abc(a + b + c) \\ge 2(a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2})$ for $a, b, c \\ge 0$, and find all equality cases.",
+   "solution": "By Schur with $t = 2$ (previous example), the left side is at least $\\sum_{\\text{sym}} a^{3}b$. By Muirhead with $(3, 1, 0) \\succ (2, 2, 0)$, or directly from $a^{3}b + ab^{3} - 2a^{2}b^{2} = ab(a - b)^{2}$, we get $\\sum_{\\text{sym}} a^{3}b \\ge 2\\sum a^{2}b^{2}$. Chaining proves the claim. Equality needs equality in both. Schur ($t = 2$) is an equality only at $a = b = c$ or two equal and one zero. At $(t, t, t)$ the second step is an equality. At $(t, t, 0)$ the second step reads $2t^{4} \\ge 2t^{4}$, also equal. So equality holds exactly at $(t, t, t)$ and permutations of $(t, t, 0)$, for $t \\ge 0$.",
+   "steps": [
+    "Schur, $t = 2$: left side $\\ge \\sum_{\\text{sym}} a^{3}b$.",
+    "Pairwise: $a^{3}b + ab^{3} \\ge 2a^{2}b^{2}$ since the difference is $ab(a - b)^{2}$.",
+    "Chain the two.",
+    "Equality: intersect the equality cases of both steps."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the largest constant $k \\ge 0$ such that $a^{3} + b^{3} + c^{3} + k\\,abc \\ge \\frac{k + 3}{6}\\sum_{\\text{sym}} a^{2}b$ for all $a, b, c \\ge 0$.",
+   "solution": "Test $(1, 1, 0)$: the left side is $2$ and the right side is $\\frac{k + 3}{6} \\cdot 2$, so we need $k + 3 \\le 6$, i.e. $k \\le 3$. For $k = 3$ the inequality is Schur. For $0 \\le k \\le 3$, write the difference as $\\frac{k}{3}\\left(\\sum a^{3} + 3abc - \\sum_{\\text{sym}} a^{2}b\\right) + \\left(1 - \\frac{k}{3}\\right)\\left(\\sum a^{3} - \\frac{1}{2}\\sum_{\\text{sym}} a^{2}b\\right)$; expanding confirms the coefficients ($1$ for $\\sum a^{3}$, $k$ for $abc$, $-\\frac{k + 3}{6}$ for $\\sum_{\\text{sym}} a^{2}b$). Both brackets are $\\ge 0$ (Schur, and $(3, 0, 0) \\succ (2, 1, 0)$), and both weights are $\\ge 0$. So the answer is $k = 3$.",
+   "steps": [
+    "Every $k$ gives equality at $(1, 1, 1)$, so test $(1, 1, 0)$.",
+    "$(1, 1, 0)$ forces $k \\le 3$.",
+    "At $k = 3$ it is Schur.",
+    "For smaller $k$, write the difference as a nonnegative mix of Schur and Muirhead.",
+    "Conclude the largest value is $3$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Write $\\sum_{\\text{sym}} a^{2}b$ out in full and evaluate it at $(1, 2, 3)$.",
+   "a": "$a^{2}b + a^{2}c + b^{2}a + b^{2}c + c^{2}a + c^{2}b = 2 + 3 + 4 + 12 + 9 + 18 = 48$.",
+   "hint": "Six terms, one for each order of the letters."
+  },
+  {
+   "level": "Foundation",
+   "q": "Does $(5, 0, 0)$ majorize $(2, 2, 1)$? State the inequality Muirhead gives.",
+   "a": "Yes: $5 \\ge 2$, $5 \\ge 4$, totals $5$. So $\\sum_{\\text{sym}} a^{5} \\ge \\sum_{\\text{sym}} a^{2}b^{2}c$, i.e. $a^{5} + b^{5} + c^{5} \\ge abc(ab + bc + ca)$ for $a, b, c \\ge 0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Decide whether $(4, 1, 1)$ and $(3, 3, 0)$ are comparable.",
+   "a": "Not comparable: $4 \\ge 3$ but $4 + 1 = 5 < 6 = 3 + 3$. Muirhead says nothing about $\\sum_{\\text{sym}} a^{4}bc$ versus $\\sum_{\\text{sym}} a^{3}b^{3}$.",
+   "hint": "Compare the first entries, then the sums of the first two."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $a(a - b)(a - c) + b(b - a)(b - c) + c(c - a)(c - b)$ at $(3, 1, 1)$, then evaluate $p^{3} - 4pq + 9r$ there.",
+   "a": "First form: $3 \\cdot 2 \\cdot 2 + 0 + 0 = 12$. Second: $p = 5$, $q = 7$, $r = 3$, so $125 - 140 + 27 = 12$. They agree."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $a^{3} + b^{3} \\ge a^{2}b + ab^{2}$ for $a, b \\ge 0$.",
+   "a": "The difference is $(a + b)(a - b)^{2} \\ge 0$, since $a + b \\ge 0$ and a square is $\\ge 0$. Equality when $a = b$ (or $a = b = 0$).",
+   "hint": "Factor $a^{3} + b^{3} = (a + b)(a^{2} - ab + b^{2})$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $a^{4} + b^{4} + c^{4} \\ge abc(a + b + c)$ for $a, b, c \\ge 0$.",
+   "a": "$(4, 0, 0) \\succ (2, 1, 1)$: $4 \\ge 2$, $4 \\ge 3$, totals $4$. Muirhead: $\\sum_{\\text{sym}} a^{4} \\ge \\sum_{\\text{sym}} a^{2}bc$, i.e. $2\\sum a^{4} \\ge 2abc(a + b + c)$.",
+   "hint": "$abc \\cdot a = a^{2}bc$ has vector $(2, 1, 1)$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\sum_{\\text{sym}} a^{3}b - \\sum_{\\text{sym}} a^{2}b^{2} = ab(a - b)^{2} + bc(b - c)^{2} + ca(c - a)^{2}$.",
+   "a": "For one pair: $a^{3}b + ab^{3} - 2a^{2}b^{2} = ab(a^{2} - 2ab + b^{2}) = ab(a - b)^{2}$. The left side is the sum of these over the three pairs, because $\\sum_{\\text{sym}} a^{2}b^{2} = 2(a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2})$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $a^{3} + b^{3} + c^{3} + 6abc \\ge (a + b + c)(ab + bc + ca)$ for $a, b, c \\ge 0$.",
+   "a": "The right side is $pq = \\sum_{\\text{sym}} a^{2}b + 3abc$. So the claim is $\\sum a^{3} + 3abc \\ge \\sum_{\\text{sym}} a^{2}b$, which is Schur. Equality at $(t, t, t)$ and $(t, t, 0)$.",
+   "hint": "Expand $pq$ carefully: it contains $3abc$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $a, b, c \\ge 0$ with $a + b + c = 1$. Prove $ab + bc + ca \\le \\frac{1 + 9abc}{4}$.",
+   "a": "Homogenize with $p = 1$: $4pq \\le p^{3} + 9r$, which is Schur's $p^{3} - 4pq + 9r \\ge 0$. Equality at $(\\frac{1}{3}, \\frac{1}{3}, \\frac{1}{3})$ and at $(\\frac{1}{2}, \\frac{1}{2}, 0)$.",
+   "hint": "Multiply each term by the right power of $p = 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the SOS form of $\\sum_{\\text{sym}} a^{2}b - 6abc$ and decide its sign for $a, b, c \\ge 0$.",
+   "a": "$a(b - c)^{2} + b(c - a)^{2} + c(a - b)^{2}$: expanding $a(b - c)^{2} = ab^{2} - 2abc + ac^{2}$ and summing gives the six terms minus $6abc$. All $S \\ge 0$, so it is $\\ge 0$.",
+   "hint": "Expand $a(b - c)^{2}$ and add the three versions."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a, b, c \\ge 0$ with $a + b + c = 3$. Prove $2(a^{2} + b^{2} + c^{2}) + 3abc \\ge 9$, and give all equality cases.",
+   "a": "With $p = 3$: $a^{2} + b^{2} + c^{2} = 9 - 2q$, so the claim is $18 - 4q + 3r \\ge 9$, i.e. $9 - 4q + 3r \\ge 0$. Multiply by $3$: $27 - 12q + 9r \\ge 0$, which is $p^{3} - 4pq + 9r \\ge 0$ with $p = 3$, i.e. Schur. Equality at $(1, 1, 1)$ and at permutations of $(\\frac{3}{2}, \\frac{3}{2}, 0)$.",
+   "hint": "Write everything in $p, q, r$ with $p = 3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that for $k > 3$ the inequality $a^{3} + b^{3} + c^{3} + k\\,abc \\ge \\frac{k + 3}{6}\\sum_{\\text{sym}} a^{2}b$ fails for some nonnegative $a, b, c$.",
+   "a": "At $(1, 1, 0)$ the left side is $2$ and the right side is $\\frac{k + 3}{3}$. For $k > 3$ this exceeds $2$, so the inequality fails there.",
+   "hint": "Use the second equality case of Schur."
+  }
+ ]
+}

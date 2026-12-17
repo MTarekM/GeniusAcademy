@@ -1,0 +1,401 @@
+{
+ "unit": "MOG11",
+ "title": "Trigonometry in olympiad geometry",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Use $a = 2R\\sin A$, $b = 2R\\sin B$, $c = 2R\\sin C$ to replace sides by angles",
+  "Compute how a cevian splits the opposite side with the ratio lemma $\\frac{BD}{DC} = \\frac{AB \\sin \\angle BAD}{AC \\sin \\angle DAC}$",
+  "Prove concurrency, and find unknown angles, with trigonometric Ceva",
+  "Recall and derive $AH = 2R\\cos A$, $h_{a} = 2R\\sin B \\sin C$, $AI = \\frac{r}{\\sin(A/2)}$ and $r = 4R\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}$",
+  "Prove identities such as $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$ and use them to recognise special triangles",
+  "Decide when a trigonometric attack is the fastest route in a contest problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the sine and cosine of an angle (as ratios in a right triangle and on the unit circle), the exact values at $30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$, $90^{\\circ}$, the addition formulas $\\sin(x + y) = \\sin x \\cos y + \\cos x \\sin y$ and $\\cos(x + y) = \\cos x \\cos y - \\sin x \\sin y$, and the triangle centres from the earlier units ($O$, $I$, $H$, $G$).\n\nQuick recap of the two laws you already know. The law of cosines says $a^{2} = b^{2} + c^{2} - 2bc\\cos A$, where $a$ is the side opposite angle $A$. The area of a triangle is $\\frac{1}{2}bc\\sin A$: two sides and the sine of the angle between them. For example, with $b = 8$, $c = 5$ and $A = 60^{\\circ}$ we get $a^{2} = 64 + 25 - 40 = 49$, so $a = 7$, and the area is $\\frac{1}{2} \\times 8 \\times 5 \\times \\frac{\\sqrt{3}}{2} = 10\\sqrt{3}$.\n\nWhy trigonometry in olympiad geometry? Synthetic proofs are beautiful, but sometimes you cannot see the trick. Trigonometry is the reliable backup plan: you name a few angles, express every length you need through those angles, and the problem becomes an identity to check. Good contestants switch to trigonometry on purpose when a figure is full of given angles, or when a problem asks for a ratio of lengths.\n\nHow the lesson runs: the extended law of sines, the ratio lemma, trigonometric Ceva, the standard lengths in a triangle, identities for $A + B + C = 180^{\\circ}$, how to solve the equations that come out, and finally how all this shows up in contests.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has $b = 8$, $c = 5$ and $A = 60^{\\circ}$. Find $a$.",
+     "answer": "7",
+     "hint": "Law of cosines: $a^{2} = b^{2} + c^{2} - 2bc\\cos A$.",
+     "explain": "$a^{2} = 64 + 25 - 2 \\times 40 \\times \\frac{1}{2} = 49$, so $a = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The extended law of sines",
+   "body": "Let $R$ be the circumradius of triangle $ABC$. Then\n\n$$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$$\n\nWhy it works: draw the diameter $BB'$ of the circumcircle through $B$. If $A$ is acute, the inscribed angle $\\angle BB'C$ stands on the same arc $BC$ as angle $A$, so it equals $A$. Triangle $BCB'$ has a right angle at $C$ (angle in a semicircle), so $BC = BB' \\sin A$, that is $a = 2R \\sin A$. If $A$ is obtuse, $\\angle BB'C = 180^{\\circ} - A$, and $\\sin(180^{\\circ} - A) = \\sin A$, so the same formula holds; if $A = 90^{\\circ}$, $a$ is the diameter and $\\sin A = 1$.\n\nThe real power is the substitution: every side can be replaced by $2R$ times the sine of the opposite angle. Then a statement about lengths becomes a statement about angles, and the common factor $2R$ usually cancels. Example: the projection formula $c = a\\cos B + b\\cos A$ becomes $\\sin C = \\sin A \\cos B + \\sin B \\cos A$, which is just $\\sin(A + B) = \\sin(180^{\\circ} - C) = \\sin C$.\n\nTwo quick consequences. The circumradius is $R = \\frac{a}{2\\sin A}$; for $a = 5$ and $A = 30^{\\circ}$ this gives $R = 5$. And the area $\\frac{1}{2}bc\\sin A$ becomes $\\frac{1}{2}bc \\cdot \\frac{a}{2R} = \\frac{abc}{4R}$, a formula you will use again and again.\n\nCommon slip: the formula is $2R$, not $R$. Check with a right triangle: the hypotenuse is a diameter, and the angle opposite it has sine $1$, so the ratio is the diameter $2R$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has $a = 5$ and $A = 30^{\\circ}$. Find its circumradius $R$.",
+     "answer": "5",
+     "hint": "$R = \\frac{a}{2\\sin A}$.",
+     "explain": "$R = \\frac{5}{2 \\times \\frac{1}{2}} = 5$."
+    },
+    {
+     "type": "mcq",
+     "q": "In any triangle, $\\frac{a}{\\sin A}$ equals:",
+     "choices": [
+      "$R$",
+      "$2R$",
+      "$r$",
+      "$\\frac{R}{2}$"
+     ],
+     "answer": 1,
+     "explain": "The extended law of sines: $a = 2R\\sin A$. A right triangle checks it: the hypotenuse is the diameter $2R$ and its opposite angle has sine $1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The ratio lemma",
+   "body": "A cevian is a segment from a vertex to the opposite side. Let $D$ lie on side $BC$ and write $\\alpha = \\angle BAD$, $\\beta = \\angle DAC$. The ratio lemma says\n\n$$\\frac{BD}{DC} = \\frac{AB \\sin \\alpha}{AC \\sin \\beta}$$\n\nWhy it works: triangles $ABD$ and $ADC$ have the same height from $A$ to line $BC$, so the ratio of their areas is $\\frac{BD}{DC}$. But their areas are also $\\frac{1}{2} \\cdot AB \\cdot AD \\sin \\alpha$ and $\\frac{1}{2} \\cdot AC \\cdot AD \\sin \\beta$. The factor $\\frac{1}{2}AD$ cancels, leaving the formula. (You can also prove it with the law of sines in the two small triangles, using $\\sin \\angle ADB = \\sin \\angle ADC$, because those two angles add to $180^{\\circ}$.)\n\nSpecial case: if $AD$ bisects angle $A$, then $\\alpha = \\beta$ and we get the angle bisector theorem $\\frac{BD}{DC} = \\frac{AB}{AC}$. With $AB = 6$, $AC = 9$ and $BC = 10$, the bisector cuts $BC$ into $4$ and $6$.\n\nA non-bisector illustration: $AB = 4$, $AC = 6$, $\\angle BAD = 30^{\\circ}$ and $\\angle DAC = 90^{\\circ}$. Then $\\frac{BD}{DC} = \\frac{4 \\times \\frac{1}{2}}{6 \\times 1} = \\frac{1}{3}$.\n\nHow to remember it: each piece of $BC$ is controlled by the side next to it and the angle next to it (the side $AB$ and the angle $\\alpha$ both touch $B$'s piece). Common slip: putting $AC$ with $\\alpha$. Always pair each side with the angle that shares the small triangle with it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = 5$, $AC = 7$, and $D$ on $BC$ has $\\angle BAD = 90^{\\circ}$, $\\angle DAC = 30^{\\circ}$. Find $\\frac{BD}{DC}$ as a fraction.",
+     "answer": "10/7",
+     "hint": "$\\frac{BD}{DC} = \\frac{AB\\sin\\angle BAD}{AC\\sin\\angle DAC}$.",
+     "explain": "$\\frac{5 \\times 1}{7 \\times \\frac{1}{2}} = \\frac{10}{7}$.",
+     "accept": [
+      "1.4286",
+      "1.429"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Length of an angle bisector",
+     "prompt": "Prove that the bisector from $A$ has length $AD = \\frac{2bc\\cos(A/2)}{b + c}$.",
+     "steps": [
+      "Split the area of $ABC$ into the areas of $ABD$ and $ADC$.",
+      "$\\frac{1}{2}bc\\sin A = \\frac{1}{2}c \\cdot AD \\sin\\frac{A}{2} + \\frac{1}{2}b \\cdot AD \\sin\\frac{A}{2}$.",
+      "Use $\\sin A = 2\\sin\\frac{A}{2}\\cos\\frac{A}{2}$ and cancel $\\sin\\frac{A}{2}$: $2bc\\cos\\frac{A}{2} = (b + c)AD$.",
+      "So $AD = \\frac{2bc\\cos(A/2)}{b + c}$. Check: $b = 6$, $c = 3$, $A = 120^{\\circ}$ gives $AD = \\frac{36 \\times \\frac{1}{2}}{9} = 2$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Trigonometric Ceva",
+   "body": "Ceva's theorem says cevians $AD$, $BE$, $CF$ meet at one point exactly when $\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1$. Replace each ratio using the ratio lemma. The sides $AB$, $AC$, $BC$ all appear once on top and once below, so they cancel, and only angles remain. The cevians through a point $P$ are concurrent exactly when\n\n$$\\frac{\\sin \\angle BAP}{\\sin \\angle PAC} \\cdot \\frac{\\sin \\angle ACP}{\\sin \\angle PCB} \\cdot \\frac{\\sin \\angle CBP}{\\sin \\angle PBA} = 1$$\n\nHow to read it: walk round the triangle $A \\to C \\to B \\to A$; at each vertex, divide the sine of the first piece of the angle by the sine of the second piece, always in the same rotational order. If you lose the order, the product becomes its reciprocal, which still equals $1$ for concurrent cevians, so the safest habit is: at each vertex, \"first piece I meet\" over \"second piece I meet\" going round the triangle in one direction.\n\nFirst use: altitudes. In an acute triangle, the altitude from $A$ makes $\\angle BAD = 90^{\\circ} - B$ and $\\angle DAC = 90^{\\circ} - C$. Similarly at the other vertices. The product is $\\frac{\\cos B}{\\cos C} \\cdot \\frac{\\cos A}{\\cos B} \\cdot \\frac{\\cos C}{\\cos A} = 1$, so the altitudes are concurrent. The same one-line check proves that angle bisectors meet (every factor is $1$) and that isogonal lines of concurrent cevians are again concurrent (each fraction just turns upside down).\n\nSecond use, and the more important one in contests: finding an unknown angle. If five of the six angle pieces are known, trigonometric Ceva is one equation for the sixth.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For concurrent cevians, we replace each of $AD, BE, CF$ by its reflection in the angle bisector at its vertex. In the trigonometric Ceva product, each fraction:",
+     "choices": [
+      "Stays the same",
+      "Turns upside down",
+      "Changes sign",
+      "Becomes $1$"
+     ],
+     "answer": 1,
+     "explain": "Reflection in the bisector swaps the two pieces of each angle, so every fraction turns upside down. The product becomes $\\frac{1}{1} = 1$, which proves that isogonal cevians are concurrent too."
+    },
+    {
+     "type": "check",
+     "q": "In triangle $ABC$, $AB = AC$ and $\\angle A = 80^{\\circ}$. Point $P$ inside has $\\angle PBC = 10^{\\circ}$ and $\\angle PCB = 30^{\\circ}$. Find $\\angle PAB$ in degrees.",
+     "answer": "70",
+     "hint": "So $\\angle PBA = 40^{\\circ}$ and $\\angle PCA = 20^{\\circ}$. Try the answer in trigonometric Ceva.",
+     "explain": "With $x = 70^{\\circ}$: $\\frac{\\sin 70^{\\circ}}{\\sin 10^{\\circ}} \\cdot \\frac{\\sin 20^{\\circ}}{\\sin 30^{\\circ}} \\cdot \\frac{\\sin 10^{\\circ}}{\\sin 40^{\\circ}} = \\frac{2\\sin 70^{\\circ}\\sin 20^{\\circ}}{\\sin 40^{\\circ}} = \\frac{2\\cos 20^{\\circ}\\sin 20^{\\circ}}{\\sin 40^{\\circ}} = 1$. The left side grows with $x$, so $70^{\\circ}$ is the only answer."
+    }
+   ]
+  },
+  {
+   "heading": "5. Standard lengths in terms of R and the angles",
+   "body": "Once sides are $2R\\sin$ of angles, almost every important length in a triangle has a short formula. Here are the ones worth knowing, each with its reason.\n\nAltitude: $h_{a} = c\\sin B$ (right triangle $ABD$), and $c = 2R\\sin C$, so $h_{a} = 2R\\sin B \\sin C$.\n\nDistance from $O$ to $BC$: the triangle $OBM$ (with $M$ the midpoint of $BC$) is right-angled with $\\angle BOM = A$ (half of the central angle $2A$), so $OM = R\\cos A$.\n\nVertex to orthocentre: $AH = 2\\,OM = 2R\\cos A$. You met $AH = 2\\,OM_{a}$ in the triangle-centres unit. Similarly, the distance from $H$ to $BC$ is $2R\\cos B\\cos C$.\n\nIncircle: $AI = \\frac{r}{\\sin(A/2)}$, because $I$ is at distance $r$ from side $AB$ and $AI$ makes angle $\\frac{A}{2}$ with it. Using the tangent lengths one can show $r = 4R\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}$, and so $AI = 4R\\sin\\frac{B}{2}\\sin\\frac{C}{2}$.\n\nNumeric check with the $13$-$14$-$15$ triangle ($a = 14$, $b = 15$, $c = 13$, area $84$, $R = \\frac{65}{8}$, $r = 4$): $\\cos A = \\frac{33}{65}$, $\\cos B = \\frac{5}{13}$, $\\cos C = \\frac{3}{5}$, $\\sin B = \\frac{12}{13}$, $\\sin C = \\frac{4}{5}$. Then $h_{a} = 2 \\cdot \\frac{65}{8} \\cdot \\frac{12}{13} \\cdot \\frac{4}{5} = 12$, which matches $\\frac{2 \\times 84}{14}$.\n\nCommon slip: these formulas assume an acute triangle when you read $\\cos A$ as a distance. If $A$ is obtuse, $\\cos A < 0$ and the sign tells you that $O$ and $A$ are on opposite sides of $BC$; the length itself is $|2R\\cos A|$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has $R = 6$ and $A = 60^{\\circ}$. Find $AH$.",
+     "answer": "6",
+     "hint": "$AH = 2R\\cos A$.",
+     "explain": "$2 \\times 6 \\times \\frac{1}{2} = 6$. Also $OM = R\\cos A = 3$, half of $AH$."
+    },
+    {
+     "type": "reveal",
+     "title": "Check r = 4R sin(A/2) sin(B/2) sin(C/2) on the 13-14-15 triangle",
+     "prompt": "Use $\\cos A = \\frac{33}{65}$, $\\cos B = \\frac{5}{13}$, $\\cos C = \\frac{3}{5}$, $R = \\frac{65}{8}$.",
+     "steps": [
+      "Half-angle formula: $\\sin^{2}\\frac{A}{2} = \\frac{1 - \\cos A}{2} = \\frac{16}{65}$.",
+      "Likewise $\\sin^{2}\\frac{B}{2} = \\frac{4}{13}$ and $\\sin^{2}\\frac{C}{2} = \\frac{1}{5}$.",
+      "The product of the three squares is $\\frac{64}{4225}$, so the product of the sines is $\\frac{8}{65}$.",
+      "$4R \\cdot \\frac{8}{65} = 4 \\cdot \\frac{65}{8} \\cdot \\frac{8}{65} = 4 = r$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Identities when A + B + C = 180 degrees",
+   "body": "Because the three angles add to $180^{\\circ}$, they are tied together, and many identities hold only in a triangle. The key moves are: replace $C$ by $180^{\\circ} - (A + B)$, so $\\sin C = \\sin(A + B)$ and $\\cos C = -\\cos(A + B)$, and use sum-to-product formulas such as $\\sin x + \\sin y = 2\\sin\\frac{x + y}{2}\\cos\\frac{x - y}{2}$.\n\nThree identities worth having ready:\n\n$$\\sin 2A + \\sin 2B + \\sin 2C = 4\\sin A \\sin B \\sin C$$\n\n$$\\sin^{2}A + \\sin^{2}B + \\sin^{2}C = 2 + 2\\cos A\\cos B\\cos C$$\n\n$$\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$$\n\nWhy the first holds: $\\sin 2A + \\sin 2B = 2\\sin(A + B)\\cos(A - B) = 2\\sin C\\cos(A - B)$, and $\\sin 2C = 2\\sin C\\cos C = -2\\sin C\\cos(A + B)$. Adding, we get $2\\sin C\\,(\\cos(A - B) - \\cos(A + B)) = 2\\sin C \\cdot 2\\sin A\\sin B$.\n\nWhy they matter: the second identity shows at once that a triangle is right-angled exactly when $\\sin^{2}A + \\sin^{2}B + \\sin^{2}C = 2$ (because then some cosine is $0$). By the law of sines that is the same as $a^{2} + b^{2} + c^{2} = 8R^{2}$. The third identity links angles to the radii; for the $3$-$4$-$5$ triangle the cosines are $\\frac{4}{5}$, $\\frac{3}{5}$, $0$, the sum is $\\frac{7}{5}$, and indeed $1 + \\frac{r}{R} = 1 + \\frac{1}{5/2} = \\frac{7}{5}$.\n\nCommon slip: testing an identity with angles that do not add to $180^{\\circ}$. Always check with a real triangle, such as $90^{\\circ}, 60^{\\circ}, 30^{\\circ}$ or the equilateral one.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a triangle, $\\sin^{2}A + \\sin^{2}B + \\sin^{2}C = 2$. What can you conclude?",
+     "choices": [
+      "The triangle is equilateral",
+      "The triangle is right-angled",
+      "The triangle is isosceles",
+      "Nothing in general"
+     ],
+     "answer": 1,
+     "explain": "The identity gives $2\\cos A\\cos B\\cos C = 0$, so one angle is $90^{\\circ}$. Equilateral gives $\\frac{9}{4}$, not $2$."
+    },
+    {
+     "type": "check",
+     "q": "For the $3$-$4$-$5$ right triangle, compute $\\cos A + \\cos B + \\cos C$ (as a fraction).",
+     "answer": "7/5",
+     "hint": "The cosines are $\\frac{4}{5}$, $\\frac{3}{5}$ and $\\cos 90^{\\circ} = 0$.",
+     "explain": "$\\frac{4}{5} + \\frac{3}{5} + 0 = \\frac{7}{5}$, and $1 + \\frac{r}{R} = 1 + \\frac{1}{2.5} = \\frac{7}{5}$.",
+     "accept": [
+      "1.4"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Solving the equations: the trig bash in practice",
+   "body": "A trigonometric attack usually ends in an equation such as $\\frac{\\sin x}{\\sin(c - x)} = k$, where $c$ is a known angle and $x$ is unknown. Here is how to finish it.\n\nUniqueness first. For $0 < x < c < 180^{\\circ}$, as $x$ grows, $\\sin x$ behaves well and $\\sin(c - x)$ shrinks towards $0$, so the fraction $\\frac{\\sin x}{\\sin(c - x)}$ increases steadily. Indeed, it equals $\\frac{1}{\\sin c \\cot x - \\cos c}$, and $\\cot x$ decreases. So there is at most one solution. This means you are allowed to guess a nice angle and verify it: if it works, it is the answer.\n\nVerifying uses product-to-sum or double-angle tricks: $2\\sin x\\cos x = \\sin 2x$, $\\sin(90^{\\circ} - x) = \\cos x$, and $2\\sin x\\sin y = \\cos(x - y) - \\cos(x + y)$. In the check of Section 4, $\\sin 70^{\\circ} = \\cos 20^{\\circ}$ turned $2\\sin 70^{\\circ}\\sin 20^{\\circ}$ into $\\sin 40^{\\circ}$.\n\nIf you cannot guess, solve directly: $\\sin x = k\\sin(c - x) = k(\\sin c\\cos x - \\cos c\\sin x)$, so $\\tan x = \\frac{k\\sin c}{1 + k\\cos c}$.\n\nA good plan for a trig bash: (1) pick as few unknown angles as possible; (2) write every needed length as $2R$ times sines, or use the ratio lemma; (3) turn the target into one equation; (4) simplify with the identities; (5) check with a special triangle that your algebra is right. Step 5 catches most errors in a contest.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Isogonal cevians check",
+     "prompt": "In triangle $ABC$ with $AB = AC$ and $\\angle A = 40^{\\circ}$, point $P$ inside has $\\angle PBC = 50^{\\circ}$ and $\\angle PCB = 30^{\\circ}$. Find $\\angle PAB$.",
+     "steps": [
+      "Base angles are $70^{\\circ}$, so $\\angle PBA = 20^{\\circ}$ and $\\angle PCA = 40^{\\circ}$. Let $x = \\angle PAB$, so $\\angle PAC = 40^{\\circ} - x$.",
+      "Trigonometric Ceva: $\\frac{\\sin x}{\\sin(40^{\\circ} - x)} \\cdot \\frac{\\sin 40^{\\circ}}{\\sin 30^{\\circ}} \\cdot \\frac{\\sin 50^{\\circ}}{\\sin 20^{\\circ}} = 1$.",
+      "Try $x = 10^{\\circ}$: the product is $\\frac{4\\sin 10^{\\circ}\\sin 40^{\\circ}\\cos 40^{\\circ}}{\\sin 20^{\\circ}} = \\frac{2\\sin 10^{\\circ}\\sin 80^{\\circ}}{\\sin 20^{\\circ}} = \\frac{2\\sin 10^{\\circ}\\cos 10^{\\circ}}{\\sin 20^{\\circ}} = 1$.",
+      "The left side increases with $x$, so $\\angle PAB = 10^{\\circ}$ is the only answer."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Solve $\\frac{\\sin x}{\\sin(60^{\\circ} - x)} = 1$ for $0^{\\circ} < x < 60^{\\circ}$. Answer in degrees.",
+     "answer": "30",
+     "hint": "Equal sines of angles that add to $60^{\\circ}$.",
+     "explain": "$\\sin x = \\sin(60^{\\circ} - x)$ with both angles acute forces $x = 60^{\\circ} - x$, so $x = 30^{\\circ}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where trigonometry appears in contests, roughly by level.\n\nNational and junior olympiads: angle problems inside isosceles triangles with a point given by two angles, where synthetic solutions need a clever extra construction. Trigonometric Ceva plus a guess-and-verify finish solves them in a few lines. Also ratio questions such as \"find $\\frac{BD}{DC}$\" where the ratio lemma is the direct route.\n\nSenior olympiads (for example the early problems of an IMO or a regional olympiad): proving that three lines are concurrent (trigonometric Ceva), proving a length identity such as $AI \\cdot BI \\cdot CI = 4Rr^{2}$, or proving that a triangle with a given property must be right-angled or isosceles. The method is always the same: express everything through angles and $R$, then use the identities of Section 6.\n\nHarder problems: trigonometry often finishes the second half of a solution after a synthetic first step has reduced the figure. It is also a safe check on a synthetic guess.\n\nWhen not to use it: if the figure has many circles and few given angles, or if the claim is about tangency of circles, inversion or projective tools are usually better. A trig bash that needs more than three unknown angles is often a sign you should look for structure first.\n\nWriting it up: state which angles you name, quote the law of sines or trigonometric Ceva by name, and show each identity you use. Graders accept a clean computation as a full proof.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which tool turns the concurrency of three cevians into an equation that involves only angles?",
+     "choices": [
+      "The law of cosines",
+      "Trigonometric Ceva",
+      "Heron's formula",
+      "The extended law of sines alone"
+     ],
+     "answer": 1,
+     "explain": "Trigonometric Ceva: the side lengths cancel and only sines of the angle pieces remain."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $a = R\\sin A$ instead of $a = 2R\\sin A$; check with a right triangle, where the hypotenuse is the diameter.",
+  "In the ratio lemma, pairing side $AC$ with the angle next to $AB$; each side goes with the angle in the same small triangle.",
+  "Mixing up the order of the angle pieces in trigonometric Ceva, so that one fraction is upside down and the product is not $1$.",
+  "Testing a triangle identity with angles that do not add to $180^{\\circ}$.",
+  "Reading $2R\\cos A$ as a length when $A$ is obtuse; then $\\cos A < 0$ and you need the absolute value.",
+  "Guessing an angle that satisfies the equation without arguing that the solution is unique."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A triangle has $a = 4$, $A = 45^{\\circ}$ and $B = 60^{\\circ}$. Find $b$ and the circumradius $R$.",
+   "solution": "By the law of sines $b = \\frac{a\\sin B}{\\sin A} = \\frac{4 \\cdot \\frac{\\sqrt{3}}{2}}{\\frac{\\sqrt{2}}{2}} = \\frac{4\\sqrt{3}}{\\sqrt{2}} = 2\\sqrt{6}$. And $2R = \\frac{a}{\\sin A} = \\frac{4}{\\sqrt{2}/2} = 4\\sqrt{2}$, so $R = 2\\sqrt{2}$.",
+   "steps": [
+    "Law of sines: $\\frac{b}{\\sin B} = \\frac{a}{\\sin A}$.",
+    "$b = \\frac{4 \\sin 60^{\\circ}}{\\sin 45^{\\circ}} = 2\\sqrt{6} \\approx 4.90$.",
+    "$2R = \\frac{4}{\\sin 45^{\\circ}} = 4\\sqrt{2}$, so $R = 2\\sqrt{2}$.",
+    "Check: $B > A$ and $b > a$, as it must be (bigger angle, bigger side)."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A triangle has $b = 8$, $c = 5$ and $A = 60^{\\circ}$. Find its area and its circumradius.",
+   "solution": "Area $= \\frac{1}{2}bc\\sin A = \\frac{1}{2} \\cdot 8 \\cdot 5 \\cdot \\frac{\\sqrt{3}}{2} = 10\\sqrt{3}$. The law of cosines gives $a = 7$. Then $R = \\frac{a}{2\\sin A} = \\frac{7}{\\sqrt{3}} = \\frac{7\\sqrt{3}}{3}$. Check with $\\text{area} = \\frac{abc}{4R}$: $\\frac{7 \\cdot 8 \\cdot 5}{4 \\cdot 7/\\sqrt{3}} = 10\\sqrt{3}$.",
+   "steps": [
+    "Area from two sides and the included angle: $10\\sqrt{3}$.",
+    "Law of cosines: $a^{2} = 64 + 25 - 40 = 49$, so $a = 7$.",
+    "$R = \\frac{7}{2\\sin 60^{\\circ}} = \\frac{7}{\\sqrt{3}}$.",
+    "Check with $\\frac{abc}{4R}$: it gives $10\\sqrt{3}$ again."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In triangle $ABC$, $AB = 6$, $AC = 9$ and $BC = 10$. The bisector of angle $A$ meets $BC$ at $D$. Find $BD$ and $DC$.",
+   "solution": "The ratio lemma with equal angles gives $\\frac{BD}{DC} = \\frac{AB}{AC} = \\frac{2}{3}$. Since $BD + DC = 10$, we get $BD = 4$ and $DC = 6$.",
+   "steps": [
+    "Ratio lemma with $\\alpha = \\beta$: $\\frac{BD}{DC} = \\frac{6}{9} = \\frac{2}{3}$.",
+    "Split $10$ in ratio $2 : 3$.",
+    "$BD = 4$, $DC = 6$.",
+    "Check: $\\frac{4}{6} = \\frac{6}{9}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In triangle $ABC$, $b = AC = 6$, $c = AB = 3$ and $A = 120^{\\circ}$. Find the length of the bisector $AD$ and check it with areas.",
+   "solution": "$AD = \\frac{2bc\\cos(A/2)}{b + c} = \\frac{2 \\cdot 18 \\cdot \\frac{1}{2}}{9} = 2$. Check: the whole area is $\\frac{1}{2} \\cdot 6 \\cdot 3 \\cdot \\sin 120^{\\circ} = \\frac{9\\sqrt{3}}{2}$, and the two parts are $\\frac{1}{2} \\cdot 3 \\cdot 2 \\cdot \\sin 60^{\\circ} + \\frac{1}{2} \\cdot 6 \\cdot 2 \\cdot \\sin 60^{\\circ} = \\frac{3\\sqrt{3}}{2} + 3\\sqrt{3} = \\frac{9\\sqrt{3}}{2}$.",
+   "steps": [
+    "Bisector formula: $AD = \\frac{2bc\\cos(A/2)}{b + c}$.",
+    "$\\cos 60^{\\circ} = \\frac{1}{2}$, so $AD = \\frac{18}{9} = 2$.",
+    "Whole area $\\frac{9\\sqrt{3}}{2}$.",
+    "The two halves add to the same area, so $AD = 2$ is right."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the $13$-$14$-$15$ triangle ($a = 14$, $b = 15$, $c = 13$), find $\\cos A$, $\\cos B$, $\\cos C$ and check $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$, given $r = 4$ and $R = \\frac{65}{8}$.",
+   "solution": "Law of cosines: $\\cos A = \\frac{225 + 169 - 196}{390} = \\frac{33}{65}$, $\\cos B = \\frac{196 + 169 - 225}{364} = \\frac{5}{13}$, $\\cos C = \\frac{196 + 225 - 169}{420} = \\frac{3}{5}$. Sum $= \\frac{33 + 25 + 39}{65} = \\frac{97}{65}$. And $1 + \\frac{r}{R} = 1 + \\frac{32}{65} = \\frac{97}{65}$.",
+   "steps": [
+    "$\\cos A = \\frac{b^{2} + c^{2} - a^{2}}{2bc} = \\frac{33}{65}$.",
+    "$\\cos B = \\frac{5}{13} = \\frac{25}{65}$, $\\cos C = \\frac{3}{5} = \\frac{39}{65}$.",
+    "Sum: $\\frac{97}{65}$.",
+    "$\\frac{r}{R} = \\frac{4 \\cdot 8}{65} = \\frac{32}{65}$, and $1 + \\frac{32}{65} = \\frac{97}{65}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove with trigonometric Ceva that the three altitudes of an acute triangle are concurrent.",
+   "solution": "The altitude from $A$ splits angle $A$ into $\\angle BAD = 90^{\\circ} - B$ and $\\angle DAC = 90^{\\circ} - C$ (right triangles $ABD$ and $ADC$). The same happens at $B$ and $C$. The product is $\\frac{\\sin(90^{\\circ} - B)}{\\sin(90^{\\circ} - C)} \\cdot \\frac{\\sin(90^{\\circ} - A)}{\\sin(90^{\\circ} - B)} \\cdot \\frac{\\sin(90^{\\circ} - C)}{\\sin(90^{\\circ} - A)} = \\frac{\\cos B}{\\cos C} \\cdot \\frac{\\cos A}{\\cos B} \\cdot \\frac{\\cos C}{\\cos A} = 1$, so the altitudes meet at one point.",
+   "steps": [
+    "At $A$: pieces $90^{\\circ} - B$ (next to $AB$) and $90^{\\circ} - C$ (next to $AC$).",
+    "At $C$: pieces $90^{\\circ} - A$ (next to $CA$) and $90^{\\circ} - B$ (next to $CB$).",
+    "At $B$: pieces $90^{\\circ} - C$ (next to $BC$) and $90^{\\circ} - A$ (next to $BA$).",
+    "Sines become cosines and everything cancels: product $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In the $13$-$14$-$15$ triangle (with $B = (0, 0)$, $C = (14, 0)$, $A = (5, 12)$) the orthocentre is $H = (5, \\frac{15}{4})$. Check the formula: distance from $H$ to $BC$ $= 2R\\cos B\\cos C$.",
+   "solution": "The distance from $H$ to $BC$ (the $x$-axis) is $\\frac{15}{4}$. The formula gives $2 \\cdot \\frac{65}{8} \\cdot \\frac{5}{13} \\cdot \\frac{3}{5} = \\frac{65}{4} \\cdot \\frac{3}{13} = \\frac{15}{4}$. Reason for the formula: $BH = 2R\\cos B$ (as $AH = 2R\\cos A$), and $BH$ makes angle $90^{\\circ} - C$ with $BC$ (it is perpendicular to $AC$), so the height of $H$ is $BH\\sin(90^{\\circ} - C) = 2R\\cos B\\cos C$.",
+   "steps": [
+    "Read off the height of $H$: $\\frac{15}{4}$.",
+    "$BH = 2R\\cos B$.",
+    "$BH \\perp AC$, so $BH$ makes angle $90^{\\circ} - C$ with $BC$.",
+    "Height $= 2R\\cos B\\cos C = \\frac{15}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In triangle $ABC$ with $AB = AC$ and $\\angle A = 80^{\\circ}$, point $P$ inside satisfies $\\angle PBC = 10^{\\circ}$ and $\\angle PCB = 30^{\\circ}$. Find $\\angle PAB$.",
+   "solution": "The base angles are $50^{\\circ}$, so $\\angle PBA = 40^{\\circ}$ and $\\angle PCA = 20^{\\circ}$. Let $x = \\angle PAB$. Trigonometric Ceva gives $\\frac{\\sin x}{\\sin(80^{\\circ} - x)} \\cdot \\frac{\\sin 20^{\\circ}}{\\sin 30^{\\circ}} \\cdot \\frac{\\sin 10^{\\circ}}{\\sin 40^{\\circ}} = 1$. Try $x = 70^{\\circ}$: $\\frac{\\sin 70^{\\circ}\\sin 20^{\\circ}\\sin 10^{\\circ}}{\\sin 10^{\\circ} \\cdot \\frac{1}{2}\\sin 40^{\\circ}} = \\frac{2\\cos 20^{\\circ}\\sin 20^{\\circ}}{\\sin 40^{\\circ}} = 1$. The left side increases with $x$, so $\\angle PAB = 70^{\\circ}$.",
+   "steps": [
+    "Base angles $50^{\\circ}$; the other pieces are $40^{\\circ}$ at $B$ and $20^{\\circ}$ at $C$.",
+    "Write trigonometric Ceva with $x = \\angle PAB$.",
+    "Guess $x = 70^{\\circ}$ and simplify with $\\sin 70^{\\circ} = \\cos 20^{\\circ}$ and $2\\sin 20^{\\circ}\\cos 20^{\\circ} = \\sin 40^{\\circ}$.",
+    "Uniqueness: $\\frac{\\sin x}{\\sin(80^{\\circ} - x)}$ increases, so $70^{\\circ}$ is the answer."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that in every triangle $AI \\cdot BI \\cdot CI = 4Rr^{2}$, and check it on the $13$-$14$-$15$ triangle.",
+   "solution": "Since $I$ is at distance $r$ from $AB$ and $\\angle IAB = \\frac{A}{2}$, we have $AI = \\frac{r}{\\sin(A/2)}$; similarly for $B$ and $C$. So the product is $\\frac{r^{3}}{\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}}$. By $r = 4R\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}$ the denominator equals $\\frac{r}{4R}$, so the product is $r^{3} \\cdot \\frac{4R}{r} = 4Rr^{2}$. Check: with $I = (6, 4)$, $AI^{2} = 65$, $BI^{2} = 52$, $CI^{2} = 80$, so $AI \\cdot BI \\cdot CI = \\sqrt{270{,}400} = 520$, and $4 \\cdot \\frac{65}{8} \\cdot 16 = 520$.",
+   "steps": [
+    "Right triangle from $I$ to its foot on $AB$: $AI = \\frac{r}{\\sin(A/2)}$.",
+    "Multiply the three: $\\frac{r^{3}}{\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}}$.",
+    "Replace the denominator by $\\frac{r}{4R}$.",
+    "Result $4Rr^{2}$; numeric check gives $520$ both ways."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that a triangle is right-angled if and only if $a^{2} + b^{2} + c^{2} = 8R^{2}$.",
+   "solution": "By the law of sines, $a^{2} + b^{2} + c^{2} = 4R^{2}(\\sin^{2}A + \\sin^{2}B + \\sin^{2}C) = 4R^{2}(2 + 2\\cos A\\cos B\\cos C)$. This equals $8R^{2}$ exactly when $\\cos A\\cos B\\cos C = 0$, that is, when one angle is $90^{\\circ}$. Proof of the identity: $\\sin^{2}A + \\sin^{2}B = 1 - \\frac{\\cos 2A + \\cos 2B}{2} = 1 - \\cos(A + B)\\cos(A - B) = 1 + \\cos C\\cos(A - B)$, and $\\sin^{2}C = 1 - \\cos^{2}C = 1 + \\cos C\\cos(A + B)$. Adding, $2 + \\cos C(\\cos(A - B) + \\cos(A + B)) = 2 + 2\\cos A\\cos B\\cos C$. Check: the $3$-$4$-$5$ triangle has $R = \\frac{5}{2}$ and $9 + 16 + 25 = 50 = 8 \\cdot \\frac{25}{4}$.",
+   "steps": [
+    "Substitute $a = 2R\\sin A$ etc.",
+    "Prove $\\sin^{2}A + \\sin^{2}B + \\sin^{2}C = 2 + 2\\cos A\\cos B\\cos C$ with $\\cos(A + B) = -\\cos C$.",
+    "The sum is $8R^{2}$ iff the product of cosines is $0$.",
+    "Check on $3$-$4$-$5$: $50 = 8 \\times \\frac{25}{4}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A triangle has $a = 10$ and $A = 30^{\\circ}$. Find $R$.",
+   "a": "$R = \\frac{a}{2\\sin A} = \\frac{10}{1} = 10$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A triangle has $b = 5$, $c = 8$, $A = 60^{\\circ}$. Find $a$ and the area.",
+   "a": "$a^{2} = 25 + 64 - 40 = 49$, so $a = 7$. Area $= \\frac{1}{2} \\cdot 5 \\cdot 8 \\cdot \\frac{\\sqrt{3}}{2} = 10\\sqrt{3}$.",
+   "hint": "Law of cosines, then $\\frac{1}{2}bc\\sin A$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that in a right triangle with hypotenuse $c$, the law of sines gives $R = \\frac{c}{2}$.",
+   "a": "The angle opposite $c$ is $90^{\\circ}$, so $2R = \\frac{c}{\\sin 90^{\\circ}} = c$ and $R = \\frac{c}{2}$: the hypotenuse is a diameter."
+  },
+  {
+   "level": "Core",
+   "q": "In triangle $ABC$, $AB = 5$, $AC = 7$, and $D$ on $BC$ has $\\angle BAD = 90^{\\circ}$, $\\angle DAC = 30^{\\circ}$. Find $\\frac{BD}{DC}$.",
+   "a": "Ratio lemma: $\\frac{BD}{DC} = \\frac{5\\sin 90^{\\circ}}{7\\sin 30^{\\circ}} = \\frac{5}{3.5} = \\frac{10}{7}$.",
+   "hint": "Pair each side with the angle next to it."
+  },
+  {
+   "level": "Core",
+   "q": "A triangle has $R = 6$ and $A = 60^{\\circ}$. Find $a$, $AH$ and the distance from $O$ to $BC$.",
+   "a": "$a = 2R\\sin A = 12 \\cdot \\frac{\\sqrt{3}}{2} = 6\\sqrt{3}$. $AH = 2R\\cos A = 6$. $OM = R\\cos A = 3$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the length of the bisector from $A$ when $b = 4$, $c = 12$ and $A = 60^{\\circ}$.",
+   "a": "$AD = \\frac{2bc\\cos(A/2)}{b + c} = \\frac{96\\cos 30^{\\circ}}{16} = 6 \\cdot \\frac{\\sqrt{3}}{2} = 3\\sqrt{3}$.",
+   "hint": "Use $AD = \\frac{2bc\\cos(A/2)}{b + c}$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove the projection formula $c = a\\cos B + b\\cos A$ and check it for the $13$-$14$-$15$ triangle.",
+   "a": "Drop the altitude from $C$ to $AB$ with foot $F$; then $BF = a\\cos B$ and $AF = b\\cos A$ (signed if an angle is obtuse), and they add to $c$. Check: $14 \\cdot \\frac{5}{13} + 15 \\cdot \\frac{33}{65} = \\frac{70}{13} + \\frac{99}{13} = 13$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $h_{a} = 2R\\sin B\\sin C$ and check it for the $13$-$14$-$15$ triangle.",
+   "a": "$h_{a} = c\\sin B$ and $c = 2R\\sin C$. With $R = \\frac{65}{8}$, $\\sin B = \\frac{12}{13}$, $\\sin C = \\frac{4}{5}$: $h_{a} = \\frac{65}{4} \\cdot \\frac{12}{13} \\cdot \\frac{4}{5} = 12 = \\frac{2 \\cdot 84}{14}$.",
+   "hint": "Look at right triangle $ABD$ with $D$ the foot of the altitude."
+  },
+  {
+   "level": "Advanced",
+   "q": "For the triangle with angles $90^{\\circ}$, $60^{\\circ}$, $30^{\\circ}$, use $r = 4R\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}$ to find $\\frac{r}{R}$, and check with the sides $1$, $\\sqrt{3}$, $2$.",
+   "a": "$\\frac{r}{R} = 4\\sin 45^{\\circ}\\sin 30^{\\circ}\\sin 15^{\\circ} = \\sqrt{2}\\sin 15^{\\circ} = \\sqrt{2} \\cdot \\frac{\\sqrt{6} - \\sqrt{2}}{4} = \\frac{\\sqrt{3} - 1}{2}$. Check: $R = 1$ (half the hypotenuse) and $r = \\frac{1 + \\sqrt{3} - 2}{2} = \\frac{\\sqrt{3} - 1}{2}$ (for a right triangle $r = \\frac{a + b - c}{2}$).",
+   "hint": "$\\sin 15^{\\circ} = \\frac{\\sqrt{6} - \\sqrt{2}}{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$ to find $\\frac{r}{R}$ for the $3$-$4$-$5$ triangle, and check it directly.",
+   "a": "The cosines are $\\frac{4}{5}$, $\\frac{3}{5}$, $0$, so $\\frac{r}{R} = \\frac{7}{5} - 1 = \\frac{2}{5}$. Directly: $r = \\frac{3 + 4 - 5}{2} = 1$ and $R = \\frac{5}{2}$, so $\\frac{r}{R} = \\frac{2}{5}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In triangle $ABC$ with $AB = AC$ and $\\angle A = 40^{\\circ}$, point $P$ inside has $\\angle PBC = 50^{\\circ}$ and $\\angle PCB = 30^{\\circ}$. Find $\\angle PAC$.",
+   "a": "Base angles $70^{\\circ}$, so $\\angle PBA = 20^{\\circ}$, $\\angle PCA = 40^{\\circ}$. With $x = \\angle PAB$, trigonometric Ceva gives $\\frac{\\sin x}{\\sin(40^{\\circ} - x)} \\cdot \\frac{\\sin 40^{\\circ}}{\\sin 30^{\\circ}} \\cdot \\frac{\\sin 50^{\\circ}}{\\sin 20^{\\circ}} = 1$; $x = 10^{\\circ}$ works (see the reveal in Section 7) and is unique. So $\\angle PAC = 30^{\\circ}$.",
+   "hint": "First find $\\angle PAB$, then subtract from $40^{\\circ}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $AI = 4R\\sin\\frac{B}{2}\\sin\\frac{C}{2}$ and check it on the $13$-$14$-$15$ triangle, where $\\sin\\frac{B}{2} = \\frac{2}{\\sqrt{13}}$ and $\\sin\\frac{C}{2} = \\frac{1}{\\sqrt{5}}$.",
+   "a": "$AI = \\frac{r}{\\sin(A/2)}$ and $r = 4R\\sin\\frac{A}{2}\\sin\\frac{B}{2}\\sin\\frac{C}{2}$; divide. Check: $4 \\cdot \\frac{65}{8} \\cdot \\frac{2}{\\sqrt{13}} \\cdot \\frac{1}{\\sqrt{5}} = \\frac{65}{\\sqrt{65}} = \\sqrt{65}$, and directly $AI^{2} = (6 - 5)^{2} + (4 - 12)^{2} = 65$.",
+   "hint": "Combine $AI = \\frac{r}{\\sin(A/2)}$ with the formula for $r$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that in every triangle $\\sin 2A + \\sin 2B + \\sin 2C = 4\\sin A\\sin B\\sin C$.",
+   "a": "$\\sin 2A + \\sin 2B = 2\\sin(A + B)\\cos(A - B) = 2\\sin C\\cos(A - B)$, and $\\sin 2C = 2\\sin C\\cos C = -2\\sin C\\cos(A + B)$. The sum is $2\\sin C(\\cos(A - B) - \\cos(A + B)) = 2\\sin C \\cdot 2\\sin A\\sin B$.",
+   "hint": "Sum-to-product, then $\\cos C = -\\cos(A + B)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that for any point $P$ inside triangle $ABC$, the cevians $AP$, $BP$, $CP$ satisfy the trigonometric Ceva product $= 1$, by applying the law of sines in triangles $PAB$, $PBC$, $PCA$.",
+   "a": "In triangle $PAB$: $\\frac{PA}{PB} = \\frac{\\sin\\angle PBA}{\\sin\\angle PAB}$. In $PBC$: $\\frac{PB}{PC} = \\frac{\\sin\\angle PCB}{\\sin\\angle PBC}$. In $PCA$: $\\frac{PC}{PA} = \\frac{\\sin\\angle PAC}{\\sin\\angle PCA}$. Multiplying, the left sides give $1$, so $\\frac{\\sin\\angle PBA \\sin\\angle PCB \\sin\\angle PAC}{\\sin\\angle PAB \\sin\\angle PBC \\sin\\angle PCA} = 1$, which is trigonometric Ceva (upside down, which is the same statement).",
+   "hint": "Multiply $\\frac{PA}{PB} \\cdot \\frac{PB}{PC} \\cdot \\frac{PC}{PA} = 1$."
+  }
+ ]
+}

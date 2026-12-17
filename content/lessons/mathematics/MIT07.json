@@ -1,0 +1,389 @@
+{
+ "unit": "MIT07",
+ "title": "Olympiad Diophantine equations",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Turn $xy = 2x + 3y$ into $(x - 3)(y - 2) = 6$ and list every solution",
+  "Show $x^{2} + y^{2} = 2027$ has no integer solutions by working modulo $4$",
+  "Show $x^{2} + x + 1 = y^{2}$ forces $x \\in \\{0, -1\\}$ because $x^{2} + x + 1$ lies strictly between two consecutive squares",
+  "Prove $x^{2} + y^{2} = 3z^{2}$ has only the solution $x = y = z = 0$ by infinite descent",
+  "Produce new solutions of $x^{2} - 2y^{2} = 1$ from old ones",
+  "Solve equations such as $3^{y} - 2^{x} = 1$ by combining congruences and factoring"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: divisibility and prime factorization, congruences (working with remainders), the difference of squares $a^{2} - b^{2} = (a - b)(a + b)$, and basic inequalities. The previous unit on olympiad number theory set these up.\n\nA Diophantine equation is an equation where the unknowns must be integers (sometimes positive integers, sometimes nonnegative; read the problem carefully). The question is usually \"find all solutions\" or \"prove there are no solutions\".\n\nWhy integers make the problem different: over the real numbers, $x^{2} + y^{2} = 2027$ has infinitely many solutions (a whole circle). Over the integers it has none, and the reason is arithmetic, not geometry.\n\nThere are only a handful of main methods, and almost every olympiad Diophantine problem uses one or two of them:\n\n1. Factor: write the equation as (product of integers) $=$ (fixed number), then list divisors.\n2. Congruences: reduce modulo a well-chosen number to rule out cases.\n3. Bounds: squeeze a variable between consecutive squares, or show it must be small.\n4. Infinite descent: a solution would produce a smaller one, forever, which is impossible.\n5. Special families: Pell equations and exponential equations, which combine the above.\n\nA \"find all\" answer has two parts: the list of solutions, each checked, and a proof that there are no others. Leaving out either part loses most of the marks.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What remainders can a perfect square leave on division by $4$? Type the largest possible remainder.",
+     "answer": "1",
+     "hint": "Square $0, 1, 2, 3$ and reduce modulo $4$.",
+     "explain": "$0^{2} = 0$, $1^{2} = 1$, $2^{2} = 4 \\equiv 0$, $3^{2} = 9 \\equiv 1$. Squares are $0$ or $1$ modulo $4$, so the largest remainder is $1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Factoring and the constant trick",
+   "body": "If you can write the equation as $A \\cdot B = N$ with $A, B$ integer expressions and $N$ a fixed nonzero integer, then $A$ must be a divisor of $N$. A fixed number has finitely many divisors, so the problem becomes a finite list.\n\nThe constant trick (sometimes called Simon's favourite factoring trick). An equation like $xy = 2x + 3y$ does not factor as it stands. Move everything to one side, $xy - 2x - 3y = 0$, and notice $(x - 3)(y - 2) = xy - 2x - 3y + 6$. So add $6$ to both sides:\n\n$$(x - 3)(y - 2) = 6.$$\n\nFor positive integers, $x - 3 \\ge -2$ and $y - 2 \\ge -1$. The negative factor pairs of $6$ all need a factor at most $-3$ or give $y \\le 0$, so only positive pairs remain: $(1, 6), (2, 3), (3, 2), (6, 1)$. These give $(x, y) = (4, 8), (5, 5), (6, 4), (9, 3)$. Check one: $4 \\cdot 8 = 32 = 8 + 24$.\n\nIn general, $axy + bx + cy = d$ becomes $(ax + c)(ay + b) = ad + bc$ after multiplying by $a$.\n\nDifference of squares is the other common factoring: $x^{2} - y^{2} = N$ becomes $(x - y)(x + y) = N$. Since $x - y$ and $x + y$ have the same parity (they differ by $2y$), only factor pairs of equal parity count.\n\nIllustration: $x^{2} - y^{2} = 45$ in positive integers. Pairs $(x - y, x + y)$ with $x - y < x + y$: $(1, 45), (3, 15), (5, 9)$, all odd. They give $(23, 22), (9, 6), (7, 2)$.\n\nCommon slip: forgetting negative divisors when the variables are allowed to be any integers, or forgetting the parity condition in difference of squares.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ordered pairs of positive integers satisfy $2xy + x + y = 37$?",
+     "answer": "4",
+     "hint": "Multiply by $2$ and add $1$: $(2x + 1)(2y + 1) = 75$.",
+     "explain": "$75 = 3 \\cdot 25 = 5 \\cdot 15 = 15 \\cdot 5 = 25 \\cdot 3$ (the pairs with $1$ give $x = 0$ or $y = 0$). So $(x, y) = (1, 12), (2, 7), (7, 2), (12, 1)$: four pairs."
+    },
+    {
+     "type": "reveal",
+     "title": "Count solutions of a reciprocal equation",
+     "prompt": "Find the number of ordered pairs of positive integers with $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{6}$.",
+     "steps": [
+      "Clear denominators: $6y + 6x = xy$, so $xy - 6x - 6y = 0$.",
+      "Add $36$: $(x - 6)(y - 6) = 36$.",
+      "Since $\\frac{1}{x} < \\frac{1}{6}$, we have $x > 6$; similarly $y > 6$. So both factors are positive.",
+      "$36$ has $9$ positive divisors, each giving one ordered pair, for example $(7, 42)$, $(12, 12)$, $(42, 7)$.",
+      "Answer: $9$ ordered pairs."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Congruences: proving there are no solutions",
+   "body": "To prove an equation has no integer solutions, reduce both sides modulo a number $m$ and show the two sides can never be congruent.\n\nThe useful moduli come from the small sets of values that powers take:\n\n$$x^{2} \\bmod 4 \\in \\{0, 1\\}, \\quad x^{2} \\bmod 8 \\in \\{0, 1, 4\\}, \\quad x^{2} \\bmod 3 \\in \\{0, 1\\},$$\n\n$$x^{3} \\bmod 9 \\in \\{0, 1, 8\\}, \\quad x^{3} \\bmod 7 \\in \\{0, 1, 6\\}, \\quad x^{4} \\bmod 16 \\in \\{0, 1\\}.$$\n\nEach is checked by trying every remainder. The rule of thumb: for squares try $3$, $4$ or $8$; for cubes try $7$ or $9$; for fourth powers try $16$ or $5$.\n\nIllustration. $x^{2} + y^{2} = 2027$. Squares are $0$ or $1$ modulo $4$, so $x^{2} + y^{2}$ is $0$, $1$ or $2$ modulo $4$. But $2027 = 4 \\times 506 + 3 \\equiv 3$. No solutions.\n\nIllustration. $x^{3} + y^{3} + z^{3} = 2030$. Cubes are $0, 1, -1$ modulo $9$, so a sum of three cubes is between $-3$ and $3$ modulo $9$, that is one of $0, 1, 2, 3, 6, 7, 8$. But $2030 \\equiv 5 \\pmod{9}$ (its digits add to $5$). No solutions.\n\nHow to choose the modulus: look at the structure. A sum of two squares suggests $4$; an equation with $3^{y}$ suggests $3$, $4$ or $8$ (because powers of $3$ cycle modulo $4$ and $8$); a power of $2$ suggests $3$ (since $2^{x}$ alternates between $1$ and $2$ modulo $3$).\n\nCongruences can also help find solutions, by cutting the cases: they tell you which parities or residues the variables must have, before you factor or bound.\n\nCommon slip: a modulus that happens to allow every value proves nothing. Modulo $5$, sums of two squares take all residues, so $5$ is useless for $x^{2} + y^{2} = N$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which modulus proves that $x^{4} + y^{4} = 2030$ has no integer solutions?",
+     "choices": [
+      "$3$",
+      "$5$",
+      "$16$",
+      "$10$"
+     ],
+     "answer": 2,
+     "explain": "Fourth powers are $0$ or $1$ modulo $16$, so the left side is $0$, $1$ or $2$ modulo $16$, while $2030 \\equiv 14$. Modulo $3$ the left side can be $0, 1, 2$ and $2030 \\equiv 2$, so $3$ proves nothing. Modulo $5$, fourth powers are $0$ or $1$ and $2030 \\equiv 0 \\equiv 0 + 0$, no contradiction. Modulo $10$, fourth powers end in $0, 1, 5, 6$ and $5 + 5 \\equiv 0$, again no contradiction."
+    },
+    {
+     "type": "check",
+     "q": "What is $2030$ modulo $9$?",
+     "answer": "5",
+     "hint": "Add the digits.",
+     "explain": "$2 + 0 + 3 + 0 = 5$, so $2030 \\equiv 5 \\pmod{9}$. Since sums of three cubes avoid $4$ and $5$ modulo $9$, $x^{3} + y^{3} + z^{3} = 2030$ has no solutions."
+    }
+   ]
+  },
+  {
+   "heading": "4. Bounding: squeeze between squares",
+   "body": "Many equations have only finitely many solutions because one side grows faster than the other. The goal is an inequality that limits a variable to a short list, which you then check.\n\nSqueezing between consecutive squares. There is no perfect square strictly between $n^{2}$ and $(n + 1)^{2}$. So if you can show\n\n$$n^{2} < (\\text{expression}) < (n + 1)^{2},$$\n\nthe expression is not a square.\n\nIllustration: $x^{2} + x + 1 = y^{2}$. For $x \\ge 1$, $x^{2} < x^{2} + x + 1 < x^{2} + 2x + 1 = (x + 1)^{2}$, so no solution. For $x \\le -2$, put $x = -t$ with $t \\ge 2$: $t^{2} - t + 1$ lies strictly between $(t - 1)^{2} = t^{2} - 2t + 1$ and $t^{2}$, so no solution. That leaves $x = 0$ and $x = -1$, both giving $y^{2} = 1$. All solutions: $(0, \\pm 1)$ and $(-1, \\pm 1)$.\n\nOrdering the variables. In symmetric equations, assume $x \\le y \\le z$. Example: $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = 1$ in positive integers. The largest of the three fractions is $\\frac{1}{x}$, so $\\frac{3}{x} \\ge 1$ and $x \\le 3$. Also $x \\ge 2$ (else the sum exceeds $1$). For $x = 2$: $\\frac{1}{y} + \\frac{1}{z} = \\frac{1}{2}$, so $(y - 2)(z - 2) = 4$, giving $(y, z) = (3, 6)$ or $(4, 4)$. For $x = 3$: $\\frac{1}{y} + \\frac{1}{z} = \\frac{2}{3}$ with $y \\ge 3$ forces $y = z = 3$. Solutions up to order: $(2, 3, 6), (2, 4, 4), (3, 3, 3)$.\n\nFactorials grow fast. In $x! + y! = z!$ with $x \\le y < z$: $z! \\ge (y + 1) \\cdot y!$ while $x! + y! \\le 2 \\cdot y!$, so $y + 1 \\le 2$. Hence $y = 1$, $x = 1$, $z = 2$.\n\nCommon slip: proving a bound like $x \\le 3$ and then forgetting to check each of the remaining cases, or forgetting the negative values when the variables are any integers.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ordered triples of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = 1$?",
+     "answer": "10",
+     "hint": "Count the orderings of $(2, 3, 6)$, $(2, 4, 4)$ and $(3, 3, 3)$.",
+     "explain": "$(2, 3, 6)$ has $3! = 6$ orderings, $(2, 4, 4)$ has $3$, and $(3, 3, 3)$ has $1$: total $10$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Infinite descent",
+   "body": "Infinite descent proves that an equation has no solutions (or only the zero solution) by showing that any solution produces a strictly smaller one. Since positive integers cannot decrease forever, there was no solution to begin with.\n\nExample: $x^{2} + y^{2} = 3z^{2}$ has only the solution $x = y = z = 0$.\n\nStep 1: work modulo $3$. Squares are $0$ or $1$ modulo $3$, so $x^{2} + y^{2} \\equiv 0$ forces $x^{2} \\equiv y^{2} \\equiv 0$ (the other combinations give $1$ or $2$). So $3 \\mid x$ and $3 \\mid y$.\n\nStep 2: write $x = 3a$, $y = 3b$. Then $9a^{2} + 9b^{2} = 3z^{2}$, so $z^{2} = 3(a^{2} + b^{2})$ and $3 \\mid z$. Write $z = 3c$: then $a^{2} + b^{2} = 3c^{2}$.\n\nStep 3: $(a, b, c) = \\left(\\frac{x}{3}, \\frac{y}{3}, \\frac{z}{3}\\right)$ is again a solution. If $(x, y, z)$ were a solution with $z \\ne 0$, we could divide by $3$ forever, producing integers $|z| > \\frac{|z|}{3} > \\frac{|z|}{9} > \\dots > 0$, impossible. So $z = 0$, and then $x^{2} + y^{2} = 0$ gives $x = y = 0$.\n\nA clean way to write descent: \"take a solution with $|z|$ as small as possible and nonzero; the construction gives a smaller one; contradiction\". This is the extremal principle applied to solutions.\n\nThe pattern: a modulus $p$ such that the equation modulo $p$ forces all variables to be divisible by $p$, and the equation is homogeneous so that dividing by $p$ gives another solution.\n\nThe same proof works for $x^{2} + y^{2} = 7z^{2}$: modulo $7$ the squares are $0, 1, 2, 4$, and no two of $1, 2, 4$ add to a multiple of $7$, so $7 \\mid x$ and $7 \\mid y$.\n\nCommon slip: forgetting to check that the smaller triple really satisfies the same equation, or applying descent to an equation that is not homogeneous, where dividing changes the equation.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Descent for a sum of squares",
+     "prompt": "Show that $x^{2} + y^{2} = 7z^{2}$ has only the zero solution.",
+     "steps": [
+      "Squares modulo $7$ are $0, 1, 2, 4$. The only way two of them add to $0$ modulo $7$ is $0 + 0$.",
+      "So $7 \\mid x$ and $7 \\mid y$; write $x = 7a$, $y = 7b$.",
+      "Then $49(a^{2} + b^{2}) = 7z^{2}$, so $z^{2} = 7(a^{2} + b^{2})$ and $7 \\mid z$; write $z = 7c$.",
+      "Now $a^{2} + b^{2} = 7c^{2}$: a solution with $|c| = \\frac{|z|}{7}$.",
+      "A nonzero solution with smallest $|z|$ would give a smaller one, so $z = 0$ and then $x = y = 0$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Why does descent fail to prove that $x^{2} + y^{2} = 2z^{2}$ has no nonzero solutions?",
+     "choices": [
+      "Because the equation has nonzero solutions, such as $x = y = z = 1$",
+      "Because $2$ is not prime",
+      "Because squares modulo $2$ take every value",
+      "Because the equation is not homogeneous"
+     ],
+     "answer": 0,
+     "explain": "$1 + 1 = 2 \\cdot 1$. Descent can only prove true statements; here the modulus $2$ does not force $x$ and $y$ to be even ($1 + 1 \\equiv 0 \\pmod 2$), which is exactly where the proof breaks."
+    }
+   ]
+  },
+  {
+   "heading": "6. Pell equations",
+   "body": "An equation $x^{2} - dy^{2} = 1$, with $d$ a positive integer that is not a square, is a Pell equation. It always has infinitely many positive solutions, and they all come from the smallest one.\n\nStart with $x^{2} - 2y^{2} = 1$. Trying small $y$: $y = 1$ gives $x^{2} = 3$, no; $y = 2$ gives $x^{2} = 9$, so $(3, 2)$ is the smallest positive solution.\n\nThe key identity: if $x^{2} - dy^{2} = 1$ and $u^{2} - dv^{2} = 1$, then\n\n$$(xu + dyv)^{2} - d(xv + yu)^{2} = 1.$$\n\nIt comes from $(x + y\\sqrt{d})(u + v\\sqrt{d}) = (xu + dyv) + (xv + yu)\\sqrt{d}$ and the fact that $x^{2} - dy^{2}$ is the \"norm\" $(x + y\\sqrt{d})(x - y\\sqrt{d})$, which is multiplicative.\n\nSo powers of the smallest solution give new ones. For $d = 2$:\n\n$$(3 + 2\\sqrt{2})^{2} = 17 + 12\\sqrt{2}, \\qquad (3 + 2\\sqrt{2})^{3} = 99 + 70\\sqrt{2}.$$\n\nCheck: $17^{2} - 2 \\cdot 12^{2} = 289 - 288 = 1$ and $99^{2} - 2 \\cdot 70^{2} = 9801 - 9800 = 1$.\n\nIn terms of a recursion: from $(x, y)$ the next solution is $(3x + 4y, 2x + 3y)$. A theorem (proved by descent) says every positive solution is a power of the smallest one; you may quote it in olympiads.\n\nWhere Pell equations hide: \"find all $n$ such that $n$ and $2n$... are squares\", \"triangular numbers that are squares\", \"find $n$ with $1 + 2 + \\dots + n$ a square\". Rewriting such a condition as $x^{2} - dy^{2} = 1$ (or $= c$) shows there are infinitely many answers and gives a way to list them.\n\nCommon slip: using a square $d$ (then $x^{2} - dy^{2} = (x - \\sqrt{d}y)(x + \\sqrt{d}y)$ factors over the integers and has only trivial solutions), or forgetting to check that the starting pair is the smallest.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The smallest positive solution of $x^{2} - 3y^{2} = 1$ is $(2, 1)$. Find the next one; type it as x,y.",
+     "answer": "7,4",
+     "hint": "Square $2 + \\sqrt{3}$.",
+     "explain": "$(2 + \\sqrt{3})^{2} = 7 + 4\\sqrt{3}$, and $49 - 3 \\cdot 16 = 1$. The one after is $(2 + \\sqrt{3})^{3} = 26 + 15\\sqrt{3}$.",
+     "accept": [
+      "(7,4)",
+      "7, 4",
+      "(7, 4)"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Exponential equations",
+   "body": "When the unknowns appear in exponents, as in $3^{y} - 2^{x} = 1$, the methods combine: congruences to fix parities, then factoring a difference of squares, then the fact that two powers of the same prime that differ by a small amount are very restricted.\n\nA key lemma: if two powers of $2$ differ by $2$, they are $2$ and $4$. (If both were at least $4$, their difference would be divisible by $4$.) Similarly, two powers of $3$ that differ by a power of $2$ must include $1$, since $3$ divides any difference of two powers of $3$ with positive exponents.\n\nExample: $2^{x} + 1 = y^{2}$ in positive integers. Then $2^{x} = (y - 1)(y + 1)$. Both factors are powers of $2$ that differ by $2$, so they are $2$ and $4$: $y = 3$, $x = 3$. Check: $8 + 1 = 9$.\n\nExample: $3^{y} - 2^{x} = 1$ in positive integers. If $x = 1$, $3^{y} = 3$ and $y = 1$. If $x \\ge 2$, then $3^{y} \\equiv 1 \\pmod{4}$. Powers of $3$ alternate $3, 1$ modulo $4$, so $y$ is even, $y = 2t$. Then $2^{x} = 3^{2t} - 1 = (3^{t} - 1)(3^{t} + 1)$, two powers of $2$ differing by $2$: $3^{t} - 1 = 2$, so $t = 1$, $y = 2$, $x = 3$. Solutions: $(1, 1)$ and $(3, 2)$.\n\nThe general recipe:\n1. Handle small exponents directly.\n2. Reduce modulo $3$, $4$ or $8$ to learn the parity of the exponents.\n3. With an even exponent, factor a difference of squares.\n4. Each factor is a power of a prime; compare them.\n\nIllustration modulo $3$: $2^{x} \\equiv (-1)^{x}$, so $2^{x} \\equiv 1 \\pmod 3$ exactly when $x$ is even. Modulo $4$: $3^{y} \\equiv (-1)^{y}$.\n\nCommon slip: dividing into cases by parity but forgetting the smallest exponents (like $x = 0$ or $x = 1$), where the congruence argument does not apply because $2^{x}$ is not yet divisible by $4$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many pairs of positive integers $(x, y)$ satisfy $3^{y} - 2^{x} = 1$?",
+     "answer": "2",
+     "hint": "Separate $x = 1$ from $x \\ge 2$.",
+     "explain": "$x = 1$ gives $(1, 1)$. For $x \\ge 2$, $y$ is even and the factoring gives $(3, 2)$: $9 - 8 = 1$. So there are two."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How Diophantine equations appear in competitions.\n\nNational first rounds. Linear equations like $3x + 5y = 47$, the constant trick, difference of squares, and a single congruence to rule out solutions. These are about careful case checking.\n\nNational finals and IMO N1 to N3. Mixed methods: a congruence fixes parities, a factorization splits the equation, and a bound finishes. Exponential equations like $2^{a} + 3^{b} = c^{2}$ are a favourite. Expect to use two or three tools in one solution.\n\nHarder (IMO N4 and beyond). Pell equations in disguise, Vieta jumping (a descent on quadratic equations, studied in a later unit), and the lifting-the-exponent lemma for $a^{n} - b^{n}$. Contests to look at later: IMO 1988 Problem 6 (the most famous Vieta jumping problem), IMO 2006 Problem 4 (an exponential equation) and IMO 2019 Problem 4 (factorials) are classics in this area.\n\nWriting advice. State the answer first (\"The solutions are $(4, 8), (5, 5), (6, 4), (9, 3)$\"). Then verify each one in a line. Then prove there are no others, case by case. If you use a congruence, show the table of residues. If you use a bound, state the inequality and prove it.\n\nSelf-check list: (1) Are the variables positive, nonnegative or any integers, and did you treat signs accordingly? (2) Did every case of the divisor list get checked? (3) Did small exponents get their own case? (4) Did you check your solutions in the original equation, not just in a transformed one?\n\nA useful habit: before proving anything, run through small values by hand for five minutes. The small solutions tell you what to prove, and often which modulus to use.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A mixed-method exponential equation",
+     "prompt": "Find all positive integers $x, y, z$ with $2^{x} + 3^{y} = z^{2}$.",
+     "steps": [
+      "Modulo $3$: $z^{2} \\equiv 2^{x} \\equiv (-1)^{x}$, which is $1$ or $2$. Squares are $0$ or $1$ modulo $3$, so $(-1)^{x} \\equiv 1$ and $x$ is even, $x = 2a$ with $a \\ge 1$.",
+      "Modulo $4$: $x \\ge 2$ gives $z^{2} \\equiv 3^{y} \\equiv (-1)^{y}$; squares are $0$ or $1$, so $y$ is even, $y = 2b$.",
+      "Factor $3^{2b} = (z - 2^{a})(z + 2^{a})$. Both factors are powers of $3$ and differ by $2^{a + 1}$, which is not divisible by $3$, so $z - 2^{a} = 1$.",
+      "Then $3^{2b} = 2^{a + 1} + 1$, so $2^{a + 1} = (3^{b} - 1)(3^{b} + 1)$: powers of $2$ differing by $2$, so $3^{b} = 3$, $b = 1$, and $2^{a + 1} = 8$, $a = 2$.",
+      "Answer: $(x, y, z) = (4, 2, 5)$. Check: $16 + 9 = 25$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting negative divisors when the unknowns may be any integers, or including them when the unknowns must be positive.",
+  "In $x^{2} - y^{2} = N$, using factor pairs of different parity; $x - y$ and $x + y$ always have the same parity.",
+  "Choosing a modulus in which every residue is possible (such as $5$ for a sum of two squares), which proves nothing.",
+  "Proving a bound and then not checking every remaining small case.",
+  "Skipping the small exponents in an exponential equation, where the congruence argument does not apply.",
+  "Applying infinite descent to an equation that is not homogeneous, so that dividing by p does not give another solution."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all positive integers with $xy = 2x + 3y$.",
+   "solution": "Rewrite as $xy - 2x - 3y = 0$ and add $6$: $(x - 3)(y - 2) = 6$. With $x, y \\ge 1$ we have $x - 3 \\ge -2$ and $y - 2 \\ge -1$. Negative factor pairs of $6$ would need one factor $\\le -3$ or give $y - 2 \\le -2$, so both factors are positive: $(1, 6), (2, 3), (3, 2), (6, 1)$. Solutions: $(4, 8), (5, 5), (6, 4), (9, 3)$. Check $(9, 3)$: $27 = 18 + 9$.",
+   "steps": [
+    "Move terms: $xy - 2x - 3y = 0$.",
+    "Add $6$ to factor: $(x - 3)(y - 2) = 6$.",
+    "Use positivity to discard negative pairs.",
+    "List the four positive pairs and translate back."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x^{2} + y^{2} = 2027$ has no integer solutions.",
+   "solution": "Every square is $0$ or $1$ modulo $4$, so $x^{2} + y^{2}$ is $0$, $1$ or $2$ modulo $4$. But $2027 = 4 \\cdot 506 + 3$ is $3$ modulo $4$. The two sides can never agree.",
+   "steps": [
+    "Squares modulo $4$: $0$ or $1$.",
+    "Sums of two squares modulo $4$: $0, 1, 2$.",
+    "$2027 \\equiv 3 \\pmod{4}$: contradiction."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find all positive integer solutions of $3x + 5y = 47$.",
+   "solution": "Modulo $3$: $5y \\equiv 47$, i.e. $2y \\equiv 2 \\pmod{3}$, so $y \\equiv 1 \\pmod{3}$. Also $5y < 47$, so $y \\le 9$. The candidates are $y = 1, 4, 7$, giving $3x = 42, 27, 12$, so $x = 14, 9, 4$. Solutions: $(14, 1), (9, 4), (4, 7)$.",
+   "steps": [
+    "Reduce modulo $3$ to find $y \\equiv 1$.",
+    "Bound: $5y < 47$ gives $y \\le 9$.",
+    "Try $y = 1, 4, 7$.",
+    "Each gives an integer $x$; list them."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all positive integers with $x^{2} - y^{2} = 45$.",
+   "solution": "$(x - y)(x + y) = 45$ with $0 < x - y < x + y$. Factor pairs: $(1, 45), (3, 15), (5, 9)$, all odd, so each gives integers: $x = \\frac{1 + 45}{2} = 23$, $y = 22$; $x = 9$, $y = 6$; $x = 7$, $y = 2$. Solutions: $(23, 22), (9, 6), (7, 2)$.",
+   "steps": [
+    "Factor as a difference of squares.",
+    "List pairs with the smaller factor first.",
+    "Check parity: both factors odd, fine.",
+    "Solve $x = \\frac{a + b}{2}$, $y = \\frac{b - a}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $x^{3} + y^{3} + z^{3} = 2030$ has no integer solutions.",
+   "solution": "Every cube is $0$, $1$ or $8 \\equiv -1$ modulo $9$ (check $0^{3}, 1^{3}, \\dots, 8^{3}$). A sum of three such numbers lies between $-3$ and $3$ modulo $9$, so it is one of $0, 1, 2, 3, 6, 7, 8$. Since $2030 \\equiv 5 \\pmod{9}$, there is no solution.",
+   "steps": [
+    "Cubes modulo $9$: $0, 1, -1$.",
+    "Sums of three cubes: residues $-3$ to $3$.",
+    "$2030 \\equiv 5$, which is not in the list."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all integers with $x^{2} + x + 1 = y^{2}$.",
+   "solution": "For $x \\ge 1$: $x^{2} < x^{2} + x + 1 < (x + 1)^{2}$, so the middle is not a square. For $x \\le -2$, put $x = -t$, $t \\ge 2$: $(t - 1)^{2} < t^{2} - t + 1 < t^{2}$, again not a square. Remaining: $x = 0$ gives $y^{2} = 1$ and $x = -1$ gives $y^{2} = 1$. Solutions: $(0, 1), (0, -1), (-1, 1), (-1, -1)$.",
+   "steps": [
+    "For $x \\ge 1$, squeeze between $x^{2}$ and $(x + 1)^{2}$.",
+    "For $x \\le -2$, squeeze between $(t - 1)^{2}$ and $t^{2}$.",
+    "Check $x = 0$ and $x = -1$ by hand.",
+    "List all four solutions."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integers $x \\le y \\le z$ with $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = 1$.",
+   "solution": "Since $\\frac{1}{x}$ is the largest term, $\\frac{3}{x} \\ge 1$, so $x \\le 3$, and $x \\ge 2$. If $x = 2$: $\\frac{1}{y} + \\frac{1}{z} = \\frac{1}{2}$, i.e. $(y - 2)(z - 2) = 4$ with $y \\le z$: $(1, 4)$ or $(2, 2)$, giving $(y, z) = (3, 6)$ or $(4, 4)$. If $x = 3$: $\\frac{1}{y} + \\frac{1}{z} = \\frac{2}{3}$ with $3 \\le y \\le z$; then $\\frac{2}{y} \\ge \\frac{2}{3}$ forces $y = 3$ and $z = 3$. Solutions: $(2, 3, 6), (2, 4, 4), (3, 3, 3)$.",
+   "steps": [
+    "Order the variables and bound the smallest: $2 \\le x \\le 3$.",
+    "Case $x = 2$: constant trick gives $(y - 2)(z - 2) = 4$.",
+    "Case $x = 3$: the bound forces $y = z = 3$.",
+    "Collect the three solutions and check them."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $x^{2} + y^{2} = 3z^{2}$ has only the solution $x = y = z = 0$.",
+   "solution": "Squares are $0$ or $1$ modulo $3$, so $x^{2} + y^{2} \\equiv 0$ forces $3 \\mid x$ and $3 \\mid y$. Then $9 \\mid 3z^{2}$, so $3 \\mid z^{2}$ and $3 \\mid z$. Dividing everything by $3$ gives a solution $\\left(\\frac{x}{3}, \\frac{y}{3}, \\frac{z}{3}\\right)$. Take a solution with $z \\ne 0$ and $|z|$ minimal; the new one has $0 < \\frac{|z|}{3} < |z|$, a contradiction. So $z = 0$, and $x^{2} + y^{2} = 0$ gives $x = y = 0$.",
+   "steps": [
+    "Modulo $3$: $x$ and $y$ are multiples of $3$.",
+    "Then $z$ is a multiple of $3$.",
+    "Divide by $3$: a smaller solution.",
+    "Minimal counterexample gives a contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find three positive solutions of $x^{2} - 2y^{2} = 1$ and the rule producing the next one.",
+   "solution": "Smallest: $(3, 2)$, since $9 - 8 = 1$ and $y = 1$ fails. Multiply $3 + 2\\sqrt{2}$ by itself: $17 + 12\\sqrt{2}$, and $289 - 288 = 1$. Again: $(17 + 12\\sqrt{2})(3 + 2\\sqrt{2}) = 51 + 48 + (34 + 36)\\sqrt{2} = 99 + 70\\sqrt{2}$, and $9801 - 9800 = 1$. The rule: $(x, y) \\to (3x + 4y, 2x + 3y)$, which is multiplication by $3 + 2\\sqrt{2}$.",
+   "steps": [
+    "Find the smallest solution by trying small $y$.",
+    "Multiply $x + y\\sqrt{2}$ by $3 + 2\\sqrt{2}$.",
+    "Check each new pair.",
+    "Read off the linear recursion."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers with $2^{x} + 1 = y^{2}$.",
+   "solution": "Write $2^{x} = y^{2} - 1 = (y - 1)(y + 1)$. Both factors are positive (as $y \\ge 2$) and divide a power of $2$, so both are powers of $2$. They differ by $2$. Two powers of $2$ that differ by $2$ are $2$ and $4$, since if both were at least $4$, their difference would be a multiple of $4$. So $y - 1 = 2$, $y = 3$, and $2^{x} = 8$, $x = 3$. The only solution is $(3, 3)$.",
+   "steps": [
+    "Factor $y^{2} - 1$.",
+    "Each factor divides $2^{x}$, so each is a power of $2$.",
+    "Powers of $2$ differing by $2$: only $2$ and $4$.",
+    "Solve: $(x, y) = (3, 3)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers with $3^{y} - 2^{x} = 1$.",
+   "solution": "If $x = 1$: $3^{y} = 3$, so $y = 1$. If $x \\ge 2$: $3^{y} \\equiv 1 \\pmod{4}$, and since $3^{y} \\equiv (-1)^{y}$, $y$ is even, $y = 2t$. Then $2^{x} = (3^{t} - 1)(3^{t} + 1)$, two powers of $2$ differing by $2$, so $3^{t} - 1 = 2$, $t = 1$, $y = 2$ and $2^{x} = 8$, $x = 3$. Solutions: $(1, 1)$ and $(3, 2)$.",
+   "steps": [
+    "Small case $x = 1$.",
+    "For $x \\ge 2$, modulo $4$ forces $y$ even.",
+    "Factor $3^{2t} - 1$.",
+    "Powers of $2$ differing by $2$: $t = 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers with $x! + y! = z!$.",
+   "solution": "Clearly $z > x$ and $z > y$. By symmetry let $x \\le y$, so $y \\le z - 1$. Then $z! \\ge (y + 1) \\cdot y!$, while $x! + y! \\le 2 \\cdot y!$. So $y + 1 \\le 2$, giving $y = 1$, hence $x = 1$ and $z! = 2$, $z = 2$. The only solution is $(1, 1, 2)$.",
+   "steps": [
+    "$z$ is larger than $x$ and $y$.",
+    "Assume $x \\le y < z$.",
+    "Compare: $(y + 1) y! \\le z! = x! + y! \\le 2 y!$.",
+    "So $y = 1$, then $x = 1$, $z = 2$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find all positive integer solutions of $4x + 7y = 100$.",
+   "a": "Modulo $4$: $7y \\equiv 0$, so $4 \\mid y$. With $7y < 100$, $y \\in \\{4, 8, 12\\}$, giving $x = 18, 11, 4$. Solutions $(18, 4), (11, 8), (4, 12)$.",
+   "hint": "Reduce modulo $4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{2} - 4y = 3$ has no integer solutions.",
+   "a": "Modulo $4$: $x^{2} \\equiv 3$, but squares are $0$ or $1$ modulo $4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find all positive integers with $xy = x + y$.",
+   "a": "$(x - 1)(y - 1) = 1$, so $x - 1 = y - 1 = 1$ (the pair $(-1, -1)$ gives $x = 0$). The only solution is $(2, 2)$.",
+   "hint": "Add $1$ to both sides of $xy - x - y = 0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all positive integers with $x^{2} - y^{2} = 60$.",
+   "a": "$(x - y)(x + y) = 60$ with both factors even: $(2, 30)$ and $(6, 10)$. They give $(16, 14)$ and $(8, 2)$. The pairs $(1, 60), (3, 20), (4, 15), (5, 12)$ have mixed parity.",
+   "hint": "Both factors must have the same parity."
+  },
+  {
+   "level": "Core",
+   "q": "Find the number of ordered pairs of positive integers with $2xy + x + y = 37$.",
+   "a": "$(2x + 1)(2y + 1) = 75$. Pairs with both factors at least $3$: $(3, 25), (5, 15), (15, 5), (25, 3)$, giving $(1, 12), (2, 7), (7, 2), (12, 1)$. Four pairs.",
+   "hint": "Multiply by $2$ and add $1$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $x^{4} + y^{4} = 2030$ has no integer solutions.",
+   "a": "Fourth powers are $0$ or $1$ modulo $16$ (even numbers give $0$, odd numbers give $1$), so the left side is $0, 1$ or $2$ modulo $16$. But $2030 = 16 \\cdot 126 + 14$.",
+   "hint": "Use modulus $16$."
+  },
+  {
+   "level": "Core",
+   "q": "How many ordered pairs of positive integers satisfy $\\frac{1}{x} + \\frac{1}{y} = \\frac{1}{6}$?",
+   "a": "$(x - 6)(y - 6) = 36$ with both factors positive (as $x, y > 6$). Since $36$ has $9$ divisors, there are $9$ ordered pairs.",
+   "hint": "Clear denominators and add $36$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $x^{2} + y^{2} = 7z^{2}$ has only the zero solution.",
+   "a": "Squares modulo $7$ are $0, 1, 2, 4$, and no two nonzero ones add to $0$ modulo $7$. So $7 \\mid x$, $7 \\mid y$, then $7 \\mid z$, and $\\left(\\frac{x}{7}, \\frac{y}{7}, \\frac{z}{7}\\right)$ is a smaller solution. By descent, only $(0, 0, 0)$.",
+   "hint": "List the squares modulo $7$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the third positive solution of $x^{2} - 3y^{2} = 1$.",
+   "a": "Smallest $(2, 1)$, next $(7, 4)$, then $(7 + 4\\sqrt{3})(2 + \\sqrt{3}) = 14 + 12 + (7 + 8)\\sqrt{3} = 26 + 15\\sqrt{3}$. Check: $676 - 675 = 1$.",
+   "hint": "Multiply by $2 + \\sqrt{3}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all positive integers $x$ and $y$ with $x! + 3 = y^{2}$.",
+   "a": "For $x \\ge 4$, $x!$ is a multiple of $4$, so $y^{2} \\equiv 3 \\pmod 4$, impossible. Check $x = 1$: $4 = 2^{2}$, so $(1, 2)$. $x = 2$: $5$, no. $x = 3$: $9 = 3^{2}$, so $(3, 3)$. Solutions $(1, 2)$ and $(3, 3)$.",
+   "hint": "For large $x$, work modulo $4$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all integer solutions of $x^{3} - y^{3} = 91$.",
+   "a": "$(x - y)(x^{2} + xy + y^{2}) = 91$ with $d = x - y > 0$, so $d \\in \\{1, 7, 13, 91\\}$. Putting $x = y + d$: $3y^{2} + 3dy + d^{2} = \\frac{91}{d}$. $d = 1$: $y^{2} + y - 30 = 0$, $y = 5$ or $-6$. $d = 7$: $y^{2} + 7y + 12 = 0$, $y = -3$ or $-4$. $d = 13$ and $d = 91$ give negative discriminants. Solutions: $(6, 5), (-5, -6), (4, -3), (3, -4)$.",
+   "hint": "The second factor $x^{2} + xy + y^{2}$ is positive, so $x - y > 0$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers with $2^{x} + 3^{y} = z^{2}$.",
+   "a": "Modulo $3$ forces $x$ even; then modulo $4$ forces $y$ even. With $x = 2a$, $y = 2b$: $3^{2b} = (z - 2^{a})(z + 2^{a})$, both powers of $3$ differing by $2^{a + 1}$, so $z - 2^{a} = 1$. Then $2^{a + 1} = 3^{2b} - 1 = (3^{b} - 1)(3^{b} + 1)$, forcing $b = 1$, $a = 2$. Answer $(4, 2, 5)$.",
+   "hint": "Find the parity of each exponent first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $n$ for which $n^{2} + 2n + 7$ is a perfect square.",
+   "a": "$n^{2} + 2n + 7 = (n + 1)^{2} + 6$. If it equals $m^{2}$, then $(m - n - 1)(m + n + 1) = 6$. The two factors have the same parity (their sum $2m$ is even), but $6$ has no factorization into two numbers of the same parity ($1 \\cdot 6$ and $2 \\cdot 3$ are mixed). So there is no such $n$.",
+   "hint": "Complete the square, then factor a difference of squares."
+  }
+ ]
+}

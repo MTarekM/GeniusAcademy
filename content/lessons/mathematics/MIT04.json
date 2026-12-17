@@ -1,0 +1,399 @@
+{
+ "unit": "MIT04",
+ "title": "Olympiad polynomials",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Find remainders such as $x^{101} + 2x$ divided by $x^{2} - 1$ by plugging in roots of the divisor",
+  "Show two polynomials are equal by showing they agree at more than $n$ points",
+  "Use $a - b \\mid P(a) - P(b)$ to rule out integer-coefficient polynomials with given values",
+  "Compute power sums of roots such as $a^{3} + b^{3} + c^{3}$ from the coefficients",
+  "Solve equations like $xP(x - 1) = (x - 3)P(x)$ by finding forced roots first",
+  "Use a cube root of unity $\\omega$ to add every third binomial coefficient"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: polynomial long division, the quadratic formula, complex numbers in the form $a + bi$, and Vieta's formulas for a quadratic (sum of roots $-\\frac{b}{a}$, product $\\frac{c}{a}$). The previous unit introduced these; here we use them as weapons.\n\nQuick recap of division. For any polynomials $P$ and $D \\ne 0$ there are unique $Q$ and $R$ with\n\n$$P(x) = D(x)Q(x) + R(x), \\quad \\deg R < \\deg D.$$\n\nPutting $D(x) = x - a$ gives the remainder theorem: the remainder is the number $P(a)$. So $P(a) = 0$ exactly when $x - a$ is a factor. This is the factor theorem, and almost everything in this unit is built on it.\n\nThe single most important fact about polynomials: a nonzero polynomial of degree $n$ has at most $n$ roots. Proof: each root $a$ gives a factor $x - a$, and the degrees of these factors add up to at most $n$.\n\nWhy it matters: if two polynomials of degree at most $n$ agree at $n + 1$ points, their difference has $n + 1$ roots and degree at most $n$, so it is the zero polynomial. The two are equal everywhere. Olympiad problems exploit this again and again: to prove an identity, check enough points.\n\nHow the lesson fits: the earlier algebra units taught you to manipulate polynomials. This unit teaches you to reason about them: what values they can take, what their roots must be, and what equations they can satisfy.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $x^{5} - 3x + 2$ is divided by $x + 1$.",
+     "answer": "4",
+     "hint": "The remainder on division by $x - a$ is $P(a)$; here $a = -1$.",
+     "explain": "$P(-1) = -1 + 3 + 2 = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Roots, remainders and interpolation",
+   "body": "Remainders by larger divisors. To divide $P$ by a quadratic $D$ with two distinct roots $r$ and $s$, write $P(x) = D(x)Q(x) + ax + b$ and put $x = r$ and $x = s$. The term with $D$ vanishes, leaving two linear equations for $a$ and $b$.\n\nIllustration: divide $x^{101} + 2x$ by $x^{2} - 1$. At $x = 1$: $3 = a + b$. At $x = -1$: $-3 = -a + b$. So $b = 0$ and $a = 3$; the remainder is $3x$. We never divided.\n\nInterpolation. A polynomial of degree at most $n$ is fixed by its values at $n + 1$ points. To find its value at a new point, use finite differences. List the values at $0, 1, 2, \\dots$, then take differences of neighbours, then differences of those, and so on. For a polynomial of degree $n$ the $n$-th differences are constant.\n\nExample: $P$ has degree $3$ and $P(k) = 2^{k}$ for $k = 0, 1, 2, 3$. Values $1, 2, 4, 8$; first differences $1, 2, 4$; second $1, 2$; third $1$. The third difference stays $1$, so extend: second $3$, first $7$, value $8 + 7 = 15$. So $P(4) = 15$, not $16$: the polynomial agrees with $2^{k}$ only at the four given points.\n\nThe same reasoning proves identities. If $P(k) = Q(k)$ for $k = 0, 1, \\dots, n$ and both have degree at most $n$, then $P = Q$. To show that a polynomial is identically zero, find more roots than its degree allows.\n\nCommon slip: forgetting that a polynomial of degree at most $n$ needs $n + 1$ points, not $n$. Two points fix a line; one point does not.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$P$ has degree at most $2$ and $P(0) = 1$, $P(1) = 3$, $P(2) = 7$. Find $P(3)$.",
+     "answer": "13",
+     "hint": "Use finite differences: first differences $2, 4$.",
+     "explain": "Second difference $2$ is constant, so the next first difference is $6$ and $P(3) = 7 + 6 = 13$. Indeed $P(x) = x^{2} + x + 1$."
+    },
+    {
+     "type": "reveal",
+     "title": "A remainder without division",
+     "prompt": "Find the remainder of $P(x) = x^{2026}$ on division by $x^{2} + x + 1$.",
+     "steps": [
+      "Let $\\omega$ be a root of $x^{2} + x + 1$. Multiplying by $x - 1$ shows $\\omega^{3} = 1$.",
+      "Since $2026 = 3 \\times 675 + 1$, we get $\\omega^{2026} = \\omega$.",
+      "Write $x^{2026} = (x^{2} + x + 1)Q(x) + ax + b$; at both roots $\\omega$ and $\\bar{\\omega}$, $a\\omega + b = \\omega$.",
+      "Two roots, two equations: $a = 1$, $b = 0$. The remainder is $x$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Integer coefficients: the divisibility rule",
+   "body": "If $P$ has integer coefficients and $a, b$ are integers, then\n\n$$a - b \\mid P(a) - P(b).$$\n\nReason: $P(a) - P(b)$ is a sum of terms $c_{k}(a^{k} - b^{k})$, and each $a^{k} - b^{k} = (a - b)(a^{k - 1} + a^{k - 2}b + \\dots + b^{k - 1})$ is a multiple of $a - b$.\n\nThis one rule kills many \"does there exist\" questions. Is there an integer polynomial with $P(1) = 2$ and $P(3) = 5$? Then $3 - 1 = 2$ would divide $5 - 2 = 3$, which is false. So no.\n\nThe rational root theorem is a cousin: if $\\frac{p}{q}$ in lowest terms is a root of $a_{n}x^{n} + \\dots + a_{0}$ with integer coefficients, then $p \\mid a_{0}$ and $q \\mid a_{n}$. It turns root finding into a finite search. For $2x^{3} - 3x^{2} - 3x + 2$ the candidates are $\\pm 1, \\pm 2, \\pm \\frac{1}{2}$, and testing finds the roots $2$, $-1$ and $\\frac{1}{2}$.\n\nA third tool is parity and modular reduction: reduce all coefficients modulo $2$ (or any prime) and look at the values. If $P(0)$ and $P(1)$ are both odd, then $P(n)$ is odd for every integer $n$, since $n$ is congruent to $0$ or $1$ modulo $2$ and $P(n) \\equiv P(n \\bmod 2)$. So $P$ has no integer root.\n\nHow to remember: integer polynomials respect congruences. If $a \\equiv b \\pmod{m}$ then $P(a) \\equiv P(b) \\pmod{m}$. Everything in this section is that sentence.\n\nCommon slip: applying the divisibility rule to polynomials with fractional coefficients, such as $\\frac{x(x + 1)}{2}$, which takes integer values but does not satisfy the rule ($2 - 0 = 2$ does not divide $3 - 0 = 3$).",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which pair of values is possible for a polynomial $P$ with integer coefficients?",
+     "choices": [
+      "$P(2) = 5$, $P(7) = 8$",
+      "$P(0) = 4$, $P(3) = 10$",
+      "$P(1) = 1$, $P(5) = 4$",
+      "$P(-1) = 0$, $P(3) = 6$"
+     ],
+     "answer": 1,
+     "explain": "The rule needs $b - a \\mid P(b) - P(a)$. A: $5 \\nmid 3$. B: $3 \\mid 6$, and $P(x) = 2x + 4$ works. C: $4 \\nmid 3$. D: $4 \\nmid 6$. Only B passes the test, and it is realised by an actual polynomial."
+    },
+    {
+     "type": "check",
+     "q": "List all rational roots of $2x^{3} - 3x^{2} - 3x + 2$, separated by commas, smallest first.",
+     "answer": "-1,1/2,2",
+     "hint": "Candidates are $\\pm 1, \\pm 2, \\pm \\frac{1}{2}$.",
+     "explain": "$P(-1) = -2 - 3 + 3 + 2 = 0$, $P(\\frac{1}{2}) = \\frac{1}{4} - \\frac{3}{4} - \\frac{3}{2} + 2 = 0$, $P(2) = 16 - 12 - 6 + 2 = 0$. Three roots of a cubic, so these are all.",
+     "accept": [
+      "-1, 1/2, 2",
+      "-1,0.5,2",
+      "-1, 0.5, 2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Vieta and Newton's sums",
+   "body": "For a monic cubic $x^{3} + px^{2} + qx + r$ with roots $a, b, c$, expanding $(x - a)(x - b)(x - c)$ gives Vieta's formulas:\n\n$$a + b + c = -p, \\quad ab + bc + ca = q, \\quad abc = -r.$$\n\nThe signs alternate: minus, plus, minus. For degree $n$ the pattern continues, and for a leading coefficient $a_{n} \\ne 1$ divide everything by $a_{n}$ first.\n\nAny symmetric expression in the roots can be written using these three numbers. The most useful are the power sums $s_{k} = a^{k} + b^{k} + c^{k}$. Newton's identities compute them one at a time. Write $e_{1} = a + b + c$, $e_{2} = ab + bc + ca$, $e_{3} = abc$. Then\n\n$$s_{1} = e_{1}, \\quad s_{2} = e_{1}s_{1} - 2e_{2}, \\quad s_{3} = e_{1}s_{2} - e_{2}s_{1} + 3e_{3},$$\n\nand for $k > 3$: $s_{k} = e_{1}s_{k - 1} - e_{2}s_{k - 2} + e_{3}s_{k - 3}$.\n\nThe last line is easy to remember: each root satisfies $t^{3} = e_{1}t^{2} - e_{2}t + e_{3}$; multiply by $t^{k - 3}$ and add over the three roots.\n\nIllustration: $x^{3} - 3x + 1$ has $e_{1} = 0$, $e_{2} = -3$, $e_{3} = -1$. Then $s_{1} = 0$, $s_{2} = 0 - 2(-3) = 6$, $s_{3} = 0 - (-3)(0) + 3(-1) = -3$, $s_{4} = 0 + 3 \\cdot 6 - 1 \\cdot 0 = 18$. We found $a^{4} + b^{4} + c^{4}$ without knowing any root.\n\nCommon slips: wrong signs in Vieta (the product of the roots of $x^{3} + \\dots + r$ is $-r$, not $r$), and using the recursion for $s_{3}$ without the $3e_{3}$ term, which only appears at $k = n$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The roots of $x^{3} - x - 1$ are $a, b, c$. Find $a^{3} + b^{3} + c^{3}$.",
+     "answer": "3",
+     "hint": "Here $e_{1} = 0$, $e_{2} = -1$, $e_{3} = 1$. Or: each root has $t^{3} = t + 1$.",
+     "explain": "Adding $t^{3} = t + 1$ over the roots gives $s_{3} = s_{1} + 3 = 0 + 3 = 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "The cubic $2x^{3} - 4x^{2} + 7x - 10$ has roots $a, b, c$. What is $abc$?",
+     "choices": [
+      "$-10$",
+      "$10$",
+      "$5$",
+      "$-5$"
+     ],
+     "answer": 2,
+     "explain": "Divide by $2$: $x^{3} - 2x^{2} + \\frac{7}{2}x - 5$. Then $abc = -(-5) = 5$. Forgetting to divide gives $10$; getting the sign wrong gives $-5$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Polynomial functional equations",
+   "body": "Many problems ask: find all polynomials $P$ with some identity, such as $xP(x - 1) = (x - 3)P(x)$ for all $x$. Three moves solve most of them.\n\nMove 1: plug in special values to force roots. In $xP(x - 1) = (x - 3)P(x)$: at $x = 0$ the left side is $0$, so $-3P(0) = 0$ and $P(0) = 0$. At $x = 1$: $P(0) = -2P(1)$, so $P(1) = 0$. At $x = 2$: $2P(1) = -P(2)$, so $P(2) = 0$. At $x = 3$: $3P(2) = 0$, no new information. So $P(x) = x(x - 1)(x - 2)R(x)$.\n\nMove 2: substitute the factored form and cancel. Here $x \\cdot (x - 1)(x - 2)(x - 3)R(x - 1) = (x - 3) \\cdot x(x - 1)(x - 2)R(x)$, so $R(x - 1) = R(x)$ for all $x$ outside a finite set. Then $R(x) - R(0)$ has infinitely many roots $0, -1, -2, \\dots$ (shift by $1$ repeatedly), so $R$ is constant. Answer: $P(x) = c\\,x(x - 1)(x - 2)$ for any constant $c$, and every such $P$ works.\n\nMove 3: compare degrees and leading coefficients. For $P(x^{2}) = P(x)^{2}$: if $P$ has degree $n$ and leading coefficient $a$, the left side has leading term $ax^{2n}$ and the right side $a^{2}x^{2n}$, so $a = 1$. Then look at the next nonzero term, as in the examples.\n\nA standard lemma that appears constantly: if $R(x + 1) = R(x)$ for all real $x$, then $R$ is constant. Proof: $R(x) - R(0)$ vanishes at $0, 1, 2, \\dots$, infinitely many roots.\n\nAlways finish by checking that your answers really satisfy the equation. Forcing roots gives necessary conditions; the check makes them sufficient.\n\nCommon slip: cancelling a factor such as $x - 3$ and forgetting that the identity was only proved where that factor is nonzero; this is harmless for polynomials (agreeing at infinitely many points is enough) but must be said.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve a functional equation by forcing roots",
+     "prompt": "Find all polynomials with $(x - 1)P(x + 1) = (x + 2)P(x)$ for all real $x$.",
+     "steps": [
+      "$x = 1$: $0 = 3P(1)$, so $P(1) = 0$. $x = -2$: $-3P(-1) = 0$, so $P(-1) = 0$.",
+      "$x = 0$: $-P(1) = 2P(0)$, so $P(0) = 0$. Hence $P(x) = (x + 1)x(x - 1)R(x)$.",
+      "Substitute: $(x - 1)(x + 2)(x + 1)x\\,R(x + 1) = (x + 2)(x + 1)x(x - 1)R(x)$, so $R(x + 1) = R(x)$.",
+      "So $R$ is a constant $c$ and $P(x) = c(x^{3} - x)$.",
+      "Check: $(x - 1)\\big((x + 1)^{3} - (x + 1)\\big) = (x - 1)(x + 1)x(x + 2) = (x + 2)(x^{3} - x)$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Values, primes and impossibility",
+   "body": "Integer polynomials cannot do certain things, and proving this is a favourite olympiad theme.\n\nFact 1. No nonconstant polynomial with integer coefficients is prime at every positive integer. Suppose $P(1) = p$ is prime. Then $P(1 + kp) \\equiv P(1) \\equiv 0 \\pmod{p}$ for every $k$, by the congruence rule. So $p$ divides all these values. They cannot all equal $\\pm p$, because a nonconstant polynomial takes each value only finitely often. So some $P(1 + kp)$ is a multiple of $p$ other than $\\pm p$, hence not prime (or $0$).\n\nFact 2. Values repeated at many integers restrict other values. If $P(a) = P(b) = P(c) = 2$ for distinct integers $a, b, c$, then\n\n$$P(x) - 2 = (x - a)(x - b)(x - c)Q(x)$$\n\nwith $Q$ having integer coefficients (divide by monic factors). If $P(n) = 3$ for an integer $n$, then $(n - a)(n - b)(n - c)Q(n) = 1$. Every factor is an integer, so each is $\\pm 1$. But $n - a, n - b, n - c$ are three distinct integers and only two values $\\pm 1$ are available. Contradiction, so $P(n) \\ne 3$ for all integers $n$.\n\nFact 3. Parity. If $P(0)$ and $P(1)$ are odd, $P$ has no integer root.\n\nThe common thread: move the problem to a statement about integers dividing integers, then use the fact that an integer dividing $1$ is $\\pm 1$, or that a prime has few divisors.\n\nIllustration of fact 1: $P(n) = n^{2} + n + 41$ is prime for $n = 0, 1, \\dots, 39$, which looks magical. But $P(41) = 41 \\times 43$, exactly as the argument predicts with $p = 41 = P(0)$.\n\nCommon slip: in fact 2, dividing by $(x - a)(x - b)(x - c)$ and claiming $Q$ has integer coefficients without noting that the divisor is monic. Division by a monic integer polynomial keeps integer coefficients; division by $2x - 1$ need not.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $P(n) = n^{2} + n + 41$, compute $P(40)$ divided by $41$.",
+     "answer": "41",
+     "hint": "$P(40) = 1600 + 40 + 41$.",
+     "explain": "$P(40) = 1681 = 41^{2}$, so $P(40)/41 = 41$. The value $P(40)$ is not prime, which also follows from $P(40) \\equiv P(-1) = 41 \\equiv 0 \\pmod{41}$."
+    },
+    {
+     "type": "mcq",
+     "q": "$P$ has integer coefficients and $P(1) = P(4) = P(6) = 5$. Which value can $P(n)$ never take at an integer $n$?",
+     "choices": [
+      "$6$",
+      "$17$",
+      "$29$",
+      "$5$"
+     ],
+     "answer": 0,
+     "explain": "$P(n) - 5 = (n - 1)(n - 4)(n - 6)Q(n)$. For $P(n) = 6$ the product would be $1$, needing three distinct integers from $\\{1, -1\\}$: impossible. The others happen: $P(1) = 5$; $P(x) = 5 + 2(x - 1)(x - 4)(x - 6)$ gives $P(3) = 17$; $P(x) = 5 - (x - 1)(x - 4)(x - 6)$ gives $P(0) = 29$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Roots of unity",
+   "body": "The $n$-th roots of unity are the $n$ complex solutions of $z^{n} = 1$. For $n = 3$ they are $1, \\omega, \\omega^{2}$ with $\\omega = \\frac{-1 + i\\sqrt{3}}{2}$, satisfying\n\n$$\\omega^{3} = 1, \\qquad 1 + \\omega + \\omega^{2} = 0.$$\n\nThe second fact comes from $\\omega^{3} - 1 = (\\omega - 1)(\\omega^{2} + \\omega + 1) = 0$ with $\\omega \\ne 1$.\n\nUse 1: remainders. Since $x^{2} + x + 1$ has roots $\\omega$ and $\\omega^{2}$, a polynomial is divisible by $x^{2} + x + 1$ exactly when it vanishes at $\\omega$. And $\\omega^{k}$ depends only on $k$ modulo $3$, so large powers reduce instantly.\n\nUse 2: the roots of unity filter. For $P(x) = \\sum c_{k}x^{k}$,\n\n$$\\sum_{3 \\mid k} c_{k} = \\frac{P(1) + P(\\omega) + P(\\omega^{2})}{3}.$$\n\nReason: $1 + \\omega^{k} + \\omega^{2k}$ equals $3$ when $3 \\mid k$ and $0$ otherwise.\n\nIllustration: $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$. Take $P(x) = (1 + x)^{9}$. Then $P(1) = 512$, and $1 + \\omega = -\\omega^{2}$, so $P(\\omega) = -\\omega^{18} = -1$; likewise $P(\\omega^{2}) = -1$. The sum is $\\frac{512 - 2}{3} = 170$. Directly: $1 + 84 + 84 + 1 = 170$.\n\nWith fourth roots of unity $1, i, -1, -i$ the same idea picks every fourth coefficient. For instance $\\binom{10}{0} + \\binom{10}{4} + \\binom{10}{8} = \\frac{2^{10} + (1 + i)^{10} + 0 + (1 - i)^{10}}{4} = \\frac{1024 + 32i - 32i}{4} = 256$.\n\nCommon slip: forgetting that complex roots of a real polynomial come in conjugate pairs, so a real polynomial vanishing at $\\omega$ also vanishes at $\\omega^{2} = \\bar{\\omega}$, which is why $x^{2} + x + 1$ (and not just $x - \\omega$) divides it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{10}{0} + \\binom{10}{4} + \\binom{10}{8}$.",
+     "answer": "256",
+     "hint": "Use the fourth roots of unity filter, or add directly.",
+     "explain": "$1 + 210 + 45 = 256$, matching $\\frac{1024 + 32i - 32i}{4}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where polynomials appear at olympiad level.\n\nNational olympiads, first rounds. Remainders, Vieta with a twist, power sums of roots, and simple integer-coefficient arguments. Expect computations that look heavy but collapse with the remainder theorem or Newton's identities.\n\nNational finals and IMO shortlist A1 to A3, N1 to N3. Functional equations in polynomials (\"find all $P$ such that...\"), integer-coefficient problems (\"prove $P(n)$ is never a square\"), and counting roots. The key moves are forcing roots by special values, comparing degrees and leading coefficients, and the rule $a - b \\mid P(a) - P(b)$.\n\nHarder problems. Irreducibility (Eisenstein's criterion, reduction modulo a prime), Chebyshev polynomials, and problems where the polynomial is built from the conditions. Contests to look at later: IMO 2004 Problem 2 (a functional equation over polynomials), IMO 2006 Problem 5 (iterating an integer polynomial) and USAMO 2002 Problem 3 are classic.\n\nWriting advice. When you force a root, write the substitution and the resulting equation. When you conclude that a polynomial is constant or zero, say why (\"it has infinitely many roots\"). When you divide, say the divisor is monic if you need integer coefficients in the quotient.\n\nSelf-check list: (1) Did you use \"degree at most $n$ and $n + 1$ roots implies zero\" correctly, with enough points? (2) For integer arguments, are the coefficients really integers? (3) In \"find all\", did you verify the answer in the original equation? (4) Did you consider the zero polynomial and the constants separately?\n\nA last trick worth knowing: for a polynomial identity in two variables, fix one and view it as a polynomial in the other. An identity that holds for infinitely many values of the fixed variable holds for all.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The zero polynomial and constants",
+     "prompt": "Find all real polynomials with $P(x^{2}) = P(x)^{2}$.",
+     "steps": [
+      "Constants: $c = c^{2}$ gives $c = 0$ or $c = 1$.",
+      "Nonconstant, degree $n$, leading coefficient $a$: comparing $x^{2n}$ gives $a = a^{2}$, so $a = 1$.",
+      "If $P \\ne x^{n}$, write $P = x^{n} + cx^{k} + (\\text{lower terms})$ with $c \\ne 0$, $k < n$.",
+      "$P(x)^{2}$ has the term $2cx^{n + k}$, but every term of $P(x^{2})$ other than $x^{2n}$ has degree at most $2k < n + k$. Contradiction.",
+      "So $P = 0$ or $P = x^{n}$ for some $n \\ge 0$, and all of these work."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Getting the signs of Vieta wrong: for $x^{3} + px^{2} + qx + r$ the product of the roots is $-r$.",
+  "Using the rule $a - b \\mid P(a) - P(b)$ for polynomials whose coefficients are not all integers.",
+  "Concluding $P = Q$ from agreement at only $n$ points when both have degree $n$; you need $n + 1$.",
+  "In a 'find all polynomials' problem, forgetting to check the zero polynomial, the constants, or that the answers satisfy the equation.",
+  "Dividing by a non-monic polynomial and assuming the quotient still has integer coefficients.",
+  "Applying the general Newton recursion at $k = 3$ for a cubic and dropping the $3e_{3}$ term."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder of $x^{101} + 2x$ on division by $x^{2} - 1$.",
+   "solution": "Write $x^{101} + 2x = (x^{2} - 1)Q(x) + ax + b$. At $x = 1$: $1 + 2 = a + b$, so $a + b = 3$. At $x = -1$: $-1 - 2 = -a + b$, so $-a + b = -3$. Adding, $2b = 0$, so $b = 0$ and $a = 3$. The remainder is $3x$.",
+   "steps": [
+    "Remainder has degree less than $2$: $ax + b$.",
+    "Plug in the roots $1$ and $-1$ of the divisor.",
+    "Solve $a + b = 3$, $-a + b = -3$.",
+    "Remainder $3x$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Factor $x^{3} - 6x^{2} + 11x - 6$ completely.",
+   "solution": "By the rational root theorem the integer roots divide $6$. Test $x = 1$: $1 - 6 + 11 - 6 = 0$, so $x - 1$ is a factor. Dividing gives $x^{2} - 5x + 6 = (x - 2)(x - 3)$. So $x^{3} - 6x^{2} + 11x - 6 = (x - 1)(x - 2)(x - 3)$. Check with Vieta: $1 + 2 + 3 = 6$, $1 \\cdot 2 + 2 \\cdot 3 + 1 \\cdot 3 = 11$, $1 \\cdot 2 \\cdot 3 = 6$.",
+   "steps": [
+    "Candidates: divisors of $6$.",
+    "$P(1) = 0$, so $x - 1$ divides $P$.",
+    "Divide: quotient $x^{2} - 5x + 6$.",
+    "Factor the quadratic and check with Vieta."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "The roots of $x^{2} - 5x + 3$ are $r$ and $s$. Find $r^{2} + s^{2}$ and $r^{3} + s^{3}$.",
+   "solution": "Vieta: $r + s = 5$, $rs = 3$. Then $r^{2} + s^{2} = (r + s)^{2} - 2rs = 25 - 6 = 19$. And $r^{3} + s^{3} = (r + s)^{3} - 3rs(r + s) = 125 - 45 = 80$.",
+   "steps": [
+    "Vieta: $r + s = 5$, $rs = 3$.",
+    "$r^{2} + s^{2} = (r + s)^{2} - 2rs$.",
+    "$r^{3} + s^{3} = (r + s)^{3} - 3rs(r + s)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "The roots of $x^{3} - 3x + 1$ are $a, b, c$. Find $a^{2} + b^{2} + c^{2}$, $a^{3} + b^{3} + c^{3}$ and $a^{4} + b^{4} + c^{4}$.",
+   "solution": "Here $e_{1} = 0$, $e_{2} = -3$, $e_{3} = -1$. Newton: $s_{1} = 0$; $s_{2} = e_{1}s_{1} - 2e_{2} = 6$; $s_{3} = e_{1}s_{2} - e_{2}s_{1} + 3e_{3} = -3$; $s_{4} = e_{1}s_{3} - e_{2}s_{2} + e_{3}s_{1} = 0 + 18 + 0 = 18$. A check for $s_{3}$: each root satisfies $t^{3} = 3t - 1$; adding gives $s_{3} = 3s_{1} - 3 = -3$.",
+   "steps": [
+    "Read off $e_{1} = 0$, $e_{2} = -3$, $e_{3} = -1$.",
+    "$s_{2} = 6$.",
+    "$s_{3} = -3$ (check with $t^{3} = 3t - 1$).",
+    "$s_{4} = 18$ by the recursion."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$P$ has degree $3$ and $P(k) = 2^{k}$ for $k = 0, 1, 2, 3$. Find $P(4)$.",
+   "solution": "Values: $1, 2, 4, 8$. First differences: $1, 2, 4$. Second: $1, 2$. Third: $1$. A cubic has constant third differences, so extend with third difference $1$: second $2 + 1 = 3$, first $4 + 3 = 7$, value $8 + 7 = 15$. So $P(4) = 15$.",
+   "steps": [
+    "Write the values at $0, 1, 2, 3$.",
+    "Take differences three times.",
+    "Third differences are constant for a cubic.",
+    "Extend the table: $P(4) = 15$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is there a polynomial with integer coefficients such that $P(1) = 2$ and $P(3) = 5$?",
+   "solution": "No. For integer coefficients, $a - b$ divides $P(a) - P(b)$. Here $3 - 1 = 2$ would have to divide $5 - 2 = 3$, which is false. (A polynomial with rational coefficients, such as $P(x) = \\frac{3x + 1}{2}$, does take these values, so the integer condition matters.)",
+   "steps": [
+    "Recall $a - b \\mid P(a) - P(b)$ for integer coefficients.",
+    "Compute $3 - 1 = 2$ and $5 - 2 = 3$.",
+    "$2 \\nmid 3$, so no such polynomial."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all polynomials with $xP(x - 1) = (x - 3)P(x)$ for all real $x$.",
+   "solution": "At $x = 0$: $0 = -3P(0)$, so $P(0) = 0$. At $x = 1$: $P(0) = -2P(1)$, so $P(1) = 0$. At $x = 2$: $2P(1) = -P(2)$, so $P(2) = 0$. Hence $P(x) = x(x - 1)(x - 2)R(x)$. Substituting, $x(x - 1)(x - 2)(x - 3)R(x - 1) = (x - 3)x(x - 1)(x - 2)R(x)$, so $R(x - 1) = R(x)$ for all but finitely many $x$, and therefore for all $x$ (both sides are polynomials). Then $R$ is constant. Answer: $P(x) = c\\,x(x - 1)(x - 2)$, and these all work.",
+   "steps": [
+    "Force roots: $x = 0, 1, 2$ give $P(0) = P(1) = P(2) = 0$.",
+    "Write $P = x(x - 1)(x - 2)R$.",
+    "Cancel to get $R(x - 1) = R(x)$.",
+    "Periodic polynomial is constant.",
+    "Verify the family."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ leaves remainder $4$ on division by $x - 1$ and remainder $7$ on division by $x - 2$. Find its remainder on division by $(x - 1)(x - 2)$.",
+   "solution": "Write $P(x) = (x - 1)(x - 2)Q(x) + ax + b$. Then $P(1) = a + b = 4$ and $P(2) = 2a + b = 7$. Subtracting, $a = 3$, $b = 1$. The remainder is $3x + 1$.",
+   "steps": [
+    "Remainder theorem: $P(1) = 4$, $P(2) = 7$.",
+    "Remainder on the quadratic has the form $ax + b$.",
+    "Solve $a + b = 4$, $2a + b = 7$.",
+    "Answer $3x + 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$ with roots of unity.",
+   "solution": "Let $P(x) = (1 + x)^{9}$. The filter gives the sum as $\\frac{P(1) + P(\\omega) + P(\\omega^{2})}{3}$. Now $P(1) = 512$. Since $1 + \\omega + \\omega^{2} = 0$, $1 + \\omega = -\\omega^{2}$, so $P(\\omega) = (-\\omega^{2})^{9} = -\\omega^{18} = -1$. Similarly $1 + \\omega^{2} = -\\omega$ and $P(\\omega^{2}) = -\\omega^{9} = -1$. The sum is $\\frac{512 - 1 - 1}{3} = 170$, which agrees with $1 + 84 + 84 + 1$.",
+   "steps": [
+    "Filter: average of $P$ at $1, \\omega, \\omega^{2}$.",
+    "$P(1) = 2^{9} = 512$.",
+    "$1 + \\omega = -\\omega^{2}$, so $P(\\omega) = -1$; likewise $P(\\omega^{2}) = -1$.",
+    "$\\frac{510}{3} = 170$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no nonconstant polynomial with integer coefficients takes prime values at all positive integers.",
+   "solution": "Suppose $P$ is nonconstant and $P(n)$ is prime for every positive integer $n$. Let $p = P(1)$. For every $k \\ge 1$, $(1 + kp) - 1 = kp$ divides $P(1 + kp) - P(1)$, so $p \\mid P(1 + kp)$. Since $P(1 + kp)$ is prime and divisible by $p$, it equals $p$. So $P(x) - p$ has the infinitely many roots $1 + p, 1 + 2p, \\dots$, which forces $P$ to be the constant $p$, a contradiction.",
+   "steps": [
+    "Assume all values are prime and set $p = P(1)$.",
+    "$kp \\mid P(1 + kp) - P(1)$, so $p \\mid P(1 + kp)$.",
+    "A prime divisible by $p$ equals $p$.",
+    "Then $P - p$ has infinitely many roots: $P$ is constant."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$P$ has integer coefficients and $P(a) = P(b) = P(c) = 2$ for three distinct integers $a, b, c$. Prove that $P(n) \\ne 3$ for every integer $n$.",
+   "solution": "Since $P(x) - 2$ vanishes at $a, b, c$, and dividing by the monic polynomial $(x - a)(x - b)(x - c)$ keeps integer coefficients, $P(x) - 2 = (x - a)(x - b)(x - c)Q(x)$ with $Q$ in integer coefficients. If $P(n) = 3$, then $(n - a)(n - b)(n - c)Q(n) = 1$, a product of integers equal to $1$, so each factor is $1$ or $-1$. But $n - a, n - b, n - c$ are three distinct integers, while $\\{1, -1\\}$ has only two elements. Contradiction.",
+   "steps": [
+    "Factor $P(x) - 2 = (x - a)(x - b)(x - c)Q(x)$.",
+    "Monic divisor, so $Q$ has integer coefficients.",
+    "$P(n) = 3$ makes a product of integers equal to $1$.",
+    "Three distinct factors cannot all lie in $\\{1, -1\\}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all real polynomials with $P(x^{2}) = P(x)^{2}$ for all real $x$.",
+   "solution": "Constants: $c = c^{2}$, so $c = 0$ or $1$. Otherwise let $P$ have degree $n \\ge 1$ and leading coefficient $a$; comparing $x^{2n}$ gives $a = a^{2}$, so $a = 1$. If $P \\ne x^{n}$, write $P(x) = x^{n} + cx^{k} + (\\text{terms of degree} < k)$ with $c \\ne 0$ and $k < n$. Then $P(x)^{2} = x^{2n} + 2cx^{n + k} + (\\text{lower})$, while $P(x^{2}) = x^{2n} + cx^{2k} + \\dots$ has no term of degree strictly between $2k$ and $2n$; since $2k < n + k < 2n$, the coefficient of $x^{n + k}$ is $2c$ on one side and $0$ on the other. Contradiction. So $P = 0$ or $P = x^{n}$ ($n \\ge 0$), and these work.",
+   "steps": [
+    "Handle constants: $0$ and $1$.",
+    "Leading coefficient satisfies $a = a^{2}$, so $a = 1$.",
+    "Take the next nonzero term $cx^{k}$.",
+    "Compare the coefficient of $x^{n + k}$: $2c$ versus $0$.",
+    "Answer: $0$ and $x^{n}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the remainder of $x^{5} - 3x + 2$ on division by $x + 1$.",
+   "a": "$P(-1) = -1 + 3 + 2 = 4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the sum and the product of the roots of $2x^{3} - 4x^{2} + 7x - 10$.",
+   "a": "Divide by $2$: $x^{3} - 2x^{2} + \\frac{7}{2}x - 5$. Sum $= 2$, product $= 5$.",
+   "hint": "Make it monic first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find all rational roots of $2x^{3} - 3x^{2} - 3x + 2$.",
+   "a": "Candidates $\\pm 1, \\pm 2, \\pm \\frac{1}{2}$. The roots are $-1$, $\\frac{1}{2}$ and $2$; a cubic has at most three, so these are all. Indeed $2x^{3} - 3x^{2} - 3x + 2 = (x + 1)(2x - 1)(x - 2)$."
+  },
+  {
+   "level": "Core",
+   "q": "The roots of $x^{2} - 4x + 1$ are $r$ and $s$. Find $r^{3} + s^{3}$.",
+   "a": "$r + s = 4$, $rs = 1$, so $r^{3} + s^{3} = 64 - 3 \\cdot 1 \\cdot 4 = 52$.",
+   "hint": "Use $(r + s)^{3} - 3rs(r + s)$."
+  },
+  {
+   "level": "Core",
+   "q": "$P$ has degree at most $2$ with $P(0) = 1$, $P(1) = 3$, $P(2) = 7$. Find $P(3)$ and $P$.",
+   "a": "Differences $2, 4$, second difference $2$; next first difference $6$, so $P(3) = 13$. Solving gives $P(x) = x^{2} + x + 1$, and $P(3) = 13$ checks."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that no polynomial with integer coefficients has $P(2) = 5$ and $P(7) = 8$.",
+   "a": "We would need $7 - 2 = 5$ to divide $8 - 5 = 3$, which is false.",
+   "hint": "Use $a - b \\mid P(a) - P(b)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder of $x^{2026}$ on division by $x^{2} + x + 1$.",
+   "a": "At a root $\\omega$, $\\omega^{3} = 1$ and $2026 \\equiv 1 \\pmod{3}$, so $\\omega^{2026} = \\omega$. The remainder $ax + b$ must equal $x$ at both roots $\\omega, \\omega^{2}$, so it is $x$.",
+   "hint": "Reduce the exponent modulo $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all polynomials with $P(x + 1) - P(x) = 2x + 1$ for all $x$.",
+   "a": "$x^{2}$ works since $(x + 1)^{2} - x^{2} = 2x + 1$. If $P$ works, $R = P - x^{2}$ has $R(x + 1) = R(x)$, so $R(x) - R(0)$ vanishes at all nonnegative integers and $R$ is constant. Answer: $P(x) = x^{2} + c$.",
+   "hint": "Subtract one known solution."
+  },
+  {
+   "level": "Advanced",
+   "q": "The roots of $x^{3} - x - 1$ are $a, b, c$. Find $a^{5} + b^{5} + c^{5}$.",
+   "a": "$e_{1} = 0$, $e_{2} = -1$, $e_{3} = 1$. Each root has $t^{3} = t + 1$, so $s_{k} = s_{k - 2} + s_{k - 3}$ for $k \\ge 3$. With $s_{0} = 3$, $s_{1} = 0$, $s_{2} = 2$: $s_{3} = s_{1} + s_{0} = 3$, $s_{4} = s_{2} + s_{1} = 2$, $s_{5} = s_{3} + s_{2} = 5$.",
+   "hint": "Multiply $t^{3} = t + 1$ by $t^{k - 3}$ and add over the roots."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $\\binom{10}{0} + \\binom{10}{4} + \\binom{10}{8}$ with the fourth roots of unity and check directly.",
+   "a": "Filter: $\\frac{1}{4}\\left[(1 + 1)^{10} + (1 + i)^{10} + (1 - 1)^{10} + (1 - i)^{10}\\right]$. Since $(1 + i)^{2} = 2i$, $(1 + i)^{10} = (2i)^{5} = 32i$, and $(1 - i)^{10} = -32i$. The sum is $\\frac{1024}{4} = 256 = 1 + 210 + 45$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ has integer coefficients, and $P(0)$, $P(1)$ are both odd. Prove that $P$ has no integer root.",
+   "a": "Every integer $n$ is congruent to $0$ or $1$ modulo $2$, and integer polynomials respect congruences, so $P(n) \\equiv P(0)$ or $P(1) \\pmod 2$. Both are odd, so $P(n)$ is odd and never $0$.",
+   "hint": "Reduce modulo $2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all polynomials with $(x - 1)P(x + 1) = (x + 2)P(x)$ for all real $x$.",
+   "a": "Plugging $x = 1, -2, 0$ gives $P(1) = P(-1) = P(0) = 0$, so $P = (x^{3} - x)R(x)$. Substituting gives $R(x + 1) = R(x)$, so $R$ is a constant $c$. Answer $P = c(x^{3} - x)$; checking: $(x - 1)(x + 1)x(x + 2) = (x + 2)(x^{3} - x)$.",
+   "hint": "Force three roots first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ has integer coefficients and $P(1) = P(4) = P(6) = 5$. Prove that $P(n) \\notin \\{4, 6\\}$ for every integer $n$.",
+   "a": "$P(x) - 5 = (x - 1)(x - 4)(x - 6)Q(x)$ with $Q$ in integer coefficients. If $P(n) = 4$ or $6$, the product $(n - 1)(n - 4)(n - 6)Q(n)$ is $\\pm 1$, so each of the three distinct integers $n - 1, n - 4, n - 6$ is $\\pm 1$, impossible.",
+   "hint": "Same idea as the example with $P(a) = P(b) = P(c) = 2$."
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "unit": "MAT07",
+ "title": "Cauchy's functional equation and regularity arguments",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Prove that every additive $f:\\mathbb{Q}\\to\\mathbb{R}$ is $f(x) = cx$ with $c = f(1)$",
+  "State and prove that an additive function which is continuous, monotone, or bounded on an interval is $f(x) = cx$ on $\\mathbb{R}$",
+  "Describe why non-linear additive functions exist and why their graphs are dense in the plane",
+  "Turn $f(x+y) = f(x)f(y)$, $f(xy) = f(x) + f(y)$, $f(xy) = f(x)f(y)$ and Jensen's equation into Cauchy's equation",
+  "Remove an inhomogeneous term such as $2xy$ or $xy(x+y)$ by subtracting a particular solution",
+  "Always check the final answer in the original equation"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the idea of a function $f:\\mathbb{R}\\to\\mathbb{R}$, induction, the difference between the integers $\\mathbb{Z}$, the rationals $\\mathbb{Q}$ and the reals $\\mathbb{R}$, and the basic substitutions from earlier functional-equation work (put $x = y = 0$, put $y = -x$, swap $x$ and $y$).\n\nA functional equation asks for all functions that satisfy some identity for every input. The most famous one is Cauchy's equation:\n\n$$f(x+y) = f(x) + f(y) \\quad \\text{for all real } x, y.$$\n\nA function with this property is called additive. The obvious solutions are the lines through the origin, $f(x) = cx$. The surprise of this unit is that these are not the only solutions over the reals, unless we add a small extra condition, called a regularity condition. Continuity at one point, monotonicity, or even being bounded above on one tiny interval is enough.\n\nWhy should an olympiad student care? Because a large share of contest functional equations, after a few clever substitutions, turn into Cauchy's equation. At that moment you must know exactly what you may conclude and what you may not. Writing \"so $f(x) = cx$\" without a regularity argument is the single most common way to lose points on such problems.\n\nPlan of the unit: first the integers and rationals (pure algebra), then the regularity theorems, then the wild solutions, then the relatives of Cauchy's equation, and finally the reduction tricks used in competitions.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $f$ be additive. Put $x = y = 0$. What is $f(0)$?",
+     "answer": "0",
+     "hint": "$f(0) = f(0) + f(0)$.",
+     "explain": "From $f(0+0) = f(0) + f(0)$ we get $f(0) = 2f(0)$, so $f(0) = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Solving on the integers and the rationals",
+   "body": "Let $f$ be additive and write $c = f(1)$. We build up the answer one number system at a time, and every step is forced.\n\nStep 1, zero and negatives. $f(0) = 0$ as you just saw. Then $0 = f(x + (-x)) = f(x) + f(-x)$, so $f(-x) = -f(x)$: an additive function is odd.\n\nStep 2, positive integers. By induction, $f(nx) = n f(x)$ for every positive integer $n$: the case $n = 1$ is clear, and $f((n+1)x) = f(nx) + f(x) = nf(x) + f(x)$. With step 1 this extends to all integers $n$. In particular $f(n) = nc$.\n\nStep 3, fractions. Take $q = \\frac{m}{n}$ with $n > 0$. Then $n \\cdot f\\left(\\frac{m}{n}\\right) = f\\left(n \\cdot \\frac{m}{n}\\right) = f(m) = mc$, so $f\\left(\\frac{m}{n}\\right) = \\frac{m}{n}c$.\n\n$$f(q) = cq \\quad \\text{for every rational } q.$$\n\nSo on $\\mathbb{Q}$ the equation has exactly the solutions $f(x) = cx$, and nothing else is needed. Notice the trick in step 3: we did not divide inside $f$; we multiplied outside and used step 2 backwards.\n\nSmall illustration: if $f$ is additive and $f(1) = 3$, then $f\\left(\\frac{5}{2}\\right) = \\frac{15}{2}$, because $2f\\left(\\frac{5}{2}\\right) = f(5) = 15$.\n\nThe same argument gives more: $f(qx) = qf(x)$ for every rational $q$ and every real $x$. In the language of linear algebra, an additive function is exactly a $\\mathbb{Q}$-linear map from $\\mathbb{R}$ to $\\mathbb{R}$. Keep that sentence in mind; it explains everything in section 5.\n\nCommon slip: concluding $f(\\sqrt{2}) = c\\sqrt{2}$. The steps above only ever produce rational multiples. To reach irrational numbers we need something more, and that is the whole story of the next two sections.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f$ is additive and $f(2) = 5$. Find $f(7)$ as a fraction.",
+     "answer": "35/2",
+     "hint": "First find $f(1)$.",
+     "explain": "$f(2) = 2f(1)$ gives $f(1) = \\frac{5}{2}$, so $f(7) = \\frac{35}{2}$.",
+     "accept": [
+      "17.5"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Prove $f(q) = qf(1)$ for rational $q$",
+     "prompt": "Let $f$ be additive and $q = \\frac{m}{n}$ with $n \\ge 1$.",
+     "steps": [
+      "$f(0) = 0$ from $x = y = 0$, and $f(-x) = -f(x)$ from $y = -x$.",
+      "Induction gives $f(kx) = kf(x)$ for every integer $k$.",
+      "Apply this with $k = n$ and $x = \\frac{m}{n}$: $nf\\left(\\frac{m}{n}\\right) = f(m)$.",
+      "Apply it again with $k = m$ and $x = 1$: $f(m) = mf(1)$.",
+      "Divide by $n$: $f\\left(\\frac{m}{n}\\right) = \\frac{m}{n}f(1)$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Regularity: continuity and monotonicity",
+   "body": "Every real number is a limit of rationals, and $f(q) = cq$ on the rationals. So if $f$ respects limits, the formula spreads to all reals.\n\nContinuity. Suppose $f$ is additive and continuous. For real $x$ pick rationals $q_{n} \\to x$. Then $f(x) = \\lim f(q_{n}) = \\lim cq_{n} = cx$. In fact continuity at a single point is enough: additivity gives $f(x + h) - f(x) = f(h)$, so if $f(h) \\to 0$ as $h \\to 0$ at one point, the same is true at every point.\n\nMonotonicity. Suppose $f$ is additive and increasing (non-decreasing). Fix a real $x$ and take rationals $r < x < s$. Then $cr = f(r) \\le f(x) \\le f(s) = cs$. Since $f$ is increasing and $f(1) = c$, $f(0) = 0$, we have $c \\ge 0$. Let $r$ and $s$ squeeze towards $x$: both $cr$ and $cs$ tend to $cx$, so $f(x) = cx$. The same works for decreasing functions.\n\nPositivity on a half-line is the same thing in disguise. If $f(x) \\ge 0$ for all $x \\ge 0$, then for $y > x$ we get $f(y) - f(x) = f(y - x) \\ge 0$, so $f$ is increasing. This form is the one that appears most often in contests, usually because something is a square.\n\nIllustration: if additive $f$ satisfies $f(x) \\ge 0$ whenever $x \\ge 0$, and $f(1) = 4$, then $f(\\sqrt{2}) = 4\\sqrt{2}$, with complete justification.\n\nHow to remember: rationals give the formula, regularity carries it across the gaps. Without regularity there is no bridge.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "An additive $f:\\mathbb{R}\\to\\mathbb{R}$ is known to satisfy one of these. Which one does NOT by itself force $f(x) = cx$?",
+     "choices": [
+      "$f$ is continuous at $x = 0$",
+      "$f(x) \\ge 0$ for all $x \\ge 0$",
+      "$f$ takes rational values at rational points",
+      "$f$ is increasing"
+     ],
+     "answer": 2,
+     "explain": "Every additive function already sends rationals to rational multiples of $f(1)$; that says nothing about irrational inputs. The other three are regularity conditions that do force linearity."
+    }
+   ]
+  },
+  {
+   "heading": "4. The strongest tool: bounded on one interval",
+   "body": "Here is the regularity theorem used most in olympiads, because its hypothesis is so weak.\n\nTheorem. If $f$ is additive and bounded above on some interval $(a, b)$ with $a < b$, then $f(x) = cx$ for all real $x$.\n\nProof. Let $c = f(1)$ and define $g(x) = f(x) - cx$. Then $g$ is additive and $g(q) = 0$ for every rational $q$.\n\nFirst, $g$ is bounded above on $(a, b)$, say $g(x) \\le M$ there, because $f$ is bounded above and $cx$ is bounded on a bounded interval.\n\nSecond, every rational $q$ is a period of $g$: $g(x + q) = g(x) + g(q) = g(x)$. For any real $x$, the interval $(a - x, b - x)$ has positive length, so it contains a rational $q$; then $x + q \\in (a, b)$ and $g(x) = g(x + q) \\le M$. Hence $g$ is bounded above by the same constant $M$ on all of $\\mathbb{R}$.\n\nThird, if $g(x_{0}) = t \\ne 0$ for some $x_{0}$, then $g(nx_{0}) = nt$ for every integer $n$. Choosing $n$ large with the same sign as $t$ makes $nt > M$, a contradiction. So $g \\equiv 0$ and $f(x) = cx$.\n\nIllustration of the strength: if additive $f$ satisfies $f(x) \\le 7$ for all $x \\in (0, 0.001)$, then $f$ is linear. Bounded below works the same way (apply the theorem to $-f$).\n\nWhy this matters: in contest problems you often know something like $f(x) \\ge -1$ on $[0, 1]$, or $f(x)^{2} \\le$ something. Those are boundedness statements, and this theorem turns them into $f(x) = cx$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Bounded above on an interval implies linear",
+     "prompt": "Let $f$ be additive and $f(x) \\le M$ on $(a, b)$.",
+     "steps": [
+      "Set $g(x) = f(x) - f(1)x$. It is additive and vanishes on $\\mathbb{Q}$.",
+      "$g$ is bounded above on $(a, b)$ because $f(1)x$ is bounded there.",
+      "Every rational is a period of $g$, and any real can be moved into $(a, b)$ by a rational shift, so $g$ is bounded above on $\\mathbb{R}$.",
+      "If $g(x_{0}) = t \\ne 0$, then $g(nx_{0}) = nt$ is unbounded above for suitable integers $n$.",
+      "Contradiction, so $g = 0$ and $f(x) = f(1)x$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Additive $f$ satisfies $f(x) \\le x^{2} + 1$ for all real $x$. Then $f(x) = cx$. What is the largest possible value of $c$?",
+     "answer": "2",
+     "hint": "You need $x^{2} - cx + 1 \\ge 0$ for every $x$.",
+     "explain": "$f$ is bounded above on $(0, 1)$, so $f(x) = cx$. The quadratic $x^{2} - cx + 1$ is never negative exactly when its discriminant $c^{2} - 4 \\le 0$, so $-2 \\le c \\le 2$ and the largest is $2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Wild solutions and their dense graphs",
+   "body": "Are there really additive functions that are not linear? Yes, but you cannot write one down with a formula.\n\nThe key idea: view $\\mathbb{R}$ as a vector space over $\\mathbb{Q}$. Then additive functions are exactly the $\\mathbb{Q}$-linear maps. Using the axiom of choice one can find a Hamel basis: a set $H$ of reals such that every real is a unique finite combination $q_{1}h_{1} + \\dots + q_{k}h_{k}$ with rational $q_{i}$. A $\\mathbb{Q}$-linear map may be chosen freely on the basis.\n\nFor instance, $1$ and $\\sqrt{2}$ are independent over $\\mathbb{Q}$ (because $\\sqrt{2}$ is irrational), so some Hamel basis contains both. Define $f(1) = 1$, $f(\\sqrt{2}) = 0$, and anything on the other basis elements. Then $f(a + b\\sqrt{2}) = a$ for rational $a, b$. This $f$ is additive but not of the form $cx$: if it were, $c = f(1) = 1$ would force $f(\\sqrt{2}) = \\sqrt{2}$.\n\nWhat do such functions look like? Terrible. Suppose $f$ is additive but not linear. Then there are $x_{1}, x_{2}$ with $\\frac{f(x_{1})}{x_{1}} \\ne \\frac{f(x_{2})}{x_{2}}$, so the vectors $v_{1} = (x_{1}, f(x_{1}))$ and $v_{2} = (x_{2}, f(x_{2}))$ are linearly independent in the plane. Every point $q_{1}v_{1} + q_{2}v_{2}$ with rational $q_{1}, q_{2}$ lies on the graph, by $\\mathbb{Q}$-linearity. Those points are dense in the plane, so the graph meets every disc, however small.\n\nThis is the cleanest way to remember the regularity theorems: a wild graph is dense, so it cannot be continuous, cannot be monotone, and cannot stay below any level on any interval. Any condition that a dense graph violates is a regularity condition.\n\nIn a contest you never construct wild solutions; you only need to know they exist, so that you remember to use a regularity argument.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Let $f$ be additive but not of the form $cx$. Which statement is true?",
+     "choices": [
+      "$f$ is continuous at every irrational point",
+      "The graph of $f$ is dense in the plane",
+      "$f$ is bounded on $[0, 1]$",
+      "$f(q) \\ne qf(1)$ for some rational $q$"
+     ],
+     "answer": 1,
+     "explain": "Two independent points on the graph generate, with rational coefficients, a dense set of graph points. The other statements contradict the regularity theorems or section 2."
+    },
+    {
+     "type": "check",
+     "q": "With $f(a + b\\sqrt{2}) = a$ for rational $a, b$ as in the text, compute $f(3 - 4\\sqrt{2})$.",
+     "answer": "3",
+     "hint": "Only the rational part survives.",
+     "explain": "$f(3 - 4\\sqrt{2}) = 3 \\cdot f(1) - 4f(\\sqrt{2}) = 3 - 0 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The relatives of Cauchy's equation",
+   "body": "Four equations reduce to Cauchy's by a change of variable. In each, first deal with the special values, then make the substitution.\n\nExponential: $f(x+y) = f(x)f(y)$. If $f(x_{0}) = 0$ for one $x_{0}$, then $f(x) = f(x_{0})f(x - x_{0}) = 0$ everywhere. Otherwise $f(x) = f\\left(\\frac{x}{2}\\right)^{2} > 0$, so $g = \\ln f$ is defined and additive. With regularity, $f(x) = e^{cx} = a^{x}$ where $a = f(1) > 0$.\n\nLogarithmic: $f(xy) = f(x) + f(y)$ for $x, y > 0$. Put $g(t) = f(e^{t})$; then $g$ is additive, so with regularity $f(x) = c\\ln x$.\n\nPower: $f(xy) = f(x)f(y)$ for $x, y > 0$, with $f > 0$. Then $g(t) = \\ln f(e^{t})$ is additive, so $f(x) = x^{c}$.\n\nJensen: $f\\left(\\frac{x+y}{2}\\right) = \\frac{f(x) + f(y)}{2}$ for all real $x, y$. Put $b = f(0)$ and $g(x) = f(x) - b$. Taking $y = 0$ gives $g\\left(\\frac{x}{2}\\right) = \\frac{g(x)}{2}$, so $g(x + y) = 2g\\left(\\frac{x+y}{2}\\right) = g(x) + g(y)$. With regularity, $f(x) = ax + b$.\n\nIllustration: continuous $f$ with $f(x+y) = f(x)f(y)$ and $f(3) = 8$ must be $f(x) = 2^{x}$, since $f(1)^{3} = 8$ gives $f(1) = 2$.\n\nHow to remember: logarithms turn products into sums, exponentials turn sums into products, and subtracting a constant removes the \"average\" from Jensen. Common slip: forgetting the zero solution of the exponential equation, or taking a logarithm before proving positivity.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Continuous $f$ satisfies $f(x+y) = f(x)f(y)$ and $f(2) = 9$. Find $f(-1)$ as a fraction.",
+     "answer": "1/3",
+     "hint": "Show $f > 0$ first, then find $f(1)$.",
+     "explain": "$f$ is not identically $0$, so $f > 0$ and $f(x) = a^{x}$ with $a^{2} = 9$, $a = 3$. Then $f(-1) = \\frac{1}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Reducing contest equations to Cauchy",
+   "body": "Three standard moves turn harder equations into Cauchy's equation.\n\nMove 1, subtract a particular solution. If the equation is $f(x+y) = f(x) + f(y) + E(x, y)$, look for a simple $p$ with $p(x+y) = p(x) + p(y) + E(x, y)$. Then $g = f - p$ is additive. For $E = 2xy$ use $p(x) = x^{2}$; for $E = xy(x+y)$ use $p(x) = \\frac{x^{3}}{3}$; for a constant $E = k$ use $p(x) = -k$.\n\nMove 2, find regularity inside the problem. Squares are your friend: if you can show $f(x^{2}) = $ something non-negative, then $f \\ge 0$ on $[0, \\infty)$, and section 3 applies. An inequality in the statement, such as $|f(x)| \\le x^{2}$, is a boundedness condition for section 4.\n\nMove 3, combine additivity with a second equation. If $f$ is additive and also satisfies, say, $f(xy) = f(x)f(y)$, the second equation often supplies regularity or pins down $c$.\n\nA worked mini-example of move 1: find all continuous $f$ with $f(x+y) = f(x) + f(y) + 2xy$. Since $(x+y)^{2} = x^{2} + y^{2} + 2xy$, the function $g(x) = f(x) - x^{2}$ is additive and continuous, so $g(x) = cx$ and $f(x) = x^{2} + cx$. Check: $(x+y)^{2} + c(x+y) = x^{2} + cx + y^{2} + cy + 2xy$. Correct.\n\nAlways finish with a check in the original equation. Some reductions (for example dividing by $f(x)$) can introduce false candidates; the check catches them.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Additive and multiplicative implies $0$ or the identity",
+     "prompt": "Find all $f:\\mathbb{R}\\to\\mathbb{R}$ with $f(x+y) = f(x) + f(y)$ and $f(xy) = f(x)f(y)$.",
+     "steps": [
+      "For $t \\ge 0$ write $t = s^{2}$; then $f(t) = f(s)^{2} \\ge 0$. So $f \\ge 0$ on $[0, \\infty)$.",
+      "By section 3, $f$ is increasing and $f(x) = cx$.",
+      "Multiplicativity gives $cxy = c^{2}xy$ for all $x, y$, so $c = c^{2}$.",
+      "Hence $c = 0$ or $c = 1$: $f \\equiv 0$ or $f(x) = x$. Both clearly work."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Continuous $f$ satisfies $f(x+y) = f(x) + f(y) + xy(x+y)$. Which particular solution should you subtract?",
+     "choices": [
+      "$x^{2}$",
+      "$\\frac{x^{3}}{3}$",
+      "$x^{3}$",
+      "$xy$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{(x+y)^{3}}{3} = \\frac{x^{3}}{3} + \\frac{y^{3}}{3} + x^{2}y + xy^{2}$, and $x^{2}y + xy^{2} = xy(x+y)$. So $f(x) = \\frac{x^{3}}{3} + cx$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How Cauchy's equation appears at olympiad level.\n\nLevel 1 (national olympiad, early problems): the equation is almost given, plus an obvious condition such as continuity or positivity. The work is the rational argument and a clean limit or squeeze argument. Write both parts; graders expect them.\n\nLevel 2 (IMO shortlist algebra, easier half): you must first reach additivity through substitutions, and the regularity is hidden. Typical hidden regularity: a square ($f(x^{2}) = f(x)^{2}$), an inequality in the statement ($f(x) \\ge -1$ on $[0, 1]$), or a range condition (the function maps positive numbers to positive numbers). Recognising which of sections 3 or 4 applies is the key step.\n\nLevel 3 (harder shortlist problems): the problem lives on $\\mathbb{Q}$ or $\\mathbb{Z}$, where no regularity is needed, or on $\\mathbb{R}$ where additivity is only one ingredient and must be combined with a second identity to kill the wild solutions, as in the additive-and-multiplicative example.\n\nA reliable checklist:\n1. Find $f(0)$ and check oddness.\n2. Reach an additive function, possibly after subtracting a particular solution.\n3. Write down $f(q) = cq$ on $\\mathbb{Q}$ with proof.\n4. Name the regularity condition and apply the right theorem.\n5. Substitute the answer back into the original equation.\n\nFamous examples you can look up by name: the exponential and logarithmic equations go back to Cauchy's 1821 analysis course, and many shortlist algebra problems of the 2000s reduce to additive functions with a hidden square. Practise the checklist on the exercises below until step 4 is automatic.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Additive $f$ satisfies $|f(x)| \\le x^{2}$ for all $x$. What is $f(5)$?",
+     "answer": "0",
+     "hint": "Bounded near $0$ gives $f(x) = cx$; test small $x$.",
+     "explain": "$f(x) = cx$ by section 4. Then $|c||x| \\le x^{2}$, so $|c| \\le |x|$ for all $x \\ne 0$. Letting $x \\to 0$ gives $c = 0$, so $f(5) = 0$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Concluding $f(x) = cx$ on all of $\\mathbb{R}$ from additivity alone, with no regularity argument.",
+  "Taking $\\ln f$ in the exponential equation before showing $f > 0$, and forgetting the solution $f \\equiv 0$.",
+  "Claiming $f(\\sqrt{2}x) = \\sqrt{2}f(x)$ for an additive function; only rational multiples come out.",
+  "Forgetting that Jensen's equation allows a constant term, so the answer is $ax + b$, not $ax$.",
+  "Using a property such as $f(x^{2}) = f(x)^{2}$ for negative arguments without checking signs.",
+  "Skipping the final check in the original equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Additive $f$ has $f(1) = 4$. Find $f\\left(\\frac{3}{4}\\right)$ and $f(-6)$.",
+   "solution": "From $f(nx) = nf(x)$: $4f\\left(\\frac{3}{4}\\right) = f(3) = 12$, so $f\\left(\\frac{3}{4}\\right) = 3$. Oddness and induction give $f(-6) = -6f(1) = -24$.",
+   "steps": [
+    "$f(3) = 3f(1) = 12$.",
+    "$4f\\left(\\frac{3}{4}\\right) = f(3)$, so $f\\left(\\frac{3}{4}\\right) = 3$.",
+    "$f(-6) = -f(6) = -24$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that an additive function satisfies $f(x - y) = f(x) - f(y)$.",
+   "solution": "Write $x = (x - y) + y$. Additivity gives $f(x) = f(x - y) + f(y)$; rearrange. (Equivalently, use $f(-y) = -f(y)$.)",
+   "steps": [
+    "Write $x$ as $(x - y) + y$.",
+    "Apply additivity: $f(x) = f(x - y) + f(y)$.",
+    "Rearrange to $f(x - y) = f(x) - f(y)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all continuous $f$ with $f(x+y) = f(x) + f(y) + 3$ for all real $x, y$.",
+   "solution": "Let $g(x) = f(x) + 3$. Then $g(x+y) = f(x+y) + 3 = f(x) + f(y) + 6 = g(x) + g(y)$, so $g$ is additive and continuous, $g(x) = cx$, and $f(x) = cx - 3$. Check: $c(x+y) - 3 = (cx - 3) + (cy - 3) + 3$. Correct.",
+   "steps": [
+    "Guess a constant particular solution: $p(x) = -3$ satisfies $p(x+y) = p(x) + p(y) + 3$.",
+    "Set $g = f - p = f + 3$ and verify $g$ is additive.",
+    "Continuity gives $g(x) = cx$.",
+    "Answer $f(x) = cx - 3$; check it."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all continuous $f$ with $f(x+y) = f(x) + f(y) + 2xy$.",
+   "solution": "Since $(x+y)^{2} = x^{2} + y^{2} + 2xy$, put $g(x) = f(x) - x^{2}$. Then $g$ is additive and continuous, so $g(x) = cx$ and $f(x) = x^{2} + cx$, which checks.",
+   "steps": [
+    "The term $2xy$ is the cross term of $(x+y)^{2}$.",
+    "Set $g(x) = f(x) - x^{2}$.",
+    "$g(x+y) = g(x) + g(y)$, continuous, so $g(x) = cx$.",
+    "$f(x) = x^{2} + cx$; check by expanding."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all continuous $f$ with $f\\left(\\frac{x+y}{2}\\right) = \\frac{f(x) + f(y)}{2}$, $f(0) = 1$ and $f(1) = 3$.",
+   "solution": "Jensen's equation gives $f(x) = ax + b$ for continuous $f$. Then $b = 1$ and $a + b = 3$, so $f(x) = 2x + 1$.",
+   "steps": [
+    "Let $g = f - f(0)$; show $g\\left(\\frac{x}{2}\\right) = \\frac{g(x)}{2}$ using $y = 0$.",
+    "Deduce $g$ additive and continuous, so $g(x) = ax$.",
+    "$f(x) = ax + 1$ and $f(1) = 3$ give $a = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that an additive function that is increasing is linear.",
+   "solution": "Let $c = f(1)$; on rationals $f(q) = cq$, and $c \\ge f(0) = 0$. For real $x$ and rationals $r < x < s$, monotonicity gives $cr \\le f(x) \\le cs$. Letting $r, s \\to x$ squeezes $f(x) = cx$.",
+   "steps": [
+    "On $\\mathbb{Q}$, $f(q) = cq$ with $c = f(1)$.",
+    "$c \\ge 0$ because $f$ is increasing and $f(0) = 0$.",
+    "Sandwich: $cr \\le f(x) \\le cs$ for rationals $r < x < s$.",
+    "Squeeze $r, s \\to x$ to get $f(x) = cx$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all continuous $f:\\mathbb{R}\\to\\mathbb{R}$ with $f(x+y) = f(x)f(y)$.",
+   "solution": "If $f(x_{0}) = 0$ for some $x_{0}$, then $f(x) = f(x_{0})f(x - x_{0}) = 0$ for all $x$. Otherwise $f(x) = f\\left(\\frac{x}{2}\\right)^{2} > 0$, and $g = \\ln f$ is additive and continuous, so $g(x) = cx$ and $f(x) = e^{cx}$. Answer: $f \\equiv 0$ or $f(x) = a^{x}$ with $a > 0$.",
+   "steps": [
+    "Case 1: $f$ vanishes somewhere, then everywhere.",
+    "Case 2: $f(x) = f\\left(\\frac{x}{2}\\right)^{2}$ is a nonzero square, hence positive.",
+    "$\\ln f$ is additive and continuous, so it is $cx$.",
+    "Answer $f \\equiv 0$ or $f(x) = a^{x}$, $a > 0$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all continuous $f$ with $f(x+y) = f(x) + f(y) + xy(x+y)$.",
+   "solution": "The identity $\\frac{(x+y)^{3}}{3} = \\frac{x^{3}}{3} + \\frac{y^{3}}{3} + xy(x+y)$ shows $p(x) = \\frac{x^{3}}{3}$ is a particular solution. So $g = f - p$ is additive and continuous, and $f(x) = \\frac{x^{3}}{3} + cx$.",
+   "steps": [
+    "Expand $(x+y)^{3} = x^{3} + y^{3} + 3xy(x+y)$.",
+    "Divide by 3 to find the particular solution $\\frac{x^{3}}{3}$.",
+    "Subtract it to get an additive continuous function.",
+    "Answer $f(x) = \\frac{x^{3}}{3} + cx$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $f:\\mathbb{R}\\to\\mathbb{R}$ such that $f(x+y) = f(x) + f(y)$ and $f(x^{2}) = f(x)^{2}$ for all real $x, y$.",
+   "solution": "For $t \\ge 0$, $f(t) = f(\\sqrt{t})^{2} \\ge 0$. An additive function that is non-negative on $[0, \\infty)$ is increasing, hence $f(x) = cx$. Then $cx^{2} = c^{2}x^{2}$ gives $c \\in \\{0, 1\\}$. Answer: $f \\equiv 0$ and $f(x) = x$; both work.",
+   "steps": [
+    "Use the second equation to show $f \\ge 0$ on $[0, \\infty)$.",
+    "Then $f(y) - f(x) = f(y - x) \\ge 0$ for $y > x$: $f$ is increasing.",
+    "Monotone and additive gives $f(x) = cx$.",
+    "$c = c^{2}$ gives $c = 0$ or $c = 1$; check both."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all additive $f$ with $f(x) \\le x^{2} + 1$ for every real $x$.",
+   "solution": "On $(0, 1)$ we have $f(x) \\le 2$, so $f$ is bounded above on an interval and $f(x) = cx$. The condition becomes $x^{2} - cx + 1 \\ge 0$ for all $x$, which holds exactly when the discriminant $c^{2} - 4 \\le 0$. Answer: $f(x) = cx$ with $-2 \\le c \\le 2$.",
+   "steps": [
+    "Notice the condition bounds $f$ above on $(0, 1)$.",
+    "Apply the bounded-interval theorem: $f(x) = cx$.",
+    "Rewrite the condition as $x^{2} - cx + 1 \\ge 0$.",
+    "A quadratic with positive leading coefficient is never negative iff its discriminant is at most $0$: $|c| \\le 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $f:\\mathbb{Q}\\to\\mathbb{Q}$ with $f(x+y) = f(x) + f(y) + 2xy - 1$ for all rationals $x, y$.",
+   "solution": "Particular solution: $p(x) = x^{2} + 1$, since $(x+y)^{2} + 1 = (x^{2} + 1) + (y^{2} + 1) + 2xy - 1$. Then $g = f - p$ is additive on $\\mathbb{Q}$, so $g(x) = cx$ with no regularity needed. Answer: $f(x) = x^{2} + cx + 1$ for any rational $c$.",
+   "steps": [
+    "The $2xy$ suggests $x^{2}$; the $-1$ suggests adding the constant $1$.",
+    "Check $p(x) = x^{2} + 1$ satisfies the equation.",
+    "$g = f - p$ is additive on $\\mathbb{Q}$.",
+    "On $\\mathbb{Q}$ additivity alone gives $g(x) = cx$, $c \\in \\mathbb{Q}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Additive $f$ has $f(3) = 2$. Find $f(1)$, $f\\left(\\frac{1}{2}\\right)$ and $f(-9)$.",
+   "a": "$f(1) = \\frac{2}{3}$, $f\\left(\\frac{1}{2}\\right) = \\frac{1}{3}$, $f(-9) = -6$, since $f(q) = qf(1)$ for every rational $q$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $f(x) = x$ for rational $x$ and $f(x) = 0$ for irrational $x$ additive?",
+   "a": "No. $f(\\sqrt{2}) + f(1 - \\sqrt{2}) = 0 + 0 = 0$, but $f(\\sqrt{2} + 1 - \\sqrt{2}) = f(1) = 1$.",
+   "hint": "Find two irrationals whose sum is rational."
+  },
+  {
+   "level": "Foundation",
+   "q": "$f:\\mathbb{N}\\to\\mathbb{N}$ satisfies $f(m+n) = f(m) + f(n)$. Find all such $f$.",
+   "a": "By induction $f(n) = nf(1)$, so $f(n) = cn$ for a positive integer $c = f(1)$ (or $c \\ge 0$ if $0 \\in \\mathbb{N}$ is allowed as a value)."
+  },
+  {
+   "level": "Core",
+   "q": "Find all continuous $f$ with $f(x+y) = f(x) + f(y) - 1$.",
+   "a": "$g = f - 1$ is additive: $g(x+y) = f(x) + f(y) - 2 = g(x) + g(y)$. So $f(x) = cx + 1$, and it checks.",
+   "hint": "Try a constant particular solution."
+  },
+  {
+   "level": "Core",
+   "q": "Find all continuous $f$ with $f(x+y) = f(x) + f(y) + xy$.",
+   "a": "$p(x) = \\frac{x^{2}}{2}$ works, so $f(x) = \\frac{x^{2}}{2} + cx$."
+  },
+  {
+   "level": "Core",
+   "q": "Continuous $f$ satisfies $f(x+y) = f(x)f(y)$ and $f(3) = 8$. Find $f\\left(\\frac{1}{2}\\right)$.",
+   "a": "$f(x) = a^{x}$ with $a^{3} = 8$, so $a = 2$ and $f\\left(\\frac{1}{2}\\right) = \\sqrt{2}$.",
+   "hint": "$f$ is not the zero function, so it is $a^{x}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all continuous $f$ with $f(x+y) + f(x-y) = 2f(x)$ for all real $x, y$.",
+   "a": "Put $x = \\frac{a+b}{2}$, $y = \\frac{a-b}{2}$: $f(a) + f(b) = 2f\\left(\\frac{a+b}{2}\\right)$, which is Jensen. So $f(x) = mx + k$; check: $m(x+y) + k + m(x-y) + k = 2(mx + k)$.",
+   "hint": "Change variables so that $x + y$ and $x - y$ become free."
+  },
+  {
+   "level": "Advanced",
+   "q": "Additive $f$ satisfies $f(x) \\ge 0$ for every $x \\ge 0$ and $f(1) = 5$. Prove $f(x) = 5x$.",
+   "a": "For $y > x$, $f(y) - f(x) = f(y - x) \\ge 0$, so $f$ is increasing; an increasing additive function is $f(x) = f(1)x = 5x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Additive $f$ satisfies $f(x) \\le |x|$ for all $x$. Find all possible $f$.",
+   "a": "Bounded above on $(0, 1)$, so $f(x) = cx$. Then $c \\le 1$ (from $x = 1$) and $-c \\le 1$ (from $x = -1$). Answer: $f(x) = cx$, $-1 \\le c \\le 1$.",
+   "hint": "First get linearity, then test $x = \\pm 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all continuous $f:(0, \\infty)\\to\\mathbb{R}$ with $f(xy) = f(x) + f(y)$ and $f(8) = 6$.",
+   "a": "$g(t) = f(e^{t})$ is additive and continuous, so $f(x) = c\\ln x$. From $c\\ln 8 = 6$, $c = \\frac{2}{\\ln 2}$, i.e. $f(x) = 2\\log_{2}x$.",
+   "hint": "Substitute $x = e^{t}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all additive $f$ with $|f(x)| \\le x^{2}$ for every real $x$.",
+   "a": "$f$ is bounded on $(0, 1)$, so $f(x) = cx$. Then $|c| \\le |x|$ for all $x \\ne 0$; take $x = \\frac{1}{n}$ and let $n \\to \\infty$: $c = 0$. Only $f \\equiv 0$.",
+   "hint": "Bounded on an interval, then test tiny $x$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all $f:\\mathbb{R}\\to\\mathbb{R}$ with $f(x+y) = f(x) + f(y)$ and $f(x)f(y) = f(xy)$ for all $x, y$, given that $f(2) = 2$.",
+   "a": "As in the text, $f \\ge 0$ on $[0, \\infty)$, so $f(x) = cx$, and $c \\in \\{0, 1\\}$. Since $f(2) = 2$, $f(x) = x$.",
+   "hint": "Squares make $f$ non-negative on the positive half-line."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that if $f$ is additive and continuous at $0$, then $f$ is continuous everywhere.",
+   "a": "For any $x$, $f(x + h) - f(x) = f(h)$, which tends to $f(0) = 0$ as $h \\to 0$ by continuity at $0$. So $f$ is continuous at $x$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f$ be additive and suppose the graph of $f$ misses the open disc of radius $1$ centred at $(0, 5)$. Prove $f(x) = cx$.",
+   "a": "If $f$ were not linear, its graph would be dense in the plane (section 5) and would meet every disc. So $f$ is linear.",
+   "hint": "Use the dense-graph property."
+  }
+ ]
+}

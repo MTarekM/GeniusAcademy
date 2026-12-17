@@ -1,0 +1,375 @@
+{
+ "unit": "MAT25",
+ "title": "Double counting",
+ "estimatedMinutes": 160,
+ "goals": [
+  "State and use the handshake lemma $\\sum \\deg(v) = 2|E|$",
+  "Set up an incidence table and equate its row total with its column total",
+  "Prove identities such as $k\\binom{n}{k} = n\\binom{n-1}{k-1}$ and $\\sum_{k}\\binom{n}{k}^{2} = \\binom{2n}{n}$ by counting",
+  "Swap the order of a double sum, as in $\\sum_{k=1}^{n} d(k) = \\sum_{j=1}^{n} \\left\\lfloor \\frac{n}{j} \\right\\rfloor$",
+  "Bound a family of sets or the edges of a graph by counting pairs and applying Jensen or Cauchy-Schwarz",
+  "Count monochromatic and cyclic triangles by counting angles at vertices"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: binomial coefficients $\\binom{n}{k}$ and their meaning (the number of $k$-element subsets of an $n$-element set), simple graphs (vertices joined by edges), sums written with $\\sum$, and the inequality between the arithmetic mean and a convex function from your inequalities work (Jensen, or Cauchy-Schwarz in the form $\\sum x_{i}^{2} \\ge \\frac{1}{n}\\left(\\sum x_{i}\\right)^{2}$).\n\nThe whole unit rests on one sentence: if you count the same collection of objects in two different ways, the two answers are equal. It sounds too simple to be a method. Its power comes from choosing the right collection. Usually the collection is a set of pairs, such as (person, club the person belongs to), or (point, line through the point). Counting by the first coordinate gives one expression; counting by the second gives another.\n\nQuick example. A class has $20$ students, each student is in exactly $3$ clubs, and each club has exactly $4$ members. How many clubs are there? Count the pairs (student, club containing that student). By students: $20 \\times 3 = 60$. By clubs: $4$ per club. So the number of clubs is $\\frac{60}{4} = 15$. No list of clubs was needed.\n\nHow this fits: in earlier combinatorics units you counted one set one way. Here we count twice, and the equation that results is the prize. In olympiads it gives identities, it shows that certain configurations cannot exist, and, combined with an inequality, it gives the sharp bounds that many hard problems ask for.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A school has $30$ teachers. Each teacher sits on exactly $2$ committees and each committee has exactly $5$ teachers. How many committees are there?",
+     "answer": "12",
+     "hint": "Count pairs (teacher, committee).",
+     "explain": "Pairs counted by teachers: $30 \\times 2 = 60$. Each committee gives $5$ pairs, so there are $\\frac{60}{5} = 12$ committees."
+    }
+   ]
+  },
+  {
+   "heading": "2. The handshake lemma",
+   "body": "The first and most used double count is about graphs. In a graph, the degree $\\deg(v)$ of a vertex is the number of edges touching it. Count the pairs (vertex, edge at that vertex).\n\nCounted by vertices, the number of pairs is $\\sum_{v} \\deg(v)$. Counted by edges, each edge has exactly two ends, so the number is $2|E|$. Therefore\n\n$$\\sum_{v} \\deg(v) = 2|E|.$$\n\nConsequence: the sum of the degrees is even, so the number of vertices of odd degree is even. In everyday words: at any party, the number of people who shook an odd number of hands is even.\n\nIllustration: can $9$ people each shake hands with exactly $5$ others? The degree sum would be $9 \\times 5 = 45$, which is odd. Impossible. Notice we did not try any arrangement; one line of counting killed every possible arrangement at once.\n\nThe same idea works for any structure where each object has a fixed number of ends. A polyhedron whose $12$ faces are all pentagons has $\\frac{12 \\times 5}{2} = 30$ edges, because each edge borders exactly two faces. If three edges meet at each corner, it has $\\frac{2 \\times 30}{3} = 20$ corners.\n\nCommon slip: forgetting the factor $2$. Each edge is counted once from each end. When you set up a double count, always ask \"how many times is each object counted in this sum?\" and divide by that number.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A graph has $8$ vertices of degree $3$ and $4$ vertices of degree $6$. How many edges does it have?",
+     "answer": "24",
+     "hint": "Add all degrees, then halve.",
+     "explain": "$\\sum \\deg = 8 \\times 3 + 4 \\times 6 = 48$, so $|E| = \\frac{48}{2} = 24$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which degree list can belong to a simple graph?",
+     "choices": [
+      "$3, 3, 3, 3, 3$",
+      "$1, 1, 1$",
+      "$2, 2, 2$",
+      "$4, 1, 1, 1$"
+     ],
+     "answer": 2,
+     "explain": "$3, 3, 3, 3, 3$ and $1, 1, 1$ have odd sums. $4, 1, 1, 1$ needs a vertex joined to $4$ others, but there are only $3$. A triangle has degrees $2, 2, 2$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Incidence tables",
+   "body": "Many problems are clearer as a table. Put one kind of object on the rows (students, points, sets) and the other kind on the columns (clubs, lines, elements). Write $1$ in a cell when the row object is related to the column object, and $0$ otherwise. This is an incidence table.\n\nThe total number of $1$s can be found by adding the row sums or by adding the column sums. Both must give the same answer:\n\n$$\\sum_{\\text{rows}} (\\text{row sum}) = \\sum_{\\text{columns}} (\\text{column sum}).$$\n\nIf every one of $m$ rows has $r$ ones and every one of $n$ columns has $c$ ones, this becomes $mr = nc$.\n\nIllustration: is there a way to choose $10$ subsets of $\\{1, 2, \\dots, 6\\}$, each with $3$ elements, so that each number belongs to exactly $4$ of them? Rows are the subsets, columns the numbers. Row count: $10 \\times 3 = 30$. Column count: $6 \\times 4 = 24$. They differ, so it is impossible.\n\nTables also make it easy to count pairs of $1$s. Two $1$s in the same column and different rows mean two row objects that share a column object. Counted by columns, a column with $c_{j}$ ones gives $\\binom{c_{j}}{2}$ such pairs. Counted by pairs of rows, it is the sum over pairs of rows of the number of columns they share. This second-level double count is the engine of sections 6 and 7.\n\nHow to remember: whenever a problem says \"each X has exactly ... Y\" and \"each Y has exactly ... X\", draw the table.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An exam has $9$ problems; each problem was solved by exactly $8$ students, and each student solved exactly $6$ problems. How many students are there?",
+     "answer": "12",
+     "hint": "Row sums against column sums.",
+     "explain": "Solved pairs: $9 \\times 8 = 72$ by problems, and $6$ per student. So there are $\\frac{72}{6} = 12$ students."
+    },
+    {
+     "type": "reveal",
+     "title": "Can such clubs exist?",
+     "prompt": "Seven clubs each have $4$ members, and every student belongs to exactly $3$ clubs. How many students? Could there be $10$?",
+     "steps": [
+      "Incidence table: $7$ club rows, each with $4$ ones, so $28$ ones in total.",
+      "Each student column has exactly $3$ ones.",
+      "So the number of students $s$ satisfies $3s = 28$.",
+      "$28$ is not divisible by $3$, so no such arrangement exists at all, with $10$ students or any other number."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Identities by a story",
+   "body": "Double counting proves algebraic identities without algebra. You invent a question, answer it in two ways, and equate the answers.\n\nIdentity 1: $\\sum_{k=0}^{n} \\binom{n}{k} = 2^{n}$. Question: how many subsets does an $n$-element set have? Way 1: each element is in or out, $2^{n}$. Way 2: sort by size $k$; there are $\\binom{n}{k}$ of size $k$.\n\nIdentity 2: $k\\binom{n}{k} = n\\binom{n-1}{k-1}$. Question: from $n$ people, choose a committee of $k$ with a chair. Way 1: choose the committee, then its chair: $\\binom{n}{k} \\cdot k$. Way 2: choose the chair first ($n$ ways), then the other $k - 1$ members from the remaining $n - 1$.\n\nIdentity 3: $\\sum_{k=0}^{n} k\\binom{n}{k} = n2^{n-1}$. Question: count pairs (subset, marked element of it). Way 1: by subsets of size $k$, each gives $k$ marks. Way 2: choose the marked element first ($n$ ways), then any subset of the other $n - 1$ elements to go with it. For $n = 5$ both sides equal $80$.\n\nIdentity 4 (Vandermonde): $\\sum_{k} \\binom{m}{k}\\binom{n}{r-k} = \\binom{m+n}{r}$. Question: choose $r$ people from $m$ women and $n$ men; sort by the number $k$ of women chosen.\n\nIts special case $m = n = r$ gives $\\sum_{k} \\binom{n}{k}^{2} = \\binom{2n}{n}$, using $\\binom{n}{n-k} = \\binom{n}{k}$. For $n = 5$: $1 + 25 + 100 + 100 + 25 + 1 = 252 = \\binom{10}{5}$.\n\nCommon slip: a story that counts some objects twice. Each object must be produced exactly once in each way; check by asking how a given object arises.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{k=0}^{6} k\\binom{6}{k}$.",
+     "answer": "192",
+     "hint": "Use $n2^{n-1}$.",
+     "explain": "$6 \\times 2^{5} = 192$. Directly: $6 + 30 + 60 + 60 + 30 + 6 = 192$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which story proves $\\binom{n}{2} + \\binom{n}{1} = \\binom{n+1}{2}$?",
+     "choices": [
+      "Choose $2$ of $n + 1$ people, sorted by whether a fixed person is chosen",
+      "Choose a chair and a deputy from $n$ people",
+      "Count the subsets of an $n$-element set",
+      "Count pairs (subset, marked element)"
+     ],
+     "answer": 0,
+     "explain": "Fix one person $P$ among $n + 1$. Pairs not containing $P$: $\\binom{n}{2}$. Pairs containing $P$: choose the partner, $\\binom{n}{1}$. Together all $\\binom{n+1}{2}$ pairs."
+    }
+   ]
+  },
+  {
+   "heading": "5. Swapping the order of summation",
+   "body": "A double sum is a double count in disguise. If you add the entries of a table row by row, you can also add them column by column.\n\nClassic example. Let $d(k)$ be the number of positive divisors of $k$. What is $D(n) = d(1) + d(2) + \\dots + d(n)$? Make a table: row $k$ for each number $1 \\le k \\le n$, column $j$ for each possible divisor $1 \\le j \\le n$, and put $1$ when $j$ divides $k$. Row $k$ has $d(k)$ ones. Column $j$ has one $1$ for each multiple of $j$ up to $n$, that is $\\left\\lfloor \\frac{n}{j} \\right\\rfloor$ ones. So\n\n$$\\sum_{k=1}^{n} d(k) = \\sum_{j=1}^{n} \\left\\lfloor \\frac{n}{j} \\right\\rfloor.$$\n\nCheck for $n = 10$. Left: $1 + 2 + 2 + 3 + 2 + 4 + 2 + 4 + 3 + 4 = 27$. Right: $10 + 5 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1 = 27$.\n\nWhy this is useful: the right side is easy to estimate. Dropping the floors, it is close to $n\\left(1 + \\frac{1}{2} + \\dots + \\frac{1}{n}\\right)$, roughly $n\\ln n$. So a number up to $n$ has about $\\ln n$ divisors on average, a fact that is hard to see from the left side.\n\nThe same trick with weight $j$ in each cell gives the sum of divisors: $\\sum_{k=1}^{n} \\sigma(k) = \\sum_{j=1}^{n} j\\left\\lfloor \\frac{n}{j} \\right\\rfloor$, where $\\sigma(k)$ is the sum of the divisors of $k$.\n\nHow to remember: whenever a sum runs over \"all $k$, and inside it all divisors of $k$\", flip it to \"all $j$, and inside it all multiples of $j$\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $d(1) + d(2) + \\dots + d(12)$.",
+     "answer": "35",
+     "hint": "Add $\\left\\lfloor \\frac{12}{j} \\right\\rfloor$ for $j = 1, \\dots, 12$.",
+     "explain": "$12 + 6 + 4 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1 + 1 = 35$."
+    },
+    {
+     "type": "reveal",
+     "title": "Sum of divisor sums",
+     "prompt": "Find $\\sigma(1) + \\sigma(2) + \\dots + \\sigma(6)$ by swapping the sum.",
+     "steps": [
+      "Each divisor $j$ contributes $j$ once for every multiple of $j$ up to $6$.",
+      "So the total is $\\sum_{j=1}^{6} j\\left\\lfloor \\frac{6}{j} \\right\\rfloor = 1 \\cdot 6 + 2 \\cdot 3 + 3 \\cdot 2 + 4 + 5 + 6$.",
+      "That is $6 + 6 + 6 + 4 + 5 + 6 = 33$.",
+      "Check directly: $1 + 3 + 4 + 7 + 6 + 12 = 33$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Double counting plus an inequality",
+   "body": "The olympiad version of the method counts pairs, gets an equation that involves a sum like $\\sum \\binom{d_{i}}{2}$, and then uses convexity to turn the equation into a bound.\n\nModel problem. A family of $3$-element subsets of $\\{1, \\dots, n\\}$ has the property that any two subsets share at most one element. How many subsets can it have? Count pairs of elements lying inside a common subset. Each subset contains $\\binom{3}{2} = 3$ pairs, and no pair lies in two subsets (they would then share two elements). So $3m \\le \\binom{n}{2}$ and $m \\le \\frac{n(n-1)}{6}$. For $n = 7$ this gives $m \\le 7$, and $7$ is reached by the Fano plane: $\\{1,2,3\\}$, $\\{1,4,5\\}$, $\\{1,6,7\\}$, $\\{2,4,6\\}$, $\\{2,5,7\\}$, $\\{3,4,7\\}$, $\\{3,5,6\\}$.\n\nA deeper example uses convexity. In a graph with no $4$-cycle, two vertices have at most one common neighbour. Count \"cherries\": pairs of edges sharing an endpoint, recorded as (centre, pair of neighbours). By centres: $\\sum_{v} \\binom{d_{v}}{2}$. By the pair of outer vertices: at most one cherry per pair, so at most $\\binom{n}{2}$. Hence\n\n$$\\sum_{v} \\binom{d_{v}}{2} \\le \\binom{n}{2}.$$\n\nSince $x \\mapsto \\binom{x}{2} = \\frac{x(x-1)}{2}$ is convex, the left side is at least $n\\binom{\\bar d}{2}$, where $\\bar d = \\frac{2|E|}{n}$ is the average degree. This gives $\\bar d(\\bar d - 1) \\le n - 1$, so $|E| \\le \\frac{n}{4}\\left(1 + \\sqrt{4n - 3}\\right)$. For $n = 7$: $|E| \\le 10.5$, so at most $10$ edges.\n\nThe pattern: equality count, then Jensen (or Cauchy-Schwarz) on a convex function of the degrees.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Each of $m$ four-element subsets of $\\{1, \\dots, n\\}$ shares at most one element with each other. Give the bound on $m$ for $n = 13$.",
+     "answer": "13",
+     "hint": "Each subset holds $\\binom{4}{2} = 6$ pairs and no pair is used twice.",
+     "explain": "$6m \\le \\binom{13}{2} = 78$, so $m \\le 13$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Counting triangles through angles",
+   "body": "Counting triangles directly is hard. Counting angles is easy, because an angle lives at one vertex.\n\nTwo-coloured complete graphs. Colour every edge of the complete graph $K_{n}$ red or blue. Call an angle (a vertex with two of its edges) bichromatic if its two edges have different colours. A triangle with all edges the same colour has no bichromatic angles; any other triangle has exactly $2$. A vertex with $r$ red and $n - 1 - r$ blue edges is the apex of $r(n - 1 - r)$ bichromatic angles. So\n\n$$2 \\times (\\text{non-monochromatic triangles}) = \\sum_{v} r_{v}(n - 1 - r_{v}).$$\n\nFor $n = 6$: $r(5 - r) \\le 6$, so the right side is at most $36$, there are at most $18$ non-monochromatic triangles, and at least $\\binom{6}{3} - 18 = 2$ monochromatic ones. A computer check over all $2^{15}$ colourings confirms that $2$ is the true minimum.\n\nTournaments. In a tournament every pair of players plays once and there are no draws. A triangle of players is either transitive (one beats both others) or cyclic ($A$ beats $B$, $B$ beats $C$, $C$ beats $A$). Each transitive triangle has exactly one player who beat the other two. A player with score $s$ is that top player in $\\binom{s}{2}$ triangles. So\n\n$$\\text{cyclic triangles} = \\binom{n}{3} - \\sum_{v} \\binom{s_{v}}{2}.$$\n\nSince $\\sum s_{v} = \\binom{n}{2}$ is fixed, convexity says the cyclic count is largest when the scores are as equal as possible. For $n = 5$ with all scores $2$: $10 - 5 = 5$ cyclic triangles.\n\nCommon slip: counting each transitive triangle at all three vertices. Choose the vertex type (the top player, the apex of a bichromatic angle) so that each triangle is counted a fixed number of times.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A tournament on $5$ players has scores $3, 3, 2, 1, 1$. How many cyclic triangles does it have?",
+     "answer": "3",
+     "hint": "Subtract $\\sum \\binom{s}{2}$ from $\\binom{5}{3}$.",
+     "explain": "$\\sum \\binom{s}{2} = 3 + 3 + 1 + 0 + 0 = 7$, so $10 - 7 = 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "In a $2$-colouring of $K_{n}$, how many bichromatic angles does a triangle that is not monochromatic have?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$2$",
+      "$3$"
+     ],
+     "answer": 2,
+     "explain": "Two edges share one colour and the third has the other. The angle between the two equal edges is monochromatic; the other two angles each pair the odd edge with an equal one, so exactly $2$ are bichromatic."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where double counting appears and how hard it gets.\n\nLevel 1 (junior and early national rounds): a parity or divisibility contradiction from the handshake lemma or an incidence table. One line of counting decides the question. Typical wording: \"Is it possible that each ...\". Answer by computing a total two ways.\n\nLevel 2 (national olympiads, IMO problems 1 and 4): count pairs or triples sharing a property to get an exact equation, then finish with a small inequality. Typical wording: \"Prove that $\\frac{k}{n} \\ge \\dots$\" or \"Find the maximum number of sets such that any two meet in at most one element\". IMO 1998 Problem 2, about judges rating contestants, is the classic example to look up by name.\n\nLevel 3 (shortlist combinatorics, IMO problems 3 and 6): the right object to count is not obvious. You may need weights (each object counts $\\frac{1}{\\text{something}}$), or a double count followed by Cauchy-Schwarz, or counting triples to bound pairs. Graph problems about forbidden $4$-cycles and tournament problems about cyclic triangles live here.\n\nA checklist for any problem:\n1. List the objects and the relation between them; draw the incidence table.\n2. Decide what to count: incidences, pairs in a column, angles, or triples.\n3. Count by rows, count by columns, and equate.\n4. If you need a bound, identify a convex function of the degrees and apply Jensen or Cauchy-Schwarz.\n5. Check the bound with a small example and look for the configuration that achieves equality.\n\nThe exercises below follow this ladder. Try each one before reading the solution; the hardest part is always step 2.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In $K_{7}$ with each edge red or blue, what is the least possible number of monochromatic triangles given by the angle count?",
+     "answer": "4",
+     "hint": "$r(6 - r) \\le 9$ at each vertex.",
+     "explain": "At most $7 \\times 9 = 63$ bichromatic angles, so at most $31$ non-monochromatic triangles (since $63/2 = 31.5$). Hence at least $\\binom{7}{3} - 31 = 4$ monochromatic triangles; a search over all colourings confirms $4$ is attained."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to divide by the number of times each object is counted, such as the factor $2$ in $\\sum \\deg(v) = 2|E|$.",
+  "Using a story that produces some objects twice, so the identity is off by a factor.",
+  "Applying Jensen to $\\binom{x}{2}$ with the wrong mean, instead of the average degree $\\frac{2|E|}{n}$.",
+  "Counting a transitive triangle at all three of its vertices instead of only at its top player.",
+  "Treating a counting bound as if it were achieved, without exhibiting an example.",
+  "Mixing up rows and columns in an incidence table, so the two totals count different things."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "At a meeting, $11$ people each greeted exactly $3$ others by handshake. Is this possible?",
+   "solution": "The degree sum would be $11 \\times 3 = 33$, but it must equal twice the number of handshakes, an even number. So it is impossible.",
+   "steps": [
+    "Model people as vertices and handshakes as edges.",
+    "The degree sum is $11 \\times 3 = 33$.",
+    "The handshake lemma says the degree sum is $2|E|$, which is even.",
+    "$33$ is odd, so no such meeting exists."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A solid has only triangular faces, $5$ edges meet at every corner, and it has $12$ corners. How many edges and faces does it have?",
+   "solution": "Pairs (corner, edge at it): $12 \\times 5 = 60 = 2E$, so $E = 30$. Pairs (face, edge of it): $3F = 2E = 60$, so $F = 20$. (This is the icosahedron.)",
+   "steps": [
+    "Count (corner, edge) pairs: $12 \\times 5 = 60$.",
+    "Each edge has two ends, so $E = 30$.",
+    "Count (face, edge) pairs: $3F$, and each edge borders two faces: $3F = 60$.",
+    "So $F = 20$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $\\binom{n}{k}\\binom{k}{j} = \\binom{n}{j}\\binom{n-j}{k-j}$ by counting.",
+   "solution": "Count ways to choose a team of $k$ from $n$ people and then $j$ captains from the team. Way 1 gives the left side. Way 2: choose the $j$ captains first from all $n$, then the $k - j$ other team members from the remaining $n - j$. Both ways produce each (team, captains) pair exactly once.",
+   "steps": [
+    "Story: a team of $k$ with $j$ captains inside it.",
+    "Team first, then captains: $\\binom{n}{k}\\binom{k}{j}$.",
+    "Captains first, then the rest of the team: $\\binom{n}{j}\\binom{n-j}{k-j}$.",
+    "Each outcome arises once in each count, so the sides are equal."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\sum_{k=0}^{5} \\binom{5}{k}^{2}$ without adding squares.",
+   "solution": "By Vandermonde with $m = n = r = 5$ and $\\binom{5}{k} = \\binom{5}{5-k}$, the sum counts ways to choose $5$ people from $5$ women and $5$ men, which is $\\binom{10}{5} = 252$.",
+   "steps": [
+    "Rewrite $\\binom{5}{k}^{2} = \\binom{5}{k}\\binom{5}{5-k}$.",
+    "Interpret: $k$ women and $5 - k$ men chosen.",
+    "Summing over $k$ counts all $5$-person groups from $10$.",
+    "Answer $\\binom{10}{5} = 252$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Seven students sit an exam with several problems. Each problem is solved by exactly $3$ students, and every two students have solved exactly one problem in common. How many problems are there?",
+   "solution": "Count triples (problem, pair of students who both solved it). By problems: $3$ pairs per problem, so $3p$. By pairs: exactly one problem per pair, so $\\binom{7}{2} = 21$. Hence $p = 7$.",
+   "steps": [
+    "Objects: pairs of students together with a common solved problem.",
+    "Each problem gives $\\binom{3}{2} = 3$ such pairs.",
+    "Each of the $\\binom{7}{2} = 21$ pairs appears exactly once.",
+    "So $3p = 21$ and $p = 7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\sum_{k=1}^{20} d(k)$, where $d(k)$ is the number of divisors of $k$.",
+   "solution": "Swap the sum: it equals $\\sum_{j=1}^{20} \\left\\lfloor \\frac{20}{j} \\right\\rfloor = 20 + 10 + 6 + 5 + 4 + 3 + 2 + 2 + 2 + 2 + 1 \\times 10 = 66$.",
+   "steps": [
+    "Each divisor $j$ is counted once for every multiple of $j$ up to $20$.",
+    "So the sum is $\\sum_{j} \\left\\lfloor \\frac{20}{j} \\right\\rfloor$.",
+    "For $j = 1$ to $10$: $20, 10, 6, 5, 4, 3, 2, 2, 2, 2$, total $56$.",
+    "For $j = 11$ to $20$: ten $1$s. Total $66$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that in a tournament on $5$ players there are at most $5$ cyclic triangles.",
+   "solution": "Cyclic triangles number $10 - \\sum \\binom{s_{v}}{2}$, where the scores sum to $10$. The sum $\\sum \\binom{s_{v}}{2} = \\frac{1}{2}\\sum s_{v}^{2} - 5$ and $\\sum s_{v}^{2} \\ge \\frac{10^{2}}{5} = 20$, so $\\sum \\binom{s_{v}}{2} \\ge 5$ and there are at most $5$ cyclic triangles. All scores equal to $2$ (each player beats the next two around a circle) gives exactly $5$.",
+   "steps": [
+    "Each transitive triangle has one top player; a player with score $s$ tops $\\binom{s}{2}$ of them.",
+    "So cyclic $= 10 - \\sum \\binom{s_{v}}{2}$.",
+    "Write $\\sum \\binom{s}{2} = \\frac{1}{2}\\left(\\sum s^{2} - \\sum s\\right)$ with $\\sum s = 10$.",
+    "Cauchy-Schwarz: $\\sum s^{2} \\ge 20$, so cyclic $\\le 5$; equality at all scores $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A family of $3$-element subsets of $\\{1, \\dots, 9\\}$ has any two members sharing at most one element. Show it has at most $12$ members.",
+   "solution": "Each member contains $3$ pairs, and no pair lies in two members. There are $\\binom{9}{2} = 36$ pairs, so $3m \\le 36$ and $m \\le 12$.",
+   "steps": [
+    "Count pairs of elements lying in a common member.",
+    "By members: $3m$.",
+    "By pairs: each pair is in at most one member, at most $36$.",
+    "So $m \\le 12$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every red-blue colouring of the edges of $K_{6}$ has at least two monochromatic triangles.",
+   "solution": "A vertex with $r$ red edges is the apex of $r(5 - r) \\le 6$ bichromatic angles, so there are at most $36$. Each non-monochromatic triangle has exactly $2$ bichromatic angles and each monochromatic one has none, so there are at most $18$ non-monochromatic triangles out of $\\binom{6}{3} = 20$. At least $2$ are monochromatic.",
+   "steps": [
+    "Count bichromatic angles at each vertex: $r(5 - r)$.",
+    "Maximum of $r(5 - r)$ for integer $r$ is $6$, so at most $36$ in total.",
+    "Each non-monochromatic triangle has exactly two bichromatic angles.",
+    "So at most $18$ such triangles, leaving at least $20 - 18 = 2$ monochromatic."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A graph on $n$ vertices has no $4$-cycle. Prove $|E| \\le \\frac{n}{4}\\left(1 + \\sqrt{4n - 3}\\right)$.",
+   "solution": "Count cherries (centre, unordered pair of neighbours). By centres there are $\\sum \\binom{d_{v}}{2}$. Two vertices have at most one common neighbour (else a $4$-cycle), so there are at most $\\binom{n}{2}$. By convexity, $\\sum \\binom{d_{v}}{2} \\ge n\\binom{\\bar d}{2}$ with $\\bar d = \\frac{2|E|}{n}$, so $\\bar d(\\bar d - 1) \\le n - 1$. Solving the quadratic, $\\bar d \\le \\frac{1 + \\sqrt{4n - 3}}{2}$, and $|E| = \\frac{n\\bar d}{2}$ gives the bound.",
+   "steps": [
+    "Count cherries by their centre: $\\sum \\binom{d_{v}}{2}$.",
+    "Count by the two outer vertices: at most one per pair, so at most $\\binom{n}{2}$.",
+    "Jensen on the convex function $\\binom{x}{2}$: $n\\binom{\\bar d}{2} \\le \\binom{n}{2}$.",
+    "So $\\bar d^{2} - \\bar d - (n - 1) \\le 0$ and $\\bar d \\le \\frac{1 + \\sqrt{4n - 3}}{2}$.",
+    "Multiply by $\\frac{n}{2}$ to bound $|E|$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Can a graph have exactly $7$ vertices of odd degree?",
+   "a": "No. The number of odd-degree vertices is even, because the degree sum $2|E|$ is even.",
+   "hint": "Look at the parity of the degree sum."
+  },
+  {
+   "level": "Foundation",
+   "q": "On the surface of a doughnut, $24$ squares are drawn edge to edge so that exactly $4$ squares meet at every corner. How many corners are there?",
+   "a": "Pairs (square, corner): $24 \\times 4 = 96$. Each corner is in $4$ squares, so there are $\\frac{96}{4} = 24$ corners."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use a story to show $\\binom{n}{k} = \\binom{n}{n-k}$.",
+   "a": "Choosing the $k$ people who go is the same as choosing the $n - k$ who stay. Each choice of one gives exactly one choice of the other."
+  },
+  {
+   "level": "Core",
+   "q": "Show $\\sum_{k=0}^{n} k\\binom{n}{k} = n2^{n-1}$ and evaluate it for $n = 7$.",
+   "a": "Count pairs (subset, marked element in it): by subsets the total is the left side; by choosing the marked element first and then any subset of the other $n - 1$ elements it is $n2^{n-1}$. For $n = 7$: $7 \\times 64 = 448$.",
+   "hint": "Mark one element of each subset."
+  },
+  {
+   "level": "Core",
+   "q": "In a round-robin chess tournament with $n$ players (win $1$, draw $\\frac{1}{2}$ each, loss $0$), what is the total of all scores?",
+   "a": "Each of the $\\binom{n}{2}$ games hands out exactly $1$ point in total, so the scores add to $\\binom{n}{2}$.",
+   "hint": "Count points by games instead of by players."
+  },
+  {
+   "level": "Core",
+   "q": "$12$ subsets of a set with $8$ elements each have $6$ elements. Show some element lies in at least $9$ of the subsets.",
+   "a": "The incidences number $12 \\times 6 = 72$. Shared among $8$ elements, the average is $9$, so some element lies in at least $9$ subsets.",
+   "hint": "Average of the column sums."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\sigma(1) + \\sigma(2) + \\dots + \\sigma(8)$ by swapping the sum.",
+   "a": "$\\sum_{j=1}^{8} j\\left\\lfloor \\frac{8}{j} \\right\\rfloor = 8 + 8 + 6 + 8 + 5 + 6 + 7 + 8 = 56$. Directly: $1 + 3 + 4 + 7 + 6 + 12 + 8 + 15 = 56$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove Vandermonde's identity $\\sum_{k} \\binom{m}{k}\\binom{n}{r-k} = \\binom{m+n}{r}$.",
+   "a": "Choose $r$ people from a group of $m$ red and $n$ blue people. Directly there are $\\binom{m+n}{r}$ ways. Sorting by the number $k$ of red people chosen gives $\\binom{m}{k}\\binom{n}{r-k}$ for each $k$; summing gives the left side.",
+   "hint": "Split the group into two colours."
+  },
+  {
+   "level": "Advanced",
+   "q": "Ten $4$-element subsets of $\\{1, \\dots, n\\}$ pairwise share at most one element. Show $n \\ge 12$.",
+   "a": "Each subset holds $6$ pairs, all distinct, so $60 \\le \\binom{n}{2}$. Since $\\binom{11}{2} = 55 < 60 \\le 66 = \\binom{12}{2}$, we need $n \\ge 12$.",
+   "hint": "Count pairs inside the subsets."
+  },
+  {
+   "level": "Advanced",
+   "q": "A tournament on $7$ players has all scores equal to $3$. How many cyclic triangles does it have?",
+   "a": "$\\binom{7}{3} - 7\\binom{3}{2} = 35 - 21 = 14$.",
+   "hint": "Count transitive triangles by their top player."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove every red-blue colouring of $K_{7}$ has at least $4$ monochromatic triangles.",
+   "a": "At each vertex $r(6 - r) \\le 9$, so there are at most $63$ bichromatic angles and at most $31$ non-monochromatic triangles (each has $2$ such angles, and $63$ is odd so we round down). Hence at least $35 - 31 = 4$ are monochromatic.",
+   "hint": "Copy the $K_{6}$ argument and be careful with rounding."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In a club of $n$ members, every two members have exactly one common friend (friendship is mutual). Count the pairs (member, unordered pair of friends of that member) in two ways and deduce $\\sum_{v} \\binom{d_{v}}{2} = \\binom{n}{2}$.",
+   "a": "By the centre: member $v$ has $\\binom{d_{v}}{2}$ pairs of friends. By the pair: every unordered pair of members has exactly one common friend, so each of the $\\binom{n}{2}$ pairs is counted exactly once. Equate the two counts.",
+   "hint": "The common friend is the centre of a cherry."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that a graph with $n$ vertices and $e$ edges contains at least $\\frac{e(4e - n^{2})}{3n}$ triangles.",
+   "a": "For an edge $uv$, $u$ and $v$ have at least $d_{u} + d_{v} - n$ common neighbours. Summing over edges counts each triangle $3$ times: $3T \\ge \\sum_{uv \\in E} (d_{u} + d_{v}) - en = \\sum_{v} d_{v}^{2} - en$. By Cauchy-Schwarz $\\sum d_{v}^{2} \\ge \\frac{(2e)^{2}}{n}$. So $3T \\ge \\frac{4e^{2}}{n} - en$, which is the claim.",
+   "hint": "Inclusion-exclusion on the neighbourhoods of the two ends of an edge, then Cauchy-Schwarz."
+  }
+ ]
+}
