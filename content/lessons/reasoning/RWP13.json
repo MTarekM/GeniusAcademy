@@ -1,0 +1,558 @@
+{
+ "unit": "RWP13",
+ "title": "Weighing puzzles: balance scales, fake coins and ternary thinking",
+ "estimatedMinutes": 60,
+ "goals": [
+  "Treat each weighing as a question with three answers",
+  "Prove a lower bound on the number of weighings by counting cases",
+  "Design weighings that split the cases into three nearly equal groups",
+  "Solve the 12-coin puzzle with heavy or light fake",
+  "Write numbers in balanced ternary and use it for Bachet's weights",
+  "Solve one-weighing puzzles on a scale that shows a number"
+ ],
+ "sections": [
+  {
+   "heading": "1. A balance gives three answers",
+   "body": "A two-pan balance can tip **left**, tip **right**, or stay **level**. So one weighing is a question with **three** possible answers, not two.\n\nThat gives the key rule of every weighing puzzle:\n\n$$\\text{with } n \\text{ weighings you can tell apart at most } 3^n \\text{ different cases.}$$\n\nTwo ways to use it:\n\n- **Lower bound.** Count the cases (for example: which coin is fake, and whether it is heavy or light). If there are more than $3^n$ cases, $n$ weighings cannot always work. This is a **proof**, not a guess.\n- **Design.** A good weighing splits the cases into three groups that are as equal as possible, one for each result. A weighing that leaves one result impossible wastes a third of its power.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "How many cases can n weighings tell apart? Each weighing has 3 results, so n weighings give at most 3ⁿ different stories. Move n and compare the curves with the puzzles in the lesson.",
+     "params": [
+      {
+       "id": "n",
+       "label": "weighings n",
+       "min": 1,
+       "max": 5,
+       "value": 3,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "P",
+       "pow(3,n)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Largest puzzle n weighings can solve",
+       "xmin": 1,
+       "xmax": 5,
+       "ymin": 0,
+       "ymax": 250,
+       "xlabel": "weighings n",
+       "ylabel": "coins",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "pow(3,x)",
+         "label": "one heavy coin: 3ⁿ"
+        },
+        {
+         "kind": "function",
+         "y": "(pow(3,x)-3)/2",
+         "label": "heavy or light, say which: (3ⁿ−3)/2",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "P"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "(P-3)/2"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "outcomes 3ⁿ",
+       "expr": "P",
+       "digits": 0
+      },
+      {
+       "label": "coins, one known to be heavy",
+       "expr": "P",
+       "digits": 0
+      },
+      {
+       "label": "coins, fake heavy or light (find it and say which)",
+       "expr": "(P-3)/2",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. One heavy coin",
+   "body": "**Puzzle.** 9 coins look the same, one is heavier. Find it in 2 weighings.\n\n**Count:** 9 cases, and $3^2 = 9$, so 2 weighings might be enough, but only if every weighing splits the cases into exact thirds.\n\n**Solution.** Weigh coins 1, 2, 3 against 4, 5, 6.\n- Left heavier: the fake is 1, 2 or 3. Right heavier: 4, 5 or 6. Level: 7, 8 or 9.\n- Now three suspects remain. Weigh one against another: the heavier one is fake; if they balance, it is the third.\n\nThe same method finds one heavy coin among $3^n$ coins in $n$ weighings. If the number of coins is not a power of 3, make the groups as equal as possible, keeping the two pans equal in size: 10 coins needs 3 weighings, because $10 > 9$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Finding one heavy coin among 27 in three weighings. The fake is coin 20 (numbered 1 to 27). Each weighing keeps one third of the suspects.",
+     "code": [
+      "suspects = coins 1..27",
+      "while more than one suspect:",
+      "  split suspects into thirds A, B, C",
+      "  weigh A against B",
+      "  if A is heavier: suspects = A",
+      "  elif B is heavier: suspects = B",
+      "  else: suspects = C",
+      "answer = the one suspect left"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "suspects": "1..27",
+        "weighings": 0
+       },
+       "note": "27 coins, one heavier."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "A": "1..9",
+        "B": "10..18",
+        "C": "19..27"
+       },
+       "note": "Thirds of 9."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "result": "balance"
+       },
+       "note": "Coin 20 is in neither pan."
+      },
+      {
+       "line": 6,
+       "vars": {
+        "suspects": "19..27",
+        "weighings": 1
+       },
+       "note": "The fake is off the scale."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "A": "19..21",
+        "B": "22..24",
+        "C": "25..27"
+       },
+       "note": "Thirds of 3."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "suspects": "19..21",
+        "weighings": 2
+       },
+       "note": "Left pan heavier: coin 20 is on it."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "A": "19",
+        "B": "20",
+        "C": "21"
+       },
+       "note": "Thirds of 1."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "suspects": "20",
+        "weighings": 3
+       },
+       "note": "Right pan heavier."
+      },
+      {
+       "line": 7,
+       "vars": {},
+       "out": "coin 20, found in 3 weighings",
+       "note": "27 = 3³, so three weighings are exactly enough."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "One coin among 100 is heavier. What is the fewest number of weighings that always finds it?",
+     "answer": 5,
+     "tol": 0,
+     "hint": "Find the smallest n with 3ⁿ ≥ 100.",
+     "explain": "3⁴ = 81 < 100 ≤ 243 = 3⁵, so 5 weighings are needed and enough."
+    }
+   ]
+  },
+  {
+   "heading": "3. The 12-coin problem",
+   "body": "**Puzzle.** 12 coins, one is fake. You do not know whether it is heavier or lighter. In 3 weighings find the fake **and** say whether it is heavy or light.\n\n**Count:** 12 coins × 2 (heavy or light) = 24 cases, and $24 \\le 27 = 3^3$. Tight, but possible.\n\nNumber the coins 1 to 12.\n\n**Weighing 1:** 1 2 3 4 against 5 6 7 8.\n\n**If level**, the fake is among 9 to 12 and 1 to 8 are genuine.\n- **Weighing 2:** 9 10 11 against 1 2 3 (genuine).\n- Level: coin 12 is fake. **Weighing 3:** 12 against 1 tells heavy or light.\n- 9 10 11 heavier: one of them is heavy. **Weighing 3:** 9 against 10; the heavier is fake, and if level it is 11. (Lighter works the same way.)\n\n**If the left pan is heavier**, then either one of 1 to 4 is heavy, or one of 5 to 8 is light (8 cases), and 9 to 12 are genuine.\n- **Weighing 2:** 1 2 5 against 3 6 9.\n- **Level:** suspects are 4 (heavy), 7 or 8 (light). **Weighing 3:** 7 against 8. The lighter one is fake; if level, 4 is heavy.\n- **Left heavier again:** 1 or 2 is heavy, or 6 is light. **Weighing 3:** 1 against 2. The heavier one is fake; if level, 6 is light.\n- **Left lighter:** 3 is heavy or 5 is light. **Weighing 3:** 3 against 9 (genuine). If 3 is heavier it is the fake; if level, 5 is light.\n\n**If the right pan is heavier**, swap the words heavy and light everywhere above.\n\nWe checked all 24 cases by computer: every one is found correctly in three weighings. The trick in weighing 2 is to **move coins between pans**, swap some, and bring in a known genuine coin, so that the three results split the 8 cases into groups of 3, 3 and 2.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why 13 coins cannot be done the same way",
+     "prompt": "With 13 coins there are 26 cases and 26 ≤ 27. So why is it impossible to always find the fake and say heavy or light?",
+     "steps": [
+      "Look at weighing 1. If it puts k coins on each pan and the scale stays level, all 2k coins on the scale are genuine and the other 13 − 2k coins are suspects, each heavy or light: 2(13 − 2k) cases.",
+      "Those must fit into the 9 outcomes of the last two weighings: 2(13 − 2k) ≤ 9, which needs k ≥ 5.",
+      "If the scale tips, the 2k coins on it are suspects, one case each (the direction tells heavy or light): 2k cases, so 2k ≤ 9 and k ≤ 4.",
+      "k ≥ 5 and k ≤ 4 cannot both hold, so no first weighing works (with k = 4, a level result leaves 5 coins, 10 cases, for 9 outcomes). In general the most coins is (3ⁿ − 3)/2 = 12 for n = 3."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Weights on both pans: balanced ternary",
+   "body": "**Bachet's problem (1624).** What is the smallest set of weights that can weigh every whole mass from 1 g to 40 g on a two-pan balance?\n\nIf weights may go only on the opposite pan, the answer is powers of 2: 1, 2, 4, 8, 16, 32. But a weight may also go **on the same pan as the object**, where it counts negatively. So each weight has three states: $-1$, $0$, $+1$. Four weights give $3^4 = 81$ patterns; take away the empty pattern and the halves that are negatives of each other, leaving $(81 - 1)/2 = 40$ positive masses. The weights **1, 3, 9, 27** do it.\n\nThis is **balanced ternary**: every whole number is a sum of powers of 3 with digits $-1, 0, 1$.\n\n**Example:** $20 = 27 - 9 + 3 - 1$. Put 27 and 3 on the right pan, and 9 and 1 on the left pan with the object: left $20 + 9 + 1 = 30$, right $27 + 3 = 30$.\n\n**How to convert:** write the number in ordinary base 3; wherever a digit is 2, replace it by $-1$ and carry 1 to the next place. $20 = 202_3$: the last digit 2 becomes $-1$ with a carry, giving $2\\,1\\,{-1}$; the first 2 becomes $-1$ with a carry, giving $1\\,{-1}\\,1\\,{-1}$, that is $27 - 9 + 3 - 1$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Bachet's weights. An object of mass X grams sits on the left pan. Put each of the weights 1, 3, 9 and 27 g on the left pan (−1), off the scale (0) or on the right pan (+1) and make the beam level. The last four readouts show the computer's answer if you get stuck.",
+     "params": [
+      {
+       "id": "X",
+       "label": "object X",
+       "min": 1,
+       "max": 40,
+       "value": 20,
+       "step": 1,
+       "unit": "g"
+      },
+      {
+       "id": "a",
+       "label": "1 g weight",
+       "min": -1,
+       "max": 1,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "3 g weight",
+       "min": -1,
+       "max": 1,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "c",
+       "label": "9 g weight",
+       "min": -1,
+       "max": 1,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "e",
+       "label": "27 g weight",
+       "min": -1,
+       "max": 1,
+       "value": 0,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "a+3*b+9*c+27*e-X"
+      ],
+      [
+       "T",
+       "max(-0.3,min(0.3,0.04*D))"
+      ],
+      [
+       "d0",
+       "mod(floor((X+1)/1),3)-1"
+      ],
+      [
+       "d1",
+       "mod(floor((X+4)/3),3)-1"
+      ],
+      [
+       "d2",
+       "mod(floor((X+13)/9),3)-1"
+      ],
+      [
+       "d3",
+       "mod(floor((X+40)/27),3)-1"
+      ],
+      [
+       "WL",
+       "(a<0?1:0)+(b<0?3:0)+(c<0?9:0)+(e<0?27:0)"
+      ],
+      [
+       "WR",
+       "(a>0?1:0)+(b>0?3:0)+(c>0?9:0)+(e>0?27:0)"
+      ],
+      [
+       "Lx",
+       "-4*cos(T)"
+      ],
+      [
+       "Ly",
+       "4*sin(T)+3"
+      ],
+      [
+       "Rx",
+       "4*cos(T)"
+      ],
+      [
+       "Ry",
+       "-4*sin(T)+3"
+      ]
+     ],
+     "scene": {
+      "xmin": -6,
+      "xmax": 6,
+      "ymin": -1,
+      "ymax": 6,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0",
+        "y2": "3",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "Lx",
+        "y1": "Ly",
+        "x2": "Rx",
+        "y2": "Ry",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "3",
+        "r": "0.15",
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "Lx-1.2",
+        "y": "Ly-1.4",
+        "w": "2.4",
+        "h": "0.25",
+        "color": 2
+       },
+       {
+        "shape": "rect",
+        "x": "Rx-1.2",
+        "y": "Ry-1.4",
+        "w": "2.4",
+        "h": "0.25",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "Lx",
+        "y1": "Ly",
+        "x2": "Lx",
+        "y2": "Ly-1.15",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "Rx",
+        "y1": "Ry",
+        "x2": "Rx",
+        "y2": "Ry-1.15",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "Lx",
+        "y": "Ly-2",
+        "text": "X + {WL:0} g"
+       },
+       {
+        "shape": "text",
+        "x": "Rx",
+        "y": "Ry-2",
+        "text": "{WR:0} g"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "5",
+        "r": "0.35",
+        "color": 2,
+        "show": "D==0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "5",
+        "r": "0.35",
+        "color": 3,
+        "show": "D!=0"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "right pan minus left pan",
+       "expr": "D",
+       "unit": "g",
+       "digits": 0
+      },
+      {
+       "label": "answer: 1 g weight",
+       "expr": "d0",
+       "digits": 0
+      },
+      {
+       "label": "answer: 3 g weight",
+       "expr": "d1",
+       "digits": 0
+      },
+      {
+       "label": "answer: 9 g weight",
+       "expr": "d2",
+       "digits": 0
+      },
+      {
+       "label": "answer: 27 g weight",
+       "expr": "d3",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Weigh 32 g with the weights 1, 3, 9, 27 on either pan. How many weights go on the same pan as the object?",
+     "answer": 2,
+     "tol": 0,
+     "hint": "32 = 1012 in base 3. Replace each digit 2 by −1 and carry 1.",
+     "explain": "32 = 27 + 9 − 3 − 1. The 3 g and 1 g weights sit with the object: 32 + 3 + 1 = 36 = 27 + 9."
+    }
+   ]
+  },
+  {
+   "heading": "5. One reading of a scale",
+   "body": "A kitchen scale shows a **number**, which carries much more information than left, right or level.\n\n**Puzzle.** There are 10 bags of coins. Real coins weigh 10 g; one whole bag is fake, with coins of 9 g. With **one** weighing on a kitchen scale, find the fake bag.\n\n**Solution.** Take 1 coin from bag 1, 2 from bag 2, …, 10 from bag 10: 55 coins. If all were real they would weigh 550 g. Each fake coin is 1 g light, so the shortfall equals the number of the fake bag. Reading 543 g means bag 7.\n\n**Harder version:** any number of the 10 bags may be fake. Take $1, 2, 4, 8, \\dots, 512$ coins from bags 1 to 10. The shortfall is a sum of different powers of 2, and its binary digits name exactly the fake bags.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the 10-bag puzzle (one fake bag, fake coins 9 g), the scale reads 546 g. Which bag is fake?",
+     "answer": 4,
+     "tol": 0,
+     "hint": "550 − 546.",
+     "explain": "The shortfall is 4 g, so the 4 coins from bag 4 are the fakes."
+    },
+    {
+     "type": "mcq",
+     "q": "In the harder version the shortfall is 37 g. Which bags are fake?",
+     "choices": [
+      "bags 1, 3 and 6",
+      "bags 3 and 7",
+      "bag 37",
+      "bags 1, 2 and 6"
+     ],
+     "answer": 0,
+     "explain": "37 = 32 + 4 + 1. Bag 1 gave 1 coin, bag 3 gave 4, bag 6 gave 32."
+    }
+   ]
+  },
+  {
+   "heading": "6. Strategy for any weighing puzzle",
+   "body": "1. **List the cases.** Which coin, and heavy or light? Is a genuine coin available?\n2. **Compare with $3^n$** (balance) or with the number of possible readings (scale). If the cases are more, it cannot be done; say so and prove it.\n3. **Plan each weighing to split the cases into three groups as equal as possible.** Equal-sized pans are a must on a balance.\n4. **Reuse knowledge.** Coins proven genuine become free reference weights. Moving coins between pans lets one weighing answer two questions.\n5. **Check every branch**, especially the level one: it is easy to forget that the coins left off the scale can still be fake."
+  }
+ ],
+ "traps": [
+  "Counting only two outcomes per weighing and getting a weak bound.",
+  "Putting different numbers of coins on the two pans, so a tilt tells you nothing.",
+  "Forgetting the heavy-or-light doubling when counting cases.",
+  "In Bachet's problem, putting weights only on the empty pan.",
+  "Ignoring the coins that were left off the scale in a level result."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "8 coins, one heavier. Find it in 2 weighings.",
+   "solution": "Weigh 3 against 3; if level, weigh the last two against each other.",
+   "steps": [
+    "8 ≤ 9 = 3², so 2 weighings may work.",
+    "Weigh 1 2 3 against 4 5 6. A tilt leaves 3 suspects; level leaves 7 and 8.",
+    "Three suspects: weigh one against one. Two suspects: weigh them against each other."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that 4 coins, one fake (heavy or light, unknown), cannot be solved in 2 weighings if you must say heavy or light and have no extra genuine coin.",
+   "solution": "8 cases ≤ 9, but the first weighing cannot split them well.",
+   "steps": [
+    "Weigh 1 against 1: a level result leaves 2 coins, 4 cases, but a tip gives 2 cases; the level branch has only 3 outcomes left for 4 cases.",
+    "Weigh 2 against 2: a level result is impossible, so only 2 of the 3 outcomes are used, each with 4 cases, more than 3.",
+    "Either way some branch has more than 3 cases for 1 weighing. So 2 weighings are not enough."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Weigh 32 g with the weights 1, 3, 9, 27 on either pan.",
+   "solution": "32 = 27 + 9 − 3 − 1: put 27 and 9 on the right, and 3 and 1 on the left with the object.",
+   "steps": [
+    "32 in base 3 is 1012.",
+    "The last digit 2 becomes −1 with a carry: 1 0 2 −1.",
+    "The next 2 becomes −1 with a carry: 1 1 −1 −1.",
+    "So 32 = 27 + 9 − 3 − 1. Check: 32 + 3 + 1 = 36 = 27 + 9."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "With 4 weighings, one fake coin, heavy or light unknown, no extra genuine coin: how many coins at most?",
+   "solution": "(3⁴ − 3)/2 = 39.",
+   "steps": [
+    "The general answer is (3ⁿ − 3)/2.",
+    "For n = 3 it is 12, matching the 12-coin puzzle.",
+    "For n = 4 it is 39."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "One coin among 243 is lighter. How many weighings are needed?",
+   "a": "5",
+   "hint": "243 = 3⁵."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write 7 using weights 1, 3, 9 on either pan.",
+   "a": "7 = 9 − 3 + 1: 9 and 1 on one side, 3 with the object.",
+   "hint": "7 = 21 in base 3."
+  },
+  {
+   "level": "Core",
+   "q": "In the 12-coin solution, weighing 1 tips left and weighing 2 (1 2 5 against 3 6 9) is level. Weighing 3 is 7 against 8 and the right pan goes up. Which coin is fake?",
+   "a": "Coin 8, light.",
+   "hint": "The suspects are 4 heavy, 7 light, 8 light."
+  },
+  {
+   "level": "Core",
+   "q": "Why does the fake-bag trick take a different number of coins from each bag?",
+   "a": "So that each possible fake bag gives a different shortfall on the scale.",
+   "hint": "One reading must name the bag."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many whole masses from 1 g upwards can weights 1, 3, 9, 27, 81 measure on either pan?",
+   "a": "121, every mass from 1 to 121 g.",
+   "hint": "(3⁵ − 1)/2."
+  }
+ ]
+}

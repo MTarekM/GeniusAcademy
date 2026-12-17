@@ -1,0 +1,407 @@
+{
+ "unit": "CEQ11",
+ "title": "Chemical equilibrium in depth: K, Q, ICE tables, Le Chatelier and van 't Hoff",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Write Kc and Kp, leaving out pure solids and liquids",
+  "Convert with Kp = Kc(RT)^Δn",
+  "Compare Q with K",
+  "Solve ICE tables, with and without approximations",
+  "Predict the effect of concentration, pressure, temperature and catalysts",
+  "Use ΔG° = −RT ln K and the van 't Hoff equation",
+  "Solve Ksp and common-ion problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Equilibrium is two rates in balance",
+   "body": "In a reversible reaction, products form and also turn back into reactants. At **equilibrium** the forward and backward rates are equal, so the amounts stop changing, although both reactions keep running (a **dynamic** equilibrium).\n\nFor $aA + bB \\rightleftharpoons cC + dD$:\n\n$$K_c = \\frac{[C]^c[D]^d}{[A]^a[B]^b}$$\n\nusing equilibrium concentrations. Pure solids and pure liquids (and the solvent water in dilute solution) are left out, because their \"concentration\" does not change.\n\nUseful rules:\n\n- Reverse the reaction: $K \\to 1/K$.\n- Multiply all coefficients by $n$: $K \\to K^n$.\n- Add two reactions: multiply their $K$s.\n\n**Kp** uses partial pressures (in bar or atm). With $\\Delta n$ = moles of gaseous products − moles of gaseous reactants: $$K_p = K_c(RT)^{\\Delta n},\\quad R = 0.08206\\ \\text{L atm mol}^{-1}\\text{K}^{-1}.$$",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "N₂O₄ ⇌ 2NO₂ approached from either side. The forward rate is k_f[N₂O₄] and the backward rate is k_b[NO₂]². Equilibrium is reached when the two rates are equal, which is when Q = K = k_f/k_b. Start from pure N₂O₄, then from pure NO₂: the same K is reached either way.",
+     "params": [
+      {
+       "id": "kf",
+       "label": "forward rate constant k_f",
+       "min": 0.05,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "s⁻¹"
+      },
+      {
+       "id": "kb",
+       "label": "backward rate constant k_b",
+       "min": 0.05,
+       "max": 3,
+       "value": 1,
+       "step": 0.05,
+       "unit": "M⁻¹ s⁻¹"
+      },
+      {
+       "id": "A0",
+       "label": "starting [N₂O₄]",
+       "min": 0,
+       "max": 1,
+       "value": 1,
+       "step": 0.05,
+       "unit": "M"
+      },
+      {
+       "id": "B0",
+       "label": "starting [NO₂]",
+       "min": 0,
+       "max": 2,
+       "value": 0,
+       "step": 0.05,
+       "unit": "M"
+      }
+     ],
+     "defs": [
+      [
+       "rate",
+       "kf*A-kb*B^2"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.01,
+      "vars": [
+       {
+        "id": "A",
+        "init": "A0"
+       },
+       {
+        "id": "B",
+        "init": "B0"
+       }
+      ],
+      "rate": {
+       "A": "-rate",
+       "B": "2*rate"
+      }
+     },
+     "time": {
+      "max": 20,
+      "speed": 2,
+      "unit": "s"
+     },
+     "plots": [
+      {
+       "title": "concentrations",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": 0,
+       "ymax": 2,
+       "xlabel": "time (s)",
+       "ylabel": "M",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "A",
+         "label": "[N₂O₄]"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "B",
+         "label": "[NO₂]"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "K = k_f / k_b",
+       "expr": "kf/kb",
+       "digits": 3
+      },
+      {
+       "label": "reaction quotient Q = [NO₂]²/[N₂O₄]",
+       "expr": "if(A>1e-9,B^2/A,999)",
+       "digits": 3
+      },
+      {
+       "label": "net forward rate",
+       "expr": "rate",
+       "unit": "M/s",
+       "digits": 4
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For N₂O₄ ⇌ 2NO₂, Kc = 0.0050 at 298 K. What is Kp (atm)?",
+     "answer": 0.122,
+     "tol": 0.002,
+     "hint": "Δn = 2 − 1 = 1.",
+     "explain": "Kp = 0.0050 × 0.08206 × 298 = 0.122."
+    }
+   ]
+  },
+  {
+   "heading": "2. The reaction quotient Q",
+   "body": "$Q$ has the same form as $K$ but uses the concentrations **right now**.\n\n| comparison | what happens |\n|---|---|\n| $Q < K$ | too few products: reaction goes **forward** |\n| $Q = K$ | at equilibrium |\n| $Q > K$ | too many products: reaction goes **backward** |\n\nThe size of $K$ tells you where equilibrium lies: $K \\gg 1$ (say above $10^3$) means mostly products; $K \\ll 1$ means mostly reactants."
+  },
+  {
+   "heading": "3. ICE tables",
+   "body": "**I**nitial, **C**hange, **E**quilibrium. Write the changes with one unknown $x$, using the coefficients.\n\n**Example: H₂ + I₂ ⇌ 2HI, K = 50, starting with 1.00 M of each.**\n\n| | H₂ | I₂ | HI |\n|---|---|---|---|\n| I | 1.00 | 1.00 | 0 |\n| C | −x | −x | +2x |\n| E | 1.00 − x | 1.00 − x | 2x |\n\n$$50 = \\frac{(2x)^2}{(1.00 - x)^2}\\ \\Rightarrow\\ \\frac{2x}{1.00 - x} = \\sqrt{50} = 7.07$$\n\nso $x = 7.07/9.07 = 0.780$ M, and [HI] = 1.56 M.\n\n**The small-x shortcut.** When $K$ is small, $x$ is small compared with the starting amount, so $a - x \\approx a$. Always check afterwards: if $x$ is less than about 5% of $a$, the shortcut is fine. Otherwise solve the quadratic.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An ICE table solved for you: H₂ + I₂ ⇌ 2HI. Choose K and the starting concentrations. The program solves K = (2x)²/((a − x)(b − x)) for the amount x that reacts. Notice that adding more H₂ pushes more I₂ to react, as Le Chatelier predicts.",
+     "params": [
+      {
+       "id": "K",
+       "label": "K",
+       "min": 0.1,
+       "max": 100,
+       "value": 50,
+       "step": 0.1
+      },
+      {
+       "id": "a",
+       "label": "starting [H₂]",
+       "min": 0.1,
+       "max": 3,
+       "value": 1,
+       "step": 0.05,
+       "unit": "M"
+      },
+      {
+       "id": "b",
+       "label": "starting [I₂]",
+       "min": 0.1,
+       "max": 3,
+       "value": 1,
+       "step": 0.05,
+       "unit": "M"
+      }
+     ],
+     "defs": [
+      [
+       "qa",
+       "4-K"
+      ],
+      [
+       "x",
+       "if(abs(qa)<1e-6,a*b/(a+b),(-K*(a+b)+sqrt(K^2*(a+b)^2+4*qa*K*a*b))/(2*qa))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "equilibrium amounts",
+       "xmin": 0,
+       "xmax": 4,
+       "ymin": 0,
+       "ymax": 6,
+       "xlabel": "1 = H₂, 2 = I₂, 3 = HI",
+       "ylabel": "M",
+       "curves": [
+        {
+         "kind": "marker",
+         "x": "1",
+         "y": "a-x",
+         "label": "[H₂]"
+        },
+        {
+         "kind": "marker",
+         "x": "2",
+         "y": "b-x",
+         "label": "[I₂]"
+        },
+        {
+         "kind": "marker",
+         "x": "3",
+         "y": "2*x",
+         "label": "[HI]"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x (reacted)",
+       "expr": "x",
+       "unit": "M",
+       "digits": 4
+      },
+      {
+       "label": "[H₂] at equilibrium",
+       "expr": "a-x",
+       "unit": "M",
+       "digits": 4
+      },
+      {
+       "label": "[I₂] at equilibrium",
+       "expr": "b-x",
+       "unit": "M",
+       "digits": 4
+      },
+      {
+       "label": "[HI] at equilibrium",
+       "expr": "2*x",
+       "unit": "M",
+       "digits": 4
+      },
+      {
+       "label": "check: Q",
+       "expr": "4*x^2/((a-x)*(b-x))",
+       "digits": 2
+      },
+      {
+       "label": "fraction of I₂ converted",
+       "expr": "100*x/b",
+       "unit": "%",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "N₂O₄ ⇌ 2NO₂ with Kc = 0.0050. Start with 0.100 M N₂O₄ and no NO₂. Find [NO₂] at equilibrium (M), solving exactly.",
+     "answer": 0.0211,
+     "tol": 0.0003,
+     "hint": "4x²/(0.100 − x) = 0.0050 gives 4x² + 0.005x − 0.0005 = 0.",
+     "explain": "x = (−0.005 + √(0.000025 + 0.008))/8 = 0.01057 M, so [NO₂] = 2x = 0.0211 M. The shortcut would give x = √(0.0005/4) = 0.0112: about 6% too big, because x is 11% of 0.100."
+    }
+   ]
+  },
+  {
+   "heading": "4. Le Chatelier's principle",
+   "body": "If a system at equilibrium is disturbed, it shifts to **partly undo** the disturbance.\n\n| change | shift | does K change? |\n|---|---|---|\n| add a reactant or remove a product | forward | no |\n| add a product | backward | no |\n| raise the pressure by squeezing (smaller volume) | towards fewer gas moles | no |\n| add an inert gas at constant volume | none | no |\n| raise the temperature, exothermic reaction | backward | yes, K falls |\n| raise the temperature, endothermic reaction | forward | yes, K rises |\n| add a catalyst | none (just faster) | no |\n\nOnly **temperature** changes $K$. Every other change makes $Q \\ne K$ for a moment, and the system moves until $Q = K$ again.\n\n**Haber process** (N₂ + 3H₂ ⇌ 2NH₃, exothermic): high pressure helps the yield (4 gas moles → 2); low temperature helps the yield but is too slow, so about 400 to 450 °C with an iron catalyst is a compromise.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For 2SO₂(g) + O₂(g) ⇌ 2SO₃(g), ΔH < 0, which change increases the equilibrium amount of SO₃?",
+     "choices": [
+      "Increasing the pressure by reducing the volume",
+      "Raising the temperature",
+      "Adding a catalyst",
+      "Removing O₂"
+     ],
+     "answer": 0,
+     "explain": "3 gas moles → 2: squeezing shifts it forward. Heating shifts an exothermic reaction back; a catalyst changes nothing at equilibrium; removing O₂ shifts it back."
+    }
+   ]
+  },
+  {
+   "heading": "5. K, free energy and temperature",
+   "body": "$$\\Delta G^\\circ = -RT\\ln K \\qquad (R = 8.314\\ \\text{J mol}^{-1}\\text{K}^{-1})$$\n\nA negative $\\Delta G^\\circ$ means $K > 1$. Each 5.7 kJ/mol at 298 K is a factor of 10 in $K$.\n\nAt any moment, $\\Delta G = \\Delta G^\\circ + RT\\ln Q = RT\\ln(Q/K)$: negative when $Q < K$, so the reaction goes forward.\n\nCombining with $\\Delta G^\\circ = \\Delta H^\\circ - T\\Delta S^\\circ$ gives the **van 't Hoff equation**:\n\n$$\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta H^\\circ}{R}\\left(\\frac1{T_2} - \\frac1{T_1}\\right).$$\n\nA plot of $\\ln K$ against $1/T$ is a straight line with slope $-\\Delta H^\\circ/R$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "K = 1.0 × 10⁻³ at 300 K and ΔH° = +50 kJ/mol. Find K at 350 K.",
+     "answer": 0.0175,
+     "tol": 0.0003,
+     "hint": "ln(K₂/K₁) = (50 000/8.314)(1/300 − 1/350).",
+     "explain": "The bracket is 4.76 × 10⁻⁴ K⁻¹, so ln(K₂/K₁) = 2.86 and K₂ = 1.0 × 10⁻³ × 17.5 = 0.0175. Endothermic, so K rises with temperature."
+    }
+   ]
+  },
+  {
+   "heading": "6. Solubility equilibria",
+   "body": "For a sparingly soluble salt, for example AgCl(s) ⇌ Ag⁺ + Cl⁻:\n\n$$K_{sp} = [\\text{Ag}^+][\\text{Cl}^-].$$\n\nIf $s$ is the molar solubility, $K_{sp} = s^2$ here. For a salt $MX_2$: $K_{sp} = s(2s)^2 = 4s^3$.\n\n**Common-ion effect:** dissolving AgCl in 0.10 M NaCl, $[\\text{Cl}^-] \\approx 0.10$, so $s = K_{sp}/0.10$, far smaller than in pure water.\n\n**Will a precipitate form?** Compute the ion product $Q$; if $Q > K_{sp}$, solid forms until $Q = K_{sp}$."
+  }
+ ],
+ "traps": [
+  "Including pure solids or liquids in K.",
+  "Thinking adding a reactant changes K: it changes Q.",
+  "Using the small-x approximation without checking the 5% rule.",
+  "Forgetting coefficients as powers (and the 2x in the change row).",
+  "Mixing R = 8.314 and R = 0.08206 in the wrong formulas.",
+  "Saying a catalyst increases the yield."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Write Kc for CaCO₃(s) ⇌ CaO(s) + CO₂(g).",
+   "solution": "Kc = [CO₂]",
+   "steps": [
+    "The two solids are left out.",
+    "So K depends only on CO₂: at a given temperature the CO₂ pressure over limestone is fixed."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For A ⇌ 2B, K = 4.0. A flask has [A] = 0.50 M and [B] = 1.0 M. Which way does it shift?",
+   "solution": "Forward",
+   "steps": [
+    "Q = 1.0²/0.50 = 2.0.",
+    "Q < K, so more B forms."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Ksp of AgCl is 1.8 × 10⁻¹⁰. Find its solubility in pure water and in 0.10 M NaCl.",
+   "solution": "1.3 × 10⁻⁵ M; 1.8 × 10⁻⁹ M",
+   "steps": [
+    "Pure water: s² = 1.8 × 10⁻¹⁰, s = 1.34 × 10⁻⁵ M.",
+    "In 0.10 M Cl⁻: s × 0.10 = 1.8 × 10⁻¹⁰, s = 1.8 × 10⁻⁹ M.",
+    "About 7000 times less soluble: the common-ion effect."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "K = 1.0 × 10⁵ at 298 K. Find ΔG°.",
+   "solution": "−28.5 kJ/mol",
+   "steps": [
+    "ΔG° = −RT ln K = −8.314 × 298 × ln(10⁵).",
+    "ln(10⁵) = 11.51.",
+    "ΔG° = −28 500 J/mol = −28.5 kJ/mol."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For H₂ + I₂ ⇌ 2HI with K = 50, start with 1.00 M H₂ and 2.00 M I₂. Find [HI] and compare the fraction of H₂ used with the case of 1.00 M each.",
+   "solution": "[HI] ≈ 1.87 M; 93% of H₂ reacts compared with 78%.",
+   "steps": [
+    "50 = 4x²/((1 − x)(2 − x)) gives 46x² − 150x + 100 = 0.",
+    "x = (150 − √(22 500 − 18 400))/92 = (150 − 64.0)/92 = 0.934 M.",
+    "[HI] = 1.87 M; 93% of the H₂ reacts.",
+    "With equal amounts only 78% reacted. An excess of one reactant drives the other further: Le Chatelier in numbers."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What happens to K if you reverse a reaction?",
+   "a": "It becomes 1/K",
+   "hint": "Products and reactants swap."
+  },
+  {
+   "level": "Core",
+   "q": "For N₂ + 3H₂ ⇌ 2NH₃, what is Δn for Kp = Kc(RT)^Δn?",
+   "a": "−2",
+   "hint": "2 − 4."
+  },
+  {
+   "level": "Core",
+   "q": "Does adding argon at constant volume shift an equilibrium of gases?",
+   "a": "No: partial pressures of the reacting gases do not change",
+   "hint": "Look at Q."
+  },
+  {
+   "level": "Core",
+   "q": "Ksp of a salt MX₂ is 4.0 × 10⁻¹². Find its molar solubility.",
+   "a": "1.0 × 10⁻⁴ M (4s³ = 4.0 × 10⁻¹²)",
+   "hint": "Ksp = 4s³."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many kJ/mol of ΔG° correspond to a factor of 10 in K at 298 K?",
+   "a": "About 5.7 kJ/mol (RT ln 10)",
+   "hint": "8.314 × 298 × 2.303."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A plot of ln K against 1/T has slope +6000 K. Is the reaction exothermic or endothermic, and what is ΔH°?",
+   "a": "Exothermic: ΔH° = −6000 × 8.314 ≈ −49.9 kJ/mol",
+   "hint": "slope = −ΔH°/R."
+  }
+ ]
+}
