@@ -1,0 +1,407 @@
+{
+ "unit": "PRD18",
+ "title": "Rotational dynamics: torque, moment of inertia, rolling and angular momentum",
+ "estimatedMinutes": 95,
+ "goals": [
+  "Compute torque as r × F and use τ = Iα",
+  "Recall standard moments of inertia and use the parallel-axis theorem",
+  "Solve rolling problems with forces or with energy",
+  "Use conservation of angular momentum, and know when energy is not conserved",
+  "Write the two equilibrium conditions for a rigid body"
+ ],
+ "sections": [
+  {
+   "heading": "1. Rotation in one table",
+   "body": "Every linear quantity has a rotational partner:\n\n| linear | rotational |\n|---|---|\n| position $x$ | angle $\\theta$ (radians) |\n| velocity $v$ | angular velocity $\\omega$ |\n| acceleration $a$ | angular acceleration $\\alpha$ |\n| mass $m$ | moment of inertia $I$ |\n| force $F$ | torque $\\tau$ |\n| $F = ma$ | $\\tau = I\\alpha$ |\n| momentum $p = mv$ | angular momentum $L = I\\omega$ |\n| KE $\\tfrac12 mv^2$ | KE $\\tfrac12 I\\omega^2$ |\n\nFor a point at distance $r$ from the axis: $v = r\\omega$ and tangential acceleration $a_t = r\\alpha$.\n\n**Torque** measures the turning effect of a force: $\\tau = rF\\sin\\phi$, where $\\phi$ is the angle between the arm $\\vec r$ and the force. Equivalently, force × perpendicular distance from the axis to the line of the force (the **lever arm**). As a vector, $\\vec\\tau = \\vec r \\times \\vec F$."
+  },
+  {
+   "heading": "2. Moment of inertia",
+   "body": "$I = \\sum m_i r_i^2$: mass counts more the further it is from the axis.\n\n| object (mass $m$) | axis | $I$ |\n|---|---|---|\n| hoop or thin ring, radius $R$ | centre, perpendicular | $mR^2$ |\n| solid disc or cylinder | centre, along the axis | $\\tfrac12 mR^2$ |\n| solid sphere | through centre | $\\tfrac25 mR^2$ |\n| thin spherical shell | through centre | $\\tfrac23 mR^2$ |\n| thin rod, length $L$ | centre | $\\tfrac1{12}mL^2$ |\n| thin rod | one end | $\\tfrac13 mL^2$ |\n\n**Parallel-axis theorem:** about any axis parallel to one through the centre of mass, at distance $d$:\n\n$$I = I_{cm} + md^2.$$\n\n**Where the rod formula comes from:** $I = \\int_{-L/2}^{L/2} x^2 \\frac{m}{L}\\,dx = \\frac{m}{L}\\cdot\\frac{2}{3}\\left(\\frac L2\\right)^3 = \\frac{mL^2}{12}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A solid disc of mass 2 kg and radius 0.3 m turns about an axis through its rim, parallel to its symmetry axis. What is I, in kg m²?",
+     "answer": 0.27,
+     "tol": 0.002,
+     "hint": "I = ½mR² + mR².",
+     "explain": "½ × 2 × 0.09 + 2 × 0.09 = 0.09 + 0.18 = 0.27 kg m²."
+    }
+   ]
+  },
+  {
+   "heading": "3. Using τ = Iα",
+   "body": "For a body turning about a fixed axis, the net torque about that axis gives $\\tau = I\\alpha$. Combine with $F = ma$ for the parts that move in straight lines, and link them with $a = r\\alpha$ for a rope that does not slip.\n\n**Atwood machine with a heavy pulley.** Masses $m_1 < m_2$ hang over a pulley (a disc of mass $M$, radius $r$). The tensions on the two sides are now different:\n\n- $m_2 g - T_2 = m_2 a$\n- $T_1 - m_1 g = m_1 a$\n- $(T_2 - T_1) r = \\tfrac12 M r^2 \\cdot \\frac{a}{r}$\n\nAdding gives $$a = \\frac{(m_2 - m_1)g}{m_1 + m_2 + M/2}.$$\n\nThe pulley acts like an extra mass of $I/r^2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "m₁ = 3 kg, m₂ = 5 kg, pulley disc M = 2 kg, g = 9.81 m/s². Find a in m/s².",
+     "answer": 2.18,
+     "tol": 0.01,
+     "hint": "Denominator 3 + 5 + 1.",
+     "explain": "a = 2 × 9.81/9 = 2.18 m/s². Then T₁ = 3(9.81 + 2.18) = 36.0 N and T₂ = 5(9.81 − 2.18) = 38.2 N."
+    }
+   ]
+  },
+  {
+   "heading": "4. Rolling without slipping",
+   "body": "A wheel rolls without slipping when the contact point is momentarily at rest: $v_{cm} = R\\omega$.\n\nKinetic energy splits into two parts: $$KE = \\tfrac12 mv^2 + \\tfrac12 I\\omega^2 = \\tfrac12 mv^2(1 + k),\\quad k = \\frac{I}{mR^2}.$$\n\nDown a slope of height $h$ (static friction does no work because the contact point does not move): $$v = \\sqrt{\\frac{2gh}{1+k}},\\qquad a = \\frac{g\\sin\\theta}{1+k}.$$\n\nThe friction force needed is $f = \\frac{k}{1+k} mg\\sin\\theta$. Rolling without slipping needs $f \\le \\mu_s mg\\cos\\theta$, so $\\tan\\theta \\le \\mu_s\\frac{1+k}{k}$. On a steeper slope the object slides and spins at the same time.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Objects released together from rest roll without slipping down a slope. Each has a = g sin θ / (1 + k), where k = I/(mR²). The mass and radius do not matter; only the shape (how far the mass sits from the axis) does.",
+     "params": [
+      {
+       "id": "th",
+       "label": "slope angle θ",
+       "min": 5,
+       "max": 60,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "Ls",
+       "label": "slope length",
+       "min": 0.5,
+       "max": 5,
+       "value": 2,
+       "step": 0.1,
+       "unit": "m"
+      }
+     ],
+     "defs": [
+      [
+       "gs",
+       "9.81*sin(rad(th))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "distance down the slope",
+       "xmin": 0,
+       "xmax": 2,
+       "ymin": 0,
+       "ymax": 5,
+       "xlabel": "time (s)",
+       "ylabel": "distance (m)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "min(0.5*gs*x^2,Ls)",
+         "label": "sliding block, no friction (k = 0)"
+        },
+        {
+         "kind": "function",
+         "y": "min(0.5*gs/1.4*x^2,Ls)",
+         "label": "solid sphere (k = 2/5)"
+        },
+        {
+         "kind": "function",
+         "y": "min(0.5*gs/1.5*x^2,Ls)",
+         "label": "solid cylinder (k = 1/2)"
+        },
+        {
+         "kind": "function",
+         "y": "min(0.5*gs/2*x^2,Ls)",
+         "label": "hoop (k = 1)"
+        },
+        {
+         "kind": "function",
+         "y": "Ls",
+         "label": "bottom",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "time for the sphere",
+       "expr": "sqrt(2*Ls*1.4/gs)",
+       "unit": "s",
+       "digits": 3
+      },
+      {
+       "label": "time for the cylinder",
+       "expr": "sqrt(2*Ls*1.5/gs)",
+       "unit": "s",
+       "digits": 3
+      },
+      {
+       "label": "time for the hoop",
+       "expr": "sqrt(2*Ls*2/gs)",
+       "unit": "s",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "A hollow ball and a solid ball of the same size roll down a slope. Which wins, and why?",
+     "choices": [
+      "The solid ball: less of its mass is far from the axis, so less energy goes into spinning",
+      "The hollow ball: it is lighter",
+      "They tie because both are spheres",
+      "The hollow ball: it has more angular momentum"
+     ],
+     "answer": 0,
+     "explain": "k = 2/5 for the solid ball and 2/3 for the shell, so the solid ball has the larger a = g sin θ/(1 + k)."
+    }
+   ]
+  },
+  {
+   "heading": "5. Angular momentum",
+   "body": "For a body spinning about a fixed axis, $L = I\\omega$. For a particle, $\\vec L = \\vec r \\times \\vec p$, so a particle moving in a straight line still has angular momentum about a point not on its line: $L = mvd$ with $d$ the perpendicular distance.\n\n$$\\vec\\tau_{net} = \\frac{d\\vec L}{dt}$$\n\nIf there is no outside torque, **$L$ is conserved**. This explains the skater, a diver tucking, and why planets sweep equal areas in equal times (Kepler's second law).\n\nKinetic energy is **not** conserved when $I$ changes: $KE = \\frac{L^2}{2I}$ grows as $I$ shrinks, because internal forces do work. In a collision where something sticks to a rotating object, $L$ is conserved but KE is lost.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A spinning skater, seen from above. Angular momentum L = Iω stays fixed (no outside torque). Press play, then pull the arms in with the slider and watch the spin speed up. The kinetic energy goes up too: the skater's muscles do work pulling the arms in.",
+     "params": [
+      {
+       "id": "f0",
+       "label": "spin rate with arms fully out",
+       "min": 0.2,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "rev/s"
+      },
+      {
+       "id": "r",
+       "label": "arm position (mass distance from axis)",
+       "min": 0.2,
+       "max": 0.9,
+       "value": 0.9,
+       "step": 0.01,
+       "unit": "m"
+      }
+     ],
+     "defs": [
+      [
+       "Iout",
+       "1.2+6*0.81"
+      ],
+      [
+       "I",
+       "1.2+6*r^2"
+      ],
+      [
+       "f",
+       "Iout*f0/I"
+      ],
+      [
+       "w",
+       "2*pi*f"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.01,
+      "vars": [
+       {
+        "id": "ph",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "ph": "w"
+      }
+     },
+     "time": {
+      "max": 60,
+      "speed": 1,
+      "unit": "s"
+     },
+     "scene": {
+      "xmin": -1.2,
+      "xmax": 1.2,
+      "ymin": -1.2,
+      "ymax": 1.2,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.25",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "r*cos(ph)",
+        "y2": "r*sin(ph)",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "-r*cos(ph)",
+        "y2": "-r*sin(ph)",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "r*cos(ph)",
+        "y": "r*sin(ph)",
+        "r": "0.08",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "-r*cos(ph)",
+        "y": "-r*sin(ph)",
+        "r": "0.08",
+        "color": 3
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "moment of inertia I",
+       "expr": "I",
+       "unit": "kg m²",
+       "digits": 2
+      },
+      {
+       "label": "spin rate",
+       "expr": "f",
+       "unit": "rev/s",
+       "digits": 2
+      },
+      {
+       "label": "angular momentum L = Iω",
+       "expr": "I*w",
+       "unit": "kg m²/s",
+       "digits": 2
+      },
+      {
+       "label": "kinetic energy ½Iω²",
+       "expr": "0.5*I*w^2",
+       "unit": "J",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A turntable (I = 0.02 kg m²) spins at 3.0 rad/s. A 0.1 kg lump of putty is dropped onto it and sticks 0.2 m from the axis. What is the new ω, in rad/s?",
+     "answer": 2.5,
+     "tol": 0.01,
+     "hint": "The putty adds mr² = 0.1 × 0.2² = 0.004 kg m².",
+     "explain": "L = 0.02 × 3.0 = 0.06 kg m²/s. The new I is 0.024 kg m², so ω = 0.06/0.024 = 2.5 rad/s. Kinetic energy falls from 0.090 J to 0.075 J: the sticking is an inelastic collision."
+    }
+   ]
+  },
+  {
+   "heading": "6. Statics of rigid bodies",
+   "body": "A rigid body is in equilibrium when **both** hold:\n\n1. $\\sum \\vec F = 0$ (no acceleration of the centre of mass);\n2. $\\sum \\tau = 0$ about **any** point.\n\nChoose the pivot point for the torque equation cleverly: put it where unknown forces act, so they drop out.\n\n**Ladder against a smooth wall.** A uniform ladder (length $L$, weight $W$) leans at angle $\\theta$ to the floor. The wall pushes horizontally with $N_w$; the floor gives normal force $N_f$ and friction $f$.\n\n- Vertical: $N_f = W$. Horizontal: $f = N_w$.\n- Torques about the foot: $N_w L\\sin\\theta = W\\frac L2\\cos\\theta$, so $N_w = \\frac{W}{2\\tan\\theta}$.\n- No slipping needs $f \\le \\mu N_f$: $\\frac{1}{2\\tan\\theta} \\le \\mu$, so $$\\tan\\theta \\ge \\frac{1}{2\\mu}.$$"
+  }
+ ],
+ "traps": [
+  "Using the same tension on both sides of a pulley that has mass.",
+  "Forgetting the rotational KE of a rolling object.",
+  "Thinking static friction does work on a body that rolls without slipping.",
+  "Assuming kinetic energy is conserved when angular momentum is.",
+  "Taking torques about a point but forgetting forces that act there have zero torque only if they pass through it.",
+  "Using degrees in v = rω."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A 40 N force is applied at the end of a 0.25 m spanner, at 90° to it. Find the torque. What if the force is at 30° to the spanner?",
+   "solution": "10 N m; 5 N m.",
+   "steps": [
+    "τ = rF sin φ = 0.25 × 40 × sin 90° = 10 N m.",
+    "At 30°: 0.25 × 40 × sin 30° = 5 N m.",
+    "Only the perpendicular part of the force turns the spanner."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A solid cylinder rolls from rest down a 2.0 m slope at 30°. Find its speed at the bottom.",
+   "solution": "3.62 m/s",
+   "steps": [
+    "Height h = 2 sin 30° = 1.0 m.",
+    "v = √(2gh/(1 + ½)) = √(2 × 9.81 × 1/1.5) = √13.08.",
+    "v ≈ 3.62 m/s (a sliding block without friction would reach 4.43 m/s)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A uniform ladder rests against a smooth wall. The floor friction coefficient is 0.4. What is the smallest angle to the floor at which it stays?",
+   "solution": "About 51.3°",
+   "steps": [
+    "tan θ ≥ 1/(2μ) = 1/0.8 = 1.25.",
+    "θ ≥ arctan 1.25 ≈ 51.3°."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A uniform rod of length 1.2 m is pivoted at one end and released from horizontal. Find its angular acceleration at release and its angular speed when vertical.",
+   "solution": "α = 12.3 rad/s², ω = 4.95 rad/s",
+   "steps": [
+    "Torque of gravity about the pivot: mg(L/2).",
+    "I = mL²/3, so α = (mgL/2)/(mL²/3) = 3g/(2L) = 3 × 9.81/2.4 = 12.3 rad/s².",
+    "Energy: the centre falls L/2, so mgL/2 = ½(mL²/3)ω².",
+    "ω = √(3g/L) = √(24.5) ≈ 4.95 rad/s.",
+    "Interesting fact: the free end starts with acceleration αL = 1.5g, faster than free fall."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A ball (solid sphere) is hit so that it slides without spinning at speed v₀ on a floor with friction μ. Find its speed when it starts rolling without slipping.",
+   "solution": "v = 5v₀/7",
+   "steps": [
+    "Friction μmg slows the centre: v = v₀ − μgt.",
+    "Its torque spins the ball up: μmgR = (2/5)mR²α, so ω = (5μg/2R)t.",
+    "Rolling starts when v = Rω: v₀ − μgt = (5/2)μgt, so t = 2v₀/(7μg).",
+    "v = v₀ − 2v₀/7 = 5v₀/7, independent of μ.",
+    "Quick check: angular momentum about the contact point is conserved (friction acts there): mv₀R = mvR + (2/5)mR²(v/R) = (7/5)mvR."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the moment of inertia of a 2 kg hoop of radius 0.5 m about its centre?",
+   "a": "0.5 kg m²",
+   "hint": "I = mR²."
+  },
+  {
+   "level": "Core",
+   "q": "A flywheel (I = 4 kg m²) speeds up from rest to 30 rad/s in 6 s. What constant torque acts?",
+   "a": "20 N m",
+   "hint": "α = 5 rad/s²."
+  },
+  {
+   "level": "Core",
+   "q": "Which reaches the bottom of a slope first: a solid sphere or a solid cylinder?",
+   "a": "The solid sphere (k = 2/5 < 1/2)",
+   "hint": "Compare I/mR²."
+  },
+  {
+   "level": "Core",
+   "q": "A skater's moment of inertia goes from 4.0 to 1.6 kg m². She started at 2.0 rev/s. Final spin rate?",
+   "a": "5.0 rev/s",
+   "hint": "I₁ω₁ = I₂ω₂."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the moment of inertia of a uniform square plate (side a, mass m) about an axis through its centre, perpendicular to it.",
+   "a": "ma²/6 (perpendicular-axis theorem: two in-plane axes each give ma²/12)",
+   "hint": "Add I about two perpendicular in-plane axes."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For a solid cylinder, what is the steepest slope it can roll down without slipping if μs = 0.3?",
+   "a": "tan θ = 3μ = 0.9, so θ ≈ 42°",
+   "hint": "tan θ ≤ μ(1 + k)/k with k = 1/2."
+  }
+ ]
+}

@@ -1,0 +1,429 @@
+{
+ "unit": "BPE14",
+ "title": "Population ecology: growth, carrying capacity, predators and competition",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Use dN/dt = rN and its doubling time",
+  "Use the logistic equation and its maximum sustainable yield",
+  "Estimate N by mark–recapture and state its assumptions",
+  "Interpret type I, II and III survivorship curves",
+  "Explain predator–prey cycles and the balance point",
+  "Apply competitive exclusion and niche partitioning"
+ ],
+ "sections": [
+  {
+   "heading": "1. Exponential growth",
+   "body": "With plenty of food and space, each individual adds offspring at a steady per-capita rate. If $b$ is the birth rate and $d$ the death rate per individual per year, then $r = b - d$ and\n\n$$\\frac{dN}{dt} = rN \\quad\\Rightarrow\\quad N(t) = N_0e^{rt}.$$\n\nThe **doubling time** is $\\ln 2 / r \\approx 0.693/r$. With $r = 0.5$ per year, the population doubles every 1.4 years: 10 doublings (a thousandfold increase) take only 14 years.\n\nFor species that breed once a year it is easier to count by generations: $N_{t+1} = \\lambda N_t$, where $\\lambda$ is the finite growth rate and $r = \\ln\\lambda$.\n\nNo real population grows like this for long. Food, space, disease and predators eventually slow it."
+  },
+  {
+   "heading": "2. Logistic growth and carrying capacity",
+   "body": "The **carrying capacity** $K$ is the largest population the environment can support. The simplest model with a limit is the **logistic equation**:\n\n$$\\frac{dN}{dt} = rN\\left(1 - \\frac NK\\right).$$\n\n- When $N$ is small, growth is nearly exponential.\n- When $N = K$, growth stops.\n- The growth rate $rN(1 - N/K)$ is largest at $N = K/2$, where it equals $rK/4$.\n\nThe result is an S-shaped (sigmoid) curve.\n\n**Harvesting.** If we remove $H$ individuals per year, the population can stay steady only if $H \\le rK/4$, the **maximum sustainable yield** (MSY), reached by keeping the population at $K/2$. Take more and the population falls every year until it collapses. Real fisheries have collapsed this way, because $r$ and $K$ are uncertain and catches were set too close to the limit.\n\nEcologists call species with high $r$, many small offspring and boom-and-bust numbers **r-selected** (insects, weeds), and species near $K$ with few, well-cared-for offspring **K-selected** (elephants, whales).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Logistic growth with harvesting: dN/dt = rN(1 − N/K) − H. With no harvest the population levels off at the carrying capacity K. Try a harvest just below rK/4 and then just above it: above that line the population crashes to zero.",
+     "params": [
+      {
+       "id": "r",
+       "label": "growth rate r",
+       "min": 0.05,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "per year"
+      },
+      {
+       "id": "K",
+       "label": "carrying capacity K",
+       "min": 100,
+       "max": 2000,
+       "value": 1000,
+       "step": 50
+      },
+      {
+       "id": "N0",
+       "label": "starting population",
+       "min": 1,
+       "max": 2000,
+       "value": 20,
+       "step": 1
+      },
+      {
+       "id": "H",
+       "label": "harvest H",
+       "min": 0,
+       "max": 400,
+       "value": 0,
+       "step": 5,
+       "unit": "per year"
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.02,
+      "vars": [
+       {
+        "id": "N",
+        "init": "N0"
+       }
+      ],
+      "rate": {
+       "N": "if(N>0,r*N*(1-N/K)-H,0)"
+      }
+     },
+     "time": {
+      "max": 40,
+      "speed": 4,
+      "unit": "years"
+     },
+     "plots": [
+      {
+       "title": "population size",
+       "xmin": 0,
+       "xmax": 40,
+       "ymin": 0,
+       "ymax": 2000,
+       "xlabel": "years",
+       "ylabel": "N",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "max(N,0)",
+         "label": "N"
+        },
+        {
+         "kind": "function",
+         "y": "K",
+         "label": "K",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "K/2",
+         "label": "K/2 (fastest growth)",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "population now",
+       "expr": "max(N,0)",
+       "digits": 0
+      },
+      {
+       "label": "largest sustainable harvest rK/4",
+       "expr": "r*K/4",
+       "digits": 0
+      },
+      {
+       "label": "doubling time when small, ln 2/r",
+       "expr": "ln(2)/r",
+       "unit": "years",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A fish stock has r = 0.4 per year and K = 50 000. What is the maximum sustainable yield per year?",
+     "answer": 5000,
+     "tol": 0,
+     "hint": "rK/4.",
+     "explain": "0.4 × 50 000/4 = 5000 fish per year, taken from a stock held at 25 000."
+    }
+   ]
+  },
+  {
+   "heading": "3. Counting a population: mark and recapture",
+   "body": "You cannot count every fish in a lake. Instead:\n\n1. Catch $M$ animals, mark them harmlessly and release them.\n2. Later catch $C$ animals; $R$ of them are marked.\n3. If the marked fraction in the sample equals the marked fraction in the lake, $\\frac RC = \\frac MN$, so\n\n$$N \\approx \\frac{MC}{R}\\quad\\text{(Lincoln–Petersen).}$$\n\nIt assumes:\n\n- the population is **closed** (no births, deaths or migration between samples);\n- marks are not lost and do not affect survival or catchability;\n- marked animals mix fully with the rest;\n- every animal is equally likely to be caught.\n\nIf marked animals become trap-shy, $R$ is too small and $N$ is overestimated.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "80 lizards are marked. A second sample of 75 has 15 marked. Estimate the population.",
+     "answer": 400,
+     "tol": 0,
+     "hint": "MC/R.",
+     "explain": "80 × 75/15 = 400."
+    }
+   ]
+  },
+  {
+   "heading": "4. Life tables and survivorship",
+   "body": "A **life table** follows a group (cohort) born together and records how many are alive at each age, $l_x$ (often per 1000 born).\n\nPlotting $\\log l_x$ against age gives three classic shapes:\n\n| type | shape | who dies | examples |\n|---|---|---|---|\n| I | flat, then steep drop | mostly old | humans in rich countries, elephants |\n| II | straight line on a log scale | constant chance at every age | many birds, small mammals |\n| III | steep early drop, then flat | mostly very young | oysters, most fish, many plants |\n\nThe log scale matters: a straight line means the same **fraction** dies each year.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A frog lays 2000 eggs; about 2 survive to breed. Its survivorship curve is most likely",
+     "choices": [
+      "type III",
+      "type I",
+      "type II",
+      "a straight line on a normal scale"
+     ],
+     "answer": 0,
+     "explain": "Huge early mortality with a few long-lived survivors is type III."
+    }
+   ]
+  },
+  {
+   "heading": "5. Predators and prey",
+   "body": "Let $N$ be prey and $P$ predators. The **Lotka–Volterra** model:\n\n$$\\frac{dN}{dt} = rN - aNP,\\qquad \\frac{dP}{dt} = eaNP - mP.$$\n\n- Prey grow at rate $r$ and are eaten at a rate proportional to meetings, $aNP$.\n- A fraction $e$ of eaten prey turns into predator births; predators die at rate $m$.\n\nSetting both rates to zero gives the **balance point** $N^* = \\frac{m}{ea}$, $P^* = \\frac ra$. Notice the surprise: the prey level is set by the **predator's** numbers, and the predator level by the **prey's** growth rate.\n\nAway from the balance point the populations **cycle**: prey rise, predators follow, prey crash, predators crash, and again. Predator peaks lag about a quarter cycle behind prey peaks. Real examples include lynx and snowshoe hare fur records and many insect host–parasitoid systems, though real cycles also depend on food plants, weather and disease.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Predators and prey (Lotka–Volterra). Prey grow at rate r and are eaten at a rate a·N·P; a fraction e of what is eaten becomes new predators, which die at rate m. The two populations cycle, with predator peaks lagging behind prey peaks. On the right the same run is drawn as prey against predators: a closed loop around the balance point.",
+     "params": [
+      {
+       "id": "r",
+       "label": "prey growth r",
+       "min": 0.2,
+       "max": 2,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "a",
+       "label": "attack rate a",
+       "min": 0.002,
+       "max": 0.03,
+       "value": 0.01,
+       "step": 0.001
+      },
+      {
+       "id": "e",
+       "label": "conversion efficiency e",
+       "min": 0.05,
+       "max": 0.5,
+       "value": 0.2,
+       "step": 0.01
+      },
+      {
+       "id": "m",
+       "label": "predator death rate m",
+       "min": 0.1,
+       "max": 1.5,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "N0",
+       "label": "starting prey",
+       "min": 10,
+       "max": 800,
+       "value": 200,
+       "step": 10
+      },
+      {
+       "id": "P0",
+       "label": "starting predators",
+       "min": 5,
+       "max": 300,
+       "value": 50,
+       "step": 5
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.005,
+      "vars": [
+       {
+        "id": "N",
+        "init": "N0"
+       },
+       {
+        "id": "P",
+        "init": "P0"
+       }
+      ],
+      "rate": {
+       "N": "r*N-a*N*P",
+       "P": "e*a*N*P-m*P"
+      }
+     },
+     "time": {
+      "max": 60,
+      "speed": 4,
+      "unit": "years"
+     },
+     "plots": [
+      {
+       "title": "populations over time",
+       "xmin": 0,
+       "xmax": 60,
+       "ymin": 0,
+       "ymax": 800,
+       "xlabel": "years",
+       "ylabel": "number",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "N",
+         "label": "prey"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "P",
+         "label": "predators"
+        }
+       ]
+      },
+      {
+       "title": "phase plane",
+       "xmin": 0,
+       "xmax": 800,
+       "ymin": 0,
+       "ymax": 300,
+       "xlabel": "prey",
+       "ylabel": "predators",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "N",
+         "y": "P",
+         "label": "path"
+        },
+        {
+         "kind": "marker",
+         "x": "m/(e*a)",
+         "y": "r/a"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "balance point: prey N* = m/(ea)",
+       "expr": "m/(e*a)",
+       "digits": 0
+      },
+      {
+       "label": "balance point: predators P* = r/a",
+       "expr": "r/a",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the Lotka–Volterra model, farmers spray a pesticide that kills both prey and predators in proportion to their numbers. The model predicts that afterwards, on average,",
+     "choices": [
+      "prey become more common and predators less common",
+      "both become rarer",
+      "prey become rarer",
+      "nothing changes"
+     ],
+     "answer": 0,
+     "explain": "Extra deaths lower r for the prey and raise m for the predator, so N* = m/(ea) rises and P* = r/a falls (Volterra's principle). This is why spraying can make a pest outbreak worse."
+    }
+   ]
+  },
+  {
+   "heading": "6. Competition and niches",
+   "body": "Two species that use the same limited resource reduce each other's growth. **Gause's competitive exclusion principle**: two species with identical niches cannot coexist indefinitely; one wins.\n\nThey can coexist when they **partition** resources: different foods, times, heights in a tree or microhabitats. Each species then limits itself more than it limits the other.\n\nKey ideas:\n\n- **fundamental niche**: where a species could live without competitors;\n- **realised niche**: where it actually lives with them (smaller);\n- **character displacement**: where two species overlap, natural selection can make their beaks, jaws or sizes diverge, as seen in some Galápagos finches."
+  }
+ ],
+ "traps": [
+  "Saying growth is fastest at K: it is zero there and fastest at K/2.",
+  "Using N = MR/C instead of MC/R in mark–recapture.",
+  "Reading a survivorship curve on a normal scale as if it were logarithmic.",
+  "Thinking predators control prey only in one direction: each population drives the other.",
+  "Treating carrying capacity as fixed: it changes with seasons and habitat quality."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A bacterial culture doubles every 20 minutes. Starting with 1000 cells, how many after 2 hours?",
+   "solution": "64 000",
+   "steps": [
+    "2 hours = 6 doubling times.",
+    "1000 × 2⁶ = 64 000."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A population follows the logistic model with r = 0.5 per year and K = 1000. Find the growth rate when N = 200, 500 and 900.",
+   "solution": "80, 125 and 45 per year",
+   "steps": [
+    "N = 200: 0.5 × 200 × 0.8 = 80.",
+    "N = 500: 0.5 × 500 × 0.5 = 125 (the maximum, rK/4).",
+    "N = 900: 0.5 × 900 × 0.1 = 45."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In mark–recapture, 120 birds are ringed; a later sample of 100 has 8 ringed birds. Estimate N. If some ringed birds lost their rings, is the true N higher or lower?",
+   "solution": "1500; lower.",
+   "steps": [
+    "N ≈ 120 × 100/8 = 1500.",
+    "Lost rings make R look smaller than it should be.",
+    "A smaller R inflates MC/R, so the estimate is too high and the true N is lower."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In the predator–prey simulator with r = 1, a = 0.01, e = 0.2 and m = 0.5, find the balance point. What happens if you start exactly there?",
+   "solution": "N* = 250, P* = 100; the populations stay constant.",
+   "steps": [
+    "N* = m/(ea) = 0.5/(0.2 × 0.01) = 250.",
+    "P* = r/a = 1/0.01 = 100.",
+    "At that point both rates are zero, so nothing changes. Any other start gives a closed cycle around it."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A fish stock (r = 0.6 per year, K = 10 000) is harvested at a constant 1200 fish per year. Find the steady populations and say which one is stable.",
+   "solution": "N = 7236 (stable) and N = 2764 (unstable).",
+   "steps": [
+    "Steady state: 0.6N(1 − N/10 000) = 1200, so N² − 10 000N + 20 000 000 = 0.",
+    "N = 5000 ± √(25 000 000 − 20 000 000) = 5000 ± 2236.",
+    "Above 7236 the harvest exceeds growth, so N falls back; between the roots growth exceeds harvest, so N rises to 7236: it is stable.",
+    "Below 2764, harvest exceeds growth and the stock collapses: that root is a tipping point."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What does K stand for in the logistic equation?",
+   "a": "Carrying capacity",
+   "hint": "The ceiling."
+  },
+  {
+   "level": "Core",
+   "q": "Doubling time for r = 0.1 per year?",
+   "a": "About 6.9 years (ln 2/0.1)",
+   "hint": "0.693/r."
+  },
+  {
+   "level": "Core",
+   "q": "60 snails marked, later 50 caught with 5 marked. Estimate N.",
+   "a": "600",
+   "hint": "MC/R."
+  },
+  {
+   "level": "Core",
+   "q": "Which survivorship type fits a population where every age has the same chance of dying?",
+   "a": "Type II",
+   "hint": "A straight line on a log scale."
+  },
+  {
+   "level": "Advanced",
+   "q": "In Lotka–Volterra, what happens to the prey balance level N* if predators become better hunters (a doubles)?",
+   "a": "N* = m/(ea) halves",
+   "hint": "Look at the formula."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Why is fishing at exactly the maximum sustainable yield risky?",
+   "a": "At H = rK/4 the two steady states merge at K/2; any bad year or error in r or K pushes the stock below it and it collapses.",
+   "hint": "Look at the two roots as H rises."
+  }
+ ]
+}

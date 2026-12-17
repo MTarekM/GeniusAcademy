@@ -1,0 +1,430 @@
+{
+ "unit": "ICG30",
+ "title": "Computational geometry: cross products, segments, polygons and convex hulls",
+ "estimatedMinutes": 95,
+ "goals": [
+  "Compute dot and cross products and say what their signs mean",
+  "Decide whether two segments intersect, exactly, with integers",
+  "Find polygon areas with the shoelace formula and use Pick's theorem",
+  "Test point-in-polygon with ray casting",
+  "Implement Andrew's monotone chain convex hull",
+  "Avoid floating-point errors"
+ ],
+ "sections": [
+  {
+   "heading": "1. Vectors in code",
+   "body": "Store points as integer pairs whenever the input is integer. Two operations do almost everything:\n\n- **dot product** $\\vec u\\cdot\\vec v = u_xv_x + u_yv_y = |u||v|\\cos\\theta$: zero when perpendicular, positive when the angle is acute.\n- **cross product** (2D) $\\vec u\\times\\vec v = u_xv_y - u_yv_x = |u||v|\\sin\\theta$: zero when parallel, **positive when $\\vec v$ is counter-clockwise from $\\vec u$**.\n\n```python\ndef cross(o, a, b):\n    # (a - o) x (b - o)\n    return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])\n```\n\n$|\\text{cross}(A, B, C)|$ is twice the area of triangle $ABC$. With integer coordinates every result is an exact integer: no rounding at all.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The orientation test. cross = (B − A) × (C − A) = (bx − ax)(cy − ay) − (by − ay)(cx − ax). Positive: A → B → C turns left (counter-clockwise, green dot). Negative: right turn (red dot). Zero: the three points are on one line. Half its absolute value is the area of triangle ABC.",
+     "params": [
+      {
+       "id": "ax",
+       "label": "A x",
+       "min": -5,
+       "max": 5,
+       "value": -3,
+       "step": 0.5
+      },
+      {
+       "id": "ay",
+       "label": "A y",
+       "min": -5,
+       "max": 5,
+       "value": -2,
+       "step": 0.5
+      },
+      {
+       "id": "bx",
+       "label": "B x",
+       "min": -5,
+       "max": 5,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "by",
+       "label": "B y",
+       "min": -5,
+       "max": 5,
+       "value": -1,
+       "step": 0.5
+      },
+      {
+       "id": "cx",
+       "label": "C x",
+       "min": -5,
+       "max": 5,
+       "value": 0,
+       "step": 0.5
+      },
+      {
+       "id": "cy",
+       "label": "C y",
+       "min": -5,
+       "max": 5,
+       "value": 3,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "cr",
+       "(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)"
+      ]
+     ],
+     "scene": {
+      "xmin": -6,
+      "xmax": 6,
+      "ymin": -6,
+      "ymax": 6,
+      "axes": true,
+      "height": 300,
+      "items": [
+       {
+        "shape": "arrow",
+        "x": "ax",
+        "y": "ay",
+        "dx": "bx-ax",
+        "dy": "by-ay",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "bx",
+        "y": "by",
+        "dx": "cx-bx",
+        "dy": "cy-by",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "cx",
+        "y1": "cy",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "ax",
+        "y": "ay",
+        "r": "0.18",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "bx",
+        "y": "by",
+        "r": "0.18",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "cx",
+        "y": "cy",
+        "r": "0.3",
+        "color": 2,
+        "show": "cr>0"
+       },
+       {
+        "shape": "circle",
+        "x": "cx",
+        "y": "cy",
+        "r": "0.3",
+        "color": 3,
+        "show": "cr<0"
+       },
+       {
+        "shape": "circle",
+        "x": "cx",
+        "y": "cy",
+        "r": "0.3",
+        "color": 0,
+        "show": "cr==0"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "cross product",
+       "expr": "cr",
+       "digits": 2
+      },
+      {
+       "label": "area of triangle ABC",
+       "expr": "abs(cr)/2",
+       "digits": 2
+      },
+      {
+       "label": "turn (1 left, −1 right, 0 straight)",
+       "expr": "if(cr>0,1,if(cr<0,-1,0))",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Do two segments cross?",
+   "body": "Segments $AB$ and $CD$ **properly** intersect (cross at one interior point) exactly when\n\n- $C$ and $D$ are on opposite sides of line $AB$: $\\text{cross}(A,B,C)$ and $\\text{cross}(A,B,D)$ have opposite signs, and\n- $A$ and $B$ are on opposite sides of line $CD$.\n\nIf some cross product is **zero**, a point lies on the other line: check whether it lies **between** the endpoints (its coordinates are within the segment's bounding box). Forgetting these collinear and touching cases is the most common bug.\n\n```python\ndef on_seg(p, q, r):  # r collinear with p, q: is it on segment pq?\n    return min(p[0],q[0]) <= r[0] <= max(p[0],q[0]) and min(p[1],q[1]) <= r[1] <= max(p[1],q[1])\n\ndef intersect(a, b, c, d):\n    d1, d2 = cross(a,b,c), cross(a,b,d)\n    d3, d4 = cross(c,d,a), cross(c,d,b)\n    if d1*d2 < 0 and d3*d4 < 0: return True\n    return (d1 == 0 and on_seg(a,b,c)) or (d2 == 0 and on_seg(a,b,d)) or \\\n           (d3 == 0 and on_seg(c,d,a)) or (d4 == 0 and on_seg(c,d,b))\n```",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A = (0,0), B = (4,4), C = (0,4), D = (4,0). The four cross products are cross(A,B,C) = 16, cross(A,B,D) = −16, cross(C,D,A) = −16, cross(C,D,B) = 16. Do the segments intersect?",
+     "choices": [
+      "Yes, properly (at (2,2))",
+      "No",
+      "Only at an endpoint",
+      "They are collinear"
+     ],
+     "answer": 0,
+     "explain": "Both pairs have opposite signs, so the segments cross; the two diagonals of the square meet at (2, 2)."
+    }
+   ]
+  },
+  {
+   "heading": "3. Polygon area and lattice points",
+   "body": "**Shoelace formula** for a simple polygon with vertices $(x_1,y_1),\\dots,(x_n,y_n)$ in order:\n\n$$\\text{Area} = \\frac12\\left|\\sum_{i=1}^{n}(x_iy_{i+1} - x_{i+1}y_i)\\right|,\\quad (x_{n+1},y_{n+1}) = (x_1,y_1).$$\n\nThe sign of the sum (before the absolute value) tells the direction: positive for counter-clockwise order.\n\n**Pick's theorem** for a polygon whose vertices are lattice points: $$A = I + \\frac B2 - 1,$$ where $I$ is the number of lattice points strictly inside and $B$ the number on the boundary. An edge from $(x_1,y_1)$ to $(x_2,y_2)$ contains $\\gcd(|x_2 - x_1|, |y_2 - y_1|)$ lattice points if you count one endpoint. So $I$ follows from the area and $B$ without counting.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the polygon (0,0), (4,0), (4,3), (2,4), (1,3).",
+     "answer": 12,
+     "tol": 0,
+     "hint": "Sum xᵢyᵢ₊₁ − xᵢ₊₁yᵢ around the polygon.",
+     "explain": "Terms: 0, 12, 16 − 6 = 10, 6 − 4 = 2, 0 − 0 = 0. Sum 24, area 12."
+    },
+    {
+     "type": "check",
+     "q": "For the same polygon, B = 10 boundary lattice points. How many lattice points are strictly inside?",
+     "answer": 8,
+     "tol": 0,
+     "hint": "Pick: A = I + B/2 − 1.",
+     "explain": "12 = I + 5 − 1, so I = 8."
+    }
+   ]
+  },
+  {
+   "heading": "4. Is a point inside a polygon?",
+   "body": "**Ray casting:** shoot a ray from the point to the right and count how many edges it crosses. Odd means inside, even outside.\n\nTo avoid trouble when the ray passes exactly through a vertex, count an edge only if one endpoint is strictly above the point's $y$ and the other is at or below it (a half-open rule). Check separately whether the point lies **on** an edge (cross product zero and within the segment), because problems usually want that case reported apart.\n\nFor a **convex** polygon in counter-clockwise order there is an easier test: the point is inside if it is to the left of (or on) every edge, that is, every cross product is ≥ 0. With binary search on the angle this takes $O(\\log n)$ per query."
+  },
+  {
+   "heading": "5. Convex hull",
+   "body": "The **convex hull** is the smallest convex polygon containing all the points: picture a rubber band snapped around nails.\n\n**Andrew's monotone chain:**\n\n1. Sort points by $x$, then $y$.\n2. Build the **lower hull** left to right: before adding a point, pop the last point while the last two and the new one do not make a left turn.\n3. Build the **upper hull** the same way, right to left.\n4. Join them (dropping the repeated end points).\n\nSorting costs $O(n\\log n)$; each point is pushed and popped at most once per pass. Use `<= 0` to drop collinear points on edges, or `< 0` to keep them.\n\nOnce you have the hull, **rotating calipers** finds the farthest pair of points (the diameter) in $O(n)$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Andrew's monotone chain builds the lower hull of the points (0,0), (1,3), (2,1), (2,4), (3,2), (4,0), (4,3), already sorted by x. A point is popped whenever the last two hull points and the new one do not make a left turn (cross ≤ 0).",
+     "code": [
+      "P.sort()",
+      "lower = []",
+      "for p in P:",
+      "  while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:",
+      "    lower.pop()",
+      "  lower.append(p)",
+      "# same for the upper hull on reversed(P), then join"
+     ],
+     "steps": [
+      {
+       "line": 5,
+       "vars": {
+        "p": "(0,0)",
+        "lower": "[(0,0)]"
+       }
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(1,3)",
+        "lower": "[(0,0), (1,3)]"
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "p": "(2,1)",
+        "cross": -5
+       },
+       "note": "(0,0) → (1,3) → (2,1) turns right: pop (1,3)."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(2,1)",
+        "lower": "[(0,0), (2,1)]"
+       }
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(2,4)",
+        "lower": "[(0,0), (2,1), (2,4)]"
+       },
+       "note": "Left turn: keep."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "p": "(3,2)",
+        "cross": -3
+       },
+       "note": "(2,1) → (2,4) → (3,2) turns right: pop (2,4)."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(3,2)",
+        "lower": "[(0,0), (2,1), (3,2)]"
+       }
+      },
+      {
+       "line": 4,
+       "vars": {
+        "p": "(4,0)",
+        "cross": -3
+       },
+       "note": "Pop (3,2)."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "p": "(4,0)",
+        "cross": -4
+       },
+       "note": "(0,0) → (2,1) → (4,0) also turns right: pop (2,1)."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(4,0)",
+        "lower": "[(0,0), (4,0)]"
+       }
+      },
+      {
+       "line": 5,
+       "vars": {
+        "p": "(4,3)",
+        "lower": "[(0,0), (4,0), (4,3)]"
+       }
+      },
+      {
+       "line": 6,
+       "vars": {
+        "hull": "(0,0) (4,0) (4,3) (2,4) (1,3)"
+       },
+       "out": "hull of 5 points, area 12",
+       "note": "The upper pass adds (2,4) and (1,3). Each point is pushed and popped at most once per pass, so after sorting the work is O(n)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Precision",
+   "body": "Floating-point geometry fails in silly ways: $0.1 + 0.2 \\ne 0.3$. Rules that save contests:\n\n- Keep integer inputs as integers; cross and dot products stay exact. Watch overflow: coordinates up to $10^9$ give products near $10^{18}$, so use 64-bit integers.\n- Compare with a tolerance $\\varepsilon$ (like $10^{-9}$) only when you truly need real numbers, such as intersection points or angles.\n- Avoid `atan2`, square roots and division until the very end. Compare squared distances instead of distances.\n- Sort by angle with cross products (and a half-plane test), not with `atan2`, when exactness matters."
+  }
+ ],
+ "traps": [
+  "Ignoring collinear and touching cases in segment intersection.",
+  "Forgetting the absolute value (or the ½) in the shoelace formula.",
+  "Mixing up the sign convention: positive cross means counter-clockwise.",
+  "Overflow when multiplying coordinates of size 10⁹ in 32-bit integers.",
+  "Keeping or dropping collinear hull points inconsistently with what the problem asks.",
+  "Using floating-point equality tests."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Is the turn (1,1) → (4,2) → (2,5) left or right?",
+   "solution": "Left (cross = 11)",
+   "steps": [
+    "B − A = (3, 1), C − A = (1, 4).",
+    "cross = 3 × 4 − 1 × 1 = 11 > 0.",
+    "Positive means a left (counter-clockwise) turn; the triangle's area is 5.5."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Do segments (0,0)–(2,2) and (3,3)–(5,5) intersect?",
+   "solution": "No",
+   "steps": [
+    "All four cross products are 0: the segments are collinear.",
+    "Then check overlap: (3,3) and (5,5) are not within the box of (0,0)–(2,2), and vice versa.",
+    "They lie on the same line but do not touch."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A triangle has vertices (0,0), (6,0), (0,4). Find its area, B and I.",
+   "solution": "Area 12, B = 12, I = 7",
+   "steps": [
+    "Area = ½ × 6 × 4 = 12.",
+    "Boundary: gcd(6,0) = 6, gcd(0,4) = 4, gcd(6,4) = 2, so B = 12.",
+    "Pick: 12 = I + 6 − 1, so I = 7."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Why does the monotone chain run in O(n) after sorting?",
+   "solution": "Each point is pushed once and popped at most once per pass.",
+   "steps": [
+    "The while loop pops points; a popped point never returns in that pass.",
+    "So the total number of pops is at most n.",
+    "Total work per pass: n pushes + at most n pops = O(n)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Given n points, find the largest area triangle with vertices among them. Sketch an efficient method.",
+   "solution": "The best triangle has its vertices on the convex hull; build the hull, then use rotating pointers for O(h²) or better.",
+   "steps": [
+    "If a vertex were inside the hull, moving it to a hull vertex farther from the opposite side would increase the area.",
+    "So build the hull: O(n log n), h points.",
+    "For each pair (i, j) on the hull, the best third vertex moves monotonically as j advances, so two pointers give O(h²).",
+    "Linear-time methods exist but O(h²) usually suffices."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What does a zero cross product of two vectors mean?",
+   "a": "They are parallel (or one is zero): the points are collinear",
+   "hint": "sin θ = 0."
+  },
+  {
+   "level": "Core",
+   "q": "Area of the quadrilateral (0,0), (5,0), (5,2), (0,3)?",
+   "a": "12.5",
+   "hint": "Shoelace: 0 + 10 + 15 − 0 + 0 = 25."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points lie on the segment from (0,0) to (12,8), endpoints included?",
+   "a": "5 (gcd(12, 8) + 1)",
+   "hint": "gcd counts the steps."
+  },
+  {
+   "level": "Core",
+   "q": "In ray casting, the ray crosses the polygon boundary 3 times. Inside or outside?",
+   "a": "Inside (odd)",
+   "hint": "Parity."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why use 64-bit integers for cross products with coordinates up to 10⁹?",
+   "a": "Products reach about 4 × 10¹⁸, beyond 32-bit range (about 2 × 10⁹)",
+   "hint": "Multiply two differences up to 2 × 10⁹."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How can you find the two farthest points among n points in O(n log n)?",
+   "a": "Build the convex hull, then use rotating calipers over antipodal pairs",
+   "hint": "The farthest pair lies on the hull."
+  }
+ ]
+}
