@@ -181,3 +181,70 @@ q("OFF-IPHO-1996-T3",
    "MmR⁴/(ML³) = 0.357 m, so h = +0.36 m at φ = 0, 180° and −0.18 m at φ = 90°; difference 0.54 m."],
   "Two bulges, so two high tides a day as the Earth turns ✓. The size, about half a metre, matches open-ocean tides; coasts amplify them.",
   "Thinking there is only one bulge, toward the Moon. The far side is pulled less than the Earth's centre, so it is 'left behind' and bulges too.")
+
+q("OFF-IPHO-1997-T1",
+  "Five short scaling questions.\n"
+  "(a) A mass hangs on a spring and oscillates at frequency f. The spring is cut in half and the same mass hung on one half. New frequency?\n"
+  "(b) In a muonic atom a muon (207 times the electron's mass, same charge) replaces the electron of hydrogen. Using the Bohr model with a fixed proton, find the ground-state radius (hydrogen: 53 pm).\n"
+  "(c) The Earth's mean temperature is 288 K. Estimate it if the Earth's orbit radius were 1% smaller (same albedo and emissivity).\n"
+  "(d) Dry air (mean molar mass 28.8 g/mol) has density 1.22 kg/m³ at 288 K and 1 atm. Find the density of air at the same temperature and pressure in which 2% of the molecules are water (18 g/mol).\n"
+  "(e) A model helicopter is an exact half-size copy of a real one. What fraction of the real one's power does it need to hover?",
+  "(a) √2 f ≈ 1.41f; (b) 53/207 ≈ 0.26 pm; (c) about 289.4 K (1.4 K warmer); (d) 1.21 kg/m³ (moist air is lighter); (e) (1/2)^(7/2) ≈ 0.088 of the power.",
+  "Each question is 'how does one quantity depend on another?'. Find the power law first (f ∝ √k, r ∝ 1/m, T ∝ R^(−1/2), P ∝ L^(7/2)); the numbers then follow in one line.",
+  ["(a) Half a spring stretches half as much under the same force, so k doubles. f ∝ √k, so f′ = √2 f.",
+   "(b) Bohr: mvr = ħ and mv²/r = ke²/r² give r = ħ²/(mke²) ∝ 1/m. So r = 53 pm/207 ≈ 0.26 pm.",
+   "(c) Absorbed sunlight ∝ 1/R² (R = orbit radius); emitted heat ∝ T⁴. Balance: T⁴ ∝ 1/R², so T ∝ R^(−1/2). Then T′ = 288/√0.99 ≈ 289.4 K.",
+   "(d) At equal p and T, equal volumes hold equal numbers of molecules, so density ∝ mean molar mass: 0.98 × 28.8 + 0.02 × 18 = 28.58 g/mol. ρ = 1.22 × 28.58/28.8 ≈ 1.21 kg/m³.",
+   "(e) The rotor pushes air down at speed v through area A: thrust = ρAv² = weight W, so v = √(W/(ρA)). Power ≈ Wv. With size L: W ∝ L³, A ∝ L², v ∝ L^(1/2), so P ∝ L^(7/2). Half size: 0.5^3.5 ≈ 0.088."],
+  "Each answer has the expected direction: stiffer spring faster, heavier particle closer, nearer the Sun warmer, water vapour lighter than air, small helicopters relatively cheap to fly ✓.",
+  "(d) Thinking humid air is heavier because water is 'heavy'. A water molecule (18) is lighter than the nitrogen and oxygen molecules (28, 32) it replaces.")
+
+q("OFF-IPHO-1997-T2",
+  "(a) For nuclei with mass number A above 100, the binding energy per nucleon is roughly B/A = 9.6 − 0.0080A MeV. The helium-4 nucleus has binding energy 25.0 MeV. "
+  "From what A on is alpha decay energetically possible?\n"
+  "(b) For the isobars with A = 128, the Z-dependent part X of the atom's mass energy (in MeV; larger X means a heavier atom, up to a constant) is: "
+  "Sb (Z = 51) 496.59, Te (52) 491.19, I (53) 491.06, Xe (54) 489.16, Cs (55) 492.54. "
+  "Including the neutron–proton mass difference (1.30 MeV) and the electron mass (0.51 MeV), decide which of ¹²⁸I, ¹²⁸Xe and ¹²⁸Cs can undergo β⁻ decay, β⁺ decay, electron capture and double β⁻ decay.",
+  "(a) A > 211; (b) ¹²⁸I: β⁻ yes and double β⁻ yes (just), others no; ¹²⁸Xe: none (stable); ¹²⁸Cs: β⁺ yes and electron capture yes, others no.",
+  "A decay can happen only if the starting atom is heavier than everything it turns into. So compare masses (binding energies) before and after.",
+  ["(a) B(A) = A(9.6 − 0.008A). Alpha decay A → (A − 4) + α is possible if B(A − 4) + B(He) > B(A).",
+   "B(A) − B(A − 4) = 4 × 9.6 − 0.008(8A − 16) = 38.4 − 0.064A + 0.128. The condition 38.53 − 0.064A < 25.0 gives A > 211.",
+   "(b) Atomic mass energy (MeV, up to a constant): M(Z) = X(Z) − 0.79Z, since turning a neutron into a proton plus an electron saves 1.30 − 0.51 = 0.79 MeV.",
+   "β⁻ (Z → Z + 1) needs M(Z) > M(Z + 1), i.e. X(Z) − X(Z + 1) > −0.79. β⁺ (Z → Z − 1, two extra electron masses) needs X(Z) − X(Z − 1) > 1.81. Electron capture needs X(Z) − X(Z − 1) > 0.79. Double β⁻ needs X(Z) − X(Z + 2) > −1.58.",
+   "¹²⁸I: β⁻ to Xe: 491.06 − 489.16 = 1.90 > −0.79 ✓. β⁺ or capture to Te: 491.06 − 491.19 = −0.13, too small ✗. Double β⁻ to Cs: 491.06 − 492.54 = −1.48 > −1.58 ✓.",
+   "¹²⁸Xe: to Cs: −3.38 ✗; to I: −1.90 ✗; double β⁻ would go to Ba, beyond Cs, which is even heavier ✗. Stable.",
+   "¹²⁸Cs: β⁺ to Xe: 492.54 − 489.16 = 3.38 > 1.81 ✓, electron capture ✓; β⁻ to Ba ✗ (Ba lies further up the valley)."],
+  "Xe-128 has the smallest X, so it sits at the bottom of the 'valley of stability' for A = 128, and its neighbours decay toward it ✓. Real I-128 does decay by β⁻ to Xe-128, and real Cs-128 by β⁺/capture to Xe-128.",
+  "Forgetting the electron masses. With atomic masses, β⁺ needs 2 × 0.51 MeV extra, which is why electron capture can happen when β⁺ cannot.")
+
+q("OFF-IPHO-1999-T1",
+  "Our version. A vertical cylinder (cross-section 100 cm²) holds a diatomic ideal gas (γ = 1.4) under a sliding plate of mass 10 kg; outside pressure 101.3 kPa, g = 9.8 m/s². "
+  "At first the gas is at 20 °C and the plate is 20.0 cm above the bottom. A laser (wavelength 514 nm) shines into the gas for 10 s; the gas absorbs all its light and the plate rises 3.0 cm.\n"
+  "(a) Find the gas pressure and the final temperature.\n(b) Find the work done by the gas and the heat absorbed.\n(c) Find the laser power and the number of photons per second.\n"
+  "(d) What fraction of the absorbed energy ended up lifting the plate?\n(e) The cylinder is then quickly turned so its axis is horizontal (no heat exchange). Find the new temperature and gas length.",
+  "(a) 111.1 kPa, 337 K (64 °C); (b) W = 33.3 J, Q = 117 J; (c) 11.7 W, 3.0 × 10¹⁹ photons per second; (d) 2.94 J, about 2.5%; (e) about 328 K (55 °C), length 24.6 cm.",
+  "The plate keeps the pressure fixed while the laser heats the gas, so the heating is at constant pressure: volume ∝ temperature, and the heat is γ/(γ − 1) times the work.",
+  ["(a) Pressure = outside pressure + plate weight/area = 101300 + 98/0.01 = 111.1 kPa, the same before and after.",
+   "At constant pressure V ∝ T: T2 = 293.15 × 23/20 = 337.1 K.",
+   "(b) W = pΔV = 111100 × 0.01 × 0.03 = 33.3 J. Heat at constant pressure Q = nCpΔT and W = nRΔT, with Cp/R = γ/(γ − 1) = 3.5, so Q = 3.5W = 116.7 J.",
+   "(c) Power = 116.7 J/10 s = 11.7 W. One photon carries hc/λ = 3.87 × 10⁻¹⁹ J, so about 3.0 × 10¹⁹ photons per second.",
+   "(d) The plate gains mgΔh = 10 × 9.8 × 0.03 = 2.94 J, which is 2.5% of 117 J. The rest heats the gas or pushes back the atmosphere.",
+   "(e) With the axis horizontal, the plate's weight no longer presses on the gas, so the pressure falls to 101.3 kPa adiabatically: T3 = T2(p0/p2)^((γ − 1)/γ) = 337.1 × (101.3/111.1)^0.286 ≈ 328 K.",
+   "The volume grows as V3 = V2(p2/p0)^(1/γ), so the length goes from 23.0 cm to 24.6 cm."],
+  "Energy check: n = pV/(RT) = 0.0912 mol and nCpΔT = 0.0912 × 29.1 × 44 ≈ 117 J ✓.",
+  "Using Q = nCvΔT. The gas also does work pushing the plate up, so at constant pressure the heat needed is nCpΔT.")
+
+q("OFF-IPHO-1999-T2",
+  "A very long thin wire bent into a 'V' carries current I. Each leg makes angle α with the V's line of symmetry. P is a point on that line at distance d from the vertex.\n"
+  "(a) Using the Biot–Savart law, find the magnetic field at P when P lies outside the V (on the far side of the vertex).\n"
+  "(b) Find the field when P lies inside the V, at the same distance d.\n"
+  "(c) A small compass needle (magnetic moment μ, moment of inertia J) placed at P oscillates about its equilibrium. Find the period of small oscillations.",
+  "(a) B = μ0I tan(α/2)/(2πd); (b) B = μ0I cot(α/2)/(2πd); (c) T = 2π√(J/(μB)).",
+  "A half-infinite straight wire gives a field μ0I(cos θ1 − cos θ2)/(4πr), where r is the perpendicular distance. The two legs of the V give equal fields in the same direction, so just double one leg.",
+  ["Both legs' fields at P point the same way (perpendicular to the plane of the V), by symmetry, so B = 2 × (one leg).",
+   "(a) The perpendicular distance from P to a leg's line is r = d sin α. Seen from P, the leg runs from the vertex, where the angle to the wire's direction is π − α, out to infinity, where it is π.",
+   "One leg: B1 = μ0I(1 − cos α)/(4πd sin α) = μ0I tan(α/2)/(4πd), using (1 − cos α)/sin α = tan(α/2). Total μ0I tan(α/2)/(2πd).",
+   "(b) Inside the V the angle at the vertex is α instead of π − α: B1 = μ0I(1 + cos α)/(4πd sin α) = μ0I cot(α/2)/(4πd); total μ0I cot(α/2)/(2πd).",
+   "(c) Torque on the needle: −μB sin β ≈ −μBβ for small angle β. So Jβ″ = −μBβ, simple harmonic motion with ω = √(μB/J) and T = 2π√(J/(μB))."],
+  "At α = 90° the V is a straight infinite wire and both answers become μ0I/(2πd) ✓. For a narrow V (small α) the outside field tends to 0 (the two legs' currents nearly cancel) and the inside field grows large ✓.",
+  "Using the infinite-wire formula μ0I/(2πr) for each leg. Each leg ends at the vertex, so it gives only part of that field.")
