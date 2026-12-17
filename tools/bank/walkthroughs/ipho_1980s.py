@@ -119,3 +119,96 @@ q("OFF-IPHO-1986-T3",
    "(c) A light mass between two heavy ones sees the heavy ones as almost still, with two springs pulling: ω′ ≈ √(2k/m′), much larger than 2ω0. These modes form their own high band, separated from the low band by a gap where no wave can travel."],
   "For N = 3 the chain formula gives 2ω0 sin 0 = 0, 2ω0 sin 30° = ω0 and 2ω0 sin 60° = √3ω0, matching (a) ✓.",
   "Forgetting the ω = 0 mode. With free ends the whole chain can slide without any spring being stretched.")
+
+q("OFF-IPHO-1987-T2",
+  "Our version of the first two parts. Electrons accelerated through 3.0 kV are sent into a doughnut-shaped (toroidal) tube of mean radius R = 50 mm, along the tube, as a narrow beam that spreads by a tiny angle. "
+  "Electron mass 9.11 × 10⁻³¹ kg, charge 1.60 × 10⁻¹⁹ C.\n"
+  "(a) A magnetic field B along the tube's direction makes the electrons spiral. The beam spreads and refocuses again and again; it must come to a focus four times per trip around the ring. Find B.\n"
+  "(b) Instead, a field B1 at right angles to the ring's plane is used to keep the electrons on the circle of radius R. Find B1.",
+  "(a) B = (4/R)√(2mV0/e) ≈ 1.48 × 10⁻² T; (b) B1 = (1/R)√(2mV0/e) ≈ 3.7 × 10⁻³ T, a quarter of B.",
+  "In a field, an electron circles across the field in a time 2πm/(eB) that does not depend on its sideways speed. So all slightly tilted electrons return to the beam's axis together: the beam refocuses once per turn.",
+  ["Speed: ½mv0² = eV0, so mv0 = √(2meV0) ≈ 2.96 × 10⁻²³ kg·m/s.",
+   "(a) The sideways motion repeats every T = 2πm/(eB); during it the electron moves along the field by b = v0T (the tilt is tiny, so the forward speed is ≈ v0).",
+   "Four foci per trip means b = 2πR/4 = πR/2. So 2πmv0/(eB) = πR/2, giving B = 4mv0/(eR) = (4/R)√(2mV0/e) ≈ 0.0148 T.",
+   "(b) For a circle of radius R: mv0²/R = ev0B1, so B1 = mv0/(eR) = (1/R)√(2mV0/e) ≈ 3.7 × 10⁻³ T."],
+  "Ratio B/B1 = 4 exactly: the focusing field makes the electrons circle four times as fast as the ring's own circle ✓.",
+  "Thinking the spiral's radius matters for focusing. The return time is the same for every spiral radius, which is exactly why it focuses.")
+
+q("OFF-IPHO-1987-T3",
+  "An endless chain of identical cells: each cell has an inductor L in the line and a capacitor C from the line to ground, the cells repeating at spacing A. "
+  "A wave travels along it so that the capacitor voltages are Vn = V0 sin(ωt + nφ): each cell lags its neighbour by the same phase φ.\n"
+  "(a) Find φ in terms of ω, L and C. For which frequencies can such a wave exist?\n(b) How fast does the wave move along the chain?\n(c) What happens at low frequency?\n(d) Is energy conserved, and what mechanical system does this resemble?",
+  "(a) ω²LC = 4 sin²(φ/2), so φ = 2 arcsin(ω√(LC)/2), possible only for ω ≤ 2/√(LC); (b) v = ωA/φ; (c) for ω√(LC) ≪ 1, v → A/√(LC), the same for all low frequencies; "
+  "(d) yes, W = ½Σ(CVn² + LIn²); it is the electrical twin of a chain of masses and springs (L like mass, 1/C like stiffness).",
+  "Each capacitor's charge changes by the difference between the currents flowing in and out; each inductor's current changes by the difference of the neighbouring voltages. Combining them gives the same equation as balls joined by springs.",
+  ["Kirchhoff: C dVn/dt = I(n) − I(n+1), and L dI(n)/dt = V(n−1) − V(n).",
+   "Combining: LC d²Vn/dt² = V(n+1) − 2Vn + V(n−1).",
+   "Put Vn = V0 sin(ωt + nφ): the right side becomes V0 sin(ωt + nφ) × (2cos φ − 2) = −4 sin²(φ/2) × Vn, and the left side is −ω²LC × Vn.",
+   "(a) So ω²LC = 4 sin²(φ/2). Since sin² ≤ 1, waves exist only for ω ≤ 2/√(LC); above that the chain cannot carry a wave (it is a low-pass filter).",
+   "(b) A given phase moves by one cell (distance A) in time φ/ω, so v = ωA/φ = ωA/(2 arcsin(ω√(LC)/2)).",
+   "(c) For small ω, arcsin x ≈ x, so v → A/√(LC): all low frequencies travel at the same speed, so a slow signal keeps its shape.",
+   "(d) No resistors, so no loss: the energy stored in capacitors and inductors, ½Σ(CVn² + LIn²), stays constant, like kinetic plus spring energy in a mass–spring chain."],
+  "At the top frequency ω = 2/√(LC), φ = π: neighbours swing exactly opposite, just like the highest mode of a mass–spring chain ✓.",
+  "Expecting every frequency to pass. A chain of cells has a cut-off frequency, unlike a smooth cable.")
+
+q("OFF-IPHO-1988-T2",
+  "Our version. A wheel of mass 0.40 kg (a uniform disc of radius R = 6.1 cm) has a thin axle of radius r = 3.0 mm. Two strings wound on the axle hold it up, and it is released so that it spins down as the strings unwind (a 'yo-yo'), "
+  "falling 0.50 m. g = 9.81 m/s².\n"
+  "(a) Find its spin rate at the bottom and split its energy into falling motion and spinning.\n(b) Find the tension in each string while it falls.\n"
+  "(c) At the bottom the wheel swings around the strings' ends and climbs back up. If the two strings together can hold at most 20 N, what is the longest drop allowed?",
+  "(a) ω ≈ 72.4 rad/s; of the 1.962 J released, only about 0.009 J is in falling motion and about 1.953 J in spin; (b) about 1.95 N per string (almost half the weight); (c) about 1.28 m.",
+  "The wheel rolls down its strings: each instant it turns about the point where the strings leave the axle, so its centre moves only ωr while the rim spins fast.",
+  ["Moment of inertia about the contact line: I_A = M(r² + R²/2) ≈ 7.49 × 10⁻⁴ kg·m².",
+   "(a) Energy: Mgs = ½I_Aω², so ω = √(2Mgs/I_A) ≈ 72.4 rad/s. Falling energy ½M(ωr)² ≈ 0.009 J; spinning ½(½MR²)ω² ≈ 1.953 J.",
+   "(b) The centre's acceleration is a = g r²/(r² + R²/2), tiny. Then 2T = M(g − a), so T ≈ 1.95 N per string.",
+   "(c) At the bottom the centre swings round a circle of radius r at speed ωr, so the strings must give Mg + Mω²r in total.",
+   "With ω² = 2Mgs/I_A: Mg + 2M²gsr/I_A ≤ 20 N gives s ≤ (20 − Mg)I_A/(2M²gr) ≈ 1.28 m."],
+  "Energy shares: 0.009 + 1.953 = 1.962 J = Mgs ✓. The tiny axle makes nearly all the energy go into spin.",
+  "Using the disc's own moment of inertia ½MR² in the energy. The wheel turns about the string's contact line, which adds Mr² (small here, but needed).")
+
+q("OFF-IPHO-1989-T1",
+  "Two liquids A and B that do not mix are poured into a vessel kept at outside pressure p0: 100 g of A at the bottom and 100 g of B above it, with a thin layer of a non-evaporating liquid on top of B "
+  "so that nothing evaporates from the top surface. Their vapour pressures follow ln(p/p0) = α/T + β (T in kelvin). Measured values of p/p0: "
+  "A: 1.476 at 90 °C and 0.284 at 40 °C; B: 0.6918 at 90 °C and 0.0728 at 40 °C. One mole of A is 8 times heavier than one mole of B. The vessel is heated slowly.\n"
+  "(a) Find each liquid's own boiling point at p0.\n"
+  "(b) At what temperature does boiling start, and where?\n"
+  "(c) What is the mass ratio of A to B in the escaping vapour, how much of each is left when that boiling stops, and at what temperature does boiling start again?",
+  "(a) A boils at about 77 °C, B at about 100 °C; (b) at about 67 °C, at the boundary between A and B; (c) the vapour carries A and B in mass ratio about 22 : 1, so all 100 g of A leaves with about 4.5 g of B, "
+  "leaving about 95.5 g of B, which then boils at about 100 °C.",
+  "A bubble at the boundary between two liquids contains both vapours, so it can grow as soon as their pressures together reach p0, before either liquid reaches its own boiling point.",
+  ["(a) From two data points: α = ln(p1/p2)/(1/T1 − 1/T2) and β = ln(p1/p0) − α/T1. A: α ≈ −3748 K, β ≈ 10.71; B: α ≈ −5121 K, β ≈ 13.73.",
+   "A liquid boils when p = p0, i.e. ln 1 = 0 = α/T + β, so T = −α/β: A ≈ 350 K (77 °C), B ≈ 373 K (100 °C).",
+   "(b) Inside A or inside B, a bubble holds only one vapour and needs that liquid's own boiling point. At the boundary it holds both, so it grows once pA + pB = p0.",
+   "Solving pA(T) + pB(T) = p0 numerically gives T ≈ 340 K (67 °C), with pA ≈ 0.734p0 and pB ≈ 0.266p0.",
+   "(c) In the vapour, the moles are in the ratio of the partial pressures, so the masses are in ratio (pA/pB) × (μA/μB) ≈ 2.76 × 8 ≈ 22.",
+   "So while 100 g of A boils away at 67 °C, only 100/22 ≈ 4.5 g of B goes with it. Then only B is left (95.5 g), and it must be heated to its own boiling point, 100 °C."],
+  "At 67 °C, both pressures are below p0 on their own (0.73p0 and 0.27p0), but they add to p0 ✓. This 'boiling below both boiling points' is how steam distillation works.",
+  "Thinking nothing can boil until the lower boiling point (77 °C) is reached. At the boundary the two vapour pressures add.")
+
+q("OFF-IPHO-1989-T2",
+  "Three point masses m1, m2, m3 attract each other by gravity only. Find all ways they can keep fixed distances from each other while the whole group turns at a steady rate ω about an axis through its centre of mass, "
+  "perpendicular to the plane they lie in. Give ω in terms of the distances and the total mass M.",
+  "They must form an equilateral triangle of side a (any masses), turning at ω = √(GM/a³), i.e. a³ω² = GM.",
+  "For a rigid turning, every mass needs exactly the pull toward the centre of mass that its circle requires, mω²r, and no sideways pull. Gravity from two other masses must supply exactly that.",
+  ["Put the centre of mass at the origin. Mass i needs the force −miω²ri.",
+   "The gravity on m1 is Gm1[m2(r2 − r1)/a12³ + m3(r3 − r1)/a13³].",
+   "Use the centre of mass, m1r1 + m2r2 + m3r3 = 0, to write r2 and r3 in terms of r1 and one other vector. Matching the force to −m1ω²r1 needs both pieces to fit, which forces Gm2/a12³ = Gm3/a13³ … and in the end GM/a12³ = GM/a13³ = ω².",
+   "Doing the same for each mass gives a12 = a13 = a23 = a and ω² = GM/a³.",
+   "So only the equilateral triangle works (for three masses not in a line), with a³ω² = G(m1 + m2 + m3): Kepler's third law with the total mass."],
+  "With m3 → 0 this becomes two bodies orbiting at distance a with ω² = G(m1 + m2)/a³, the usual Kepler law, and the tiny third mass sits at a Lagrange point (L4 or L5) ✓.",
+  "Expecting the heavy mass to sit at the centre. Every mass circles the common centre of mass, and the triangle stays equilateral whatever the masses.")
+
+q("OFF-IPHO-1989-T3",
+  "Electrons in an electron microscope are accelerated from rest through 511 kV and steered by magnetic coils carrying currents i1, i2, …. We want to replace the electrons by protons accelerated through the same voltage "
+  "(proton mass = 1836 electron masses; the electron's rest energy is 511 keV).\n"
+  "(a) How must the coil currents be changed so that the protons follow exactly the same paths?\n(b) How does the resolving power change?",
+  "(a) Every current must be multiplied by about −35 (35 times larger and reversed, since the proton's charge is opposite); (b) the proton microscope resolves about 35 times finer details, because the protons' wavelength is 35 times shorter.",
+  "A magnetic force never changes a particle's speed, only its direction, and the path's curvature is eB/p. Same path means the same B/p (with the sign of the charge).",
+  ["Magnetic force is perpendicular to the velocity, so the momentum's size p stays constant; the path bends with curvature eB/p at each point.",
+   "Same paths for protons need B′/p′ = −B/p everywhere (the minus because the charge is opposite). The field is proportional to the coil currents, so i′ = −(p′/p) i.",
+   "Electron: kinetic energy 511 keV equals its rest energy, so its total energy is 2E0 and pc = √((2E0)² − E0²) = √3 E0.",
+   "Proton: total energy Ep + E0 (with Ep = 1836E0), so p′c = √((Ep + E0)² − Ep²) = √(2EpE0 + E0²).",
+   "Ratio: p′/p = √((2 × 1836 + 1)/3) ≈ 35.0. So currents ×(−35).",
+   "(b) Resolution is limited by the de Broglie wavelength λ = h/p; protons have 35 times the momentum, so their wavelength is 35 times shorter."],
+  "The electron here is relativistic (speed 0.87c), the proton is not (speed about 0.033c), which is why the ratio is √(1224) and not simply √1836 ✓.",
+  "Using p = √(2mE) for the electron. At 511 keV the electron is relativistic, and that formula would give the wrong ratio (about 43 instead of 35).")
