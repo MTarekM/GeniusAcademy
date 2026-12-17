@@ -1,0 +1,396 @@
+{
+ "unit": "MIT14",
+ "title": "Complex and barycentric coordinates",
+ "estimatedMinutes": 175,
+ "goals": [
+  "Rotate a point about another point and recognise an equilateral triangle using $\\omega = e^{2\\pi i/3}$",
+  "On the unit circle, use $\\overline{a} = \\frac{1}{a}$ and the formulas for the orthocentre $h = a + b + c$, the foot of a perpendicular and the intersection of two chords",
+  "Test three points for collinearity and four for concyclicity with complex ratios",
+  "Write points in barycentric coordinates, including the incentre $(a : b : c)$ and cevian points $(u : v : w)$",
+  "Compute lengths with the formula $PQ^{2} = -a^{2}yz - b^{2}zx - c^{2}xy$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: complex numbers in the form $x + yi$ and in polar form $re^{i\\theta}$, the conjugate $\\overline{z}$ with $z\\overline{z} = |z|^{2}$, the area of a triangle, determinants of $3 \\times 3$ matrices, and the classical centres of a triangle (centroid, incentre, circumcentre, orthocentre). From the last unit you need the habit of naming points and writing every step so a reader can check it.\n\nWhy coordinates at olympiad level? Synthetic proofs are elegant but you can get stuck for an hour looking for the right auxiliary line. A coordinate method is a guaranteed road: set up the points, compute, simplify. The art is choosing coordinates so the computation stays short. A bad choice gives three pages of algebra; a good choice gives five lines.\n\nTwo systems dominate. Complex numbers treat the plane as $\\mathbb{C}$: a point is one number, and multiplying by $e^{i\\theta}$ rotates. They shine when the problem has a circle (put it as the unit circle), rotations, squares or equilateral triangles. Barycentric coordinates describe a point by three weights on the vertices of a reference triangle. They shine for triangle centres, cevians, ratios along sides and concurrency.\n\nA first taste of each. Complex: rotating $3 + i$ by $90°$ about the point $1$ means $1 + i\\big((3 + i) - 1\\big) = 1 + 2i + i^{2} = 2i$. Barycentric: the centroid of any triangle is $(1 : 1 : 1)$, equal weights on the three vertices, and the incentre is $(a : b : c)$, weights equal to the side lengths. In the right triangle with legs $3$ and $4$ this places the incentre exactly where the inscribed circle of radius $1$ touches both legs at distance $1$ from the right angle.\n\nHow this fits: projective tools (last unit) told you which configurations are special. This unit gives the computational backup that always works, and the next units on sequences and shortlist practice will use both freely.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Rotate the point $3 + i$ by $90°$ anticlockwise about the point $1$. Give the result as a complex number.",
+     "answer": "2i",
+     "hint": "Subtract the centre, multiply by $i$, add the centre back.",
+     "explain": "$(3 + i) - 1 = 2 + i$; times $i$ gives $2i + i^{2} = -1 + 2i$; adding $1$ gives $2i$.",
+     "accept": [
+      "0+2i",
+      "2*i"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Complex numbers as points",
+   "body": "Identify the point $(x, y)$ with $z = x + yi$. Then the basic geometry becomes basic algebra. The distance between $a$ and $b$ is $|a - b|$. The midpoint of $ab$ is $\\frac{a + b}{2}$, and the centroid of $abc$ is $\\frac{a + b + c}{3}$. Translation by $t$ is $z \\mapsto z + t$.\n\nMultiplication is the new ingredient. Writing $w = re^{i\\theta}$, the map $z \\mapsto wz$ scales by $r$ and rotates by $\\theta$ about the origin. To rotate $z$ about a centre $p$ by angle $\\theta$, move $p$ to the origin, rotate, and move back:\n\n$$z \\mapsto p + e^{i\\theta}(z - p).$$\n\nSquares come for free. If $a$ and $b$ are adjacent vertices of a square, listed anticlockwise, the next vertices are $b + i(b - a)$ and $a + i(b - a)$. For $a = 1 + i$ and $b = 4 + 2i$: $b - a = 3 + i$ and $i(3 + i) = -1 + 3i$, so the square is $1 + i$, $4 + 2i$, $3 + 5i$, $4i$.\n\nEquilateral triangles. Let $\\omega = e^{2\\pi i/3}$, so $\\omega^{3} = 1$ and $1 + \\omega + \\omega^{2} = 0$. A triangle $abc$, listed anticlockwise, is equilateral exactly when $a + \\omega b + \\omega^{2}c = 0$. Why: the condition says $c - a$ is $b - a$ rotated by $60°$ (rearrange using $1 + \\omega + \\omega^{2} = 0$). Check with $0$, $2$, $1 + i\\sqrt{3}$: one computes $0 + 2\\omega + \\omega^{2}(1 + i\\sqrt{3}) = 0$.\n\nAngles as arguments. The angle from direction $b - a$ to direction $c - a$ is $\\arg \\frac{c - a}{b - a}$. Two consequences you will use constantly: $a, b, c$ are collinear exactly when $\\frac{c - a}{b - a}$ is real, and $ab \\perp cd$ exactly when $\\frac{a - b}{c - d}$ is purely imaginary. A number $z$ is real when $z = \\overline{z}$ and purely imaginary when $z = -\\overline{z}$, so each geometric condition becomes an equation you can check by conjugating.\n\nCommon slip: rotating about the origin when the problem asks for a rotation about another point. Always subtract the centre first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The points $1 + i$ and $4 + 2i$ are adjacent vertices of a square, listed anticlockwise. The next vertex is $b + i(b - a)$. What is it?",
+     "answer": "3+5i",
+     "hint": "$b - a = 3 + i$; multiply by $i$.",
+     "explain": "$i(3 + i) = -1 + 3i$, and $4 + 2i + (-1 + 3i) = 3 + 5i$.",
+     "accept": [
+      "3 + 5i"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Points $a$, $b$, $c$ are collinear exactly when:",
+     "choices": [
+      "$\\frac{c - a}{b - a}$ is real",
+      "$\\frac{c - a}{b - a}$ is purely imaginary",
+      "$|c - a| = |b - a|$",
+      "$a + b + c = 0$"
+     ],
+     "answer": 0,
+     "explain": "The argument of $\\frac{c - a}{b - a}$ is the angle between the two directions; it is $0$ or $180°$ exactly when the ratio is real. Purely imaginary means perpendicular."
+    }
+   ]
+  },
+  {
+   "heading": "3. The unit circle toolkit",
+   "body": "Most olympiad complex solutions put the circumcircle of the main triangle as the unit circle. The reason is one identity: if $|a| = 1$ then $a\\overline{a} = 1$, so\n\n$$\\overline{a} = \\frac{1}{a}.$$\n\nConjugating any expression in points of the unit circle is then just a matter of replacing each letter by its reciprocal. That makes the reality tests of section 2 cheap.\n\nThe orthocentre. With circumcentre $0$, the orthocentre is $h = a + b + c$. Proof: $\\frac{h - a}{b - c} = \\frac{b + c}{b - c}$, and its conjugate is $\\frac{\\frac{1}{b} + \\frac{1}{c}}{\\frac{1}{b} - \\frac{1}{c}} = \\frac{c + b}{c - b}$, which is minus the original. So the ratio is purely imaginary and $AH \\perp BC$. By symmetry $h$ is on all three altitudes. Since the centroid is $g = \\frac{a + b + c}{3}$, we see $h = 3g$: $O$, $G$, $H$ are collinear with $OH = 3\\,OG$. That is the Euler line in one line.\n\nTwo formulas worth memorising (each is a short computation using $\\overline{a} = \\frac{1}{a}$):\nthe foot of the perpendicular from any point $p$ to the chord $ab$ is $\\frac{1}{2}\\big(a + b + p - ab\\,\\overline{p}\\big)$;\nthe intersection of chords $ab$ and $cd$ is $\\frac{ab(c + d) - cd(a + b)}{ab - cd}$.\n\nA numeric check of the orthocentre. Take $a = 1$, $b = i$, $c = \\frac{-3 - 4i}{5}$ (all of modulus $1$). Then $h = \\frac{2 + i}{5}$ and $OH^{2} = |h|^{2} = \\frac{1}{5}$. The side lengths squared are $|a - b|^{2} = 2$, $|b - c|^{2} = \\frac{18}{5}$, $|c - a|^{2} = \\frac{16}{5}$, with sum $\\frac{44}{5}$, and indeed $OH^{2} = 9R^{2} - (a^{2} + b^{2} + c^{2}) = 9 - \\frac{44}{5} = \\frac{1}{5}$, a well-known identity which you can prove by expanding $|a + b + c|^{2}$.\n\nHow to remember: \"on the unit circle, bar means one over\". Common slip: using $\\overline{p} = \\frac{1}{p}$ for a point $p$ that is not on the unit circle, for example the orthocentre or a midpoint.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With circumcentre $0$, a triangle has vertices $a = 1$, $b = i$, $c = -1$ on the unit circle. What is its orthocentre $h$?",
+     "answer": "i",
+     "hint": "Use $h = a + b + c$.",
+     "explain": "$h = 1 + i - 1 = i$. This makes sense: the angle at $b$ is a right angle ($ac$ is a diameter), and the orthocentre of a right triangle is the right-angle vertex.",
+     "accept": [
+      "0+1i",
+      "1i"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Reflecting the orthocentre",
+     "prompt": "With $a, b, c$ on the unit circle and $h = a + b + c$, show that the reflection of $h$ in line $BC$ lies on the circle.",
+     "steps": [
+      "The reflection of $p$ in chord $bc$ is twice the foot minus $p$: $b + c - bc\\,\\overline{p}$.",
+      "Here $\\overline{h} = \\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}$ (each of $a, b, c$ is on the unit circle; $h$ is not, but its conjugate is the sum of the conjugates).",
+      "So the reflection is $b + c - bc\\left(\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}\\right) = b + c - \\frac{bc}{a} - c - b = -\\frac{bc}{a}$.",
+      "$\\left|-\\frac{bc}{a}\\right| = 1$, so the reflection lies on the unit circle."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Concyclicity and a model complex proof",
+   "body": "Four points $a, b, c, d$ lie on one circle (or one line) exactly when their complex cross-ratio\n\n$$\\frac{a - c}{b - c} \\div \\frac{a - d}{b - d}$$\n\nis real. Reason: its argument is $\\angle ACB - \\angle ADB$ (as directed angles), and the inscribed angle theorem says these angles are equal (or differ by $180°$) exactly when the four points are concyclic. This is the complex shadow of the cross-ratio of the last unit.\n\nA model proof: the Simson line. Let $p$ be a point and let $d_{a}, d_{b}, d_{c}$ be the feet of the perpendiculars from $p$ to lines $BC$, $CA$, $AB$, with $a, b, c$ on the unit circle. We show the feet are collinear exactly when $p$ is on the circle. If $|p| = 1$ the foot formula gives $d_{a} = \\frac{1}{2}\\left(p + b + c - \\frac{bc}{p}\\right)$ and $d_{b} = \\frac{1}{2}\\left(p + c + a - \\frac{ca}{p}\\right)$. Subtracting,\n\n$$d_{a} - d_{b} = \\frac{(b - a)(p - c)}{2p}, \\qquad d_{a} - d_{c} = \\frac{(c - a)(p - b)}{2p}.$$\n\nSo $\\frac{d_{a} - d_{b}}{d_{a} - d_{c}} = \\frac{(b - a)(p - c)}{(c - a)(p - b)}$, which is (up to rearranging) the cross-ratio of $a, b, c, p$: it is real because the four points are concyclic. Hence the three feet are collinear.\n\nLook at the shape of that proof: set up the unit circle, write each new point with a known formula, subtract, factor, and recognise a real number. Factoring is the key skill: differences like $b - a$ almost always factor out, because the geometry is symmetric.\n\nWhen should you not use complex numbers? When the problem is about the incentre (its complex coordinate needs square roots: one writes $a = x^{2}$, $b = y^{2}$, $c = z^{2}$ and the incentre is $-(xy + yz + zx)$ for suitable signs), or about many unrelated circles. Then barycentrics, or a synthetic idea, may be shorter.\n\nCommon slip: forgetting the degenerate cases. A real cross-ratio also allows the four points to be on one line; mention it if it matters.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For points $a, b, c, d$, the complex cross-ratio $\\frac{a - c}{b - c} \\div \\frac{a - d}{b - d}$ is real. What can you conclude?",
+     "choices": [
+      "$abcd$ is a parallelogram",
+      "The four points lie on one circle or one line",
+      "$ac \\perp bd$",
+      "The four points are the vertices of a square"
+     ],
+     "answer": 1,
+     "explain": "A real cross-ratio means the directed angles $ACB$ and $ADB$ agree modulo $180°$, which is the concyclicity condition (or collinearity in the degenerate case)."
+    },
+    {
+     "type": "check",
+     "q": "Using the chord formula $\\frac{ab(c + d) - cd(a + b)}{ab - cd}$, find the intersection of chords $ab$ and $cd$ when $a = 1$, $b = -1$, $c = i$, $d = -i$.",
+     "answer": "0",
+     "hint": "Compute $ab = -1$, $cd = 1$, $a + b = 0$, $c + d = 0$.",
+     "explain": "The numerator is $(-1)(0) - (1)(0) = 0$ and the denominator is $-1 - 1 = -2$, so the intersection is $0$: two perpendicular diameters meet at the centre."
+    }
+   ]
+  },
+  {
+   "heading": "5. Barycentric coordinates",
+   "body": "Fix a reference triangle $ABC$. Any point $P$ in the plane can be written as $P = xA + yB + zC$ with $x + y + z = 1$, treating points as vectors. The triple $(x, y, z)$ is the (normalised) barycentric coordinate of $P$. Think of it as hanging weights $x, y, z$ at the vertices: $P$ is the balance point.\n\nThe area meaning. For $P$ inside the triangle, $x = \\frac{[PBC]}{[ABC]}$, $y = \\frac{[PCA]}{[ABC]}$, $z = \\frac{[PAB]}{[ABC]}$. Outside the triangle one uses signed areas, so some coordinates are negative. It is often easier to write unnormalised coordinates $(u : v : w)$, meaning $(\\frac{u}{u + v + w}, \\frac{v}{u + v + w}, \\frac{w}{u + v + w})$.\n\nThe standard points, with side lengths $a = BC$, $b = CA$, $c = AB$:\n$A = (1 : 0 : 0)$, $B = (0 : 1 : 0)$, $C = (0 : 0 : 1)$;\nthe centroid $G = (1 : 1 : 1)$;\nthe incentre $I = (a : b : c)$;\nthe point on $BC$ with $BD : DC = m : n$ is $D = (0 : n : m)$ (the weight at $B$ is the far part, like a lever).\n\nCheck the incentre on the right triangle $A = (0, 3)$, $B = (4, 0)$, $C = (0, 0)$, with $a = 4$, $b = 3$, $c = 5$. Then $I = \\frac{4A + 3B + 5C}{12} = \\frac{(0, 12) + (12, 0) + (0, 0)}{12} = (1, 1)$. The inradius of a $3, 4, 5$ triangle is $\\frac{3 + 4 - 5}{2} = 1$, and $(1, 1)$ is indeed at distance $1$ from both legs.\n\nWhy the incentre is $(a : b : c)$: the areas $[IBC]$, $[ICA]$, $[IAB]$ are $\\frac{1}{2}ar$, $\\frac{1}{2}br$, $\\frac{1}{2}cr$, proportional to $a : b : c$.\n\nLines through a vertex are easy. A point on line $AD$ with $D = (0 : n : m)$ has $y : z = n : m$. So cevians through a point $P = (u : v : w)$ meet the sides at $D = (0 : v : w)$, $E = (u : 0 : w)$, $F = (u : v : 0)$. Then $\\frac{BD}{DC} = \\frac{w}{v}$, $\\frac{CE}{EA} = \\frac{u}{w}$, $\\frac{AF}{FB} = \\frac{v}{u}$, and the product is $1$: Ceva's theorem falls out.\n\nCommon slip: writing $D = (0 : m : n)$ for $BD : DC = m : n$. The weight at $B$ must be the length of the segment away from $B$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The cevians of a triangle pass through $P = (1 : 2 : 3)$. The cevian from $A$ meets $BC$ at $D$. What is $\\frac{BD}{DC}$?",
+     "answer": "3/2",
+     "hint": "$D = (0 : 2 : 3)$; the weight at $B$ is the far part $DC$.",
+     "explain": "$D = (0 : v : w) = (0 : 2 : 3)$ and $\\frac{BD}{DC} = \\frac{w}{v} = \\frac{3}{2}$.",
+     "accept": [
+      "1.5"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "The incentre divides the bisector",
+     "prompt": "In triangle $ABC$ the bisector from $A$ meets $BC$ at $D$. Find $\\frac{AI}{ID}$ in barycentrics, and test it on the $3, 4, 5$ triangle with $a = 4$, $b = 3$, $c = 5$.",
+     "steps": [
+      "$I = (a : b : c)$ and $D = (0 : b : c)$, the point where line $AI$ meets $BC$.",
+      "Write $I = \\frac{a}{a + b + c}A + \\frac{b + c}{a + b + c}D$ (the weight $b + c$ is shared by $B$ and $C$, i.e. sits at $D$).",
+      "A balance point with weights $a$ at $A$ and $b + c$ at $D$ divides $AD$ with $\\frac{AI}{ID} = \\frac{b + c}{a}$.",
+      "For $a = 4$, $b = 3$, $c = 5$: $\\frac{AI}{ID} = \\frac{8}{4} = 2$. Coordinates: $A = (0, 3)$, $I = (1, 1)$, $D = (1.5, 0)$, and $AI = \\sqrt{5} = 2 \\cdot \\frac{\\sqrt{5}}{2} = 2\\,ID$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Lines, collinearity and concurrency in barycentrics",
+   "body": "Three points $(x_{1} : y_{1} : z_{1})$, $(x_{2} : y_{2} : z_{2})$, $(x_{3} : y_{3} : z_{3})$ are collinear exactly when\n\n$$\\det \\begin{pmatrix} x_{1} & y_{1} & z_{1} \\\\ x_{2} & y_{2} & z_{2} \\\\ x_{3} & y_{3} & z_{3} \\end{pmatrix} = 0.$$\n\nWhy: normalised, the determinant is a fixed multiple of the signed area of the triangle formed by the three points, and that area is zero exactly for collinear points. The determinant does not care about scaling a row, so unnormalised coordinates are fine.\n\nA line is the set of points $(x : y : z)$ with $px + qy + rz = 0$ for some fixed $p, q, r$. For example, line $BC$ is $x = 0$, and the line through $B$ and the midpoint $(1 : 0 : 1)$ of $CA$ is $x = z$.\n\nA worked computation: the Nagel point. The excircle opposite $A$ touches $BC$ at a point $D'$ with $BD' = s - c$ and $D'C = s - b$, where $s$ is the semiperimeter. So $D' = (0 : s - b : s - c)$, and similarly for the other two touch points. These are the cevian feet of $N = (s - a : s - b : s - c)$, so the three cevians to the excircle touch points concur at $N$, the Nagel point.\n\nNow check that $I$, $G$, $N$ are collinear. Using unnormalised rows $(a, b, c)$, $(1, 1, 1)$, $(s - a, s - b, s - c)$: the third row equals $s(1, 1, 1) - (a, b, c)$, a combination of the first two, so the determinant is $0$. Going further, normalise: $N = 3G - 2I$ as vectors (since $\\frac{s(1, 1, 1) - (a, b, c)}{s}$ and $a + b + c = 2s$), so $G$ divides $IN$ with $NG = 2\\,GI$. For sides $7, 8, 9$ ($s = 12$) one checks $N - G = \\left(\\frac{1}{12}, 0, -\\frac{1}{12}\\right) = 2(G - I)$.\n\nHow to remember: \"collinear means determinant zero; a line is a linear equation\". Common slip: mixing normalised and unnormalised coordinates in the same vector equation. Determinants tolerate scaling; sums and differences of points do not.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which line contains both $B = (0 : 1 : 0)$ and the midpoint $(1 : 0 : 1)$ of side $CA$?",
+     "choices": [
+      "$x = 0$",
+      "$x = z$",
+      "$y = z$",
+      "$x + y + z = 0$"
+     ],
+     "answer": 1,
+     "explain": "$B$ has $x = z = 0$ and the midpoint has $x = z = 1$; both satisfy $x - z = 0$. This is the median from $B$."
+    },
+    {
+     "type": "check",
+     "q": "For a triangle with sides $a = 13$, $b = 14$, $c = 15$, give the normalised barycentric $y$-coordinate of the incentre.",
+     "answer": "1/3",
+     "hint": "$I = (13 : 14 : 15)$, and $13 + 14 + 15 = 42$.",
+     "explain": "$y = \\frac{14}{42} = \\frac{1}{3}$.",
+     "accept": [
+      "14/42"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Distances and circles in barycentrics",
+   "body": "Lengths need one formula. A displacement vector is the difference of two normalised points, $\\overrightarrow{PQ} = (x, y, z)$ with $x + y + z = 0$. Its length satisfies\n\n$$PQ^{2} = -a^{2}yz - b^{2}zx - c^{2}xy.$$\n\nWhy it is true: write $\\overrightarrow{PQ} = xA + yB + zC$ with $x + y + z = 0$, put the origin at the circumcentre so $|A| = |B| = |C| = R$, expand the square using $2A \\cdot B = 2R^{2} - c^{2}$ and similar, and use $(x + y + z)^{2} = 0$ to kill the $R^{2}$ terms.\n\nExample: the median length. The displacement from $A = (1, 0, 0)$ to $G = (\\frac{1}{3}, \\frac{1}{3}, \\frac{1}{3})$ is $(-\\frac{2}{3}, \\frac{1}{3}, \\frac{1}{3})$. So $AG^{2} = -a^{2} \\cdot \\frac{1}{9} - b^{2} \\cdot (-\\frac{2}{9}) - c^{2} \\cdot (-\\frac{2}{9}) = \\frac{2b^{2} + 2c^{2} - a^{2}}{9}$. Since $AG$ is $\\frac{2}{3}$ of the median, the median squared is $\\frac{2b^{2} + 2c^{2} - a^{2}}{4}$, the classical formula. On the $3, 4, 5$ triangle ($a = 4$, $b = 3$, $c = 5$): $AG^{2} = \\frac{18 + 50 - 16}{9} = \\frac{52}{9}$, and with coordinates $A = (0, 3)$, $G = (\\frac{4}{3}, 1)$ indeed $AG^{2} = \\frac{16}{9} + 4 = \\frac{52}{9}$.\n\nCircles. The circumcircle of $ABC$ has the equation\n\n$$a^{2}yz + b^{2}zx + c^{2}xy = 0$$\n\nin normalised coordinates (with $x + y + z = 1$). Plug in $A = (1, 0, 0)$: every term has a zero, so $A$ is on it, and similarly $B$, $C$. On the $3, 4, 5$ triangle the circumcentre is $(2, 1.5)$ with radius $2.5$; the point $(3.5, 3.5)$ is on that circle, and converting it to barycentrics and substituting gives $0$, as it should. Other circles have equations of the form $a^{2}yz + b^{2}zx + c^{2}xy = (x + y + z)(ux + vy + wz)$ for constants $u, v, w$, found by plugging in three known points.\n\nCommon slip: using the distance formula with a displacement whose coordinates do not add to $0$. Always subtract two normalised points first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In a triangle with $a = 4$, $b = 3$, $c = 5$, compute $AG^{2}$ using $\\frac{2b^{2} + 2c^{2} - a^{2}}{9}$.",
+     "answer": "52/9",
+     "hint": "$2 \\cdot 9 + 2 \\cdot 25 - 16$.",
+     "explain": "$\\frac{18 + 50 - 16}{9} = \\frac{52}{9}$, matching the coordinate check $AG^{2} = \\frac{16}{9} + 4$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Putting it together: choosing your weapon",
+   "body": "In a contest you have about $90$ minutes per hard problem, so the choice of method matters. Here is a practical guide.\n\nChoose complex numbers when: there is one important circle (make it the unit circle); the problem involves rotations, squares, equilateral triangles or regular polygons; the points are defined by intersections with that circle, tangents to it, or perpendicular feet. Avoid them when several unrelated circles appear, or when the incentre is central and you do not want square roots.\n\nChoose barycentrics when: the problem is about a triangle and its centres (centroid, incentre, excentres, Nagel and Gergonne points); points are defined by ratios on sides or by cevians; the statement is a concurrency or a collinearity. Avoid them when there are many perpendiculars to non-side lines, or many circles other than the circumcircle.\n\nChoose neither when a synthetic idea is visible in two minutes. Coordinates are the backup plan, not a reason to stop thinking. A good habit is to spend ten minutes on synthetic ideas, then switch if nothing appears, and to keep looking for structure while you compute: the factors that appear often reveal the hidden synthetic proof.\n\nWriting up a computation. Graders accept \"bashes\" if they are complete and readable. State the coordinate system (\"Let the circumcircle be the unit circle, with $a, b, c$ on it\"). Quote standard formulas by name. Show each simplification that is not routine. Explain degenerate cases (parallel lines, coinciding points). End with a clear sentence that translates the final algebraic identity back into the geometric claim.\n\nLevel guide. A national olympiad geometry problem that is easy synthetically is often a one-page complex bash. At IMO level, problems 1 and 4 can usually be bashed in under an hour by a practised student; problems 3 and 6 rarely can, and those need a structural idea. Practise both systems until the standard formulas (foot, chord intersection, orthocentre, incentre, cevians, distance, circumcircle) come without thinking.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A problem asks you to prove that three cevians of a triangle, defined by ratios on the sides, are concurrent. Which method is usually the most direct?",
+     "choices": [
+      "Complex numbers with the circumcircle as unit circle",
+      "Barycentric coordinates and Ceva",
+      "Inversion",
+      "Trigonometric identities for the circumradius"
+     ],
+     "answer": 1,
+     "explain": "Cevians defined by side ratios are exactly what barycentrics describe: each foot is $(0 : n : m)$ and concurrency is Ceva's product or a determinant."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Rotating about the origin instead of about the given centre.",
+  "Using $\\overline{p} = \\frac{1}{p}$ for a point $p$ that is not on the unit circle.",
+  "Writing the point $D$ on $BC$ with $BD : DC = m : n$ as $(0 : m : n)$ instead of $(0 : n : m)$.",
+  "Adding or subtracting unnormalised barycentric coordinates as if they were vectors.",
+  "Using the barycentric distance formula with a displacement whose coordinates do not sum to zero.",
+  "Ignoring degenerate cases such as parallel lines or a real cross-ratio coming from collinear points."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "The points $1 + i$ and $4 + 2i$ are adjacent vertices of a square, listed anticlockwise. Find the other two vertices.",
+   "solution": "Going anticlockwise, the side after $ab$ is $b - a$ turned through $90°$, i.e. $i(b - a)$. Here $b - a = 3 + i$ and $i(3 + i) = -1 + 3i$. So the next vertex is $b + i(b - a) = 3 + 5i$ and the last is $a + i(b - a) = 4i$. Check: all four sides have length $|3 + i| = \\sqrt{10}$, and the diagonal from $1 + i$ to $3 + 5i$ has length $|2 + 4i| = \\sqrt{20} = \\sqrt{2} \\cdot \\sqrt{10}$, as a square's diagonal should.",
+   "steps": [
+    "Find the side vector $b - a = 3 + i$.",
+    "Turn it by $90°$: $i(3 + i) = -1 + 3i$.",
+    "Add to $b$ and to $a$: $3 + 5i$ and $4i$.",
+    "Check side and diagonal lengths."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the incentre of the triangle $A = (0, 3)$, $B = (4, 0)$, $C = (0, 0)$ using barycentric coordinates.",
+   "solution": "The side lengths are $a = BC = 4$, $b = CA = 3$, $c = AB = 5$. The incentre is $(a : b : c) = (4 : 3 : 5)$, so $I = \\frac{4A + 3B + 5C}{12} = \\frac{(0, 12) + (12, 0) + (0, 0)}{12} = (1, 1)$. The inradius of a right triangle is $\\frac{\\text{leg} + \\text{leg} - \\text{hypotenuse}}{2} = 1$, and $(1, 1)$ is at distance $1$ from both legs, so the answer checks out.",
+   "steps": [
+    "Compute side lengths opposite each vertex.",
+    "Incentre weights are $(a : b : c) = (4 : 3 : 5)$.",
+    "Average the vertices with these weights.",
+    "Check against the inradius $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that with circumcentre at $0$ the orthocentre of $ABC$ is $h = a + b + c$, and deduce the Euler line.",
+   "solution": "With $|a| = |b| = |c| = 1$, we test $AH \\perp BC$: $\\frac{h - a}{b - c} = \\frac{b + c}{b - c}$. Its conjugate is $\\frac{1/b + 1/c}{1/b - 1/c} = \\frac{c + b}{c - b} = -\\frac{b + c}{b - c}$, so the ratio is purely imaginary and $AH \\perp BC$. The same holds for the other two altitudes, so $h$ is the orthocentre. The centroid is $g = \\frac{a + b + c}{3} = \\frac{h}{3}$, so $0$, $g$, $h$ are collinear with $OH = 3\\,OG$.",
+   "steps": [
+    "Write $\\frac{h - a}{b - c}$.",
+    "Conjugate using $\\overline{x} = \\frac{1}{x}$ on the unit circle.",
+    "Get minus the original: purely imaginary, so perpendicular.",
+    "Compare with $g = \\frac{a + b + c}{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "With $a = 1$, $b = i$, $c = \\frac{-3 - 4i}{5}$ on the unit circle, compute the orthocentre and verify $OH^{2} = 9R^{2} - (BC^{2} + CA^{2} + AB^{2})$.",
+   "solution": "$h = 1 + i - \\frac{3}{5} - \\frac{4}{5}i = \\frac{2}{5} + \\frac{1}{5}i$, so $OH^{2} = \\frac{4 + 1}{25} = \\frac{1}{5}$. Side lengths squared: $AB^{2} = |1 - i|^{2} = 2$, $BC^{2} = \\left|\\frac{3}{5} + \\frac{9}{5}i\\right|^{2} = \\frac{90}{25} = \\frac{18}{5}$, $CA^{2} = \\left|\\frac{-8 - 4i}{5}\\right|^{2} = \\frac{80}{25} = \\frac{16}{5}$. Sum $= \\frac{44}{5}$ and $9 - \\frac{44}{5} = \\frac{1}{5}$. The identity holds because $|a + b + c|^{2} = 3 + 2\\,\\mathrm{Re}(a\\overline{b} + b\\overline{c} + c\\overline{a})$ while $|a - b|^{2} = 2 - 2\\,\\mathrm{Re}(a\\overline{b})$, and adding the three side terms gives $6 - 2\\,\\mathrm{Re}(\\dots)$.",
+   "steps": [
+    "Add the three points: $h = \\frac{2 + i}{5}$.",
+    "$OH^{2} = \\frac{1}{5}$.",
+    "Compute the three side lengths squared: $2$, $\\frac{18}{5}$, $\\frac{16}{5}$.",
+    "Check $9 - \\frac{44}{5} = \\frac{1}{5}$, and explain by expanding."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "The cevians of triangle $ABC$ pass through $P = (1 : 2 : 3)$ and meet $BC$, $CA$, $AB$ at $D$, $E$, $F$. Find $\\frac{BD}{DC}$, $\\frac{CE}{EA}$, $\\frac{AF}{FB}$ and check Ceva.",
+   "solution": "The feet are $D = (0 : 2 : 3)$, $E = (1 : 0 : 3)$, $F = (1 : 2 : 0)$. The weight at an endpoint is proportional to the opposite part, so $\\frac{BD}{DC} = \\frac{3}{2}$, $\\frac{CE}{EA} = \\frac{1}{3}$, $\\frac{AF}{FB} = \\frac{2}{1}$. Product: $\\frac{3}{2} \\cdot \\frac{1}{3} \\cdot 2 = 1$, as Ceva requires.",
+   "steps": [
+    "Drop one coordinate of $P$ to get each foot.",
+    "Read each ratio as (far weight) over (near weight).",
+    "$\\frac{3}{2}$, $\\frac{1}{3}$, $2$.",
+    "Multiply: $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "With $a, b, c$ on the unit circle and $h = a + b + c$, prove that the reflection of $H$ in line $BC$ lies on the circumcircle, and identify it.",
+   "solution": "The reflection of a point $p$ in chord $bc$ is $b + c - bc\\,\\overline{p}$ (twice the foot $\\frac{1}{2}(b + c + p - bc\\,\\overline{p})$ minus $p$). Now $\\overline{h} = \\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}$, so the reflection is $b + c - \\frac{bc}{a} - c - b = -\\frac{bc}{a}$, which has modulus $1$. It is the second intersection of line $AH$ with the circle: indeed $\\frac{-bc/a - a}{h - a} = \\frac{-(bc + a^{2})}{a(b + c)}$, which one checks is real, so it lies on line $AH$.",
+   "steps": [
+    "Reflection formula from the foot formula.",
+    "Conjugate $h$ term by term.",
+    "Simplify to $-\\frac{bc}{a}$.",
+    "Modulus $1$: on the circle."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "On the sides of a parallelogram, squares are erected outwards. Prove that their centres form a square.",
+   "solution": "Let the parallelogram be $p_{0}, p_{1}, p_{2}, p_{3}$ anticlockwise with $p_{2} = p_{1} + p_{3} - p_{0}$; put $p_{0} = 0$, $p_{1} = u$, $p_{3} = v$, $p_{2} = u + v$. The centre of the outward square on directed side $xy$ is $\\frac{x + y}{2} - \\frac{i}{2}(y - x)$. So the centres are $c_{0} = \\frac{u - iu}{2}$, $c_{1} = u + \\frac{v - iv}{2}$, $c_{2} = \\frac{2v + u + iu}{2}$, $c_{3} = \\frac{v + iv}{2}$. Then $c_{1} - c_{0} = \\frac{u + iu + v - iv}{2}$ and $c_{2} - c_{1} = \\frac{-u + iu + v + iv}{2} = i \\cdot \\frac{u + iu + v - iv}{2}$. So each side is the previous one turned by $90°$; the same check works all round, so the centres form a square. (Numeric check: $u = 4$, $v = 1 + 2i$ gives centres $2 - 2i$, $5.5 + 0.5i$, $3 + 4i$, $-0.5 + 1.5i$.)",
+   "steps": [
+    "Coordinates $0$, $u$, $u + v$, $v$.",
+    "Centre of the outward square on $xy$: $\\frac{x + y}{2} - \\frac{i}{2}(y - x)$.",
+    "Compute $c_{1} - c_{0}$ and $c_{2} - c_{1}$.",
+    "Each is $i$ times the previous: a square."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Using the barycentric distance formula, find $AG^{2}$ in terms of the sides, and evaluate it for $a = 4$, $b = 3$, $c = 5$.",
+   "solution": "The displacement from $A = (1, 0, 0)$ to $G = (\\frac{1}{3}, \\frac{1}{3}, \\frac{1}{3})$ is $(x, y, z) = (-\\frac{2}{3}, \\frac{1}{3}, \\frac{1}{3})$, which sums to $0$. Then $AG^{2} = -a^{2}yz - b^{2}zx - c^{2}xy = -\\frac{a^{2}}{9} + \\frac{2b^{2}}{9} + \\frac{2c^{2}}{9} = \\frac{2b^{2} + 2c^{2} - a^{2}}{9}$. For $4, 3, 5$: $\\frac{18 + 50 - 16}{9} = \\frac{52}{9}$, matching $A = (0, 3)$, $G = (\\frac{4}{3}, 1)$.",
+   "steps": [
+    "Subtract normalised coordinates.",
+    "Check the displacement sums to $0$.",
+    "Apply $-a^{2}yz - b^{2}zx - c^{2}xy$.",
+    "Substitute numbers and check."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $P$ be on the circumcircle of triangle $ABC$. Prove that the feet of the perpendiculars from $P$ to the three side lines are collinear (the Simson line).",
+   "solution": "Take the circumcircle as the unit circle. The foot from $p$ to chord $bc$ is $d_{a} = \\frac{1}{2}(p + b + c - bc\\,\\overline{p}) = \\frac{1}{2}\\left(p + b + c - \\frac{bc}{p}\\right)$, since $|p| = 1$; similarly $d_{b}$, $d_{c}$. Subtract: $d_{a} - d_{b} = \\frac{1}{2}\\left(b - a - \\frac{c(b - a)}{p}\\right) = \\frac{(b - a)(p - c)}{2p}$, and in the same way $d_{a} - d_{c} = \\frac{(c - a)(p - b)}{2p}$. The ratio $\\frac{d_{a} - d_{b}}{d_{a} - d_{c}} = \\frac{(b - a)(p - c)}{(c - a)(p - b)}$ is a cross-ratio of the four concyclic points $a, b, c, p$, hence real. So the three feet are collinear.",
+   "steps": [
+    "Unit circle; foot formula with $\\overline{p} = \\frac{1}{p}$.",
+    "Subtract two feet and factor out $(b - a)$.",
+    "Do the same for the other pair.",
+    "Recognise the ratio as a real cross-ratio."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that the incentre $I$, the centroid $G$ and the Nagel point $N$ of a triangle are collinear with $NG = 2\\,GI$. Check numerically for sides $7, 8, 9$.",
+   "solution": "The excircle opposite $A$ touches $BC$ at $D'$ with $BD' = s - c$, $D'C = s - b$, so $D' = (0 : s - b : s - c)$; with the analogous points, the cevians concur at $N = (s - a : s - b : s - c)$ by Ceva. Normalised: $I = \\frac{(a, b, c)}{2s}$, $G = \\frac{(1, 1, 1)}{3}$, $N = \\frac{(s - a, s - b, s - c)}{s} = (1, 1, 1) - 2I = 3G - 2I$. So $N - G = 2(G - I)$: the three points are collinear with $NG = 2\\,GI$. For $7, 8, 9$, $s = 12$: $I = (\\frac{7}{24}, \\frac{8}{24}, \\frac{9}{24})$, $N = (\\frac{5}{12}, \\frac{4}{12}, \\frac{3}{12})$, and $N - G = (\\frac{1}{12}, 0, -\\frac{1}{12}) = 2(G - I)$.",
+   "steps": [
+    "Excircle touch points give $N = (s - a : s - b : s - c)$.",
+    "Normalise all three points.",
+    "Notice $N = 3G - 2I$.",
+    "Conclude collinear with ratio $2 : 1$, and check numbers."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Rotate $2 + 3i$ by $90°$ anticlockwise about the origin.",
+   "a": "Multiply by $i$: $i(2 + 3i) = -3 + 2i$.",
+   "hint": "Multiplying by $i$ turns by $90°$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the distance between $1 + 2i$ and $4 + 6i$, and their midpoint.",
+   "a": "$|3 + 4i| = 5$; midpoint $\\frac{5 + 8i}{2} = 2.5 + 4i$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A point $P$ inside $ABC$ has $[PBC] : [PCA] : [PAB] = 2 : 3 : 5$. Write its normalised barycentric coordinates.",
+   "a": "$(\\frac{2}{10}, \\frac{3}{10}, \\frac{5}{10}) = (\\frac{1}{5}, \\frac{3}{10}, \\frac{1}{2})$.",
+   "hint": "Divide by the total $10$."
+  },
+  {
+   "level": "Core",
+   "q": "Find both possible third vertices of an equilateral triangle with vertices $0$ and $2$.",
+   "a": "Rotate $2$ about $0$ by $\\pm 60°$: $2e^{\\pm i\\pi/3} = 1 \\pm i\\sqrt{3}$. Check with $a + \\omega b + \\omega^{2}c = 0$ for $0, 2, 1 + i\\sqrt{3}$.",
+   "hint": "Rotate one vertex about the other by $60°$."
+  },
+  {
+   "level": "Core",
+   "q": "With circumcentre $0$, the vertices $1$, $i$, $-1$ lie on the unit circle. Find the orthocentre and explain the answer geometrically.",
+   "a": "$h = 1 + i - 1 = i$. The side from $1$ to $-1$ is a diameter, so the angle at $i$ is right, and the orthocentre of a right triangle is the right-angle vertex.",
+   "hint": "Use $h = a + b + c$."
+  },
+  {
+   "level": "Core",
+   "q": "Cevians through $(1 : 2 : 3)$ meet the sides at $D, E, F$. Find $\\frac{CE}{EA}$ and $\\frac{AF}{FB}$.",
+   "a": "$E = (1 : 0 : 3)$ so $\\frac{CE}{EA} = \\frac{1}{3}$; $F = (1 : 2 : 0)$ so $\\frac{AF}{FB} = 2$.",
+   "hint": "Weight at an endpoint is proportional to the far part."
+  },
+  {
+   "level": "Core",
+   "q": "For $a = 13$, $b = 14$, $c = 15$, give the normalised barycentric coordinates of the incentre.",
+   "a": "$(\\frac{13}{42}, \\frac{14}{42}, \\frac{15}{42}) = (\\frac{13}{42}, \\frac{1}{3}, \\frac{5}{14})$."
+  },
+  {
+   "level": "Core",
+   "q": "With $a, b, c$ on the unit circle and circumcentre $0$, prove that the nine-point centre is $n = \\frac{a + b + c}{2}$ by showing it is at distance $\\frac{1}{2}$ from the three side midpoints.",
+   "a": "The midpoint of $AB$ is $\\frac{a + b}{2}$ and $\\left|n - \\frac{a + b}{2}\\right| = \\frac{|c|}{2} = \\frac{1}{2}$. The same for the other two midpoints. So the circle with centre $n$ and radius $\\frac{1}{2}$ passes through all three midpoints; that is the nine-point circle (it has half the circumradius), and $n$ is the midpoint of $OH$.",
+   "hint": "Subtract and use $|c| = 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In triangle $ABC$ the bisector from $A$ meets $BC$ at $D$. Show $\\frac{AI}{ID} = \\frac{b + c}{a}$, and compute it for the $3, 4, 5$ triangle with $a = 4$.",
+   "a": "$I = (a : b : c) = \\frac{a}{a + b + c}A + \\frac{b + c}{a + b + c}D$ with $D = \\frac{bB + cC}{b + c}$, so $I$ divides $AD$ with $\\frac{AI}{ID} = \\frac{b + c}{a}$. For $a = 4$, $b = 3$, $c = 5$: $\\frac{8}{4} = 2$.",
+   "hint": "Group the weights at $B$ and $C$ into one weight at $D$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the intersection of chords $ab$ and $cd$ of the unit circle is $x = \\frac{ab(c + d) - cd(a + b)}{ab - cd}$, at least by checking that it lies on chord $ab$.",
+   "a": "A point $x$ is on chord $ab$ of the unit circle iff $x + ab\\,\\overline{x} = a + b$ (from the foot formula: $x$ equals its own foot). Conjugating the formula gives $\\overline{x} = \\frac{(c + d) - (a + b)}{cd - ab}$ after multiplying top and bottom by $abcd$. Then $x + ab\\,\\overline{x} = \\frac{ab(c + d) - cd(a + b) - ab(c + d) + ab(a + b)}{ab - cd} = \\frac{(a + b)(ab - cd)}{ab - cd} = a + b$. By symmetry it is on chord $cd$ too.",
+   "hint": "First find the equation of chord $ab$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the barycentric equation $a^{2}yz + b^{2}zx + c^{2}xy = 0$ is satisfied by $A$, $B$, $C$, and use it to check that the point $(3.5, 3.5)$ lies on the circumcircle of $A = (0, 3)$, $B = (4, 0)$, $C = (0, 0)$.",
+   "a": "At $A = (1, 0, 0)$ every term contains $y$ or $z$, so the sum is $0$; likewise at $B$, $C$. For the point $(3.5, 3.5)$: solving $(3.5, 3.5) = x(0, 3) + y(4, 0) + z(0, 0)$ gives $y = \\frac{7}{8}$, $x = \\frac{7}{6}$, $z = 1 - x - y = -\\frac{25}{24}$. Then $16yz + 9zx + 25xy = 16 \\cdot \\frac{7}{8} \\cdot (-\\frac{25}{24}) + 9 \\cdot (-\\frac{25}{24}) \\cdot \\frac{7}{6} + 25 \\cdot \\frac{7}{6} \\cdot \\frac{7}{8} = -\\frac{175}{12} - \\frac{175}{16} + \\frac{1225}{48} = 0$. Geometrically: the circumcentre is $(2, 1.5)$, radius $2.5$, and $(3.5, 3.5)$ is at distance $\\sqrt{2.25 + 4} = 2.5$.",
+   "hint": "Solve for $x, y$ first; $z = 1 - x - y$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "With $a, b, c$ on the unit circle, prove that the reflection of the orthocentre in the midpoint of $BC$ is the point of the circumcircle diametrically opposite $A$.",
+   "a": "The midpoint is $\\frac{b + c}{2}$, so the reflection of $h$ is $b + c - h = b + c - (a + b + c) = -a$, the antipode of $a$.",
+   "hint": "Reflection in a point $m$: $p \\mapsto 2m - p$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $I$, $G$, $N$ are collinear with $NG = 2\\,GI$, and verify for the triangle with sides $5, 6, 7$.",
+   "a": "As in the worked example, $N = 3G - 2I$ in normalised coordinates. For $5, 6, 7$: $s = 9$, $I = (\\frac{5}{18}, \\frac{6}{18}, \\frac{7}{18})$, $N = (\\frac{4}{9}, \\frac{3}{9}, \\frac{2}{9})$, $G - I = (\\frac{1}{18}, 0, -\\frac{1}{18})$ and $N - G = (\\frac{1}{9}, 0, -\\frac{1}{9}) = 2(G - I)$.",
+   "hint": "Write $N = (1, 1, 1) - 2I$ after normalising."
+  }
+ ]
+}

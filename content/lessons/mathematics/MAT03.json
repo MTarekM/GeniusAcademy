@@ -1,0 +1,373 @@
+{
+ "unit": "MAT03",
+ "title": "Hölder and power-mean inequalities",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Compute and compare power means $M_{p}$ and prove $M_{p} \\le M_{q}$ for $p \\le q$",
+  "Apply Hölder in the form $(a_{1} + a_{2} + \\dots)(b_{1} + b_{2} + \\dots)(c_{1} + c_{2} + \\dots) \\ge \\left(\\sqrt[3]{a_{1}b_{1}c_{1}} + \\sqrt[3]{a_{2}b_{2}c_{2}} + \\dots\\right)^{3}$",
+  "Prove Hölder from AM-GM and state its equality case",
+  "Remove square roots in sums like $\\sum \\frac{a}{\\sqrt{b + c}}$ by squaring the sum and adding one more factor",
+  "Use Radon's inequality $\\sum \\frac{x_{i}^{3}}{y_{i}^{2}} \\ge \\frac{(\\sum x_{i})^{3}}{(\\sum y_{i})^{2}}$ and Minkowski's inequality"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: AM-GM (also in weighted form: $w_{1}x_{1} + w_{2}x_{2} \\ge x_{1}^{w_{1}}x_{2}^{w_{2}}$ when $w_{1} + w_{2} = 1$), Cauchy-Schwarz and Titu's lemma from the previous unit, and the idea of a convex function (Jensen's inequality).\n\nCauchy-Schwarz says $(a_{1}^{2} + a_{2}^{2})(b_{1}^{2} + b_{2}^{2}) \\ge (a_{1}b_{1} + a_{2}b_{2})^{2}$: two sums, a square on the right. Hölder's inequality is the same idea with three (or more) sums and a cube (or higher power) on the right. Power means are the family that contains the arithmetic, geometric, harmonic and quadratic means as special cases. Together they are the standard tools when an inequality has cubes, cube roots, or square roots in denominators.\n\nA first illustration of why we need more than Cauchy. Suppose $x, y > 0$ and $x + y = 1$, and we want the minimum of $\\frac{1}{x^{2}} + \\frac{8}{y^{2}}$. Cauchy-Schwarz pairs one sum with one other sum, so it handles $\\frac{1}{x}$ against $x$. Here the denominators are squared, and we need two copies of $x + y$ to cancel them. Hölder with three factors does exactly that:\n\n$$\\left(\\frac{1}{x^{2}} + \\frac{8}{y^{2}}\\right)(x + y)(x + y) \\ge \\left(\\sqrt[3]{\\tfrac{1}{x^{2}} \\cdot x \\cdot x} + \\sqrt[3]{\\tfrac{8}{y^{2}} \\cdot y \\cdot y}\\right)^{3} = (1 + 2)^{3} = 27.$$\n\nSo the minimum is $27$, reached at $x = \\frac{1}{3}$, $y = \\frac{2}{3}$: check $9 + 8 \\cdot \\frac{9}{4} = 27$.\n\nHow this fits: this unit follows Titu's lemma and is the last of the classical inequalities before the structural methods (mixing variables, pqr) of the next unit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$x, y > 0$, $x + y = 3$. What is the minimum of $\\frac{1}{x^{2}} + \\frac{8}{y^{2}}$?",
+     "answer": "3",
+     "hint": "Hölder gives $\\left(\\frac{1}{x^{2}} + \\frac{8}{y^{2}}\\right)(x + y)^{2} \\ge 27$.",
+     "explain": "$\\frac{1}{x^{2}} + \\frac{8}{y^{2}} \\ge \\frac{27}{9} = 3$, with equality at $y = 2x$, i.e. $x = 1$, $y = 2$: $1 + 2 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Power means",
+   "body": "For positive numbers $x_{1}, \\dots, x_{n}$ and a real $p \\ne 0$, the power mean of order $p$ is\n\n$$M_{p} = \\left(\\frac{x_{1}^{p} + x_{2}^{p} + \\dots + x_{n}^{p}}{n}\\right)^{1/p}.$$\n\nSpecial cases: $M_{1}$ is the arithmetic mean (AM), $M_{2}$ the quadratic mean (QM, or root mean square), $M_{-1}$ the harmonic mean (HM). We define $M_{0}$ to be the geometric mean $\\sqrt[n]{x_{1}x_{2}\\cdots x_{n}}$, because $M_{p}$ tends to it as $p \\to 0$. As $p \\to \\infty$, $M_{p}$ tends to the largest number, and as $p \\to -\\infty$ to the smallest.\n\nThe power mean inequality: if $p < q$ then $M_{p} \\le M_{q}$, with equality only when all the numbers are equal. So the means form a ladder:\n\n$$\\min \\le \\text{HM} \\le \\text{GM} \\le \\text{AM} \\le \\text{QM} \\le M_{3} \\le \\dots \\le \\max.$$\n\nIllustration with the numbers $2$ and $8$: $\\text{HM} = \\frac{2}{\\frac{1}{2} + \\frac{1}{8}} = \\frac{16}{5} = 3.2$, $\\text{GM} = \\sqrt{16} = 4$, $\\text{AM} = 5$, $\\text{QM} = \\sqrt{\\frac{4 + 64}{2}} = \\sqrt{34} \\approx 5.83$. They increase, as promised, and all lie between $2$ and $8$.\n\nWhy does it hold? For $0 < p < q$, the function $t \\mapsto t^{q/p}$ is convex (the exponent is greater than $1$). Jensen applied to the numbers $x_{i}^{p}$ gives $\\frac{\\sum (x_{i}^{p})^{q/p}}{n} \\ge \\left(\\frac{\\sum x_{i}^{p}}{n}\\right)^{q/p}$, and taking $q$-th roots gives $M_{q} \\ge M_{p}$. The cases with negative exponents follow by applying this to the reciprocals $\\frac{1}{x_{i}}$, and the geometric mean sits in the middle by AM-GM.\n\nHow to remember: \"the higher the power, the more the mean listens to the biggest number\". Common slip: forgetting the outer root $\\frac{1}{p}$ and comparing $\\frac{\\sum x_{i}^{2}}{n}$ with $\\frac{\\sum x_{i}}{n}$ directly; those are not comparable in general (try numbers less than $1$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the harmonic mean of $1$, $1$ and $4$ as a fraction.",
+     "answer": "4/3",
+     "hint": "$\\text{HM} = \\frac{3}{\\frac{1}{1} + \\frac{1}{1} + \\frac{1}{4}}$.",
+     "explain": "$\\frac{3}{2.25} = \\frac{4}{3}$, smaller than $\\text{GM} = \\sqrt[3]{4} \\approx 1.59$ and $\\text{AM} = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "For the numbers $1$ and $9$, which value is the quadratic mean?",
+     "choices": [
+      "$3$",
+      "$5$",
+      "$\\sqrt{41}$",
+      "$\\frac{9}{5}$"
+     ],
+     "answer": 2,
+     "explain": "$\\sqrt{\\frac{1 + 81}{2}} = \\sqrt{41} \\approx 6.40$. The others are $\\text{GM} = 3$, $\\text{AM} = 5$ and $\\text{HM} = \\frac{9}{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Using power means with a fixed sum",
+   "body": "The most common use: a condition fixes one mean, and you need a bound on another. If $a + b + c = 3$ (so $M_{1} = 1$), then $M_{2} \\ge 1$ and $M_{3} \\ge 1$, which say\n\n$$a^{2} + b^{2} + c^{2} \\ge 3, \\qquad a^{3} + b^{3} + c^{3} \\ge 3,$$\n\nand in general $a^{k} + b^{k} + c^{k} \\ge 3$ for every $k \\ge 1$. In the other direction, $M_{1/2} \\le M_{1}$ gives $\\sqrt{a} + \\sqrt{b} + \\sqrt{c} \\le 3$, and $M_{-1} \\le M_{1}$ gives $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} \\ge 3$.\n\nWritten without normalising, $M_{3} \\ge M_{1}$ reads\n\n$$\\frac{a^{3} + b^{3} + c^{3}}{3} \\ge \\left(\\frac{a + b + c}{3}\\right)^{3}, \\quad\\text{that is}\\quad 9(a^{3} + b^{3} + c^{3}) \\ge (a + b + c)^{3}.$$\n\nIllustration: if $a + b + c = 6$, then $a^{3} + b^{3} + c^{3} \\ge \\frac{216}{9} = 24$, with equality at $a = b = c = 2$.\n\nA subtler use: comparing two different powers. Suppose $a + b + c = 3$ and you want $a^{4} + b^{4} + c^{4} \\ge a^{3} + b^{3} + c^{3}$. Let $T = \\frac{a^{3} + b^{3} + c^{3}}{3}$; we know $T \\ge 1$. Power means give $\\frac{a^{4} + b^{4} + c^{4}}{3} = M_{4}^{4} \\ge M_{3}^{4} = T^{4/3} \\ge T$, because $T \\ge 1$ and $\\frac{4}{3} > 1$. That is exactly the claim.\n\nWhy this matters: power means are tight only at equal variables, so they are the right tool whenever the expected equality case is $a = b = c$. If the equality case of a problem is something else (for example a boundary case with one variable $0$), power means alone will not be enough.\n\nCommon slip: using $M_{p} \\le M_{q}$ for numbers that may be negative. Power means are for positive numbers (or non-negative ones when $p > 0$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ satisfy $a + b + c = 9$. What is the minimum of $a^{4} + b^{4} + c^{4}$?",
+     "answer": "243",
+     "hint": "$M_{4} \\ge M_{1} = 3$.",
+     "explain": "$\\frac{a^{4} + b^{4} + c^{4}}{3} \\ge 3^{4} = 81$, so the minimum is $243$ at $a = b = c = 3$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why $\\sqrt{a} + \\sqrt{b} + \\sqrt{c} \\le 3$ when $a + b + c = 3$",
+     "prompt": "Prove it with power means and then with a second method.",
+     "steps": [
+      "Power means: $M_{1/2} \\le M_{1} = 1$, so $\\left(\\frac{\\sqrt{a} + \\sqrt{b} + \\sqrt{c}}{3}\\right)^{2} \\le 1$.",
+      "Hence $\\sqrt{a} + \\sqrt{b} + \\sqrt{c} \\le 3$.",
+      "Second method: AM-GM gives $\\sqrt{a} = \\sqrt{a \\cdot 1} \\le \\frac{a + 1}{2}$; adding, the sum is at most $\\frac{3 + 3}{2} = 3$.",
+      "Both are tight exactly at $a = b = c = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Hölder's inequality",
+   "body": "Contest form. For positive numbers arranged in three rows,\n\n$$(a_{1} + a_{2} + \\dots + a_{n})(b_{1} + b_{2} + \\dots + b_{n})(c_{1} + c_{2} + \\dots + c_{n}) \\ge \\left(\\sqrt[3]{a_{1}b_{1}c_{1}} + \\sqrt[3]{a_{2}b_{2}c_{2}} + \\dots + \\sqrt[3]{a_{n}b_{n}c_{n}}\\right)^{3}.$$\n\nThink of it as: multiply the row sums on the left; on the right, take the cube root of each column product and add. With two rows and squares it is Cauchy-Schwarz; with $k$ rows it works with $k$-th roots and a $k$-th power.\n\nProof from AM-GM. Let $A = \\sum a_{i}$, $B = \\sum b_{i}$, $C = \\sum c_{i}$. For each column, AM-GM on three numbers gives\n$$\\sqrt[3]{\\frac{a_{i}}{A} \\cdot \\frac{b_{i}}{B} \\cdot \\frac{c_{i}}{C}} \\le \\frac{1}{3}\\left(\\frac{a_{i}}{A} + \\frac{b_{i}}{B} + \\frac{c_{i}}{C}\\right).$$\nAdd over all columns: the right side becomes $\\frac{1}{3}(1 + 1 + 1) = 1$. So $\\sum \\sqrt[3]{a_{i}b_{i}c_{i}} \\le \\sqrt[3]{ABC}$; cube both sides. Equality needs $\\frac{a_{i}}{A} = \\frac{b_{i}}{B} = \\frac{c_{i}}{C}$ for every $i$: the three rows must be proportional.\n\nThe classical form with exponents: if $\\frac{1}{p} + \\frac{1}{q} = 1$ with $p, q > 1$, then $\\sum a_{i}b_{i} \\le \\left(\\sum a_{i}^{p}\\right)^{1/p}\\left(\\sum b_{i}^{q}\\right)^{1/q}$. It is the same inequality with weights $\\frac{1}{p}$ and $\\frac{1}{q}$ in the AM-GM step. In contests the product form above is almost always the one you want.\n\nIllustration 1: rows $(a^{3}, b^{3}, c^{3})$, $(1, 1, 1)$, $(1, 1, 1)$ give $(a^{3} + b^{3} + c^{3}) \\cdot 3 \\cdot 3 \\ge (a + b + c)^{3}$, which is $M_{3} \\ge M_{1}$ again.\n\nIllustration 2: rows $(1, a^{3})$, $(1, b^{3})$, $(1, c^{3})$, read as three factors $(1 + a^{3})(1 + b^{3})(1 + c^{3})$, with columns $(1, 1, 1)$ and $(a^{3}, b^{3}, c^{3})$: the right side is $(1 + abc)^{3}$. With $abc = 2$ that gives $(1 + a^{3})(1 + b^{3})(1 + c^{3}) \\ge 27$.\n\nCommon slip: taking the cube root of the row sums instead of the column products. Write the array out explicitly until the pattern is automatic.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For positive $x, y, z$ with $xyz = 8$, Hölder gives $(1 + x)(1 + y)(1 + z) \\ge$",
+     "choices": [
+      "$9$",
+      "$27$",
+      "$8$",
+      "$64$"
+     ],
+     "answer": 1,
+     "explain": "Columns $(1, 1, 1)$ and $(x, y, z)$: $(1 + x)(1 + y)(1 + z) \\ge (1 + \\sqrt[3]{xyz})^{3} = 3^{3} = 27$, equality at $x = y = z = 2$."
+    },
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ satisfy $a + b + c = 6$. Using Hölder with two rows of ones, what is the least value of $a^{3} + b^{3} + c^{3}$?",
+     "answer": "24",
+     "hint": "$(a^{3} + b^{3} + c^{3}) \\cdot 3 \\cdot 3 \\ge (a + b + c)^{3}$.",
+     "explain": "$a^{3} + b^{3} + c^{3} \\ge \\frac{216}{9} = 24$, at $a = b = c = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Choosing the factors: the balancing rule",
+   "body": "The art of Hölder is choosing the extra factors. Two rules guide you.\n\nRule 1 (cancel what you hate). If a term looks like $\\frac{u}{v^{k}}$, multiply by $k$ extra copies of a sum containing $v$, so that each column product $\\frac{u}{v^{k}} \\cdot v \\cdots v = u$ is clean. If a term looks like $\\frac{u}{\\sqrt{v}}$, square the whole sum and multiply by one sum containing $uv$: the column is $\\frac{u}{\\sqrt{v}} \\cdot \\frac{u}{\\sqrt{v}} \\cdot uv = u^{3}$, whose cube root is $u$.\n\nRule 2 (respect the equality case). Equality in Hölder needs the rows to be proportional. Before you commit, plug in the expected equality case and check that the rows really are proportional there. If they are not, insert weights. For example, to minimise $\\frac{1}{x^{2}} + \\frac{8}{y^{2}}$ with $x + y = 1$, the rows $\\left(\\frac{1}{x^{2}}, \\frac{8}{y^{2}}\\right)$, $(x, y)$, $(x, y)$ are proportional exactly when $\\frac{1}{x^{3}} : \\frac{8}{y^{3}} = 1 : 1$, i.e. $y = 2x$. That is attainable with $x + y = 1$, so the bound $27$ is sharp.\n\nA full example of rule 1. Let $a, b, c > 0$ with $a + b + c = 3$. To bound $S = \\frac{a}{\\sqrt{b + c}} + \\frac{b}{\\sqrt{c + a}} + \\frac{c}{\\sqrt{a + b}}$ from below, use the rows $S$, $S$ and $\\sum a(b + c)$:\n\n$$S \\cdot S \\cdot \\sum a(b + c) \\ge \\left(\\sum \\sqrt[3]{\\frac{a}{\\sqrt{b + c}} \\cdot \\frac{a}{\\sqrt{b + c}} \\cdot a(b + c)}\\right)^{3} = (a + b + c)^{3} = 27.$$\n\nNow $\\sum a(b + c) = 2(ab + bc + ca) \\le \\frac{2}{3}(a + b + c)^{2} = 6$. Therefore $S^{2} \\ge \\frac{27}{6} = \\frac{9}{2}$ and $S \\ge \\frac{3}{\\sqrt{2}}$. At $a = b = c = 1$ each term is $\\frac{1}{\\sqrt{2}}$, so the bound is sharp.\n\nHow to remember: \"count the roots, count the denominators, add that many factors; then check the equality case\". Common slip: getting a bound in the wrong direction at the last step. Here we needed an upper bound for $\\sum a(b + c)$ to get a lower bound for $S$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ with $a + b + c = 3$. What is the least value of $\\sum \\frac{a}{\\sqrt{b + c}}$? Give a decimal to 3 places.",
+     "answer": "2.121",
+     "hint": "The text shows $S^{2} \\ge \\frac{9}{2}$.",
+     "explain": "$S \\ge \\frac{3}{\\sqrt{2}} \\approx 2.121$, reached at $a = b = c = 1$.",
+     "accept": [
+      "3/sqrt(2)",
+      "3/sqrt2",
+      "2.12"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "6. Radon's inequality and Minkowski's inequality",
+   "body": "Two useful consequences of Hölder.\n\nRadon (generalised Titu). For positive $x_{i}, y_{i}$:\n$$\\frac{x_{1}^{3}}{y_{1}^{2}} + \\frac{x_{2}^{3}}{y_{2}^{2}} + \\dots \\ge \\frac{(x_{1} + x_{2} + \\dots)^{3}}{(y_{1} + y_{2} + \\dots)^{2}}.$$\nProof: Hölder with rows $\\left(\\frac{x_{i}^{3}}{y_{i}^{2}}\\right)$, $(y_{i})$, $(y_{i})$; each column gives $\\sqrt[3]{x_{i}^{3}} = x_{i}$. Titu's lemma is the version with a square over a first power; Radon is the next step up, and in general $\\sum \\frac{x_{i}^{k+1}}{y_{i}^{k}} \\ge \\frac{(\\sum x_{i})^{k+1}}{(\\sum y_{i})^{k}}$.\n\nIllustration: $\\frac{a^{3}}{b^{2}} + \\frac{b^{3}}{c^{2}} + \\frac{c^{3}}{a^{2}} \\ge \\frac{(a + b + c)^{3}}{(b + c + a)^{2}} = a + b + c$. One line.\n\nMinkowski (triangle inequality for vectors). For real numbers,\n$$\\sqrt{a_{1}^{2} + b_{1}^{2}} + \\sqrt{a_{2}^{2} + b_{2}^{2}} + \\dots \\ge \\sqrt{(a_{1} + a_{2} + \\dots)^{2} + (b_{1} + b_{2} + \\dots)^{2}}.$$\nGeometrically: a broken path made of the vectors $(a_{i}, b_{i})$ is at least as long as the straight line from its start to its end. Algebraically, for two terms, square both sides; what remains is $\\sqrt{(a_{1}^{2} + b_{1}^{2})(a_{2}^{2} + b_{2}^{2})} \\ge a_{1}a_{2} + b_{1}b_{2}$, which is Cauchy-Schwarz.\n\nIllustration: if $a + b + c = 4$ then $\\sqrt{a^{2} + 1} + \\sqrt{b^{2} + 1} + \\sqrt{c^{2} + 1} \\ge \\sqrt{4^{2} + 3^{2}} = 5$, with equality when the vectors $(a, 1), (b, 1), (c, 1)$ point the same way, i.e. $a = b = c = \\frac{4}{3}$.\n\nCommon slip with Radon: the exponents must match, numerator power $= $ denominator power $+ 1$. With $\\frac{x^{3}}{y}$ you would need a different split, for example $\\frac{x^{3}}{y} = \\frac{(x^{3/2})^{2}}{y}$ and Titu.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which inequality is Radon's inequality for two terms (positive variables)?",
+     "choices": [
+      "$\\frac{x^{3}}{a^{2}} + \\frac{y^{3}}{b^{2}} \\ge \\frac{(x + y)^{3}}{(a + b)^{2}}$",
+      "$\\frac{x^{3}}{a} + \\frac{y^{3}}{b} \\ge \\frac{(x + y)^{3}}{a + b}$",
+      "$\\frac{x^{3}}{a^{2}} + \\frac{y^{3}}{b^{2}} \\ge \\frac{(x + y)^{3}}{a^{2} + b^{2}}$",
+      "$\\frac{x^{3}}{a^{2}} + \\frac{y^{3}}{b^{2}} \\le \\frac{(x + y)^{3}}{(a + b)^{2}}$"
+     ],
+     "answer": 0,
+     "explain": "The numerator power is one more than the denominator power, and on the right the sum of the $a$'s is raised to the same power as each denominator. Test $x = y = a = b = 1$: the second and third choices read $2 \\ge 4$, which is false; the fourth reverses the true inequality (try $x = 2$, $y = 1$, $a = b = 1$: $9 \\le 6.75$ fails)."
+    }
+   ]
+  },
+  {
+   "heading": "7. Putting it together",
+   "body": "A routine for any inequality where Hölder might help.\n\n1. Check homogeneity. If the inequality is homogeneous, Hölder (which is homogeneous in each row) fits naturally; if a condition like $a + b + c = 3$ is given, you may use it to fix degrees at the end.\n2. Identify the ugly parts: roots, powers in denominators, cubes.\n3. Choose rows with rule 1 so that each column product is a clean power.\n4. Check rule 2: plug in the equality case and verify proportional rows.\n5. After Hölder, you are usually left with a simpler polynomial inequality (often AM-GM, power means, or $ab + bc + ca \\le \\frac{(a + b + c)^{2}}{3}$). Make sure that its direction is the one you need.\n\nA worked example with weights. Find the least value of $x + y$ for positive $x, y$ with $\\frac{1}{x^{2}} + \\frac{8}{y^{2}} = 1$. Hölder with rows $(x, y)$, $(x, y)$, $\\left(\\frac{1}{x^{2}}, \\frac{8}{y^{2}}\\right)$ gives $(x + y)^{2} \\cdot 1 \\ge (1 + 2)^{3} = 27$, so $x + y \\ge 3\\sqrt{3}$. Equality needs $y = 2x$, and then $\\frac{1}{x^{2}} + \\frac{2}{x^{2}} = 1$ gives $x = \\sqrt{3}$, $y = 2\\sqrt{3}$. The answer is $3\\sqrt{3} \\approx 5.196$. Notice how the same inequality as in section 1 answers the \"dual\" question.\n\nA second pattern: products of sums such as $(a^{3} + 1)(b^{3} + 1)(c^{3} + 1)$ or $(1 + x)(1 + y)(1 + z)$. Read each factor as one row and use the columns; this is the quickest proof that such a product is at least $(1 + \\sqrt[3]{\\text{product}})^{3}$.\n\nWhen does Hölder fail? When the equality case of the problem is not one where the rows can be proportional, for instance problems with equality at a boundary point such as $(1, 1, 0)$. Then you need the methods of the next unit.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The dual problem",
+     "prompt": "Positive $x, y$ satisfy $\\frac{1}{x^{2}} + \\frac{8}{y^{2}} = 1$. Find the least value of $x + y$.",
+     "steps": [
+      "Rows $(x, y)$, $(x, y)$, $\\left(\\frac{1}{x^{2}}, \\frac{8}{y^{2}}\\right)$; columns give $\\sqrt[3]{1} = 1$ and $\\sqrt[3]{8} = 2$.",
+      "So $(x + y)^{2} \\cdot 1 \\ge 27$ and $x + y \\ge 3\\sqrt{3}$.",
+      "Equality needs proportional rows: $y = 2x$.",
+      "Then $\\frac{3}{x^{2}} = 1$, $x = \\sqrt{3}$, $y = 2\\sqrt{3}$, and the minimum $3\\sqrt{3}$ is reached."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How Hölder and power means appear in competitions.\n\nLevel 1 (national olympiad, early problems): a symmetric inequality with equality at $a = b = c$ that follows from power means once you normalise, for example $a^{4} + b^{4} + c^{4} \\ge a^{3} + b^{3} + c^{3}$ when $a + b + c = 3$, or a product like $(1 + x)(1 + y)(1 + z) \\ge 8$ when $xyz = 1$.\n\nLevel 2 (harder national, easier shortlist): a sum with square roots in the denominators, such as $\\sum \\frac{a}{\\sqrt{b + c}}$ or $\\sum \\frac{a}{\\sqrt{a^{2} + k \\cdot bc}}$. The standard move is \"square the sum and multiply by one well-chosen sum\", then finish with a polynomial inequality. The famous IMO 2001 Problem 2 is exactly of this type; after this lesson, look it up and try it with the balancing rule.\n\nLevel 3 (shortlist): Hölder with weights or with four or more rows, or Hölder combined with a clever estimate of the remaining polynomial. The hardest step is usually choosing the extra row so that the leftover polynomial inequality is true; trying two or three candidates on paper is normal.\n\nChecklist:\n1. Expected equality case? If all equal, power means and Hölder are candidates.\n2. Roots or powers in denominators? Count them; that is the number of extra rows.\n3. Check proportional rows at the equality case.\n4. Finish the leftover polynomial inequality and check its direction.\n\nPower means also give quick sanity checks: if a problem claims $a^{5} + b^{5} + c^{5} \\le 3$ when $a + b + c = 3$, the inequality $M_{5} \\ge M_{1}$ immediately shows it is false unless $a = b = c$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ satisfy $ab + bc + ca = 3$. What is the least value of $a^{3} + b^{3} + c^{3}$?",
+     "answer": "3",
+     "hint": "First show $a + b + c \\ge 3$, then use $M_{3} \\ge M_{1}$.",
+     "explain": "$(a + b + c)^{2} \\ge 3(ab + bc + ca) = 9$, so $a + b + c \\ge 3$. Then $a^{3} + b^{3} + c^{3} \\ge \\frac{(a + b + c)^{3}}{9} \\ge 3$, at $a = b = c = 1$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Comparing $\\frac{\\sum x_{i}^{2}}{n}$ with $\\frac{\\sum x_{i}}{n}$ without the outer roots; power means compare $M_{p} = \\left(\\frac{\\sum x_{i}^{p}}{n}\\right)^{1/p}$.",
+  "In Hölder, taking roots of the row sums instead of the column products.",
+  "Choosing extra rows that cannot be proportional at the equality case, which produces a true but useless (non-sharp) bound.",
+  "Finishing with a bound in the wrong direction, for example a lower bound for the extra row when an upper bound is needed.",
+  "Using Radon with mismatched exponents such as $\\frac{x^{3}}{y}$; the numerator power must be one more than the denominator power.",
+  "Applying power means to numbers that can be negative."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute the harmonic, geometric, arithmetic and quadratic means of $2$ and $8$, and check the ladder.",
+   "solution": "$\\text{HM} = \\frac{2}{\\frac{1}{2} + \\frac{1}{8}} = \\frac{16}{5} = 3.2$, $\\text{GM} = \\sqrt{16} = 4$, $\\text{AM} = 5$, $\\text{QM} = \\sqrt{\\frac{4 + 64}{2}} = \\sqrt{34} \\approx 5.83$. So $2 < 3.2 < 4 < 5 < 5.83 < 8$, as the power mean inequality predicts.",
+   "steps": [
+    "HM: $\\frac{n}{\\sum \\frac{1}{x_{i}}} = \\frac{16}{5}$.",
+    "GM: $\\sqrt{2 \\cdot 8} = 4$.",
+    "AM: $5$. QM: $\\sqrt{34}$.",
+    "All between the smallest and largest numbers, in increasing order."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 3$. Show that $a^{2} + b^{2} + c^{2} \\ge 3$ and $a^{3} + b^{3} + c^{3} \\ge 3$.",
+   "solution": "The arithmetic mean is $1$. By power means, $M_{2} \\ge 1$ and $M_{3} \\ge 1$, that is $\\frac{a^{2} + b^{2} + c^{2}}{3} \\ge 1$ and $\\frac{a^{3} + b^{3} + c^{3}}{3} \\ge 1$. Equality only at $a = b = c = 1$.",
+   "steps": [
+    "Note $M_{1} = 1$.",
+    "Apply $M_{2} \\ge M_{1}$ and $M_{3} \\ge M_{1}$.",
+    "Raise to the powers $2$ and $3$ and multiply by $3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use Hölder to show $9(a^{3} + b^{3} + c^{3}) \\ge (a + b + c)^{3}$ for positive $a, b, c$, and find the minimum of $a^{3} + b^{3} + c^{3}$ when $a + b + c = 6$.",
+   "solution": "Rows $(a^{3}, b^{3}, c^{3})$, $(1, 1, 1)$, $(1, 1, 1)$: the column cube roots are $a, b, c$, so $(a^{3} + b^{3} + c^{3}) \\cdot 3 \\cdot 3 \\ge (a + b + c)^{3}$. With $a + b + c = 6$ the minimum is $\\frac{216}{9} = 24$, at $a = b = c = 2$ (rows proportional).",
+   "steps": [
+    "Write the three rows.",
+    "Column products are $a^{3}, b^{3}, c^{3}$; cube roots $a, b, c$.",
+    "Divide by $9$.",
+    "Equality needs proportional rows: $a = b = c$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $\\frac{a^{3}}{b^{2}} + \\frac{b^{3}}{c^{2}} + \\frac{c^{3}}{a^{2}} \\ge a + b + c$ for positive $a, b, c$.",
+   "solution": "Radon: $\\sum \\frac{x_{i}^{3}}{y_{i}^{2}} \\ge \\frac{(\\sum x_{i})^{3}}{(\\sum y_{i})^{2}}$ with $x = (a, b, c)$ and $y = (b, c, a)$. Both sums equal $a + b + c$, so the right side is $a + b + c$. Equality when $\\frac{x_{i}}{y_{i}}$ is constant, i.e. $\\frac{a}{b} = \\frac{b}{c} = \\frac{c}{a}$, which forces $a = b = c$.",
+   "steps": [
+    "Recognise the shape $\\frac{x^{3}}{y^{2}}$.",
+    "Apply Radon (Hölder with rows $\\frac{x_{i}^{3}}{y_{i}^{2}}$, $y_{i}$, $y_{i}$).",
+    "The two sums are both $a + b + c$.",
+    "Simplify to $a + b + c$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $(a^{3} + 1)(b^{3} + 1)(c^{3} + 1) \\ge (abc + 1)^{3}$ for positive $a, b, c$, and deduce the minimum when $abc = 2$.",
+   "solution": "Hölder with the three factors as rows and the columns $(a^{3}, b^{3}, c^{3})$ and $(1, 1, 1)$: the right side is $\\left(\\sqrt[3]{a^{3}b^{3}c^{3}} + 1\\right)^{3} = (abc + 1)^{3}$. With $abc = 2$ the product is at least $27$, with equality when the rows are proportional, $a = b = c = \\sqrt[3]{2}$.",
+   "steps": [
+    "Each factor is a row: $(a^{3}, 1)$, $(b^{3}, 1)$, $(c^{3}, 1)$.",
+    "Column products: $a^{3}b^{3}c^{3}$ and $1$.",
+    "Right side $(abc + 1)^{3}$.",
+    "With $abc = 2$: at least $27$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive $x, y$ satisfy $x + y = 1$. Find the minimum of $\\frac{1}{x^{2}} + \\frac{8}{y^{2}}$.",
+   "solution": "Hölder with rows $\\left(\\frac{1}{x^{2}}, \\frac{8}{y^{2}}\\right)$, $(x, y)$, $(x, y)$ gives $\\left(\\frac{1}{x^{2}} + \\frac{8}{y^{2}}\\right) \\cdot 1 \\cdot 1 \\ge (1 + 2)^{3} = 27$. Equality needs $\\frac{1/x^{2}}{x} = \\frac{8/y^{2}}{y}$, i.e. $y = 2x$, so $x = \\frac{1}{3}$, $y = \\frac{2}{3}$, and the value is $9 + 18 = 27$.",
+   "steps": [
+    "Squares in the denominators: two extra rows $(x, y)$.",
+    "Column cube roots: $1$ and $2$.",
+    "So the sum is at least $27$.",
+    "Equality at $y = 2x$: $x = \\frac{1}{3}$, $y = \\frac{2}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive $x, y$ satisfy $\\frac{1}{x^{2}} + \\frac{8}{y^{2}} = 1$. Find the minimum of $x + y$.",
+   "solution": "Same Hölder: $(x + y)^{2}\\left(\\frac{1}{x^{2}} + \\frac{8}{y^{2}}\\right) \\ge 27$, so $(x + y)^{2} \\ge 27$ and $x + y \\ge 3\\sqrt{3}$. Equality at $y = 2x$, which with the condition gives $x = \\sqrt{3}$, $y = 2\\sqrt{3}$.",
+   "steps": [
+    "Same three rows as before.",
+    "The condition makes the third row sum $1$.",
+    "$x + y \\ge \\sqrt{27} = 3\\sqrt{3}$.",
+    "Check equality: $\\frac{1}{3} + \\frac{8}{12} = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $\\frac{a}{\\sqrt{b + c}} + \\frac{b}{\\sqrt{c + a}} + \\frac{c}{\\sqrt{a + b}} \\ge \\frac{3}{\\sqrt{2}}$.",
+   "solution": "Let $S$ be the sum. Hölder with rows $S$, $S$, $\\sum a(b + c)$ gives $S^{2} \\cdot \\sum a(b + c) \\ge (a + b + c)^{3} = 27$. Since $\\sum a(b + c) = 2(ab + bc + ca) \\le \\frac{2}{3}(a + b + c)^{2} = 6$, we get $S^{2} \\ge \\frac{9}{2}$, so $S \\ge \\frac{3}{\\sqrt{2}}$. Equality at $a = b = c = 1$.",
+   "steps": [
+    "One square root per term: square the sum and add one row.",
+    "Choose the row $a(b + c)$ so columns give $a^{3}$.",
+    "Bound $2(ab + bc + ca) \\le 6$ from above.",
+    "$S \\ge \\sqrt{\\frac{27}{6}} = \\frac{3}{\\sqrt{2}}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove, for all positive $a, b, c$: $\\frac{a}{\\sqrt{b + c}} + \\frac{b}{\\sqrt{c + a}} + \\frac{c}{\\sqrt{a + b}} \\ge \\sqrt{\\frac{3(a + b + c)}{2}}$.",
+   "solution": "Hölder as before: $S^{2} \\cdot 2(ab + bc + ca) \\ge (a + b + c)^{3}$. Using $ab + bc + ca \\le \\frac{(a + b + c)^{2}}{3}$, we get $S^{2} \\ge \\frac{(a + b + c)^{3}}{\\frac{2}{3}(a + b + c)^{2}} = \\frac{3(a + b + c)}{2}$. Both sides have degree $\\frac{1}{2}$, as a homogeneous inequality must; the previous example is the case $a + b + c = 3$.",
+   "steps": [
+    "Check degrees: left side has degree $1 - \\frac{1}{2} = \\frac{1}{2}$, right side also.",
+    "Hölder with rows $S$, $S$, $\\sum a(b + c)$.",
+    "Use $ab + bc + ca \\le \\frac{(a + b + c)^{2}}{3}$.",
+    "Simplify to $S^{2} \\ge \\frac{3(a + b + c)}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $a^{4} + b^{4} + c^{4} \\ge a^{3} + b^{3} + c^{3}$.",
+   "solution": "Let $T = \\frac{a^{3} + b^{3} + c^{3}}{3}$. By power means, $T = M_{3}^{3} \\ge M_{1}^{3} = 1$. Also $\\frac{a^{4} + b^{4} + c^{4}}{3} = M_{4}^{4} \\ge M_{3}^{4} = T^{4/3}$. Since $T \\ge 1$, $T^{4/3} \\ge T$. Hence $\\frac{a^{4} + b^{4} + c^{4}}{3} \\ge T$, which is the claim. (Alternatively, Chebyshev: $3(a^{4} + b^{4} + c^{4}) \\ge (a + b + c)(a^{3} + b^{3} + c^{3})$.)",
+   "steps": [
+    "Name $T = M_{3}^{3}$ and note $T \\ge 1$.",
+    "$M_{4}^{4} \\ge M_{3}^{4} = T^{4/3}$.",
+    "For $T \\ge 1$, $T^{4/3} \\ge T$.",
+    "Multiply by $3$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove Hölder's inequality for two rows in the classical form: for positive $a_{i}, b_{i}$ and $p, q > 1$ with $\\frac{1}{p} + \\frac{1}{q} = 1$, $\\sum a_{i}b_{i} \\le \\left(\\sum a_{i}^{p}\\right)^{1/p}\\left(\\sum b_{i}^{q}\\right)^{1/q}$.",
+   "solution": "Let $A = \\sum a_{i}^{p}$ and $B = \\sum b_{i}^{q}$. Weighted AM-GM with weights $\\frac{1}{p}$, $\\frac{1}{q}$ gives $\\left(\\frac{a_{i}^{p}}{A}\\right)^{1/p}\\left(\\frac{b_{i}^{q}}{B}\\right)^{1/q} \\le \\frac{1}{p} \\cdot \\frac{a_{i}^{p}}{A} + \\frac{1}{q} \\cdot \\frac{b_{i}^{q}}{B}$. The left side is $\\frac{a_{i}b_{i}}{A^{1/p}B^{1/q}}$. Summing over $i$, the right side totals $\\frac{1}{p} + \\frac{1}{q} = 1$. So $\\sum a_{i}b_{i} \\le A^{1/p}B^{1/q}$.",
+   "steps": [
+    "Normalise by $A$ and $B$.",
+    "Weighted AM-GM on each pair.",
+    "Sum: the right side adds to $1$.",
+    "Multiply back by $A^{1/p}B^{1/q}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the harmonic, geometric, arithmetic and quadratic means of $1, 1, 4$.",
+   "a": "$\\text{HM} = \\frac{4}{3}$, $\\text{GM} = \\sqrt[3]{4} \\approx 1.587$, $\\text{AM} = 2$, $\\text{QM} = \\sqrt{6} \\approx 2.449$. They increase as expected."
+  },
+  {
+   "level": "Foundation",
+   "q": "Positive $x, y, z$ satisfy $x + y + z = 6$. Find the minimum of $x^{2} + y^{2} + z^{2}$.",
+   "a": "$M_{2} \\ge M_{1} = 2$, so $x^{2} + y^{2} + z^{2} \\ge 3 \\cdot 4 = 12$, at $x = y = z = 2$.",
+   "hint": "The arithmetic mean is $2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "For the numbers $1$ and $3$, compute $M_{2}$ and $M_{3}$ and check $M_{2} \\le M_{3}$.",
+   "a": "$M_{2} = \\sqrt{5} \\approx 2.236$ and $M_{3} = \\sqrt[3]{14} \\approx 2.410$."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $a, b, c$ satisfy $abc = 8$. Prove $(1 + a)(1 + b)(1 + c) \\ge 27$.",
+   "a": "Hölder: $(1 + a)(1 + b)(1 + c) \\ge (1 + \\sqrt[3]{abc})^{3} = 27$, equality at $a = b = c = 2$.",
+   "hint": "Read each factor as a row."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $\\frac{a^{3}}{b^{2}} + \\frac{b^{3}}{a^{2}} \\ge a + b$ for positive $a, b$.",
+   "a": "Radon: $\\frac{a^{3}}{b^{2}} + \\frac{b^{3}}{a^{2}} \\ge \\frac{(a + b)^{3}}{(b + a)^{2}} = a + b$.",
+   "hint": "Radon with $x = (a, b)$, $y = (b, a)$."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $x, y$ satisfy $x + y = 3$. Find the minimum of $\\frac{1}{x^{2}} + \\frac{8}{y^{2}}$.",
+   "a": "Hölder: $\\left(\\frac{1}{x^{2}} + \\frac{8}{y^{2}}\\right)(x + y)^{2} \\ge 27$, so the minimum is $\\frac{27}{9} = 3$, at $x = 1$, $y = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $\\frac{1}{\\sqrt{a}} + \\frac{1}{\\sqrt{b}} + \\frac{1}{\\sqrt{c}} \\ge 3$.",
+   "a": "$M_{-1/2} \\le M_{1} = 1$ means $\\left(\\frac{1}{3}\\sum a^{-1/2}\\right)^{-2} \\le 1$, so $\\frac{1}{3}\\sum a^{-1/2} \\ge 1$. Equality at $a = b = c = 1$.",
+   "hint": "Use the power mean of order $-\\frac{1}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that Hölder with rows $(a^{3}, b^{3}, c^{3})$, $(1, 1, 1)$, $(1, 1, 1)$ is the same as $M_{3} \\ge M_{1}$.",
+   "a": "It gives $9(a^{3} + b^{3} + c^{3}) \\ge (a + b + c)^{3}$; dividing by $27$ gives $\\frac{a^{3} + b^{3} + c^{3}}{3} \\ge \\left(\\frac{a + b + c}{3}\\right)^{3}$, and taking cube roots gives $M_{3} \\ge M_{1}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Real $a, b, c$ satisfy $a + b + c = 4$. Prove $\\sqrt{a^{2} + 1} + \\sqrt{b^{2} + 1} + \\sqrt{c^{2} + 1} \\ge 5$.",
+   "a": "Minkowski: the left side is at least $\\sqrt{(a + b + c)^{2} + (1 + 1 + 1)^{2}} = \\sqrt{16 + 9} = 5$. Equality at $a = b = c = \\frac{4}{3}$.",
+   "hint": "Think of vectors $(a, 1)$, $(b, 1)$, $(c, 1)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Positive $a, b, c$ satisfy $ab + bc + ca = 3$. Prove $a^{3} + b^{3} + c^{3} \\ge 3$.",
+   "a": "$(a + b + c)^{2} \\ge 3(ab + bc + ca) = 9$ gives $a + b + c \\ge 3$; then $a^{3} + b^{3} + c^{3} \\ge \\frac{(a + b + c)^{3}}{9} \\ge 3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $(a^{2} + b^{2} + c^{2})^{3} \\le 3(a^{3} + b^{3} + c^{3})^{2}$ for positive $a, b, c$.",
+   "a": "$M_{2} \\le M_{3}$: $\\left(\\frac{\\sum a^{2}}{3}\\right)^{1/2} \\le \\left(\\frac{\\sum a^{3}}{3}\\right)^{1/3}$. Raise to the sixth power: $\\frac{(\\sum a^{2})^{3}}{27} \\le \\frac{(\\sum a^{3})^{2}}{9}$, which is the claim. Equality at $a = b = c$.",
+   "hint": "Raise the power mean inequality to the sixth power."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $\\frac{x^{3}}{(y + z)^{2}} + \\frac{y^{3}}{(z + x)^{2}} + \\frac{z^{3}}{(x + y)^{2}} \\ge \\frac{x + y + z}{4}$ for positive $x, y, z$.",
+   "a": "Radon: the sum is at least $\\frac{(x + y + z)^{3}}{(2(x + y + z))^{2}} = \\frac{x + y + z}{4}$. Equality at $x = y = z$.",
+   "hint": "The denominators add up to $2(x + y + z)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $a^{5} + b^{5} + c^{5} \\ge a^{4} + b^{4} + c^{4}$.",
+   "a": "Let $T = \\frac{\\sum a^{4}}{3} = M_{4}^{4} \\ge 1$. Then $\\frac{\\sum a^{5}}{3} = M_{5}^{5} \\ge M_{4}^{5} = T^{5/4} \\ge T$.",
+   "hint": "Copy the proof of the fourth-power example."
+  }
+ ]
+}

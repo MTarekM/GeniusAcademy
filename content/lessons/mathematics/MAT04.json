@@ -1,0 +1,374 @@
+{
+ "unit": "MAT04",
+ "title": "Mixing variables and the pqr (uvw) method",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Translate $a^{2} + b^{2} + c^{2} = p^{2} - 2q$, $a^{3} + b^{3} + c^{3} = p^{3} - 3pq + 3r$ and $(a + b)(b + c)(c + a) = pq - r$",
+  "Use $p^{2} \\ge 3q$, $q^{2} \\ge 3pr$, $pq \\ge 9r$ and Schur's $p^{3} - 4pq + 9r \\ge 0$",
+  "Find the range of $r$ when $p$ and $q$ are fixed, and explain why its endpoints have two equal variables or a zero variable",
+  "Reduce any symmetric inequality of degree at most $5$ to the cases $a = b$ and $c = 0$",
+  "Prove an inequality by showing that replacing $a, b$ by $\\frac{a + b}{2}, \\frac{a + b}{2}$ moves the expression the right way"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: Vieta's formulas for a cubic (if $a, b, c$ are the roots of $t^{3} - pt^{2} + qt - r$ then $p = a + b + c$, $q = ab + bc + ca$, $r = abc$), AM-GM, power means and Hölder (previous unit), Schur's inequality $a(a - b)(a - c) + b(b - a)(b - c) + c(c - a)(c - b) \\ge 0$ for non-negative $a, b, c$, and the shape of the graph of a cubic.\n\nThe classical inequalities work beautifully when equality holds at $a = b = c$. But many olympiad inequalities have a second equality case on the boundary, such as $(a, b, c) = (\\frac{3}{2}, \\frac{3}{2}, 0)$, and then AM-GM or power means alone cannot be sharp. This unit gives two methods that handle such problems systematically.\n\nMethod 1, pqr (also called uvw): write a symmetric expression in terms of $p, q, r$. Fix $p$ and $q$; then $r$ can only move in an interval whose ends come from triples with two equal variables or with a zero. If the inequality is linear in $r$, it is enough to check those special triples.\n\nMethod 2, mixing variables: show that moving two variables towards their average does not make the expression worse. Repeating the idea reduces the problem to the case $a = b$, a one-variable inequality.\n\nA first illustration of why special triples matter. For non-negative $a, b, c$ with $a + b + c = 3$, the expression $ab + bc + ca - abc$ equals $2$ at $(1, 1, 1)$ but $\\frac{9}{4}$ at $(\\frac{3}{2}, \\frac{3}{2}, 0)$. So its maximum is not at the centre. Methods that only see the point $(1, 1, 1)$ would give a wrong answer.\n\nHow this fits: these are the main structural tools for symmetric inequalities at olympiad level, and they combine naturally with the substitutions and classical inequalities of the previous units.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Non-negative $a, b, c$ with $a + b + c = 3$. Evaluate $ab + bc + ca - abc$ at $(a, b, c) = \\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$. Give a fraction.",
+     "answer": "9/4",
+     "hint": "Only one product is nonzero.",
+     "explain": "$ab = \\frac{9}{4}$, the other products and $abc$ are $0$, so the value is $\\frac{9}{4} > 2$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The pqr dictionary",
+   "body": "Every symmetric polynomial in $a, b, c$ can be written as a polynomial in $p = a + b + c$, $q = ab + bc + ca$ and $r = abc$. These are the identities you will use most:\n\n$$a^{2} + b^{2} + c^{2} = p^{2} - 2q,$$\n$$a^{3} + b^{3} + c^{3} = p^{3} - 3pq + 3r,$$\n$$(a + b)(b + c)(c + a) = pq - r,$$\n$$a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2} = q^{2} - 2pr,$$\n$$a^{2}b + a^{2}c + b^{2}a + b^{2}c + c^{2}a + c^{2}b = pq - 3r.$$\n\nWhere do they come from? Expand $p^{2} = a^{2} + b^{2} + c^{2} + 2q$ for the first. For the third, note that $a + b = p - c$, so $(a + b)(b + c)(c + a) = (p - c)(p - a)(p - b)$, which is the cubic $t^{3} - pt^{2} + qt - r$ evaluated at $t = p$: $p^{3} - p^{3} + pq - r = pq - r$. The others are similar expansions.\n\nIllustration with $(a, b, c) = (1, 2, 3)$: $p = 6$, $q = 2 + 6 + 3 = 11$, $r = 6$. Then $p^{2} - 2q = 36 - 22 = 14 = 1 + 4 + 9$; $p^{3} - 3pq + 3r = 216 - 198 + 18 = 36 = 1 + 8 + 27$; $pq - r = 66 - 6 = 60 = 3 \\cdot 5 \\cdot 4$. All correct.\n\nConversely, $p, q, r$ determine $a, b, c$ (up to order) as the three roots of $t^{3} - pt^{2} + qt - r = 0$. For $p = 6$, $q = 11$, $r = 6$ that cubic is $(t - 1)(t - 2)(t - 3)$.\n\nWeights: think of $p$ as having degree $1$, $q$ degree $2$, $r$ degree $3$. A symmetric polynomial of degree $d$ becomes a combination of products $p^{i}q^{j}r^{k}$ with $i + 2j + 3k = d$. That bookkeeping is a quick check on every identity.\n\nCommon slip: writing $a^{3} + b^{3} + c^{3} = p^{3} - 3pq$, forgetting $+3r$. Test on $(1, 1, 1)$: $27 - 27 + 3 = 3$. Correct only with the $r$ term.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $(a, b, c) = (2, 3, 4)$ compute $a^{3} + b^{3} + c^{3}$ from $p^{3} - 3pq + 3r$.",
+     "answer": "99",
+     "hint": "$p = 9$, $q = 6 + 12 + 8 = 26$, $r = 24$.",
+     "explain": "$729 - 3 \\cdot 9 \\cdot 26 + 72 = 729 - 702 + 72 = 99 = 8 + 27 + 64$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which identity is correct?",
+     "choices": [
+      "$(a + b)(b + c)(c + a) = pq + r$",
+      "$(a + b)(b + c)(c + a) = pq - r$",
+      "$(a + b)(b + c)(c + a) = p^{3} - r$",
+      "$(a + b)(b + c)(c + a) = 8r$"
+     ],
+     "answer": 1,
+     "explain": "$(p - a)(p - b)(p - c)$ is the cubic $t^{3} - pt^{2} + qt - r$ at $t = p$, giving $pq - r$. Test $(1, 1, 1)$: $8 = 9 - 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Basic inequalities between p, q and r",
+   "body": "For non-negative $a, b, c$:\n\n$$p^{2} \\ge 3q, \\qquad q^{2} \\ge 3pr, \\qquad pq \\ge 9r, \\qquad p^{3} \\ge 27r.$$\n\nThe first is $\\frac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right] \\ge 0$ rewritten. The second is the first applied to the three numbers $ab, bc, ca$: their sum is $q$ and their pairwise products sum to $abc(a + b + c) = pr$. The third is AM-GM twice ($p \\ge 3\\sqrt[3]{r}$ and $q \\ge 3\\sqrt[3]{r^{2}}$), and the fourth is AM-GM. All four are equalities at $a = b = c$.\n\nThese only use the centre. To see the boundary we need Schur's inequality. Expanding $\\sum a(a - b)(a - c) \\ge 0$ gives $\\sum a^{3} - \\sum_{\\text{sym}} a^{2}b + 3abc \\ge 0$, and with the dictionary:\n\n$$(p^{3} - 3pq + 3r) - (pq - 3r) + 3r = p^{3} - 4pq + 9r \\ge 0.$$\n\nSo Schur gives a lower bound on $r$:\n\n$$r \\ge \\frac{p(4q - p^{2})}{9}.$$\n\nEquality in Schur holds at $a = b = c$ and at $(t, t, 0)$. Check: at $(1, 1, 1)$, $27 - 36 + 9 = 0$; at $(1, 1, 0)$, $p = 2$, $q = 1$, $r = 0$: $8 - 8 + 0 = 0$. This double equality case is exactly what makes Schur powerful on problems with a boundary equality case.\n\nIllustration with $p = 3$: Schur says $r \\ge \\frac{4q - 9}{3}$. For $q = 3$ this forces $r \\ge 1$, and since $q^{2} \\ge 3pr$ forces $r \\le 1$, we get $r = 1$ and $a = b = c = 1$. For $q = 2$, Schur says only $r \\ge -\\frac{1}{3}$, which is weaker than $r \\ge 0$.\n\nHow to remember: the classical bounds give upper bounds on $r$ (AM-GM pushes products down), Schur gives a lower bound on $r$. Common slip: using Schur for numbers that might be negative; it needs $a, b, c \\ge 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $p^{3} - 4pq + 9r$ for $(a, b, c) = (1, 2, 3)$.",
+     "answer": "6",
+     "hint": "$p = 6$, $q = 11$, $r = 6$.",
+     "explain": "$216 - 264 + 54 = 6 \\ge 0$, as Schur promises."
+    },
+    {
+     "type": "reveal",
+     "title": "Schur in pqr form",
+     "prompt": "Derive $p^{3} - 4pq + 9r \\ge 0$ from $\\sum a(a - b)(a - c) \\ge 0$.",
+     "steps": [
+      "Expand one term: $a(a - b)(a - c) = a^{3} - a^{2}b - a^{2}c + abc$.",
+      "Sum: $\\sum a^{3} - \\sum_{\\text{sym}} a^{2}b + 3abc$.",
+      "Translate: $\\sum a^{3} = p^{3} - 3pq + 3r$ and $\\sum_{\\text{sym}} a^{2}b = pq - 3r$.",
+      "Total: $p^{3} - 3pq + 3r - pq + 3r + 3r = p^{3} - 4pq + 9r$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The uvw principle: where r is extreme",
+   "body": "Fix $p$ and $q$. Which values can $r$ take, if $a, b, c$ must be real and non-negative?\n\nLook at $f(t) = t^{3} - pt^{2} + qt$. The numbers $a, b, c$ are exactly the solutions of $f(t) = r$. So the question is: for which heights $r$ does the horizontal line $y = r$ meet the graph of $f$ three times (counting touching as twice) at non-negative $t$?\n\nThe graph of $f$ rises to a local maximum, falls to a local minimum, then rises again. Three intersections need $r$ between the local minimum value and the local maximum value; at either end the line touches the graph, which means a double root: two of $a, b, c$ are equal. Non-negativity adds one more constraint: since $f(0) = 0$ and $f$ is increasing near $0$, the smallest root is at least $0$ exactly when $r \\ge 0$; at $r = 0$ one variable is $0$.\n\nConclusion (the uvw principle). For fixed $p$ and $q$, the possible values of $r$ form a closed interval. Each end of the interval is reached by a triple with two equal variables, or with one variable equal to $0$.\n\nConsequence. If an inequality, written in $p, q, r$, is linear in $r$ (or more generally monotone, convex or concave in $r$) for fixed $p, q$, then its worst case is at an end of the interval. So it suffices to check the triples $(t, t, s)$ and $(t, s, 0)$.\n\nWhen is it linear in $r$? Since $r$ has weight $3$, the term $r^{2}$ has weight $6$. So every symmetric polynomial inequality of degree at most $5$ is linear in $r$, and the principle applies automatically.\n\nIllustration: $p = 3$, $q = 2$. Two equal variables: $a = b = t$, $c = 3 - 2t$, and $q = t^{2} + 2t(3 - 2t) = 2$ gives $3t^{2} - 6t + 2 = 0$, $t = 1 \\pm \\frac{1}{\\sqrt{3}}$. The larger root makes $c < 0$, so it is not allowed. The smaller gives $r = t^{2}(3 - 2t) = \\frac{2\\sqrt{3}}{9} \\approx 0.385$. The other end is $c = 0$: $a + b = 3$, $ab = 2$, so $(a, b) = (1, 2)$ and $r = 0$. Hence $0 \\le r \\le \\frac{2\\sqrt{3}}{9}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For non-negative $a, b, c$ with fixed $p$ and $q$, the largest possible $r$ occurs",
+     "choices": [
+      "only at $a = b = c$",
+      "when two of the variables are equal (or, at the lower end, when one is $0$)",
+      "when all three variables are different",
+      "never; $r$ is unbounded"
+     ],
+     "answer": 1,
+     "explain": "The ends of the $r$-interval are where the line $y = r$ touches the cubic (a double root) or where the smallest root reaches $0$."
+    },
+    {
+     "type": "check",
+     "q": "Non-negative $a, b, c$ satisfy $a + b + c = 3$ and $ab + bc + ca = 2$. What is the largest possible value of $abc$? Give a decimal to 3 places.",
+     "answer": "0.385",
+     "hint": "Two equal variables: $a = b = t$ with $3t^{2} - 6t + 2 = 0$; keep the root with $c \\ge 0$.",
+     "explain": "$t = 1 - \\frac{1}{\\sqrt{3}}$, $c = 1 + \\frac{2}{\\sqrt{3}}$, and $r = \\frac{2\\sqrt{3}}{9} \\approx 0.385$.",
+     "accept": [
+      "0.38",
+      "2sqrt(3)/9",
+      "2*sqrt(3)/9"
+     ],
+     "tol": 0.003
+    }
+   ]
+  },
+  {
+   "heading": "5. Mixing variables",
+   "body": "The second method works directly with the variables. Suppose you want to prove $F(a, b, c) \\ge 0$ for a symmetric $F$ under a condition like $a + b + c = 3$. Two steps:\n\nStep 1 (mixing). Show that $F(a, b, c) \\ge F(t, t, c)$ with $t = \\frac{a + b}{2}$, at least for a suitable choice of which two variables to mix (often the two largest, or with $c$ the smallest). The mix keeps $a + b + c$ fixed.\n\nStep 2 (one variable). Prove $F(t, t, c) \\ge 0$ where $c = 3 - 2t$. This is a one-variable polynomial inequality; factor it, usually with $(t - 1)^{2}$ as a factor.\n\nWhy step 1 is enough: given any triple, mix the two chosen variables; the value does not increase, and you land on a triple with two equal entries, where step 2 applies.\n\nThe mixing difference is always a multiple of $(a - b)^{2}$. Useful formulas when $a + b = 2t$ is fixed: $a^{2} + b^{2} - 2t^{2} = \\frac{(a - b)^{2}}{2}$ and $t^{2} - ab = \\frac{(a - b)^{2}}{4}$.\n\nIllustration. Prove $a^{2} + b^{2} + c^{2} + abc \\ge 4$ for non-negative $a, b, c$ with $a + b + c = 3$. Let $c$ be the smallest, so $c \\le 1$. Mixing $a, b$ to $t$: the sum of squares drops by $\\frac{(a - b)^{2}}{2}$ and $abc$ rises by $c \\cdot \\frac{(a - b)^{2}}{4}$. Net change in $F$: $(a - b)^{2}\\left(\\frac{c}{4} - \\frac{1}{2}\\right) \\le 0$ since $c \\le 2$. So $F(a, b, c) \\ge F(t, t, c)$. Now with $c = 3 - 2t$:\n\n$$2t^{2} + (3 - 2t)^{2} + t^{2}(3 - 2t) - 4 = -2t^{3} + 9t^{2} - 12t + 5 = (t - 1)^{2}(5 - 2t),$$\n\nwhich is $\\ge 0$ because $t \\le \\frac{3}{2}$. Equality only at $t = 1$, i.e. $a = b = c = 1$.\n\nCommon slip: forgetting to say which two variables you mix. The sign of the mixing difference often depends on the third variable (here we needed $c \\le 2$), so choose the third one to be the smallest or largest as needed.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The mixing difference",
+     "prompt": "With $a + b = 2t$ fixed, compute the change in $a^{2} + b^{2} + c^{2} + abc$ when $(a, b)$ is replaced by $(t, t)$.",
+     "steps": [
+      "$a^{2} + b^{2}$ becomes $2t^{2}$, a drop of $\\frac{(a - b)^{2}}{2}$.",
+      "$ab$ becomes $t^{2}$, a rise of $\\frac{(a - b)^{2}}{4}$, so $abc$ rises by $\\frac{c(a - b)^{2}}{4}$.",
+      "Net change: $(a - b)^{2}\\left(\\frac{c}{4} - \\frac{1}{2}\\right)$.",
+      "This is $\\le 0$ whenever $c \\le 2$, so mixing never increases the expression when $c$ is the smallest variable."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Proving with pqr and Schur",
+   "body": "The same inequality as in section 5, now by pqr. With $p = 3$:\n$$a^{2} + b^{2} + c^{2} + abc - 4 = 9 - 2q + r - 4 = r - (2q - 5).$$\nWe must show $r \\ge 2q - 5$. Schur gives $r \\ge \\frac{4q - 9}{3}$. And $\\frac{4q - 9}{3} \\ge 2q - 5$ is equivalent to $4q - 9 \\ge 6q - 15$, that is $q \\le 3$, which is true since $p^{2} \\ge 3q$. Done in four lines.\n\nWhy did Schur suffice? Both bounds are linear in $q$ and both equal $1$ at $q = 3$. Schur's line has slope $\\frac{4}{3}$ and ours has slope $2$. For $q < 3$ the line with the steeper slope is lower, so ours lies below Schur's, and Schur's bound wins. This gives a useful test: an inequality of the form $r \\ge 1 + s(q - 3)$ (with $p = 3$) follows from Schur exactly when $s \\ge \\frac{4}{3}$.\n\nFor example, $a^{2} + b^{2} + c^{2} + k \\cdot abc \\ge 3 + k$ with $a + b + c = 3$ becomes $kr \\ge 2q - 6 + k$, i.e. $r \\ge 1 + \\frac{2}{k}(q - 3)$. It follows from Schur when $\\frac{2}{k} \\ge \\frac{4}{3}$, that is $k \\le \\frac{3}{2}$. And it fails for $k > \\frac{3}{2}$: at $(\\frac{3}{2}, \\frac{3}{2}, 0)$ the left side is $\\frac{9}{2}$ while the right side is $3 + k > \\frac{9}{2}$.\n\nThe general pqr routine:\n1. Normalise ($p = 3$ or $p = 1$ for homogeneous inequalities).\n2. Rewrite in $q$ and $r$.\n3. If linear in $r$: either compare with Schur (and $q^{2} \\ge 3pr$) as above, or apply the uvw principle and check $(t, t, s)$ and $(t, s, 0)$.\n4. Check the equality cases you found against the original problem.\n\nCommon slip: in step 3, using the bound on $r$ in the wrong direction. If the coefficient of $r$ is positive you need a lower bound on $r$ (Schur, $r \\ge 0$); if negative, an upper bound ($q^{2} \\ge 3pr$, or the uvw endpoint with two equal variables).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $a + b + c = 3$ and $a, b, c \\ge 0$, what is the largest $k$ for which $a^{2} + b^{2} + c^{2} + k \\cdot abc \\ge 3 + k$ always holds? Give a fraction.",
+     "answer": "3/2",
+     "hint": "Test the triple $\\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$.",
+     "explain": "At $\\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$ the left side is $\\frac{9}{2}$, so $k \\le \\frac{3}{2}$; Schur proves the case $k = \\frac{3}{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Putting it together",
+   "body": "How to choose between the methods.\n\nLook at the equality cases first. Test $(1, 1, 1)$, $(t, t, 0)$ for a few $t$, and $(t, 0, 0)$. If equality (or the extreme value) occurs only at $(1, 1, 1)$, classical inequalities (AM-GM, power means, Hölder) may be enough. If it occurs on the boundary, or at two different points, use pqr with Schur, or mixing variables.\n\npqr is best when the inequality is symmetric and of low degree (at most $5$ means automatically linear in $r$). It turns the problem into a two-dimensional one in $(q, r)$, and Schur plus $q^{2} \\ge 3pr$ describe most of the region you need.\n\nMixing variables is best when the expression is not polynomial (square roots, fractions) or the degree is high, but the effect of smoothing two variables is easy to compute.\n\nA worked example where the extreme is on the boundary. Non-negative $a, b, c$ with $a + b + c = 3$: find the maximum of $ab + bc + ca - abc = q - r$. For fixed $q$, $q - r$ is largest when $r$ is smallest, so by the uvw principle the maximum over all triples is attained at some $(t, t, 3 - 2t)$ or $(t, 3 - t, 0)$. In the second family, $q - r = t(3 - t) \\le \\frac{9}{4}$. In the first, $q - r = 2t^{3} - 6t^{2} + 6t$ for $0 \\le t \\le \\frac{3}{2}$, whose derivative $6(t - 1)^{2}$ is never negative, so the largest value is at $t = \\frac{3}{2}$: again $\\frac{9}{4}$. The maximum is $\\frac{9}{4}$, at $(\\frac{3}{2}, \\frac{3}{2}, 0)$, not at the centre.\n\nFinally, always present the reduction step clearly in a written solution: state the principle you use and why its hypothesis (linearity in $r$, or the sign of the mixing difference) holds.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A symmetric polynomial inequality in non-negative $a, b, c$ has degree $4$. What does the uvw principle allow you to do?",
+     "choices": [
+      "Assume $a = b = c$",
+      "Assume $a \\ge b \\ge c$ only",
+      "Check only the triples with two equal variables or one zero variable",
+      "Nothing; the principle needs degree at least $6$"
+     ],
+     "answer": 2,
+     "explain": "Degree at most $5$ makes it linear in $r$ for fixed $p, q$, so the extreme is at an end of the $r$-interval: two equal variables or a zero variable."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How these methods appear in olympiads.\n\nLevel 1 (national olympiad): a symmetric three-variable inequality with a condition like $a + b + c = 3$ and equality at $(1, 1, 1)$ and possibly at $(\\frac{3}{2}, \\frac{3}{2}, 0)$. A pqr rewrite plus Schur, or a clean mixing argument, solves it in half a page. The classical IMO 1984 Problem 1 is a good example to look up: it is a degree-$3$ symmetric inequality where both the centre and a boundary point matter.\n\nLevel 2 (harder national and shortlist): find the best constant, as in \"the largest $k$ such that ... always holds\". The method is always the same: find the candidate $k$ from a boundary triple, then prove the inequality for that $k$ with Schur or the uvw principle.\n\nLevel 3 (shortlist): degree $6$ to $8$, where the expression is quadratic in $r$, or non-polynomial expressions. Then you need extra information (convexity in $r$, or a stronger form of mixing such as \"strong mixing variables\", which mixes repeatedly and takes a limit).\n\nChecklist:\n1. Test $(1, 1, 1)$, $(t, t, 0)$, $(t, 0, 0)$ numerically.\n2. Symmetric and degree at most $5$? Use the uvw principle and check two families.\n3. Otherwise try mixing: compute the mixing difference as a multiple of $(a - b)^{2}$.\n4. For best-constant problems, the boundary triple usually decides the constant.\n\nWriting tip: graders accept \"by the uvw method\" only if you state what is fixed, why the expression is monotone or linear in $r$, and which triples you checked.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Non-negative $a, b, c$ satisfy $a + b + c = 3$. What is the maximum of $ab + bc + ca - abc$? Give a fraction.",
+     "answer": "9/4",
+     "hint": "Check $(t, t, 3 - 2t)$ and $(t, 3 - t, 0)$.",
+     "explain": "Both families top out at $\\frac{9}{4}$, reached at $\\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $a^{3} + b^{3} + c^{3} = p^{3} - 3pq$ and forgetting the $+3r$.",
+  "Assuming the extreme of a symmetric expression is always at $a = b = c$; boundary triples like $(t, t, 0)$ must be checked.",
+  "Applying the uvw principle to an inequality that is not monotone (or linear, convex, concave) in $r$.",
+  "Mixing two variables without checking the sign of the mixing difference, which often depends on the third variable.",
+  "Using Schur's inequality for numbers that may be negative.",
+  "Using a lower bound on $r$ when the coefficient of $r$ is negative (an upper bound is needed)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "For $(a, b, c) = (1, 2, 3)$ find $p, q, r$ and check the identities for $a^{2} + b^{2} + c^{2}$, $a^{3} + b^{3} + c^{3}$ and $(a + b)(b + c)(c + a)$.",
+   "solution": "$p = 6$, $q = 11$, $r = 6$. Then $p^{2} - 2q = 14 = 1 + 4 + 9$; $p^{3} - 3pq + 3r = 216 - 198 + 18 = 36 = 1 + 8 + 27$; $pq - r = 60 = 3 \\cdot 5 \\cdot 4$.",
+   "steps": [
+    "Compute $p = 6$, $q = 2 + 3 + 6 = 11$, $r = 6$.",
+    "Sum of squares: $36 - 22 = 14$.",
+    "Sum of cubes: $216 - 198 + 18 = 36$.",
+    "Product of pair sums: $66 - 6 = 60$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Real numbers $a, b, c$ have $p = 5$, $q = 8$, $r = 4$. Find them, and compute $a^{2}b^{2} + b^{2}c^{2} + c^{2}a^{2}$.",
+   "solution": "They are the roots of $t^{3} - 5t^{2} + 8t - 4$. Since $t = 1$ is a root, the cubic is $(t - 1)(t^{2} - 4t + 4) = (t - 1)(t - 2)^{2}$, so $\\{a, b, c\\} = \\{1, 2, 2\\}$. Then $q^{2} - 2pr = 64 - 40 = 24$, and directly $4 + 16 + 4 = 24$.",
+   "steps": [
+    "Write the cubic with coefficients $p, q, r$.",
+    "Find the root $t = 1$ and factor.",
+    "Roots $1, 2, 2$.",
+    "$q^{2} - 2pr = 24$; check directly."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $p^{2} \\ge 3q$ and $q^{2} \\ge 3pr$ for real $a, b, c$.",
+   "solution": "$p^{2} - 3q = a^{2} + b^{2} + c^{2} - ab - bc - ca = \\frac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right] \\ge 0$. For the second, apply the first to the numbers $x = ab$, $y = bc$, $z = ca$: their sum is $q$ and $xy + yz + zx = abc(a + b + c) = pr$, so $q^{2} \\ge 3pr$.",
+   "steps": [
+    "Expand $p^{2}$.",
+    "Write $p^{2} - 3q$ as half a sum of squares.",
+    "Apply the same inequality to $ab, bc, ca$.",
+    "Compute their pairwise products: $pr$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that Schur's inequality for non-negative $a, b, c$ is equivalent to $p^{3} - 4pq + 9r \\ge 0$, and check its equality cases.",
+   "solution": "Expanding, $\\sum a(a - b)(a - c) = \\sum a^{3} - \\sum_{\\text{sym}} a^{2}b + 3abc = (p^{3} - 3pq + 3r) - (pq - 3r) + 3r = p^{3} - 4pq + 9r$. At $(1, 1, 1)$: $27 - 36 + 9 = 0$. At $(1, 1, 0)$: $8 - 8 + 0 = 0$. So equality holds at the centre and at $(t, t, 0)$.",
+   "steps": [
+    "Expand each Schur term.",
+    "Translate both sums with the dictionary.",
+    "Collect: $p^{3} - 4pq + 9r$.",
+    "Check $(1, 1, 1)$ and $(1, 1, 0)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Non-negative $a, b, c$ satisfy $a + b + c = 3$ and $ab + bc + ca = 2$. Find the range of $abc$.",
+   "solution": "By the uvw principle the ends come from two equal variables or a zero. Zero: $c = 0$, $a + b = 3$, $ab = 2$, so $r = 0$. Two equal: $a = b = t$, $c = 3 - 2t$, $3t^{2} - 6t + 2 = 0$, $t = 1 \\pm \\frac{1}{\\sqrt{3}}$; only $t = 1 - \\frac{1}{\\sqrt{3}}$ keeps $c \\ge 0$, giving $r = \\frac{2\\sqrt{3}}{9}$. So $0 \\le abc \\le \\frac{2\\sqrt{3}}{9} \\approx 0.385$.",
+   "steps": [
+    "Ends of the $r$-interval: double root or zero root.",
+    "Zero case: $(1, 2, 0)$, $r = 0$.",
+    "Double root: solve $3t^{2} - 6t + 2 = 0$ and keep $c \\ge 0$.",
+    "$r = t^{2}(3 - 2t) = \\frac{2\\sqrt{3}}{9}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove by mixing variables: if $a, b, c \\ge 0$ and $a + b + c = 3$, then $a^{2} + b^{2} + c^{2} + abc \\ge 4$.",
+   "solution": "Let $c = \\min(a, b, c) \\le 1$ and $t = \\frac{a + b}{2}$. Replacing $(a, b)$ by $(t, t)$ changes the expression by $(a - b)^{2}\\left(\\frac{c}{4} - \\frac{1}{2}\\right) \\le 0$, so it suffices to prove $F(t, t, 3 - 2t) \\ge 4$. That is $-2t^{3} + 9t^{2} - 12t + 5 \\ge 0$, and $-2t^{3} + 9t^{2} - 12t + 5 = (t - 1)^{2}(5 - 2t) \\ge 0$ since $t \\le \\frac{3}{2}$. Equality only at $a = b = c = 1$.",
+   "steps": [
+    "Choose $c$ to be the smallest, so $c \\le 1$.",
+    "Mixing difference $(a - b)^{2}\\left(\\frac{c}{4} - \\frac{1}{2}\\right) \\le 0$.",
+    "Reduce to $a = b = t$, $c = 3 - 2t$.",
+    "Factor $(t - 1)^{2}(5 - 2t) \\ge 0$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove the same inequality, $a^{2} + b^{2} + c^{2} + abc \\ge 4$ for $a + b + c = 3$, with pqr and Schur.",
+   "solution": "In pqr with $p = 3$ it reads $r \\ge 2q - 5$. Schur gives $r \\ge \\frac{4q - 9}{3}$, and $\\frac{4q - 9}{3} \\ge 2q - 5 \\iff q \\le 3$, true because $9 = p^{2} \\ge 3q$.",
+   "steps": [
+    "Rewrite: $9 - 2q + r \\ge 4$.",
+    "Schur with $p = 3$: $r \\ge \\frac{4q - 9}{3}$.",
+    "Compare the two lower bounds: need $q \\le 3$.",
+    "$q \\le 3$ follows from $p^{2} \\ge 3q$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Non-negative $a, b, c$ satisfy $a + b + c = 3$. Find the maximum of $ab + bc + ca - abc$.",
+   "solution": "The expression is $q - r$. For fixed $q$ it is largest when $r$ is smallest, so by the uvw principle we only need the families $(t, 3 - t, 0)$ and $(t, t, 3 - 2t)$. First family: $t(3 - t) \\le \\frac{9}{4}$. Second: $2t^{3} - 6t^{2} + 6t$ on $[0, \\frac{3}{2}]$, increasing since its derivative is $6(t - 1)^{2}$, so at most its value at $t = \\frac{3}{2}$, which is $\\frac{9}{4}$. Maximum $\\frac{9}{4}$ at $(\\frac{3}{2}, \\frac{3}{2}, 0)$.",
+   "steps": [
+    "Rewrite as $q - r$.",
+    "For fixed $p, q$, minimise $r$: two equal or one zero.",
+    "Zero family gives at most $\\frac{9}{4}$.",
+    "Two-equal family is increasing in $t$; its top is $\\frac{9}{4}$ too."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the largest real $\\lambda$ such that $ab + bc + ca - \\lambda abc \\le 3 - \\lambda$ for all non-negative $a, b, c$ with $a + b + c = 3$.",
+   "solution": "At $(\\frac{3}{2}, \\frac{3}{2}, 0)$ the left side is $\\frac{9}{4}$, so we need $\\frac{9}{4} \\le 3 - \\lambda$, i.e. $\\lambda \\le \\frac{3}{4}$. Now let $\\lambda = \\frac{3}{4}$ and show $q - \\frac{3}{4}r \\le \\frac{9}{4}$. It is linear in $r$ with negative coefficient, so check the uvw families. Zero family: $q \\le \\frac{9}{4}$. Two equal, $a = b = t$: $g(t) = \\frac{3}{2}t^{3} - \\frac{21}{4}t^{2} + 6t$, with $g'(t) = 6\\left(\\frac{3}{4}t - 1\\right)(t - 1)$. On $[0, \\frac{3}{2}]$, $g$ rises to $t = 1$ ($g(1) = \\frac{9}{4}$), falls, then is $\\frac{9}{4}$ again at $t = \\frac{3}{2}$. So $g \\le \\frac{9}{4}$ and the answer is $\\lambda = \\frac{3}{4}$, with equality at both $(1, 1, 1)$ and $(\\frac{3}{2}, \\frac{3}{2}, 0)$.",
+   "steps": [
+    "A boundary triple gives the necessary condition $\\lambda \\le \\frac{3}{4}$.",
+    "For $\\lambda = \\frac{3}{4}$, the expression is linear in $r$: use the uvw families.",
+    "Zero family: $ab \\le \\frac{9}{4}$.",
+    "Two-equal family: factor $g'(t)$, find the maximum $\\frac{9}{4}$ at $t = 1$ and $t = \\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $abc(a^{2} + b^{2} + c^{2}) \\le 3$.",
+   "solution": "In pqr: $r(9 - 2q) \\le 3$. From $q^{2} \\ge 3pr = 9r$ we get $r \\le \\frac{q^{2}}{9}$, and $9 - 2q > 0$ since $q \\le 3$. So $r(9 - 2q) \\le \\frac{q^{2}(9 - 2q)}{9}$. The function $h(q) = 9q^{2} - 2q^{3}$ has $h'(q) = 6q(3 - q) \\ge 0$ on $[0, 3]$, so $h(q) \\le h(3) = 27$. Hence the expression is at most $\\frac{27}{9} = 3$, with equality at $a = b = c = 1$.",
+   "steps": [
+    "Rewrite as $r(9 - 2q)$.",
+    "Bound $r \\le \\frac{q^{2}}{9}$ (coefficient $9 - 2q$ is positive).",
+    "Maximise $9q^{2} - 2q^{3}$ on $[0, 3]$: increasing.",
+    "Value $27$ at $q = 3$; divide by $9$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove the uvw principle: for non-negative $a, b, c$ with fixed $p > 0$ and $q > 0$, the possible values of $r$ form an interval whose ends are reached by triples with two equal variables or a zero variable.",
+   "solution": "Let $f(t) = t^{3} - pt^{2} + qt$. A triple with sums $p, q$ and product $r$ exists exactly when $f(t) = r$ has three real roots (with multiplicity), all non-negative. Since $f$ rises, falls, then rises, three real roots exist exactly when $r$ lies between the local minimum and local maximum values of $f$, and at those values two roots coincide. Since $f(0) = 0$ and $f$ is increasing on $(-\\infty, t_{1}]$ where $t_{1} > 0$ is the local maximum point, the smallest root is $\\ge 0$ exactly when $r \\ge 0$, with a zero root at $r = 0$. The set of valid $r$ is the intersection of these intervals, a closed interval, and each of its ends is a double root or $r = 0$.",
+   "steps": [
+    "The variables are the solutions of $f(t) = r$.",
+    "Three real solutions iff $r$ is between the two turning values; at the ends, a double root.",
+    "Non-negativity iff $r \\ge 0$; at $r = 0$ a variable is $0$.",
+    "Intersect: a closed interval whose ends are special triples."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "For $(a, b, c) = (2, 3, 4)$, find $p, q, r$ and use them to compute $a^{2} + b^{2} + c^{2}$.",
+   "a": "$p = 9$, $q = 26$, $r = 24$; $p^{2} - 2q = 81 - 52 = 29 = 4 + 9 + 16$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show by the dictionary that $a^{2}b + a^{2}c + b^{2}a + b^{2}c + c^{2}a + c^{2}b = pq - 3r$, and check it for $(1, 2, 3)$.",
+   "a": "$pq = (a + b + c)(ab + bc + ca)$ contains every $a^{2}b$-type term once and $abc$ three times, so subtract $3r$. For $(1, 2, 3)$: $66 - 18 = 48$, and directly $2 + 3 + 4 + 12 + 9 + 18 = 48$.",
+   "hint": "Expand $pq$ and count how many times $abc$ appears."
+  },
+  {
+   "level": "Foundation",
+   "q": "$a, b, c$ satisfy $p = 6$, $q = 12$, $r = 8$. Find them.",
+   "a": "The cubic $t^{3} - 6t^{2} + 12t - 8 = (t - 2)^{3}$, so $a = b = c = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $pq \\ge 9r$ for non-negative $a, b, c$.",
+   "a": "AM-GM: $p \\ge 3\\sqrt[3]{r}$ and $q \\ge 3\\sqrt[3]{r^{2}}$; multiply.",
+   "hint": "AM-GM on $a, b, c$ and on $ab, bc, ca$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $(a + b)(b + c)(c + a) \\ge \\frac{8}{9}(a + b + c)(ab + bc + ca)$ for non-negative $a, b, c$.",
+   "a": "The left side is $pq - r$, so the claim is $pq - r \\ge \\frac{8}{9}pq$, i.e. $pq \\ge 9r$, the previous exercise."
+  },
+  {
+   "level": "Core",
+   "q": "Check Schur's form $p^{3} - 4pq + 9r$ at $(2, 2, 0)$ and at $(2, 1, 1)$.",
+   "a": "$(2, 2, 0)$: $p = 4$, $q = 4$, $r = 0$, value $64 - 64 = 0$ (equality). $(2, 1, 1)$: $p = 4$, $q = 5$, $r = 2$, value $64 - 80 + 18 = 2 \\ge 0$."
+  },
+  {
+   "level": "Core",
+   "q": "With $a + b = 2t$ fixed, show that replacing $(a, b)$ by $(t, t)$ lowers $a^{2} + b^{2}$ by $\\frac{(a - b)^{2}}{2}$ and raises $ab$ by $\\frac{(a - b)^{2}}{4}$.",
+   "a": "$a^{2} + b^{2} - 2t^{2} = a^{2} + b^{2} - \\frac{(a + b)^{2}}{2} = \\frac{(a - b)^{2}}{2}$, and $t^{2} - ab = \\frac{(a + b)^{2} - 4ab}{4} = \\frac{(a - b)^{2}}{4}$.",
+   "hint": "Write $t = \\frac{a + b}{2}$ and expand."
+  },
+  {
+   "level": "Advanced",
+   "q": "Non-negative $a, b, c$ with $a + b + c = 3$ and $ab + bc + ca = 2$. Show $abc \\le \\frac{2\\sqrt{3}}{9}$ and find when equality holds.",
+   "a": "By the uvw principle the maximum of $r$ is at a double root: $a = b = 1 - \\frac{1}{\\sqrt{3}}$, $c = 1 + \\frac{2}{\\sqrt{3}}$, giving $r = \\frac{2\\sqrt{3}}{9}$.",
+   "hint": "The other double root makes $c$ negative."
+  },
+  {
+   "level": "Advanced",
+   "q": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $ab + bc + ca \\ge 3abc$.",
+   "a": "$q^{2} \\ge 3pr = 9r$ and $q \\le 3$ give $9r \\le q^{2} \\le 3q$, so $q \\ge 3r$. (Equivalently $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} \\ge 3$.)",
+   "hint": "Combine $q^{2} \\ge 3pr$ with $q \\le 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Non-negative $a, b, c$ with $a + b + c = 3$. Prove $a^{2} + b^{2} + c^{2} + \\frac{3}{2}abc \\ge \\frac{9}{2}$, and find all equality cases.",
+   "a": "In pqr: $9 - 2q + \\frac{3}{2}r \\ge \\frac{9}{2}$, i.e. $r \\ge \\frac{4q - 9}{3}$, which is exactly Schur. Equality where Schur is equal: $(1, 1, 1)$ and $\\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$ in any order.",
+   "hint": "Multiply out and compare with Schur's lower bound on $r$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the largest $k$ such that $a^{2} + b^{2} + c^{2} + k \\cdot abc \\ge 3 + k$ for all non-negative $a, b, c$ with $a + b + c = 3$.",
+   "a": "$\\left(\\frac{3}{2}, \\frac{3}{2}, 0\\right)$ gives $\\frac{9}{2} \\ge 3 + k$, so $k \\le \\frac{3}{2}$. For $k = \\frac{3}{2}$ the previous exercise proves it. Answer $k = \\frac{3}{2}$.",
+   "hint": "A boundary triple gives the bound; Schur proves it."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Explain why every symmetric polynomial inequality of degree at most $5$ in $a, b, c$ is linear in $r$ once $p, q$ are fixed.",
+   "a": "Writing it in $p, q, r$, each monomial $p^{i}q^{j}r^{k}$ has degree $i + 2j + 3k \\le 5$, so $k \\le 1$. Hence $r$ appears at most to the first power."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Non-negative $a, b, c$ satisfy $a + b + c = 3$. Using the uvw principle, find the minimum of $a^{2} + b^{2} + c^{2} + abc$.",
+   "a": "In pqr it is $9 - 2q + r$, linear in $r$, so check the families. $(t, 3 - t, 0)$: $9 - 2t(3 - t) \\ge 9 - \\frac{9}{2} = \\frac{9}{2}$. $(t, t, 3 - 2t)$: $4 + (t - 1)^{2}(5 - 2t) \\ge 4$. Minimum $4$ at $(1, 1, 1)$.",
+   "hint": "Use the factorisation from the mixing example."
+  }
+ ]
+}

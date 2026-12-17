@@ -1,0 +1,406 @@
+{
+ "unit": "MIT13",
+ "title": "Projective geometry: cross-ratio and poles",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Compute $(A, B; C, D)$ from coordinates or lengths and use its swap rules",
+  "Find the harmonic conjugate of a point and recognise the condition $(A, B; C, D) = -1$ in triangles",
+  "Prove a cross-ratio is unchanged by projecting from a point onto another line or onto a circle",
+  "Write the polar of a point with respect to the circle $x^{2} + y^{2} = r^{2}$ and find the pole of a line",
+  "Use La Hire's theorem and Brocard's theorem to prove perpendicularity and concurrency"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: similar triangles, signed lengths on a line, the power of a point, Ceva's and Menelaus' theorems, the angle bisector theorem, and the equation of a circle and a line in coordinates. If Ceva or Menelaus feel shaky, revise them first, because they are the engine behind most harmonic facts in this unit.\n\nProjective geometry studies the properties of a figure that survive when you look at it from a different point, like a shadow cast by a lamp. Lengths do not survive (a shadow can be longer), angles do not survive, even ratios of lengths do not survive. But one number built from four collinear points does survive: the cross-ratio. That single invariant is the reason projective methods are so strong in olympiads: it lets you move a problem from an awkward line to a convenient one.\n\nA first taste. Put four points on the number line at $A = 0$, $B = 6$, $C = 2$, $D = -6$. The point $C$ divides $AB$ inside in the ratio $\\frac{AC}{CB} = \\frac{2}{4} = \\frac{1}{2}$, and $D$ divides $AB$ outside in the same ratio $\\frac{AD}{DB} = \\frac{6}{12} = \\frac{1}{2}$. Four points where one pair splits the other pair inside and outside in the same ratio are called harmonic. Harmonic quadruples turn up everywhere: with angle bisectors, with concurrent cevians, with tangents to a circle.\n\nHow this fits: earlier units gave you synthetic tools (angle chasing, power of a point) and computational tools. This unit adds a middle layer: you prove that four points are harmonic once, and a whole family of conclusions follows (a right angle, a bisector, a point on a polar). The next unit, complex and barycentric coordinates, gives you the heavy machinery when even projective ideas are not enough.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "On the number line $A = 0$ and $B = 6$. The point $C = 2$ divides $AB$ inside with $\\frac{AC}{CB} = \\frac{1}{2}$. Which point $D$ outside segment $AB$ (to the left of $A$) has $\\frac{AD}{DB} = \\frac{1}{2}$ too?",
+     "answer": "-6",
+     "hint": "Write $D = d < 0$, so $AD = -d$ and $DB = 6 - d$.",
+     "explain": "$\\frac{-d}{6 - d} = \\frac{1}{2}$ gives $-2d = 6 - d$, so $d = -6$. Check: $AD = 6$, $DB = 12$.",
+     "accept": [
+      "D=-6",
+      "d=-6"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The cross-ratio of four points on a line",
+   "body": "Give the line a direction and use signed lengths: $XY$ is positive when the arrow from $X$ to $Y$ points along the chosen direction, and $YX = -XY$. For four distinct collinear points define\n\n$$(A, B; C, D) = \\frac{CA}{CB} \\div \\frac{DA}{DB}.$$\n\nIn coordinates, with $A = a$, $B = b$, $C = c$, $D = d$ on a number line, this is $\\frac{(a - c)(b - d)}{(b - c)(a - d)}$. The signs matter: if $C$ lies between $A$ and $B$, then $CA$ and $CB$ point in opposite directions and $\\frac{CA}{CB}$ is negative; if $D$ lies outside, $\\frac{DA}{DB}$ is positive.\n\nA numeric illustration. Take $A = 0$, $B = 4$, $C = 1$, $D = 3$. Then $\\frac{CA}{CB} = \\frac{-1}{3}$ and $\\frac{DA}{DB} = \\frac{-3}{1} = -3$, so $(A, B; C, D) = \\frac{-1/3}{-3} = \\frac{1}{9}$. Changing the direction of the line changes every signed length by a sign, and the signs cancel, so the cross-ratio does not depend on the direction you chose.\n\nSwap rules. Swapping the last two points inverts the value: $(A, B; D, C) = \\frac{1}{(A, B; C, D)}$. Swapping the two middle points gives one minus the value: $(A, C; B, D) = 1 - (A, B; C, D)$. Swapping both pairs at once changes nothing: $(B, A; D, C) = (C, D; A, B) = (A, B; C, D)$. With our numbers, $(A, B; D, C) = 9$ and $(A, C; B, D) = \\frac{8}{9}$. You do not need to memorise all $24$ orders; remember these three and derive the rest.\n\nThe special value $-1$. When $(A, B; C, D) = -1$ we say $A, B, C, D$ form a harmonic range, and $D$ is the harmonic conjugate of $C$ with respect to $A$ and $B$. The value $-1$ is the only value (other than $1$, which cannot happen for distinct points) that is unchanged when you swap $C$ and $D$, because $\\frac{1}{-1} = -1$. That symmetry is why harmonic ranges are so common.\n\nCommon slip: forgetting signs and getting $+1$ for a harmonic range. A harmonic range always has one of $C, D$ between $A$ and $B$ and the other outside, so the answer must be negative.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $(A, B; C, D)$ for $A = 0$, $B = 10$, $C = 2$, $D = 5$.",
+     "answer": "1/4",
+     "hint": "$\\frac{CA}{CB} = \\frac{0 - 2}{10 - 2}$ and $\\frac{DA}{DB} = \\frac{0 - 5}{10 - 5}$.",
+     "explain": "$\\frac{CA}{CB} = \\frac{-2}{8} = -\\frac{1}{4}$ and $\\frac{DA}{DB} = \\frac{-5}{5} = -1$, so the cross-ratio is $\\frac{-1/4}{-1} = \\frac{1}{4}$.",
+     "accept": [
+      "0.25"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "If $(A, B; C, D) = 3$, what is $(A, C; B, D)$?",
+     "choices": [
+      "$\\frac{1}{3}$",
+      "$-2$",
+      "$-3$",
+      "$\\frac{2}{3}$"
+     ],
+     "answer": 1,
+     "explain": "Swapping the middle two points gives $1 - 3 = -2$. The value $\\frac{1}{3}$ belongs to $(A, B; D, C)$, which swaps the last two."
+    }
+   ]
+  },
+  {
+   "heading": "3. Harmonic ranges in practice",
+   "body": "Three equivalent ways to say $(A, B; C, D) = -1$ are worth knowing, because each one is the right tool in a different problem.\n\nFirst, the ratio form: $\\frac{AC}{CB} = -\\frac{AD}{DB}$ in signed lengths, or in plain lengths $\\frac{AC}{CB} = \\frac{AD}{DB}$ with $C$ inside and $D$ outside. Second, the midpoint form: if $M$ is the midpoint of $AB$, then the range is harmonic exactly when $MC \\cdot MD = MA^{2}$ (signed, so $C$ and $D$ are on the same side of $M$). Third, the reciprocal form measured from $A$: $\\frac{2}{AB} = \\frac{1}{AC} + \\frac{1}{AD}$. This last one is why the word harmonic is used: $AB$ is the harmonic mean of $AC$ and $AD$.\n\nCheck them on $A = 0$, $B = 6$, $C = 2$, $D = -6$. Midpoint $M = 3$: $MC = -1$, $MD = -9$, product $9 = MA^{2}$. Reciprocals: $\\frac{1}{2} + \\frac{1}{-6} = \\frac{1}{3} = \\frac{2}{6}$. Both work.\n\nThe midpoint form explains a limit case. If $C$ is the midpoint $M$ itself, then $MC = 0$ and no finite $D$ works: the harmonic conjugate of the midpoint is the point at infinity on the line. Projective geometry adds one point at infinity to each line (parallel lines share it), and with that convention $(A, B; M, \\infty) = -1$. This is not just a trick of words: when a problem has a midpoint and a parallel line, a harmonic range is hiding.\n\nThe bisector example. In triangle $ABC$, let the internal bisector from $A$ meet line $BC$ at $D$ and the external bisector meet it at $E$. The angle bisector theorem gives $\\frac{BD}{DC} = \\frac{AB}{AC}$ and $\\frac{BE}{EC} = \\frac{AB}{AC}$ (outside). So $(B, C; D, E) = -1$. With $AB = 9$, $AC = 6$, $BC = 10$ we get $BD = 6$, $DC = 4$, and $E$ lies beyond $C$ with $EC = 20$. And since the two bisectors are perpendicular, $A$ sees $DE$ under a right angle: $A$ lies on the circle with diameter $DE$. That circle is the Apollonius circle of all points $X$ with $\\frac{XB}{XC} = \\frac{3}{2}$.\n\nHow to remember: inside and outside, same ratio. Common slip: putting both points on the same side of $A$ and $B$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$A = 0$, $B = 12$, $C = 4$. Find the harmonic conjugate $D$ of $C$ with respect to $A$ and $B$.",
+     "answer": "-12",
+     "hint": "Use the midpoint form with $M = 6$: $MC \\cdot MD = 36$.",
+     "explain": "$MC = -2$, so $MD = \\frac{36}{-2} = -18$ and $D = 6 - 18 = -12$. Check: $\\frac{AC}{CB} = \\frac{4}{8} = \\frac{1}{2}$ and $\\frac{AD}{DB} = \\frac{12}{24} = \\frac{1}{2}$.",
+     "accept": [
+      "D=-12"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "The two bisectors are harmonic",
+     "prompt": "Triangle $ABC$ has $AB = 9$, $AC = 6$, $BC = 10$. The bisectors of angle $A$ meet line $BC$ at $D$ (internal) and $E$ (external). Show $(B, C; D, E) = -1$ with numbers.",
+     "steps": [
+      "Put $B = 0$, $C = 10$. Internal: $\\frac{BD}{DC} = \\frac{9}{6} = \\frac{3}{2}$, so $BD = 10 \\cdot \\frac{3}{5} = 6$ and $D = 6$.",
+      "External: $E$ is beyond $C$ with $\\frac{EB}{EC} = \\frac{3}{2}$. If $E = x$ then $\\frac{x}{x - 10} = \\frac{3}{2}$, so $x = 30$.",
+      "$\\frac{DB}{DC} = \\frac{0 - 6}{10 - 6} = -\\frac{3}{2}$ and $\\frac{EB}{EC} = \\frac{0 - 30}{10 - 30} = \\frac{3}{2}$.",
+      "The cross-ratio is $\\frac{-3/2}{3/2} = -1$: harmonic."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Projection preserves cross-ratio",
+   "body": "Here is the theorem that powers everything. Let $P$ be a point and let four lines through $P$ (a pencil) meet a line $\\ell$ at $A, B, C, D$ and another line $\\ell'$ at $A', B', C', D'$. Then $(A, B; C, D) = (A', B'; C', D')$.\n\nWhy it is true. Let $h$ be the distance from $P$ to $\\ell$. The area of triangle $PCA$ is $\\frac{1}{2} h \\cdot CA$, and also $\\frac{1}{2} PC \\cdot PA \\sin \\angle CPA$. So $CA = \\frac{PC \\cdot PA \\sin \\angle CPA}{h}$, and similarly for $CB$, $DA$, $DB$. Put these into the cross-ratio: $h$ cancels, $PC$ cancels between $CA$ and $CB$, $PD$ cancels between $DA$ and $DB$, and $PA$, $PB$ cancel between top and bottom. What is left is\n\n$$(A, B; C, D) = \\frac{\\sin \\angle CPA}{\\sin \\angle CPB} \\div \\frac{\\sin \\angle DPA}{\\sin \\angle DPB},$$\n\nwith signed angles. This depends only on the four lines, not on $\\ell$. So the cross-ratio belongs to the pencil itself, and we write it $P(A, B; C, D)$.\n\nA small check. Lines through the origin with slopes $m_{1}, m_{2}, m_{3}, m_{4}$ meet the line $x = 1$ at heights $m_{1}, m_{2}, m_{3}, m_{4}$, so the pencil's cross-ratio is the cross-ratio of the slopes. Meet them instead with the line $x = 2$: heights $2m_{i}$, and the factor $2$ cancels. Same answer, as the theorem says.\n\nThe working rule. To prove four points on one line are harmonic, find a point $P$ and a second line where the corresponding four points are already known to be harmonic, and project. Mark the projection in your solution as \"projecting from $P$ onto line $XY$\", list where each point goes, and write the equality of cross-ratios. Points at infinity are allowed: a line through $P$ parallel to $\\ell$ meets $\\ell$ at infinity.\n\nThe right-angle lemma. If $P(A, B; C, D) = -1$ and $PC \\perp PD$, then $PC$ and $PD$ are the two bisectors of angle $APB$. This is the bisector example of the last section run backwards, and it is how projective arguments end in an angle statement. Common slip: using it without the right angle; a harmonic pencil alone does not make a bisector.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which quantity is always preserved when four collinear points are projected from a point onto another line?",
+     "choices": [
+      "The distance $AB$",
+      "The ratio $\\frac{AC}{CB}$",
+      "The cross-ratio $(A, B; C, D)$",
+      "The angle between the two lines"
+     ],
+     "answer": 2,
+     "explain": "Projection stretches lengths and changes simple ratios, but the cross-ratio is the same on every line cutting the pencil."
+    },
+    {
+     "type": "check",
+     "q": "Four lines through the origin have slopes $0$, $4$, $1$, $3$ (in that order: $a, b, c, d$). What is the cross-ratio of this pencil?",
+     "answer": "1/9",
+     "hint": "Cut the pencil with the line $x = 1$: the points are at heights $0, 4, 1, 3$.",
+     "explain": "On $x = 1$ the points are $0, 4, 1, 3$, and $(0, 4; 1, 3) = \\frac{-1/3}{-3} = \\frac{1}{9}$, computed in section 2."
+    }
+   ]
+  },
+  {
+   "heading": "5. The complete quadrilateral and cevians",
+   "body": "Take four lines in general position; their six crossing points form a complete quadrilateral. The core harmonic fact is easiest to state with a triangle.\n\nCevian lemma. In triangle $ABC$ let cevians $AD$, $BE$, $CF$ meet at a point (so $D, E, F$ are on $BC, CA, AB$). Let line $EF$ meet line $BC$ at $T$. Then $(B, C; D, T) = -1$.\n\nProof. Ceva gives $\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1$. Menelaus for the line $E F T$ cutting the triangle gives $\\frac{BT}{TC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = -1$ in signed lengths. Divide: $\\frac{BD}{DC} = -\\frac{BT}{TC}$, which is exactly the harmonic condition. If $EF \\parallel BC$, then $T$ is at infinity and $D$ is the midpoint.\n\nA numeric check. With $A = (2, 7)$, $B = (0, 0)$, $C = (9, 0)$ and cevians through $P = (3, 2)$, one finds $D = (\\frac{17}{5}, 0)$ and $T = (-\\frac{153}{11}, 0)$; a direct computation gives $(B, C; D, T) = -1$ exactly.\n\nA second harmonic range lives on line $EF$. Let $AD$ meet $EF$ at $K$. Project line $EF$ from $A$ onto line $BC$: $E$ goes to $C$, $F$ goes to $B$, $K$ goes to $D$, and $T$ stays at $T$. So $(E, F; K, T) = (C, B; D, T) = -1$. One harmonic range has produced another for free: this is projection doing its job.\n\nThe famous consequence. If in addition $AD \\perp BC$ (so $D$ is the foot of an altitude), then the pencil from $D$ through $E, F, K, T$ is harmonic and $DA \\perp DT$. By the right-angle lemma, $DA$ bisects angle $EDF$. That is a well-known olympiad lemma, proved in four lines.\n\nHow to remember: \"concurrent cevians plus the line through two feet gives a harmonic range on the third side\". Common slip: applying the lemma when the three cevians are not concurrent, for example with three arbitrary points on the sides.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Altitude foot bisects the angle",
+     "prompt": "In triangle $ABC$, $D$ is the foot of the altitude from $A$, and $BE$, $CF$ pass through a point $P$ on $AD$. Show $DA$ bisects angle $EDF$.",
+     "steps": [
+      "Let $EF$ meet $BC$ at $T$ and $AD$ at $K$. The cevian lemma gives $(B, C; D, T) = -1$.",
+      "Project line $EF$ from $A$ onto $BC$: $E \\to C$, $F \\to B$, $K \\to D$, $T \\to T$. So $(E, F; K, T) = -1$.",
+      "Now look from $D$: the pencil $DE, DF, DK, DT$ is harmonic, and $DK$ is line $DA$ while $DT$ is line $BC$.",
+      "$DA \\perp BC$, so by the right-angle lemma $DA$ and $DT$ bisect the angles between $DE$ and $DF$; $DA$ is the internal one."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In the cevian lemma, $B = 0$, $C = 10$ on a number line and $D = 4$. Where is $T$?",
+     "answer": "-20",
+     "hint": "Use the midpoint form $MD \\cdot MT = MB^{2}$ with $M = 5$.",
+     "explain": "$\\frac{DB}{DC} = \\frac{-4}{6} = -\\frac{2}{3}$, so we need $\\frac{TB}{TC} = \\frac{0 - t}{10 - t} = \\frac{2}{3}$, giving $-3t = 20 - 2t$, $t = -20$. Check with the midpoint form: $M = 5$, $MD \\cdot MT = (-1)(-25) = 25 = 5^{2}$.",
+     "accept": [
+      "T=-20"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Cross-ratio on a circle and harmonic quadrilaterals",
+   "body": "Four points $A, B, C, D$ on a circle have a cross-ratio too. Pick any fifth point $X$ on the circle and define $(A, B; C, D)$ as the cross-ratio of the pencil $X(A, B; C, D)$. Why is this independent of $X$? By the sine formula of section 4, the pencil's cross-ratio depends only on the angles $\\angle AXC$, $\\angle BXC$ and so on, and by the inscribed angle theorem those angles do not depend on where $X$ sits on the circle (signed angles handle the case where $X$ moves past one of the points). So projecting from a point of a circle lets you move between a circle and a line.\n\nHarmonic quadrilateral. A cyclic quadrilateral $ABCD$ is harmonic when $(A, C; B, D) = -1$ on its circle. Using the sine formula with chords ($XY = 2R \\sin$ of the inscribed angle), this is the same as $AB \\cdot CD = BC \\cdot DA$: the products of opposite sides are equal. Every kite inscribed in a circle is harmonic, since a kite with $AB = AD$ and $CB = CD$ satisfies $AB \\cdot CD = AD \\cdot CB$. A square is a special kite.\n\nThe tangent property. In a harmonic quadrilateral $ABCD$, the tangents at $A$ and $C$ meet on line $BD$ (or are parallel to it), and likewise the tangents at $B$ and $D$ meet on line $AC$. For a kite symmetric about $AC$ you can see the second fact at once: the tangents at $B$ and $D$ are mirror images in $AC$, so they meet on $AC$.\n\nWhy tangents? Let the tangents at $B$ and $D$ meet at $S$, and let $SA$ meet the circle again at $C'$. A standard similar-triangle argument (triangles $SAB \\sim SBC'$ and $SAD \\sim SDC'$) gives $\\frac{AB}{BC'} = \\frac{SA}{SB} = \\frac{SA}{SD} = \\frac{AD}{DC'}$, so $AB \\cdot DC' = BC' \\cdot AD$ and $ABC'D$ is harmonic. Since the harmonic partner of $A$ given $B$ and $D$ is unique, $C' = C$. So the line from the meeting point of two tangents through a point of the circle cuts out a harmonic quadrilateral. Remember the triangle version: the symmedian from $A$ of triangle $ABC$ passes through the meeting point of the tangents at $B$ and $C$.\n\nCommon slip: calling a quadrilateral harmonic because $AB \\cdot CD = AD \\cdot BC$ while the points are not on a circle. The definition needs a cyclic quadrilateral.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which cyclic quadrilateral $ABCD$ (sides in order) is harmonic?",
+     "choices": [
+      "$AB = 3$, $BC = 4$, $CD = 6$, $DA = 5$",
+      "$AB = 2$, $BC = 3$, $CD = 6$, $DA = 4$",
+      "$AB = 4$, $BC = 4$, $CD = 5$, $DA = 6$",
+      "$AB = 1$, $BC = 2$, $CD = 3$, $DA = 4$"
+     ],
+     "answer": 1,
+     "explain": "Harmonic means $AB \\cdot CD = BC \\cdot DA$. Only choice B works: $2 \\cdot 6 = 12 = 3 \\cdot 4$. The others give $18 \\ne 20$, $20 \\ne 24$ and $3 \\ne 8$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Poles and polars",
+   "body": "Fix a circle $\\omega$ with centre $O$ and radius $r$. For a point $P \\ne O$, let $P^{*}$ be the point on ray $OP$ with $OP \\cdot OP^{*} = r^{2}$ (the inverse of $P$). The polar of $P$ is the line through $P^{*}$ perpendicular to $OP$. Conversely $P$ is the pole of that line.\n\nIn coordinates this is beautifully simple. For the circle $x^{2} + y^{2} = r^{2}$ the polar of $P = (p, q)$ is\n\n$$px + qy = r^{2}.$$\n\nIts distance from $O$ is $\\frac{r^{2}}{\\sqrt{p^{2} + q^{2}}} = \\frac{r^{2}}{OP}$, matching the definition. Example: for $x^{2} + y^{2} = 25$ and $P = (7, 1)$ the polar is $7x + y = 25$. It meets the circle at $(3, 4)$ and $(4, -3)$, and the tangent lines there, $3x + 4y = 25$ and $4x - 3y = 25$, both pass through $(7, 1)$. So for a point outside the circle the polar is the chord joining the two points of contact of the tangents from $P$. For $P$ on the circle the polar is the tangent at $P$. For $P$ inside, the polar misses the circle.\n\nLa Hire's theorem: $P$ lies on the polar of $Q$ if and only if $Q$ lies on the polar of $P$. In coordinates this is obvious, because both statements say $pu + qv = r^{2}$ for $P = (p, q)$, $Q = (u, v)$: the formula is symmetric. Consequence: as $P$ moves along a line $\\ell$, its polar turns about a fixed point, the pole of $\\ell$.\n\nThe harmonic property. Let a line through $P$ meet $\\omega$ at $X$ and $Y$ and meet the polar of $P$ at $Q$. Then $(X, Y; P, Q) = -1$. Check with radius $5$ and $P = (10, 0)$: the polar is $x = 2.5$; the $x$-axis gives $X = -5$, $Y = 5$, $P = 10$, $Q = 2.5$, and $\\frac{XP}{YP} \\div \\frac{XQ}{YQ} = \\frac{-15}{-5} \\div \\frac{-7.5}{2.5} = 3 \\div (-3) = -1$. So the polar of $P$ is the locus of harmonic conjugates of $P$ on all chords through $P$. This is the bridge between polars and the earlier sections.\n\nCommon slip: writing the polar as $px + qy = r$ instead of $r^{2}$. Check with a point on the circle: its polar must be its tangent.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For the circle $x^{2} + y^{2} = 25$, the polar of $P = (5, 10)$ is $x + 2y = 5$. One point of contact is $(5, 0)$. What is the $y$-coordinate of the other?",
+     "answer": "4",
+     "hint": "Substitute $x = 5 - 2y$ into $x^{2} + y^{2} = 25$.",
+     "explain": "$(5 - 2y)^{2} + y^{2} = 25$ gives $5y^{2} - 20y = 0$, so $y = 0$ or $y = 4$. The other point is $(-3, 4)$, and its tangent $-3x + 4y = 25$ passes through $(5, 10)$."
+    },
+    {
+     "type": "reveal",
+     "title": "Pole of a line",
+     "prompt": "Find the pole of the line $3x + 4y = 5$ with respect to $x^{2} + y^{2} = 25$.",
+     "steps": [
+      "The polar of $(p, q)$ is $px + qy = 25$, so we need $3x + 4y = 5$ rescaled to have right side $25$.",
+      "Multiply by $5$: $15x + 20y = 25$.",
+      "So the pole is $(15, 20)$.",
+      "Check: $OP = 25$ and the distance from $O$ to the line is $\\frac{5}{5} = 1 = \\frac{25}{25} = \\frac{r^{2}}{OP}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Brocard's theorem and the contest corner",
+   "body": "Brocard's theorem. Let $ABCD$ be a quadrilateral inscribed in a circle with centre $O$. Let $P = AC \\cap BD$, $Q = AB \\cap CD$, $R = AD \\cap BC$. Then each of $P, Q, R$ is the pole of the line through the other two. In particular $O$ is the orthocentre of triangle $PQR$, so $OP \\perp QR$, $OQ \\perp PR$, $OR \\perp PQ$.\n\nProof idea. Let line $PR$ meet $AB$ at $X$. In the complete quadrilateral formed by lines $AC$, $BD$, $AD$, $BC$, the cevian lemma (in triangle $RAB$, with cevians through $P$) gives $(A, B; X, Q) = -1$. By the harmonic property of polars, $X$ lies on the polar of $Q$. The same argument on line $CD$ puts a second point of line $PR$ on the polar of $Q$. So the polar of $Q$ is line $PR$. By symmetry the polar of $R$ is $PQ$, and then La Hire gives that the polar of $P$ is $QR$. A polar is perpendicular to the line from $O$ to its pole, which gives the orthocentre statement.\n\nA numeric check is reassuring: put $A, B, C, D$ on the unit circle at angles $0.2, 1.5, 2.8, 4.6$ radians, compute $P, Q, R$, and the dot products $OP \\cdot QR$, $OQ \\cdot PR$, $OR \\cdot PQ$ all come out as $0$ up to rounding.\n\nHow projective ideas appear in contests. At national olympiad level you will see harmonic ranges from the cevian lemma, the bisector lemma and polars of points outside a circle. At IMO level (often problem 1, 4 or a medium geometry problem) the typical shape is: show a line passes through a fixed point, or two lines are perpendicular, in a figure with a circle, tangents and intersections of chords. The strategy: (1) look for concurrent cevians or tangents meeting outside a circle; (2) name the harmonic range they create; (3) project it to the line or circle you care about; (4) finish with the right-angle lemma, a polar, or La Hire. Write every projection explicitly so a grader can follow it.\n\nFinally, a warning about honesty in write-ups. Projective statements need non-degenerate configurations: lines that might be parallel give points at infinity. Mention those cases, and if a configuration issue could break the argument, handle it separately or switch to coordinates.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In Brocard's theorem for cyclic $ABCD$ with $P = AC \\cap BD$, $Q = AB \\cap CD$, $R = AD \\cap BC$, which point is the orthocentre of triangle $PQR$?",
+     "choices": [
+      "The intersection of the tangents at $A$ and $C$",
+      "The centre $O$ of the circle",
+      "The midpoint of $PQ$",
+      "The point $P$"
+     ],
+     "answer": 1,
+     "explain": "Each vertex of $PQR$ is the pole of the opposite side, and a polar is perpendicular to the line from $O$ to its pole, so $O$ lies on all three altitudes."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using unsigned lengths and getting $+1$ instead of $-1$ for a harmonic range.",
+  "Mixing up the swap rules: swapping the last two points inverts the cross-ratio, swapping the middle two gives one minus it.",
+  "Applying the cevian lemma when the three cevians are not concurrent.",
+  "Using the right-angle lemma without checking that the two special lines of the harmonic pencil are perpendicular.",
+  "Writing the polar of $(p, q)$ as $px + qy = r$ instead of $px + qy = r^{2}$.",
+  "Forgetting points at infinity when a line in the argument may be parallel to another."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $(A, B; C, D)$ for the points $A = 0$, $B = 4$, $C = 1$, $D = 3$ on a number line, and then $(A, B; D, C)$ and $(A, C; B, D)$.",
+   "solution": "$\\frac{CA}{CB} = \\frac{0 - 1}{4 - 1} = -\\frac{1}{3}$ and $\\frac{DA}{DB} = \\frac{0 - 3}{4 - 3} = -3$, so $(A, B; C, D) = \\frac{-1/3}{-3} = \\frac{1}{9}$. Swapping the last two inverts it: $(A, B; D, C) = 9$. Swapping the middle two gives $1 - \\frac{1}{9} = \\frac{8}{9}$; directly, $\\frac{BA}{BC} = \\frac{-4}{-3} = \\frac{4}{3}$ and $\\frac{DA}{DC} = \\frac{-3}{-2} = \\frac{3}{2}$, ratio $\\frac{8}{9}$.",
+   "steps": [
+    "Write each signed length as (end minus start).",
+    "$\\frac{CA}{CB} = -\\frac{1}{3}$, $\\frac{DA}{DB} = -3$.",
+    "Divide: $\\frac{1}{9}$.",
+    "Use the swap rules for $9$ and $\\frac{8}{9}$, and confirm one directly."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Points $A, C, B$ lie on a line in that order with $AC = 2$ and $CB = 4$. Find the point $D$ with $(A, B; C, D) = -1$ and give $AD$ and $BD$.",
+   "solution": "Coordinates $A = 0$, $C = 2$, $B = 6$. We need $D$ outside $AB$ with $\\frac{AD}{DB} = \\frac{AC}{CB} = \\frac{1}{2}$. Since $D$ is closer to $A$, it is on the far side of $A$: $D = d < 0$ with $\\frac{-d}{6 - d} = \\frac{1}{2}$, giving $d = -6$. So $AD = 6$ and $BD = 12$. Check with the reciprocal form: $\\frac{1}{AC} + \\frac{1}{AD} = \\frac{1}{2} - \\frac{1}{6} = \\frac{1}{3} = \\frac{2}{AB}$ (signed, $AD = -6$).",
+   "steps": [
+    "Place the points on a number line.",
+    "The outside point lies on the side of the nearer endpoint.",
+    "Solve $\\frac{-d}{6 - d} = \\frac{1}{2}$: $d = -6$.",
+    "Check with $\\frac{2}{AB} = \\frac{1}{AC} + \\frac{1}{AD}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Triangle $ABC$ has $AB = 9$, $AC = 6$, $BC = 10$. The internal and external bisectors of angle $A$ meet line $BC$ at $D$ and $E$. Find $BD$, $CE$, and show $A$ lies on the circle with diameter $DE$. Find that circle's radius.",
+   "solution": "By the bisector theorem $\\frac{BD}{DC} = \\frac{3}{2}$, so $BD = 6$, $DC = 4$. For the external bisector, $E$ lies beyond $C$ (since $AB > AC$) with $\\frac{EB}{EC} = \\frac{3}{2}$: if $EC = t$ then $\\frac{10 + t}{t} = \\frac{3}{2}$, so $t = 20$. The internal and external bisectors are perpendicular (they bisect supplementary angles, and half of $180°$ is $90°$), so $\\angle DAE = 90°$ and $A$ is on the circle with diameter $DE$. $DE = DC + CE = 24$, so the radius is $12$. Every point $X$ of this circle has $\\frac{XB}{XC} = \\frac{3}{2}$ (Apollonius circle).",
+   "steps": [
+    "Internal bisector: $BD : DC = 9 : 6$, so $BD = 6$.",
+    "External bisector: $\\frac{10 + t}{t} = \\frac{3}{2}$ gives $CE = 20$.",
+    "The bisectors are perpendicular, so $\\angle DAE = 90°$.",
+    "$DE = 24$, radius $12$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the circle $x^{2} + y^{2} = 25$, find the polar of $P = (7, 1)$, the points where the tangents from $P$ touch the circle, and the distance from $O$ to the polar.",
+   "solution": "The polar is $7x + y = 25$. Substitute $y = 25 - 7x$: $x^{2} + (25 - 7x)^{2} = 25$ gives $50x^{2} - 350x + 600 = 0$, i.e. $x^{2} - 7x + 12 = 0$, so $x = 3$ or $x = 4$, giving $(3, 4)$ and $(4, -3)$. The tangents there are $3x + 4y = 25$ and $4x - 3y = 25$; both hold at $(7, 1)$. The distance from $O$ to the polar is $\\frac{25}{\\sqrt{50}} = \\frac{5\\sqrt{2}}{2}$, which equals $\\frac{r^{2}}{OP}$ with $OP = \\sqrt{50}$.",
+   "steps": [
+    "Polar of $(p, q)$: $px + qy = r^{2}$.",
+    "Intersect with the circle: $x^{2} - 7x + 12 = 0$.",
+    "Contact points $(3, 4)$ and $(4, -3)$; check the tangents pass through $P$.",
+    "Distance $\\frac{r^{2}}{OP} = \\frac{25}{\\sqrt{50}}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In triangle $ABC$ with $B = 0$ and $C = 10$ on line $BC$, concurrent cevians $AD$, $BE$, $CF$ have $D = 4$. Where does line $EF$ meet $BC$?",
+   "solution": "By the cevian lemma, $T = EF \\cap BC$ is the harmonic conjugate of $D$ with respect to $B$ and $C$. Midpoint $M = 5$, $MD = -1$, so $MT = \\frac{25}{-1} = -25$ and $T = -20$. Check: $\\frac{DB}{DC} = -\\frac{4}{6}$ and $\\frac{TB}{TC} = \\frac{20}{30} = \\frac{2}{3}$, ratio $-1$. Note that the answer does not depend on where $A$ or the concurrency point are: only $D$ matters.",
+   "steps": [
+    "Recognise the cevian lemma: $(B, C; D, T) = -1$.",
+    "Use the midpoint form $MD \\cdot MT = MB^{2} = 25$.",
+    "$MD = -1$ so $MT = -25$, $T = -20$.",
+    "Check the ratio."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The incircle of triangle $ABC$ (with $AB \\ne AC$) touches $BC, CA, AB$ at $D, E, F$. Line $EF$ meets $BC$ at $T$. Prove $(B, C; D, T) = -1$, and find $T$ when $AB = 7$, $AC = 5$, $BC = 8$.",
+   "solution": "Tangent lengths: $BD = BF = s - b$, $CD = CE = s - c$, $AE = AF = s - a$. Then $\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = \\frac{s - b}{s - c} \\cdot \\frac{s - c}{s - a} \\cdot \\frac{s - a}{s - b} = 1$, so by Ceva $AD, BE, CF$ concur (the Gergonne point). The cevian lemma gives $(B, C; D, T) = -1$. Numbers: $s = 10$, $BD = s - b = 5$, $DC = s - c = 3$. With $B = 0$, $C = 8$, $D = 5$: midpoint $M = 4$, $MD = 1$, so $MT = 16$ and $T = 20$, beyond $C$, with $CT = 12$. Check: $\\frac{DB}{DC} = \\frac{-5}{3}$ and $\\frac{TB}{TC} = \\frac{-20}{-12} = \\frac{5}{3}$.",
+   "steps": [
+    "Write the tangent lengths $s - a$, $s - b$, $s - c$.",
+    "Ceva shows $AD, BE, CF$ are concurrent.",
+    "Apply the cevian lemma.",
+    "Numbers: $s = 10$, $BD = 5$, $DC = 3$.",
+    "Midpoint form: $T = 20$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In triangle $ABC$, $D$ is the foot of the altitude from $A$, and $P$ is any point of segment $AD$. Lines $BP$ and $CP$ meet $AC$ and $AB$ at $E$ and $F$. Prove that $DA$ bisects angle $EDF$.",
+   "solution": "If $EF \\parallel BC$ the figure is symmetric enough: then $D$ is the midpoint of $BC$, the triangle is isosceles, and the claim follows by reflection. Otherwise let $EF$ meet $BC$ at $T$ and $AD$ at $K$. The cevians $AD, BE, CF$ concur at $P$, so $(B, C; D, T) = -1$. Projecting line $EF$ from $A$ onto $BC$ sends $E \\to C$, $F \\to B$, $K \\to D$, $T \\to T$, so $(E, F; K, T) = -1$. Hence the pencil $D(E, F; K, T)$ is harmonic. Its lines $DK = DA$ and $DT = DB$ are perpendicular, so by the right-angle lemma $DA$ bisects one of the angles between $DE$ and $DF$; since $E$ and $F$ lie on opposite sides of line $AD$, it is angle $EDF$.",
+   "steps": [
+    "Handle the parallel case separately.",
+    "Cevian lemma on $BC$.",
+    "Project from $A$ to move the harmonic range to line $EF$.",
+    "View the range from $D$ to get a harmonic pencil.",
+    "Use $DA \\perp DT$ and the right-angle lemma."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A circle $\\omega$ has centre $O$ and $P$ is outside it. Two secants through $P$ meet $\\omega$ at $A, B$ and at $C, D$ (with $A$ between $P$ and $B$, $C$ between $P$ and $D$). Prove that $AD \\cap BC$ and $AC \\cap BD$ lie on the polar of $P$.",
+   "solution": "Let $X = AC \\cap BD$ and $Y = AD \\cap BC$, and let line $XY$ meet $AB$ at $U$ and $CD$ at $V$. Look at triangle $XAB$: the point $C$ lies on side $XA$ and $D$ lies on side $XB$. The cevians $AD$ and $BC$ meet at $Y$, so the third cevian through $Y$ is $XY$, which meets $AB$ at $U$. The line through the two feet $C$ and $D$ meets $AB$ at $P$. The cevian lemma gives $(A, B; U, P) = -1$. By the harmonic property of polars, $U$ is on the polar of $P$. Similarly $V$ is on it. So the polar of $P$ is line $UV$, which is line $XY$.",
+   "steps": [
+    "Name $X = AC \\cap BD$, $Y = AD \\cap BC$, $U = XY \\cap AB$, $V = XY \\cap CD$.",
+    "In triangle $XAB$ the cevians $AD$, $BC$, $XU$ concur at $Y$, and $CD$ meets $AB$ at $P$.",
+    "Cevian lemma: $(A, B; U, P) = -1$, so $U$ is on the polar of $P$.",
+    "Same for $V$ on chord $CD$.",
+    "Polar of $P$ is $UV = XY$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Cyclic quadrilateral $ABCD$ has circumcentre $O$; $P = AC \\cap BD$, $Q = AB \\cap CD$, $R = AD \\cap BC$ (assume these exist). Prove that $OP \\perp QR$.",
+   "solution": "By the previous example applied to the point $Q$ outside the circle with secants $QAB$ and $QDC$, the points $AC \\cap BD = P$ and $AD \\cap BC = R$ lie on the polar of $Q$, so the polar of $Q$ is line $PR$. Applying it to $R$ with secants $RAD$ and $RBC$, the polar of $R$ is $PQ$. Now $P$ lies on the polars of $Q$ and $R$, so by La Hire $Q$ and $R$ lie on the polar of $P$: the polar of $P$ is $QR$. A polar is perpendicular to the line joining the centre to the pole, so $OP \\perp QR$. (Likewise $OQ \\perp PR$ and $OR \\perp PQ$, so $O$ is the orthocentre of $PQR$.)",
+   "steps": [
+    "Polar of $Q$ is $PR$ (secants from $Q$).",
+    "Polar of $R$ is $PQ$.",
+    "La Hire: polar of $P$ passes through $Q$ and $R$.",
+    "Polar is perpendicular to $OP$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a cyclic quadrilateral $ABCD$ the tangents at $B$ and $D$ meet at a point $S$ on line $AC$. Given $AB = 6$, $BC = 4$, $CD = 3$, find $DA$.",
+   "solution": "If $S$, the meeting point of the tangents at $B$ and $D$, lies on $AC$, then section 6 shows $ABCD$ is harmonic, so $AB \\cdot CD = BC \\cdot DA$. Hence $DA = \\frac{6 \\cdot 3}{4} = \\frac{9}{2}$. The key idea is the converse direction of the tangent property: the line from $S$ through $A$ cuts the circle again at the unique point $C$ making $ABCD$ harmonic.",
+   "steps": [
+    "The tangents at $B$, $D$ meet on $AC$: recognise a harmonic quadrilateral.",
+    "Harmonic means $AB \\cdot CD = BC \\cdot DA$.",
+    "$6 \\cdot 3 = 4 \\cdot DA$.",
+    "$DA = \\frac{9}{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $(A, B; C, D)$ for $A = 0$, $B = 10$, $C = 2$, $D = 5$.",
+   "a": "$\\frac{CA}{CB} = \\frac{-2}{8} = -\\frac{1}{4}$, $\\frac{DA}{DB} = \\frac{-5}{5} = -1$. Cross-ratio $\\frac{1}{4}$.",
+   "hint": "Signed lengths: end minus start."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the harmonic conjugate of $C = 4$ with respect to $A = 0$, $B = 12$.",
+   "a": "Midpoint $M = 6$, $MC = -2$, so $MD = \\frac{36}{-2} = -18$, $D = -12$. Check $\\frac{AC}{CB} = \\frac{1}{2} = \\frac{AD}{DB} = \\frac{12}{24}$.",
+   "hint": "Use $MC \\cdot MD = MA^{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Given $(A, B; C, D) = 3$, find $(A, B; D, C)$, $(A, C; B, D)$ and $(B, A; D, C)$.",
+   "a": "Swap last two: $\\frac{1}{3}$. Swap middle two: $1 - 3 = -2$. Swap both pairs: unchanged, $3$. (Check with $A = 0$, $B = 2$, $C = 3$, $D = 6$: $\\frac{CA}{CB} = \\frac{-3}{-1} = 3$ and $\\frac{DA}{DB} = \\frac{-6}{-4} = \\frac{3}{2}$, so the value is $2$; then $(A, B; D, C) = \\frac{1}{2}$ and $(A, C; B, D) = -1$, matching the rules.)",
+   "hint": "Use the three swap rules from section 2."
+  },
+  {
+   "level": "Core",
+   "q": "Triangle $ABC$ has $AB = 8$, $AC = 4$, $BC = 9$. The bisectors at $A$ meet $BC$ at $D$ (internal) and $E$ (external). Find $BD$ and $CE$.",
+   "a": "$\\frac{BD}{DC} = 2$ so $BD = 6$, $DC = 3$. $E$ lies beyond $C$ with $\\frac{9 + t}{t} = 2$, so $CE = t = 9$. Check harmonic: $M = 4.5$ (with $B = 0$), $MD = 1.5$, $MT = 13.5$, product $20.25 = 4.5^{2}$.",
+   "hint": "For the external one, $E$ is on the side of the shorter adjacent side."
+  },
+  {
+   "level": "Core",
+   "q": "For $x^{2} + y^{2} = 25$ find the polar of $(5, 10)$ and the two points of contact of the tangents from $(5, 10)$.",
+   "a": "Polar $5x + 10y = 25$, i.e. $x + 2y = 5$. Substituting $x = 5 - 2y$ gives $5y^{2} - 20y = 0$, so the contact points are $(5, 0)$ and $(-3, 4)$.",
+   "hint": "Polar of $(p, q)$ is $px + qy = r^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the pole of the line $3x + 4y = 5$ with respect to $x^{2} + y^{2} = 25$, and check the distance formula.",
+   "a": "Rescale to $15x + 20y = 25$: pole $(15, 20)$. $OP = 25$, and the line's distance from $O$ is $1 = \\frac{25}{25}$.",
+   "hint": "Make the right side equal $r^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove La Hire's theorem for the circle $x^{2} + y^{2} = r^{2}$.",
+   "a": "$P = (p, q)$ lies on the polar of $Q = (u, v)$ iff $up + vq = r^{2}$. $Q$ lies on the polar of $P$ iff $pu + qv = r^{2}$. These are the same equation."
+  },
+  {
+   "level": "Core",
+   "q": "The cevians $AD$, $BE$, $CF$ of triangle $ABC$ are concurrent and $EF \\parallel BC$. Prove $D$ is the midpoint of $BC$.",
+   "a": "Ceva: $\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1$. Parallel lines give $\\frac{AF}{FB} = \\frac{AE}{EC}$ (Thales), so the last two factors multiply to $1$ and $\\frac{BD}{DC} = 1$. (Projectively: $T$ is at infinity, and the harmonic conjugate of the point at infinity is the midpoint.)",
+   "hint": "Thales' theorem on the parallel line."
+  },
+  {
+   "level": "Advanced",
+   "q": "The incircle of triangle $ABC$ with $AB = 7$, $AC = 5$, $BC = 8$ touches $BC$ at $D$. Line through the other two touch points meets $BC$ at $T$. Find $CT$.",
+   "a": "$s = 10$, $BD = s - b = 5$, $DC = 3$. Harmonic: with $B = 0$, $C = 8$, $M = 4$, $MD = 1$, so $MT = 16$, $T = 20$ and $CT = 12$.",
+   "hint": "The touch-point cevians concur, so the cevian lemma applies."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $M$ be the midpoint of $BC$ in triangle $ABC$ and let $\\ell$ be the line through $A$ parallel to $BC$. Prove that the pencil $A(B, C; M, \\ell)$ is harmonic, and deduce that any line meeting $AB$, $AC$, $AM$, $\\ell$ at $X, Y, Z, W$ has $(X, Y; Z, W) = -1$.",
+   "a": "Cut the pencil with line $BC$: it meets $AB, AC, AM, \\ell$ at $B, C, M$ and the point at infinity, and $(B, C; M, \\infty) = -1$. By the projection theorem every other line cutting the pencil gives a harmonic range too.",
+   "hint": "The harmonic conjugate of a midpoint is at infinity."
+  },
+  {
+   "level": "Advanced",
+   "q": "Cyclic quadrilateral $ABCD$ has $AB = 2$, $BC = 3$, $CD = 6$, $DA = 4$. Explain why the tangents at $A$ and $C$ meet on line $BD$.",
+   "a": "$AB \\cdot CD = 12 = BC \\cdot DA$, so $ABCD$ is harmonic, i.e. $(A, C; B, D) = -1$ on the circle. By the tangent property (section 6, with the roles of the pairs swapped) the tangents at $A$ and $C$ meet on $BD$.",
+   "hint": "Check the product of opposite sides."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $B = (0, 0)$, $C = (10, 0)$. Show that the set of points $X$ with $\\frac{XB}{XC} = \\frac{3}{2}$ is the circle with centre $(18, 0)$ and radius $12$, and connect this with harmonic ranges.",
+   "a": "$4XB^{2} = 9XC^{2}$: $4(x^{2} + y^{2}) = 9((x - 10)^{2} + y^{2})$, i.e. $5x^{2} + 5y^{2} - 180x + 900 = 0$, so $(x - 18)^{2} + y^{2} = 144$. The circle meets $BC$ at $x = 6$ and $x = 30$, the internal and external division points in ratio $3 : 2$, which are harmonic conjugates with respect to $B$ and $C$; the circle has them as a diameter.",
+   "hint": "Square both sides and complete the square."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Cyclic quadrilateral $ABCD$ has centre $O$, $Q = AB \\cap CD$, $R = AD \\cap BC$, $P = AC \\cap BD$. Prove that $OQ \\perp PR$.",
+   "a": "Secants from $Q$: $QAB$ and $QDC$. By the polar lemma, $AC \\cap BD = P$ and $AD \\cap BC = R$ lie on the polar of $Q$, so the polar of $Q$ is $PR$. A polar is perpendicular to the line from the centre to its pole, so $OQ \\perp PR$.",
+   "hint": "Find the polar of $Q$ first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In triangle $ABC$ let $D$ be the foot of the altitude from $A$, let $H$ be the orthocentre, and let $BH$, $CH$ meet $AC$, $AB$ at $E$, $F$. Prove that $DA$ bisects angle $EDF$ and deduce that $H$ is the incentre of triangle $DEF$ when $ABC$ is acute.",
+   "a": "$AD$, $BE$, $CF$ are the altitudes, concurrent at $H$, and $H$ lies on $AD$; by the altitude lemma (worked example) $DA$, i.e. $DH$, bisects angle $EDF$. By the same lemma at the other feet, $EH$ bisects angle $DEF$ and $FH$ bisects angle $DFE$. In an acute triangle $H$ is inside $DEF$, so it is the meeting point of the internal bisectors: the incentre.",
+   "hint": "Apply the altitude-foot lemma three times."
+  }
+ ]
+}
