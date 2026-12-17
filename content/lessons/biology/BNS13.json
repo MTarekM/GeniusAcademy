@@ -1,0 +1,464 @@
+{
+ "unit": "BNS13",
+ "title": "Neurons and the nervous system: membrane potentials, action potentials and synapses",
+ "estimatedMinutes": 95,
+ "goals": [
+  "Calculate equilibrium potentials with the Nernst equation",
+  "Estimate the resting potential with the Goldman equation",
+  "Explain each phase of the action potential in terms of channels",
+  "Explain threshold, all-or-none behaviour, refractory periods and rate coding",
+  "Explain myelination and saltatory conduction",
+  "Describe chemical synapses, EPSPs, IPSPs and summation",
+  "Trace a reflex arc and name the parts of the nervous system"
+ ],
+ "sections": [
+  {
+   "heading": "1. The neuron and the plan of the nervous system",
+   "body": "A **neuron** has three parts:\n\n- **dendrites**, which collect signals from other cells;\n- the **cell body** (soma), with the nucleus;\n- the **axon**, which carries the signal away, often wrapped in **myelin** and ending in synaptic terminals.\n\nThe signal travels in one direction: dendrites → cell body → axon hillock (where spikes start) → axon → terminals.\n\nThe **central nervous system** (CNS) is the brain and spinal cord. The **peripheral nervous system** (PNS) is everything else:\n\n| part | what it does |\n|---|---|\n| sensory (afferent) neurons | carry information to the CNS |\n| motor (efferent) neurons | carry commands to muscles and glands |\n| somatic system | voluntary control of skeletal muscle |\n| autonomic system | involuntary control: heart, gut, glands |\n| sympathetic | \"fight or flight\": faster heart, wider pupils, less digestion |\n| parasympathetic | \"rest and digest\": slower heart, more digestion |\n\n**Glial cells** support neurons: Schwann cells (PNS) and oligodendrocytes (CNS) make myelin, astrocytes control the chemical surroundings, microglia are immune cells."
+  },
+  {
+   "heading": "2. Why the inside is negative: equilibrium potentials",
+   "body": "The **Na⁺/K⁺ pump** uses ATP to push 3 Na⁺ out and bring 2 K⁺ in. The result is a lot of K⁺ inside and a lot of Na⁺ outside.\n\nNow suppose the membrane lets **only K⁺** through. K⁺ leaks out down its concentration gradient, carrying positive charge out. The inside becomes negative, and that negative charge starts pulling K⁺ back. Leaking stops when the electrical pull exactly balances the concentration push. The voltage where this happens is the **equilibrium (Nernst) potential**:\n\n$$E_X = \\frac{RT}{zF}\\ln\\frac{[X]_{out}}{[X]_{in}}$$\n\nAt 37 °C, $\\frac{RT}{F}\\ln 10 \\approx 61.5$ mV, so\n\n$$E_X \\approx \\frac{61.5\\text{ mV}}{z}\\log_{10}\\frac{[X]_{out}}{[X]_{in}}$$\n\n| ion | inside (mM) | outside (mM) | E (mV) |\n|---|---|---|---|\n| K⁺ | 140 | 5 | −89 |\n| Na⁺ | 12 | 145 | +67 |\n| Cl⁻ | 10 | 110 | −64 |\n\nOnly a tiny number of ions need to move to set up this voltage: the concentrations hardly change. This is why one spike does not \"use up\" the gradients.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Outside K⁺ is raised from 5 to 10 mM, inside stays 140 mM. What is the new E_K at 37 °C, in mV? (Use 61.5 mV per tenfold.)",
+     "answer": -70.5,
+     "tol": 0.6,
+     "hint": "61.5 × log₁₀(10/140).",
+     "explain": "log₁₀(10/140) = −1.146, so E_K ≈ −70.5 mV, about 18 mV less negative than before."
+    },
+    {
+     "type": "check",
+     "q": "Ca²⁺ is about 0.0001 mM inside a cell and 2 mM outside. What is E_Ca at 37 °C, in mV?",
+     "answer": 132,
+     "tol": 2,
+     "hint": "z = 2, so use 61.5/2 per tenfold.",
+     "explain": "30.75 × log₁₀(20 000) = 30.75 × 4.30 ≈ +132 mV."
+    }
+   ]
+  },
+  {
+   "heading": "3. The resting potential: the Goldman equation",
+   "body": "A real membrane lets several ions through, each by a different amount. The resting membrane is very permeable to K⁺ (through leak channels), less to Cl⁻ and only slightly to Na⁺. The **Goldman–Hodgkin–Katz equation** weights each ion by its permeability $P$:\n\n$$V_m = 61.5\\log_{10}\\frac{P_K[K]_o + P_{Na}[Na]_o + P_{Cl}[Cl]_i}{P_K[K]_i + P_{Na}[Na]_i + P_{Cl}[Cl]_o}\\text{ mV}$$\n\n(Cl⁻ is upside down because its charge is negative.)\n\nWith $P_K : P_{Na} : P_{Cl} = 1 : 0.04 : 0.45$ this gives about **−67 mV**. The membrane sits close to $E_K$, pulled slightly towards $E_{Na}$ by the small Na⁺ leak.\n\nThe big idea: **the membrane potential goes towards the equilibrium potential of whichever ion it is most permeable to**. Change the permeabilities and you change the voltage. That is all an action potential is.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The resting potential from the Goldman equation (37 °C). Inside: K⁺ 140, Na⁺ 12, Cl⁻ 10 mM. Outside: Na⁺ 145, Cl⁻ 110 mM, K⁺ set by the slider. P_Cl/P_K is 0.45. Raise the sodium permeability and watch the membrane swing from near E_K towards E_Na, which is exactly what happens in an action potential.",
+     "params": [
+      {
+       "id": "Ko",
+       "label": "outside K⁺",
+       "min": 2,
+       "max": 40,
+       "value": 5,
+       "step": 0.5,
+       "unit": "mM"
+      },
+      {
+       "id": "lr",
+       "label": "log₁₀(P_Na / P_K)",
+       "min": -2,
+       "max": 1.5,
+       "value": -1.4,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "r",
+       "10^lr"
+      ],
+      [
+       "EK",
+       "61.5*log10(Ko/140)"
+      ],
+      [
+       "ENa",
+       "61.5*log10(145/12)"
+      ],
+      [
+       "Vm",
+       "61.5*log10((Ko+r*145+0.45*10)/(140+r*12+0.45*110))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "membrane potential against sodium permeability",
+       "xmin": -2,
+       "xmax": 1.5,
+       "ymin": -110,
+       "ymax": 70,
+       "xlabel": "log₁₀(P_Na / P_K)",
+       "ylabel": "mV",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "61.5*log10((Ko+10^x*145+4.5)/(140+10^x*12+49.5))",
+         "label": "V_m (Goldman)"
+        },
+        {
+         "kind": "function",
+         "y": "EK",
+         "label": "E_K",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "ENa",
+         "label": "E_Na",
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "lr",
+         "y": "Vm"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "E_K (Nernst)",
+       "expr": "EK",
+       "unit": "mV",
+       "digits": 1
+      },
+      {
+       "label": "E_Na (Nernst)",
+       "expr": "ENa",
+       "unit": "mV",
+       "digits": 1
+      },
+      {
+       "label": "P_Na / P_K",
+       "expr": "r",
+       "digits": 3
+      },
+      {
+       "label": "membrane potential V_m",
+       "expr": "Vm",
+       "unit": "mV",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "A patient's blood K⁺ rises sharply (hyperkalaemia). What happens to the resting potential of heart muscle cells?",
+     "choices": [
+      "It becomes less negative, which can make the heart dangerously irritable and then unexcitable",
+      "It becomes more negative",
+      "Nothing, because K⁺ is pumped in",
+      "It flips to +67 mV"
+     ],
+     "answer": 0,
+     "explain": "Higher K⁺ outside makes E_K, and so V_m, less negative. Na⁺ channels then become inactivated, and the heart can stop. This is why potassium levels are watched so closely."
+    }
+   ]
+  },
+  {
+   "heading": "4. The action potential",
+   "body": "An **action potential** (spike) is a brief, fixed-size reversal of the membrane potential that travels along the axon. It depends on **voltage-gated channels**:\n\n1. **Resting** (about −70 mV): voltage-gated Na⁺ and K⁺ channels are closed.\n2. **Depolarisation to threshold** (about −55 mV): a stimulus makes the inside less negative. Some Na⁺ channels open, Na⁺ flows in, which depolarises more, which opens more Na⁺ channels. This **positive feedback** makes the spike explosive once threshold is crossed.\n3. **Rising phase**: P_Na becomes much larger than P_K, so V_m heads towards E_Na, peaking around +30 to +40 mV.\n4. **Repolarisation**: after about a millisecond, Na⁺ channels **inactivate** (a separate gate plugs them) and the slower voltage-gated K⁺ channels open. K⁺ flows out and V_m falls.\n5. **Hyperpolarisation (undershoot)**: K⁺ channels close slowly, so V_m briefly dips below rest, towards E_K.\n6. The pump and leak channels restore the resting state.\n\n**All-or-none**: below threshold nothing travels; above it the spike always has the same size. Stimulus strength is coded by **how often** spikes fire (rate coding), not by their height.\n\n**Refractory periods**: while Na⁺ channels are inactivated, no stimulus can fire a new spike (**absolute** refractory period). Just after, a stronger than usual stimulus can (**relative** refractory period). This limits the firing rate and makes spikes travel only forwards, away from the region that just fired.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An action potential in a simple neuron model (FitzHugh–Nagumo, rescaled to millivolts). Two brief current pulses are given, the second one a set gap after the first. Try: a weak pulse (nothing happens), a stronger one (a full spike, always the same height), then shrink the gap to find the refractory period. A steady current makes the cell fire repeatedly, faster for bigger currents.",
+     "params": [
+      {
+       "id": "A",
+       "label": "pulse strength",
+       "min": 0,
+       "max": 3,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "g",
+       "label": "gap before second pulse",
+       "min": 5,
+       "max": 80,
+       "value": 50,
+       "step": 1,
+       "unit": "units"
+      },
+      {
+       "id": "I0",
+       "label": "steady current",
+       "min": 0,
+       "max": 1.2,
+       "value": 0,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "stim",
+       "I0+if((t>10&&t<11)||(t>10+g&&t<11+g),A,0)"
+      ],
+      [
+       "Vmv",
+       "30*v-35"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "dt": 0.02,
+      "vars": [
+       {
+        "id": "v",
+        "init": "-1.1994"
+       },
+       {
+        "id": "w",
+        "init": "-0.6243"
+       }
+      ],
+      "rate": {
+       "v": "v-v^3/3-w+stim",
+       "w": "0.08*(v+0.7-0.8*w)"
+      }
+     },
+     "time": {
+      "max": 160,
+      "speed": 25,
+      "unit": "units"
+     },
+     "plots": [
+      {
+       "title": "membrane potential",
+       "xmin": 0,
+       "xmax": 160,
+       "ymin": -110,
+       "ymax": 50,
+       "xlabel": "time",
+       "ylabel": "mV",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "Vmv",
+         "label": "V_m"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "-100+20*stim",
+         "label": "stimulus (scaled)",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "membrane potential",
+       "expr": "Vmv",
+       "unit": "mV",
+       "digits": 0
+      },
+      {
+       "label": "recovery variable w (channel inactivation)",
+       "expr": "w",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Try it in the simulator",
+     "prompt": "Use the action potential simulator to see each property.",
+     "steps": [
+      "Pulse strength 0.3: the voltage bumps and returns. Below threshold, nothing fires.",
+      "Pulse strength 0.6, then 1.5: both give a spike of almost the same height. All-or-none.",
+      "Pulse 1, gap 30: the second pulse fails (refractory). Gap 40: it fires.",
+      "Pulse 3, gap 15: a stronger pulse fires sooner after the first spike. This is the relative refractory period.",
+      "Pulses 0, steady current 0.5, then 1.0: repeated firing, faster for the bigger current. This is rate coding."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Tetrodotoxin (puffer-fish poison) blocks voltage-gated Na⁺ channels. What is the effect on a nerve?",
+     "choices": [
+      "No action potentials: the rising phase cannot happen",
+      "Action potentials become longer",
+      "The resting potential becomes +67 mV",
+      "Only the undershoot disappears"
+     ],
+     "answer": 0,
+     "explain": "Without the Na⁺ surge there is no positive feedback and no spike. The resting potential is barely changed, because resting Na⁺ permeability is tiny anyway."
+    }
+   ]
+  },
+  {
+   "heading": "5. Conduction: why myelin matters",
+   "body": "A spike spreads because Na⁺ entering at one spot flows along the inside of the axon and depolarises the next patch to threshold.\n\nTwo things make this faster:\n\n- **A wider axon**: lower internal resistance, so the current spreads further. The squid giant axon (about 0.5 mm wide) uses this.\n- **Myelin**: Schwann cells or oligodendrocytes wrap the axon in many layers of membrane. This insulation stops current leaking out and lowers the capacitance, so the current reaches much further. Channels are packed into the gaps between wraps, the **nodes of Ranvier**, and the spike seems to jump from node to node: **saltatory conduction**.\n\n| fibre | speed |\n|---|---|\n| thin unmyelinated (pain, C fibres) | about 0.5 to 2 m/s |\n| squid giant axon | about 25 m/s |\n| large myelinated motor axon | up to about 120 m/s |\n\nMyelin also saves energy: ions cross only at the nodes, so the pump has less to restore. In **multiple sclerosis** the immune system destroys CNS myelin, and conduction slows or fails.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A motor axon 0.9 m long conducts at 60 m/s. How many milliseconds does a spike take to travel its length?",
+     "answer": 15,
+     "tol": 0.1,
+     "hint": "time = distance / speed.",
+     "explain": "0.9 / 60 = 0.015 s = 15 ms."
+    }
+   ]
+  },
+  {
+   "heading": "6. Synapses: passing the signal on",
+   "body": "At a **chemical synapse**:\n\n1. The spike reaches the terminal and opens voltage-gated **Ca²⁺** channels.\n2. Ca²⁺ flows in (E_Ca is about +130 mV, so the push is huge).\n3. Ca²⁺ makes vesicles fuse with the membrane and release **neurotransmitter** into the cleft (exocytosis).\n4. Transmitter diffuses across (about 20 nm) and binds receptors on the next cell.\n5. It is removed by enzymes (acetylcholinesterase breaks down acetylcholine) or taken back up.\n\nThe effect depends on the **receptor**, not only the transmitter:\n\n- **Excitatory** synapses open channels for Na⁺ (and K⁺) whose combined reversal potential is near 0 mV, so the cell depolarises: an **EPSP**. Glutamate is the main excitatory transmitter in the brain.\n- **Inhibitory** synapses open Cl⁻ or K⁺ channels, pulling V_m towards −64 or −89 mV: an **IPSP**. GABA and glycine are the main ones.\n\nOne EPSP is usually far too small (about 0.5 to 1 mV) to reach threshold. The neuron adds them up at the axon hillock:\n\n- **temporal summation**: EPSPs from one synapse arriving in quick succession;\n- **spatial summation**: EPSPs from many synapses at the same time.\n\nIPSPs subtract. The neuron fires only if the total reaches threshold, so each neuron is a tiny decision-maker.\n\n**Electrical synapses** (gap junctions) pass current directly: faster, but no amplification or sign change. They are used where cells must fire together, as in heart muscle.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Organophosphate insecticides block acetylcholinesterase. What happens at the neuromuscular junction?",
+     "choices": [
+      "Acetylcholine stays in the cleft, so the muscle is over-stimulated, then paralysed",
+      "No acetylcholine is released",
+      "The muscle cannot be stimulated at all from the start",
+      "Ca²⁺ channels are blocked"
+     ],
+     "answer": 0,
+     "explain": "Without the enzyme, acetylcholine keeps acting: twitching first, then the receptors desensitise and the muscle cannot respond."
+    },
+    {
+     "type": "check",
+     "q": "Threshold is 15 mV above rest. Each EPSP adds 2 mV and each IPSP subtracts 1.5 mV (assume they simply add). If 6 IPSPs arrive together, how many EPSPs must arrive at the same time to fire the cell?",
+     "answer": 12,
+     "tol": 0,
+     "hint": "Need 2n − 9 ≥ 15.",
+     "explain": "6 IPSPs subtract 9 mV, so 2n ≥ 24 and n = 12."
+    }
+   ]
+  },
+  {
+   "heading": "7. Reflexes, receptors and the brain in outline",
+   "body": "A **reflex arc** is the shortest path from stimulus to response:\n\nreceptor → sensory neuron → (relay neuron in the spinal cord) → motor neuron → effector.\n\nThe knee-jerk reflex has **no** relay neuron (monosynaptic): stretching the quadriceps makes it contract. Withdrawing a hand from heat uses relay neurons and also inhibits the opposing muscle.\n\n**Sensory receptors** turn stimuli into **receptor potentials** whose size grows with stimulus strength; these then set the spike rate in the sensory neuron. Many adapt: the touch of clothes fades from awareness.\n\nMain brain regions:\n\n| region | main jobs |\n|---|---|\n| cerebrum (cortex) | thought, voluntary movement, senses, language |\n| cerebellum | balance and coordination |\n| medulla | breathing rate, heart rate, blood pressure |\n| hypothalamus | temperature, thirst, hunger; controls the pituitary |\n| thalamus | relays sensory signals to the cortex |"
+  }
+ ],
+ "traps": [
+  "Saying the Na⁺/K⁺ pump directly creates most of the resting potential: it builds the gradients; the K⁺ leak through channels makes the voltage.",
+  "Thinking that many ions must move to change the voltage: the change in concentration from one spike is tiny.",
+  "Saying K⁺ flows in during repolarisation: it flows out.",
+  "Saying a stronger stimulus makes a bigger spike: it makes more spikes per second.",
+  "Getting the Nernst sign wrong for Cl⁻ or Ca²⁺: divide by z, including its sign.",
+  "Calling the IPSP a spike in the negative direction: it is a small graded change, not an action potential."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Put the events in order: Na⁺ channels inactivate, threshold reached, K⁺ channels open, Na⁺ channels open, undershoot.",
+   "solution": "Threshold → Na⁺ channels open → Na⁺ channels inactivate and K⁺ channels open → undershoot.",
+   "steps": [
+    "A stimulus depolarises the membrane to threshold.",
+    "Voltage-gated Na⁺ channels open: rising phase.",
+    "Na⁺ channels inactivate while slow K⁺ channels open: falling phase.",
+    "K⁺ channels are slow to close: undershoot."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find E_Na at 37 °C if inside Na⁺ is 15 mM and outside is 150 mM.",
+   "solution": "+61.5 mV",
+   "steps": [
+    "E = 61.5 log₁₀(150/15) mV.",
+    "150/15 = 10, log = 1.",
+    "E_Na = +61.5 mV."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A nerve is stimulated 50 mm and 150 mm from a recording electrode. The responses arrive 1.5 ms and 3.5 ms after the stimuli. Find the conduction velocity.",
+   "solution": "50 m/s",
+   "steps": [
+    "The extra distance is 100 mm = 0.1 m.",
+    "The extra time is 2.0 ms = 0.002 s (the fixed delays cancel).",
+    "v = 0.1 / 0.002 = 50 m/s."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Use the Goldman equation with P_K : P_Na : P_Cl = 1 : 0.04 : 0.45 and the concentrations in the table to find V_m.",
+   "solution": "About −67 mV",
+   "steps": [
+    "Numerator: 1×5 + 0.04×145 + 0.45×10 = 5 + 5.8 + 4.5 = 15.3.",
+    "Denominator: 1×140 + 0.04×12 + 0.45×110 = 140 + 0.48 + 49.5 = 189.98.",
+    "Ratio 0.0805, log₁₀ = −1.094.",
+    "V_m = 61.5 × (−1.094) ≈ −67 mV."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "At the peak of a spike P_Na/P_K is about 20 (ignore Cl⁻). Estimate the peak voltage.",
+   "solution": "About +55 mV, close to E_Na",
+   "steps": [
+    "Numerator: 5 + 20×145 = 2905.",
+    "Denominator: 140 + 20×12 = 380.",
+    "log₁₀(7.64) = 0.883, so V ≈ 61.5 × 0.883 ≈ +54 mV.",
+    "Real peaks are lower because Na⁺ channels inactivate and K⁺ channels open before P_Na reaches its maximum."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A neuron at rest (−70 mV) receives a synapse that opens Cl⁻ channels, with E_Cl = −70 mV. The membrane potential does not move. Can this synapse still be inhibitory?",
+   "solution": "Yes: shunting inhibition.",
+   "steps": [
+    "Opening Cl⁻ channels raises the membrane conductance.",
+    "Any EPSP current now leaks out through the open Cl⁻ channels, so the same excitatory input gives a smaller depolarisation.",
+    "Also, any move towards threshold drives Cl⁻ in, pulling V_m back to −70 mV.",
+    "So the synapse inhibits without producing a visible IPSP."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Name the gaps in the myelin sheath.",
+   "a": "Nodes of Ranvier",
+   "hint": "Where the channels cluster."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which ion enters the axon terminal and triggers transmitter release?",
+   "a": "Ca²⁺",
+   "hint": "It has a very high outside/inside ratio."
+  },
+  {
+   "level": "Core",
+   "q": "E_K at 37 °C if K⁺ is 4 mM outside and 160 mM inside?",
+   "a": "61.5 × log₁₀(4/160) ≈ −98.5 mV",
+   "hint": "log₁₀(1/40)."
+  },
+  {
+   "level": "Core",
+   "q": "Why can't a spike travel backwards along an axon?",
+   "a": "The patch behind it is refractory: its Na⁺ channels are inactivated.",
+   "hint": "Think about the channel states just after a spike."
+  },
+  {
+   "level": "Core",
+   "q": "Which division of the autonomic system speeds the heart?",
+   "a": "Sympathetic",
+   "hint": "Fight or flight."
+  },
+  {
+   "level": "Advanced",
+   "q": "Lidocaine blocks Na⁺ channels. Why does it block pain before touch?",
+   "a": "Thin, unmyelinated pain fibres have little safety margin and are blocked by lower doses than thick myelinated touch fibres.",
+   "hint": "Compare fibre types."
+  },
+  {
+   "level": "Advanced",
+   "q": "The absolute refractory period is 2 ms. What is the highest possible firing rate?",
+   "a": "500 spikes per second",
+   "hint": "1 / 0.002 s."
+  },
+  {
+   "level": "Olympiad",
+   "q": "If the membrane were permeable only to Cl⁻ (ratio as in the table), what would V_m be, and why would Cl⁻ move very little at rest in many neurons?",
+   "a": "−64 mV, close to the resting potential, so Cl⁻ is near equilibrium and there is little net force on it.",
+   "hint": "Compare E_Cl with V_m."
+  }
+ ]
+}
