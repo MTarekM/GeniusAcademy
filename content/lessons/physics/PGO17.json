@@ -1,0 +1,442 @@
+{
+ "unit": "PGO17",
+ "title": "Geometric optics: refraction, lenses, mirrors and instruments",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Use n₁ sin θ₁ = n₂ sin θ₂ and find critical angles",
+  "Use 1/u + 1/v = 1/f with a clear sign rule",
+  "Draw the three principal rays",
+  "Find the final image of a two-lens system",
+  "Use the prism minimum-deviation formula"
+ ],
+ "sections": [
+  {
+   "heading": "1. Refraction and total internal reflection",
+   "body": "Light slows down in a material by a factor n, the **refractive index** (n = c/v). At a boundary it bends:\n\n$$n_1\\sin\\theta_1 = n_2\\sin\\theta_2$$\n\nwith angles measured from the **normal** (the line perpendicular to the surface).\n\nGoing into a **less** dense medium (n₂ < n₁), the ray bends away from the normal. At the **critical angle** $$\\sin\\theta_c = \\frac{n_2}{n_1}$$ the refracted ray skims the surface; beyond it, all light reflects. Optical fibres and diamonds' sparkle use this.\n\n**Apparent depth**: looking straight down into water, an object at depth d seems to be at d/n. A 1 m deep pool looks about 0.75 m deep.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Refraction at a flat surface. Light goes from medium 1 into medium 2. When it goes into a less dense medium beyond the critical angle, all of it is reflected.",
+     "params": [
+      {
+       "id": "n1",
+       "label": "n₁ (incident side)",
+       "min": 1,
+       "max": 2.5,
+       "value": 1.5,
+       "step": 0.01
+      },
+      {
+       "id": "n2",
+       "label": "n₂",
+       "min": 1,
+       "max": 2.5,
+       "value": 1,
+       "step": 0.01
+      },
+      {
+       "id": "th",
+       "label": "angle of incidence θ₁",
+       "min": 0,
+       "max": 89,
+       "value": 30,
+       "step": 0.5,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "sn",
+       "n1*sin(rad(th))/n2"
+      ],
+      [
+       "tir",
+       "sn>1"
+      ],
+      [
+       "t2",
+       "if(tir,0,deg(atan(sn/sqrt(1-min(sn,0.999999)^2))))"
+      ]
+     ],
+     "scene": {
+      "xmin": -2,
+      "xmax": 2,
+      "ymin": -2,
+      "ymax": 2,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-2",
+        "y1": "0",
+        "x2": "2",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-2",
+        "x2": "0",
+        "y2": "2",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "-1.8*sin(rad(th))",
+        "y1": "1.8*cos(rad(th))",
+        "x2": "0",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1.8*sin(rad(th))",
+        "y2": "1.8*cos(rad(th))",
+        "color": 3,
+        "show": "tir"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1.8*sin(rad(t2))",
+        "y2": "-1.8*cos(rad(t2))",
+        "color": 2,
+        "show": "!tir"
+       },
+       {
+        "shape": "text",
+        "x": "-1.5",
+        "y": "1.7",
+        "text": "{n1:2}"
+       },
+       {
+        "shape": "text",
+        "x": "-1.5",
+        "y": "-1.7",
+        "text": "{n2:2}"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "refraction angle θ₂",
+       "expr": "t2",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "critical angle (if n₁ > n₂)",
+       "expr": "if(n1>n2,deg(atan((n2/n1)/sqrt(1-(n2/n1)^2))),0)",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "totally reflected? (1 = yes)",
+       "expr": "tir",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Critical angle from water (n = 1.33) to air, in degrees (1 decimal)?",
+     "answer": 48.8,
+     "tol": 0.1,
+     "hint": "sin θc = 1/1.33.",
+     "explain": "arcsin(0.752) ≈ 48.8°."
+    }
+   ]
+  },
+  {
+   "heading": "2. Thin lenses",
+   "body": "Use the **real-is-positive** sign rule: distances to real objects and real images are positive, to virtual ones negative; a converging lens has f > 0, a diverging lens f < 0.\n\n$$\\frac1u + \\frac1v = \\frac1f,\\qquad m = -\\frac{v}{u}$$\n\nA negative m means the image is upside down.\n\nThe three easy rays from the top of an object:\n\n1. parallel to the axis, then through the far focus;\n2. through the centre of the lens, undeviated;\n3. through the near focus, then parallel.\n\nFor a converging lens: object beyond 2f gives a smaller real image (camera); between f and 2f a larger real image (projector); inside f a larger virtual upright image (magnifying glass).\n\nThe **lensmaker's equation** links f to the shape: $$\\frac1f = (n-1)\\left(\\frac1{R_1} - \\frac1{R_2}\\right)$$ with R positive when the surface's centre is on the outgoing side. Power P = 1/f (in metres) is measured in dioptres.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A thin lens. Move the object and change the focal length (negative means a diverging lens). The two dots are the focal points. Three rays from the tip of the object: parallel then through the focus, straight through the centre, and through the near focus then parallel. Where they meet (or seem to come from) is the image.",
+     "params": [
+      {
+       "id": "u",
+       "label": "object distance u",
+       "min": 0.5,
+       "max": 9,
+       "value": 6,
+       "step": 0.1,
+       "unit": "cm"
+      },
+      {
+       "id": "f",
+       "label": "focal length f (negative: diverging)",
+       "min": -4,
+       "max": 4,
+       "value": 2,
+       "step": 0.1,
+       "unit": "cm"
+      }
+     ],
+     "defs": [
+      [
+       "fz",
+       "if(abs(f)<0.1,0.1,f)"
+      ],
+      [
+       "d",
+       "if(abs(u-fz)<0.02,0.02,u-fz)"
+      ],
+      [
+       "v",
+       "u*fz/d"
+      ],
+      [
+       "mg",
+       "-v/u"
+      ]
+     ],
+     "scene": {
+      "xmin": -10,
+      "xmax": 10,
+      "ymin": -4,
+      "ymax": 4,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-10",
+        "y1": "0",
+        "x2": "10",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-3.5",
+        "x2": "0",
+        "y2": "3.5",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "fz",
+        "y": "0",
+        "r": "0.12",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "-fz",
+        "y": "0",
+        "r": "0.12",
+        "color": 3
+       },
+       {
+        "shape": "arrow",
+        "x": "-u",
+        "y": "0",
+        "dx": "0",
+        "dy": "1",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "v",
+        "y": "0",
+        "dx": "0",
+        "dy": "mg",
+        "color": 2,
+        "show": "abs(v)<10"
+       },
+       {
+        "shape": "line",
+        "x1": "-u",
+        "y1": "1",
+        "x2": "0",
+        "y2": "1",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "1",
+        "x2": "10",
+        "y2": "1-10/fz",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "-u",
+        "y1": "1",
+        "x2": "10",
+        "y2": "-10/u",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "1",
+        "x2": "-10",
+        "y2": "1+10/fz",
+        "color": 4,
+        "show": "v<0"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "image distance v (negative: virtual, same side as object)",
+       "expr": "v",
+       "unit": "cm",
+       "digits": 2
+      },
+      {
+       "label": "magnification m = −v/u",
+       "expr": "mg",
+       "digits": 2
+      },
+      {
+       "label": "power 1/f",
+       "expr": "100/fz",
+       "unit": "dioptres (f in cm)",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Object 10 cm from a converging lens of focal length 20 cm. Image distance v in cm?",
+     "answer": -20,
+     "tol": 0.01,
+     "hint": "1/v = 1/20 − 1/10.",
+     "explain": "1/v = −1/20, v = −20 cm: virtual, on the same side as the object, magnified ×2 and upright."
+    }
+   ]
+  },
+  {
+   "heading": "3. Mirrors",
+   "body": "A curved mirror obeys the same equation with f = R/2: $$\\frac1u + \\frac1v = \\frac1f = \\frac2R$$ A concave mirror has f > 0 (it converges light); a convex mirror has f < 0 and always gives a small upright virtual image, which is why it is used for wide-angle views in shops and on cars.\n\nFor a plane mirror f is infinite, so v = −u: the image is as far behind the mirror as the object is in front."
+  },
+  {
+   "heading": "4. Prisms and two-lens systems",
+   "body": "**Prism.** A prism of apex angle A deviates light least when the ray passes symmetrically. Then $$n = \\frac{\\sin\\frac{A+D_{min}}{2}}{\\sin\\frac A2}$$ Measuring D_min is a classic way to find n.\n\n**Two lenses.** Find the image of the first lens; it is the object for the second (measure its distance from the second lens). If that image lies beyond the second lens, it is a **virtual object** and u is negative. The total magnification is the product m₁m₂.\n\nA **microscope** uses a short-focus objective to make a large real image, then an eyepiece used as a magnifying glass; a **telescope** with an objective of focal length f_o and eyepiece f_e has angular magnification f_o/f_e.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Worked: two converging lenses, each f = 10 cm, 20 cm apart",
+     "prompt": "An object is 30 cm in front of the first lens. Find the final image.",
+     "steps": [
+      "Lens 1: 1/v₁ = 1/10 − 1/30 = 2/30, v₁ = 15 cm, m₁ = −0.5.",
+      "This image is 20 − 15 = 5 cm in front of lens 2, inside its focal length.",
+      "Lens 2: 1/v₂ = 1/10 − 1/5 = −1/10, v₂ = −10 cm: virtual, 10 cm in front of lens 2, so 10 cm from lens 1.",
+      "m₂ = −(−10)/5 = 2. Total m = −0.5 × 2 = −1: inverted, same size."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Measuring angles from the surface instead of the normal.",
+  "Mixing sign rules halfway through a problem.",
+  "Forgetting that a mirror's image is on the same side as the object when it is real.",
+  "For two lenses, measuring the second object distance from the first lens.",
+  "Using degrees in a calculator set to radians."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Light goes from air into glass (n = 1.5) at 30°. Find the refraction angle.",
+   "solution": "About 19.5°.",
+   "steps": [
+    "sin θ₂ = sin 30° / 1.5 = 0.333.",
+    "θ₂ = arcsin(0.333) ≈ 19.5°.",
+    "It bends towards the normal because glass is denser."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "An object 30 cm from a converging lens of f = 20 cm. Find v and m.",
+   "solution": "v = 60 cm, m = −2.",
+   "steps": [
+    "1/v = 1/20 − 1/30 = 1/60.",
+    "v = 60 cm: real, on the other side.",
+    "m = −60/30 = −2: inverted, twice as large."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A biconvex lens with |R₁| = |R₂| = 20 cm is made of glass with n = 1.5. Find f.",
+   "solution": "f = 20 cm.",
+   "steps": [
+    "R₁ = +20 cm, R₂ = −20 cm.",
+    "1/f = 0.5 × (1/20 + 1/20) = 0.5 × 0.1 = 0.05.",
+    "f = 20 cm."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A 60° prism gives minimum deviation 37.2°. Find n.",
+   "solution": "n ≈ 1.50.",
+   "steps": [
+    "n = sin((60 + 37.2)/2) / sin 30°.",
+    "= sin 48.6° / 0.5 = 0.750 / 0.5.",
+    "≈ 1.50."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "An optical fibre has core n₁ = 1.48 and cladding n₂ = 1.46. What is the largest angle from the axis at which light from air can enter and still be guided?",
+   "solution": "About 14°.",
+   "steps": [
+    "Total internal reflection at the core wall needs sin θ_wall ≥ n₂/n₁.",
+    "Inside the core the ray's angle to the axis must then satisfy cos θ ≥ n₂/n₁, so n₁ sin θ ≤ √(n₁² − n₂²).",
+    "At the entrance from air, sin θ_air = n₁ sin θ = √(1.48² − 1.46²) ≈ 0.242 (the numerical aperture).",
+    "θ_air ≈ 14.0°."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Refractive index of a medium where light travels at 2 × 10⁸ m/s?",
+   "a": "1.5",
+   "hint": "n = c/v."
+  },
+  {
+   "level": "Foundation",
+   "q": "Power of a lens with f = 50 cm?",
+   "a": "2 dioptres",
+   "hint": "P = 1/f in metres."
+  },
+  {
+   "level": "Core",
+   "q": "A concave mirror has R = 40 cm. Object at 30 cm. Image distance?",
+   "a": "60 cm (real)",
+   "hint": "f = 20 cm."
+  },
+  {
+   "level": "Core",
+   "q": "Object 15 cm in front of a diverging lens with f = −10 cm. Image distance?",
+   "a": "−6 cm (virtual, upright, m = 0.4)",
+   "hint": "1/v = −1/10 − 1/15."
+  },
+  {
+   "level": "Advanced",
+   "q": "A telescope has an objective f = 100 cm and eyepiece f = 4 cm. Angular magnification?",
+   "a": "25",
+   "hint": "f_o/f_e."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A coin lies 80 cm under water (n = 4/3). Seen from straight above, how deep does it look?",
+   "a": "60 cm",
+   "hint": "d/n."
+  }
+ ]
+}

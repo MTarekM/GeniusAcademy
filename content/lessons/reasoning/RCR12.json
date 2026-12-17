@@ -1,0 +1,376 @@
+{
+ "unit": "RCR12",
+ "title": "Cryptarithms and alphametics: digit puzzles solved by logic",
+ "estimatedMinutes": 60,
+ "goals": [
+  "Read a cryptarithm and list its rules",
+  "Use carries to fix leading digits",
+  "Write one equation per column with carries",
+  "Split into cases and close each one",
+  "Check uniqueness and use mod 9 and parity checks"
+ ],
+ "sections": [
+  {
+   "heading": "1. The rules of the game",
+   "body": "In a **cryptarithm** (or **alphametic**) each letter stands for a digit:\n\n- **different letters are different digits**, the same letter is always the same digit;\n- a number **cannot start with 0**;\n- the sum (or product) must be correct.\n\nThe whole method is **one equation per column**, with carries. If column $k$ has letters adding to $s$ plus a carry $c_{in}$ (0 or 1 for two numbers), then\n\n$$s + c_{in} = (\\text{answer digit}) + 10\\,c_{out}.$$\n\nWhen two numbers are added, every carry is 0 or 1. With three numbers it can be 0, 1 or 2.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Try TO + GO = OUT. Choose digits for T, O and G. The sum is worked out for you; the green dot appears only when the answer really has the shape O U T with all four letters different digits.",
+     "params": [
+      {
+       "id": "T",
+       "label": "T",
+       "min": 1,
+       "max": 9,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "O",
+       "label": "O",
+       "min": 1,
+       "max": 9,
+       "value": 5,
+       "step": 1
+      },
+      {
+       "id": "G",
+       "label": "G",
+       "min": 1,
+       "max": 9,
+       "value": 4,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "TO",
+       "10*T+O"
+      ],
+      [
+       "GO",
+       "10*G+O"
+      ],
+      [
+       "S",
+       "TO+GO"
+      ],
+      [
+       "U",
+       "mod(floor(S/10),10)"
+      ],
+      [
+       "shape",
+       "S>=100&&S<1000&&floor(S/100)==O&&mod(S,10)==T"
+      ],
+      [
+       "diff",
+       "T!=O&&T!=G&&O!=G&&U!=T&&U!=O&&U!=G"
+      ],
+      [
+       "ok",
+       "shape&&diff"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 10,
+      "ymin": 0,
+      "ymax": 6,
+      "axes": false,
+      "height": 220,
+      "items": [
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "5",
+        "text": "{TO:0}"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "3.8",
+        "text": "+ {GO:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "3.1",
+        "x2": "7.5",
+        "y2": "3.1",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "2.3",
+        "text": "{S:0}"
+       },
+       {
+        "shape": "circle",
+        "x": "8.5",
+        "y": "2.3",
+        "r": "0.4",
+        "color": 2,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "8.5",
+        "y": "2.3",
+        "r": "0.4",
+        "color": 3,
+        "show": "!ok"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "TO + GO",
+       "expr": "S",
+       "digits": 0
+      },
+      {
+       "label": "sum has the shape O U T (1 = yes)",
+       "expr": "shape",
+       "digits": 0
+      },
+      {
+       "label": "all four letters different (1 = yes)",
+       "expr": "diff",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In TO + GO = OUT, what is the number OUT?",
+     "answer": 102,
+     "tol": 0,
+     "hint": "Two 2-digit numbers make at most 198, so O = 1.",
+     "explain": "O = 1. Units: 1 + 1 = 2, so T = 2, no carry. Tens: 2 + G = 10 + U, so G = 8 + U. U cannot be 1 (that is O), so U = 0 and G = 8: 21 + 81 = 102."
+    }
+   ]
+  },
+  {
+   "heading": "2. Leading digits and carries",
+   "body": "Three facts solve the start of most puzzles:\n\n1. **The extra digit is 1.** If the answer is one digit longer than the longest number added (two numbers), its first digit is 1.\n2. **A column like X + 1 + carry = 10 + Y** forces X to be 9 or 8.\n3. **A column like E + O = E** (no carry in) forces O = 0; with a carry in, O = 9 and there is a carry out.\n\nAlso watch for a letter that appears in the same place on both sides, and for columns where the answer letter equals one of the letters added."
+  },
+  {
+   "heading": "3. Worked in full: SEND + MORE = MONEY",
+   "body": "This puzzle was published by Henry Dudeney in 1924.\n\n$$\\begin{array}{r} S\\,E\\,N\\,D\\\\ +\\;M\\,O\\,R\\,E\\\\ \\hline M\\,O\\,N\\,E\\,Y \\end{array}$$\n\nWe name the carries out of the units, tens, hundreds and thousands columns $c_1, c_2, c_3, c_4$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve it step by step",
+     "prompt": "Work from the left, then the right.",
+     "steps": [
+      "**M = 1**: the answer has five digits, so c₄ = 1 = M.",
+      "Thousands: S + 1 + c₃ = O + 10. So S + c₃ ≥ 9: S is 9, or S is 8 with c₃ = 1. Either way O is 0 or 1, and 1 is taken, so **O = 0**.",
+      "Hundreds: E + 0 + c₂ = N + 10c₃. If c₂ = 0 then N = E, impossible. So c₂ = 1 and N = E + 1 with c₃ = 0.",
+      "Back to thousands with c₃ = 0: S + 1 = 10, so **S = 9**.",
+      "Tens: N + R + c₁ = E + 10 (c₂ = 1). Put N = E + 1: R + c₁ = 9. R ≠ 9, so **R = 8** and **c₁ = 1**.",
+      "Units: D + E = Y + 10. Digits left: 2, 3, 4, 5, 6, 7. Y ≥ 2, so D + E ≥ 12.",
+      "Try pairs E, N = E + 1 from the leftover digits: E = 5, N = 6 needs D ≥ 7, so D = 7 and Y = 2. E = 6, N = 7 leaves D ≤ 5, too small; smaller E are even worse.",
+      "**Answer: 9567 + 1085 = 10652**, and the case work shows it is the only one."
+     ]
+    },
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "A computer can simply try every assignment. For SEND + MORE = MONEY there are 8 letters, so at most 10 × 9 × … × 3 = 1 814 400 cases: under a second in Python. Our reasoning above did it in a few lines.",
+     "code": [
+      "from itertools import permutations",
+      "letters = 'SENDMORY'",
+      "for p in permutations(range(10), 8):",
+      "  d = dict(zip(letters, p))",
+      "  if d['S'] == 0 or d['M'] == 0: continue",
+      "  val = lambda w: int(''.join(str(d[c]) for c in w))",
+      "  if val('SEND') + val('MORE') == val('MONEY'):",
+      "    print(val('SEND'), val('MORE'), val('MONEY'))"
+     ],
+     "steps": [
+      {
+       "line": 1,
+       "vars": {
+        "letters": "SENDMORY"
+       },
+       "note": "Eight different letters."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "cases": "1 814 400"
+       },
+       "note": "permutations(range(10), 8) lists every way to give them different digits."
+      },
+      {
+       "line": 4,
+       "vars": {},
+       "note": "Leading letters S and M may not be 0."
+      },
+      {
+       "line": 6,
+       "vars": {
+        "S": 9,
+        "E": 5,
+        "N": 6,
+        "D": 7,
+        "M": 1,
+        "O": 0,
+        "R": 8,
+        "Y": 2
+       },
+       "note": "Only one case passes the test."
+      },
+      {
+       "line": 7,
+       "vars": {},
+       "out": "9567 1085 10652",
+       "note": "Same answer as our hand reasoning, which also proves it is the only one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Is the answer unique?",
+   "body": "A good puzzle has exactly one answer, and your reasoning should **show** that, not just find one. Keep every case open until it is ruled out.\n\nExample: **AB + BA = CDC**. Write $(10A + B) + (10B + A) = 11(A + B)$. A three-digit multiple of 11 of the form CDC with C = 1 must be 121, so $A + B = 11$ and D = 2. Then (A, B) can be (3, 8), (4, 7), (5, 6), (6, 5), (7, 4), (8, 3): **six answers**. Pairs using 1 or 2, such as (2, 9) or (9, 2), are ruled out because C = 1 and D = 2 are already taken.\n\nAlgebra like this, writing a number as $10A + B$, is often faster than column work.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "AB + AB = BCC. Which digit is B?",
+     "choices": [
+      "1",
+      "2",
+      "6",
+      "0"
+     ],
+     "answer": 0,
+     "explain": "Two 2-digit numbers make at most 198, so B = 1. Units: 2B = 2 = C (no carry). Tens: 2A = 10 + C = 12, so A = 6: 61 + 61 = 122."
+    }
+   ]
+  },
+  {
+   "heading": "5. Parity, mod 9 and multiplication puzzles",
+   "body": "Useful checks:\n\n- **Parity**: X + X is always even, so in a column X + X = Y (no carry in), Y is even.\n- **Mod 9**: every number is congruent to its digit sum mod 9, so a correct sum must balance mod 9. For 9567 + 1085 = 10652: 9567 ≡ 27 ≡ 0, 1085 ≡ 14 ≡ 5 and 10652 ≡ 14 ≡ 5, and 0 + 5 ≡ 5. It is a quick test of an answer you have found.\n- **Last digits** of products depend only on the last digits of the factors.\n\n**ABCD × 4 = DCBA.**\n\n1. DCBA has 4 digits, so 4 × ABCD < 10 000 and A ≤ 2.\n2. DCBA = 4 × ABCD is even, so A is even: **A = 2**.\n3. 4D ends in A = 2, so D is 3 or 8. But D ≥ 4A = 8, so **D = 8**.\n4. Units: 4 × 8 = 32, digit 2, carry 3. Thousands: 4 × 2 + (carry from hundreds) = 8, so that carry is 0.\n5. Hundreds: 4B + (carry from tens) = C with no carry, so 4B ≤ 9 and B ≤ 2. Tens: 4C + 3 is odd and ends in B, so B is odd: **B = 1**.\n6. Tens: 4C + 3 ends in 1, so 4C ends in 8: C is 2 or 7. Hundreds: 4 × 1 + (carry) = C, so C = 7 (with carry 3 from 4 × 7 + 3 = 31).\n7. **2178 × 4 = 8712**, and every step was forced, so it is the only answer.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "ABCDE × 4 = EDCBA, with all digits different. What is ABCDE?",
+     "answer": 21978,
+     "tol": 0,
+     "hint": "Start exactly as for ABCD × 4: A = 2, E = 8.",
+     "explain": "21978 × 4 = 87912. The same opening (A = 2, E = 8, B small) leads to B = 1, then the middle digit 9 and D = 7."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the carry when writing a column equation.",
+  "Stopping at the first answer without ruling out other cases.",
+  "Letting a leading letter be 0.",
+  "Giving two letters the same digit.",
+  "Assuming a carry can be 2 when only two numbers are added."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A + A = B with B a one-digit number and no carry. If A = 3, what is B? Could B be odd?",
+   "solution": "B = 6; no, A + A is always even.",
+   "steps": [
+    "3 + 3 = 6.",
+    "2A is even for every A, so B must be even."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve EAT + THAT = APPLE.",
+   "solution": "819 + 9219 = 10038",
+   "steps": [
+    "The answer has 5 digits, so A = 1.",
+    "The largest possible sum is 999 + 9999 < 11 000, so the answer starts 10…: P = 0.",
+    "Units: T + T ends in E. Tens: A + A + carry = 2 + carry ends in L.",
+    "Thousands: T + (carry from hundreds) = 10 + P = 10. T ≤ 9 and the carry is at most 1, so T = 9 with a carry of 1.",
+    "Units: 9 + 9 = 18, so E = 8, carry 1. Tens: 1 + 1 + 1 = 3, so L = 3, no carry.",
+    "Hundreds: E + H = 8 + H must end in P = 0 with a carry, so H = 2.",
+    "Check: 819 + 9219 = 10038."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that SEND + MORE = MONEY has no answer with S = 8.",
+   "solution": "S = 8 needs a carry c₃ = 1, but N = E + 1 forces c₃ = 0.",
+   "steps": [
+    "If S = 8, the thousands column gives 8 + 1 + c₃ = 10 + O, so c₃ = 1 and O = 0.",
+    "Then the hundreds column gives E + 0 + c₂ = N + 10, so E + c₂ ≥ 10: E = 9, c₂ = 1 and N = 0.",
+    "But N = 0 = O, and different letters must be different digits. Contradiction, so S = 9."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve BASE + BALL = GAMES.",
+   "solution": "7483 + 7455 = 14938",
+   "steps": [
+    "G = 1 (five-digit answer). Call the carries c₁ (units), c₂ (tens), c₃ (hundreds).",
+    "Units: E + L = S + 10c₁. Tens: S + L + c₁ = E + 10c₂.",
+    "Add the two: 2L + c₁ = 10c₁ + 10c₂, so 2L = 9c₁ + 10c₂. The left side is even, so c₁ = 0 and L = 5c₂. L = 0 would make S = E, so L = 5, c₂ = 1, and S = E + 5.",
+    "Hundreds: 2A + 1 = M + 10c₃. Thousands: 2B + c₃ = A + 10.",
+    "Try B = 6, 7, 8, 9 (B ≥ 5 and 5 is taken). Only B = 7 with c₃ = 0 works: A = 4 and M = 9. (B = 6 gives M = 5, taken; B = 8 and B = 9 give clashes.)",
+    "Digits left for E and S = E + 5: 0, 2, 3, 6, 8. Only E = 3, S = 8 fits.",
+    "Answer 7483 + 7455 = 14938, and the case work shows it is unique."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many answers does AB + BA = CDC have, and why?",
+   "solution": "6",
+   "steps": [
+    "AB + BA = 11(A + B).",
+    "A three-digit number CDC divisible by 11 that is at most 2 × 99 = 198 must be 121, so A + B = 11.",
+    "Pairs with digits different from 1 and 2: (3,8), (4,7), (5,6) and their reverses.",
+    "That is 6 answers."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In a sum of two 3-digit numbers giving a 4-digit number, what is the first digit of the answer?",
+   "a": "1",
+   "hint": "The largest possible sum is 1998."
+  },
+  {
+   "level": "Core",
+   "q": "Solve TO + GO = OUT.",
+   "a": "21 + 81 = 102",
+   "hint": "O = 1."
+  },
+  {
+   "level": "Core",
+   "q": "Solve AB + AB = BCC.",
+   "a": "61 + 61 = 122",
+   "hint": "B = 1."
+  },
+  {
+   "level": "Core",
+   "q": "Solve ABCD × 4 = DCBA.",
+   "a": "2178 × 4 = 8712",
+   "hint": "A is even and small."
+  },
+  {
+   "level": "Advanced",
+   "q": "In a column with three numbers added, what is the largest possible carry out?",
+   "a": "2 (9 + 9 + 9 + 2 = 29)",
+   "hint": "Add the largest digits and carry."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that A + B = BA (a two-digit answer) has no solution with different digits.",
+   "a": "A + B = 10B + A gives 9B = 0, so B = 0, but then the answer BA would start with 0.",
+   "hint": "Write BA as 10B + A."
+  }
+ ]
+}

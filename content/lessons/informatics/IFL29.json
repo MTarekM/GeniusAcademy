@@ -1,0 +1,570 @@
+{
+ "unit": "IFL29",
+ "title": "Network flow and bipartite matching",
+ "estimatedMinutes": 100,
+ "goals": [
+  "Define a flow network, a feasible flow and its value",
+  "Build a residual graph and find augmenting paths",
+  "Run Edmonds–Karp by hand and know its complexity",
+  "Find a minimum cut from the final residual graph",
+  "Reduce bipartite matching to flow and run Kuhn's algorithm",
+  "Use Hall's and König's theorems in proofs and contest problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Pipes, capacities and flows",
+   "body": "A **flow network** is a directed graph with a **source** $s$, a **sink** $t$, and a **capacity** $c(u,v) \\ge 0$ on each edge. Think of water pipes, roads or data links.\n\nA **flow** $f$ gives each edge an amount with two rules:\n\n1. **Capacity**: $0 \\le f(u,v) \\le c(u,v)$.\n2. **Conservation**: at every vertex except $s$ and $t$, flow in = flow out.\n\nThe **value** of the flow is the net amount leaving $s$ (which equals the net amount entering $t$). The task: find the largest possible value.\n\nAn **s–t cut** splits the vertices into $S$ (containing $s$) and $T$ (containing $t$). Its capacity is the sum of capacities of edges going **from $S$ to $T$**. Edges going back from $T$ to $S$ are not counted.\n\nEvery unit of flow must cross from $S$ to $T$ at some point, so for **any** flow and **any** cut:\n\n$$\\text{flow value} \\le \\text{cut capacity}.$$\n\nThe surprising fact is that the best flow always reaches the smallest cut exactly.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A small flow network from source s to sink t. Change the five pipe capacities. The red edges are a minimum cut: the cheapest set of pipes whose removal separates s from t. Its total always equals the maximum flow.",
+     "params": [
+      {
+       "id": "c1",
+       "label": "s → a",
+       "min": 0,
+       "max": 20,
+       "value": 10,
+       "step": 1
+      },
+      {
+       "id": "c2",
+       "label": "s → b",
+       "min": 0,
+       "max": 20,
+       "value": 5,
+       "step": 1
+      },
+      {
+       "id": "c3",
+       "label": "a → b",
+       "min": 0,
+       "max": 20,
+       "value": 15,
+       "step": 1
+      },
+      {
+       "id": "c4",
+       "label": "a → t",
+       "min": 0,
+       "max": 20,
+       "value": 4,
+       "step": 1
+      },
+      {
+       "id": "c5",
+       "label": "b → t",
+       "min": 0,
+       "max": 20,
+       "value": 10,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "kA",
+       "c1+c2"
+      ],
+      [
+       "kB",
+       "c2+c3+c4"
+      ],
+      [
+       "kC",
+       "c1+c5"
+      ],
+      [
+       "kD",
+       "c4+c5"
+      ],
+      [
+       "m",
+       "min(min(kA,kB),min(kC,kD))"
+      ],
+      [
+       "A",
+       "kA==m"
+      ],
+      [
+       "B",
+       "!A&&kB==m"
+      ],
+      [
+       "Cc",
+       "!A&&!B&&kC==m"
+      ],
+      [
+       "D",
+       "!A&&!B&&!Cc"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 5,
+      "ymin": -3,
+      "ymax": 3,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-4",
+        "y1": "0",
+        "x2": "0",
+        "y2": "2",
+        "color": 3,
+        "show": "A||Cc"
+       },
+       {
+        "shape": "line",
+        "x1": "-4",
+        "y1": "0",
+        "x2": "0",
+        "y2": "-2",
+        "color": 3,
+        "show": "A||B"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2",
+        "x2": "0",
+        "y2": "-2",
+        "color": 3,
+        "show": "B"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2",
+        "x2": "4",
+        "y2": "0",
+        "color": 3,
+        "show": "B||D"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-2",
+        "x2": "4",
+        "y2": "0",
+        "color": 3,
+        "show": "Cc||D"
+       },
+       {
+        "shape": "arrow",
+        "x": "-3.7",
+        "y": "0.15",
+        "dx": "3.4",
+        "dy": "1.7",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "-3.7",
+        "y": "-0.15",
+        "dx": "3.4",
+        "dy": "-1.7",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "1.7",
+        "dx": "0",
+        "dy": "-3.4",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0.3",
+        "y": "1.85",
+        "dx": "3.4",
+        "dy": "-1.7",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0.3",
+        "y": "-1.85",
+        "dx": "3.4",
+        "dy": "1.7",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "0",
+        "r": "0.3",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "2",
+        "r": "0.3",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-2",
+        "r": "0.3",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.3",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "-2.4",
+        "y": "1.4",
+        "text": "{c1:0}"
+       },
+       {
+        "shape": "text",
+        "x": "-2.4",
+        "y": "-1.4",
+        "text": "{c2:0}"
+       },
+       {
+        "shape": "text",
+        "x": "0.5",
+        "y": "0",
+        "text": "{c3:0}"
+       },
+       {
+        "shape": "text",
+        "x": "2.4",
+        "y": "1.4",
+        "text": "{c4:0}"
+       },
+       {
+        "shape": "text",
+        "x": "2.4",
+        "y": "-1.4",
+        "text": "{c5:0}"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "maximum flow = minimum cut",
+       "expr": "m",
+       "digits": 0
+      },
+      {
+       "label": "cut around {s}",
+       "expr": "kA",
+       "digits": 0
+      },
+      {
+       "label": "cut around {s, a}",
+       "expr": "kB",
+       "digits": 0
+      },
+      {
+       "label": "cut around {s, b}",
+       "expr": "kC",
+       "digits": 0
+      },
+      {
+       "label": "cut around {s, a, b}",
+       "expr": "kD",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In the simulator, set the capacities s→a = 3, s→b = 8, a→b = 6, a→t = 9, b→t = 4. What is the maximum flow?",
+     "answer": 7,
+     "tol": 0,
+     "hint": "Check the four cuts: {s}: 11, {s,a}: 23, {s,b}: 7, {s,a,b}: 13.",
+     "explain": "The smallest cut is around {s, b}: s→a (3) + b→t (4) = 7. Flow: 3 along s→a→t, 4 along s→b→t."
+    }
+   ]
+  },
+  {
+   "heading": "2. Augmenting paths and the residual graph",
+   "body": "Greedy idea: find any path from $s$ to $t$ with spare capacity on every edge, push as much as fits, repeat. This can get **stuck** at a non-optimal answer, because an early path may use an edge badly.\n\nThe fix is the **residual graph** $G_f$. For each edge $(u,v)$ with flow $f$:\n\n- a **forward** residual edge $u \\to v$ with capacity $c(u,v) - f(u,v)$ (room left);\n- a **backward** residual edge $v \\to u$ with capacity $f(u,v)$ (flow we could cancel).\n\nAn **augmenting path** is an $s \\to t$ path in $G_f$. Its **bottleneck** is the smallest residual capacity on it. Pushing the bottleneck along it increases the flow value by exactly that amount; going along a backward edge means reducing flow on the original edge, which reroutes it.\n\n**Ford–Fulkerson**: while an augmenting path exists, push its bottleneck. With integer capacities each step adds at least 1, so it stops, and **the final flow is integer** on every edge (integrality theorem).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why backward edges are needed",
+     "prompt": "Edges s→a, s→b, a→b, a→t, b→t all have capacity 1. The greedy algorithm first picks the path s→a→b→t.",
+     "steps": [
+      "After pushing 1 along s→a→b→t, the forward edges s→a, a→b, b→t are full.",
+      "Forward edges with room left: s→b and a→t. But s→b leads to b, and b→t is full. Greedy is stuck at value 1.",
+      "The residual graph has the backward edge b→a (we could cancel the flow on a→b).",
+      "Augmenting path s→b→a→t with bottleneck 1: flow on a→b drops back to 0.",
+      "Final flow: s→a→t and s→b→t, value 2. The cut {s} has capacity 2, so this is optimal."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Max-flow min-cut theorem",
+   "body": "**Theorem.** These three statements are equivalent:\n\n1. $f$ is a maximum flow.\n2. The residual graph $G_f$ has no augmenting path.\n3. Some cut has capacity equal to the value of $f$.\n\n**Proof of (2 ⇒ 3).** Let $S$ be the set of vertices reachable from $s$ in $G_f$. Since there is no augmenting path, $t \\notin S$. Look at any edge $u \\to v$ with $u \\in S$, $v \\notin S$: it must be **full**, otherwise $v$ would be reachable. Any edge $v \\to u$ coming back into $S$ must carry **zero** flow, otherwise the backward residual edge would make $v$ reachable. So the net flow across the cut is exactly the cut's capacity.\n\n(3 ⇒ 1) holds because no flow can beat any cut, and (1 ⇒ 2) because an augmenting path would increase the flow.\n\nPractical bonus: after the algorithm ends, a BFS from $s$ in the residual graph **gives you the minimum cut** for free.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "After a max-flow algorithm ends, a BFS from s in the residual graph reaches the set S. Which statement is true?",
+     "choices": [
+      "Every original edge from S to outside S is saturated",
+      "Every edge inside S is saturated",
+      "t is in S",
+      "S always contains every vertex except t"
+     ],
+     "answer": 0,
+     "explain": "An unsaturated edge leaving S would have a forward residual edge, so its head would be reachable and in S."
+    }
+   ]
+  },
+  {
+   "heading": "4. Edmonds–Karp and faster algorithms",
+   "body": "Ford–Fulkerson with a bad choice of paths can take a number of steps proportional to the capacities (and may not even stop with irrational capacities). **Edmonds–Karp** always takes a **shortest** augmenting path (fewest edges) using BFS. Then the distance from $s$ to each vertex never decreases, each edge can be the bottleneck only $O(V)$ times, and the total time is $O(VE^2)$, independent of the capacities.\n\n```python\nfrom collections import deque\ndef max_flow(n, edges, s, t):\n    cap = [[0]*n for _ in range(n)]\n    adj = [[] for _ in range(n)]\n    for u, v, c in edges:\n        if cap[u][v] == 0 and cap[v][u] == 0:\n            adj[u].append(v); adj[v].append(u)\n        cap[u][v] += c\n    flow = 0\n    while True:\n        par = [-1]*n; par[s] = s\n        q = deque([s])\n        while q and par[t] == -1:\n            u = q.popleft()\n            for v in adj[u]:\n                if par[v] == -1 and cap[u][v] > 0:\n                    par[v] = u; q.append(v)\n        if par[t] == -1:\n            return flow          # no augmenting path left\n        b, v = float('inf'), t\n        while v != s:            # find the bottleneck\n            b = min(b, cap[par[v]][v]); v = par[v]\n        v = t\n        while v != s:            # push it, update residual capacities\n            cap[par[v]][v] -= b; cap[v][par[v]] += b; v = par[v]\n        flow += b\n```\n\nHere `cap` holds **residual** capacities, so backward edges come for free.\n\nFor contests with up to about $10^4$ edges, **Dinic's algorithm** ($O(V^2E)$, and $O(E\\sqrt V)$ on unit-capacity graphs such as matchings) is the usual choice: it builds BFS levels, then pushes a blocking flow with DFS."
+  },
+  {
+   "heading": "5. Bipartite matching",
+   "body": "A **matching** is a set of edges with no shared vertex. In a bipartite graph (left side $L$, right side $R$) we want the largest one: assigning workers to jobs, students to projects, rooks to non-attacking squares.\n\n**As a flow:** add a source joined to every left vertex, every right vertex joined to a sink, all capacities 1. By integrality the maximum flow uses each edge 0 or 1 times, and the edges with flow 1 between $L$ and $R$ form a maximum matching.\n\n**Kuhn's algorithm** runs that idea directly. For each left vertex, look for an augmenting path: alternate between unmatched and matched edges, from a free left vertex to a free right vertex. Flip it and the matching grows by one. Time $O(VE)$, about 15 lines of code.\n\n**Hall's marriage theorem.** $L$ can be fully matched if and only if every set $X \\subseteq L$ has at least $|X|$ neighbours in total: $|N(X)| \\ge |X|$.\n\n**König's theorem.** In a bipartite graph, the maximum matching size equals the minimum **vertex cover** size (fewest vertices touching every edge). Both follow from max-flow min-cut.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Kuhn's augmenting-path matching. Left vertices L1, L2, L3; edges L1–R1, L1–R2, L2–R1, L3–R2, L3–R3. A left vertex grabs a free right vertex, or asks the current owner to move elsewhere.",
+     "code": [
+      "def try_match(u, seen):",
+      "  for v in adj[u]:",
+      "    if v in seen: continue",
+      "    seen.add(v)",
+      "    if match[v] is None or try_match(match[v], seen):",
+      "      match[v] = u",
+      "      return True",
+      "  return False",
+      "for u in left: try_match(u, set())"
+     ],
+     "steps": [
+      {
+       "line": 8,
+       "vars": {
+        "u": "L1",
+        "match": "{}"
+       },
+       "note": "Start with L1."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "u": "L1",
+        "v": "R1",
+        "match": "{R1: L1}"
+       },
+       "note": "R1 is free, so L1 takes it."
+      },
+      {
+       "line": 8,
+       "vars": {
+        "u": "L2",
+        "match": "{R1: L1}"
+       },
+       "note": "Next, L2. Its only neighbour is R1."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "u": "L2",
+        "v": "R1",
+        "seen": "{R1}"
+       },
+       "note": "R1 belongs to L1, so we ask L1 to find another partner (recursive call)."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "u": "L1",
+        "v": "R2",
+        "seen": "{R1, R2}",
+        "match": "{R1: L1, R2: L1}"
+       },
+       "note": "L1 skips R1 (seen) and takes the free R2."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "u": "L2",
+        "v": "R1",
+        "match": "{R1: L2, R2: L1}"
+       },
+       "note": "The call succeeded, so R1 goes to L2. The augmenting path was L2 → R1 → L1 → R2."
+      },
+      {
+       "line": 8,
+       "vars": {
+        "u": "L3",
+        "match": "{R1: L2, R2: L1}"
+       },
+       "note": "Next, L3."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "u": "L3",
+        "v": "R2",
+        "seen": "{R2}"
+       },
+       "note": "R2 belongs to L1. Ask L1 to move."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "u": "L1",
+        "seen": "{R2, R1}"
+       },
+       "note": "L1 tries R1: owned by L2, and L2 has nowhere else to go. R2 is already seen. L1 cannot move: return False."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "u": "L3",
+        "v": "R3",
+        "match": "{R1: L2, R2: L1, R3: L3}"
+       },
+       "note": "L3 tries its next neighbour R3, which is free."
+      },
+      {
+       "line": 8,
+       "vars": {
+        "size": 3
+       },
+       "out": "matching size 3",
+       "note": "Everyone is matched: a perfect matching."
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Left vertices A, B, C. A and B are each joined only to R1; C is joined to R1, R2 and R3. Can all three left vertices be matched?",
+     "choices": [
+      "No: the set {A, B} has only one neighbour, so Hall's condition fails",
+      "Yes, because R has three vertices",
+      "Yes, because C has three choices",
+      "Only if the graph is not bipartite"
+     ],
+     "answer": 0,
+     "explain": "|N({A, B})| = |{R1}| = 1 < 2. The maximum matching has size 2."
+    }
+   ]
+  },
+  {
+   "heading": "6. Modelling tricks",
+   "body": "Much of the skill in flow problems is building the right network.\n\n| problem | network |\n|---|---|\n| several sources or sinks | add a super-source and super-sink |\n| vertex capacity $k$ | split $v$ into $v_{in} \\to v_{out}$ with capacity $k$ |\n| edge-disjoint $s$–$t$ paths | capacity 1 on each edge; max flow = number of paths (Menger) |\n| vertex-disjoint paths | split vertices with capacity 1 |\n| undirected edge | two directed edges, each with the capacity |\n| rooks on a board with holes | rows on the left, columns on the right, one edge per free square |\n| project selection (profits and costs with prerequisites) | profit edges from $s$, cost edges to $t$, infinite prerequisite edges; answer = total profit − min cut |\n\nMinimum cut problems in disguise (\"remove the fewest edges so that…\", \"split into two groups paying the least\") are often solved by max flow."
+  }
+ ],
+ "traps": [
+  "Counting edges from T back to S in a cut's capacity: only S → T edges count.",
+  "Forgetting backward residual edges: the algorithm can then stop below the maximum.",
+  "Assuming the greedy first path is part of an optimal flow.",
+  "Using DFS in Ford–Fulkerson with large capacities: the number of rounds can be huge; use BFS (Edmonds–Karp) or Dinic.",
+  "Forgetting that Hall's condition must hold for every subset, not just single vertices."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Edges: s→a (5), a→t (3), s→t (2). Find the maximum flow and a minimum cut.",
+   "solution": "5, cut {a→t, s→t} with capacity 3 + 2.",
+   "steps": [
+    "Path s→a→t carries at most 3 (bottleneck a→t).",
+    "Path s→t carries 2.",
+    "Total 5. Cut S = {s, a}: edges a→t (3) and s→t (2) give 5, so 5 is optimal."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Network: s→1 (12), s→2 (10), 1→2 (5), 1→3 (7), 2→4 (6), 3→2 (3), 3→t (9), 4→3 (4), 4→t (8). Run Edmonds–Karp.",
+   "solution": "Maximum flow 13; minimum cut S = {s, 1, 2} with edges 1→3 (7) and 2→4 (6).",
+   "steps": [
+    "Shortest path s→1→3→t, bottleneck min(12, 7, 9) = 7. Flow 7.",
+    "Shortest path s→2→4→t, bottleneck min(10, 6, 8) = 6. Flow 13.",
+    "BFS from s in the residual graph reaches 1 and 2 (s→1 has 5 left, s→2 has 4 left, 1→2 has 5), but 1→3 and 2→4 are full and nothing else leaves {s, 1, 2}.",
+    "No augmenting path; cut {s, 1, 2} has capacity 7 + 6 = 13 = flow."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Three workers and three jobs. W1 can do J1 or J2; W2 can do J1; W3 can do J2 or J3. Assign as many as possible.",
+   "solution": "All three: W1–J2, W2–J1, W3–J3.",
+   "steps": [
+    "W1 takes J1.",
+    "W2 needs J1: W1 moves to J2 (augmenting path W2–J1–W1–J2).",
+    "W3 wants J2, but W1 cannot move again; W3 takes J3.",
+    "3 = number of workers, so the matching is perfect."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every k-regular bipartite graph (k ≥ 1) has a perfect matching.",
+   "solution": "Hall's condition holds by counting edges.",
+   "steps": [
+    "Take any X ⊆ L. Exactly k|X| edges leave X.",
+    "All of them end in N(X), and each vertex of N(X) receives at most k edges.",
+    "So k|N(X)| ≥ k|X|, giving |N(X)| ≥ |X|.",
+    "By Hall, L can be fully matched; both sides meet every edge once, so k|L| = k|R|, which gives |L| = |R| and the matching is perfect."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Some squares of an 8 × 8 board are blocked. What is the largest number of rooks that can be placed on free squares with no two in the same row or column, and how is it computed?",
+   "solution": "It is the maximum matching in the bipartite graph rows–columns with an edge for each free square.",
+   "steps": [
+    "A rook on free square (r, c) uses row r and column c once.",
+    "Non-attacking means no row or column is used twice: exactly a matching.",
+    "Run Kuhn's algorithm (8 left, 8 right vertices).",
+    "By König, the answer also equals the fewest lines (rows plus columns) that cover all free squares, which gives a quick proof of optimality."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What two rules must every flow satisfy?",
+   "a": "Capacity (0 ≤ f ≤ c on each edge) and conservation (in = out at every vertex except s and t)",
+   "hint": "One per edge, one per vertex."
+  },
+  {
+   "level": "Core",
+   "q": "In the residual graph, an edge with capacity 9 carries flow 4. Give the two residual capacities.",
+   "a": "Forward 5, backward 4",
+   "hint": "Room left, and flow that can be cancelled."
+  },
+  {
+   "level": "Core",
+   "q": "What is the running time of Edmonds–Karp?",
+   "a": "O(V E²)",
+   "hint": "Each edge is critical O(V) times; each BFS costs O(E)."
+  },
+  {
+   "level": "Core",
+   "q": "How do you give a vertex a capacity of 3?",
+   "a": "Split it into v_in → v_out with an edge of capacity 3; incoming edges go to v_in, outgoing from v_out",
+   "hint": "Turn the vertex into an edge."
+  },
+  {
+   "level": "Advanced",
+   "q": "A bipartite graph has a maximum matching of size 7. How many vertices does a minimum vertex cover have?",
+   "a": "7 (König's theorem)",
+   "hint": "Matching and cover are dual."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that in a bipartite graph with maximum degree Δ, the edges can be coloured with Δ colours (no two edges at a vertex share a colour).",
+   "a": "Add vertices and edges to make the graph Δ-regular bipartite, then repeatedly remove a perfect matching (it exists by Hall) and give it a new colour: Δ matchings in total.",
+   "hint": "Use the regular-graph example."
+  }
+ ]
+}

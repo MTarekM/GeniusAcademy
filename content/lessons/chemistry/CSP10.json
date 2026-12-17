@@ -1,0 +1,313 @@
+{
+ "unit": "CSP10",
+ "title": "Spectroscopy: IR, ¹H NMR and mass spectrometry for structure solving",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Compute the degree of unsaturation from a formula",
+  "Assign IR bands to functional groups",
+  "Use the four kinds of ¹H NMR information",
+  "Read isotope patterns in mass spectra",
+  "Solve a structure from combined data"
+ ],
+ "sections": [
+  {
+   "heading": "1. Start from the formula: degree of unsaturation",
+   "body": "Before any spectrum, count rings plus π bonds:\n\n$$\\text{DoU} = \\frac{2C + 2 + N - H - X}{2}$$\n\nwhere X is the number of halogens; oxygen and sulfur do not count. DoU 1 means one ring or one double bond; DoU 4 or more with six or more carbons often means a benzene ring.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "DoU of C₈H₁₀?",
+     "answer": 4,
+     "tol": 0,
+     "hint": "(16 + 2 − 10)/2.",
+     "explain": "4: a benzene ring (three C=C plus a ring), as in ethylbenzene or xylene."
+    }
+   ]
+  },
+  {
+   "heading": "2. Infrared: which bonds are there",
+   "body": "IR light makes bonds vibrate. A bond behaves like two masses on a spring: $$\\tilde\\nu = \\frac{1}{2\\pi c}\\sqrt{\\frac{k}{\\mu}},\\qquad \\mu = \\frac{m_1m_2}{m_1+m_2}$$ so light atoms (H) and strong bonds (triple, double) absorb at high wavenumber.\n\n| region (cm⁻¹) | bond |\n|---|---|\n| 3200–3550, broad | O–H of an alcohol |\n| 2500–3300, very broad | O–H of a carboxylic acid |\n| about 3300, sharp | N–H or ≡C–H |\n| 2850–3000 | C–H (sp³) |\n| about 2250 | C≡N |\n| 1650–1750, strong | C=O |\n| 1600–1680 | C=C |\n\nReplacing H by deuterium almost doubles the reduced mass, so a C–D stretch appears near 2230 cm⁻¹ instead of about 3000.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A bond vibrates like two masses on a spring. Stiffer bonds (higher k) and lighter atoms vibrate faster, giving IR absorptions at higher wavenumber. Try C–H (k ≈ 500 N/m, masses 12 and 1) and C=O (k ≈ 1200 N/m, masses 12 and 16).",
+     "params": [
+      {
+       "id": "k",
+       "label": "bond force constant k",
+       "min": 100,
+       "max": 2000,
+       "value": 1200,
+       "step": 10,
+       "unit": "N/m"
+      },
+      {
+       "id": "m1",
+       "label": "mass of atom 1",
+       "min": 1,
+       "max": 40,
+       "value": 12,
+       "step": 1,
+       "unit": "u"
+      },
+      {
+       "id": "m2",
+       "label": "mass of atom 2",
+       "min": 1,
+       "max": 40,
+       "value": 16,
+       "step": 1,
+       "unit": "u"
+      }
+     ],
+     "plots": [
+      {
+       "title": "wavenumber against force constant for these two atoms",
+       "xmin": 100,
+       "xmax": 2000,
+       "ymin": 0,
+       "ymax": 4500,
+       "xlabel": "k (N/m)",
+       "ylabel": "ν̃ (cm⁻¹)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sqrt(x/(m1*m2/(m1+m2)*1.66054e-27))/(2*pi*2.998e10)",
+         "label": "ν̃ = (1/2πc)√(k/μ)"
+        },
+        {
+         "kind": "marker",
+         "x": "k",
+         "y": "sqrt(k/(m1*m2/(m1+m2)*1.66054e-27))/(2*pi*2.998e10)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "reduced mass μ",
+       "expr": "m1*m2/(m1+m2)",
+       "unit": "u",
+       "digits": 3
+      },
+      {
+       "label": "absorption wavenumber",
+       "expr": "sqrt(k/(m1*m2/(m1+m2)*1.66054e-27))/(2*pi*2.998e10)",
+       "unit": "cm⁻¹",
+       "digits": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. ¹H NMR: four pieces of information",
+   "body": "Each set of equivalent hydrogens gives one signal. Read four things:\n\n1. **Number of signals**: how many kinds of H.\n2. **Chemical shift δ** (ppm): electron-withdrawing neighbours move a signal left (downfield). Rough guide: alkyl 0.9–1.5; next to C=O 2.0–2.6; on C–O 3.3–4.5; alkene 4.5–6.5; aromatic 6.5–8; aldehyde 9–10; carboxylic acid 10–13.\n3. **Integration**: the area is proportional to the number of H.\n4. **Splitting**: n equivalent H on neighbouring carbons split a signal into n + 1 lines (the n + 1 rule), with Pascal's-triangle intensities. O–H and N–H protons often appear as broad singlets that do not split.\n\nA triplet (3H) at 1.2 plus a quartet (2H) at about 3.5–4.1 is the fingerprint of an **ethyl group** on an oxygen.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Spin–spin splitting in ¹H NMR: a proton with n equivalent neighbours splits into n + 1 lines with intensities from Pascal's triangle. The line spacing is the coupling constant J, in hertz. The axis shows the distance from the centre of the signal.",
+     "params": [
+      {
+       "id": "n",
+       "label": "number of equivalent neighbouring H",
+       "min": 0,
+       "max": 6,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "J",
+       "label": "coupling constant J",
+       "min": 2,
+       "max": 18,
+       "value": 7,
+       "step": 0.5,
+       "unit": "Hz"
+      }
+     ],
+     "plots": [
+      {
+       "title": "one multiplet, zoomed in",
+       "xmin": -60,
+       "xmax": 60,
+       "ymin": 0,
+       "ymax": 1.1,
+       "xlabel": "offset from the centre (Hz)",
+       "ylabel": "relative intensity",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "((1)/(1+((x-(0-n/2)*J)/0.6)^2)+(n)/(1+((x-(1-n/2)*J)/0.6)^2)+(n*(n-1)/2)/(1+((x-(2-n/2)*J)/0.6)^2)+(n*(n-1)*(n-2)/6)/(1+((x-(3-n/2)*J)/0.6)^2)+(n*(n-1)*(n-2)*(n-3)/24)/(1+((x-(4-n/2)*J)/0.6)^2)+(n*(n-1)*(n-2)*(n-3)*(n-4)/120)/(1+((x-(5-n/2)*J)/0.6)^2)+(n*(n-1)*(n-2)*(n-3)*(n-4)*(n-5)/720)/(1+((x-(6-n/2)*J)/0.6)^2))/(if(n<2,1,if(n<3,2,if(n<4,3,if(n<5,6,if(n<6,10,20))))))",
+         "label": "multiplet"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "number of lines",
+       "expr": "n+1",
+       "digits": 0
+      },
+      {
+       "label": "outer-to-inner line ratio",
+       "expr": "if(n<1,1,1/n)",
+       "digits": 3
+      },
+      {
+       "label": "total width of the multiplet",
+       "expr": "n*J",
+       "unit": "Hz",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "How does the CH proton of an isopropyl group, (CH₃)₂CH–, appear (no other neighbours)?",
+     "choices": [
+      "doublet",
+      "triplet",
+      "septet",
+      "singlet"
+     ],
+     "answer": 2,
+     "explain": "Six equivalent methyl H give 6 + 1 = 7 lines."
+    }
+   ]
+  },
+  {
+   "heading": "4. Mass spectrometry",
+   "body": "The **molecular ion** M⁺ gives the molar mass. An odd M⁺ means an odd number of nitrogen atoms (nitrogen rule).\n\nIsotope patterns:\n\n- one Cl: M and M + 2 in about 3 : 1;\n- one Br: M and M + 2 in about 1 : 1;\n- M + 1 grows by about 1.1% of M per carbon (¹³C).\n\nFragments come from breaking the weakest bonds to form stable cations: a peak at m/z 43 is often CH₃CO⁺ or C₃H₇⁺, 77 is C₆H₅⁺, 91 is C₇H₇⁺ (benzyl/tropylium).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A compound has M⁺ = 100 and M + 1 about 6.6% of M. Roughly how many carbons?",
+     "answer": 6,
+     "tol": 0,
+     "hint": "About 1.1% per carbon.",
+     "explain": "6.6/1.1 = 6."
+    }
+   ]
+  },
+  {
+   "heading": "5. Putting it together",
+   "body": "A reliable order: formula and DoU → IR for functional groups → NMR for the skeleton → check with the mass spectrum. Always check that the integrations add up to the H count of the formula.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve: C₄H₈O₂, IR strong band at 1740 cm⁻¹ and no O–H; ¹H NMR δ 4.1 (q, 2H), 2.0 (s, 3H), 1.2 (t, 3H)",
+     "prompt": "Find the structure.",
+     "steps": [
+      "DoU = (8 + 2 − 8)/2 = 1: the C=O.",
+      "1740 cm⁻¹ and no O–H: an ester.",
+      "Quartet 2H + triplet 3H: an ethyl group; at 4.1 ppm the CH₂ is on oxygen.",
+      "Singlet 3H at 2.0: CH₃ next to C=O, with no neighbours.",
+      "Ethyl ethanoate (ethyl acetate), CH₃COOCH₂CH₃."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Counting oxygen in the degree of unsaturation.",
+  "Counting neighbours on the same carbon in the n + 1 rule: equivalent protons do not split each other.",
+  "Expecting O–H protons to split neighbours: they usually exchange and appear as singlets.",
+  "Reading the NMR axis left to right as increasing: δ increases to the left on real spectra.",
+  "Calling any 1700 band a ketone without checking O–H (acid) or the 1740 region (ester)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many ¹H NMR signals does ethanol, CH₃CH₂OH, give?",
+   "solution": "3",
+   "steps": [
+    "CH₃, CH₂ and OH are three different environments.",
+    "Integration 3 : 2 : 1."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Predict the splitting of each signal in 1-chloropropane, CH₃CH₂CH₂Cl.",
+   "solution": "CH₃ triplet, middle CH₂ sextet, CH₂Cl triplet.",
+   "steps": [
+    "CH₃ has 2 neighbours: triplet.",
+    "The middle CH₂ has 3 + 2 = 5 neighbours: 6 lines (if the couplings are similar).",
+    "CH₂Cl has 2 neighbours: triplet, furthest downfield (about 3.5 ppm)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Estimate the C=O stretch with k = 1200 N/m.",
+   "solution": "About 1720 cm⁻¹.",
+   "steps": [
+    "μ = 12 × 16 / 28 = 6.86 u = 1.14 × 10⁻²⁶ kg.",
+    "√(k/μ) = √(1200 / 1.14 × 10⁻²⁶) ≈ 3.25 × 10¹⁴ s⁻¹.",
+    "Divide by 2πc = 2π × 3.00 × 10¹⁰ cm/s: about 1720 cm⁻¹."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A compound shows M⁺ peaks at m/z 156 and 158 of equal height, and a strong peak at 77. Suggest a structure.",
+   "solution": "Bromobenzene, C₆H₅Br.",
+   "steps": [
+    "Equal M and M + 2: one bromine.",
+    "156 − 79 = 77: C₆H₅.",
+    "The 77 peak is the phenyl cation after losing Br."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "C₉H₁₀O, DoU 5. IR 1690 cm⁻¹. ¹H NMR: 7.4–8.0 (m, 5H), 2.98 (q, 2H), 1.22 (t, 3H). Identify it.",
+   "solution": "Propiophenone, C₆H₅COCH₂CH₃.",
+   "steps": [
+    "DoU 5: a benzene ring (4) plus C=O (1).",
+    "1690 cm⁻¹: a ketone conjugated with the ring (lower than 1715).",
+    "5 aromatic H: monosubstituted benzene.",
+    "Ethyl group: CH₂ at 2.98 is next to C=O, not on oxygen.",
+    "So C₆H₅–CO–CH₂CH₃."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "DoU of benzene, C₆H₆?",
+   "a": "4",
+   "hint": "(12 + 2 − 6)/2."
+  },
+  {
+   "level": "Foundation",
+   "q": "What splitting does a CH₃ next to a CH₂ give?",
+   "a": "Triplet",
+   "hint": "2 + 1."
+  },
+  {
+   "level": "Core",
+   "q": "Where does a nitrile C≡N absorb in IR?",
+   "a": "About 2250 cm⁻¹",
+   "hint": "Triple bonds are stiff."
+  },
+  {
+   "level": "Core",
+   "q": "M : M + 2 about 3 : 1 suggests what?",
+   "a": "One chlorine atom",
+   "hint": "³⁵Cl and ³⁷Cl."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why does a C–D stretch appear near 2230 cm⁻¹ when C–H is near 3000?",
+   "a": "Deuterium almost doubles the reduced mass; ν̃ scales as 1/√μ",
+   "hint": "μ(C–D)/μ(C–H) ≈ 1.86."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A signal at δ 9.8 that is a triplet: what group, and what is next to it?",
+   "a": "An aldehyde CHO next to a CH₂",
+   "hint": "Aldehyde shift, 2 neighbours."
+  }
+ ]
+}
