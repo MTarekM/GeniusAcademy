@@ -1,0 +1,363 @@
+{
+ "unit": "MIT06",
+ "title": "Lifting the exponent and Zsigmondy",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Use $v_{p}(n)$, the exponent of the prime $p$ in $n$, and its rules for products and sums",
+  "Apply $v_{p}(a^{n} - b^{n}) = v_{p}(a - b) + v_{p}(n)$ when $p$ is odd and $p \\mid a - b$, $p \\nmid ab$",
+  "Apply the version for odd $n$ with $a^{n} + b^{n}$",
+  "Apply $v_{2}(a^{n} - b^{n}) = v_{2}(a - b) + v_{2}(a + b) + v_{2}(n) - 1$ for odd $a, b$ and even $n$",
+  "Use Zsigmondy's theorem to show that a number of the form a^n - b^n has a new prime factor",
+  "Turn 'is a power of a prime' or 'is divisible by a high power' into an inequality between exponents"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: prime factorisation, congruences and modular arithmetic, Fermat's little theorem ($a^{p - 1} \\equiv 1 \\pmod{p}$ when $p \\nmid a$), the order of an element modulo $p$, the binomial theorem, and the factorisation $a^{n} - b^{n} = (a - b)(a^{n - 1} + a^{n - 2}b + \\dots + b^{n - 1})$.\n\nNotation. For a prime $p$ and a nonzero integer $n$, $v_{p}(n)$ is the exponent of $p$ in $n$: the largest $k$ with $p^{k} \\mid n$. For example $48 = 2^{4} \\cdot 3$, so $v_{2}(48) = 4$ and $v_{3}(48) = 1$, while $v_{5}(48) = 0$. Some books call this the $p$-adic valuation or write $\\nu_{p}$.\n\nWhy care? Many olympiad problems ask whether $3^{n} - 1$ is divisible by $2^{n}$, whether $2^{n} - 1$ can be a power of $7$, or what the largest power of $5$ dividing some huge number is. Computing these numbers is hopeless, since $3^{1024}$ has almost $500$ digits. But the exponent of a single prime in them can be found in one line with the tools of this unit.\n\nThe two tools are: the lifting the exponent lemma (LTE), which gives $v_{p}(a^{n} - b^{n})$ exactly; and Zsigmondy's theorem, which says that $a^{n} - b^{n}$ almost always has a brand-new prime factor that none of the earlier terms $a^{k} - b^{k}$ had.\n\nHow this fits: this unit sharpens the number theory of the earlier courses and prepares the next unit on Diophantine equations, where these tools close many cases quickly.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $v_{3}(162)$.",
+     "answer": "4",
+     "hint": "$162 = 2 \\cdot 81$.",
+     "explain": "$162 = 2 \\cdot 3^{4}$, so $v_{3}(162) = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Rules for the valuation",
+   "body": "Three rules make $v_{p}$ easy to use.\n\nProduct rule: $v_{p}(ab) = v_{p}(a) + v_{p}(b)$. Each factor brings its own copies of $p$. This is why $v_{p}$ behaves like a logarithm: it turns products into sums. Consequently $v_{p}(a^{n}) = n \\cdot v_{p}(a)$.\n\nSum rule: $v_{p}(a + b) \\ge \\min(v_{p}(a), v_{p}(b))$, with equality when $v_{p}(a) \\ne v_{p}(b)$. Reason: if $p^{k}$ divides both, it divides the sum. If $v_{p}(a) = 2$ and $v_{p}(b) = 5$, write $a = p^{2}a'$, $b = p^{2} \\cdot p^{3}b'$ with $p \\nmid a'$; then $a + b = p^{2}(a' + p^{3}b')$ and the bracket is not divisible by $p$, so $v_{p}(a + b) = 2$ exactly. When the valuations are equal anything can happen: $v_{3}(1 + 2) = 1$ but $v_{3}(1 + 1) = 0$.\n\nLegendre's formula for factorials:\n\n$$v_{p}(n!) = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\dots$$\n\nThe first term counts multiples of $p$ up to $n$, the second gives one extra for each multiple of $p^{2}$, and so on. Illustration: $v_{5}(100!) = 20 + 4 = 24$, which is why $100!$ ends in exactly $24$ zeros (there are more than enough factors of $2$).\n\nHow to remember: \"$v_{p}$ of a product adds; $v_{p}$ of a sum is at least the smaller one, and exactly the smaller one if they differ.\" The common slip is applying the product rule to sums, writing $v_{p}(a + b) = v_{p}(a) + v_{p}(b)$, which is nonsense.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $v_{5}(100!)$.",
+     "answer": "24",
+     "hint": "Legendre: $\\lfloor 100/5 \\rfloor + \\lfloor 100/25 \\rfloor$.",
+     "explain": "$20 + 4 = 24$."
+    },
+    {
+     "type": "mcq",
+     "q": "If $v_{3}(a) = 2$ and $v_{3}(b) = 5$, then $v_{3}(a + b)$ is:",
+     "choices": [
+      "$2$",
+      "$5$",
+      "$7$",
+      "at least $2$ but not determined"
+     ],
+     "answer": 0,
+     "explain": "The valuations differ, so the sum has exactly the smaller one, $2$."
+    }
+   ]
+  },
+  {
+   "heading": "3. LTE for an odd prime",
+   "body": "Here is the main statement. Let $p$ be an odd prime and let $a, b$ be integers with $p \\mid a - b$ but $p \\nmid a$ and $p \\nmid b$. Then for every positive integer $n$,\n\n$$v_{p}(a^{n} - b^{n}) = v_{p}(a - b) + v_{p}(n)$$\n\nIllustration: $v_{3}(7^{9} - 4^{9})$. Here $7 - 4 = 3$, so $v_{3}(7 - 4) = 1$, and $v_{3}(9) = 2$. Answer $1 + 2 = 3$. A computer confirms: $7^{9} - 4^{9}$ is divisible by $27$ but not by $81$.\n\nWhy it works, in two pieces.\n\nPiece 1: if $p \\nmid n$, the exponent does not grow. Write $a^{n} - b^{n} = (a - b)S$ with $S = a^{n - 1} + a^{n - 2}b + \\dots + b^{n - 1}$. Since $a \\equiv b \\pmod{p}$, every one of the $n$ terms of $S$ is congruent to $a^{n - 1}$, so $S \\equiv na^{n - 1} \\pmod{p}$, which is not $0$ because $p \\nmid n$ and $p \\nmid a$. So $v_{p}(S) = 0$.\n\nPiece 2: if $n = p$, the exponent grows by exactly one. This is the delicate case, shown step by step in the reveal below. It uses that $p$ is odd.\n\nThen any $n$ is $p^{k}m$ with $p \\nmid m$: raising to the power $p$ adds one, $k$ times, and raising to the power $m$ adds nothing. Total: $v_{p}(a - b) + k$.\n\nThe conditions matter. If $p \\nmid a - b$, the lemma says nothing; first find a power that brings the base to $1$ modulo $p$. For example $3^{4} = 81 \\equiv 1 \\pmod{5}$, so $v_{5}(3^{20} - 1) = v_{5}(81^{5} - 1) = v_{5}(80) + v_{5}(5) = 2$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why raising to the power p adds exactly one",
+     "prompt": "Let $p$ be odd, $a = b + tp^{k}$ with $k \\ge 1$ and $p \\nmid b$. Show $v_{p}(a^{p} - b^{p}) = k + 1$ when $p \\nmid t$.",
+     "steps": [
+      "Write $S = a^{p - 1} + a^{p - 2}b + \\dots + b^{p - 1}$, so $a^{p} - b^{p} = (a - b)S$ and $v_{p}(a - b) = k$.",
+      "Modulo $p^{2}$, expand each term: $a^{j}b^{p - 1 - j} \\equiv b^{p - 1} + j \\cdot tp^{k}b^{p - 2}$ (higher terms contain $p^{2k}$, and $2k \\ge 2$).",
+      "Summing over $j = 0, \\dots, p - 1$: $S \\equiv pb^{p - 1} + tp^{k}b^{p - 2} \\cdot \\frac{p(p - 1)}{2} \\pmod{p^{2}}$.",
+      "Because $p$ is odd, $\\frac{p - 1}{2}$ is an integer, so the second term is divisible by $p^{k + 1}$, hence by $p^{2}$. So $S \\equiv pb^{p - 1} \\pmod{p^{2}}$.",
+      "Since $p \\nmid b$, $v_{p}(S) = 1$ exactly, and $v_{p}(a^{p} - b^{p}) = k + 1$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $v_{3}(7^{9} - 4^{9})$.",
+     "answer": "3",
+     "hint": "$v_{3}(7 - 4) + v_{3}(9)$.",
+     "explain": "$1 + 2 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The plus version and how to check the conditions",
+   "body": "Replacing $b$ by $-b$ gives a version for sums. Let $p$ be an odd prime, $p \\mid a + b$, $p \\nmid a$, $p \\nmid b$, and let $n$ be odd. Then\n\n$$v_{p}(a^{n} + b^{n}) = v_{p}(a + b) + v_{p}(n)$$\n\nWhy: for odd $n$, $a^{n} + b^{n} = a^{n} - (-b)^{n}$, and $p \\mid a - (-b)$. So this is the minus version with $-b$ in place of $b$.\n\nIllustration: $v_{5}(2^{25} + 3^{25}) = v_{5}(5) + v_{5}(25) = 1 + 2 = 3$. Another: $v_{3}(2^{81} + 1) = v_{3}(2 + 1) + v_{3}(81) = 1 + 4 = 5$.\n\nA useful family: $v_{3}(2^{3^{n}} + 1) = n + 1$. So $3^{n + 1}$ divides $2^{3^{n}} + 1$ but $3^{n + 2}$ does not. Without LTE this needs an induction; with LTE it is one line.\n\nBefore applying any version, run a three-point check:\n1. Is $p$ odd? (If $p = 2$, see the next section.)\n2. Does $p$ divide $a - b$ (or $a + b$ for the plus version)?\n3. Is $p$ coprime to $a$ and $b$? And for the plus version, is $n$ odd?\n\nIf $n$ is even in the plus version, the lemma does not apply. In fact $p \\mid a + b$ with $n$ even gives $a^{n} + b^{n} \\equiv 2a^{n} \\pmod{p}$, which is not divisible by $p$ at all. For instance $2^{2} + 3^{2} = 13$ is not divisible by $5$ even though $5 \\mid 2 + 3$.\n\nHow to remember: \"difference of the bases, plus the exponent's share of $p$\". The common slip is adding $v_{p}(a)$ or $v_{p}(b)$, which are $0$ by assumption, or forgetting to check that $p$ divides the difference.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $v_{5}(2^{25} + 3^{25})$.",
+     "answer": "3",
+     "hint": "$n = 25$ is odd and $5 \\mid 2 + 3$.",
+     "explain": "$v_{5}(5) + v_{5}(25) = 1 + 2 = 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "For which pair does the formula $v_{p}(a^{n} + b^{n}) = v_{p}(a + b) + v_{p}(n)$ apply directly?",
+     "choices": [
+      "$p = 5$, $2^{4} + 3^{4}$",
+      "$p = 7$, $3^{7} + 4^{7}$",
+      "$p = 2$, $3^{5} + 5^{5}$",
+      "$p = 3$, $3^{5} + 6^{5}$"
+     ],
+     "answer": 1,
+     "explain": "$7$ is odd, $7 \\mid 3 + 4$, neither base is a multiple of $7$, and $n = 7$ is odd. The first has even $n$, the third has $p = 2$, and in the fourth $p$ divides the bases."
+    }
+   ]
+  },
+  {
+   "heading": "5. The prime 2",
+   "body": "For $p = 2$ the delicate step of section 3 fails, because $\\frac{p - 1}{2}$ is no longer an integer. The correct statements are different.\n\nLet $a, b$ be odd. If $n$ is odd, then $v_{2}(a^{n} - b^{n}) = v_{2}(a - b)$: the second factor $S$ is a sum of $n$ odd numbers, so it is odd. If $n$ is even, then\n\n$$v_{2}(a^{n} - b^{n}) = v_{2}(a - b) + v_{2}(a + b) + v_{2}(n) - 1$$\n\nWhere does this come from? For even $n = 2m$, $a^{n} - b^{n} = (a^{m} - b^{m})(a^{m} + b^{m})$, and peeling off factors of $2$ one at a time gives, for $n = 2^{k}m'$ with $m'$ odd, the product $(a - b)(a + b)(a^{2} + b^{2})(a^{4} + b^{4}) \\cdots$ times an odd number. Each $a^{2^{j}} + b^{2^{j}}$ with $j \\ge 1$ is $2 \\pmod{4}$ (odd squares are $1 \\pmod{8}$), contributing exactly one factor of $2$. Counting gives the formula.\n\nIllustration: $v_{2}(3^{100} - 1) = v_{2}(2) + v_{2}(4) + v_{2}(100) - 1 = 1 + 2 + 2 - 1 = 4$.\n\nThe trap: using the odd-prime formula for $p = 2$. For $3^{2} - 1 = 8$ the odd formula would predict $v_{2}(2) + v_{2}(2) = 2$, but the truth is $3$. The extra term $v_{2}(a + b) - 1$ is what fixes it.\n\nMany students remember the special case $b = 1$ and $4 \\mid a - 1$: then $v_{2}(a + 1) = 1$ and the formula looks like the odd one, $v_{2}(a^{n} - 1) = v_{2}(a - 1) + v_{2}(n)$. For example $v_{2}(5^{64} - 1) = 2 + 6 = 8$. But for $a \\equiv 3 \\pmod{4}$, like $a = 3$ or $a = 7$, you must use the full formula.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $v_{2}(3^{2} - 1)$, and which formula gives it?",
+     "choices": [
+      "$2$, from $v_{2}(3 - 1) + v_{2}(2)$",
+      "$3$, from $v_{2}(3 - 1) + v_{2}(3 + 1) + v_{2}(2) - 1$",
+      "$1$, because $n$ is even",
+      "$4$, from $v_{2}(9) + v_{2}(1)$"
+     ],
+     "answer": 1,
+     "explain": "$3^{2} - 1 = 8 = 2^{3}$. The $p = 2$ formula gives $1 + 2 + 1 - 1 = 3$; the odd-prime formula wrongly gives $2$."
+    },
+    {
+     "type": "check",
+     "q": "Find the largest $k$ such that $2^{k}$ divides $3^{1024} - 1$.",
+     "answer": "12",
+     "hint": "Use the even-$n$ formula with $a = 3$, $b = 1$.",
+     "explain": "$v_{2}(2) + v_{2}(4) + v_{2}(1024) - 1 = 1 + 2 + 10 - 1 = 12$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Zsigmondy's theorem",
+   "body": "LTE tells you how often a known prime divides $a^{n} - b^{n}$. Zsigmondy's theorem tells you that new primes keep appearing.\n\nCall a prime $p$ a primitive prime divisor of $a^{n} - b^{n}$ if $p$ divides $a^{n} - b^{n}$ but divides none of $a^{k} - b^{k}$ for $1 \\le k < n$.\n\nZsigmondy's theorem. Let $a > b \\ge 1$ be coprime integers and $n \\ge 2$. Then $a^{n} - b^{n}$ has a primitive prime divisor, except in two cases:\n1. $n = 2$ and $a + b$ is a power of $2$ (example: $3^{2} - 1 = 8$, whose only prime $2$ already divides $3 - 1$);\n2. $a = 2$, $b = 1$, $n = 6$ (here $2^{6} - 1 = 63 = 3^{2} \\cdot 7$, and $3$ divides $2^{2} - 1$ while $7$ divides $2^{3} - 1$).\n\nThere is a matching version for sums: $a^{n} + b^{n}$ with $n \\ge 2$ has a prime divisor that divides no $a^{k} + b^{k}$ with $k < n$, except for $2^{3} + 1^{3} = 9$.\n\nIllustration: $2^{10} - 1 = 1023 = 3 \\cdot 11 \\cdot 31$. The prime $3$ already divides $2^{2} - 1$ and $31$ divides $2^{5} - 1$, but $11$ is new: it is the primitive prime divisor. Why is $11$ new? The order of $2$ modulo $11$ is exactly $10$, and a prime $p$ is a primitive divisor of $2^{n} - 1$ precisely when the order of $2$ modulo $p$ is $n$.\n\nThat last remark is the heart of the proof idea: primitive prime divisors of $a^{n} - b^{n}$ are the primes $p$ for which $\\frac{a}{b}$ has order exactly $n$ modulo $p$, and they all divide the cyclotomic part of $a^{n} - b^{n}$. The full proof is long and you may quote the theorem in olympiads, but always state it with its exceptions and check that your case is not one of them.\n\nConsequences: a primitive prime divisor $p$ of $a^{n} - b^{n}$ satisfies $p \\equiv 1 \\pmod{n}$ (by Fermat, the order $n$ divides $p - 1$). And $a^{n} - b^{n}$ cannot be a power of a prime that already divides some $a^{k} - b^{k}$ with $k < n$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$2^{10} - 1 = 1023 = 3 \\cdot 11 \\cdot 31$. Which prime is its primitive prime divisor?",
+     "answer": "11",
+     "hint": "Which of these divide $2^{k} - 1$ for a smaller $k$?",
+     "explain": "$3 \\mid 2^{2} - 1$ and $31 \\mid 2^{5} - 1$, so only $11$ is new."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these has NO primitive prime divisor?",
+     "choices": [
+      "$2^{7} - 1$",
+      "$3^{4} - 1$",
+      "$5^{2} - 3^{2}$",
+      "$2^{12} - 1$"
+     ],
+     "answer": 2,
+     "explain": "$5^{2} - 3^{2} = 16$ and $5 + 3 = 8$ is a power of $2$: the first exception. $2^{7} - 1 = 127$ is itself new, $3^{4} - 1 = 80$ has the new prime $5$, and $2^{12} - 1 = 4095$ has the new prime $13$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: exponent equations",
+   "body": "The typical use is a problem of the form \"find all $n$ such that a huge expression is divisible by a high power, or equals a prime power\". The plan:\n\n1. Compute the exact exponent with LTE. This gives a formula like $v_{2}(3^{n} - 1) = 2 + v_{2}(n)$ for even $n$.\n2. Compare with what the problem requires. The left side grows like $\\log n$; the requirement usually grows like $n$. So only small $n$ survive.\n3. Check the small cases by hand.\n\nWorked plan for \"find all $n$ with $2^{n} \\mid 3^{n} - 1$\". For odd $n$, $v_{2}(3^{n} - 1) = v_{2}(2) = 1$, so we need $n \\le 1$: only $n = 1$. For even $n$, $v_{2}(3^{n} - 1) = 1 + 2 + v_{2}(n) - 1 = 2 + v_{2}(n)$. We need $2 + v_{2}(n) \\ge n$. Since $v_{2}(n) \\le \\log_{2} n$, this fails once $n \\ge 5$, and checking $n = 2, 4$ shows both work. Answer: $n \\in \\{1, 2, 4\\}$.\n\nFor \"equals a prime power\" problems, Zsigmondy is often the fastest route: if $a^{n} - b^{n}$ must be a power of $q$, and $q$ already divides $a^{k} - b^{k}$ for some small $k$, then a primitive prime divisor for $n > k$ would be a second prime, which is impossible. So $n$ is small or an exception.\n\nLevel guide: one-line LTE computations appear in national olympiads and as steps of harder problems. Problems where LTE gives the inequality and the small cases need care are typical IMO Problem 1 or 4 level number theory; IMO 1990 Problem 3 (on when $n^{2}$ divides $2^{n} + 1$) and IMO 2000 Problem 5 are famous examples where these ideas are central. Zsigmondy can kill problems instantly, but markers expect a correct statement with exceptions.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find all n with 2 to the n dividing 3 to the n minus 1",
+     "prompt": "Find all positive integers $n$ with $2^{n} \\mid 3^{n} - 1$.",
+     "steps": [
+      "Odd $n$: $v_{2}(3^{n} - 1) = v_{2}(3 - 1) = 1$, so only $n = 1$ works.",
+      "Even $n$: $v_{2}(3^{n} - 1) = 1 + 2 + v_{2}(n) - 1 = 2 + v_{2}(n)$.",
+      "We need $2 + v_{2}(n) \\ge n$. For $n \\ge 5$, $v_{2}(n) \\le \\log_{2} n < n - 2$, so it fails.",
+      "Check $n = 2$: $8 \\ge 4$ divisible. $n = 4$: $3^{4} - 1 = 80 = 2^{4} \\cdot 5$, works.",
+      "Answer: $n = 1, 2, 4$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using the odd-prime formula for $p = 2$: for example claiming $v_{2}(3^{2} - 1) = 2$ when it is $3$.",
+  "Applying LTE when $p$ does not divide $a - b$, instead of first raising the base to a power that is $1$ modulo $p$.",
+  "Using the plus version $v_{p}(a^{n} + b^{n})$ with an even exponent $n$.",
+  "Writing $v_{p}(a + b) = v_{p}(a) + v_{p}(b)$, mixing up the sum rule with the product rule.",
+  "Quoting Zsigmondy's theorem without its exceptions, or forgetting to check that the case at hand is not one of them.",
+  "Forgetting to check small cases by hand after an LTE inequality has narrowed them down."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $v_{2}(48)$, $v_{3}(48)$ and $v_{2}(48^{5})$.",
+   "solution": "$48 = 2^{4} \\cdot 3$, so $v_{2}(48) = 4$ and $v_{3}(48) = 1$. By the product rule $v_{2}(48^{5}) = 5 \\cdot 4 = 20$.",
+   "steps": [
+    "Factor $48 = 16 \\cdot 3$.",
+    "Read off the exponents $4$ and $1$.",
+    "Powers multiply the valuation: $5 \\times 4 = 20$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many zeros does $30!$ end with?",
+   "solution": "Each trailing zero needs a factor $10 = 2 \\cdot 5$, and fives are scarcer than twos. Legendre: $v_{5}(30!) = 6 + 1 = 7$. So $30!$ ends in $7$ zeros.",
+   "steps": [
+    "Zeros come from pairs $2 \\cdot 5$.",
+    "Count fives: $\\lfloor 30/5 \\rfloor = 6$.",
+    "Extra five from $25$: $\\lfloor 30/25 \\rfloor = 1$.",
+    "Total $7$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $v_{3}(10^{9} - 1)$.",
+   "solution": "$3 \\mid 10 - 1 = 9$, so LTE applies: $v_{3}(10^{9} - 1) = v_{3}(9) + v_{3}(9) = 2 + 2 = 4$. (Indeed $999{,}999{,}999 = 81 \\cdot 12{,}345{,}679$ and the second factor is not a multiple of $3$.)",
+   "steps": [
+    "Check: $p = 3$ is odd, $3 \\mid 10 - 1$, $3 \\nmid 10$.",
+    "$v_{3}(10 - 1) = 2$.",
+    "$v_{3}(9) = 2$.",
+    "Add: $4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $v_{5}(3^{20} - 1)$.",
+   "solution": "$5 \\nmid 3 - 1$, so LTE cannot be used on base $3$ directly. Since $3^{4} = 81 \\equiv 1 \\pmod{5}$, write $3^{20} - 1 = 81^{5} - 1$. Now $v_{5}(81 - 1) = v_{5}(80) = 1$ and $v_{5}(5) = 1$, so the answer is $2$.",
+   "steps": [
+    "Check the condition $p \\mid a - b$: it fails for $a = 3$.",
+    "Find the order of $3$ mod $5$: it is $4$.",
+    "Rewrite with base $81 \\equiv 1 \\pmod{5}$.",
+    "Apply LTE: $1 + 1 = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $v_{2}(7^{2048} - 1)$.",
+   "solution": "$7$ is odd and $2048$ is even, so $v_{2} = v_{2}(6) + v_{2}(8) + v_{2}(2048) - 1 = 1 + 3 + 11 - 1 = 14$.",
+   "steps": [
+    "Use the $p = 2$ formula with $a = 7$, $b = 1$.",
+    "$v_{2}(7 - 1) = 1$ and $v_{2}(7 + 1) = 3$.",
+    "$v_{2}(2048) = 11$.",
+    "Total $1 + 3 + 11 - 1 = 14$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $3^{n + 1}$ divides $2^{3^{n}} + 1$ but $3^{n + 2}$ does not.",
+   "solution": "Use the plus version with $p = 3$, $a = 2$, $b = 1$ and the odd exponent $3^{n}$: $3 \\mid 2 + 1$ and $3 \\nmid 2$. So $v_{3}(2^{3^{n}} + 1) = v_{3}(3) + v_{3}(3^{n}) = 1 + n$, which says exactly that $3^{n + 1}$ divides it and $3^{n + 2}$ does not.",
+   "steps": [
+    "Exponent $3^{n}$ is odd: plus version allowed.",
+    "$v_{3}(2 + 1) = 1$.",
+    "$v_{3}(3^{n}) = n$.",
+    "So the exact power is $3^{n + 1}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integers $n$ with $2^{n} \\mid 17^{n} - 1$.",
+   "solution": "Odd $n$: $v_{2}(17^{n} - 1) = v_{2}(16) = 4$, so we need $n \\le 4$: $n = 1, 3$. Even $n$: $v_{2} = 4 + 1 + v_{2}(n) - 1 = 4 + v_{2}(n)$, so we need $4 + v_{2}(n) \\ge n$: $n = 2$ ($5 \\ge 2$) and $n = 4$ ($6 \\ge 4$) work; $n = 6$ gives $5 < 6$; $n = 8$ gives $7 < 8$; and for larger even $n$, $v_{2}(n) \\le \\log_{2} n < n - 4$. Answer $n = 1, 2, 3, 4$.",
+   "steps": [
+    "Split on the parity of $n$.",
+    "Odd: exponent is exactly $v_{2}(17 - 1) = 4$.",
+    "Even: exponent is $4 + v_{2}(n)$.",
+    "Compare with $n$; the right side wins for large $n$.",
+    "Collect $1, 2, 3, 4$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integers $n, k$ with $2^{n} - 1 = 7^{k}$.",
+   "solution": "For $n \\le 3$: $2^{n} - 1 = 1, 3, 7$, giving $(n, k) = (3, 1)$. For $n = 6$: $63$ is not a power of $7$. For $n \\ge 4$, $n \\ne 6$: Zsigmondy gives a prime $p$ dividing $2^{n} - 1$ but not $2^{3} - 1 = 7$, so $p \\ne 7$, impossible. Only $(3, 1)$.",
+   "steps": [
+    "Check small $n$ by hand.",
+    "Handle the exception $n = 6$ separately.",
+    "For other $n \\ge 4$, a primitive prime divisor exists.",
+    "It cannot be $7$, because $7 \\mid 2^{3} - 1$.",
+    "So no more solutions."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ for which $5^{n} - 3^{n}$ is a power of $2$.",
+   "solution": "Odd $n$: $v_{2}(5^{n} - 3^{n}) = v_{2}(2) = 1$, so we need $5^{n} - 3^{n} = 2$, which gives $n = 1$. Even $n$: $v_{2} = v_{2}(2) + v_{2}(8) + v_{2}(n) - 1 = 3 + v_{2}(n)$, so we need $5^{n} - 3^{n} = 2^{3 + v_{2}(n)} \\le 8n$. For $n = 2$: $16 = 2^{4}$, works. For even $n \\ge 4$, $5^{n} - 3^{n} \\ge 544 > 8n$ (and the gap grows), so nothing. Answer $n = 1, 2$.",
+   "steps": [
+    "If the number is a power of $2$, it equals $2^{v_{2}}$.",
+    "Odd $n$: the power is $2^{1}$.",
+    "Even $n$: the power is $2^{3 + v_{2}(n)} \\le 8n$.",
+    "Exponential beats linear: only $n = 2$.",
+    "Verify $5 - 3 = 2$ and $25 - 9 = 16$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ for which $3^{n} + 1$ is a power of $2$.",
+   "solution": "$n = 1$ gives $4$. If $n$ is even, $3^{n} + 1 \\equiv 2 \\pmod{4}$, so it would equal $2$, impossible. If $n \\ge 3$ is odd, Zsigmondy's sum version gives a prime dividing $3^{n} + 1$ but not $3^{1} + 1 = 4$, an odd prime: not a power of $2$. (The exception $2^{3} + 1$ has base $2$, not $3$.) Answer $n = 1$.",
+   "steps": [
+    "Try $n = 1$: $4$ works.",
+    "Even $n$: work mod $4$.",
+    "Odd $n \\ge 3$: use the sum version of Zsigmondy.",
+    "The new prime is odd; contradiction.",
+    "Check the exception list."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $v_{3}(54)$ and $v_{2}(2^{5} \\cdot 3^{4} \\cdot 10)$.",
+   "a": "$54 = 2 \\cdot 27$, so $3$. And $10 = 2 \\cdot 5$ adds one more two: $5 + 1 = 6$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $v_{2}(40!)$.",
+   "a": "$20 + 10 + 5 + 2 + 1 = 38$.",
+   "hint": "Legendre with powers $2, 4, 8, 16, 32$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $v_{7}(a) = 3$ and $v_{7}(b) = 1$, find $v_{7}(ab)$, $v_{7}(a + b)$ and $v_{7}(a^{2})$.",
+   "a": "$4$, $1$ (different valuations) and $6$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $v_{7}(8^{49} - 1)$.",
+   "a": "$v_{7}(7) + v_{7}(49) = 1 + 2 = 3$.",
+   "hint": "$7 \\mid 8 - 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $v_{3}(5^{6} - 2^{6})$.",
+   "a": "$v_{3}(5 - 2) + v_{3}(6) = 1 + 1 = 2$. (Indeed $5^{6} - 2^{6} = 15561 = 3^{2} \\cdot 7 \\cdot 13 \\cdot 19$.)"
+  },
+  {
+   "level": "Core",
+   "q": "Compute $v_{2}(9^{8} - 1)$.",
+   "a": "$v_{2}(8) + v_{2}(10) + v_{2}(8) - 1 = 3 + 1 + 3 - 1 = 6$.",
+   "hint": "Use the $p = 2$ formula."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $v_{7}(10^{14} - 3^{14})$.",
+   "a": "$7 \\mid 10 - 3$, so $v_{7}(7) + v_{7}(14) = 1 + 1 = 2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $v_{3}(2^{81} + 1)$.",
+   "a": "Plus version, $81$ odd: $v_{3}(3) + v_{3}(81) = 1 + 4 = 5$.",
+   "hint": "$3 \\mid 2 + 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the primitive prime divisors of $3^{4} - 1$ and of $2^{12} - 1$.",
+   "a": "$3^{4} - 1 = 80 = 2^{4} \\cdot 5$ and $2 \\mid 3 - 1$, so the primitive one is $5$. $2^{12} - 1 = 4095 = 3^{2} \\cdot 5 \\cdot 7 \\cdot 13$; $3, 5, 7$ divide $2^{2} - 1$, $2^{4} - 1$, $2^{3} - 1$, so the primitive one is $13$. Note $13 \\equiv 1 \\pmod{12}$.",
+   "hint": "Check each prime against smaller exponents."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why $v_{p}(a^{n} + b^{n}) = 0$ when $p$ is an odd prime with $p \\mid a + b$, $p \\nmid a$, and $n$ is even.",
+   "a": "$b \\equiv -a \\pmod{p}$, so $a^{n} + b^{n} \\equiv 2a^{n} \\pmod{p}$, which is nonzero because $p$ is odd and $p \\nmid a$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $n$ with $2^{n} \\mid 5^{n} - 1$.",
+   "a": "Odd $n$: $v_{2} = v_{2}(4) = 2$, so $n = 1$. Even $n$: $v_{2} = 2 + 1 + v_{2}(n) - 1 = 2 + v_{2}(n) \\ge n$ holds for $n = 2, 4$ and fails for $n = 6, 8$ and beyond. Answer $1, 2, 4$.",
+   "hint": "Split by parity and compare $2 + v_{2}(n)$ with $n$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $n, k$ with $2^{n} - 1 = 3^{k}$.",
+   "a": "$n = 1$ gives $1$, not allowed for $k \\ge 1$; $n = 2$ gives $3$: $(2, 1)$. $n = 6$: $63$, no. For $n \\ge 3$, $n \\ne 6$, Zsigmondy gives a prime dividing $2^{n} - 1$ but not $2^{2} - 1 = 3$, so not a power of $3$. Only $(2, 1)$. (Elementary alternative: for odd $n$, $2^{n} - 1 \\equiv 2 - 1 = 1 \\pmod{3}$, so it is not a multiple of $3$. For even $n = 2m$, $(2^{m} - 1)(2^{m} + 1) = 3^{k}$, so both factors are powers of $3$ that differ by $2$; the only such pair is $1$ and $3$, giving $m = 1$.)",
+   "hint": "Use the primitive prime divisor."
+  }
+ ]
+}

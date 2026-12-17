@@ -1,0 +1,409 @@
+{
+ "unit": "MIT19",
+ "title": "Existence and construction proofs",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Decide whether a 'prove there exists' problem calls for a construction or for a counting argument",
+  "Apply pigeonhole in the form: $n + 1$ objects in $n$ boxes force two in one box",
+  "Build objects such as runs of composite numbers or numbers with given digits divisible by $2^{n}$, and check them",
+  "Choose an extreme object (largest, smallest, longest) and show it has the property you need",
+  "Use averages and expected values: some case is at least the average, and if the expected number of bad events is below $1$, some case has none",
+  "Use the fact that a quantity changing by at most 1 per step takes every value in between"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the pigeonhole principle, proof by induction, proof by contradiction, and basic modular arithmetic (remainders, the Chinese remainder theorem). You also need the habit of checking a claim on small cases before proving it.\n\nMany olympiad problems end with \"prove that there exists...\" or ask \"is it possible...?\". There are two very different ways to answer.\n\nA constructive proof builds the object and then checks that it works. Example: \"there are $5$ consecutive composite numbers\" is proved by writing down $24, 25, 26, 27, 28$ and factoring each one.\n\nA non-constructive proof shows the object must exist without showing which one it is. Example: \"two of any $7$ integers leave the same remainder when divided by $6$\". There are only $6$ possible remainders, so two of the $7$ numbers share one. We never say which two.\n\nBoth kinds are complete proofs. Graders accept either, as long as every claim is checked. A construction with no verification gets almost no credit; a counting argument with a gap gets none.\n\nHow the lesson fits: you have met induction and pigeonhole as separate tools. Here we collect the five main ways to prove existence: pigeonhole, explicit or inductive construction, the extremal principle, averaging and probability, and discrete continuity. Contest problems at every level use them, often two at a time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest number of integers you must pick to be sure that two of them have a difference divisible by $6$?",
+     "answer": "7",
+     "hint": "Two numbers have a difference divisible by $6$ exactly when they leave the same remainder on division by $6$.",
+     "explain": "There are $6$ remainders $0, 1, \\dots, 5$. With $6$ numbers you can use each remainder once ($0, 1, 2, 3, 4, 5$), so $6$ is not enough. With $7$ numbers two must share a remainder, and their difference is a multiple of $6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Pigeonhole: existence without a name",
+   "body": "The pigeonhole principle: if more than $n$ objects are put into $n$ boxes, some box holds at least two. The stronger form: if more than $kn$ objects go into $n$ boxes, some box holds at least $k + 1$.\n\nThe whole skill is choosing the boxes. The objects are usually given; the boxes are something you invent so that \"two in the same box\" is exactly the property you want.\n\nIllustration. Pick any $7$ numbers from $\\{1, 2, \\dots, 12\\}$. Claim: two of them add up to $13$. Boxes: the pairs $\\{1, 12\\}, \\{2, 11\\}, \\{3, 10\\}, \\{4, 9\\}, \\{5, 8\\}, \\{6, 7\\}$. Each pair sums to $13$, and the $6$ pairs cover all $12$ numbers. Seven numbers in six boxes, so one box holds two numbers, and they sum to $13$. Notice that $6$ numbers are not enough: $1, 2, 3, 4, 5, 6$ has no such pair. A good pigeonhole proof often comes with an example showing the count is sharp.\n\nA second classic pattern uses remainders. Look at the numbers $1, 11, 111, 1111, \\dots$ (repunits). Take the first $m + 1$ of them and divide by $m$. Two leave the same remainder, so $m$ divides their difference, which looks like $111\\dots1100\\dots0$. So every positive integer $m$ has a multiple written only with the digits $1$ and $0$. We proved this for $m = 2027$ without computing anything; the actual multiple is enormous.\n\nHow to remember it: ask \"what would two objects have to share for me to win?\" Whatever they share, that is your box. Common slip: boxes that do not cover every possible object, or boxes where \"two in one box\" does not give the property.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "You want to show that among any $5$ points inside a square of side $2$, two are at distance at most $\\sqrt{2}$. Which boxes work?",
+     "choices": [
+      "The four $1 \\times 1$ squares obtained by cutting the big square in half both ways",
+      "The two halves of the square",
+      "The four corners of the square",
+      "Five circles of radius $1$"
+     ],
+     "answer": 0,
+     "explain": "Five points in four $1 \\times 1$ squares put two points in one small square, and the longest distance inside a $1 \\times 1$ square is its diagonal $\\sqrt{2}$. Two halves give a bound of $\\sqrt{5}$, which is too weak; corners and circles are not a partition of the square."
+    },
+    {
+     "type": "check",
+     "q": "What is the smallest number of ones $k$ such that the repunit $11\\dots1$ ($k$ ones) is divisible by $7$?",
+     "answer": "6",
+     "hint": "Divide $1, 11, 111, \\dots$ by $7$ and watch the remainders.",
+     "explain": "The remainders of $1, 11, 111, 1111, 11111, 111111$ on division by $7$ are $1, 4, 6, 5, 2, 0$. So $111111 = 7 \\times 15873$, with $k = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Explicit constructions: build it, then check it",
+   "body": "Sometimes the quickest proof is to write the object down. The work is in finding a formula that obviously has the property, then checking it line by line.\n\nExample: for every $n$ there are $n$ consecutive composite numbers. Take\n\n$$(n + 1)! + 2,\\; (n + 1)! + 3,\\; \\dots,\\; (n + 1)! + (n + 1).$$\n\nThe number $(n + 1)! + k$ with $2 \\le k \\le n + 1$ is divisible by $k$, because $k$ divides $(n + 1)!$ and $k$ divides $k$. It is larger than $k$, so it is composite. That is $n$ numbers, all composite, in a row.\n\nTwo remarks. First, the construction does not give the smallest example: for $n = 5$ it gives $722, \\dots, 726$, while the first run of five composites is $24, 25, 26, 27, 28$. Existence problems never ask for the smallest unless they say so. Second, the check is part of the proof. Writing the list without explaining why $k$ divides each term is incomplete.\n\nA more powerful construction tool is the Chinese remainder theorem (CRT): if the moduli are pairwise coprime, any system of congruences $x \\equiv a_{i} \\pmod{m_{i}}$ has a solution. To make $x, x + 1, \\dots, x + n - 1$ each divisible by a square bigger than $1$, choose $n$ different primes $p_{1}, \\dots, p_{n}$ and ask\n\n$$x \\equiv -(i - 1) \\pmod{p_{i}^{2}}, \\quad i = 1, \\dots, n.$$\n\nThe moduli $p_{i}^{2}$ are pairwise coprime, so a solution exists, and then $p_{i}^{2}$ divides $x + i - 1$. The CRT turns \"many conditions at once\" into \"one condition per prime\".\n\nCommon slip: using moduli that are not coprime, such as $4$ and $8$, where the congruences may contradict each other.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest integer $m$ such that $m, m + 1, m + 2, m + 3, m + 4$ are all composite?",
+     "answer": "24",
+     "hint": "Look for a gap of at least $6$ between consecutive primes.",
+     "explain": "The primes $23$ and $29$ are consecutive, so $24, 25, 26, 27, 28$ are composite. No earlier gap between consecutive primes is that long (the largest earlier gap is $4$, between $7$ and $11$, and also $13$ and $17$, $19$ and $23$)."
+    },
+    {
+     "type": "reveal",
+     "title": "Three consecutive numbers, each divisible by a square",
+     "prompt": "Use the CRT to show there are three consecutive integers each divisible by a square greater than $1$.",
+     "steps": [
+      "Choose the primes $2, 3, 5$ and the squares $4, 9, 25$, which are pairwise coprime.",
+      "Ask for $x \\equiv 0 \\pmod{4}$, $x + 1 \\equiv 0 \\pmod{9}$, $x + 2 \\equiv 0 \\pmod{25}$.",
+      "The CRT gives a solution modulo $900$; solving gives $x \\equiv 548 \\pmod{900}$.",
+      "Check: $548 = 4 \\times 137$, $549 = 9 \\times 61$, $550 = 25 \\times 22$.",
+      "The construction proves existence. The smallest such triple, found by search, is $48 = 16 \\times 3$, $49 = 7^{2}$, $50 = 2 \\times 25$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Inductive constructions: grow the object",
+   "body": "When the object depends on $n$, build it for $n = 1$ and show how to extend a good object for $n$ to a good object for $n + 1$. The induction hypothesis is a real object you can use.\n\nExample: for every $n \\ge 1$ there is an $n$-digit number, using only the digits $3$ and $4$, that is divisible by $2^{n}$.\n\nBase: $4$ is divisible by $2$.\n\nStep: suppose $N$ has $n$ digits from $\\{3, 4\\}$ and $N = 2^{n}m$. Put a digit $d \\in \\{3, 4\\}$ in front. The new number is\n\n$$d \\cdot 10^{n} + N = 2^{n}(d \\cdot 5^{n} + m).$$\n\nWe need the bracket to be even. Since $5^{n}$ is odd, $d \\cdot 5^{n}$ has the same parity as $d$. If $m$ is even choose $d = 4$; if $m$ is odd choose $d = 3$. Either way the bracket is even, and the new $(n + 1)$-digit number is divisible by $2^{n + 1}$.\n\nRunning the construction: $4$, then $44$ (divisible by $4$), $344$ (by $8$), $3344$ (by $16$), $33344$ (by $32$), $433344$ (by $64$).\n\nWhy this works: the step only had to fix one bit of information (the parity of $m$), and the two digits $3$ and $4$ have different parities. When you design an inductive construction, ask what information the next step must control, and make sure you have enough freedom to control it.\n\nA second pattern: keep a list with a property and add one element that preserves it. The set $\\{1, 2, 3\\}$ has sum $6$ and each element divides $6$. Adding the current sum $s$ doubles the sum to $2s$, and every old element still divides $2s$, while $s$ divides $2s$. So $\\{1, 2, 3, 6, 12, 24, \\dots\\}$ gives, for every $n \\ge 3$, $n$ distinct positive integers each dividing their total.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using only the digits $3$ and $4$, write a $4$-digit number divisible by $16$.",
+     "answer": "3344",
+     "hint": "Start from $344$, which is divisible by $8$, and decide which digit to put in front.",
+     "explain": "$344 = 8 \\times 43$ and $43$ is odd, so the rule says put $3$ in front: $3344 = 16 \\times 209$.",
+     "accept": [
+      "3344"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Each element divides the sum",
+     "prompt": "Build $5$ distinct positive integers each of which divides their sum.",
+     "steps": [
+      "Start with $\\{1, 2, 3\\}$: the sum is $6$ and $1, 2, 3$ all divide $6$.",
+      "Add the sum $6$: the set $\\{1, 2, 3, 6\\}$ has sum $12$; every old element divided $6$, so it divides $12$, and $6$ divides $12$.",
+      "Add the sum $12$: the set $\\{1, 2, 3, 6, 12\\}$ has sum $24$.",
+      "Check: $24$ is divisible by $1, 2, 3, 6, 12$. The rule keeps working forever."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The extremal principle: pick the best object",
+   "body": "Among finitely many objects there is always a largest, a smallest, a longest. The extremal principle says: choose such an object first, then show it has the property you want, usually by contradiction. If it failed, you could build an object that is even more extreme, which is impossible.\n\nExample. A tournament is a contest where every pair of players plays once and there are no draws. Claim: some player $v$ is a \"king\": for every other player $u$, either $v$ beat $u$, or $v$ beat someone who beat $u$.\n\nProof. Let $v$ be a player with the most wins. Suppose some $u$ is not reached from $v$ in one or two steps. Then $u$ beat $v$ (otherwise one step works). Also, for every player $w$ that $v$ beat, $u$ beat $w$ (otherwise $v \\to w \\to u$ works). So $u$ beat everyone $v$ beat, and also beat $v$: $u$ has at least one more win than $v$. That contradicts the choice of $v$.\n\nNotice the shape: we never searched for the king. We pointed at the player with the most wins and proved that this one must work.\n\nTypical extremal choices: the longest path in a graph, the smallest counterexample (this is induction in disguise), the pair of points at the largest distance, the largest number in a set, the triangle of smallest area.\n\nHow to choose: ask what a failure would let you improve. In the tournament, a failure produced a player with more wins, so we maximised wins. Common slip: using the extremal principle on an infinite set, where a largest element may not exist (the set $\\{1, 2, 3, \\dots\\}$ has no largest member).",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a tournament, you want to prove there is a path that visits every player once, each player beating the next. Which extremal choice leads to a proof?",
+     "choices": [
+      "Take a longest path of the form $a_{1} \\to a_{2} \\to \\dots \\to a_{k}$ and show every player is on it",
+      "Take the player with the fewest wins and start there",
+      "Take any path and add players at random",
+      "Take the shortest path between two players"
+     ],
+     "answer": 0,
+     "explain": "If a player $x$ is missing from a longest path, compare $x$ with $a_{1}, \\dots, a_{k}$: either $x$ beats $a_{1}$ (put $x$ first), or $a_{k}$ beats $x$ (put $x$ last), or there is a first $i$ where $x$ beats $a_{i + 1}$ while $a_{i}$ beats $x$ (insert $x$ between them). Each case gives a longer path, a contradiction."
+    }
+   ]
+  },
+  {
+   "heading": "6. Averaging and the probabilistic method",
+   "body": "Averaging: if some numbers have average $A$, then at least one of them is $\\ge A$ and at least one is $\\le A$. With integers you may round: at least one is $\\ge \\lceil A \\rceil$.\n\nIllustration. Place $1, 2, \\dots, 10$ around a circle. The $10$ triples of neighbours have total $3 \\times 55 = 165$, since every number lies in exactly three triples. The average is $16.5$, so some triple sums to at least $17$.\n\nA sharper choice of what to average gives more. Remove the number $1$ from the circle; the other nine numbers, read around the circle starting after $1$, split into three blocks of three neighbours with total $54$. One block sums to at least $18$. And $18$ is the truth: the order $1, 4, 9, 5, 3, 7, 8, 2, 6, 10$ has largest triple exactly $18$.\n\nThe probabilistic method is averaging in disguise. Choose an object at random and count the expected number of bad events.\n\n$$\\text{If } \\mathbb{E}[\\text{number of bad events}] < 1, \\text{ some choice has no bad event.}$$\n\nReason: a whole-number count whose average is below $1$ must equal $0$ at least once.\n\nExample. Colour each edge of the complete graph $K_{n}$ red or blue by tossing a fair coin. A fixed set of $k$ vertices is monochromatic with probability $2 \\cdot 2^{-\\binom{k}{2}}$. So the expected number of monochromatic $K_{k}$ is $\\binom{n}{k} 2^{1 - \\binom{k}{2}}$. For $k = 4$ this is $\\binom{n}{4}/32$, which is below $1$ for $n = 6$ (it equals $15/32$). So some colouring of $K_{6}$ has no monochromatic $K_{4}$, and we never wrote one down.\n\nThe same idea with \"at least the average\": split the vertices of a graph with $m$ edges into two groups by coin tosses. Each edge crosses with probability $\\frac{1}{2}$, so the expected number of crossing edges is $\\frac{m}{2}$, and some split has at least $\\frac{m}{2}$ crossing edges.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the bound $\\binom{n}{5} 2^{1 - 10} < 1$, what is the largest $n$ for which this argument shows that some red-blue colouring of $K_{n}$ has no monochromatic $K_{5}$?",
+     "answer": "11",
+     "hint": "The condition is $\\binom{n}{5} < 512$.",
+     "explain": "$\\binom{11}{5} = 462 < 512$ but $\\binom{12}{5} = 792 > 512$. So the argument works up to $n = 11$."
+    },
+    {
+     "type": "mcq",
+     "q": "Ten integers have sum $95$. What can you conclude for certain?",
+     "choices": [
+      "Some number is at least $10$",
+      "Some number equals $9.5$",
+      "Every number is at most $10$",
+      "Two of the numbers are equal"
+     ],
+     "answer": 0,
+     "explain": "The average is $9.5$, so some number is at least $9.5$; being an integer it is at least $10$. Nothing forces a number to equal $9.5$ (they are integers), nothing bounds them above, and they may all be different."
+    }
+   ]
+  },
+  {
+   "heading": "7. Discrete continuity: no jumping over values",
+   "body": "A continuous function that is negative at one point and positive at another must be zero in between. The discrete version is just as useful: if an integer quantity changes by at most $1$ at each step, it takes every integer value between its start and its end.\n\nProof: if it started below $v$ and ended above $v$ without ever equalling $v$, at some step it would go from at most $v - 1$ to at least $v + 1$, a change of at least $2$.\n\nExample. Twenty letters, ten $A$ and ten $B$, are written around a circle. Claim: some $10$ consecutive letters contain exactly five $A$.\n\nNumber the positions $1$ to $20$ and let $f(i)$ be the number of $A$ in the window of $10$ letters starting at $i$. Moving the window one place drops one letter and adds one, so $f$ changes by at most $1$. The window starting at $i + 10$ is exactly the other half of the circle, so $f(i + 10) = 10 - f(i)$. If $f(1) = k$ then $f(11) = 10 - k$, and $5$ lies between $k$ and $10 - k$. Walking from window $1$ to window $11$, the count must pass through $5$.\n\nThe pattern to look for: a quantity that changes slowly, and two positions where it is on opposite sides of the target. Often a symmetry (here, the complement) hands you the two positions for free.\n\nCombining with averaging: if the windows' counts average exactly $v$, then either some count equals $v$ or some are above and some below; and then discrete continuity on a circle gives one equal to $v$. Either way some window hits $v$.\n\nCommon slip: forgetting to check that the steps really are of size at most $1$. If a window moves by two places at once, it can jump from $4$ to $6$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Exactly half in a window",
+     "prompt": "Twelve $0$s and twelve $1$s stand in a circle. Show that some $8$ consecutive digits contain exactly four $1$s.",
+     "steps": [
+      "Let $g(i)$ be the number of $1$s in the window of $8$ digits starting at position $i$, for $i = 1, \\dots, 24$.",
+      "Each digit lies in exactly $8$ windows, so $\\sum g(i) = 8 \\times 12 = 96$ and the average of $g$ is $4$.",
+      "Neighbouring windows differ by at most $1$.",
+      "If no window had exactly four $1$s, then all would be above $4$ or all below $4$: a change from $3$ or less to $5$ or more is impossible in one step. Either way the average would not be $4$.",
+      "So some window has exactly four $1$s."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How existence questions appear in competitions.\n\n\"Prove that there exists...\" You must give a complete argument. A construction needs a verification of every property, written out. A counting proof needs the boxes or the expected value computed exactly.\n\n\"Is it possible...?\" or \"Does there exist...?\" Decide first. Experiment with small cases for ten minutes. If you find examples, look for a pattern you can extend (induction or a formula). If every attempt fails in the same way, look for an invariant or a counting reason that proves it is impossible. Write the answer clearly at the start: \"Yes\" or \"No\".\n\n\"Find all $n$ for which...\" These are usually two problems in one: a construction for the good $n$ and an impossibility proof for the bad $n$. Graders give partial credit for each half, but full credit needs both.\n\nDifficulty guide. Pigeonhole with obvious boxes and the factorial construction are national olympiad first-round material. Inductive digit constructions and the tournament king are medium national problems. CRT constructions, the probabilistic method and discrete continuity on a circle appear in IMO problems 1, 2, 4 and 5. Contests to look at later: IMO 2001 Problem 4 and IMO 2009 Problem 6 both turn on existence arguments, and USAMO 2003 Problem 1 is an inductive digit construction close to section 4.\n\nWriting advice. Name the tool in the first line (\"We use the pigeonhole principle with the following boxes\"). For a construction, state the object, then check each property in its own sentence. For the probabilistic method, write the expectation as a sum over events, compute each probability, and conclude in words.\n\nSelf-check: does your object satisfy every condition, including \"distinct\", \"positive\" and \"for every $n$\"? Did you prove it, or only test it?",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A problem asks: find all $n \\ge 1$ for which there exist $n$ distinct positive integers each dividing their sum. A complete answer must contain:",
+     "choices": [
+      "Only a construction for $n = 3$",
+      "A construction for every $n$ claimed to work, and a proof that the other values of $n$ fail",
+      "Only a proof that $n = 2$ fails",
+      "A computer search up to $n = 100$"
+     ],
+     "answer": 1,
+     "explain": "A 'find all' answer has two halves. Here: for $n = 1$ the set $\\{1\\}$ works, $n = 2$ fails (if $a < b$ and $b$ divides $a + b$, then $b$ divides $a < b$, impossible), and every $n \\ge 3$ works by the doubling construction. Each half needs a proof."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Giving a construction without checking every property, or checking it only for small cases.",
+  "Choosing pigeonhole boxes that do not cover every possible object, or where two objects in one box do not give the property.",
+  "Applying the extremal principle to an infinite set, where a largest or smallest element may not exist.",
+  "In the probabilistic method, concluding 'some choice has no bad event' when the expected number of bad events is $1$ or more.",
+  "Using the Chinese remainder theorem with moduli that are not pairwise coprime, such as $4$ and $6$.",
+  "Answering 'is it possible?' with only an example when the question is 'find all', or only an impossibility proof for one case."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Seven different numbers are chosen from $\\{1, 2, \\dots, 12\\}$. Prove that two of them add up to $13$, and show that six numbers are not enough.",
+   "solution": "Split $\\{1, \\dots, 12\\}$ into the six pairs $\\{1, 12\\}, \\{2, 11\\}, \\{3, 10\\}, \\{4, 9\\}, \\{5, 8\\}, \\{6, 7\\}$; each pair sums to $13$. Seven chosen numbers fall into six pairs, so by pigeonhole some pair contains two chosen numbers, and those two sum to $13$. For six numbers, the set $\\{1, 2, 3, 4, 5, 6\\}$ has largest pair sum $5 + 6 = 11 < 13$, so six numbers do not guarantee the property.",
+   "steps": [
+    "Look for boxes where 'two in one box' means 'sum is $13$'.",
+    "Pair $k$ with $13 - k$: six boxes covering all twelve numbers.",
+    "Seven objects, six boxes: two in one box.",
+    "Sharpness: $\\{1, \\dots, 6\\}$ has no pair summing to $13$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Write down five consecutive composite numbers using factorials, and find the first such run.",
+   "solution": "Take $6! + 2, 6! + 3, 6! + 4, 6! + 5, 6! + 6$, that is $722, 723, 724, 725, 726$. For $2 \\le k \\le 6$, $k$ divides $6! = 720$ and divides $k$, so $k$ divides $720 + k$, and $720 + k > k$; hence each is composite. The first run is smaller: the primes $23$ and $29$ are consecutive, so $24 = 2^{3} \\cdot 3$, $25 = 5^{2}$, $26 = 2 \\cdot 13$, $27 = 3^{3}$, $28 = 2^{2} \\cdot 7$ are all composite.",
+   "steps": [
+    "Use $(n + 1)! + k$ with $n = 5$, so $6! + k$ for $k = 2, \\dots, 6$.",
+    "Check each: $k$ divides $6!$ and $k$, hence $6! + k$.",
+    "Each is bigger than $k$, so composite.",
+    "Separately, the prime gap from $23$ to $29$ gives the first run $24$ to $28$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that among any $6$ integers, two have a difference divisible by $5$.",
+   "solution": "Use as boxes the five remainders $0, 1, 2, 3, 4$ on division by $5$. Six integers in five boxes means two of them, say $x$ and $y$, leave the same remainder $r$. Then $x = 5a + r$ and $y = 5b + r$, so $x - y = 5(a - b)$ is divisible by $5$.",
+   "steps": [
+    "Boxes: remainders modulo $5$.",
+    "Six numbers, five boxes: two share a remainder.",
+    "Same remainder means the difference is a multiple of $5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $2027$ has a positive multiple whose decimal digits are all $0$ or $1$.",
+   "solution": "Consider the $2028$ numbers $1, 11, 111, \\dots$ (the $k$-th has $k$ ones), for $k = 1, \\dots, 2028$. There are only $2027$ remainders on division by $2027$, so two of them, with $i < j$ ones, leave the same remainder. Their difference is divisible by $2027$, and it equals $11\\dots1 00\\dots0$ with $j - i$ ones followed by $i$ zeros. That is the multiple we want. (Here $2027$ is prime and coprime to $10$, so in fact a repunit itself works: the smallest has $1013$ ones.)",
+   "steps": [
+    "Objects: the repunits with $1, 2, \\dots, 2028$ ones.",
+    "Boxes: the $2027$ remainders modulo $2027$.",
+    "Two repunits share a remainder; subtract them.",
+    "The difference has the form ones followed by zeros."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that for every $n \\ge 1$ there is an $n$-digit number with all digits in $\\{3, 4\\}$ divisible by $2^{n}$. Find the one for $n = 5$ produced by the proof.",
+   "solution": "Induction. For $n = 1$, $4$ works. If $N$ has $n$ such digits and $N = 2^{n}m$, then for $d \\in \\{3, 4\\}$, $d \\cdot 10^{n} + N = 2^{n}(d \\cdot 5^{n} + m)$. Because $5^{n}$ is odd, choosing $d$ with the same parity as $m$ makes the bracket even, so the new $(n + 1)$-digit number is divisible by $2^{n + 1}$. Running it: $4 \\to 44 \\to 344 \\to 3344 \\to 33344$. Check: $33344 = 32 \\times 1042$.",
+   "steps": [
+    "Base case: $4 = 2 \\times 2$.",
+    "Write the new number as $d \\cdot 10^{n} + N = 2^{n}(d \\cdot 5^{n} + m)$.",
+    "$5^{n}$ is odd, so choose $d \\equiv m \\pmod{2}$.",
+    "Iterate: $4, 44, 344, 3344, 33344$.",
+    "Check $33344 / 32 = 1042$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that there are irrational numbers $a$ and $b$ with $a^{b}$ rational.",
+   "solution": "Look at $x = \\sqrt{2}^{\\sqrt{2}}$. If $x$ is rational, take $a = b = \\sqrt{2}$ and we are done. If $x$ is irrational, take $a = x$ and $b = \\sqrt{2}$: then $a^{b} = \\left(\\sqrt{2}^{\\sqrt{2}}\\right)^{\\sqrt{2}} = \\sqrt{2}^{2} = 2$, which is rational. In both cases such a pair exists. This is a famous non-constructive proof: it does not tell us which case happens (in fact $x$ is irrational, but that needs a deep theorem).",
+   "steps": [
+    "Consider the single number $x = \\sqrt{2}^{\\sqrt{2}}$.",
+    "Case 1: $x$ rational, use $a = b = \\sqrt{2}$.",
+    "Case 2: $x$ irrational, use $a = x$, $b = \\sqrt{2}$, giving $2$.",
+    "One of the cases holds, so a pair exists."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a tournament (every pair plays once, no draws), prove some player $v$ reaches every other player in at most two steps: $v$ beat $u$, or $v$ beat some $w$ who beat $u$.",
+   "solution": "Let $v$ have the most wins. Suppose $u$ is not reached in at most two steps. Then $u$ beat $v$. Also, if $v$ beat $w$, then $w$ did not beat $u$, so $u$ beat $w$. So $u$ beat $v$ and every player $v$ beat: $u$ has more wins than $v$. This contradicts the choice of $v$, so every $u$ is reached.",
+   "steps": [
+    "Extremal choice: $v$ with the most wins.",
+    "Assume some $u$ is not reached in at most two steps.",
+    "Then $u$ beat $v$ and every player that $v$ beat.",
+    "So $u$ has more wins than $v$, a contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The numbers $1, 2, \\dots, 10$ are placed around a circle in any order. Prove that some three neighbouring numbers have sum at least $17$, then improve the bound to $18$.",
+   "solution": "There are $10$ triples of neighbours and each number is in exactly three of them, so the triple sums add to $3 \\times 55 = 165$. Their average is $16.5$, so some triple is at least $16.5$, hence at least $17$. Better: delete $1$ and read the other nine numbers around the circle; they form three disjoint triples of neighbours with total $55 - 1 = 54$, so one triple is at least $18$. The order $1, 4, 9, 5, 3, 7, 8, 2, 6, 10$ shows $18$ cannot be improved: its largest triple sum is $18$.",
+   "steps": [
+    "Each number lies in three triples: total $3 \\times 55 = 165$.",
+    "Average $16.5$, integers, so some triple is at least $17$.",
+    "Sharper: remove $1$, split the rest into three blocks of three with total $54$.",
+    "Some block is at least $18$; an example shows $18$ is exact."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Ten $A$s and ten $B$s are arranged in a circle. Prove that some $10$ consecutive letters contain exactly five $A$s.",
+   "solution": "Let $f(i)$ be the number of $A$s in the $10$ letters starting at position $i$. Moving the start by one removes one letter and adds one, so $f(i + 1) - f(i) \\in \\{-1, 0, 1\\}$. The window starting at $i + 10$ is the complement of the window at $i$, so $f(i + 10) = 10 - f(i)$. If $f(1) = k$, then $f(11) = 10 - k$, and $5$ is between $k$ and $10 - k$. By discrete continuity some $f(i)$ with $1 \\le i \\le 11$ equals $5$.",
+   "steps": [
+    "Define the window count $f(i)$.",
+    "Steps of at most $1$.",
+    "Complement symmetry: $f(i + 10) = 10 - f(i)$.",
+    "$5$ lies between $k$ and $10 - k$, so $f$ hits $5$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for every $n$ there are $n$ consecutive positive integers, each divisible by the square of a prime. Find the smallest three such consecutive integers.",
+   "solution": "Let $p_{1}, \\dots, p_{n}$ be distinct primes. The moduli $p_{1}^{2}, \\dots, p_{n}^{2}$ are pairwise coprime, so by the CRT there is a positive $x$ with $x \\equiv -(i - 1) \\pmod{p_{i}^{2}}$ for every $i$. Then $p_{i}^{2}$ divides $x + i - 1$ for $i = 1, \\dots, n$, giving $n$ consecutive integers as required. For $n = 3$ a direct search finds the smallest example $48 = 2^{4} \\cdot 3$, $49 = 7^{2}$, $50 = 2 \\cdot 5^{2}$; no smaller triple works.",
+   "steps": [
+    "Pick $n$ distinct primes.",
+    "Set up $x + i - 1 \\equiv 0 \\pmod{p_{i}^{2}}$.",
+    "Pairwise coprime moduli, so the CRT gives $x$.",
+    "For the smallest triple, search: $48, 49, 50$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every graph with $m$ edges has a split of its vertices into two groups such that at least $\\frac{m}{2}$ edges join the two groups.",
+   "solution": "Put each vertex in group $X$ or group $Y$ by an independent fair coin toss. An edge $uv$ crosses exactly when $u$ and $v$ land in different groups, which has probability $\\frac{1}{2}$. By linearity of expectation, the expected number of crossing edges is $\\frac{m}{2}$. A random quantity is at least its average for some outcome, so some split has at least $\\frac{m}{2}$ crossing edges. (A deterministic proof: start with any split and move a vertex whenever more than half its edges stay inside its group; each move increases the number of crossing edges, so the process stops, and at the end at least half of each vertex's edges cross.)",
+   "steps": [
+    "Random split: each vertex goes to $X$ or $Y$ with probability $\\frac{1}{2}$.",
+    "Each edge crosses with probability $\\frac{1}{2}$.",
+    "Linearity: expected crossings $= \\frac{m}{2}$.",
+    "Some outcome is at least the expectation."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for every $n \\ge 3$ there are $n$ distinct positive integers whose reciprocals add up to $1$.",
+   "solution": "Start with $\\frac{1}{2} + \\frac{1}{3} + \\frac{1}{6} = 1$. Use the identity $\\frac{1}{d} = \\frac{1}{d + 1} + \\frac{1}{d(d + 1)}$. If the current list has largest denominator $d$, replace $d$ by $d + 1$ and $d(d + 1)$. Both new denominators exceed every other one in the list, so all stay distinct, the sum is unchanged, and the list grows by one. For $n = 4$: $\\frac{1}{2} + \\frac{1}{3} + \\frac{1}{7} + \\frac{1}{42} = 1$.",
+   "steps": [
+    "Base: $2, 3, 6$.",
+    "Identity $\\frac{1}{d} = \\frac{1}{d + 1} + \\frac{1}{d(d + 1)}$.",
+    "Apply it to the largest denominator so the new ones are new.",
+    "Each step adds one term; check $n = 4$: $2, 3, 7, 42$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Show that among any $11$ integers, two have a difference divisible by $10$.",
+   "a": "There are $10$ remainders modulo $10$. Eleven integers in ten boxes: two share a remainder, and their difference is a multiple of $10$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that in any group of $13$ people, two have birthdays in the same month. How many people guarantee three in the same month?",
+   "a": "Twelve months, thirteen people: pigeonhole gives two in one month. For three, we need more than $2 \\times 12 = 24$ people, so $25$ people suffice, and $24$ do not (two per month).",
+   "hint": "Use the strong form: more than $kn$ objects in $n$ boxes."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write down four consecutive composite numbers below $30$, and four consecutive composite numbers using a factorial.",
+   "a": "$24, 25, 26, 27$ (between the primes $23$ and $29$). With factorials: $5! + 2, 5! + 3, 5! + 4, 5! + 5$, i.e. $122, 123, 124, 125$, divisible by $2, 3, 4, 5$ respectively."
+  },
+  {
+   "level": "Core",
+   "q": "Find the smallest repunit $11\\dots1$ divisible by $41$.",
+   "a": "The remainders of $1, 11, 111, 1111, 11111$ modulo $41$ are $1, 11, 29, 4, 0$. So $11111 = 41 \\times 271$, with five ones.",
+   "hint": "Compute remainders step by step: next $= (10 \\times \\text{previous} + 1) \\bmod 41$."
+  },
+  {
+   "level": "Core",
+   "q": "Find a $3$-digit number with digits in $\\{3, 4\\}$ divisible by $8$. Is it unique?",
+   "a": "$344 = 8 \\times 43$. Checking all eight candidates $333, 334, 343, 344, 433, 434, 443, 444$, only $344$ is divisible by $8$, so it is unique.",
+   "hint": "Follow the inductive construction from $44$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that some power of $3$ ends in the digits $001$.",
+   "a": "Among $3^{1}, 3^{2}, \\dots, 3^{1001}$, two have the same remainder modulo $1000$: $3^{i} \\equiv 3^{j}$ with $i < j$. Since $3$ is coprime to $1000$ we may cancel $3^{i}$: $3^{j - i} \\equiv 1 \\pmod{1000}$, so $3^{j - i}$ ends in $001$. (In fact $3^{100}$ is the first such power.)",
+   "hint": "Pigeonhole on remainders modulo $1000$, then cancel."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that in every graph with $n \\ge 2$ vertices, two vertices have the same degree.",
+   "a": "Degrees lie in $\\{0, 1, \\dots, n - 1\\}$, which has $n$ values. But $0$ and $n - 1$ cannot both occur: a vertex of degree $n - 1$ is joined to everyone, so no vertex has degree $0$. So the $n$ degrees take at most $n - 1$ values, and two are equal.",
+   "hint": "Count the possible degrees, then rule out one pair of values."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $51$ points in a unit square always include $3$ points inside a square of side $\\frac{1}{5}$.",
+   "a": "Cut the unit square into $25$ small squares of side $\\frac{1}{5}$. Since $51 > 2 \\times 25$, some small square contains at least $3$ points (points on a shared edge may be assigned to either square).",
+   "hint": "Strong pigeonhole with $25$ boxes."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find four consecutive integers each divisible by the square of a prime, and explain why the CRT guarantees such runs of any length.",
+   "a": "$242 = 2 \\times 11^{2}$, $243 = 3^{5}$, $244 = 2^{2} \\times 61$, $245 = 5 \\times 7^{2}$. This is the smallest run of four. In general choose distinct primes $p_{1}, \\dots, p_{n}$ and solve $x \\equiv -(i - 1) \\pmod{p_{i}^{2}}$ by the CRT."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that every tournament has a path visiting each player once in which each player beat the next.",
+   "a": "Take a longest such path $a_{1} \\to \\dots \\to a_{k}$. If a player $x$ is missing: if $x$ beat $a_{1}$, put $x$ in front; if $a_{k}$ beat $x$, put $x$ at the end. Otherwise $a_{1}$ beat $x$ and $x$ beat $a_{k}$, so there is a first index $i$ with $x$ beating $a_{i + 1}$; then $a_{i}$ beat $x$, and $a_{i} \\to x \\to a_{i + 1}$ is a longer path. Each case contradicts maximality.",
+   "hint": "Extremal principle: a longest path."
+  },
+  {
+   "level": "Advanced",
+   "q": "Twelve $0$s and twelve $1$s stand in a circle. Prove that some $8$ consecutive digits contain exactly four $1$s.",
+   "a": "Let $g(i)$ count the $1$s in the window of $8$ starting at $i$. Each digit is in $8$ windows, so $\\sum g = 96$ over $24$ windows, average $4$. Neighbouring windows differ by at most $1$. If no window had four $1$s, all would be at least $5$ or all at most $3$ (a step cannot jump over $4$), contradicting the average. So some window has exactly four.",
+   "hint": "Combine averaging with discrete continuity."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that some red-blue colouring of the edges of $K_{11}$ has no monochromatic $K_{5}$.",
+   "a": "Colour randomly. A given $5$-set is monochromatic with probability $2 \\cdot 2^{-10} = \\frac{1}{512}$. The expected number of monochromatic $K_{5}$ is $\\binom{11}{5}/512 = \\frac{462}{512} < 1$, so some colouring has none.",
+   "hint": "Compute $\\binom{11}{5}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Eight distinct integers are chosen from $\\{1, 2, \\dots, 30\\}$. Prove that two disjoint nonempty subsets of them have the same sum.",
+   "a": "There are $2^{8} - 1 = 255$ nonempty subsets. Each sum is between $1$ and $23 + 24 + \\dots + 30 = 212$. Since $255 > 212$, two different subsets $A \\ne B$ have the same sum. Remove the common elements from both: the remaining sets are disjoint, still have equal sums, and are nonempty (if one became empty, its sum $0$ would force the other to be empty too, making $A = B$).",
+   "hint": "Count subsets and possible sums, then remove the overlap."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $n$ distinct positive integers each dividing their sum exist exactly when $n = 1$ or $n \\ge 3$.",
+   "a": "$n = 1$: $\\{1\\}$. $n = 2$: if $a < b$ and $b$ divides $a + b$ then $b$ divides $a$, impossible since $0 < a < b$. $n \\ge 3$: start from $\\{1, 2, 3\\}$ and repeatedly add the current sum $s$; the sum doubles to $2s$, which every old element and $s$ divide. This gives $\\{1, 2, 3, 6, \\dots, 3 \\cdot 2^{n - 3}\\}$ with sum $3 \\cdot 2^{n - 2}$.",
+   "hint": "Handle $n = 2$ by looking at the larger element."
+  }
+ ]
+}

@@ -1,0 +1,373 @@
+{
+ "unit": "MAT13",
+ "title": "Quadratic reciprocity",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Define quadratic residues mod an odd prime $p$ and the Legendre symbol $\\left(\\frac{a}{p}\\right)$",
+  "Prove Euler's criterion $a^{\\frac{p-1}{2}} \\equiv \\left(\\frac{a}{p}\\right) \\pmod{p}$ and deduce $\\left(\\frac{-1}{p}\\right) = (-1)^{\\frac{p-1}{2}}$",
+  "Use Gauss's lemma to show $\\left(\\frac{2}{p}\\right) = 1$ exactly when $p \\equiv \\pm 1 \\pmod{8}$",
+  "State and apply $\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2} \\cdot \\frac{q-1}{2}}$",
+  "Compute symbols such as $\\left(\\frac{1001}{1009}\\right)$ by hand",
+  "Prove statements like: every odd prime divisor of $n^{2} + 4$ is $1 \\bmod 4$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: congruences and arithmetic mod $p$, Fermat's little theorem $a^{p-1} \\equiv 1 \\pmod{p}$ for $p \\nmid a$, the fact that a polynomial of degree $d$ has at most $d$ roots mod a prime (Lagrange's theorem), and the floor function $\\lfloor x \\rfloor$.\n\nThe question of this unit is old and simple: given a prime $p$ and an integer $a$, does the congruence\n\n$$x^{2} \\equiv a \\pmod{p}$$\n\nhave a solution? For example, $x^{2} \\equiv 2 \\pmod{7}$ does ($3^{2} = 9 \\equiv 2$), but $x^{2} \\equiv 3 \\pmod{7}$ does not: the squares mod $7$ are only $1, 4, 2$.\n\nTrying all $x$ works for small primes but is hopeless for $p = 1009$. The answer we will reach, the law of quadratic reciprocity, is one of the jewels of number theory. Gauss called it the golden theorem and gave several proofs. It says that the question \"is $q$ a square mod $p$?\" and the question \"is $p$ a square mod $q$?\" have closely linked answers, which lets us shrink numbers just as the Euclidean algorithm does.\n\nWhy olympiad students need it: many problems ask about the prime divisors of expressions like $n^{2} + 1$, $n^{2} - 2$, $n^{2} + n + 1$ or $2^{n} + 1$. If $p$ divides $n^{2} - 2$, then $2$ is a square mod $p$, and reciprocity tells us exactly which primes allow that. Throughout, $p$ and $q$ denote odd primes.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "List the nonzero squares modulo $7$. How many different values are there?",
+     "answer": "3",
+     "hint": "Square $1, 2, 3$; the others repeat.",
+     "explain": "$1^{2} = 1$, $2^{2} = 4$, $3^{2} = 9 \\equiv 2$, and $4, 5, 6$ give the same values as $3, 2, 1$. So the squares are $1, 2, 4$: three values."
+    }
+   ]
+  },
+  {
+   "heading": "2. Quadratic residues and the Legendre symbol",
+   "body": "Let $p$ be an odd prime and $p \\nmid a$. We call $a$ a quadratic residue (QR) mod $p$ if $x^{2} \\equiv a$ has a solution, and a non-residue (QNR) otherwise.\n\nHow many residues are there? The squares of $1, 2, \\dots, p - 1$ come in pairs: $x^{2} \\equiv (p - x)^{2}$. And there are no other coincidences: if $x^{2} \\equiv y^{2}$ then $p \\mid (x - y)(x + y)$, so $y \\equiv \\pm x$. Hence exactly $\\frac{p-1}{2}$ nonzero residues and $\\frac{p-1}{2}$ non-residues: half and half.\n\nIllustration, $p = 11$: squares of $1, \\dots, 5$ are $1, 4, 9, 16 \\equiv 5, 25 \\equiv 3$. So the residues are $1, 3, 4, 5, 9$ and the non-residues are $2, 6, 7, 8, 10$.\n\nThe Legendre symbol records the answer as a sign:\n\n$$\\left(\\frac{a}{p}\\right) = \\begin{cases} 1 & a \\text{ is a QR mod } p \\\\ -1 & a \\text{ is a QNR mod } p \\\\ 0 & p \\mid a \\end{cases}$$\n\nIt depends only on $a \\bmod p$. Its most useful property, proved in the next section, is that it is multiplicative:\n\n$$\\left(\\frac{ab}{p}\\right) = \\left(\\frac{a}{p}\\right)\\left(\\frac{b}{p}\\right).$$\n\nIn words: residue times residue is a residue, residue times non-residue is a non-residue, and, surprisingly, non-residue times non-residue is a residue. Check with $p = 11$: $2$ and $6$ are non-residues and $12 \\equiv 1$ is a residue.\n\nCommon slip: writing the symbol as a fraction and \"simplifying\". $\\left(\\frac{a}{p}\\right)$ is not a division; it is a sign.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many of the numbers $1, 2, \\dots, 16$ are quadratic residues modulo $17$?",
+     "choices": [
+      "$4$",
+      "$8$",
+      "$9$",
+      "$16$"
+     ],
+     "answer": 1,
+     "explain": "Exactly half of the nonzero classes are residues: $\\frac{17 - 1}{2} = 8$."
+    },
+    {
+     "type": "check",
+     "q": "Is $6$ a quadratic residue modulo $11$? Answer the Legendre symbol, $1$ or $-1$.",
+     "answer": "-1",
+     "hint": "Use the list $1, 3, 4, 5, 9$.",
+     "explain": "$6$ is not in the list of residues $1, 3, 4, 5, 9$, so $\\left(\\frac{6}{11}\\right) = -1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Euler's criterion",
+   "body": "Euler found a formula for the symbol:\n\n$$a^{\\frac{p-1}{2}} \\equiv \\left(\\frac{a}{p}\\right) \\pmod{p}.$$\n\nProof. Write $h = \\frac{p-1}{2}$. If $a \\equiv b^{2}$ is a residue, then $a^{h} \\equiv b^{p-1} \\equiv 1$ by Fermat. So all $h$ residues are roots of $x^{h} - 1$. By Lagrange's theorem this polynomial has at most $h$ roots, so the residues are all of its roots, and a non-residue $a$ satisfies $a^{h} \\not\\equiv 1$. But $(a^{h})^{2} = a^{p-1} \\equiv 1$, so $a^{h} \\equiv \\pm 1$, hence $a^{h} \\equiv -1$.\n\nMultiplicativity follows at once: $(ab)^{h} = a^{h}b^{h}$, and two signs that are congruent mod $p > 2$ are equal.\n\nThe first supplement. Put $a = -1$:\n\n$$\\left(\\frac{-1}{p}\\right) = (-1)^{\\frac{p-1}{2}} = \\begin{cases} 1 & p \\equiv 1 \\pmod{4} \\\\ -1 & p \\equiv 3 \\pmod{4} \\end{cases}$$\n\nSo $-1$ is a square mod $13$ (indeed $5^{2} = 25 \\equiv -1$) but not mod $7$ or $11$.\n\nIllustration of the criterion: is $3$ a residue mod $11$? $3^{5} = 243 = 22 \\cdot 11 + 1$, so $3^{5} \\equiv 1$ and $3$ is a residue (indeed $5^{2} = 25 \\equiv 3$).\n\nA first application: if an odd prime $p$ divides $n^{2} + 1$, then $n^{2} \\equiv -1$, so $-1$ is a residue and $p \\equiv 1 \\pmod{4}$. This one fact powers many contest problems.\n\nEuler's criterion is a fine way to compute by machine (fast powering), but by hand it is slow for big primes. Reciprocity will be much faster.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $5^{5} \\bmod 11$ and decide $\\left(\\frac{5}{11}\\right)$.",
+     "answer": "1",
+     "hint": "$5^{2} = 25 \\equiv 3$.",
+     "explain": "$5^{2} \\equiv 3$, $5^{4} \\equiv 9$, $5^{5} \\equiv 45 \\equiv 1$. So $\\left(\\frac{5}{11}\\right) = 1$, and indeed $4^{2} = 16 \\equiv 5$."
+    },
+    {
+     "type": "reveal",
+     "title": "Odd primes dividing $n^{2} + 4$",
+     "prompt": "Show that every odd prime $p$ dividing $n^{2} + 4$ satisfies $p \\equiv 1 \\pmod{4}$.",
+     "steps": [
+      "$p \\mid n^{2} + 4$ gives $n^{2} \\equiv -4 \\pmod{p}$, and $p \\nmid n$ (else $p \\mid 4$).",
+      "Since $p$ is odd, $2$ is invertible mod $p$; let $m \\equiv n \\cdot 2^{-1}$.",
+      "Then $m^{2} \\equiv n^{2} \\cdot 4^{-1} \\equiv -1$, so $-1$ is a residue.",
+      "By the first supplement, $p \\equiv 1 \\pmod{4}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Gauss's lemma and the number 2",
+   "body": "Gauss's lemma. Let $p \\nmid a$ and $h = \\frac{p-1}{2}$. Reduce $a, 2a, \\dots, ha$ mod $p$ to numbers in $\\{1, \\dots, p - 1\\}$, and let $\\mu$ be how many of these exceed $\\frac{p}{2}$. Then $\\left(\\frac{a}{p}\\right) = (-1)^{\\mu}$.\n\nWhy. Replace each reduced value $r > \\frac{p}{2}$ by $p - r$. All the new values lie in $\\{1, \\dots, h\\}$ and they are distinct: two equal values would give $ia \\equiv \\pm ja$, so $p$ would divide $i - j$ or $i + j$, which is impossible for distinct $i, j$ in $\\{1, \\dots, h\\}$ because both numbers lie strictly between $-p$ and $p$ and the sum is positive. So they are $1, 2, \\dots, h$ in some order. Multiplying, $a^{h} \\cdot h! \\equiv (-1)^{\\mu} h!$, so $a^{h} \\equiv (-1)^{\\mu}$, and Euler finishes.\n\nThe second supplement. For $a = 2$ the numbers are $2, 4, \\dots, p - 1$, and $\\mu$ counts the even numbers between $\\frac{p}{2}$ and $p$. Working through $p \\bmod 8$:\n\n$$\\left(\\frac{2}{p}\\right) = \\begin{cases} 1 & p \\equiv \\pm 1 \\pmod{8} \\\\ -1 & p \\equiv \\pm 3 \\pmod{8} \\end{cases} = (-1)^{\\frac{p^{2}-1}{8}}.$$\n\nIllustration, $p = 13$: the numbers $2, 4, 6, 8, 10, 12$; those above $6.5$ are $8, 10, 12$, so $\\mu = 3$ and $\\left(\\frac{2}{13}\\right) = -1$. This matches $13 \\equiv 5 \\equiv -3 \\pmod{8}$.\n\nHow to remember: $2$ is a square mod $7$ ($3^{2} = 9$) and mod $17$ ($6^{2} = 36 \\equiv 2$), primes next to multiples of $8$. It is not a square mod $3, 5, 11, 13$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Gauss's lemma for $\\left(\\frac{3}{7}\\right)$",
+     "prompt": "Compute $\\left(\\frac{3}{7}\\right)$ by Gauss's lemma.",
+     "steps": [
+      "$h = 3$. The multiples are $3, 6, 9$.",
+      "Reduced mod $7$: $3, 6, 2$.",
+      "Values above $3.5$: only $6$, so $\\mu = 1$.",
+      "$\\left(\\frac{3}{7}\\right) = (-1)^{1} = -1$. Check: the squares mod $7$ are $1, 2, 4$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For which prime is $2$ a quadratic residue?",
+     "choices": [
+      "$p = 11$",
+      "$p = 13$",
+      "$p = 23$",
+      "$p = 29$"
+     ],
+     "answer": 2,
+     "explain": "$23 \\equiv 7 \\equiv -1 \\pmod{8}$, so $\\left(\\frac{2}{23}\\right) = 1$; indeed $5^{2} = 25 \\equiv 2$. The others are $\\pm 3 \\bmod 8$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The law of quadratic reciprocity",
+   "body": "Theorem (Gauss). For distinct odd primes $p$ and $q$,\n\n$$\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2} \\cdot \\frac{q-1}{2}}.$$\n\nIn words: the two symbols are equal, unless both primes are $3 \\bmod 4$, in which case they are opposite.\n\nIllustration: $\\left(\\frac{5}{7}\\right) = \\left(\\frac{7}{5}\\right) = \\left(\\frac{2}{5}\\right) = -1$, because $5 \\equiv 1 \\pmod{4}$. And $\\left(\\frac{3}{7}\\right) = -\\left(\\frac{7}{3}\\right) = -\\left(\\frac{1}{3}\\right) = -1$, because both are $3 \\bmod 4$.\n\nProof sketch (Eisenstein). Step 1: for odd $a$ with $p \\nmid a$, $\\mu \\equiv \\sum_{k=1}^{h} \\left\\lfloor \\frac{ka}{p} \\right\\rfloor \\pmod{2}$. To see this, write $ka = p\\left\\lfloor \\frac{ka}{p} \\right\\rfloor + r_{k}$ and add over $k$. Split the remainders into small ones $s_{i}$ and large ones $l_{j}$; as in Gauss's lemma, the $s_{i}$ together with the $p - l_{j}$ are $1, \\dots, h$. Subtracting the two sums gives $(a - 1)\\sum k = p\\sum \\left\\lfloor \\frac{ka}{p} \\right\\rfloor - p\\mu + 2\\sum l_{j}$, and reading this mod $2$ with $a, p$ odd gives the claim.\n\nStep 2: count lattice points $(x, y)$ with $1 \\le x \\le \\frac{p-1}{2}$ and $1 \\le y \\le \\frac{q-1}{2}$. There are $\\frac{p-1}{2} \\cdot \\frac{q-1}{2}$ of them, and none lies on the line $y = \\frac{q}{p}x$. Below the line, column $x = k$ holds $\\left\\lfloor \\frac{qk}{p} \\right\\rfloor$ points; above it, row $y = j$ holds $\\left\\lfloor \\frac{pj}{q} \\right\\rfloor$ points. So the two Eisenstein exponents add up to $\\frac{p-1}{2} \\cdot \\frac{q-1}{2}$, which is the theorem.\n\nCheck with $p = 7$, $q = 5$: below, $0 + 1 + 2 = 3$; above, $1 + 2 = 3$; total $6 = 3 \\cdot 2$. Each symbol is $(-1)^{3} = -1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use reciprocity to find $\\left(\\frac{11}{19}\\right)$.",
+     "answer": "1",
+     "hint": "Both are $3 \\bmod 4$, so flipping changes the sign.",
+     "explain": "$\\left(\\frac{11}{19}\\right) = -\\left(\\frac{19}{11}\\right) = -\\left(\\frac{8}{11}\\right) = -\\left(\\frac{2}{11}\\right)^{3} = -(-1) = 1$, since $11 \\equiv 3 \\pmod{8}$. Indeed $7^{2} = 49 \\equiv 11 \\pmod{19}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Computing symbols fast",
+   "body": "To compute $\\left(\\frac{a}{p}\\right)$ by hand, repeat three moves until the numbers are tiny.\n\nReduce: replace $a$ by its remainder mod $p$.\nFactor: split $a$ into $-1$, powers of $2$ and odd primes, using multiplicativity. Even powers can be dropped, since $\\left(\\frac{b^{2}}{p}\\right) = 1$.\nFlip: for an odd prime $q$, replace $\\left(\\frac{q}{p}\\right)$ by $\\pm\\left(\\frac{p}{q}\\right)$, with a minus sign only when $p \\equiv q \\equiv 3 \\pmod{4}$. Then reduce again.\n\nWorked example: $\\left(\\frac{1001}{1009}\\right)$. Factor $1001 = 7 \\cdot 11 \\cdot 13$. Since $1009 \\equiv 1 \\pmod{4}$, every flip has a plus sign.\n$\\left(\\frac{7}{1009}\\right) = \\left(\\frac{1009}{7}\\right) = \\left(\\frac{1}{7}\\right) = 1$, as $1009 = 7 \\cdot 144 + 1$.\n$\\left(\\frac{11}{1009}\\right) = \\left(\\frac{1009}{11}\\right) = \\left(\\frac{8}{11}\\right) = \\left(\\frac{2}{11}\\right) = -1$.\n$\\left(\\frac{13}{1009}\\right) = \\left(\\frac{1009}{13}\\right) = \\left(\\frac{8}{13}\\right) = \\left(\\frac{2}{13}\\right) = -1$.\nThe product is $1$: $1001$ is a square mod $1009$.\n\nThe Jacobi symbol. Factoring can be avoided with the Jacobi symbol $\\left(\\frac{a}{n}\\right) = \\prod \\left(\\frac{a}{p_{i}}\\right)$ for odd $n = \\prod p_{i}$. It obeys the same flipping and supplement rules, so you may flip without factoring the top. But beware: a Jacobi symbol equal to $1$ does not mean $a$ is a square mod $n$. Example: $\\left(\\frac{2}{15}\\right) = \\left(\\frac{2}{3}\\right)\\left(\\frac{2}{5}\\right) = (-1)(-1) = 1$, yet $2$ is not a square mod $15$, because it is not a square mod $3$.\n\nCommon slip: flipping a symbol whose top is not an odd prime (or, for Jacobi, not odd). Always pull out $-1$ and factors of $2$ first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\left(\\frac{30}{47}\\right)$.",
+     "answer": "-1",
+     "hint": "$\\left(\\frac{2}{47}\\right)\\left(\\frac{3}{47}\\right)\\left(\\frac{5}{47}\\right)$.",
+     "explain": "$47 \\equiv 7 \\pmod{8}$ gives $\\left(\\frac{2}{47}\\right) = 1$. Both $3, 47$ are $3 \\bmod 4$: $\\left(\\frac{3}{47}\\right) = -\\left(\\frac{47}{3}\\right) = -\\left(\\frac{2}{3}\\right) = 1$. And $\\left(\\frac{5}{47}\\right) = \\left(\\frac{47}{5}\\right) = \\left(\\frac{2}{5}\\right) = -1$. Product $-1$."
+    },
+    {
+     "type": "mcq",
+     "q": "The Jacobi symbol $\\left(\\frac{a}{n}\\right)$ for odd composite $n$ equals $1$. What follows?",
+     "choices": [
+      "$a$ is a square mod $n$",
+      "$a$ is a square mod every prime factor of $n$",
+      "$a$ is not a square mod $n$",
+      "Nothing either way; $a$ may or may not be a square mod $n$"
+     ],
+     "answer": 3,
+     "explain": "If it were $-1$, $a$ would be a non-residue mod some prime factor. A value $1$ allows both: $\\left(\\frac{4}{15}\\right) = 1$ with $4$ a square, and $\\left(\\frac{2}{15}\\right) = 1$ with $2$ not a square."
+    }
+   ]
+  },
+  {
+   "heading": "7. Applications: prime divisors",
+   "body": "The main olympiad use: if $p \\mid f(n)$ for a quadratic expression $f$, then some number is a square mod $p$, and reciprocity restricts $p$.\n\nDivisors of $n^{2} - 2$. If an odd prime $p$ divides $n^{2} - 2$, then $\\left(\\frac{2}{p}\\right) = 1$, so $p \\equiv \\pm 1 \\pmod{8}$. For example $15^{2} - 2 = 223$, and $223 = 8 \\cdot 28 - 1$.\n\nWhen is $3$ a square? Flip: $\\left(\\frac{3}{p}\\right) = \\left(\\frac{p}{3}\\right)(-1)^{\\frac{p-1}{2}}$. Running through $p \\bmod 12$, $\\left(\\frac{3}{p}\\right) = 1$ exactly when $p \\equiv \\pm 1 \\pmod{12}$. The primes up to $50$ that qualify are $11, 13, 23, 37, 47$.\n\nWhen is $-3$ a square? Multiply by $\\left(\\frac{-1}{p}\\right) = (-1)^{\\frac{p-1}{2}}$; the two signs cancel and $\\left(\\frac{-3}{p}\\right) = \\left(\\frac{p}{3}\\right)$. So $-3$ is a residue exactly when $p \\equiv 1 \\pmod{3}$. Consequence: since $4(n^{2} + n + 1) = (2n + 1)^{2} + 3$, every prime divisor of $n^{2} + n + 1$ other than $3$ is $1 \\bmod 3$.\n\nWhen is $5$ a square? $\\left(\\frac{5}{p}\\right) = \\left(\\frac{p}{5}\\right)$, so exactly when $p \\equiv \\pm 1 \\pmod{5}$.\n\nInfinitely many primes in a progression. Suppose only finitely many primes are $1 \\bmod 4$, and let $N$ be their product. Every odd prime divisor of $(2N)^{2} + 1$ is $1 \\bmod 4$, yet none of the listed primes divides it. Contradiction. The same idea with $n^{2} - 2$ gives infinitely many primes $\\pm 1 \\bmod 8$.\n\nHow to remember: turn \"$p$ divides a quadratic\" into \"something is a square mod $p$\", then compute that symbol by reciprocity.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many primes $p < 50$ have $\\left(\\frac{3}{p}\\right) = 1$?",
+     "answer": "5",
+     "hint": "$p \\equiv \\pm 1 \\pmod{12}$.",
+     "explain": "They are $11, 13, 23, 37, 47$: five primes."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How quadratic reciprocity appears in competitions.\n\nLevel 1 (national olympiads): only the first supplement is needed. Typical claim: an odd prime divisor of $n^{2} + 1$ (or of $a^{2} + b^{2}$ with $p \\nmid a$) is $1 \\bmod 4$. This handles claims such as: $n^{2} + 1$ is never divisible by $3$, $7$ or $11$, or a number of the form $4k + 3$ is never a sum of two coprime squares.\n\nLevel 2 (IMO shortlist number theory, easier half): the second supplement or reciprocity for small primes like $3$ and $5$. Typical setting: show that some expression $2^{n} + 1$, $n^{2} - 2$ or $n^{2} + n + 1$ has prime factors only in certain classes, then derive a contradiction mod $8$ or mod $3$.\n\nLevel 3 (harder shortlist problems): the symbol is combined with orders of elements, lifting the exponent, or Fermat numbers. Pépin's test is a classic: for $F_{n} = 2^{2^{n}} + 1$ with $n \\ge 1$, $F_{n}$ is prime exactly when $3^{\\frac{F_{n}-1}{2}} \\equiv -1 \\pmod{F_{n}}$. The forward direction is pure reciprocity: $F_{n} \\equiv 1 \\pmod{4}$ and $F_{n} \\equiv 2 \\pmod{3}$, so $\\left(\\frac{3}{F_{n}}\\right) = \\left(\\frac{F_{n}}{3}\\right) = \\left(\\frac{2}{3}\\right) = -1$, and Euler's criterion gives $-1$. Check: $3^{8} = 6561 \\equiv -1 \\pmod{17}$.\n\nA checklist:\n1. From $p \\mid f(n)$, extract a square: $x^{2} \\equiv a \\pmod{p}$.\n2. Compute $\\left(\\frac{a}{p}\\right)$ by factor, flip, reduce.\n3. Translate the result into a congruence condition on $p$.\n4. Combine with another condition (size, another modulus, a product of many such primes) to reach the goal.\n\nRemember that $2$ and the primes dividing $a$ are special cases; treat them separately.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $3^{128} \\bmod 257$. Type the least non-negative residue.",
+     "answer": "256",
+     "hint": "$257 = F_{3}$ is prime; use Pépin.",
+     "explain": "$257 \\equiv 1 \\pmod{4}$ and $257 \\equiv 2 \\pmod{3}$, so $\\left(\\frac{3}{257}\\right) = -1$ and $3^{128} \\equiv -1 \\equiv 256 \\pmod{257}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Flipping a Legendre symbol whose top is even or negative, instead of first pulling out $\\left(\\frac{-1}{p}\\right)$ and $\\left(\\frac{2}{p}\\right)$.",
+  "Forgetting the minus sign when both primes are $3 \\bmod 4$.",
+  "Believing that a Jacobi symbol equal to $1$ proves that $a$ is a square modulo a composite $n$.",
+  "Applying the symbol when $p \\mid a$, where it is $0$ and Euler's criterion gives $0$, not $\\pm 1$.",
+  "Using reciprocity with $p = 2$; the prime $2$ is handled only by the second supplement.",
+  "Concluding that a prime divisor of $n^{2} + 1$ is $1 \\bmod 4$ without excluding $p = 2$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all quadratic residues modulo $13$.",
+   "solution": "Square $1, \\dots, 6$: $1, 4, 9, 16 \\equiv 3, 25 \\equiv 12, 36 \\equiv 10$. The residues are $1, 3, 4, 9, 10, 12$, exactly $\\frac{13 - 1}{2} = 6$ of them.",
+   "steps": [
+    "Only $1, \\dots, 6$ are needed, since $x^{2} \\equiv (13 - x)^{2}$.",
+    "Compute $1, 4, 9, 16, 25, 36$.",
+    "Reduce mod $13$: $1, 4, 9, 3, 12, 10$.",
+    "Six residues, as predicted."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Use Euler's criterion to decide whether $3$ is a square modulo $11$.",
+   "solution": "$3^{5} = 243 = 22 \\cdot 11 + 1 \\equiv 1$, so $\\left(\\frac{3}{11}\\right) = 1$. A square root is $5$, since $25 \\equiv 3$.",
+   "steps": [
+    "$h = \\frac{11 - 1}{2} = 5$.",
+    "$3^{2} = 9$, $3^{4} = 81 \\equiv 4$, $3^{5} \\equiv 12 \\equiv 1$.",
+    "So $3$ is a residue.",
+    "Check: $5^{2} = 25 \\equiv 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\left(\\frac{2}{13}\\right)$ with Gauss's lemma and confirm with the second supplement.",
+   "solution": "The numbers $2, 4, 6, 8, 10, 12$ are already reduced; three of them ($8, 10, 12$) exceed $6.5$, so the symbol is $(-1)^{3} = -1$. And $13 \\equiv -3 \\pmod{8}$ also gives $-1$.",
+   "steps": [
+    "$h = 6$; list $2a, \\dots$ for $a = 2$: $2, 4, \\dots, 12$.",
+    "Count those above $\\frac{13}{2}$: $\\mu = 3$.",
+    "$(-1)^{3} = -1$.",
+    "Supplement: $13 \\equiv 5 \\pmod{8}$, so $-1$ again."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\left(\\frac{19}{43}\\right)$.",
+   "solution": "Both primes are $3 \\bmod 4$, so $\\left(\\frac{19}{43}\\right) = -\\left(\\frac{43}{19}\\right) = -\\left(\\frac{5}{19}\\right)$. Since $5 \\equiv 1 \\pmod{4}$, $\\left(\\frac{5}{19}\\right) = \\left(\\frac{19}{5}\\right) = \\left(\\frac{4}{5}\\right) = 1$. Answer $-1$.",
+   "steps": [
+    "Flip with a minus sign: $-\\left(\\frac{43}{19}\\right)$.",
+    "Reduce: $43 \\equiv 5 \\pmod{19}$.",
+    "Flip with plus: $\\left(\\frac{19}{5}\\right) = \\left(\\frac{4}{5}\\right) = 1$.",
+    "Answer $-1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Does $x^{2} \\equiv 13 \\pmod{17}$ have a solution? If so, find it.",
+   "solution": "$\\left(\\frac{13}{17}\\right) = \\left(\\frac{17}{13}\\right) = \\left(\\frac{4}{13}\\right) = 1$, so yes. Searching, $8^{2} = 64 = 3 \\cdot 17 + 13$, so $x \\equiv \\pm 8$, that is $x \\equiv 8$ or $9$.",
+   "steps": [
+    "$17 \\equiv 1 \\pmod{4}$, so flip with plus.",
+    "$17 \\equiv 4 \\pmod{13}$ and $4$ is a square.",
+    "So solutions exist; there are exactly two.",
+    "$8^{2} \\equiv 13$, so $x \\equiv 8, 9 \\pmod{17}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Is $1001$ a quadratic residue modulo the prime $1009$?",
+   "solution": "$1001 = 7 \\cdot 11 \\cdot 13$ and $1009 \\equiv 1 \\pmod{4}$, so each flip has a plus sign. $\\left(\\frac{1009}{7}\\right) = \\left(\\frac{1}{7}\\right) = 1$, $\\left(\\frac{1009}{11}\\right) = \\left(\\frac{8}{11}\\right) = -1$, $\\left(\\frac{1009}{13}\\right) = \\left(\\frac{8}{13}\\right) = -1$. Product $1$: yes.",
+   "steps": [
+    "Factor the top: $7 \\cdot 11 \\cdot 13$.",
+    "$1009 \\equiv 1 \\pmod{4}$: all flips are plus.",
+    "Reduce $1009$ mod $7, 11, 13$: $1, 8, 8$.",
+    "$\\left(\\frac{8}{p}\\right) = \\left(\\frac{2}{p}\\right)$; $11, 13 \\equiv \\pm 3 \\pmod 8$ give $-1$ each.",
+    "Product $1 \\cdot (-1) \\cdot (-1) = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which odd primes $p \\ne 3$ is $-3$ a quadratic residue?",
+   "solution": "$\\left(\\frac{-3}{p}\\right) = \\left(\\frac{-1}{p}\\right)\\left(\\frac{3}{p}\\right) = (-1)^{\\frac{p-1}{2}} \\cdot (-1)^{\\frac{p-1}{2}}\\left(\\frac{p}{3}\\right) = \\left(\\frac{p}{3}\\right)$. So $-3$ is a residue exactly when $p \\equiv 1 \\pmod{3}$.",
+   "steps": [
+    "Split $-3 = (-1) \\cdot 3$.",
+    "First supplement: $(-1)^{\\frac{p-1}{2}}$.",
+    "Reciprocity: $\\left(\\frac{3}{p}\\right) = (-1)^{\\frac{p-1}{2}}\\left(\\frac{p}{3}\\right)$.",
+    "The signs cancel: $\\left(\\frac{p}{3}\\right)$, which is $1$ iff $p \\equiv 1 \\pmod 3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $x^{2} \\equiv 7 \\pmod{29}$.",
+   "solution": "$\\left(\\frac{7}{29}\\right) = \\left(\\frac{29}{7}\\right) = \\left(\\frac{1}{7}\\right) = 1$, so there are two solutions. Adding multiples of $29$ to $7$ until a square appears: $7 + 29 = 36 = 6^{2}$. So $x \\equiv \\pm 6$, that is $x \\equiv 6$ or $23 \\pmod{29}$.",
+   "steps": [
+    "Decide first: $29 \\equiv 1 \\pmod{4}$, flip to $\\left(\\frac{29}{7}\\right) = \\left(\\frac{1}{7}\\right) = 1$.",
+    "So exactly two solutions $\\pm x_{0}$.",
+    "Search $7, 36, 65, \\dots$ for a perfect square: $36 = 6^{2}$.",
+    "Answer $x \\equiv 6, 23 \\pmod{29}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no prime divisor of $2^{n} + 1$ (for a positive integer $n$) is congruent to $7 \\bmod 8$.",
+   "solution": "Let $p \\mid 2^{n} + 1$; $p$ is odd. If $n$ is even, $2^{n} + 1 = m^{2} + 1$, so $p \\equiv 1 \\pmod{4}$. If $n$ is odd, put $t = 2^{\\frac{n-1}{2}}$, so $2t^{2} = 2^{n} \\equiv -1 \\pmod{p}$. Multiplying by $2$ gives $(2t)^{2} \\equiv -2$, so $\\left(\\frac{-2}{p}\\right) = 1$. That means $\\left(\\frac{-1}{p}\\right) = \\left(\\frac{2}{p}\\right)$: both are $1$ ($p \\equiv 1 \\pmod 8$) or both are $-1$ ($p \\equiv 3 \\pmod 8$). In both cases $p \\not\\equiv 7 \\pmod{8}$.",
+   "steps": [
+    "$p$ is odd since $2^{n} + 1$ is odd.",
+    "$n$ even: $2^{n} + 1$ is a square plus $1$, so $p \\equiv 1 \\pmod{4}$.",
+    "$n$ odd: with $t = 2^{\\frac{n-1}{2}}$, $2t^{2} \\equiv -1$; doubling gives $(2t)^{2} \\equiv -2$.",
+    "$\\left(\\frac{-2}{p}\\right) = 1$ means the two supplements agree: $p \\equiv 1, 3 \\pmod{8}$.",
+    "Neither case allows $p \\equiv 7 \\pmod 8$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that there are infinitely many primes $p \\equiv \\pm 1 \\pmod{8}$.",
+   "solution": "Suppose $p_{1}, \\dots, p_{k}$ are all of them (the list is not empty: $7$ is one). Let $N = (p_{1}p_{2}\\cdots p_{k})^{2} - 2$. $N$ is odd and greater than $1$, so it has an odd prime divisor $q$. Then $2$ is a square mod $q$, so $q \\equiv \\pm 1 \\pmod{8}$, and $q$ is in the list. But then $q$ divides $(p_{1}\\cdots p_{k})^{2} - N = 2$, impossible.",
+   "steps": [
+    "Assume a finite list including $7$.",
+    "Form $N = (\\prod p_{i})^{2} - 2$, odd and at least $47$.",
+    "Any prime $q \\mid N$ has $\\left(\\frac{2}{q}\\right) = 1$, so $q \\equiv \\pm 1 \\pmod 8$.",
+    "$q$ in the list would divide $2$: contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List the quadratic residues modulo $7$ and modulo $11$.",
+   "a": "Mod $7$: $1, 2, 4$. Mod $11$: $1, 3, 4, 5, 9$. In each case exactly half of the nonzero classes."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $-1$ a square modulo $29$? If so, find a square root.",
+   "a": "$29 \\equiv 1 \\pmod{4}$, so yes. $12^{2} = 144 = 4 \\cdot 29 + 28 \\equiv -1$, so $x \\equiv \\pm 12$.",
+   "hint": "First supplement."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use Euler's criterion to compute $\\left(\\frac{5}{11}\\right)$.",
+   "a": "$5^{5} \\equiv 1 \\pmod{11}$ (since $5^{2} \\equiv 3$, $5^{4} \\equiv 9$, $5^{5} \\equiv 45 \\equiv 1$), so the symbol is $1$; indeed $4^{2} \\equiv 5$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\left(\\frac{2}{17}\\right)$, $\\left(\\frac{2}{19}\\right)$ and $\\left(\\frac{2}{23}\\right)$.",
+   "a": "$17 \\equiv 1$, $19 \\equiv 3$, $23 \\equiv 7 \\pmod{8}$, so the values are $1, -1, 1$. Check: $6^{2} \\equiv 2 \\pmod{17}$ and $5^{2} \\equiv 2 \\pmod{23}$.",
+   "hint": "Look at $p \\bmod 8$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\left(\\frac{3}{7}\\right)$ by reciprocity and by listing squares.",
+   "a": "$-\\left(\\frac{7}{3}\\right) = -\\left(\\frac{1}{3}\\right) = -1$ since both are $3 \\bmod 4$. The squares mod $7$ are $1, 2, 4$, which do not include $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that every odd prime divisor of $n^{2} + 4$ is $1 \\bmod 4$.",
+   "a": "From $n^{2} \\equiv -4$ and $p$ odd, $(n \\cdot 2^{-1})^{2} \\equiv -1$, so $-1$ is a residue and $p \\equiv 1 \\pmod{4}$.",
+   "hint": "Divide by $4 = 2^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\left(\\frac{365}{1847}\\right)$ ($1847$ is prime).",
+   "a": "$365 = 5 \\cdot 73$. $\\left(\\frac{5}{1847}\\right) = \\left(\\frac{1847}{5}\\right) = \\left(\\frac{2}{5}\\right) = -1$. $\\left(\\frac{73}{1847}\\right) = \\left(\\frac{1847}{73}\\right) = \\left(\\frac{22}{73}\\right) = \\left(\\frac{2}{73}\\right)\\left(\\frac{11}{73}\\right) = 1 \\cdot \\left(\\frac{73}{11}\\right) = \\left(\\frac{7}{11}\\right) = -\\left(\\frac{11}{7}\\right) = -\\left(\\frac{4}{7}\\right) = -1$. Product $1$.",
+   "hint": "Factor $365$ and use $5, 73 \\equiv 1 \\pmod 4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $\\left(\\frac{3}{p}\\right) = 1$ exactly when $p \\equiv \\pm 1 \\pmod{12}$.",
+   "a": "$\\left(\\frac{3}{p}\\right) = (-1)^{\\frac{p-1}{2}}\\left(\\frac{p}{3}\\right)$. If $p \\equiv 1 \\pmod{12}$ both factors are $1$; $p \\equiv 11$: both $-1$; $p \\equiv 5$: $1 \\cdot (-1)$; $p \\equiv 7$: $(-1) \\cdot 1$. So the product is $1$ exactly for $p \\equiv \\pm 1 \\pmod{12}$.",
+   "hint": "Combine $p \\bmod 4$ and $p \\bmod 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "For which primes $p \\ne 2, 5$ is $5$ a quadratic residue?",
+   "a": "$5 \\equiv 1 \\pmod{4}$, so $\\left(\\frac{5}{p}\\right) = \\left(\\frac{p}{5}\\right)$, which is $1$ exactly when $p \\equiv \\pm 1 \\pmod{5}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the Jacobi symbol $\\left(\\frac{2}{15}\\right)$ equals $1$ but $x^{2} \\equiv 2 \\pmod{15}$ has no solution.",
+   "a": "$\\left(\\frac{2}{3}\\right)\\left(\\frac{2}{5}\\right) = (-1)(-1) = 1$. A solution mod $15$ would give one mod $3$, but the only nonzero square mod $3$ is $1$.",
+   "hint": "Reduce mod $3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every prime divisor of $n^{2} + n + 1$ is $3$ or congruent to $1 \\bmod 3$.",
+   "a": "$n^{2} + n + 1$ is odd. If $p \\mid n^{2} + n + 1$ with $p \\ne 3$, then $(2n + 1)^{2} \\equiv -3 \\pmod{p}$, so $\\left(\\frac{-3}{p}\\right) = 1$. Since $\\left(\\frac{-3}{p}\\right) = \\left(\\frac{p}{3}\\right)$, we get $p \\equiv 1 \\pmod{3}$.",
+   "hint": "Complete the square: multiply by $4$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that there are infinitely many primes congruent to $1 \\bmod 4$.",
+   "a": "If $p_{1}, \\dots, p_{k}$ were all of them, every odd prime divisor of $(2p_{1}\\cdots p_{k})^{2} + 1$ would be $1 \\bmod 4$ and different from each $p_{i}$; such a divisor exists because the number is odd and larger than $1$. Contradiction.",
+   "hint": "Look at prime divisors of $m^{2} + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $n \\ge 1$ and suppose $F = 2^{2^{n}} + 1$ is prime. Prove $3^{\\frac{F-1}{2}} \\equiv -1 \\pmod{F}$.",
+   "a": "$F \\equiv 1 \\pmod{4}$ and $2^{2^{n}} \\equiv 1 \\pmod{3}$, so $F \\equiv 2 \\pmod{3}$. Then $\\left(\\frac{3}{F}\\right) = \\left(\\frac{F}{3}\\right) = \\left(\\frac{2}{3}\\right) = -1$, and Euler's criterion gives the claim."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for every positive integer $n$, the number $2^{n} + 1$ has no prime divisor $p \\equiv 7 \\pmod{8}$.",
+   "a": "If $n$ is even, odd prime divisors of $(2^{n/2})^{2} + 1$ are $1 \\bmod 4$. If $n$ is odd, with $t = 2^{\\frac{n-1}{2}}$ we get $2t^{2} \\equiv -1$, so $(2t)^{2} \\equiv -2$ and $\\left(\\frac{-2}{p}\\right) = 1$; then $\\left(\\frac{-1}{p}\\right) = \\left(\\frac{2}{p}\\right)$, forcing $p \\equiv 1$ or $3 \\pmod 8$.",
+   "hint": "Split by the parity of $n$."
+  }
+ ]
+}

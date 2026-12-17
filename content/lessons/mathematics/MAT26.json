@@ -1,0 +1,378 @@
+{
+ "unit": "MAT26",
+ "title": "Advanced pigeonhole",
+ "estimatedMinutes": 160,
+ "goals": [
+  "State the general principle: $N$ objects in $k$ boxes force a box with at least $\\left\\lceil \\frac{N}{k} \\right\\rceil$ objects",
+  "Build boxes from remainders, complementary pairs and odd parts $n = 2^{a}m$",
+  "Prove that among any $n$ integers some nonempty block has sum divisible by $n$",
+  "Prove that every sequence of $mn + 1$ distinct numbers has an increasing subsequence of length $m + 1$ or a decreasing one of length $n + 1$",
+  "Prove that every red-blue colouring of $K_{6}$ has a monochromatic triangle",
+  "Use boxes of length $\\frac{1}{N}$ to approximate an irrational by fractions"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: remainders and congruences, subsets and how many there are ($2^{n}$ for an $n$-element set), the ceiling function $\\lceil x \\rceil$ (the smallest integer at least $x$), and the idea of a subsequence (keep some terms of a sequence in their original order).\n\nThe basic pigeonhole principle says: if more than $k$ objects go into $k$ boxes, some box gets at least two. The general form is just as easy and much more useful:\n\n$$N \\text{ objects in } k \\text{ boxes} \\implies \\text{some box has at least } \\left\\lceil \\frac{N}{k} \\right\\rceil \\text{ objects.}$$\n\nWhy: if every box had at most $\\left\\lceil \\frac{N}{k} \\right\\rceil - 1$ objects, the total would be less than $\\frac{N}{k} \\cdot k = N$.\n\nIllustration: how many people must you gather to be sure that $4$ share a birth month? With $12$ boxes, $36$ people could be $3$ per month, so $36$ is not enough. With $37$, some month has at least $\\left\\lceil \\frac{37}{12} \\right\\rceil = 4$.\n\nThe principle itself is trivial. Everything in this unit is about the hard part: deciding what the objects are and what the boxes are. A good choice of boxes turns a problem that looks hopeless into a two-line proof. We will see boxes made of remainders, of pairs, of odd parts, of pieces of a square, of short intervals, and finally of labels that we invent ourselves, as in the beautiful proof of the Erdős–Szekeres theorem.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A drawer has socks of $5$ colours. How many socks must you take, without looking, to be sure of $3$ of the same colour?",
+     "answer": "11",
+     "hint": "With $10$ socks you could have exactly $2$ of each colour.",
+     "explain": "$10$ socks can be $2$ of each colour. With $11$, some colour has at least $\\left\\lceil \\frac{11}{5} \\right\\rceil = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Choosing the boxes",
+   "body": "Three box designs appear again and again.\n\nComplementary pairs. Choose $6$ numbers from $\\{1, 2, \\dots, 10\\}$. Then two of them add up to $11$. Boxes: $\\{1, 10\\}, \\{2, 9\\}, \\{3, 8\\}, \\{4, 7\\}, \\{5, 6\\}$. Six numbers in five boxes put two in one box, and those two add to $11$.\n\nConsecutive numbers. Choose $n + 1$ numbers from $\\{1, \\dots, 2n\\}$. Then two are coprime. Boxes: $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{2n - 1, 2n\\}$. Two chosen numbers share a box, so they are consecutive, and consecutive numbers are always coprime (a common divisor would divide their difference $1$).\n\nOdd parts. Choose $n + 1$ numbers from $\\{1, \\dots, 2n\\}$. Then one divides another. Write each number as $2^{a}m$ with $m$ odd; $m$ is the odd part. There are only $n$ odd numbers up to $2n$, so two chosen numbers have the same odd part: $2^{a}m$ and $2^{b}m$ with $a < b$. The first divides the second.\n\nAll three results are sharp. For the last one, the $n$ numbers $n + 1, n + 2, \\dots, 2n$ contain no pair where one divides the other, since the smallest proper multiple of $n + 1$ is $2n + 2$. So from $\\{1, \\dots, 100\\}$ you need $51$ numbers to force a divisibility pair.\n\nHow to remember: write down a bad example of maximal size first. Its structure usually tells you what the boxes should be: one element per box.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the smallest $k$ such that any $k$ numbers chosen from $\\{1, \\dots, 20\\}$ contain two coprime numbers?",
+     "choices": [
+      "$10$",
+      "$11$",
+      "$12$",
+      "$20$"
+     ],
+     "answer": 1,
+     "explain": "The ten even numbers contain no coprime pair, so $10$ is not enough. With $11$ numbers, two fall in the same box $\\{2j - 1, 2j\\}$ and are consecutive, hence coprime."
+    },
+    {
+     "type": "check",
+     "q": "How many numbers must you choose from $\\{1, \\dots, 60\\}$ to be sure one divides another?",
+     "answer": "31",
+     "hint": "Count odd parts, and find a bad set of maximal size.",
+     "explain": "There are $30$ odd parts, so $31$ numbers force two with the same odd part. The set $\\{31, \\dots, 60\\}$ of $30$ numbers has no divisibility pair, so $30$ is not enough."
+    }
+   ]
+  },
+  {
+   "heading": "3. Remainders and prefix sums",
+   "body": "Remainders give natural boxes: when dividing by $n$ there are exactly $n$ possible remainders. Any $n + 1$ integers contain two with the same remainder, and their difference is divisible by $n$.\n\nA deeper use: among any $n$ integers $a_{1}, a_{2}, \\dots, a_{n}$, some nonempty block of consecutive terms has a sum divisible by $n$.\n\nProof with prefix sums. Let $s_{0} = 0$, $s_{1} = a_{1}$, $s_{2} = a_{1} + a_{2}$, and so on up to $s_{n}$. That is $n + 1$ numbers, and only $n$ possible remainders mod $n$. So two of them, say $s_{i}$ and $s_{j}$ with $i < j$, have the same remainder. Then\n\n$$s_{j} - s_{i} = a_{i+1} + a_{i+2} + \\dots + a_{j} \\equiv 0 \\pmod{n}.$$\n\nThe trick is the extra object $s_{0} = 0$. Without it we would have only $n$ prefix sums and the pigeonhole would not fire.\n\nIllustration with $n = 5$ and the numbers $3, 7, 1, 8, 2$: prefix sums $0, 3, 10, 11, 19, 21$ with remainders $0, 3, 0, 1, 4, 1$. Already $s_{0}$ and $s_{2}$ agree: $3 + 7 = 10$ is divisible by $5$.\n\nThe bound $n$ is sharp: $n - 1$ copies of $1$ have no nonempty sum divisible by $n$.\n\nA neat box design with remainders: among any $7$ integers, two have a sum or a difference divisible by $10$. Boxes: remainders $\\{0\\}, \\{5\\}, \\{1, 9\\}, \\{2, 8\\}, \\{3, 7\\}, \\{4, 6\\}$. Same remainder gives a difference divisible by $10$; opposite remainders give a sum divisible by $10$. Six boxes, seven numbers. The integers $0, 1, 2, 3, 4, 5$ show that $6$ are not enough.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find the block",
+     "prompt": "Use prefix sums to find a block of $4, 6, 9, 5, 2, 7$ whose sum is divisible by $6$.",
+     "steps": [
+      "Prefix sums: $0, 4, 10, 19, 24, 26, 33$.",
+      "Remainders mod $6$: $0, 4, 4, 1, 0, 2, 3$.",
+      "The first repeat is $s_{1} \\equiv s_{2} \\equiv 4$, so the block is the single term $a_{2} = 6$.",
+      "Another repeat, $s_{0} \\equiv s_{4} \\equiv 0$, gives $4 + 6 + 9 + 5 = 24$, also divisible by $6$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the largest number of integers you can choose so that no two have a sum or difference divisible by $10$?",
+     "answer": "6",
+     "hint": "Count the boxes built from remainders.",
+     "explain": "There are $6$ boxes $\\{0\\}, \\{5\\}, \\{1, 9\\}, \\{2, 8\\}, \\{3, 7\\}, \\{4, 6\\}$, so at most one number per box; $0, 1, 2, 3, 4, 5$ achieve $6$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The Erdős–Szekeres theorem",
+   "body": "Theorem. Every sequence of $mn + 1$ distinct real numbers has an increasing subsequence of length $m + 1$ or a decreasing subsequence of length $n + 1$. In particular, $n^{2} + 1$ distinct numbers always contain a monotone subsequence of length $n + 1$.\n\nThe boxes here are labels we invent. To each term $x_{k}$ attach the pair $(i_{k}, d_{k})$, where $i_{k}$ is the length of the longest increasing subsequence ending at $x_{k}$, and $d_{k}$ the length of the longest decreasing subsequence ending at $x_{k}$.\n\nKey claim: different terms get different labels. Take $j < k$. If $x_{j} < x_{k}$, then any increasing subsequence ending at $x_{j}$ can be extended by $x_{k}$, so $i_{k} \\ge i_{j} + 1$. If $x_{j} > x_{k}$, the same argument gives $d_{k} \\ge d_{j} + 1$. Either way the labels differ.\n\nNow suppose there were no increasing subsequence of length $m + 1$ and no decreasing one of length $n + 1$. Then every $i_{k}$ is in $\\{1, \\dots, m\\}$ and every $d_{k}$ in $\\{1, \\dots, n\\}$, giving only $mn$ possible labels. But there are $mn + 1$ terms with distinct labels. Contradiction.\n\nSharpness. The bound $mn + 1$ cannot be lowered. Take $m$ decreasing blocks of length $n$, each block above the previous one. An increasing subsequence takes at most one term from each block, so at most $m$ terms; a decreasing one cannot leave its block, so at most $n$ terms. For $m = n = 3$: $3, 2, 1, 6, 5, 4, 9, 8, 7$ has $9$ terms and no monotone subsequence of length $4$.\n\nHow to remember: label each term by the record lengths ending there; two terms can never share a label.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the smallest length of a sequence of distinct numbers that guarantees a monotone subsequence of length $5$?",
+     "choices": [
+      "$10$",
+      "$16$",
+      "$17$",
+      "$25$"
+     ],
+     "answer": 2,
+     "explain": "With $n = 4$, Erdős–Szekeres needs $4^{2} + 1 = 17$ terms, and $16$ is not enough: four decreasing blocks of four, each block higher than the one before, have no monotone subsequence of length $5$."
+    },
+    {
+     "type": "reveal",
+     "title": "Labels for a short sequence",
+     "prompt": "Compute the labels $(i_{k}, d_{k})$ for the sequence $5, 2, 8, 6, 3$.",
+     "steps": [
+      "$5$: $(1, 1)$. $2$: below $5$, so $(1, 2)$.",
+      "$8$: above $5$ and $2$, so $i = 2$; nothing before it is bigger, so $(2, 1)$.",
+      "$6$: above $5$ and $2$, so $i = 2$; below $8$, so $d = 2$: $(2, 2)$.",
+      "$3$: above $2$, so $i = 2$; below $5, 8, 6$ with $8, 6, 3$ decreasing, so $d = 3$: $(2, 3)$.",
+      "All five labels are different, exactly as the theorem's proof promises."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Colourings and Ramsey's theorem",
+   "body": "Pigeonhole is the engine of Ramsey theory, which says that complete disorder is impossible.\n\nThe first case. Colour each edge of the complete graph $K_{6}$ red or blue. Then there is a triangle with all three edges the same colour.\n\nProof. Pick a vertex $v$. It has $5$ edges in $2$ colours, so by pigeonhole at least $\\left\\lceil \\frac{5}{2} \\right\\rceil = 3$ have the same colour, say red, going to $a$, $b$, $c$. Look at the triangle $abc$. If any of its edges is red, that edge with the two red edges from $v$ makes a red triangle. If none is red, $abc$ is a blue triangle.\n\nThe number $6$ is sharp: colour the sides of a regular pentagon red and its diagonals blue. The red edges form a $5$-cycle and the blue ones another $5$-cycle, and neither contains a triangle. We write $R(3, 3) = 6$.\n\nMore colours. With three colours on the edges of $K_{17}$ there is always a monochromatic triangle. A vertex has $16$ edges, so at least $\\left\\lceil \\frac{16}{3} \\right\\rceil = 6$ share a colour, say red. Among those $6$ neighbours, a red edge gives a red triangle; otherwise they use only two colours, and the $K_{6}$ result finishes.\n\nInfinite pigeonhole. If infinitely many objects go into finitely many boxes, some box gets infinitely many. A first application: every infinite sequence of real numbers has an infinite monotone subsequence. (Call a term a peak if it is larger than every later term. Infinitely many peaks form a decreasing subsequence. Finitely many peaks: after the last one, every term has a later term at least as large, so you can build a non-decreasing subsequence step by step.)\n\nCommon slip: in the $K_{6}$ proof, stopping after finding three red edges at $v$; the case analysis on triangle $abc$ is the actual proof.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With edges of $K_{17}$ coloured in $3$ colours, at least how many edges of one colour meet at each vertex?",
+     "answer": "6",
+     "hint": "$16$ edges, $3$ colours.",
+     "explain": "$\\left\\lceil \\frac{16}{3} \\right\\rceil = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Geometric and continuous boxes",
+   "body": "When the objects are points, the boxes are regions.\n\nPoints in a square. Put $5$ points in a square of side $1$. Cut it into four squares of side $\\frac{1}{2}$. Two points lie in the same small square (a point on a cut line may be assigned to either), so their distance is at most the small diagonal, $\\frac{\\sqrt{2}}{2}$.\n\nPoints in a triangle. Put $5$ points in an equilateral triangle of side $2$. Join the midpoints of the sides to cut it into four equilateral triangles of side $1$. Two points share one, so they are at distance at most $1$.\n\nChoosing the shape of the boxes matters: the regions should have small diameter and should cover the figure with as few pieces as possible.\n\nLattice points and parity. A lattice point $(x, y)$ has one of four parity types: (even, even), (even, odd), (odd, even), (odd, odd). Among $5$ lattice points two have the same type, and then their midpoint $\\left(\\frac{x_{1} + x_{2}}{2}, \\frac{y_{1} + y_{2}}{2}\\right)$ has integer coordinates. In space there are $8$ types, so $9$ points are needed.\n\nDirichlet's approximation theorem. For any real $\\alpha$ and positive integer $N$, there is an integer $1 \\le q \\le N$ and an integer $p$ with\n\n$$|q\\alpha - p| < \\frac{1}{N}.$$\n\nProof: the $N + 1$ fractional parts of $0, \\alpha, 2\\alpha, \\dots, N\\alpha$ lie in $[0, 1)$; cut it into $N$ intervals of length $\\frac{1}{N}$. Two share an interval, say those of $a\\alpha$ and $b\\alpha$ with $a < b$; then $q = b - a$ works.\n\nIllustration with $\\alpha = \\sqrt{2}$, $N = 5$: $q = 5$ gives $5\\sqrt{2} \\approx 7.0711$, within $0.072$ of $7$, which is less than $\\frac{1}{5}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Five points lie in a square of side $2$. Which distance is guaranteed between some two of them?",
+     "choices": [
+      "at most $1$",
+      "at most $\\sqrt{2}$",
+      "at most $\\frac{\\sqrt{2}}{2}$",
+      "exactly $\\sqrt{2}$"
+     ],
+     "answer": 1,
+     "explain": "Cut into four unit squares; two points share one, at distance at most its diagonal $\\sqrt{2}$. The four corners and the centre have all distances at least $\\sqrt{2}$, so the bounds $1$ and $\\frac{\\sqrt{2}}{2}$ fail, and an exact distance is not forced."
+    },
+    {
+     "type": "check",
+     "q": "How many lattice points in space must you take to be sure two of them have a lattice-point midpoint?",
+     "answer": "9",
+     "hint": "Count parity types of $(x, y, z)$.",
+     "explain": "There are $2^{3} = 8$ parity types, so $9$ points force a repeat; the $8$ points with coordinates in $\\{0, 1\\}$ show $8$ is not enough."
+    }
+   ]
+  },
+  {
+   "heading": "7. Subsets as pigeons",
+   "body": "Sometimes the pigeons are subsets and the boxes are the possible values of a sum. There are many subsets ($2^{n}$ of them) but often few possible sums, so two subsets must collide.\n\nExample. Any $6$ distinct positive integers, each at most $10$, contain two disjoint nonempty subsets with the same sum. There are $2^{6} - 1 = 63$ nonempty subsets. Each sum is at least $1$ and at most $10 + 9 + 8 + 7 + 6 + 5 = 45$. With $63$ subsets and at most $45$ sums, two different subsets $A$ and $B$ have the same sum. Remove the elements they share: the sums stay equal and the sets become disjoint. Neither becomes empty, because then the other would be a nonempty set of positive numbers with sum $0$.\n\nThe removal step is essential and easy to forget. The pigeonhole only gives two different subsets; disjointness comes from the cancellation.\n\nAveraging is the same principle in continuous form: if numbers have average $\\mu$, at least one of them is at least $\\mu$ and at least one is at most $\\mu$. For example, if $10$ numbers on a circle add up to $100$, then some three consecutive numbers add up to at least $30$, because the ten sums of three consecutive numbers count every number three times and add up to $300$.\n\nHow to remember: when a problem asks for \"two subsets with equal sums\" or \"a block with a large sum\", compare the number of candidates with the number of possible values, or average over a family that covers everything equally.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two equal sums",
+     "prompt": "Show that among any $5$ distinct positive integers at most $6$ there are two disjoint nonempty subsets with equal sums.",
+     "steps": [
+      "There are $2^{5} - 1 = 31$ nonempty subsets.",
+      "Sums lie between $1$ and $6 + 5 + 4 + 3 + 2 = 20$.",
+      "$31 > 20$, so two different subsets have the same sum.",
+      "Remove the shared elements; both remain nonempty and are now disjoint with equal sums."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Ten numbers around a circle sum to $55$. Each block of four consecutive numbers is summed. What lower bound does averaging give for the largest block sum?",
+     "answer": "22",
+     "hint": "Every number lies in exactly four blocks.",
+     "explain": "The ten block sums add to $4 \\times 55 = 220$, so their average is $22$ and some block has sum at least $22$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How advanced pigeonhole appears in competitions.\n\nLevel 1 (junior olympiads): the boxes are given by the problem: months, colours, remainders. The difficulty is finding the sharp number and showing a bad example one smaller.\n\nLevel 2 (national olympiads, IMO problems 1 and 4): you must design the boxes. Typical designs are complementary pairs, odd parts, prefix sums, and parity types of lattice points. The proof is short once the boxes are right, so spend your time looking for the extremal bad example; its structure suggests the boxes.\n\nLevel 3 (shortlist combinatorics and number theory): pigeonhole combined with another idea. Examples: Erdős–Szekeres labels applied to points or intervals instead of numbers; Ramsey arguments with several colours; Dirichlet approximation inside a number-theory problem; subset-sum collisions followed by a cancellation step. IMO 1972 Problem 1, about subsets of two-digit numbers with equal sums, and IMO 1964 Problem 4, about three topics among seventeen correspondents, are classics to look up by name.\n\nA checklist:\n1. Find the largest configuration that avoids the conclusion; it tells you the sharp number.\n2. Group the possible objects so that each group contains at most one element of the bad configuration. Those groups are your boxes.\n3. Count objects and boxes; apply $\\left\\lceil \\frac{N}{k} \\right\\rceil$.\n4. Turn \"two objects in one box\" into the conclusion (subtract, divide, cancel, or extend).\n5. State sharpness with the bad example.\n\nThe exercises follow this ladder from Foundation to Olympiad.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "By Erdős–Szekeres, a sequence of $50$ distinct numbers must contain a monotone subsequence of what length at least?",
+     "answer": "8",
+     "hint": "Find the largest $n$ with $n^{2} + 1 \\le 50$.",
+     "explain": "$7^{2} + 1 = 50$, so there is a monotone subsequence of length $8$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $\\frac{N}{k}$ instead of $\\left\\lceil \\frac{N}{k} \\right\\rceil$, or forgetting that the boxes must cover every possible object.",
+  "Forgetting the empty prefix sum $s_{0} = 0$, so only $n$ prefix sums are compared.",
+  "Finding two equal-sum subsets and forgetting to remove their common elements to make them disjoint.",
+  "Assuming two terms with equal labels in Erdős–Szekeres instead of proving that labels are distinct.",
+  "Stating a pigeonhole number without a bad example showing it cannot be lowered.",
+  "In geometric problems, cutting into regions whose diameter is larger than the distance you want."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many cards must you draw from a standard $52$-card deck to be sure of $3$ cards of the same suit?",
+   "solution": "With $8$ cards you could have $2$ of each of the $4$ suits. With $9$ cards, some suit has at least $\\left\\lceil \\frac{9}{4} \\right\\rceil = 3$. Answer $9$.",
+   "steps": [
+    "Boxes: the $4$ suits.",
+    "Bad example: $2$ cards of each suit, $8$ cards.",
+    "With $9$ cards, $\\left\\lceil \\frac{9}{4} \\right\\rceil = 3$.",
+    "Answer $9$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that among any $6$ numbers chosen from $\\{1, \\dots, 10\\}$ two add up to $11$.",
+   "solution": "Split $\\{1, \\dots, 10\\}$ into the five pairs $\\{1, 10\\}, \\{2, 9\\}, \\{3, 8\\}, \\{4, 7\\}, \\{5, 6\\}$. Six numbers in five pairs put two chosen numbers in the same pair, and they add to $11$.",
+   "steps": [
+    "Look for pairs that add to $11$.",
+    "There are exactly $5$ such pairs and they cover $\\{1, \\dots, 10\\}$.",
+    "$6$ numbers in $5$ boxes: two share a box.",
+    "Those two sum to $11$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that among any $n + 1$ numbers from $\\{1, \\dots, 2n\\}$ one divides another, and that $n$ numbers are not enough.",
+   "solution": "Write each number as $2^{a}m$ with $m$ odd. There are $n$ odd values of $m$ up to $2n$, so two chosen numbers $2^{a}m$ and $2^{b}m$ with $a < b$ share an odd part, and the first divides the second. The $n$ numbers $n + 1, \\dots, 2n$ have no such pair.",
+   "steps": [
+    "Boxes: odd parts $m \\in \\{1, 3, \\dots, 2n - 1\\}$, $n$ boxes.",
+    "$n + 1$ numbers: two share an odd part.",
+    "Numbers with the same odd part are $2^{a}m$ and $2^{b}m$; the smaller divides the larger.",
+    "Sharpness: $\\{n + 1, \\dots, 2n\\}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that any $n$ integers contain a nonempty block of consecutive terms whose sum is divisible by $n$.",
+   "solution": "Take the $n + 1$ prefix sums $s_{0} = 0, s_{1}, \\dots, s_{n}$. Two have the same remainder mod $n$, say $s_{i}$ and $s_{j}$ with $i < j$. Their difference $a_{i+1} + \\dots + a_{j}$ is divisible by $n$ and is a nonempty block.",
+   "steps": [
+    "Define prefix sums, including $s_{0} = 0$.",
+    "That gives $n + 1$ numbers and $n$ remainders.",
+    "Two agree: $s_{i} \\equiv s_{j}$ with $i < j$.",
+    "The block $a_{i+1}, \\dots, a_{j}$ works."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that among any $5$ lattice points in the plane there are two whose midpoint is a lattice point.",
+   "solution": "Classify each point by the parities of its coordinates: four types. Five points put two in the same type. Then $x_{1} + x_{2}$ and $y_{1} + y_{2}$ are both even, so the midpoint has integer coordinates.",
+   "steps": [
+    "Boxes: the $4$ parity types.",
+    "$5$ points, $4$ boxes, so two share a type.",
+    "Same parity means even sums of coordinates.",
+    "So the midpoint is a lattice point."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Give a sequence of $16$ distinct numbers with no monotone subsequence of length $5$.",
+   "solution": "Use four decreasing blocks of length $4$, each block higher than the one before: $4, 3, 2, 1, 8, 7, 6, 5, 12, 11, 10, 9, 16, 15, 14, 13$. A decreasing subsequence stays inside one block (at most $4$ terms); an increasing one takes at most one term per block (at most $4$ terms).",
+   "steps": [
+    "Aim: increasing and decreasing lengths both at most $4$.",
+    "Within a block the order is decreasing: at most $4$ terms.",
+    "Each block is entirely above the previous one, so a decreasing subsequence cannot leave its block.",
+    "An increasing subsequence uses at most one term per block: at most $4$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every infinite sequence of real numbers has an infinite monotone subsequence.",
+   "solution": "Call $x_{k}$ a peak if $x_{k} > x_{j}$ for every $j > k$. If there are infinitely many peaks, they form a strictly decreasing subsequence. If there are finitely many, start after the last one: each term has some later term at least as large, so repeatedly jump to such a term to build an infinite non-decreasing subsequence.",
+   "steps": [
+    "Define peaks: terms larger than everything after them.",
+    "Infinitely many peaks: listed in order, they decrease.",
+    "Finitely many: after the last peak no term is a peak.",
+    "So from any term you can jump to a later term at least as large, forever."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that any $6$ distinct positive integers not exceeding $10$ contain two disjoint nonempty subsets with equal sums.",
+   "solution": "There are $63$ nonempty subsets but their sums lie in $\\{1, \\dots, 45\\}$. Two different subsets have equal sums. Removing their common elements keeps the sums equal, makes them disjoint, and leaves both nonempty since all numbers are positive.",
+   "steps": [
+    "Count pigeons: $2^{6} - 1 = 63$ subsets.",
+    "Count boxes: sums from $1$ to $10 + 9 + 8 + 7 + 6 + 5 = 45$.",
+    "Two subsets $A \\ne B$ have the same sum.",
+    "Remove $A \\cap B$ from both; neither becomes empty."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Fifty closed segments lie on a line. Prove that $8$ of them are pairwise disjoint or $8$ of them share a common point.",
+   "solution": "Give each segment the label $\\ell$ = the length of the longest chain of pairwise disjoint segments, ordered left to right, that ends with it. If some label is at least $8$, we have $8$ disjoint segments. Otherwise labels lie in $\\{1, \\dots, 7\\}$, and $50 = 7 \\cdot 7 + 1$ segments force $8$ with the same label. Two segments with the same label must intersect (if one lay completely left of the other, the right one would have a larger label). Pairwise intersecting segments on a line share a point: the largest left endpoint is at most the smallest right endpoint.",
+   "steps": [
+    "Define the chain label of each segment.",
+    "A label $\\ge 8$ means $8$ disjoint segments.",
+    "Else $7$ labels and $50 = 7 \\cdot 7 + 1$ segments: some label has $8$ segments.",
+    "Equal labels force pairwise intersection.",
+    "Pairwise intersecting segments have a common point: the largest left endpoint."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every colouring of the edges of $K_{17}$ in three colours contains a monochromatic triangle.",
+   "solution": "Fix a vertex $v$. Of its $16$ edges, at least $6$ share a colour, say red, going to $u_{1}, \\dots, u_{6}$. If some edge $u_{i}u_{j}$ is red, then $vu_{i}u_{j}$ is red. Otherwise the $K_{6}$ on the $u_{i}$ uses only the other two colours, and the two-colour result gives a monochromatic triangle.",
+   "steps": [
+    "Pigeonhole at $v$: $\\left\\lceil \\frac{16}{3} \\right\\rceil = 6$ edges of one colour.",
+    "Look at the $6$ endpoints.",
+    "A red edge among them closes a red triangle with $v$.",
+    "No red edge: two colours on $K_{6}$, so a monochromatic triangle exists."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A box holds $10$ red, $10$ green and $10$ blue balls. How many must you take, without looking, to be sure of $2$ of the same colour? And $2$ of different colours?",
+   "a": "Same colour: $4$ (three could be one of each colour). Different colours: $11$ (ten could all be red)."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many people are needed to be sure that $5$ of them were born on the same day of the week?",
+   "a": "$4 \\times 7 + 1 = 29$, since $28$ people could be exactly $4$ per day.",
+   "hint": "Find the largest bad crowd first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that among any $3$ integers, two have an even sum.",
+   "a": "Two of the three have the same parity (only $2$ parity boxes), and two numbers of the same parity have an even sum."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers must be chosen from $\\{1, \\dots, 100\\}$ to guarantee that one divides another?",
+   "a": "$51$. There are $50$ odd parts, so $51$ numbers force two with the same odd part; $\\{51, \\dots, 100\\}$ shows $50$ is not enough.",
+   "hint": "Odd parts."
+  },
+  {
+   "level": "Core",
+   "q": "Show that among any $7$ integers two have a sum or a difference divisible by $10$.",
+   "a": "Use the $6$ boxes of remainders $\\{0\\}, \\{5\\}, \\{1, 9\\}, \\{2, 8\\}, \\{3, 7\\}, \\{4, 6\\}$. Two of the $7$ integers share a box: equal remainders give a difference divisible by $10$, opposite remainders give a sum divisible by $10$.",
+   "hint": "Pair each remainder with its negative."
+  },
+  {
+   "level": "Core",
+   "q": "A sequence of $17$ distinct numbers is given. Prove it has an increasing or a decreasing subsequence of length $5$.",
+   "a": "Erdős–Szekeres with $m = n = 4$: $17 = 4 \\cdot 4 + 1$ terms force an increasing subsequence of length $5$ or a decreasing one of length $5$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that any $10$ integers contain a nonempty subset whose sum is divisible by $10$.",
+   "a": "The prefix sums $s_{0} = 0, s_{1}, \\dots, s_{10}$ are $11$ numbers with $10$ possible remainders, so two agree mod $10$; their difference is the sum of a nonempty block.",
+   "hint": "Use prefix sums."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that a sequence of $7$ distinct numbers has an increasing subsequence of length $3$ or a decreasing one of length $4$, and give $6$ numbers with neither.",
+   "a": "Erdős–Szekeres with $m = 2$, $n = 3$: $2 \\cdot 3 + 1 = 7$. For $6$ numbers use two decreasing blocks of $3$, the second above the first: $3, 2, 1, 6, 5, 4$. Longest increasing is $2$, longest decreasing is $3$.",
+   "hint": "Take $m = 2$, $n = 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Five points lie in an equilateral triangle of side $2$. Prove that two are at distance at most $1$.",
+   "a": "Join the midpoints of the sides to cut the triangle into four equilateral triangles of side $1$. Two points lie in the same small triangle, whose diameter is $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that for every real $\\alpha$ and integer $N \\ge 1$ there are integers $p$ and $1 \\le q \\le N$ with $|q\\alpha - p| < \\frac{1}{N}$.",
+   "a": "The fractional parts of $0, \\alpha, \\dots, N\\alpha$ are $N + 1$ numbers in $[0, 1)$. Cut $[0, 1)$ into $N$ pieces of length $\\frac{1}{N}$; two share a piece, say those of $a\\alpha$ and $b\\alpha$ with $a < b$. With $q = b - a$ and $p$ the difference of the integer parts, $|q\\alpha - p| < \\frac{1}{N}$.",
+   "hint": "Use $N + 1$ multiples, including $0$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Fifty segments lie on a line. Prove that $8$ are pairwise disjoint or $8$ share a common point.",
+   "a": "Label each segment by the longest left-to-right chain of disjoint segments ending at it. A label of $8$ or more gives $8$ disjoint segments. Otherwise there are at most $7$ labels and $50 > 7 \\cdot 7$ segments, so $8$ share a label; equal labels force pairwise intersection, and pairwise intersecting segments share the point at the largest left endpoint.",
+   "hint": "Copy the Erdős–Szekeres labelling."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that any $9$ lattice points in space include two whose midpoint is a lattice point, and that $8$ points do not suffice.",
+   "a": "There are $8$ parity types of $(x, y, z)$, so $9$ points force a repeat and the midpoint of two points of the same type is integral. The $8$ points with coordinates in $\\{0, 1\\}$ all have different types, so no midpoint is integral."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that any $5$ distinct positive integers not exceeding $6$ contain two disjoint nonempty subsets with equal sums.",
+   "a": "$31$ nonempty subsets have sums in $\\{1, \\dots, 20\\}$, so two different subsets have equal sums. Removing their common elements gives disjoint nonempty subsets with equal sums.",
+   "hint": "Compare the number of subsets with the range of sums, then cancel."
+  }
+ ]
+}

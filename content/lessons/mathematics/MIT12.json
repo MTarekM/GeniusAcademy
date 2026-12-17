@@ -1,0 +1,363 @@
+{
+ "unit": "MIT12",
+ "title": "Combinatorial geometry",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Cut a square or triangle into equal pieces so that the pigeonhole principle puts two points close together",
+  "Describe the convex hull of a finite set and split a problem into cases by the shape of the hull",
+  "Count the regions made by $n$ lines in general position, $1 + n + \\binom{n}{2}$, and the crossing points of diagonals, $\\binom{n}{4}$",
+  "Show that pairwise intersecting intervals on a line have a common point, and state Helly's theorem in the plane",
+  "Use parity classes of lattice points and Pick's formula $A = I + \\frac{B}{2} - 1$",
+  "Find two points of the same colour at a given distance in any colouring of the plane with few colours"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the pigeonhole principle (if more than $k$ objects go into $k$ boxes, some box gets at least two), basic counting with binomial coefficients $\\binom{n}{k}$, the triangle inequality, area formulas, and the extremal principle and graph language of the last units.\n\nCombinatorial geometry asks questions about finite sets of points, lines or shapes where the answer depends on counting or arrangement, not on measuring angles. Typical questions: must two of these points be close? How many regions do these lines make? Must some four of these points form a convex quadrilateral? In any colouring of the plane, must two points at distance $1$ share a colour?\n\nTwo phrases appear in almost every problem. Points are in general position when no three lie on one line (sometimes also: no four on one circle). This removes annoying special cases. A set is convex when the segment between any two of its points stays inside it: a disc and a triangle are convex, a crescent is not.\n\nThe methods are the ones you know, used with a geometric eye: pigeonhole with a clever choice of boxes, the extremal principle (closest pair, smallest triangle, leftmost point), counting the same thing in two ways, and colouring.\n\nQuick warm-up: four boxes and five balls force two balls into one box. In geometry the boxes will be pieces of a square or triangle, and the balls will be points. The art is in cutting the region so that \"same piece\" means \"close together\".\n\nHow this fits: graph theory from the previous unit returns here, because points and segments form graphs, and Euler's formula connects vertices, edges and regions of a drawing in the plane.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A square is cut into $9$ equal smaller squares. At least how many points must be placed in the big square to guarantee that two lie in the same small square (boundaries included)?",
+     "answer": "10",
+     "hint": "Pigeonhole with $9$ boxes.",
+     "explain": "With $9$ points, one per small square, no two share. With $10$ points some small square gets two."
+    }
+   ]
+  },
+  {
+   "heading": "2. Pigeonhole with dissections",
+   "body": "The plan: to show two of the given points are within distance $d$, cut the region into pieces each of diameter at most $d$ (the diameter of a piece is the largest distance between two of its points). If there are more points than pieces, two points share a piece, and so they are within $d$.\n\nExample: five points in a square of side $1$. Cut it into four squares of side $\\frac{1}{2}$. Two points lie in the same small square, and the largest distance inside a square of side $\\frac{1}{2}$ is its diagonal\n\n$$\\frac{\\sqrt{2}}{2} \\approx 0.707$$\n\nSo two of the points are at distance at most $\\frac{\\sqrt{2}}{2}$. The bound is sharp: the four corners and the centre of the unit square have all pairwise distances at least $\\frac{\\sqrt{2}}{2}$.\n\nAnother: ten points in an equilateral triangle of side $3$. Cut it by lines parallel to the sides into $9$ equilateral triangles of side $1$ (rows of $1$, $3$ and $5$ small triangles). Two points share a small triangle, so their distance is at most $1$.\n\nChoosing the pieces is the real skill. They must cover the whole region, they must have small diameter, and there must be fewer of them than points. Sometimes the natural pieces are not squares: a regular hexagon splits into $6$ equilateral triangles, a disc into sectors.\n\nA variation counts triples. With $33$ points in a unit square, cut it into $16$ squares of side $\\frac{1}{4}$. Since $33 > 2 \\times 16$, some small square holds at least $3$ points, and those three lie in the disc circumscribing that small square, which has radius $\\frac{\\sqrt{2}}{8} \\approx 0.177$.\n\nHow to remember: \"pieces small, pieces few\". The common slip is to use pieces whose diameter is larger than you think: the diameter of a square is its diagonal, not its side.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Five points lie in a square of side $1$. Give the best distance $d$ (as a decimal to three places) such that two of the points must be within distance $d$.",
+     "answer": "0.707",
+     "hint": "Four small squares of side $\\frac{1}{2}$; use the diagonal.",
+     "explain": "Two points share a square of side $\\frac{1}{2}$, whose diagonal is $\\frac{\\sqrt{2}}{2} \\approx 0.707$. The corners plus the centre show nothing smaller works.",
+     "accept": [
+      "sqrt(2)/2",
+      "0.7071",
+      "1/sqrt(2)"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "Seventeen points lie in a square of side $1$. Which distance is guaranteed between some two of them?",
+     "choices": [
+      "at most $\\frac{1}{4}$",
+      "at most $\\frac{\\sqrt{2}}{4}$",
+      "at most $\\frac{1}{2}$ but nothing better",
+      "at most $\\frac{\\sqrt{2}}{2}$ but nothing better"
+     ],
+     "answer": 1,
+     "explain": "Cut into $16$ squares of side $\\frac{1}{4}$; two points share one, so they are within its diagonal $\\frac{\\sqrt{2}}{4}$. The side $\\frac{1}{4}$ alone is not enough, because two points in the same small square can be a diagonal apart."
+    }
+   ]
+  },
+  {
+   "heading": "3. Convex hulls and convex position",
+   "body": "The convex hull of a finite set of points is the smallest convex polygon containing them all. Picture a rubber band stretched around nails: it snaps onto the outermost nails, which are the vertices of the hull. Every other point is inside the hull or on its boundary.\n\nPoints are in convex position when each of them is a vertex of their convex hull; for example the vertices of a convex polygon.\n\nA first theorem shows how the hull organises a proof. Claim: among any five points in general position, some four are the vertices of a convex quadrilateral. Split by the number of hull vertices.\n\nCase 1: the hull has $5$ or $4$ vertices. Any four hull vertices are in convex position, so they form a convex quadrilateral.\n\nCase 2: the hull is a triangle $ABC$ with two points $D$ and $E$ inside. Draw the line $DE$. It passes through no vertex (general position), so it splits the plane into two sides, and two of the three vertices, say $A$ and $B$, lie on the same side. Also $D$ and $E$ lie on the same side of line $AB$ (the side of $C$, since they are inside the triangle). Now no one of the four points can lie inside the triangle of the other three. For instance, if $E$ were inside triangle $ABD$, the line from $D$ through $E$ would leave that triangle through the side $AB$, putting $A$ and $B$ on opposite sides of line $DE$; the other three possibilities fail in the same way. Four points in general position with none inside the triangle of the others are in convex position.\n\nThis is the first case of the Erdős–Szekeres problem: how many points in general position force $n$ in convex position? For $n = 4$ the answer is $5$ (four points can form a triangle with one point inside). For $n = 5$ it is $9$. In general the answer is still unknown, which tells you how hard simple-looking geometric counting can be.\n\nHow to remember: \"start with the hull, then split by its size\". The common slip is forgetting the case where the hull is a triangle with interior points; that is usually the case that needs an idea.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest number $m$ such that any $m$ points in general position contain $4$ points in convex position?",
+     "answer": "5",
+     "hint": "Four points can be a triangle with a point inside.",
+     "explain": "Four points do not suffice (triangle plus an interior point), and the hull argument shows five always do. So $m = 5$."
+    },
+    {
+     "type": "reveal",
+     "title": "Five points give a convex quadrilateral",
+     "prompt": "Prove: among five points in general position, four form a convex quadrilateral.",
+     "steps": [
+      "Look at the convex hull. If it has $4$ or $5$ vertices, four hull vertices are in convex position.",
+      "Otherwise the hull is a triangle $ABC$ with $D$, $E$ inside.",
+      "The line $DE$ misses $A$, $B$, $C$, so two of them, say $A$ and $B$, lie on the same side.",
+      "Also $D$, $E$ lie on the same side of line $AB$ (inside the triangle). If one of the four points were inside the triangle of the other three, one of these two same-side facts would fail, so $A$, $B$, $E$, $D$ are in convex position.",
+      "So a convex quadrilateral always exists."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting regions and crossing points",
+   "body": "Many problems ask how many pieces a figure is cut into. Two techniques: build the figure one line at a time, and Euler's formula.\n\nLines in general position (no two parallel, no three through a point). Add them one by one. The $k$-th line crosses the earlier $k - 1$ lines in $k - 1$ different points, which cut it into $k$ pieces, and each piece splits one old region into two. So the $k$-th line adds $k$ regions. Starting from the whole plane (one region),\n\n$$R(n) = 1 + (1 + 2 + \\dots + n) = 1 + n + \\binom{n}{2}$$\n\nFor $n = 10$ lines this gives $1 + 10 + 45 = 56$ regions.\n\nDiagonals of a convex polygon. In a convex $n$-gon with no three diagonals through one interior point, each crossing point of two diagonals is decided by four vertices (the two diagonals are the two \"crossing\" diagonals of that quadrilateral), and every four vertices give exactly one crossing. So there are $\\binom{n}{4}$ crossing points; for $n = 8$ that is $70$.\n\nEuler's formula. For a connected drawing in the plane with $V$ vertices, $E$ edges and $F$ faces (regions, counting the outer one),\n\n$$V - E + F = 2$$\n\nUse it to count the regions inside a convex hexagon cut by all its diagonals, assuming no three diagonals meet at a point. Vertices: $6$ corners plus $\\binom{6}{4} = 15$ crossings, $V = 21$. Edges: $6$ sides, plus the $9$ diagonals, each crossing point adds $2$ extra pieces (it splits two diagonals), so $E = 6 + 9 + 2 \\cdot 15 = 45$. Then $F = 2 - V + E = 26$, and removing the outer face leaves $25$ regions inside. In general the count is $\\binom{n}{4} + \\binom{n - 1}{2}$.\n\nHow to remember: \"each new line adds one more region than the number of lines it crosses\". The common slip is to forget the outer face when using Euler's formula, or to count it as an inside region.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many regions do $10$ lines in general position make in the plane?",
+     "answer": "56",
+     "hint": "$1 + n + \\binom{n}{2}$.",
+     "explain": "$1 + 10 + 45 = 56$."
+    },
+    {
+     "type": "check",
+     "q": "How many points of intersection do the diagonals of a convex octagon have inside it, if no three meet at a point?",
+     "answer": "70",
+     "hint": "Each crossing comes from $4$ vertices.",
+     "explain": "$\\binom{8}{4} = 70$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Helly's theorem: when pairs or triples are enough",
+   "body": "Sometimes you know that small groups of sets overlap and want to conclude that all of them do.\n\nOn a line. Suppose finitely many closed intervals $[a_{i}, b_{i}]$ are such that every two of them have a common point. Then all of them have a common point. Proof: let $a$ be the largest left end and $b$ the smallest right end, say $a = a_{j}$ and $b = b_{k}$. Intervals $j$ and $k$ overlap, so $a_{j} \\le b_{k}$, that is $a \\le b$. Every interval contains $[a, b]$, since its left end is at most $a$ and its right end at least $b$. So the point $a$ lies in all of them.\n\nIllustration: $[1, 6]$, $[3, 8]$, $[2, 5]$, $[4, 9]$ overlap in pairs; the largest left end is $4$ and the smallest right end is $5$, so all four contain $[4, 5]$.\n\nIn the plane: Helly's theorem. If finitely many convex sets in the plane are such that every three of them have a common point, then all of them have a common point. \"Three\" cannot be replaced by \"two\": three lines forming a triangle meet in pairs but have no common point. (In space the right number is four, and in dimension $d$ it is $d + 1$.)\n\nConvexity is essential. Two arcs of a circle can overlap in pairs without a common point when there are three of them covering the circle; arcs are not convex.\n\nA typical olympiad use: you show that any three of some convex regions (strips, discs, half-planes) share a point, and Helly gives a point common to all, which is then the centre of a disc you are looking for, or a point seeing all of a polygon.\n\nHow to remember: \"in dimension $d$, check groups of $d + 1$\". The common slip is applying Helly to sets that are not convex, or checking only pairs in the plane.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The intervals $[1, 6]$, $[3, 8]$, $[2, 5]$, $[4, 9]$ have a common part $[a, b]$. Find $a$.",
+     "answer": "4",
+     "hint": "Take the largest left end.",
+     "explain": "The largest left end is $4$ and the smallest right end is $5$, so the common part is $[4, 5]$ and $a = 4$."
+    },
+    {
+     "type": "mcq",
+     "q": "Finitely many convex sets in the plane. Which condition guarantees that all of them share a point?",
+     "choices": [
+      "Every two of them share a point",
+      "Every three of them share a point",
+      "Each one has area at least $1$",
+      "They are all discs of the same size"
+     ],
+     "answer": 1,
+     "explain": "That is Helly's theorem in the plane. Pairwise intersection is not enough: three lines forming a triangle meet in pairs but have no common point."
+    }
+   ]
+  },
+  {
+   "heading": "6. Lattice points: parity and Pick's theorem",
+   "body": "Points with integer coordinates are lattice points. Two tools handle most problems about them.\n\nParity classes. Each lattice point $(x, y)$ has a parity pattern: (even, even), (even, odd), (odd, even) or (odd, odd). There are $4$ patterns. If two lattice points have the same pattern, their midpoint $\\left(\\frac{x_{1} + x_{2}}{2}, \\frac{y_{1} + y_{2}}{2}\\right)$ is again a lattice point, because both sums are even. So among any $5$ lattice points, two have a lattice midpoint. In space there are $2^{3} = 8$ patterns, so $9$ lattice points are needed.\n\nA nice consequence: a strictly convex pentagon with lattice vertices always has a lattice point on it or inside it besides its vertices. Two vertices share a parity pattern, and their midpoint is a lattice point lying in the pentagon (convexity), different from all vertices.\n\nPick's theorem. For a polygon whose vertices are lattice points and whose sides do not cross, let $I$ be the number of lattice points strictly inside and $B$ the number on the boundary (vertices included). Then its area is\n\n$$A = I + \\frac{B}{2} - 1$$\n\nIllustration: the triangle with vertices $(0, 0)$, $(5, 0)$, $(2, 4)$ has area $\\frac{5 \\cdot 4}{2} = 10$. On its sides there are $\\gcd(5, 0) + \\gcd(3, 4) + \\gcd(2, 4) = 5 + 1 + 2 = 8$ boundary points (a segment from $(x_{1}, y_{1})$ to $(x_{2}, y_{2})$ has $\\gcd(|x_{2} - x_{1}|, |y_{2} - y_{1}|)$ lattice steps). Pick then predicts $I = 10 - 4 + 1 = 7$ interior points, and counting confirms it.\n\nPick's theorem also shows that the area of a lattice polygon is a multiple of $\\frac{1}{2}$, and that a lattice triangle with no lattice points other than its vertices has area exactly $\\frac{1}{2}$.\n\nHow to remember: \"inside counts fully, the boundary counts half, minus one\". The common slip is counting only the vertices as boundary points and forgetting lattice points in the middle of the sides.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A lattice polygon has $I = 7$ interior and $B = 8$ boundary lattice points. What is its area?",
+     "answer": "10",
+     "hint": "$A = I + \\frac{B}{2} - 1$.",
+     "explain": "$7 + 4 - 1 = 10$."
+    },
+    {
+     "type": "reveal",
+     "title": "Two of five lattice points",
+     "prompt": "Prove that among any five lattice points in the plane, two have a midpoint that is a lattice point.",
+     "steps": [
+      "Sort the points by the parities of their coordinates: $4$ possible patterns.",
+      "Five points, four patterns: two points share a pattern (pigeonhole).",
+      "For those two, $x_{1} + x_{2}$ and $y_{1} + y_{2}$ are both even.",
+      "So the midpoint has integer coordinates."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: colourings and the write-up",
+   "body": "Colouring problems ask: however the plane (or a board, or a set of points) is coloured with a few colours, must some configuration be monochromatic?\n\nTwo colours, distance $1$. Take an equilateral triangle of side $1$. Its three vertices get only two colours, so two of them share a colour, and they are at distance $1$. So any two-colouring of the plane has two points of the same colour at distance $1$. The same works for any distance $d$ with a triangle of side $d$.\n\nThree colours, distance $1$. Equilateral triangles are no longer enough, but a clever configuration works. Suppose some three-colouring had no two points at distance $1$ of the same colour. Take two unit equilateral triangles $ABC$ and $BCD$ sharing the side $BC$, so $AD = \\sqrt{3}$. Then $A$, $B$, $C$ use three different colours, and so do $B$, $C$, $D$; hence $A$ and $D$ have the same colour. So any two points at distance $\\sqrt{3}$ would share a colour. Now take an isosceles triangle with sides $\\sqrt{3}$, $\\sqrt{3}$, $1$: its two base vertices both share the colour of the apex, and they are at distance $1$. Contradiction. (The configuration of $7$ points this builds is called the Moser spindle.) It is known that some colouring with $7$ colours avoids monochromatic unit pairs, and since 2018 that $4$ colours never suffice; the exact answer, $5$, $6$ or $7$, is open.\n\nWrite-up advice for combinatorial geometry:\n1. Draw a picture, but argue from facts, not from the picture.\n2. State general-position assumptions and use them where they are needed.\n3. In pigeonhole proofs, say exactly what the pieces are and why each has small diameter, including what happens on shared boundaries.\n4. In case splits by the convex hull, make sure the cases are complete.\n\nLevel guide: dissection pigeonhole and region counting appear in junior and national olympiads; convex hull arguments and Helly at national and shortlist level; IMO combinatorial geometry problems (the windmill problem, IMO 2011 Problem 2, is a famous example) are often among the hardest on the paper, and even the easier ones usually combine an extremal or invariant idea with careful geometry.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the argument that every three-colouring of the plane has two points of the same colour at distance $1$, two unit equilateral triangles $ABC$ and $BCD$ show that $A$ and $D$ share a colour. What is the distance $AD$?",
+     "choices": [
+      "$1$",
+      "$\\sqrt{2}$",
+      "$\\sqrt{3}$",
+      "$2$"
+     ],
+     "answer": 2,
+     "explain": "$A$ and $D$ are the two far vertices of a rhombus made of two unit equilateral triangles; the long diagonal is twice the height $\\frac{\\sqrt{3}}{2}$, so $AD = \\sqrt{3}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using the side of a small square as its diameter instead of the diagonal.",
+  "Forgetting the convex-hull case where the hull is a triangle with points inside.",
+  "Forgetting the outer face, or counting it as an inner region, in Euler's formula.",
+  "Applying Helly's theorem in the plane with only pairwise intersections, or to non-convex sets.",
+  "In Pick's theorem, counting only the vertices as boundary points and missing lattice points along the sides.",
+  "Relying on a drawing for a general-position fact that the problem does not give."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Five points lie in a square of side $2$. Show that two of them are at distance at most $\\sqrt{2}$.",
+   "solution": "Cut the square into four squares of side $1$ by its two midlines. Five points in four squares: two share a small square (a point on a shared edge may be counted in either). The diameter of a unit square is its diagonal $\\sqrt{2}$, so those two points are within $\\sqrt{2}$.",
+   "steps": [
+    "Choose $4$ pieces: unit squares.",
+    "Pigeonhole: two points in one piece.",
+    "Diameter of a piece: $\\sqrt{2}$.",
+    "Conclude the distance is at most $\\sqrt{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many regions do $6$ lines in general position make in the plane?",
+   "solution": "Each new line crosses the previous ones in distinct points and adds one more region than the number of lines it crosses. So $R(6) = 1 + (1 + 2 + 3 + 4 + 5 + 6) = 22$. The formula $1 + n + \\binom{n}{2} = 1 + 6 + 15$ agrees.",
+   "steps": [
+    "Start with $1$ region.",
+    "The $k$-th line adds $k$ regions.",
+    "Sum: $1 + 21 = 22$.",
+    "Check with $1 + n + \\binom{n}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Ten points lie in an equilateral triangle of side $3$. Prove that two of them are at distance at most $1$.",
+   "solution": "Lines parallel to the sides through the points dividing each side into thirds cut the triangle into $9$ equilateral triangles of side $1$. With $10$ points, two lie in the same small triangle, whose diameter is its side $1$. So those two points are at distance at most $1$.",
+   "steps": [
+    "Divide each side into thirds.",
+    "Draw parallels: $9$ small triangles of side $1$.",
+    "Pigeonhole: two points share one.",
+    "The diameter of a small triangle is $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that among any five points in general position, four are the vertices of a convex quadrilateral.",
+   "solution": "If the convex hull has $4$ or $5$ vertices, take four of them. Otherwise the hull is a triangle $ABC$ containing $D$ and $E$. The line $DE$ avoids the vertices, so two of them, say $A$ and $B$, are on the same side of it. Also $D$ and $E$ lie on the same side of line $AB$, the side of $C$. If, say, $E$ were inside triangle $ABD$, the ray from $D$ through $E$ would leave that triangle through side $AB$, so $A$ and $B$ would be on opposite sides of line $DE$; similarly, $A$ inside triangle $BDE$ would put $D$ and $E$ on opposite sides of line $AB$. So none of the four points lies inside the triangle of the other three, and $A$, $B$, $E$, $D$ form a convex quadrilateral.",
+   "steps": [
+    "Case on the number of hull vertices.",
+    "$4$ or $5$: immediate.",
+    "Triangle hull: draw line $DE$.",
+    "Two vertices on one side of $DE$ give a convex quadrilateral with $D$, $E$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area of the triangle with vertices $(0, 0)$, $(5, 0)$, $(2, 4)$ and the number of lattice points strictly inside it.",
+   "solution": "The area is $\\frac{1}{2} \\cdot 5 \\cdot 4 = 10$. Boundary points: the sides contribute $\\gcd(5, 0) = 5$, $\\gcd(3, 4) = 1$ and $\\gcd(2, 4) = 2$ steps, so $B = 8$. Pick: $10 = I + 4 - 1$, so $I = 7$.",
+   "steps": [
+    "Area from base $5$ and height $4$.",
+    "Count boundary points with gcd of coordinate differences.",
+    "Apply $A = I + \\frac{B}{2} - 1$.",
+    "Solve $I = 7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Finitely many closed intervals on a line meet pairwise. Prove they have a common point.",
+   "solution": "Let $a$ be the largest left end, belonging to interval $J$, and $b$ the smallest right end, belonging to interval $K$. Since $J$ and $K$ meet, $a \\le b$. Every interval has left end at most $a$ and right end at least $b$, so it contains $[a, b]$, which is nonempty. The point $a$ is common to all.",
+   "steps": [
+    "Name $a = \\max$ of the left ends and $b = \\min$ of the right ends.",
+    "Use the overlap of the two intervals achieving them: $a \\le b$.",
+    "Each interval contains $[a, b]$.",
+    "So $a$ is a common point."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that a strictly convex pentagon whose vertices are lattice points contains a lattice point, inside or on its boundary, other than its vertices.",
+   "solution": "Five vertices, four parity patterns: two vertices $P$, $Q$ share a pattern, so their midpoint $M$ is a lattice point. By convexity $M$ lies in the pentagon (on a side if $P, Q$ are adjacent, inside if not). $M$ is not a vertex: it lies strictly between $P$ and $Q$, and in a strictly convex polygon no vertex lies on the segment joining two others.",
+   "steps": [
+    "Use the four parity patterns.",
+    "Pigeonhole: two vertices share one.",
+    "Their midpoint is a lattice point in the pentagon.",
+    "It is not a vertex, by strict convexity."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Count the regions into which the diagonals cut a convex hexagon, assuming no three diagonals meet at an interior point.",
+   "solution": "Interior crossing points: $\\binom{6}{4} = 15$, so $V = 6 + 15 = 21$. Edges: $6$ sides and $9$ diagonals, and each crossing splits two diagonals, adding $2$ edges, so $E = 15 + 30 = 45$. Euler: $F = 2 - 21 + 45 = 26$, including the outer face, so $25$ regions inside. (Formula check: $\\binom{6}{4} + \\binom{5}{2} = 15 + 10 = 25$.)",
+   "steps": [
+    "Count crossings: $\\binom{6}{4}$.",
+    "Count vertices $V = 21$.",
+    "Count edges $E = 45$.",
+    "Euler: $F = 26$.",
+    "Subtract the outer face: $25$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $n \\ge 3$ points in the plane, not all on one line, determine at least $n$ different lines.",
+   "solution": "Induction on $n$. For $n = 3$ the three points form a triangle: $3$ lines. Let $n \\ge 4$. By the Sylvester–Gallai theorem (unit on the extremal principle) some line $\\ell$ contains exactly two of the points, $A$ and $B$. Remove $A$. If the remaining $n - 1$ points all lie on a line $m$, then $A \\notin m$ and the lines $m$, $AP$ for each of the $n - 1$ other points $P$ are all different: $n$ lines. Otherwise, by induction, the remaining points determine at least $n - 1$ lines, none of them equal to $\\ell$ (which contains only $B$ among them). Adding $\\ell$ gives at least $n$.",
+   "steps": [
+    "Base case $n = 3$.",
+    "Use Sylvester–Gallai to find a line $\\ell$ through exactly two points $A$, $B$.",
+    "Remove $A$.",
+    "Case: the rest collinear; count the lines by hand.",
+    "Case: not collinear; induction plus the new line $\\ell$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Thirty-three points lie in a square of side $1$. Prove that three of them can be covered by a disc of radius $\\frac{1}{5}$.",
+   "solution": "Cut the square into $16$ squares of side $\\frac{1}{4}$. Since $33 > 2 \\cdot 16$, some small square contains at least $3$ points. The disc circumscribing that small square has radius half its diagonal, $\\frac{\\sqrt{2}}{8} \\approx 0.177 < 0.2$, so a disc of radius $\\frac{1}{5}$ with the same centre covers those three points.",
+   "steps": [
+    "Aim for $16$ pieces so that $33 > 2 \\cdot 16$.",
+    "Pieces: squares of side $\\frac{1}{4}$.",
+    "Some piece has at least $3$ points.",
+    "Circumradius of a piece: $\\frac{\\sqrt{2}}{8} < \\frac{1}{5}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many regions do $8$ lines in general position make?",
+   "a": "$1 + 8 + \\binom{8}{2} = 1 + 8 + 28 = 37$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Seventeen points lie in a unit square. Show two are within $\\frac{\\sqrt{2}}{4}$.",
+   "a": "Cut into $16$ squares of side $\\frac{1}{4}$; two points share one; its diagonal is $\\frac{\\sqrt{2}}{4}$.",
+   "hint": "Use a $4 \\times 4$ grid."
+  },
+  {
+   "level": "Foundation",
+   "q": "A lattice polygon has $4$ interior and $10$ boundary lattice points. Find its area.",
+   "a": "$4 + 5 - 1 = 8$."
+  },
+  {
+   "level": "Core",
+   "q": "How many interior crossing points do the diagonals of a convex $10$-gon have, if no three meet at a point?",
+   "a": "$\\binom{10}{4} = 210$.",
+   "hint": "Each crossing is fixed by $4$ vertices."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points in space must you take to be sure that two have a lattice midpoint?",
+   "a": "There are $2^{3} = 8$ parity patterns, so $9$ points suffice, and the $8$ points with coordinates in $\\{0, 1\\}$ show $8$ do not."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that any two-colouring of the plane contains two points of the same colour at distance exactly $5$.",
+   "a": "Take an equilateral triangle of side $5$. Its three vertices use at most two colours, so two share a colour, at distance $5$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove by adding lines one at a time that $n$ lines in general position make $1 + n + \\binom{n}{2}$ regions.",
+   "a": "With no lines there is $1$ region. The $k$-th line meets the other $k - 1$ lines in $k - 1$ distinct points, which split it into $k$ pieces (two rays and $k - 2$ segments); each piece divides one region into two, adding $k$ regions. Total $1 + \\sum_{k = 1}^{n} k = 1 + n + \\binom{n}{2}$.",
+   "hint": "How many pieces does the new line get cut into?"
+  },
+  {
+   "level": "Advanced",
+   "q": "Count the regions inside a convex heptagon cut by all its diagonals, with no three diagonals concurrent.",
+   "a": "$V = 7 + \\binom{7}{4} = 42$. The heptagon has $14$ diagonals, so $E = 7 + 14 + 2 \\cdot 35 = 91$. Euler: $F = 2 - 42 + 91 = 51$, so $50$ regions inside. Check: $\\binom{7}{4} + \\binom{6}{2} = 35 + 15 = 50$.",
+   "hint": "Use Euler's formula as in the hexagon example."
+  },
+  {
+   "level": "Advanced",
+   "q": "Seven points lie in a closed disc of radius $1$. Prove that two of them are at distance at most $1$.",
+   "a": "Cut the disc into $6$ sectors of angle $60^{\\circ}$ (a point on a cut, or the centre, goes into any sector containing it). Seven points, six sectors: two share a sector. A $60^{\\circ}$ sector of radius $1$ has diameter $1$: its two bounding radii and the chord joining their ends all have length $1$, and no two points of it are farther apart. So those two points are within distance $1$.",
+   "hint": "Sectors of $60^{\\circ}$ have diameter equal to the radius."
+  },
+  {
+   "level": "Advanced",
+   "q": "The intervals $[0, 4]$, $[2, 7]$, $[3, 5]$, $[1, 3]$ meet in pairs. Find a point common to all of them and explain why such a point must exist.",
+   "a": "By the one-dimensional Helly argument, the largest left end lies in every interval, because it is at most the smallest right end. Here the largest left end is $3$ and the smallest right end is also $3$, so $3$ is in all four intervals (and it is the only common point).",
+   "hint": "Compare the largest left end with the smallest right end."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every three-colouring of the plane has two points of the same colour at distance $1$.",
+   "a": "Suppose not. If $ABC$ and $BCD$ are unit equilateral triangles sharing $BC$, then $A$, $B$, $C$ have three different colours, and so do $B$, $C$, $D$; hence $A$ and $D$ share a colour, and $AD = \\sqrt{3}$. So any two points at distance $\\sqrt{3}$ share a colour. Take a triangle $PXY$ with $PX = PY = \\sqrt{3}$ and $XY = 1$: then $X$ and $Y$ both have $P$'s colour and are at distance $1$. Contradiction.",
+   "hint": "First show that points at distance $\\sqrt{3}$ must share a colour."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every strictly convex pentagon with lattice vertices has a lattice point strictly inside it.",
+   "a": "Among such pentagons with no interior lattice point (assume one exists), take one of smallest area; areas of lattice polygons are positive multiples of $\\frac{1}{2}$, so a smallest exists. Two vertices $P$, $Q$ share a parity pattern, so their midpoint $M$ is a lattice point. If $P$, $Q$ are not adjacent, $M$ is inside (on a diagonal, away from the boundary), a contradiction. If they are adjacent, replace $P$ by $M$: the pentagon with $M$ in place of $P$ is strictly convex, has lattice vertices, lies inside the old one (so also has no interior lattice point), and has smaller area. Contradiction with minimality.",
+   "hint": "Combine the parity argument with a smallest counterexample."
+  }
+ ]
+}

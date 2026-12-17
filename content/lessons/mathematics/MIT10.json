@@ -1,0 +1,352 @@
+{
+ "unit": "MIT10",
+ "title": "Combinatorial games",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Use the two rules for P-positions (every move leads to an N-position) and N-positions (some move leads to a P-position)",
+  "Find the pattern of losing positions in a subtraction game, such as multiples of $4$ when you may take $1$, $2$ or $3$",
+  "Decide a Nim position with the nim-sum $a_{1} \\oplus a_{2} \\oplus \\dots \\oplus a_{k}$ and find a winning move",
+  "Compute Grundy values with $\\operatorname{mex}$ and add games by XOR-ing their values",
+  "Win by mirroring the opponent or by pairing up moves",
+  "Use strategy stealing to show the first player has a winning strategy"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: proof by induction and by contradiction, binary notation for whole numbers, and patience with small cases.\n\nIn this unit a game means: two players move alternately; both know everything (no hidden cards); there is no luck (no dice); the game always ends after finitely many moves; and the player who cannot move loses. This last convention is called normal play. Most olympiad game problems fit this description, sometimes after a little translation.\n\nFor such games a basic theorem (usually credited to Zermelo) says that exactly one of the two players has a winning strategy: a rule telling them what to play in every situation that guarantees a win, whatever the opponent does. There is no \"it depends on luck\". The question \"who wins?\" always means \"who wins with perfect play on both sides?\", and a full answer names the winner and proves that their strategy works against every reply.\n\nA first illustration. There is a pile of $10$ stones and a move is to take $1$ or $2$ stones. Whoever takes the last stone wins (the next player cannot move). Facing $3$ stones you lose: whatever you take, the opponent takes the rest. Facing $6$ stones you also lose: you leave $5$ or $4$, and the opponent brings it back to $3$. In general the multiples of $3$ are losing positions for the player to move. With $10$ stones the first player takes $1$, leaving $9$, and then always answers the opponent's $k$ with $3 - k$. The first player wins.\n\nHow this fits: the extremal principle of the previous unit and the invariants before it are the main tools inside game proofs. A strategy is usually proved correct by showing that some invariant (\"the pile is a multiple of $3$ after my move\") is kept.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A pile has $10$ stones; a move takes $1$ or $2$ stones and whoever takes the last stone wins. How many stones should the first player take?",
+     "answer": "1",
+     "hint": "Leave a multiple of $3$.",
+     "explain": "Taking $1$ leaves $9$, a multiple of $3$. After that the first player always restores a multiple of $3$ by answering $k$ with $3 - k$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Losing and winning positions",
+   "body": "Label every position of the game with a letter. A P-position is one where the Previous player (the one who just moved there) wins: the player about to move loses with best play. An N-position is one where the Next player (the one about to move) wins.\n\nTwo rules, which follow straight from the definitions, decide every label:\n1. A position with no moves is P (the player to move has lost).\n2. A position is N if at least one move leads to a P-position; it is P if every move leads to an N-position.\n\nWhy? If some move reaches a P-position, the player to move takes it and becomes the \"previous player\" of a P-position, so they win. If every move reaches an N-position, whatever they do hands the opponent a winning position.\n\nSince the game is finite, you can fill in the labels from the end backwards. This is backward induction. Try it on the subtraction game where a move takes $1$, $3$ or $4$ stones. Position $0$ is P. $1$ is N (take $1$ to reach $0$). $2$ is P: the only move is to $1$, which is N. $3$ and $4$ are N (reach $0$ by taking $3$ or $4$). $5$ is N (take $3$, reach $2$). $6$ is N (take $4$, reach $2$). $7$ is P: its moves reach $6$, $4$, $3$, all N. Continuing, the P-positions are $0, 2, 7, 9, 14, 16, 21, 23, \\dots$: exactly the numbers leaving remainder $0$ or $2$ when divided by $7$.\n\nTo prove such a pattern, check the two rules for the claimed sets: from a claimed P-position every move lands on a claimed N-position, and from a claimed N-position some move lands on a claimed P-position. That is an induction on the number of stones.\n\nHow to remember: \"P = all roads lead to N; N = some road leads to P\". The common slip is to call a position N just because one move from it reaches an N-position; that says nothing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the game where a move takes $1$, $3$ or $4$ stones (last stone wins), what is the smallest positive pile size from which the first player loses?",
+     "answer": "2",
+     "hint": "From $1$ you can move to $0$. What about $2$?",
+     "explain": "From $2$ the only move takes $1$ and leaves $1$, an N-position, so $2$ is a P-position."
+    },
+    {
+     "type": "reveal",
+     "title": "Labelling the 1-3-4 game",
+     "prompt": "Label the positions $0$ to $9$ of the subtraction game with moves $\\{1, 3, 4\\}$.",
+     "steps": [
+      "$0$ is P (no moves). $1$ is N ($1 \\to 0$).",
+      "$2$ is P (only move $2 \\to 1$, an N-position). $3$, $4$ are N (move to $0$).",
+      "$5 \\to 2$ and $6 \\to 2$, so $5$ and $6$ are N.",
+      "$7$ moves to $6, 4, 3$, all N, so $7$ is P.",
+      "$8 \\to 7$ makes $8$ N; $9$ moves to $8, 6, 5$, all N, so $9$ is P. The pattern repeats with period $7$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Nim and the nim-sum",
+   "body": "Nim is played with several piles. A move takes any positive number of stones from one pile. Whoever takes the last stone wins. With piles $3, 5, 6$, who wins?\n\nThe answer uses binary. The nim-sum $a \\oplus b$ of two numbers is their binary addition without carrying: write both in binary and in each column put $1$ if exactly one of them has a $1$ there (this is the XOR operation). For example $3 = 011_{2}$, $5 = 101_{2}$, so $3 \\oplus 5 = 110_{2} = 6$, and $6 \\oplus 6 = 0$.\n\nBouton's theorem: a Nim position with piles $a_{1}, \\dots, a_{k}$ is a P-position exactly when\n\n$$a_{1} \\oplus a_{2} \\oplus \\dots \\oplus a_{k} = 0$$\n\nSo $3, 5, 6$ is a P-position: the second player wins.\n\nWhy it works, using the two rules. First, from a position with nim-sum $0$ every move gives nonzero nim-sum: changing one pile changes at least one of its binary digits, and that column's parity flips. Second, from nonzero nim-sum $s$ there is a move to $0$: look at the leftmost $1$ of $s$ in binary. Some pile $a$ has a $1$ in that column. Then $a \\oplus s < a$ (that digit drops from $1$ to $0$, and only lower digits change), so we may reduce pile $a$ to $a \\oplus s$, and the new nim-sum is $s \\oplus s = 0$. The final position, all piles empty, has nim-sum $0$, matching rule 1.\n\nIllustration: piles $3, 4, 5$. Nim-sum $3 \\oplus 4 \\oplus 5 = 2 = 010_{2}$. The leftmost $1$ is in the twos column; only $3 = 011_{2}$ has a $1$ there. Reduce $3$ to $3 \\oplus 2 = 1$: the piles $1, 4, 5$ have nim-sum $0$.\n\nHow to remember: \"XOR to zero and you are safe\". The common slip is adding in binary with carries, which is ordinary addition and means nothing here.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute the nim-sum $3 \\oplus 5 \\oplus 6$.",
+     "answer": "0",
+     "hint": "$011 \\oplus 101 = 110$.",
+     "explain": "$3 \\oplus 5 = 6$ and $6 \\oplus 6 = 0$, so the position is a P-position: the second player wins."
+    },
+    {
+     "type": "mcq",
+     "q": "Nim piles are $3, 4, 5$. Which move wins?",
+     "choices": [
+      "Take $3$ stones from the pile of $5$",
+      "Take $2$ stones from the pile of $3$",
+      "Take $1$ stone from the pile of $4$",
+      "Take all $4$ stones from the pile of $4$"
+     ],
+     "answer": 1,
+     "explain": "The nim-sum is $2$. Reducing $3$ to $1$ gives $1 \\oplus 4 \\oplus 5 = 0$. The other moves give $3 \\oplus 4 \\oplus 2 = 5$, $3 \\oplus 3 \\oplus 5 = 5$ and $3 \\oplus 0 \\oplus 5 = 6$, all nonzero."
+    }
+   ]
+  },
+  {
+   "heading": "4. Sprague-Grundy values: adding games",
+   "body": "Many games are sums: several independent games are played side by side, and a move is a move in exactly one of them. Nim is the sum of one-pile games. The Sprague-Grundy theory says every such game behaves like a Nim pile of a certain size, its Grundy value.\n\nThe tool is the minimum excludant: $\\operatorname{mex}$ of a finite set of nonnegative integers is the smallest nonnegative integer not in the set. So $\\operatorname{mex}\\{0, 1, 3\\} = 2$ and $\\operatorname{mex}\\{1, 2\\} = 0$.\n\nThe Grundy value $g$ of a position is defined from the end backwards: a position with no moves has $g = 0$, and otherwise\n\n$$g(\\text{position}) = \\operatorname{mex}\\{\\, g(\\text{positions reachable in one move}) \\,\\}$$\n\nA position is P exactly when $g = 0$. A one-pile Nim game with $n$ stones has $g = n$. The key theorem: the Grundy value of a sum of games is the nim-sum of their Grundy values.\n\nWhy is that plausible? A position with value $g$ can move to positions of every value $0, 1, \\dots, g - 1$ (that is what mex means), exactly like a Nim pile of size $g$. It may also move to some larger values, but those moves can be reversed by the opponent, so they never help. So the game \"is\" a Nim pile of size $g$, and Bouton's theorem does the rest.\n\nIllustration with the $\\{1, 3, 4\\}$ game. Its Grundy values for $n = 0, 1, 2, \\dots, 7$ are $0, 1, 0, 1, 2, 3, 2, 0$, and then they repeat with period $7$. Three piles of sizes $10$, $11$, $12$ have values $1$, $2$, $3$, and $1 \\oplus 2 \\oplus 3 = 0$. So this sum is a P-position, although no single pile is.\n\nHow to remember: \"mex for one game, XOR for a sum\". The common slip is to add the P/N labels instead: two N-positions can add up to a P-position (as $1 \\oplus 1 = 0$ shows), so labels alone are not enough for sums.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\operatorname{mex}\\{0, 1, 3, 4\\}$.",
+     "answer": "2",
+     "hint": "The smallest nonnegative integer that is missing.",
+     "explain": "$0$ and $1$ are present, $2$ is missing, so the mex is $2$."
+    },
+    {
+     "type": "reveal",
+     "title": "A sum of 1-3-4 games",
+     "prompt": "Three piles of $10$, $11$ and $12$ stones; a move takes $1$, $3$ or $4$ stones from one pile. Who wins?",
+     "steps": [
+      "Grundy values of the one-pile game repeat with period $7$: $0, 1, 0, 1, 2, 3, 2$.",
+      "$10 = 7 + 3$, so $g(10) = 1$; $g(11) = g(4) = 2$; $g(12) = g(5) = 3$.",
+      "The sum has value $1 \\oplus 2 \\oplus 3 = 0$.",
+      "Value $0$ means a P-position: the second player wins, by always restoring nim-sum $0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Symmetry and pairing strategies",
+   "body": "Sometimes you can win without computing anything, by copying the opponent.\n\nSymmetry. Suppose the first player can make one move after which the position is symmetric, and from then on every move of the opponent has a mirror image that is still legal. Then the first player copies (mirrors) every move. Whenever the opponent can move, the mirror move is available, so the first player is never the one stuck; since the game is finite, the opponent eventually is.\n\nExample: a row of $n$ cells; a move removes one cell, or two adjacent cells. The player who cannot move loses. The first player removes the middle cell (if $n$ is odd) or the middle two cells (if $n$ is even). Two equal rows remain, separated by the gap. From now on, whatever the opponent removes in one row, the first player removes the matching cells in the other row. The first player wins for every $n \\ge 1$.\n\nThe delicate point is that the mirror move must be legal. It fails if a move can interact with its own mirror image, for example a move that touches the centre. That is why the first player uses the first move to occupy or destroy the centre.\n\nPairing. Split the possible moves into pairs so that whenever the opponent uses one member of a pair, you answer with the other. Example: an even number of coins lies in a row, and players alternately take a coin from either end; each wants the larger total. Colour the coins alternately black and white. The first player can take all the black coins, or all the white ones: if the ends show one black and one white coin, taking the chosen colour leaves the opponent two ends of the other colour. So the first player chooses the colour with the larger total and gets at least half of all the money. For the row $3, 9, 1, 2, 8, 4$ the second, fourth and sixth coins give $9 + 2 + 4 = 15$, against $12$ for the others.\n\nHow to remember: \"copy and you can never run out of moves\". The common slip is forgetting to check that the copied move is always legal.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the row-of-cells game (remove one cell or two adjacent cells), what is a good first move for $n = 10$ cells?",
+     "choices": [
+      "Remove one cell at an end",
+      "Remove the two middle cells, cells $5$ and $6$",
+      "Remove cell $5$ only",
+      "There is none: the second player wins"
+     ],
+     "answer": 1,
+     "explain": "Removing cells $5$ and $6$ leaves two rows of $4$; then the first player mirrors. Removing only cell $5$ leaves rows of $4$ and $5$, which are not equal, so mirroring is impossible."
+    },
+    {
+     "type": "check",
+     "q": "Six coins lie in a row: $3, 9, 1, 2, 8, 4$. Using the colouring strategy, how much can the first player guarantee?",
+     "answer": "15",
+     "hint": "Compare the totals of the coins in odd and in even positions.",
+     "explain": "Odd positions: $3 + 1 + 8 = 12$; even positions: $9 + 2 + 4 = 15$. The first player takes all even-position coins and gets $15$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Strategy stealing",
+   "body": "Sometimes you can prove that the first player wins without having any idea how. The argument is called strategy stealing.\n\nThe pattern: suppose, for contradiction, that the second player has a winning strategy. The first player makes some harmless move and then pretends to be the second player, following the second player's supposed winning strategy. If that strategy ever asks for the move already made, the first player makes another harmless move instead. The extra move never hurts. So the first player wins, contradicting the assumption. Since one of the players must have a winning strategy (Zermelo), it belongs to the first player.\n\nExample: Chomp. A rectangular chocolate bar of $m \\times n$ squares, not $1 \\times 1$, has a poisoned square at the bottom-left corner. A move chooses a remaining square and eats it together with every square above it and to its right. Whoever eats the poisoned square loses. Claim: the first player wins.\n\nProof: suppose the second player wins. Let the first player eat only the top-right square. The second player has a winning reply, eating some square $X$ and everything above and to the right of it. But that square-set includes the top-right corner anyway, so the first player could have eaten $X$ as the very first move and reached the same position, now with the second player to move. The first player would then be the one in the winning seat, a contradiction.\n\nThe argument says nothing about which first move wins. For a $2 \\times n$ bar, it happens to be eating the single top-right square, leaving rows of lengths $n$ and $n - 1$; you can check that the positions \"rows of $a$ and $a - 1$\" are exactly the P-positions. For larger bars nobody knows a general rule.\n\nThe same idea shows that in any game like tic-tac-toe on any board (first to complete a line wins), the second player cannot have a winning strategy: an extra mark never hurts.\n\nHow to remember: \"an extra move never hurts, so the first player can steal\". The common slip is using strategy stealing in a game where an extra move can hurt, such as a game where having to move is a disadvantage.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which fact is essential for a strategy-stealing argument?",
+     "choices": [
+      "The game board is symmetric",
+      "An extra move can never hurt the player who makes it",
+      "The game has a computable P-position pattern",
+      "The number of moves is even"
+     ],
+     "answer": 1,
+     "explain": "The stealing player makes an unrequested move and then follows the stolen strategy; this only works if that extra move cannot harm them."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Olympiad game problems come in a few kinds, and each has its own method.\n\nWho wins? Compute small cases by backward induction, guess the P-positions, and prove the guess by checking the two rules. Write the final strategy as an invariant: \"after each of my moves the position is in the set $\\mathcal{P}$\".\n\nSums of games. If the game splits into independent parts, compute Grundy values and XOR them. Even if the problem does not mention Nim, look for piles in disguise: coins on a strip where each moves left is often Nim on the gaps.\n\nScore games. One player wants to maximise a quantity and the other to minimise it. You must prove two things: a strategy for the first player guaranteeing at least $V$, and a strategy for the second player keeping it at most $V$. Pairing and colouring strategies are the usual tools.\n\nExistence questions. If the problem asks only who wins, strategy stealing or symmetry may answer it without any computation.\n\nA useful checklist when writing up:\n1. State who wins.\n2. Describe the strategy completely, for every reply of the opponent.\n3. Prove the strategy is always legal and ends in a win (the game is finite).\n4. For score games, give both strategies.\n\nLevel guide: subtraction games and Nim are national olympiad material. Grundy values and sums appear in harder national problems and in shortlists. At IMO level, games usually hide inside a combinatorics problem, and the work is to find the right invariant or pairing; the game theory itself is then quick.\n\nPractice tip: before proving anything, play the game against yourself on small cases for ten minutes. The pattern of P-positions usually becomes obvious, and the pattern tells you which invariant to prove.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Nim piles are $6, 10, 13, 15$. How many different winning moves does the first player have?",
+     "answer": "3",
+     "hint": "Find the nim-sum $s$, then count piles $a$ with $a \\oplus s < a$.",
+     "explain": "$s = 6 \\oplus 10 \\oplus 13 \\oplus 15 = 14 = 1110_{2}$. The piles with a $1$ in the eights column are $10$, $13$, $15$, and each can be reduced to $a \\oplus 14$ (to $4$, $3$, $1$). So there are $3$ winning moves."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling a position winning because one move leads to a winning position; it needs a move to a losing position.",
+  "Adding in binary with carries instead of using the nim-sum (XOR).",
+  "Combining games by adding win/lose labels instead of XOR-ing Grundy values.",
+  "Mirroring a move whose mirror image is illegal, usually a move through the centre.",
+  "Using strategy stealing in a game where an extra move can hurt.",
+  "In a score game, proving only one side: the guarantee for one player without the matching strategy for the other."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A pile has $27$ stones. A move takes $1$, $2$, $3$ or $4$ stones, and whoever takes the last stone wins. Who wins, and how?",
+   "solution": "The P-positions are the multiples of $5$: from a multiple of $5$ every move reaches a non-multiple, and from $5q + r$ with $1 \\le r \\le 4$ taking $r$ reaches a multiple. Since $27 = 25 + 2$, the first player takes $2$, leaving $25$, and afterwards answers each take of $k$ with $5 - k$. The first player wins.",
+   "steps": [
+    "Find small P-positions: $0, 5, 10, \\dots$",
+    "Check the two rules for the multiples of $5$.",
+    "$27$ is not a multiple of $5$: it is an N-position.",
+    "Take $2$ to reach $25$; then answer $k$ with $5 - k$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Nim with piles $1, 2, 3$. Who wins?",
+   "solution": "$1 \\oplus 2 = 3$ and $3 \\oplus 3 = 0$, so it is a P-position and the second player wins. The second player always moves back to nim-sum $0$. For instance, if the first player empties the pile of $3$, the piles $1, 2$ remain with nim-sum $3$, and the second player takes $1$ stone from the pile of $2$, leaving $1, 1$ with nim-sum $0$.",
+   "steps": [
+    "Write $1 = 01_{2}$, $2 = 10_{2}$, $3 = 11_{2}$.",
+    "Nim-sum: $0$.",
+    "Second player wins.",
+    "Strategy: always move back to nim-sum $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In the subtraction game with moves $\\{1, 3, 4\\}$, who wins from a pile of $30$?",
+   "solution": "The P-positions are the numbers with remainder $0$ or $2$ modulo $7$. Check the rules: from remainder $0$ or $2$, taking $1$, $3$ or $4$ gives remainder in $\\{6, 4, 3\\}$ or $\\{1, 6, 5\\}$, never $0$ or $2$; from remainders $1, 3, 4, 5, 6$ the moves take $1, 3, 4, 3, 4$ respectively to reach remainder $0$ or $2$. Since $30 = 28 + 2$, it is a P-position: the second player wins.",
+   "steps": [
+    "Compute labels for $0$ to $9$.",
+    "Guess: P iff $n \\bmod 7 \\in \\{0, 2\\}$.",
+    "Verify rule P: no move from a P-remainder reaches a P-remainder.",
+    "Verify rule N: each other remainder has a move to a P-remainder.",
+    "$30 \\bmod 7 = 2$: second player wins."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Nim with piles $3, 4, 5$. Find all winning moves.",
+   "solution": "The nim-sum is $3 \\oplus 4 \\oplus 5 = 2 = 010_{2}$. A pile $a$ gives a winning move exactly when $a \\oplus 2 < a$, that is when $a$ has a $1$ in the twos column. Only $3 = 011_{2}$ does. So the unique winning move is to reduce the pile of $3$ to $3 \\oplus 2 = 1$, taking $2$ stones.",
+   "steps": [
+    "Compute $s = 2$.",
+    "A winning move changes pile $a$ to $a \\oplus s$, needing $a \\oplus s < a$.",
+    "Only the pile $3$ has the twos bit set.",
+    "Move: $3 \\to 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Six coins in a row are worth $3, 9, 1, 2, 8, 4$. Players alternately take a coin from either end. Show the first player can collect at least $15$.",
+   "solution": "Number the positions $1$ to $6$. At the start the ends are positions $1$ (odd) and $6$ (even). The first player takes the even end. Then both ends are at odd positions, so the second player must take an odd coin, which exposes an even coin at that end; the first player takes it, and so on. The first player collects positions $2$, $4$, $6$: $9 + 2 + 4 = 15$.",
+   "steps": [
+    "Colour positions by parity.",
+    "Even-position total $15$, odd-position total $12$.",
+    "Take an even end; the opponent then faces two odd ends.",
+    "Repeat: the first player always takes an even coin."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Three piles of $4$, $5$ and $7$ stones; a move takes $1$ or $2$ stones from one pile; last stone wins. Find a winning move.",
+   "solution": "For one pile the Grundy value is $n \\bmod 3$: $g(n) = \\operatorname{mex}\\{g(n - 1), g(n - 2)\\}$ gives $0, 1, 2, 0, 1, 2, \\dots$ So the values are $1$, $2$, $1$ and the total is $1 \\oplus 2 \\oplus 1 = 2$, an N-position. We need a pile whose value can become $g \\oplus 2$: the pile of $5$ has value $2$, and $2 \\oplus 2 = 0$. Taking $2$ from it leaves $3$, value $0$, and the total becomes $1 \\oplus 0 \\oplus 1 = 0$.",
+   "steps": [
+    "Grundy values of one pile: $n \\bmod 3$.",
+    "Values $1, 2, 1$.",
+    "Total $2 \\ne 0$: first player wins.",
+    "Change the value-$2$ pile to value $0$: $5 \\to 3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A row has $n \\ge 1$ cells. A move removes one cell or two adjacent cells (cells are never re-joined across a gap). The player who cannot move loses. Show the first player wins.",
+   "solution": "If $n$ is odd, the first player removes the middle cell; if $n$ is even, the two middle cells. Two equal rows of $\\frac{n - 1}{2}$ or $\\frac{n - 2}{2}$ cells remain. Afterwards, whatever cells the opponent removes in one row, the first player removes the mirror cells in the other row. The mirror cells are still present and still adjacent, so the reply is legal. The first player always has a move, so the opponent is the one who eventually cannot move.",
+   "steps": [
+    "Use the first move to split into two equal rows.",
+    "Describe the mirror reply.",
+    "Check legality: the rows never interact.",
+    "The game is finite, so the opponent gets stuck first."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A $2 \\times n$ Chomp bar ($n \\ge 2$) has the poisoned square at the bottom-left. Show that eating the single top-right square is a winning first move.",
+   "solution": "Call a position with bottom row $a$ and top row $b \\le a$ by $(a, b)$; the position $(1, 0)$, only the poison, is lost for the player to move. Claim: the positions $(a, a - 1)$ are P. From $(a, a - 1)$ with $a \\ge 2$, a move gives either $(a, c)$ with $c < a - 1$, answered by eating the bottom row down to $(c + 1, c)$, or $(c, \\min(a - 1, c))$ with $c < a$, which is $(c, c)$, answered by eating the top-right square to $(c, c - 1)$. Every move is answered by a move back to the set. So $(n, n - 1)$ is P and eating the top-right square wins.",
+   "steps": [
+    "Describe positions by the two row lengths.",
+    "Claim the positions $(a, a - 1)$ are P.",
+    "A move in the top row is answered in the bottom row.",
+    "A move in the bottom row leaves a square and is answered in the top row.",
+    "So the first player moves to $(n, n - 1)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Three piles of $10$, $11$ and $12$ stones; a move takes $1$, $3$ or $4$ stones from one pile. Who wins? Answer the same question for piles of $10$, $11$ and $13$.",
+   "solution": "The one-pile Grundy values repeat with period $7$ as $0, 1, 0, 1, 2, 3, 2$. So $g(10) = 1$, $g(11) = 2$, $g(12) = 3$, $g(13) = 2$. First sum: $1 \\oplus 2 \\oplus 3 = 0$, the second player wins. Second sum: $1 \\oplus 2 \\oplus 2 = 1$, the first player wins; for example change the pile of $10$ (value $1$) to value $0$ by taking $1$ stone to leave $9$, whose value is $0$.",
+   "steps": [
+    "Compute one-pile Grundy values by mex.",
+    "Notice period $7$.",
+    "Look up $g(10), g(11), g(12), g(13)$.",
+    "XOR the values.",
+    "For the second position find a move to total $0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Two players alternately name divisors of $72$. Naming $d$ forbids $d$ and all its multiples for the rest of the game. Whoever names $1$ loses. Prove that the first player has a winning strategy.",
+   "solution": "The game is finite and cannot end in a draw, so someone has a winning strategy. Suppose it is the second player. Let the first player name $72$, which forbids only $72$. The second player has a winning reply $d$. Naming $d$ forbids all multiples of $d$, including $72$. So if the first player had named $d$ at the very start, the position after that move would be exactly the same, with the second player to move. The first player would then be the one following a winning strategy, a contradiction. (A computer search shows a winning first move is $12$.)",
+   "steps": [
+    "Note the game is finite with no draws.",
+    "Assume the second player wins.",
+    "First player names $72$: it is contained in every later forbidden set.",
+    "The supposed winning reply $d$ could have been the first move.",
+    "Contradiction: the first player wins."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "A pile has $50$ stones; a move takes $1$ to $5$ stones; last stone wins. Who wins and what is the first move?",
+   "a": "The P-positions are multiples of $6$. Since $50 = 48 + 2$, the first player takes $2$ and then answers $k$ with $6 - k$.",
+   "hint": "Look for the period $1 + 5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Nim with piles $1, 4, 5$. Who wins?",
+   "a": "$1 \\oplus 4 = 5$ and $5 \\oplus 5 = 0$: a P-position, the second player wins."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $\\operatorname{mex}\\{0, 2, 3\\}$ and $\\operatorname{mex}\\{1, 2, 3\\}$.",
+   "a": "$1$ and $0$."
+  },
+  {
+   "level": "Core",
+   "q": "Nim with piles $2, 5, 6$. Find every winning move.",
+   "a": "$2 \\oplus 5 \\oplus 6 = 1$. Only a pile with its last binary digit $1$ works: $5$. Reduce $5$ to $5 \\oplus 1 = 4$. Check $2 \\oplus 4 \\oplus 6 = 0$. One winning move: take $1$ from the pile of $5$.",
+   "hint": "Find the nim-sum and look at its leftmost $1$."
+  },
+  {
+   "level": "Core",
+   "q": "In the subtraction game with moves $\\{2, 3\\}$ (a pile with $0$ or $1$ stone has no move), find the P-positions and decide a pile of $17$.",
+   "a": "Labels from $0$: P, P, N, N, N, P, P, N, N, N, ... so P-positions are $n \\equiv 0, 1 \\pmod{5}$. $17 \\equiv 2$: N. Taking $2$ leaves $15$, a P-position, so that is the winning move (taking $3$ leaves $14$, an N-position).",
+   "hint": "Label $0$ to $9$ by hand."
+  },
+  {
+   "level": "Core",
+   "q": "Three piles of $5$, $6$, $7$; a move takes $1$, $2$ or $3$ stones from one pile. Who wins?",
+   "a": "One-pile Grundy value is $n \\bmod 4$: $1, 2, 3$. Total $1 \\oplus 2 \\oplus 3 = 0$: the second player wins.",
+   "hint": "Compute $g(n) = \\operatorname{mex}\\{g(n - 1), g(n - 2), g(n - 3)\\}$."
+  },
+  {
+   "level": "Core",
+   "q": "Explain why two N-positions can add up to a P-position. Give an example with Nim.",
+   "a": "Nim piles $3$ and $3$: each alone is an N-position (value $3$), but together the value is $3 \\oplus 3 = 0$, a P-position. Labels do not add; Grundy values XOR."
+  },
+  {
+   "level": "Advanced",
+   "q": "Piles of $7$, $9$ and $13$; a move takes $1$ or $4$ stones from one pile. Find a winning move.",
+   "a": "One-pile Grundy values repeat with period $5$: $0, 1, 0, 1, 2$. So $g(7) = 0$, $g(9) = 2$, $g(13) = 1$, total $3$. The pile of $9$ (value $2$) must become value $2 \\oplus 3 = 1$: taking $1$ leaves $8$ with value $1$. New total $0 \\oplus 1 \\oplus 1 = 0$.",
+   "hint": "Compute Grundy values for $n = 0, \\dots, 9$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A coin game: an even number of coins in a row, players take from either end. Must the first player ever do worse than the second?",
+   "a": "No. By the colouring strategy the first player can take all odd-position coins or all even-position coins, choosing the larger total, which is at least half of everything."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that in any game like tic-tac-toe on an $m \\times n$ board, where the first to complete a line of $k$ marks wins (draws allowed), the second player has no winning strategy.",
+   "a": "Suppose the second player had one. The first player places an arbitrary mark and then follows that strategy as if they were second, ignoring the extra mark; if the strategy asks for the cell of the extra mark, they place another arbitrary mark. An extra mark never hurts, so the first player would win, while the second player's strategy also wins: impossible. So the second player cannot force a win; the first player wins or forces a draw.",
+   "hint": "Strategy stealing; an extra mark never hurts."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Nim piles are $6, 10, 13, 15$. List every winning move.",
+   "a": "$s = 14 = 1110_{2}$. Piles with the eights bit set: $10$, $13$, $15$. Moves: $10 \\to 4$, $13 \\to 3$, $15 \\to 1$. Each leaves nim-sum $0$; for example $6 \\oplus 4 \\oplus 13 \\oplus 15 = 0$.",
+   "hint": "A pile $a$ works when $a \\oplus s < a$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Divisor game on $N = 30$: players alternately name divisors of $30$; naming $d$ forbids all multiples of $d$; whoever names $1$ loses. Prove the first player wins and find a winning first move.",
+   "a": "Strategy stealing as in the lesson proves the first player wins. Here a winning first move is $30$ itself. Write the primes as $p, q, r$ (in some order $2, 3, 5$). After $30$ is gone, answer the opponent's $d$ with $\\frac{30}{d}$. If the opponent names a prime $p$ (forbidding $p$, $pq$, $pr$), answer $qr$; if they name $qr$, answer $p$. Either way the divisors left are exactly $1$, $q$, $r$, with the opponent to move: they name $q$ or $r$, the first player names the other, and the opponent must name $1$. (A computer search confirms that $30$ is the only winning first move.)",
+   "hint": "Steal, then try naming $30$."
+  }
+ ]
+}

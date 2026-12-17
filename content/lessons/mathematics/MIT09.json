@@ -1,0 +1,370 @@
+{
+ "unit": "MIT09",
+ "title": "Extremal principle",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Explain why a finite nonempty set of real numbers has a largest and a smallest element, and why every nonempty set of positive integers has a smallest element",
+  "Prove that an equation such as $x^{2} + y^{2} = 3z^{2}$ has no positive integer solutions by infinite descent",
+  "Use a longest path to show that a graph with every degree at least $d$ has a path with $d + 1$ vertices",
+  "Use a closest pair, a smallest triangle or a shortest total length to settle a geometry or matching problem",
+  "Solve equations like $x^{2} + y^{2} + 1 = kxy$ by jumping from a minimal solution to a smaller one"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: proof by contradiction, proof by induction, basic graph words (vertex, edge, degree, path, cycle), congruences modulo a prime, and the idea of a quadratic's two roots from Vieta's formulas ($r_{1} + r_{2} = -\\frac{b}{a}$, $r_{1}r_{2} = \\frac{c}{a}$).\n\nThe extremal principle is one sentence: when you are stuck, look at the object that is largest or smallest in some sense. The largest number, the closest pair of points, the longest path, the smallest counterexample. An extreme object has extra properties for free. If $M$ is the largest number in a set, then every other number is at most $M$; that single fact is often exactly what a proof needs.\n\nA first illustration. Five players play a round-robin tournament: each pair plays once and there are no draws. That is $\\binom{5}{2} = 10$ games and $10$ wins in total. Look at the player with the most wins. The average number of wins is $\\frac{10}{5} = 2$, and the maximum is at least the average, so someone has at least $2$ wins. And $2$ can really be the maximum: seat the players in a circle and let each beat the next two players clockwise. Here the extreme object (the top player) gave a guaranteed bound.\n\nThe one thing you must always check: does the extreme object exist? A finite nonempty set of real numbers always has a maximum and a minimum. A nonempty set of positive integers always has a minimum (this is called the well-ordering principle). But the set of positive reals has no smallest element, and the set of all integers has no largest. Using an extreme that does not exist is the classic error of this unit.\n\nHow this fits: the previous unit used invariants and monovariants (quantities that never change, or always move one way). The extremal principle is their twin: instead of following a process, you freeze the picture at its most extreme point.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Five players play a round-robin tournament with no draws. What is the smallest possible value of the largest number of wins any player has?",
+     "answer": "2",
+     "hint": "There are $10$ wins in total, shared among $5$ players.",
+     "explain": "The maximum is at least the average $\\frac{10}{5} = 2$, and the circle arrangement (each beats the next two) gives everyone exactly $2$ wins, so $2$ is achieved."
+    }
+   ]
+  },
+  {
+   "heading": "2. Minimal counterexamples and infinite descent",
+   "body": "The most common form of the extremal principle is the minimal counterexample. Suppose you want to prove a statement about all positive integers. Assume it fails. Then the set of positive integers where it fails is nonempty, so it has a smallest element $n$. Now use the fact that everything smaller than $n$ works to show that $n$ works too, or to build a smaller failure. Either way you reach a contradiction.\n\nA quick example: every integer $n \\ge 2$ has a prime factor. Look at the smallest divisor $d$ of $n$ with $d \\ge 2$ (it exists, because $n$ itself is such a divisor). If $d$ were not prime, it would have a divisor $e$ with $1 < e < d$, and $e$ would also divide $n$, contradicting the minimality of $d$. So $d$ is prime.\n\nInfinite descent is the same idea for equations. To show that $x^{2} + y^{2} = 3z^{2}$ has no solution in positive integers, suppose there is one, and choose the one with the smallest $z$. Squares modulo $3$ are only $0$ or $1$, so $x^{2} + y^{2} \\equiv 0 \\pmod{3}$ forces $x^{2} \\equiv y^{2} \\equiv 0$, that is $3 \\mid x$ and $3 \\mid y$. Write $x = 3a$, $y = 3b$. Then $9a^{2} + 9b^{2} = 3z^{2}$, so $z^{2} = 3(a^{2} + b^{2})$ and $3 \\mid z$; write $z = 3c$. Dividing by $9$: $a^{2} + b^{2} = 3c^{2}$. This is a new positive solution with $c = \\frac{z}{3} < z$, contradicting the choice of $z$.\n\nWhy does descent work? A strictly decreasing sequence of positive integers must stop after finitely many steps. If every solution produces a strictly smaller one, there can be no solution at all.\n\nHow to remember: \"smallest bad case, then find a smaller bad case\". The common slip is producing a new solution that is not strictly smaller, or not positive, or not of the same form. Check all three every time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many different remainders can a perfect square leave when divided by $3$?",
+     "answer": "2",
+     "hint": "Square $0$, $1$ and $2$ and reduce modulo $3$.",
+     "explain": "$0^{2} = 0$, $1^{2} = 1$, $2^{2} = 4 \\equiv 1$. Only $0$ and $1$ occur, so the answer is $2$. That is why $x^{2} + y^{2} \\equiv 0 \\pmod{3}$ forces both squares to be $0$."
+    },
+    {
+     "type": "reveal",
+     "title": "Descent for a sum of two squares",
+     "prompt": "Show that $a^{2} + b^{2} = 7(c^{2} + d^{2})$ has no solution in positive integers.",
+     "steps": [
+      "Suppose there is a solution and choose one with $a^{2} + b^{2}$ as small as possible.",
+      "Squares modulo $7$ are $0, 1, 2, 4$. Two of them add to $0 \\pmod{7}$ only as $0 + 0$, so $7 \\mid a$ and $7 \\mid b$.",
+      "Write $a = 7a_{1}$, $b = 7b_{1}$. Then $49(a_{1}^{2} + b_{1}^{2}) = 7(c^{2} + d^{2})$, so $c^{2} + d^{2} = 7(a_{1}^{2} + b_{1}^{2})$.",
+      "So $(c, d, a_{1}, b_{1})$ is again a positive solution, with first part $c^{2} + d^{2} = \\frac{a^{2} + b^{2}}{7}$, which is smaller.",
+      "This contradicts minimality, so no solution exists."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Choosing the extreme element of a configuration",
+   "body": "Many problems describe a finite configuration and ask you to show some local condition is impossible, or forces everything to be equal. The trick is to stand at the extreme point, where the local condition is easiest to break.\n\nExample: numbers are written around a circle, and each one equals the average of its two neighbours. Show they are all equal. Let $M$ be the largest number, sitting at some position. Its neighbours $p$ and $q$ satisfy $M = \\frac{p + q}{2}$ with $p \\le M$ and $q \\le M$. The only way the average can reach $M$ is $p = q = M$. So the neighbours of a largest number are also largest numbers. Walking around the circle, every number equals $M$.\n\nWhy choose the maximum and not some arbitrary number? Because at the maximum the inequalities $p \\le M$, $q \\le M$ all point the same way and squeeze. At a random position there is no squeeze.\n\nA geometric example of the same flavour. Given a finite set of points in the plane, can every point be the midpoint of two other points of the set? No: take the leftmost point $L$ (smallest $x$-coordinate, and among those the lowest). If $L$ were the midpoint of $A$ and $B$, then $x_{L} = \\frac{x_{A} + x_{B}}{2}$ with both $x_{A}, x_{B} \\ge x_{L}$, so both are equal to $x_{L}$; then the same argument with $y$-coordinates gives $y_{A} = y_{B} = y_{L}$, so $A = B = L$, which is not allowed.\n\nNumeric check of the circle idea: if $7$ numbers sit on a circle, each equal to the average of its neighbours, and one of them is $4$, then all seven are $4$, and their sum is $28$.\n\nHow to remember: \"the extreme point cannot be an average of different things\". The common slip is choosing a maximum in an infinite set where it may not exist, for instance numbers along an infinite line.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Seven numbers sit around a circle, each equal to the average of its two neighbours. One of them is $4$. What is the sum of all seven?",
+     "answer": "28",
+     "hint": "Look at the largest number and its neighbours.",
+     "explain": "The largest number forces its neighbours to be equal to it, and this spreads around the circle, so all seven are equal to $4$. Sum $7 \\times 4 = 28$."
+    },
+    {
+     "type": "mcq",
+     "q": "For a finite set of points in the plane, which point is the right one to look at to prove that not every point is the midpoint of two others?",
+     "choices": [
+      "Any point at all",
+      "The point closest to the centre of mass",
+      "The leftmost point, breaking ties by the lowest",
+      "A point with the most neighbours within distance $1$"
+     ],
+     "answer": 2,
+     "explain": "An extreme point in a fixed direction cannot be the average of two other points of the set, because both would have to be at least as far in that direction, forcing equality. A central point has no such squeeze."
+    }
+   ]
+  },
+  {
+   "heading": "4. Extremal choices in graphs",
+   "body": "In graph theory the favourite extreme object is a longest path.\n\nClaim: if every vertex of a finite graph has degree at least $d$ (with $d \\ge 1$), the graph has a path with at least $d + 1$ vertices. Proof: take a longest path $v_{1}, v_{2}, \\dots, v_{k}$. Look at its endpoint $v_{k}$. Every neighbour of $v_{k}$ must lie on the path: otherwise we could add that neighbour to the end and get a longer path. So $v_{k}$ has at least $d$ neighbours among $v_{1}, \\dots, v_{k - 1}$, which forces $k - 1 \\ge d$, that is $k \\ge d + 1$.\n\nThe same picture gives a cycle when $d \\ge 2$. Let $v_{i}$ be the neighbour of $v_{k}$ with the smallest index. Since $v_{k}$ has at least $d$ neighbours on the path, all among $v_{i}, \\dots, v_{k - 1}$, we get $k - i \\ge d$. The path from $v_{i}$ to $v_{k}$ plus the edge $v_{k}v_{i}$ is a cycle with $k - i + 1 \\ge d + 1$ vertices.\n\nIllustration: a graph in which every vertex has degree at least $3$ always contains a path with $4$ vertices and a cycle with at least $4$ vertices. The complete graph on $4$ vertices shows both bounds are the best possible.\n\nA second favourite: the vertex of largest degree. In a tournament (every pair joined by one arrow, meaning \"beats\"), let $K$ be a player with the most wins. Then every other player $P$ is beaten by $K$ directly, or is beaten by someone whom $K$ beats. Why? If $P$ beats $K$ and also beats everyone $K$ beats, then $P$ has more wins than $K$ (all of $K$'s victims plus $K$ itself), contradicting the choice of $K$. Such a $K$ is called a king.\n\nHow to remember: \"at the end of a longest path, all neighbours look back\". The common slip is to take a path that is maximal (cannot be extended) but then use a property that needs it to be longest overall; for the endpoint argument, maximal is enough, but for comparisons between paths you need the longest.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Every vertex of a finite graph has degree at least $5$. A longest path must have at least how many vertices?",
+     "answer": "6",
+     "hint": "All neighbours of an endpoint lie on the path.",
+     "explain": "The endpoint has at least $5$ neighbours, all on the path and different from itself, so the path has at least $5 + 1 = 6$ vertices."
+    },
+    {
+     "type": "reveal",
+     "title": "Every tournament has a king",
+     "prompt": "In a tournament, let $K$ have the most wins. Show that every other player is beaten by $K$ or by someone $K$ beats.",
+     "steps": [
+      "Let $W$ be the set of players $K$ beats, so $K$ has $|W|$ wins.",
+      "Take any other player $P$. If $P \\in W$, we are done.",
+      "Otherwise $P$ beats $K$. Suppose $P$ also beats every player in $W$.",
+      "Then $P$ has at least $|W| + 1$ wins, more than $K$. This contradicts the choice of $K$.",
+      "So some player in $W$ beats $P$, and $K$ reaches $P$ in two steps."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Extremal choices in geometry and arrangements",
+   "body": "In geometry, measure something (a distance, an area, an angle, a total length) and take the configuration where it is smallest or largest. Since there are finitely many points, there are finitely many choices, so the extreme exists.\n\nSmallest area. Given finitely many points, not all on one line, some three form a triangle with no other point of the set strictly inside. Take the triangle $ABC$ of smallest positive area among all triples. If a point $P$ of the set were strictly inside, then triangle $PAB$ would have positive area smaller than that of $ABC$, a contradiction.\n\nShortest total length. Suppose $n$ red and $n$ blue points lie in the plane, no three on a line. Then you can pair each red point with a blue point so that the $n$ segments do not cross. Among all ways to pair them (there are $n!$, finitely many) choose one with the smallest total length. If two segments $R_{1}B_{1}$ and $R_{2}B_{2}$ crossed at a point $X$, swap partners to $R_{1}B_{2}$ and $R_{2}B_{1}$. By the triangle inequality, $R_{1}B_{2} < R_{1}X + XB_{2}$ and $R_{2}B_{1} < R_{2}X + XB_{1}$ (strict, because no three points are collinear). Adding, the new pair is strictly shorter than $R_{1}B_{1} + R_{2}B_{2}$. That contradicts minimality.\n\nClosest pair and smallest distance to a line. The famous Sylvester–Gallai theorem says: if finitely many points are not all on one line, some line passes through exactly two of them. Proof: among all pairs (point $P$, line $\\ell$ through at least two points of the set, $P$ not on $\\ell$) choose one with the smallest distance from $P$ to $\\ell$. Let $F$ be the foot of the perpendicular. If $\\ell$ held three points, two of them, say $A$ and $B$, would lie on the same side of $F$ (or one at $F$), with $A$ closer to $F$. Then $A$ is closer to the line $PB$ than $P$ is to $\\ell$, contradicting minimality (Example 6 below writes out why).\n\nHow to remember: \"pick the cheapest arrangement; any flaw would make it cheaper\". The common slip is a swap that does not strictly improve the quantity; if equality is possible, the argument proves nothing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Non-crossing red-blue matching",
+     "prompt": "Show that $n$ red and $n$ blue points, no three collinear, can be paired red-to-blue with non-crossing segments.",
+     "steps": [
+      "There are $n!$ pairings, a finite number, so one has the smallest total length. Choose it.",
+      "Suppose segments $R_{1}B_{1}$ and $R_{2}B_{2}$ of this pairing cross at $X$.",
+      "Triangle inequality: $R_{1}B_{2} < R_{1}X + XB_{2}$ and $R_{2}B_{1} < R_{2}X + XB_{1}$.",
+      "Adding gives $R_{1}B_{2} + R_{2}B_{1} < R_{1}B_{1} + R_{2}B_{2}$, so swapping partners shortens the total.",
+      "This contradicts minimality, so no two segments cross."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Why must the swap in the matching argument give a strictly shorter total?",
+     "choices": [
+      "Because the red points are all on one side",
+      "Because no three points are collinear, so the triangle inequalities are strict",
+      "Because $n$ is even",
+      "It need not be strict; equality is fine for the argument"
+     ],
+     "answer": 1,
+     "explain": "If $R_{1}$, $X$, $B_{2}$ were collinear the triangle inequality could be an equality. The general position condition makes it strict, and the argument needs strict improvement to contradict minimality."
+    }
+   ]
+  },
+  {
+   "heading": "6. Extremal solutions: Vieta jumping",
+   "body": "In number theory, the extremal principle often appears as Vieta jumping. You have an equation that is quadratic in each variable, take a solution that is minimal in some sense, and use Vieta's formulas to jump to another solution that is smaller.\n\nExample: for which positive integers $k$ does $x^{2} + y^{2} + 1 = kxy$ have a solution in positive integers? Suppose there is a solution, and among all solutions (for this $k$) take one with $x + y$ smallest, and by symmetry $x \\ge y$.\n\nFix $y$ and view the equation as a quadratic in $x$: $x^{2} - ky \\cdot x + (y^{2} + 1) = 0$. One root is $x$. By Vieta the other root is $x' = ky - x = \\frac{y^{2} + 1}{x}$. The first form shows $x'$ is an integer, the second that it is positive. So $(x', y)$ is also a positive solution.\n\nMinimality says $x' + y \\ge x + y$, so $x' \\ge x$, that is $\\frac{y^{2} + 1}{x} \\ge x$, or $x^{2} \\le y^{2} + 1$. Together with $x \\ge y$ this forces $x = y$ (since $x^{2} = y^{2} + 1$ is impossible for positive integers). Putting $x = y$: $2x^{2} + 1 = kx^{2}$, so $x^{2}(k - 2) = 1$, giving $x = 1$ and $k = 3$.\n\nSo $k = 3$ is the only value, and $(1, 1)$ is the smallest solution. Jumping the other way builds bigger solutions: $(1, 1) \\to (2, 1) \\to (2, 5) \\to (13, 5) \\to (13, 34)$, each time replacing the smaller number $s$ in a pair $(s, t)$ by $3t - s$. Check one: $13^{2} + 5^{2} + 1 = 195 = 3 \\cdot 13 \\cdot 5$.\n\nHow to remember: \"the other root is smaller unless we are at the bottom\". The common slip is to forget to prove that the jumped value is a positive integer; without that, the new pair is not a solution of the same problem.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solutions of $x^{2} + y^{2} + 1 = 3xy$ can be grown by replacing the smaller number $s$ of a pair $(s, t)$ with $3t - s$. Starting from $(2, 5)$, what is the new number?",
+     "answer": "13",
+     "hint": "Replace $2$ by $3 \\cdot 5 - 2$.",
+     "explain": "$3 \\cdot 5 - 2 = 13$, giving $(13, 5)$. Check: $169 + 25 + 1 = 195 = 3 \\cdot 13 \\cdot 5$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: making the extremal choice",
+   "body": "The hard part is not the argument after the choice; it is the choice itself. Here is a checklist of things worth maximising or minimising.\n\nNumbers: the largest or smallest value in a finite set; the smallest counterexample; the solution with the smallest sum, product or largest coordinate.\n\nGraphs: a longest path or cycle; a vertex of largest or smallest degree; a partition of the vertices into two parts with the fewest edges inside the parts; a spanning tree.\n\nGeometry: the closest or farthest pair; the triangle of smallest or largest area; the largest angle; the point extreme in some direction; the shortest total length of segments.\n\nA powerful example of \"fewest edges inside the parts\": split the vertices of any finite graph into two groups so that the number of edges inside the groups is as small as possible. Then every vertex has at least half of its neighbours in the other group. Proof: if some vertex had more neighbours in its own group than in the other, moving it to the other group would reduce the number of inside edges, contradicting minimality. For instance, in a club where each member has at most $5$ rivals, the members can be split into two teams so that each member has at most $2$ rivals on their own team.\n\nAnother: largest area. If $n$ points in the plane have the property that every triangle they form has area at most $1$, all the points fit inside a triangle of area $4$. Take the triangle $ABC$ of largest area and draw through each vertex the line parallel to the opposite side; these lines form a triangle of area $4 \\cdot [ABC] \\le 4$, and any point outside it would make a bigger triangle with two of $A, B, C$.\n\nLevel guide: a well-chosen extreme object settles many national olympiad problems in a few lines. At IMO level the extremal choice is usually one step in a longer argument; IMO 1988 Problem 6 is the famous Vieta jumping problem, and many graph and geometry problems on IMO shortlists open with \"consider a longest path\" or \"consider the closest pair\".",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Each member of a club has at most $7$ rivals. Splitting the club into two teams to minimise the number of rival pairs on the same team guarantees each member has at most how many rivals on their own team?",
+     "choices": [
+      "$2$",
+      "$3$",
+      "$4$",
+      "$7$"
+     ],
+     "answer": 1,
+     "explain": "In the best split each member has at most half of their rivals on their own team (else moving them would improve it). Half of at most $7$, as a whole number, is at most $3$."
+    },
+    {
+     "type": "check",
+     "q": "Every triangle formed by some points has area at most $1$. The parallel-lines construction around the largest triangle gives a triangle containing all points of area at most what?",
+     "answer": "4",
+     "hint": "The outer triangle is the inner one enlarged by the factor $2$ (about its centroid), and area scales by the square of the factor.",
+     "explain": "The outer triangle has sides twice as long, so area $4$ times $[ABC] \\le 1$, at most $4$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Taking a largest or smallest element of a set that may not have one, such as an infinite set of reals.",
+  "In descent, producing a new solution that is not strictly smaller, not positive, or not of the same form.",
+  "In Vieta jumping, forgetting to check that the jumped value is a positive integer.",
+  "Making a swap or move that improves the quantity only weakly, when the contradiction needs strict improvement.",
+  "Ignoring ties in the extreme choice, for example two points with the same smallest x-coordinate.",
+  "Choosing an extreme object that is easy to define but has no useful property for the problem at hand."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Numbers are written around a circle so that each one is at most the average of its two neighbours. Prove that all the numbers are equal.",
+   "solution": "There are finitely many numbers, so a largest one exists; call it $M$, with neighbours $p$ and $q$. Then $M \\le \\frac{p + q}{2} \\le \\frac{M + M}{2} = M$, so both inequalities are equalities, giving $p = q = M$. The neighbours of a largest number are largest numbers, and stepping around the circle shows every number equals $M$.",
+   "steps": [
+    "Finitely many numbers, so a maximum $M$ exists.",
+    "Apply the condition at the position of $M$.",
+    "Use $p \\le M$ and $q \\le M$ to squeeze.",
+    "Conclude $p = q = M$ and spread around the circle."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Finitely many points in the plane are not all on one line. Prove that three of them form a triangle with no other point of the set strictly inside.",
+   "solution": "Since not all points are collinear, at least one triple forms a triangle of positive area, and there are finitely many triples, so one of them, $ABC$, has the smallest positive area. If a point $P$ of the set were strictly inside $ABC$, then $P$, $A$, $B$ are not collinear and $[PAB] < [ABC]$, contradicting minimality.",
+   "steps": [
+    "There is at least one non-degenerate triangle.",
+    "Finitely many triples: pick the one of smallest positive area.",
+    "A point inside would make a smaller triangle with two vertices.",
+    "Contradiction."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that every tournament has a player $K$ such that every other player is beaten by $K$ or by someone whom $K$ beats.",
+   "solution": "Let $K$ have the most wins, and let $W$ be the set of players $K$ beats. A player $P \\notin W$, $P \\ne K$, beats $K$. If $P$ also beat everyone in $W$, then $P$ would have at least $|W| + 1$ wins, more than $K$. So some $Q \\in W$ beats $P$, and $K \\to Q \\to P$.",
+   "steps": [
+    "Choose $K$ with the most wins.",
+    "Players in $W$ are reached in one step.",
+    "A player outside $W$ beats $K$.",
+    "If such a player also beat all of $W$, they would out-win $K$.",
+    "So they are reached in two steps."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Every vertex of a finite graph has degree at least $2$. Prove that the graph contains a cycle.",
+   "solution": "Take a longest path $v_{1}, \\dots, v_{k}$. The endpoint $v_{k}$ has at least $2$ neighbours, all on the path (else the path extends). One neighbour is $v_{k - 1}$; another is some $v_{i}$ with $i \\le k - 2$. Then $v_{i}, v_{i + 1}, \\dots, v_{k}, v_{i}$ is a cycle with at least $3$ vertices.",
+   "steps": [
+    "A longest path exists because the graph is finite.",
+    "All neighbours of the endpoint lie on the path.",
+    "The endpoint has a neighbour other than its predecessor.",
+    "Close the cycle through that neighbour."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $x^{2} + y^{2} = 3z^{2}$ has no solution in positive integers.",
+   "solution": "Assume solutions exist and take one with $z$ smallest. Squares modulo $3$ are $0$ or $1$, so $x^{2} + y^{2} \\equiv 0$ forces $3 \\mid x$ and $3 \\mid y$. Then $9 \\mid 3z^{2}$, so $3 \\mid z$. Dividing $x, y, z$ by $3$ gives a positive solution with smaller $z$, a contradiction.",
+   "steps": [
+    "Choose a solution with the smallest $z$.",
+    "Work modulo $3$: both $x$ and $y$ are multiples of $3$.",
+    "Deduce $3 \\mid z$.",
+    "Divide everything by $3$: a smaller solution.",
+    "Contradiction with minimality."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Finitely many points are not all on one line. Prove that some line passes through exactly two of them.",
+   "solution": "Among all pairs $(P, \\ell)$ with $\\ell$ a line through at least two of the points and $P$ a point of the set not on $\\ell$, choose one with the smallest distance from $P$ to $\\ell$ (finitely many pairs, at least one). Let $F$ be the foot of the perpendicular from $P$ to $\\ell$. Suppose $\\ell$ contains three points of the set. Two of them, $A$ and $B$, lie on the same side of $F$ (one may be $F$ itself), with $A$ between $F$ and $B$. Line $PB$ meets $\\ell$ only at $B$, so $A$ is not on it. In the right triangle $PFB$, the distance from $F$ to the hypotenuse $PB$ is $\\frac{PF \\cdot FB}{PB} < PF$, and moving from $F$ towards $B$ the distance to line $PB$ shrinks steadily to $0$, so the distance from $A$ to line $PB$ is at most that, hence less than $PF$. The pair $(A, \\text{line } PB)$ beats $(P, \\ell)$, contradicting minimality. So $\\ell$ contains exactly two points.",
+   "steps": [
+    "Choose the point-line pair with the smallest positive distance.",
+    "Drop the perpendicular from $P$ to $\\ell$ at $F$.",
+    "If $\\ell$ has three points, two are on the same side of $F$.",
+    "The nearer one is closer to the line through $P$ and the farther one.",
+    "Contradiction: $\\ell$ has exactly two points."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a club each member has at most $5$ rivals (rivalry is mutual). Prove that the club can be split into two teams so that each member has at most $2$ rivals on their own team.",
+   "solution": "There are finitely many splits; choose one with the fewest rival pairs inside a team. If some member had at least $3$ rivals on their own team, they would have at most $2$ on the other team. Moving them to the other team removes at least $3$ inside pairs and creates at most $2$, a strict improvement, contradiction. So everyone has at most $2$ rivals on their own team.",
+   "steps": [
+    "Choose the split minimising the number of inside rival pairs.",
+    "Suppose someone has at least $3$ rivals on their own team.",
+    "Then they have at most $5 - 3 = 2$ on the other team.",
+    "Moving them lowers the count by at least $1$.",
+    "Contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Each cell of an infinite square grid holds a positive integer, and each number is at least the average of its four neighbours. Prove that all the numbers are equal.",
+   "solution": "The numbers are positive integers, so by well-ordering the set of values has a smallest element $m$, and it occurs in some cell, even though the grid is infinite. (A largest value need not exist, which is why we use the minimum.) At a cell with value $m$, the condition gives $m \\ge \\frac{a + b + c + d}{4} \\ge \\frac{4m}{4} = m$, so the average equals $m$ and each neighbour, being at least $m$, equals $m$. The value $m$ spreads to all neighbours, then to their neighbours, and so to every cell.",
+   "steps": [
+    "Positive integers: a minimum value $m$ exists, even on an infinite grid.",
+    "At a cell holding $m$, use the condition.",
+    "The average of the neighbours is at most $m$ but each neighbour is at least $m$.",
+    "So all four neighbours equal $m$.",
+    "Spread step by step to the whole grid."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $k$ for which $x^{2} + y^{2} + 1 = kxy$ has a solution in positive integers.",
+   "solution": "Take a solution with $x + y$ smallest and $x \\ge y$. The quadratic $t^{2} - kyt + (y^{2} + 1) = 0$ has roots $x$ and $x' = ky - x = \\frac{y^{2} + 1}{x}$, a positive integer, so $(x', y)$ is a solution. Minimality gives $x' \\ge x$, so $x^{2} \\le y^{2} + 1$; with $x \\ge y$ this forces $x = y$. Then $x^{2}(k - 2) = 1$, so $x = 1$ and $k = 3$. Conversely $(1, 1)$ works for $k = 3$. Answer: $k = 3$.",
+   "steps": [
+    "Choose a solution with $x + y$ minimal and $x \\ge y$.",
+    "View the equation as a quadratic in $x$; find the other root $x'$.",
+    "Show $x'$ is a positive integer.",
+    "Minimality: $x' \\ge x$, so $x^{2} \\le y^{2} + 1$.",
+    "Conclude $x = y = 1$ and $k = 3$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Finitely many points (at least three) are given in the plane, not all on one line. Prove that there is a circle through three of them with none of the points strictly inside it.",
+   "solution": "Choose $A, B$ at the smallest distance. Every other point $P$ satisfies $\\angle APB < 90^{\\circ}$, since otherwise $AB$ would be the longest side of triangle $APB$, making $PA$ or $PB$ shorter than $AB$ (points on segment $AB$ are excluded the same way). Among the points not on line $AB$ (there is at least one) choose $C$ with $\\angle ACB$ largest. A point strictly inside circle $ABC$ on the same side of $AB$ as $C$ would see $AB$ at a larger angle, contradicting the choice of $C$. A point strictly inside on the other side would see $AB$ at an angle greater than $180^{\\circ} - \\angle ACB > 90^{\\circ}$, impossible. A point of line $AB$ strictly inside the circle lies strictly between $A$ and $B$, impossible. So circle $ABC$ works.",
+   "steps": [
+    "Pick the closest pair $A, B$.",
+    "Deduce every other point sees $AB$ at an acute angle.",
+    "Choose $C$ (off line $AB$) seeing $AB$ at the largest angle.",
+    "Rule out points inside on $C$'s side by maximality.",
+    "Rule out points on the other side because they would see $AB$ at an obtuse angle.",
+    "Rule out points on line $AB$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Prove that every integer $n \\ge 2$ has a prime divisor.",
+   "a": "Let $d$ be the smallest divisor of $n$ with $d \\ge 2$ (it exists since $n$ is one). If $d$ were not prime it would have a divisor $e$ with $1 < e < d$, and $e$ would divide $n$, contradicting minimality. So $d$ is prime.",
+   "hint": "Look at the smallest divisor bigger than $1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{2} = 2y^{2}$ has no solution in positive integers.",
+   "a": "Take a solution with $y$ smallest. $x^{2}$ is even, so $x = 2a$, and $4a^{2} = 2y^{2}$ gives $y^{2} = 2a^{2}$. Then $(y, a)$ is a solution with $a < y$ (since $a = \\frac{x}{2}$ and $x < 2y$ because $x^{2} = 2y^{2} < 4y^{2}$). Contradiction. (This is the irrationality of $\\sqrt{2}$.)",
+   "hint": "Show $x$ is even and divide."
+  },
+  {
+   "level": "Foundation",
+   "q": "Seven players play a round-robin tournament with no draws. Show that some player wins at least $3$ games.",
+   "a": "There are $\\binom{7}{2} = 21$ games and $21$ wins. The largest number of wins is at least the average $\\frac{21}{7} = 3$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that every tournament has a player who visits all the others in a single chain: an ordering $P_{1}, P_{2}, \\dots, P_{n}$ of all players with $P_{i}$ beating $P_{i + 1}$ for every $i$.",
+   "a": "Take a longest chain $P_{1} \\to \\dots \\to P_{k}$. If some player $Q$ is missing: if $Q$ beats $P_{1}$, put $Q$ in front. If $P_{k}$ beats $Q$, put $Q$ at the end. Otherwise $P_{1}$ beats $Q$ and $Q$ beats $P_{k}$, so there is a first index $j$ with $Q$ beating $P_{j}$, and $P_{j - 1}$ beats $Q$; insert $Q$ between them. Each case gives a longer chain, a contradiction.",
+   "hint": "Take a longest chain and try to insert a missing player."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $x^{3} + 2y^{3} = 4z^{3}$ has no solution in positive integers.",
+   "a": "Take a solution with $x$ smallest. $x^{3}$ is even, so $x = 2a$: $8a^{3} + 2y^{3} = 4z^{3}$, so $4a^{3} + y^{3} = 2z^{3}$ and $y = 2b$: $4a^{3} + 8b^{3} = 2z^{3}$, so $2a^{3} + 4b^{3} = z^{3}$ and $z = 2c$: $a^{3} + 2b^{3} = 4c^{3}$. Now $(a, b, c)$ is a positive solution with $a < x$. Contradiction.",
+   "hint": "Show $x$, then $y$, then $z$ are even."
+  },
+  {
+   "level": "Core",
+   "q": "Every vertex of a finite graph has degree at least $4$. Prove the graph has a cycle with at least $5$ vertices.",
+   "a": "Take a longest path $v_{1}, \\dots, v_{k}$. All of $v_{k}$'s at least $4$ neighbours are on the path; let $v_{i}$ be the one with the smallest index. Then $k - i \\ge 4$, and $v_{i}, \\dots, v_{k}, v_{i}$ is a cycle with $k - i + 1 \\ge 5$ vertices.",
+   "hint": "Use the neighbour of the endpoint that is farthest back on the path."
+  },
+  {
+   "level": "Core",
+   "q": "Seven integers sit on a circle, each at most the average of its two neighbours. Their sum is $35$. Find each number.",
+   "a": "By the extremal argument at the largest number, all seven are equal, so each is $\\frac{35}{7} = 5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $a^{2} + b^{2} = 7(c^{2} + d^{2})$ has no solution in positive integers.",
+   "a": "Squares modulo $7$ are $0, 1, 2, 4$, and no two nonzero ones add to a multiple of $7$. So $7 \\mid a, b$; writing $a = 7a_{1}$, $b = 7b_{1}$ gives $c^{2} + d^{2} = 7(a_{1}^{2} + b_{1}^{2})$, a solution with a smaller left side. Infinite descent rules out solutions.",
+   "hint": "List the squares modulo $7$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Finitely many points in the plane have all pairwise distances different. Each point draws an arrow to its nearest neighbour. Show that no point receives more than $5$ arrows.",
+   "a": "If $A$ and $B$ both send arrows to $P$, then $AB$ is longer than $PA$ and than $PB$ (each of $A$, $B$ has $P$ strictly nearest), so $AB$ is the longest side of triangle $PAB$ and $\\angle APB > 60^{\\circ}$. Six arrows into $P$ would give six angles around $P$, each greater than $60^{\\circ}$, totalling more than $360^{\\circ}$. Impossible.",
+   "hint": "Compare the angle at $P$ with $60^{\\circ}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In any finite graph, prove that the vertices can be split into two groups so that every vertex has at least half of its neighbours in the other group.",
+   "a": "Choose the split with the fewest edges inside groups. If a vertex had more neighbours in its own group than in the other, moving it would strictly lower the number of inside edges. Contradiction.",
+   "hint": "Minimise the number of edges inside the groups."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all positive integers $k$ for which $x^{2} + y^{2} + 2 = kxy$ has a solution in positive integers.",
+   "a": "Take a solution with $x + y$ minimal, $x \\ge y$. The other root $x' = ky - x = \\frac{y^{2} + 2}{x}$ is a positive integer, so minimality gives $x^{2} \\le y^{2} + 2$. With $x \\ge y$, either $x = y$ or $x^{2} - y^{2} \\in \\{1, 2\\}$; neither $1$ nor $2$ is a difference of two positive squares (it would factor as $(x - y)(x + y)$ with $x + y \\ge 3$). So $x = y$ and $x^{2}(k - 2) = 2$, giving $x = 1$, $k = 4$. Check $(1, 1)$: $4 = 4$. Answer $k = 4$.",
+   "hint": "Copy the Vieta jumping argument of the lesson."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Several points lie in the plane and every triangle with vertices among them has area at most $1$. Prove that all the points lie in some triangle of area at most $4$.",
+   "a": "Take the triangle $ABC$ of largest area. Draw through $A$ the line parallel to $BC$, and similarly through $B$ and $C$; they form a triangle $T$ of area $4[ABC] \\le 4$. If a point $P$ were outside $T$, say beyond the line through $A$ parallel to $BC$, then $P$ is farther from $BC$ than $A$, so $[PBC] > [ABC]$, contradicting maximality. So all points lie in $T$. (If all points are collinear, any thin triangle around the segment works.)",
+   "hint": "Take the largest triangle and build parallels through its vertices."
+  }
+ ]
+}

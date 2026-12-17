@@ -1,0 +1,375 @@
+{
+ "unit": "MAT19",
+ "title": "Infinite descent",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Explain why there is no infinite strictly decreasing sequence of positive integers, and use a minimal counterexample",
+  "Show that $x^{2} + y^{2} = 3z^{2}$ and $x^{2} + y^{2} + z^{2} = 2xyz$ have only the zero solution",
+  "Use Vieta jumping to find all $k$ for which $x^{2} + y^{2} + 1 = kxy$ has positive solutions",
+  "Follow Fermat's descent for $x^{4} + y^{4} = z^{2}$",
+  "Lift a root of $f(x) \\equiv 0 \\pmod{p}$ with $f'(x) \\not\\equiv 0$ to a root modulo $p^{k}$ for every $k$",
+  "Lift square roots modulo powers of $2$, where the ordinary lemma fails"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: proof by contradiction, divisibility and the gcd, parity and arithmetic modulo $4$, $8$ and a prime $p$, the formula for the roots of a quadratic (with Vieta's formulas $x_{1} + x_{2} = -\\frac{b}{a}$, $x_{1}x_{2} = \\frac{c}{a}$), and, for the last section, the derivative of a polynomial.\n\nInfinite descent rests on one fact: there is no infinite strictly decreasing sequence of positive integers. Any such sequence starting at $N$ must stop after at most $N$ steps. Equivalently, every nonempty set of positive integers has a smallest element (the well-ordering principle).\n\nThe method, invented by Fermat, goes like this. Suppose an equation had a solution in positive integers. Show how to build from it another solution that is strictly smaller in some positive integer measure (the size of $z$, the sum $x + y$, the area). Repeat: you get an infinite decreasing sequence of positive integers. Impossible. So there was no solution to begin with.\n\nA cleaner way to write the same argument: take a solution with the smallest possible measure, then build a smaller one. Contradiction in one step. This is called a minimal counterexample.\n\nHow the unit fits: descent is the standard way to prove that Diophantine equations have no solutions, and it is the engine of Vieta jumping, a favourite olympiad technique. At the end we meet its mirror image, Hensel lifting, which goes up instead of down: from a solution modulo $p$ it builds solutions modulo $p^{2}, p^{3}, \\dots$. Both are ways of looking at an integer one prime power at a time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A strictly decreasing sequence of positive integers starts at $10$. At most how many terms can it have?",
+     "answer": "10",
+     "hint": "Each step drops by at least $1$.",
+     "explain": "The best you can do is $10, 9, 8, \\dots, 1$: ten terms."
+    }
+   ]
+  },
+  {
+   "heading": "2. The first descent: irrational square roots",
+   "body": "Claim: $\\sqrt{2}$ is irrational. Suppose $\\sqrt{2} = \\frac{a}{b}$ with positive integers $a, b$. Then $a^{2} = 2b^{2}$.\n\nDescent step. $a^{2}$ is even, so $a$ is even: $a = 2a_{1}$. Then $4a_{1}^{2} = 2b^{2}$, so $b^{2} = 2a_{1}^{2}$. Now $(b, a_{1})$ is a new solution of the same equation $x^{2} = 2y^{2}$, and $b < a$ because $b^{2} = \\frac{a^{2}}{2} < a^{2}$. Repeating forever gives $a > b > a_{1} > \\dots$, an infinite decreasing sequence of positive integers. Contradiction.\n\nNotice the three ingredients that every descent needs:\n1. A measure that is a positive integer (here $a$).\n2. A step that turns a solution into a new solution of the same kind.\n3. A proof that the measure strictly decreases.\n\nForgetting ingredient 2 is the commonest error: the new numbers must satisfy the same equation, not a different one, or the argument cannot be repeated.\n\nThe same proof works for $\\sqrt{3}$ with divisibility by $3$: if $a^{2} = 3b^{2}$, then $3 \\mid a^{2}$, so $3 \\mid a$ (because $3$ is prime), $a = 3a_{1}$, and $b^{2} = 3a_{1}^{2}$ with $b < a$.\n\nWhere does it fail? For $\\sqrt{4}$: $a^{2} = 4b^{2}$ gives $a = 2a_{1}$ and $a_{1}^{2} = b^{2}$, a different equation. The descent breaks, correctly, since $\\sqrt{4} = 2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the descent for $a^{2} = 2b^{2}$, starting from a hypothetical solution with $a = 96$, what is the next value $a_{1}$ in the chain $a > b > a_{1}$?",
+     "answer": "48",
+     "hint": "$a = 2a_{1}$.",
+     "explain": "$a_{1} = \\frac{96}{2} = 48$. (Of course no such solution exists; the chain shows why.)"
+    },
+    {
+     "type": "mcq",
+     "q": "Which quantity could serve as the measure in a descent proof?",
+     "choices": [
+      "The ratio $\\frac{x}{y}$ of a solution",
+      "The value of $z$ in a positive integer solution",
+      "The real number $\\sqrt{x}$",
+      "The difference $x - y$, which may be negative"
+     ],
+     "answer": 1,
+     "explain": "The measure must be a positive integer, so that it cannot decrease forever. A ratio, a real number or a possibly negative difference can decrease forever."
+    }
+   ]
+  },
+  {
+   "heading": "3. Descent through a prime",
+   "body": "Many equations are homogeneous: if $(x, y, z)$ is a solution, so is $(tx, ty, tz)$. For such equations, the typical descent shows that a prime $p$ divides every variable, then divides it out.\n\nExample: $x^{2} + y^{2} = 3z^{2}$ has only the solution $(0, 0, 0)$. Squares mod $3$ are $0$ or $1$. If $3 \\nmid x$ or $3 \\nmid y$, then $x^{2} + y^{2} \\equiv 1$ or $2 \\pmod{3}$, but the right side is $\\equiv 0$. So $3 \\mid x$ and $3 \\mid y$. Write $x = 3x_{1}$, $y = 3y_{1}$: then $9(x_{1}^{2} + y_{1}^{2}) = 3z^{2}$, so $z^{2} = 3(x_{1}^{2} + y_{1}^{2})$ and $3 \\mid z$, $z = 3z_{1}$. Dividing, $x_{1}^{2} + y_{1}^{2} = 3z_{1}^{2}$: the same equation with smaller numbers. Descent on $|z|$ (or on $|x| + |y| + |z|$) shows the only solution is zero.\n\nAn equivalent phrasing: take a nonzero solution with $\\gcd(x, y, z) = 1$ (divide out any common factor). The argument shows $3$ divides all three, contradicting $\\gcd = 1$.\n\nThe same idea with the prime $7$ handles $x^{2} + y^{2} = 7z^{2}$, because the squares mod $7$ are $0, 1, 2, 4$ and no two nonzero ones add to $0$. In general, $x^{2} + y^{2} \\equiv 0 \\pmod{p}$ with $p \\nmid x$ needs $-1$ to be a square mod $p$, which fails exactly for $p \\equiv 3 \\pmod{4}$.\n\nA three-variable example: $x^{3} + 2y^{3} + 4z^{3} = 0$. Then $x^{3}$ is even, so $x = 2x_{1}$; dividing by $2$ gives $y^{3} + 2z^{3} + 4x_{1}^{3} = 0$, the same equation with the variables rotated. Two more rounds give $(x, y, z) = 2(x_{1}, y_{1}, z_{1})$ with $(x_{1}, y_{1}, z_{1})$ a solution. Only zero survives.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Descent for $x^{2} + y^{2} = 7z^{2}$",
+     "prompt": "Show the only integer solution is $x = y = z = 0$.",
+     "steps": [
+      "Squares mod $7$ are $0, 1, 4, 2$. No two nonzero ones add to $0 \\pmod{7}$.",
+      "So $7 \\mid x$ and $7 \\mid y$; write $x = 7x_{1}$, $y = 7y_{1}$.",
+      "Then $49(x_{1}^{2} + y_{1}^{2}) = 7z^{2}$, so $z^{2} = 7(x_{1}^{2} + y_{1}^{2})$ and $7 \\mid z$.",
+      "With $z = 7z_{1}$: $x_{1}^{2} + y_{1}^{2} = 7z_{1}^{2}$, a smaller solution.",
+      "Descent on $|z|$ leaves only the zero solution."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many integer triples $(x, y, z)$ with $|x|, |y|, |z| \\le 100$ satisfy $x^{2} + y^{2} = 3z^{2}$?",
+     "answer": "1",
+     "hint": "Descent leaves only one solution.",
+     "explain": "Only $(0, 0, 0)$, by the mod $3$ descent."
+    }
+   ]
+  },
+  {
+   "heading": "4. Parity descents",
+   "body": "Powers of $2$ give especially sharp descents, because squares mod $4$ and mod $8$ are very restricted: an odd square is $1 \\bmod 8$, an even square is $0 \\bmod 4$.\n\nExample: $x^{2} + y^{2} + z^{2} = 2xyz$ has only the zero solution. We prove more: for every $m \\ge 1$, the equation $x^{2} + y^{2} + z^{2} = 2^{m}xyz$ forces $x, y, z$ all even.\n\nThe right side is even, so the number of odd variables is $0$ or $2$. Suppose exactly two are odd, say $x, y$ odd and $z$ even. Then the left side is $1 + 1 + 0 \\equiv 2 \\pmod{4}$. The right side is $2^{m}xyz$ with $z$ even, so it is divisible by $4$. Contradiction. Hence all three are even.\n\nNow write $x = 2x_{1}$ and so on: $4(x_{1}^{2} + y_{1}^{2} + z_{1}^{2}) = 2^{m} \\cdot 8x_{1}y_{1}z_{1}$, that is $x_{1}^{2} + y_{1}^{2} + z_{1}^{2} = 2^{m+1}x_{1}y_{1}z_{1}$. The same argument applies with $m + 1$. So $x, y, z$ are divisible by $2$, then by $4$, then by $8$, and so on forever. The only integer divisible by every power of $2$ is $0$.\n\nThe pattern \"divisible by $p^{k}$ for every $k$, so zero\" is descent in disguise: the measure is the largest power of $p$ dividing the variables, which cannot grow forever unless the numbers are $0$.\n\nIllustration: try $(x, y, z) = (1, 1, 1)$: $3 \\ne 2$. Try $(2, 2, 2)$: $12 \\ne 16$. The left side grows like the square and the right like the cube, but the parity argument rules out every case at once, not only small ones.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An odd square is congruent to what modulo $8$?",
+     "answer": "1",
+     "hint": "$(2k + 1)^{2} = 4k(k + 1) + 1$.",
+     "explain": "$k(k + 1)$ is even, so $4k(k + 1)$ is divisible by $8$ and the square is $1 \\bmod 8$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Vieta jumping",
+   "body": "Vieta jumping is descent on a quadratic equation. If $(x, y)$ is a solution of an equation that is quadratic in $x$, then the other root $x'$ of that quadratic also gives a solution $(x', y)$. Vieta's formulas compute $x'$ without solving.\n\nProblem: find all positive integers $k$ for which $x^{2} + y^{2} + 1 = kxy$ has a solution in positive integers.\n\nStep 1: if $x = y$, then $2x^{2} + 1 = kx^{2}$, so $x^{2}(k - 2) = 1$, giving $x = 1$ and $k = 3$.\n\nStep 2: among all solutions for a fixed $k$, choose one with $x + y$ smallest, and assume $x > y$. As a quadratic in $x$: $x^{2} - (ky)x + (y^{2} + 1) = 0$. The other root is\n\n$$x' = ky - x = \\frac{y^{2} + 1}{x}.$$\n\nThe first form shows $x'$ is an integer; the second shows it is positive. Also $x \\ge y + 1$ gives $x' \\le \\frac{y^{2} + 1}{y + 1} \\le y$. So $(y, x')$ is a positive solution with $x' + y < x + y$, contradicting minimality.\n\nSo the minimal solution has $x = y$, and Step 1 gives $k = 3$. For $k = 3$, $(1, 1)$ works, and jumping upward produces $(2, 1), (5, 2), (13, 5), (34, 13), (89, 34), \\dots$: pairs of Fibonacci numbers with odd index.\n\nThe pattern of Vieta jumping:\n1. Fix the parameter and take a minimal solution.\n2. View the equation as a quadratic in the larger variable.\n3. Use $x' = (\\text{sum of roots}) - x$ for integrality and $x' = \\frac{\\text{product}}{x}$ for size and sign.\n4. Show the new solution is smaller, unless you are at a base case.\n5. Solve the base case.\n\nIMO 1988 Problem 6 is the famous example of this technique; look it up by name once you have done the exercises.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Jump down from $(34, 13)$",
+     "prompt": "For $x^{2} + y^{2} + 1 = 3xy$, jump down from the solution $(34, 13)$ to the base.",
+     "steps": [
+      "Check: $34^{2} + 13^{2} + 1 = 1156 + 169 + 1 = 1326 = 3 \\cdot 34 \\cdot 13$.",
+      "Replace $34$ by $3 \\cdot 13 - 34 = 5$: solution $(13, 5)$.",
+      "Replace $13$ by $3 \\cdot 5 - 13 = 2$: solution $(5, 2)$.",
+      "Replace $5$ by $3 \\cdot 2 - 5 = 1$: $(2, 1)$, then $3 \\cdot 1 - 2 = 1$: $(1, 1)$, the base case."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In Vieta jumping on $x^{2} - (ky)x + (y^{2} + 1) = 0$, which formula shows that the other root $x'$ is positive?",
+     "choices": [
+      "$x' = ky - x$",
+      "$x' = \\frac{y^{2} + 1}{x}$",
+      "$x' = x - ky$",
+      "$x' = \\frac{ky}{x}$"
+     ],
+     "answer": 1,
+     "explain": "The product of the roots is $y^{2} + 1 > 0$, so $x' = \\frac{y^{2} + 1}{x}$ has the sign of $x$. The sum formula $ky - x$ shows integrality."
+    }
+   ]
+  },
+  {
+   "heading": "6. Hensel lifting: from mod p to mod p^k",
+   "body": "Descent pushes solutions down. Hensel's lemma pushes them up: a solution of a polynomial congruence modulo a prime $p$ can, under one condition, be lifted to solutions modulo $p^{2}, p^{3}$ and every $p^{k}$.\n\nHensel's lemma. Let $f$ be a polynomial with integer coefficients, and suppose $f(a) \\equiv 0 \\pmod{p^{k}}$ and $f'(a) \\not\\equiv 0 \\pmod{p}$. Then there is exactly one $t \\in \\{0, 1, \\dots, p - 1\\}$ with $f(a + tp^{k}) \\equiv 0 \\pmod{p^{k+1}}$.\n\nWhy. Expand by Taylor's formula (exact for polynomials):\n\n$$f(a + tp^{k}) = f(a) + tp^{k}f'(a) + (\\text{multiples of } p^{2k}).$$\n\nSince $2k \\ge k + 1$, modulo $p^{k+1}$ we need $f(a) + tp^{k}f'(a) \\equiv 0$. Write $f(a) = p^{k}m$ and divide by $p^{k}$: $m + tf'(a) \\equiv 0 \\pmod{p}$. Because $f'(a)$ is invertible mod $p$, there is exactly one $t$.\n\nExample: $x^{2} \\equiv 2 \\pmod{7}$ has the root $a = 3$, and $f'(3) = 6 \\not\\equiv 0$. Lift to mod $49$: $f(3) = 7$, so $m = 1$ and $1 + 6t \\equiv 0 \\pmod{7}$, $t = 1$, giving $10$. Check: $100 - 2 = 98 = 2 \\cdot 49$. Lift to mod $343$: $f(10) = 98 = 49 \\cdot 2$, so $2 + 20t \\equiv 0 \\pmod{7}$, that is $2 - t \\equiv 0$, $t = 2$, giving $10 + 98 = 108$. Check: $108^{2} - 2 = 11662 = 34 \\cdot 343$.\n\nWhen $f'(a) \\equiv 0 \\pmod{p}$ the step changes: then $f(a + tp^{k}) \\equiv f(a) \\pmod{p^{k+1}}$ for every $t$, so either every lift works (if $p^{k+1} \\mid f(a)$) or none does. Example: $x^{2} + 1 \\equiv 0 \\pmod{2}$ has the root $1$ with $f'(1) = 2 \\equiv 0$, and $f(1) = 2$ is not divisible by $4$, so there is no root mod $4$. Indeed squares mod $4$ are $0, 1$.\n\nCommon slip: forgetting to check $f'(a) \\not\\equiv 0 \\pmod{p}$; with $p = 2$ and $f(x) = x^{2} - c$ it always fails.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Lift the root $x = 2$ of $x^{2} + 1 \\equiv 0 \\pmod{5}$ to a root modulo $25$ of the form $2 + 5t$, $0 \\le t \\le 4$. What is the root?",
+     "answer": "7",
+     "hint": "$f(2) = 5$ and $f'(2) = 4$; solve $1 + 4t \\equiv 0 \\pmod 5$.",
+     "explain": "$1 + 4t \\equiv 0 \\pmod{5}$ gives $t = 1$, so the root is $7$. Check: $49 + 1 = 50 = 2 \\cdot 25$."
+    },
+    {
+     "type": "mcq",
+     "q": "Hensel's lemma lifts a root $a$ of $f(x) \\equiv 0 \\pmod{p}$ uniquely to each $p^{k}$ provided that:",
+     "choices": [
+      "$f(a) \\not\\equiv 0 \\pmod{p^{2}}$",
+      "$f'(a) \\not\\equiv 0 \\pmod{p}$",
+      "$p$ is odd",
+      "$f$ has degree $2$"
+     ],
+     "answer": 1,
+     "explain": "The lifting step solves $m + tf'(a) \\equiv 0 \\pmod{p}$, which has a unique solution exactly when $f'(a)$ is invertible mod $p$. The prime may be $2$ and the degree is arbitrary."
+    }
+   ]
+  },
+  {
+   "heading": "7. Lifting at the prime 2, and descent in geometry",
+   "body": "For $f(x) = x^{2} - c$ and $p = 2$ the derivative $2x$ is always even, so the basic lemma never applies. A modified lift works.\n\nLemma. Let $c \\equiv 1 \\pmod{8}$ and $k \\ge 3$. If $x$ is odd and $x^{2} \\equiv c \\pmod{2^{k}}$, then $x$ or $x + 2^{k-1}$ satisfies the congruence modulo $2^{k+1}$.\n\nProof. $(x + 2^{k-1})^{2} = x^{2} + 2^{k}x + 2^{2k-2}$. Since $k \\ge 3$, $2k - 2 \\ge k + 1$, and since $x$ is odd, $2^{k}x \\equiv 2^{k} \\pmod{2^{k+1}}$. So adding $2^{k-1}$ to $x$ changes $x^{2}$ by exactly $2^{k}$ modulo $2^{k+1}$. If $x^{2} - c$ is already divisible by $2^{k+1}$, keep $x$; otherwise $x^{2} - c \\equiv 2^{k}$ and the shift fixes it.\n\nConsequence: since every odd square is $1 \\bmod 8$, an odd number $c$ is a square modulo every power of $2$ exactly when $c \\equiv 1 \\pmod{8}$. For instance $-7 \\equiv 1 \\pmod{8}$, so for every $k$ some $n$ has $2^{k} \\mid n^{2} + 7$: modulo $16$, $3^{2} + 7 = 16$; modulo $32$, $5^{2} + 7 = 32$; modulo $64$, $11^{2} + 7 = 128$.\n\nDescent in geometry. No regular pentagon has all its vertices at lattice points. Suppose one did, with vertices $A_{1}, \\dots, A_{5}$ in order, and among all such pentagons take one with the smallest squared side, a positive integer by Pythagoras. Let $B_{i} = A_{i-1} + A_{i+1} - A_{i}$, the fourth vertex of the parallelogram on two consecutive sides. Each $B_{i}$ is a lattice point. By the rotational symmetry the $B_{i}$ form a regular pentagon, and a computation with complex numbers ($A_{j} = \\omega^{j}$, $\\omega = e^{\\frac{2\\pi i}{5}}$) gives $B_{j} = (\\omega + \\omega^{-1} - 1)\\omega^{j} \\approx -0.382\\,\\omega^{j}$: a smaller, nondegenerate regular pentagon. Contradiction with minimality.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the least positive $n$ with $n^{2} + 7$ divisible by $64$.",
+     "answer": "11",
+     "hint": "Lift from $n = 5$ modulo $32$: try $5$ and $5 + 16$, then reduce.",
+     "explain": "$5^{2} + 7 = 32$ is not divisible by $64$, so use $5 + 16 = 21$: $441 + 7 = 448 = 7 \\cdot 64$. The roots mod $64$ are $\\pm 11, \\pm 21$, and the least positive is $11$: $121 + 7 = 128$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How descent and lifting appear in competitions.\n\nLevel 1 (national olympiads): equations like $x^{2} + y^{2} = 3z^{2}$ or $a^{2} + b^{2} + c^{2} = 2abc$, solved by one modular observation and the descent. The key is to state clearly that the new triple solves the same equation and is smaller.\n\nLevel 2 (IMO shortlist number theory, easier half): Vieta jumping problems of the form \"if $\\frac{x^{2} + y^{2} + c}{xy + d}$ is an integer, show it equals ...\". Also existence questions such as \"show that for every $k$ there is $n$ with $p^{k} \\mid f(n)$\", which are Hensel lifting; and \"find all $n$ such that $2^{k} \\mid n^{2} + c$\", which needs the lift at the prime $2$.\n\nLevel 3 (harder shortlist and IMO problems 3 and 6): Fermat-style descents on quartic equations, descents on pairs where the measure is cleverly chosen (sometimes $\\max(x, y)$, sometimes a quadratic form), and descents mixed with Pell equations or with lattice geometry.\n\nFermat's theorem on $x^{4} + y^{4} = z^{2}$ (worked out in the examples) is the model for the hard end: it uses primitive Pythagorean triples twice and lands on a smaller solution of the original equation. Its corollary, that $x^{4} + y^{4} = z^{4}$ has no positive solutions, is the case $n = 4$ of Fermat's Last Theorem.\n\nA checklist:\n1. Choose a measure that is a positive integer.\n2. Reduce modulo a well-chosen prime or prime power to force divisibility, or view the equation as a quadratic to jump.\n3. Build the new solution and check that it solves the same equation.\n4. Prove that the measure drops strictly.\n5. Handle the base case (where the step fails) separately; this is often where the actual solutions live.\n6. For lifting questions, check $f'(a) \\not\\equiv 0 \\pmod{p}$ before applying Hensel, and use the special lemma at $p = 2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Lift the root of $x^{3} \\equiv 2 \\pmod{5}$ to a root modulo $125$. Give it in $\\{0, 1, \\dots, 124\\}$.",
+     "answer": "53",
+     "hint": "Mod $5$ the root is $3$; $27 - 2 = 25$ already works mod $25$.",
+     "explain": "$3^{3} = 27 \\equiv 2 \\pmod{25}$, so the lift to $25$ is $3$. For $125$: $f(3) = 25$, $f'(3) = 27 \\equiv 2 \\pmod 5$, solve $1 + 2t \\equiv 0 \\pmod 5$, $t = 2$, root $3 + 50 = 53$. Check: $53^{3} - 2 = 148875 = 1191 \\cdot 125$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Building a smaller triple that satisfies a different equation, so the descent cannot be repeated.",
+  "Using a measure that is not a positive integer, such as a ratio or a possibly negative difference.",
+  "In Vieta jumping, forgetting to prove that the jumped root is a positive integer before using it.",
+  "Ignoring the base case where the descent step fails, which is often where the real solutions are.",
+  "Applying Hensel's lemma when $f'(a) \\equiv 0 \\pmod{p}$, in particular for square roots modulo powers of $2$.",
+  "Concluding that a number divisible by $p$ only finitely often is zero; the descent needs divisibility by every power."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $\\sqrt{3}$ is irrational by descent.",
+   "solution": "If $\\sqrt{3} = \\frac{a}{b}$ with positive integers, then $a^{2} = 3b^{2}$, so $3 \\mid a$; with $a = 3a_{1}$, $b^{2} = 3a_{1}^{2}$, a solution of the same equation with $b < a$. Repeating gives an infinite decreasing chain $a > b > a_{1} > \\dots$ of positive integers, impossible.",
+   "steps": [
+    "Assume $a^{2} = 3b^{2}$ with $a, b > 0$.",
+    "$3$ is prime and divides $a^{2}$, so $3 \\mid a$.",
+    "Substitute $a = 3a_{1}$: $b^{2} = 3a_{1}^{2}$.",
+    "$(b, a_{1})$ is a smaller solution; descend forever: contradiction."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x^{2} + y^{2} = 3z^{2}$ has no solution in positive integers.",
+   "solution": "Squares mod $3$ are $0, 1$, so $x^{2} + y^{2} \\equiv 0$ forces $3 \\mid x$ and $3 \\mid y$. Then $9 \\mid 3z^{2}$, so $3 \\mid z$. Dividing everything by $3$ gives a smaller positive solution. Descent on $z$ gives a contradiction.",
+   "steps": [
+    "Work mod $3$: squares are $0$ or $1$.",
+    "$x^{2} + y^{2} \\equiv 0$ forces both $\\equiv 0$.",
+    "Then $3 \\mid z$ as well.",
+    "$\\left(\\frac{x}{3}, \\frac{y}{3}, \\frac{z}{3}\\right)$ is a smaller solution: descent."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all integer solutions of $x^{2} + y^{2} + z^{2} = 2xyz$.",
+   "solution": "Only $(0, 0, 0)$. For $x^{2} + y^{2} + z^{2} = 2^{m}xyz$ with $m \\ge 1$: an odd number of odd variables makes the left side odd, and exactly two odd variables make it $2 \\bmod 4$ while the right is $0 \\bmod 4$. So all are even, and halving gives the same equation with $m + 1$. Hence every variable is divisible by every power of $2$, so it is $0$.",
+   "steps": [
+    "Parity: the number of odd variables is $0$ or $2$.",
+    "Two odd: left $\\equiv 2 \\pmod 4$, right $\\equiv 0$: impossible.",
+    "All even: halve to get exponent $m + 1$.",
+    "Repeat: each variable is divisible by all powers of $2$, so all are $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $x$ modulo $343$ with $x^{2} \\equiv 2$.",
+   "solution": "Mod $7$ the roots are $\\pm 3$, and $f'(\\pm 3) = \\pm 6 \\not\\equiv 0$. Lifting $3$ gives $10$ mod $49$ and $108$ mod $343$; lifting $-3$ gives the negatives. Answer: $x \\equiv 108$ or $235 \\pmod{343}$.",
+   "steps": [
+    "Roots mod $7$: $3^{2} = 9 \\equiv 2$, so $\\pm 3$.",
+    "Lift $3$: $1 + 6t \\equiv 0 \\pmod 7$, $t = 1$, root $10$ mod $49$.",
+    "Lift $10$: $2 + 20t \\equiv 0 \\pmod 7$, $t = 2$, root $108$ mod $343$.",
+    "The other root is $-108 \\equiv 235$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $x$ modulo $125$ with $x^{2} + 1 \\equiv 0$.",
+   "solution": "Mod $5$: $x \\equiv \\pm 2$. Lifting $2$: mod $25$ we get $7$; mod $125$, $f(7) = 50 = 25 \\cdot 2$, so $2 + 14t \\equiv 0 \\pmod 5$, $t = 2$, root $57$. The other root is $-57 \\equiv 68$.",
+   "steps": [
+    "Mod $5$: $2^{2} = 4 \\equiv -1$, roots $\\pm 2$, and $f'(2) = 4 \\not\\equiv 0$.",
+    "Mod $25$: $1 + 4t \\equiv 0$, $t = 1$, root $7$.",
+    "Mod $125$: $2 + 14t \\equiv 0 \\pmod 5$, so $t = 2$, root $57$.",
+    "Check $57^{2} + 1 = 3250 = 26 \\cdot 125$; roots $57, 68$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integers $k$ for which $x^{2} + y^{2} + 1 = kxy$ has a positive integer solution.",
+   "solution": "Only $k = 3$. A minimal solution with $x > y$ jumps to $(y, x')$ with $x' = ky - x = \\frac{y^{2} + 1}{x}$, a positive integer at most $y$, with smaller sum: contradiction. So the minimal solution has $x = y$, and $x^{2}(k - 2) = 1$ gives $x = 1$, $k = 3$. And $(1, 1)$ works for $k = 3$.",
+   "steps": [
+    "Fix $k$; take a solution with $x + y$ minimal and $x \\ge y$.",
+    "If $x > y$: other root $x' = ky - x = \\frac{y^{2} + 1}{x}$ is a positive integer.",
+    "$x' \\le \\frac{y^{2} + 1}{y + 1} \\le y$, so $(y, x')$ has smaller sum: contradiction.",
+    "So $x = y$; then $(k - 2)x^{2} = 1$ forces $x = 1$, $k = 3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $x^{3} + 2y^{3} + 4z^{3} = 0$ has only the solution $(0, 0, 0)$ in integers.",
+   "solution": "$x^{3}$ is even, so $x = 2x_{1}$ and $4x_{1}^{3} + y^{3} + 2z^{3} = 0$. Then $y$ is even, $y = 2y_{1}$, giving $2x_{1}^{3} + 4y_{1}^{3} + z^{3} = 0$, so $z = 2z_{1}$ and $x_{1}^{3} + 2y_{1}^{3} + 4z_{1}^{3} = 0$. So every solution is twice a solution; descent on $|x| + |y| + |z|$ leaves only zero.",
+   "steps": [
+    "$2 \\mid x^{3}$, so $x = 2x_{1}$; divide by $2$.",
+    "Now $y^{3}$ is even: $y = 2y_{1}$; divide by $2$.",
+    "Now $z^{3}$ is even: $z = 2z_{1}$; divide by $2$.",
+    "$(x_{1}, y_{1}, z_{1})$ solves the original equation: descent."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that for every $k \\ge 3$ there is an integer $n$ with $2^{k} \\mid n^{2} + 7$.",
+   "solution": "For $k = 3$, $n = 1$ works: $8 \\mid 8$. If $n$ is odd and $n^{2} \\equiv -7 \\pmod{2^{k}}$ with $k \\ge 3$, then $(n + 2^{k-1})^{2} = n^{2} + 2^{k}n + 2^{2k-2} \\equiv n^{2} + 2^{k} \\pmod{2^{k+1}}$. So one of $n$ and $n + 2^{k-1}$ works modulo $2^{k+1}$. Induction finishes.",
+   "steps": [
+    "Base case $k = 3$: $1 + 7 = 8$.",
+    "Shifting an odd $n$ by $2^{k-1}$ changes $n^{2}$ by $2^{k}$ mod $2^{k+1}$, since $2k - 2 \\ge k + 1$.",
+    "If $n^{2} + 7$ is already divisible by $2^{k+1}$ keep $n$; otherwise it is $2^{k} \\bmod 2^{k+1}$ and the shift fixes it.",
+    "Induction on $k$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $x^{4} + y^{4} = z^{2}$ has no solution in positive integers.",
+   "solution": "Take a solution with $z$ minimal; then $\\gcd(x, y) = 1$ and $(x^{2}, y^{2}, z)$ is a primitive Pythagorean triple, say with $y$ even: $x^{2} = m^{2} - n^{2}$, $y^{2} = 2mn$, $z = m^{2} + n^{2}$, $\\gcd(m, n) = 1$. From $x^{2} + n^{2} = m^{2}$ with $x$ odd, $n$ is even and $n = 2rs$, $m = r^{2} + s^{2}$ with $\\gcd(r, s) = 1$. Then $\\left(\\frac{y}{2}\\right)^{2} = mrs$ with $m, r, s$ pairwise coprime, so each is a square: $r = a^{2}$, $s = b^{2}$, $m = c^{2}$. Hence $a^{4} + b^{4} = c^{2}$ with $c \\le m < z$, contradicting minimality.",
+   "steps": [
+    "Minimal $z$ forces $\\gcd(x, y) = 1$, so $(x^{2}, y^{2}, z)$ is primitive.",
+    "Parametrise: $y^{2} = 2mn$, $x^{2} = m^{2} - n^{2}$, $z = m^{2} + n^{2}$.",
+    "Again a primitive triple $x^{2} + n^{2} = m^{2}$: $n = 2rs$, $m = r^{2} + s^{2}$.",
+    "$\\left(\\frac{y}{2}\\right)^{2} = mrs$ with coprime factors, so $m, r, s$ are squares $c^{2}, a^{2}, b^{2}$.",
+    "$a^{4} + b^{4} = c^{2}$ with $c < z$: contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no regular pentagon has all five vertices at lattice points.",
+   "solution": "Assume one exists and choose one with the least squared side length (a positive integer). Set $B_{i} = A_{i-1} + A_{i+1} - A_{i}$; these are lattice points. With the centre at $0$ and $A_{j} = R\\omega^{j}$, $\\omega = e^{\\frac{2\\pi i}{5}}$, we get $B_{j} = R(\\omega + \\omega^{-1} - 1)\\omega^{j}$ and $\\omega + \\omega^{-1} - 1 = 2\\cos 72^{\\circ} - 1 \\approx -0.382$. So the $B_{j}$ form a regular pentagon with ratio about $0.382$, smaller and nondegenerate: contradiction.",
+   "steps": [
+    "Measure: the squared side length, a positive integer for lattice points.",
+    "New points $B_{i} = A_{i-1} + A_{i+1} - A_{i}$ are lattice points.",
+    "In complex numbers $B_{j} = (\\omega + \\omega^{-1} - 1)A_{j}$ relative to the centre.",
+    "$|\\omega + \\omega^{-1} - 1| = 1 - 2\\cos 72^{\\circ} \\approx 0.382$, so the new pentagon is regular, smaller, and not a point.",
+    "Contradiction with minimality."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Prove that $\\sqrt{5}$ is irrational using descent.",
+   "a": "If $a^{2} = 5b^{2}$ with $a, b > 0$, then $5 \\mid a$, $a = 5a_{1}$, and $b^{2} = 5a_{1}^{2}$ with $b < a$. This repeats forever, impossible.",
+   "hint": "Copy the $\\sqrt{3}$ proof with the prime $5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that every integer $n \\ge 2$ has a prime divisor, using a minimal counterexample.",
+   "a": "Let $n$ be the smallest integer at least $2$ with no prime divisor. It is not prime, so $n = ab$ with $2 \\le a < n$. By minimality $a$ has a prime divisor, which also divides $n$. Contradiction."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{2} + y^{2} = 7z^{2}$ has only the zero solution.",
+   "a": "Squares mod $7$ are $0, 1, 2, 4$, and no two nonzero ones add to $0$, so $7 \\mid x, y$. Then $7 \\mid z$, and dividing by $7$ gives a smaller solution. Descent leaves only zero.",
+   "hint": "List the squares mod $7$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the two roots of $x^{2} \\equiv 2 \\pmod{49}$.",
+   "a": "Lift $3$ (a root mod $7$): $f(3) = 7$, $f'(3) = 6$, $1 + 6t \\equiv 0 \\pmod 7$ gives $t = 1$, so $10$. The roots are $10$ and $39$."
+  },
+  {
+   "level": "Core",
+   "q": "Explain why $x^{2} + 1 \\equiv 0 \\pmod{4}$ has no solution, in the language of Hensel's lemma.",
+   "a": "Mod $2$ the root is $1$, but $f'(1) = 2 \\equiv 0 \\pmod 2$. In that case every candidate $1 + 2t$ has $f(1 + 2t) \\equiv f(1) = 2 \\pmod 4$, which is not $0$, so nothing lifts.",
+   "hint": "Compute $f(1 + 2t)$ mod $4$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $x^{3} + 3y^{3} + 9z^{3} = 0$ has only the zero solution.",
+   "a": "$3 \\mid x^{3}$, so $x = 3x_{1}$, and $9x_{1}^{3} + y^{3} + 3z^{3} = 0$. Then $3 \\mid y$, and similarly $3 \\mid z$, giving $x_{1}^{3} + 3y_{1}^{3} + 9z_{1}^{3} = 0$. Descent leaves only zero.",
+   "hint": "Imitate the $x^{3} + 2y^{3} + 4z^{3}$ example."
+  },
+  {
+   "level": "Advanced",
+   "q": "List all solutions of $x^{2} + y^{2} + 1 = 3xy$ with $1 \\le y \\le x \\le 100$.",
+   "a": "Jumping up from $(1, 1)$ by $x \\mapsto 3y - x$: $(1, 1), (2, 1), (5, 2), (13, 5), (34, 13), (89, 34)$. Descent shows every solution comes from $(1, 1)$ this way, so these are all.",
+   "hint": "Each jump replaces the smaller variable's partner by $3y - x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $x$ modulo $125$ with $x^{3} \\equiv 2$.",
+   "a": "Mod $5$, $x \\equiv 3$. Mod $25$, $27 \\equiv 2$, so $3$ still works. Mod $125$: $f(3) = 25$, $f'(3) = 27 \\equiv 2$, so $1 + 2t \\equiv 0 \\pmod 5$, $t = 2$, $x \\equiv 53$.",
+   "hint": "Check whether the root mod $5$ already works mod $25$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that for every $k \\ge 1$ there is $n$ with $5^{k} \\mid n^{2} + 1$.",
+   "a": "$n = 2$ works for $k = 1$, and $f'(2) = 4 \\not\\equiv 0 \\pmod 5$. By Hensel's lemma each root mod $5^{k}$ lifts to a root mod $5^{k+1}$; induction finishes. For example $7$ works mod $25$ and $57$ mod $125$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $x^{4} + y^{4} = z^{4}$ has no solution in positive integers.",
+   "a": "A solution would give $x^{4} + y^{4} = (z^{2})^{2}$, a positive solution of $a^{4} + b^{4} = c^{2}$, which Fermat's descent rules out."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all integer solutions of $x^{2} + y^{2} + z^{2} = 4xyz$.",
+   "a": "Only $(0, 0, 0)$. Parity: an odd number of odd variables makes the left side odd; two odd ones make it $2 \\pmod 4$ while the right is divisible by $4$. So all are even, and halving gives $x_{1}^{2} + y_{1}^{2} + z_{1}^{2} = 8x_{1}y_{1}z_{1}$, a case of $2^{m}$ with larger $m$. Repeat forever.",
+   "hint": "Same as the $2xyz$ example with $m = 2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for every $k \\ge 3$ there is an odd $n$ with $2^{k} \\mid n^{2} - 17$.",
+   "a": "$17 \\equiv 1 \\pmod 8$ and $n = 1$ works for $k = 3$. If $n$ is odd with $n^{2} \\equiv 17 \\pmod{2^{k}}$, then one of $n$ and $n + 2^{k-1}$ works modulo $2^{k+1}$, because the shift changes $n^{2}$ by $2^{k}$ modulo $2^{k+1}$.",
+   "hint": "Use the lifting lemma at the prime $2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that no regular hexagon has all its vertices at lattice points.",
+   "a": "Alternate vertices of a regular hexagon form an equilateral triangle. A lattice equilateral triangle with side squared $s$ has area $\\frac{\\sqrt{3}}{4}s$, irrational, but by the shoelace formula a lattice triangle has area a multiple of $\\frac{1}{2}$. Contradiction.",
+   "hint": "Look at every other vertex."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $k$ be a positive integer. Show that if $x^{2} + y^{2} + 1 = kxy$ has a positive solution, then it has one with $x = y$.",
+   "a": "Take a solution with $x + y$ minimal and suppose $x > y$. The other root $x' = ky - x = \\frac{y^{2} + 1}{x}$ is a positive integer with $x' \\le y$, so $(y, x')$ is a solution with smaller sum. Contradiction, so the minimal one has $x = y$.",
+   "hint": "Vieta jump from a minimal solution."
+  }
+ ]
+}

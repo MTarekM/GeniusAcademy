@@ -1,0 +1,358 @@
+{
+ "unit": "MIT05",
+ "title": "Olympiad functional equations",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Use substitutions such as $x = y$, $y = 0$, $y = -x$ and $x \\to \\frac{1}{x}$ to pin down values like $f(0)$",
+  "Prove that $f$ is injective (from $f(a) = f(b)$ deduce $a = b$) or surjective (every value is hit) and use it",
+  "Show that every solution of $f(x + y) = f(x) + f(y)$ on $\\mathbb{Q}$ is $f(x) = cx$",
+  "Turn a relation such as $f(n + 1) = f(n) + 3$ into a formula by induction",
+  "Always check the answer in the original equation and prove that there are no other solutions"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: algebra with expressions, the idea of a function as a rule that gives one output for each input, composition $f(f(x))$, proof by induction, and the polynomial facts from the previous unit (degree and comparing coefficients).\n\nA functional equation is an equation whose unknown is a whole function. For example, \"find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x - y) = f(x) - y$ for all real $x, y$\". The words \"for all\" are the power: the equation is not one equation but infinitely many, one for each choice of $x$ and $y$, and we may pick the choices that help us.\n\nEvery complete solution has two halves. First, find the answer: the functions that work, and check that they really satisfy the equation. Second, prove that no other function works. Students often do only the first half (\"I guessed $f(x) = x + 1$ and it works\") and lose almost all the marks. Students also often do only the second half (they derive \"$f(x) = x + 1$\" but never plug it back in), which is also incomplete, because the derivation only showed what a solution must look like, not that it exists.\n\nA quick illustration of the first move. In $f(x - y) = f(x) - y$, choose $y = x$. The left side becomes $f(0)$ and the right side $f(x) - x$. So $f(x) = x + f(0)$ for every $x$: every solution has the form $f(x) = x + c$. Now check: $(x - y) + c = (x + c) - y$. True for every $c$. Done, in two lines, and both halves are present.\n\nHow this fits: functional equations appear on almost every IMO paper's algebra side. They reward patience and organisation more than knowledge, and the tools of this unit cover most of them.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $f(x) = 2x + 1$, compute $f(f(3))$.",
+     "answer": "15",
+     "hint": "First $f(3) = 7$.",
+     "explain": "$f(3) = 7$ and $f(7) = 15$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Substitution: the first moves",
+   "body": "The basic tool is substitution: replace the variables with special values or expressions to get simpler equations. Good first tries, in roughly this order:\n\n1. Put all variables equal to $0$ (if $0$ is in the domain) to find $f(0)$.\n2. Put one variable equal to $0$ to relate $f(x)$ with $f(0)$.\n3. Put $y = x$ or $y = -x$ to make a sum or difference collapse.\n4. Replace $x$ by an expression that swaps two terms, such as $x \\to 1 - x$ or $x \\to \\frac{1}{x}$, to get a second equation in the same unknowns.\n\nWhy does move 4 work? Look at $f(x) + 2f(1 - x) = x^{2}$. Two unknown values appear: $f(x)$ and $f(1 - x)$. Writing $1 - x$ in place of $x$ gives $f(1 - x) + 2f(x) = (1 - x)^{2}$. Now we have two linear equations in the same two unknowns, and we can solve them exactly as in school algebra.\n\nIllustration of moves 1 and 2: suppose $f(x)f(y) - f(xy) = x + y$. With $x = y = 0$: $f(0)^{2} - f(0) = 0$, so $f(0) = 0$ or $f(0) = 1$. With $y = 0$: $f(x)f(0) - f(0) = x$. If $f(0) = 0$ this says $0 = x$ for all $x$, which is false. So $f(0) = 1$ and then $f(x) - 1 = x$, giving $f(x) = x + 1$. Check: $(x + 1)(y + 1) - (xy + 1) = x + y$. Correct.\n\nHow to remember: write every substitution you make on a separate line, labelled like $P(x, 0)$ (meaning \"the equation with $y = 0$\"). This keeps the work readable and lets a marker follow you. The common slip is substituting something outside the domain, for example $x = 0$ when the function is only defined for nonzero $x$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve a swap system",
+     "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x) + 2f(1 - x) = x^{2}$ for all $x$.",
+     "steps": [
+      "Replace $x$ by $1 - x$: $f(1 - x) + 2f(x) = (1 - x)^{2}$.",
+      "Multiply this by $2$ and subtract the original: $4f(x) - f(x) = 2(1 - x)^{2} - x^{2}$.",
+      "So $3f(x) = x^{2} - 4x + 2$ and $f(x) = \\frac{x^{2} - 4x + 2}{3}$.",
+      "Check: this $f$ satisfies the equation (expand $f(x) + 2f(1 - x)$ and it simplifies to $x^{2}$). So it is the unique solution."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Suppose $f(x - y) = f(x) - y$ for all real $x, y$, and $f(0) = 4$. Find $f(10)$.",
+     "answer": "14",
+     "hint": "Put $y = x$.",
+     "explain": "$y = x$ gives $f(0) = f(x) - x$, so $f(x) = x + 4$ and $f(10) = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Injective, surjective, bijective",
+   "body": "Three words do a lot of work in functional equations.\n\nA function is injective (one-to-one) if different inputs give different outputs; equivalently, $f(a) = f(b)$ forces $a = b$. Injectivity lets you cancel $f$: from $f(\\text{something}) = f(\\text{other})$ you may conclude something $=$ other.\n\nA function is surjective (onto) if every value in the target set is an output: for every $t$ there is some $a$ with $f(a) = t$. Surjectivity lets you name a point where $f$ takes a useful value, such as a point $a$ with $f(a) = 0$, and then substitute that point.\n\nBijective means both. A bijection has an inverse function.\n\nHow do you prove these from an equation? Look for a place where $f$ of something appears alone on one side and a simple expression in $x$ on the other. Take $f(f(x)) = 3x + 2$. Injective: if $f(a) = f(b)$, apply $f$ to both: $f(f(a)) = f(f(b))$, so $3a + 2 = 3b + 2$ and $a = b$. Surjective: any real $t$ equals $3x + 2$ for $x = \\frac{t - 2}{3}$, and then $t = f(f(x))$ is an output of $f$ (namely of the input $f(x)$).\n\nA second trick: apply $f$ to the equation in two different ways. With $f(f(x)) = 3x + 2$, compute $f(f(f(x)))$ two ways: as $f$ of $f(f(x))$ it is $f(3x + 2)$; as $f(f(\\cdot))$ of $f(x)$ it is $3f(x) + 2$. So $f(3x + 2) = 3f(x) + 2$. Now plug in the fixed point of $3x + 2$, which is $x = -1$: $f(-1) = 3f(-1) + 2$, so $f(-1) = -1$.\n\nCommon slip: concluding injectivity from an equation like $f(x)^{2} = x^{2}$. Here $f(a) = f(b)$ gives only $a^{2} = b^{2}$, so $a = \\pm b$, not $a = b$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which equation, holding for all real $x$, forces $f: \\mathbb{R} \\to \\mathbb{R}$ to be injective?",
+     "choices": [
+      "$f(x)^{2} = x^{2} + 1$",
+      "$f(f(x)) = x^{3} + 1$",
+      "$f(x) + f(-x) = 0$",
+      "$f(x^{2}) = x$ for $x \\ge 0$"
+     ],
+     "answer": 1,
+     "explain": "From $f(a) = f(b)$ apply $f$: $a^{3} + 1 = b^{3} + 1$, and cubing is one-to-one, so $a = b$. The first only gives $f(a)^{2} = f(b)^{2}$, which allows sign changes; the third is satisfied by the non-injective zero function; the fourth tells you nothing about inputs that are not squares in the right way, and indeed $f(x) = \\sqrt{|x|}$ works and is not injective."
+    },
+    {
+     "type": "check",
+     "q": "Suppose $f(f(x)) = 3x + 2$ for all real $x$. Find $f(-1)$.",
+     "answer": "-1",
+     "hint": "Show $f(3x + 2) = 3f(x) + 2$ and use a fixed point.",
+     "explain": "Computing $f(f(f(x)))$ two ways gives $f(3x + 2) = 3f(x) + 2$. At $x = -1$: $f(-1) = 3f(-1) + 2$, so $f(-1) = -1$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Cauchy's equation",
+   "body": "The most important single functional equation is Cauchy's:\n\n$$f(x + y) = f(x) + f(y)$$\n\nFunctions satisfying it are called additive. Over the rationals we can solve it completely, step by step.\n\nStep 1: $x = y = 0$ gives $f(0) = 2f(0)$, so $f(0) = 0$. Step 2: $y = -x$ gives $0 = f(x) + f(-x)$, so $f$ is odd. Step 3: by induction, $f(nx) = nf(x)$ for every positive integer $n$ (add one copy of $x$ at a time), and by oddness for every integer $n$. Step 4: let $c = f(1)$. Then $f(n) = cn$. For a fraction, $q \\cdot f(\\frac{p}{q}) = f(p) = cp$, so $f(\\frac{p}{q}) = c \\cdot \\frac{p}{q}$. Conclusion: on $\\mathbb{Q}$, every additive function is $f(x) = cx$.\n\nIllustration: if $f$ is additive and $f(2) = 5$, then $c = \\frac{5}{2}$ and $f(\\frac{3}{4}) = \\frac{15}{8}$.\n\nOn the reals the story is different. There exist additive functions $\\mathbb{R} \\to \\mathbb{R}$ that are not of the form $cx$; they are built with the axiom of choice and are wildly discontinuous (their graph is dense in the plane). So in a problem on $\\mathbb{R}$ you need one more fact to rule them out. Any one of these is enough: $f$ is continuous; $f$ is monotonic; $f$ is bounded above or below on some interval; $f(x) \\ge 0$ for $x \\ge 0$. Each of these forces $f(x) = cx$.\n\nWhy does $f(x) \\ge 0$ for $x \\ge 0$ work? Then $f$ is increasing, because $f(y) - f(x) = f(y - x) \\ge 0$ when $y \\ge x$. For any real $x$, choose rationals $r < x < s$ very close to $x$: then $cr = f(r) \\le f(x) \\le f(s) = cs$, and squeezing $r$ and $s$ to $x$ gives $f(x) = cx$.\n\nCommon slip: writing \"by Cauchy, $f(x) = cx$\" on the reals without naming the extra condition. In an olympiad that is a serious gap.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f: \\mathbb{Q} \\to \\mathbb{Q}$ is additive and $f(1) = 3$. Find $f(\\frac{5}{2})$.",
+     "answer": "15/2",
+     "hint": "Additive on $\\mathbb{Q}$ means $f(x) = f(1) \\cdot x$.",
+     "explain": "$f(x) = 3x$, so $f(\\frac{5}{2}) = \\frac{15}{2}$.",
+     "accept": [
+      "7.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(x + y) = f(x) + f(y)$. Which extra fact is NOT enough to conclude $f(x) = cx$?",
+     "choices": [
+      "$f$ is continuous",
+      "$f$ is increasing",
+      "$f(1) = 1$",
+      "$f(x) \\ge 0$ whenever $x \\ge 0$"
+     ],
+     "answer": 2,
+     "explain": "Knowing one value only fixes $c$ on the rationals; a wild additive function can have $f(1) = 1$ and still not be linear on the irrationals. The other three each rule out the wild solutions."
+    }
+   ]
+  },
+  {
+   "heading": "5. Using bijectivity: a full example",
+   "body": "Many olympiad equations have the shape $f(x + f(y)) = \\dots$, with $f$ nested inside itself. The plan is usually: prove $f$ is a bijection, find $f(0)$ or a fixed point, and then reduce to Cauchy's equation.\n\nTake $f: \\mathbb{Q} \\to \\mathbb{Q}$ with $f(x + f(y)) = f(x) + y$ for all rational $x, y$.\n\nPut $x = 0$: $f(f(y)) = f(0) + y$. The right side takes every rational value as $y$ varies, so $f$ is surjective; and if $f(a) = f(b)$ then $f(f(a)) = f(f(b))$ gives $a = b$, so $f$ is injective.\n\nBecause $f$ is surjective there is some $a$ with $f(a) = 0$. Put $y = a$ in the original equation: $f(x + 0) = f(x) + a$, so $a = 0$. Hence $f(0) = 0$ and the line above becomes $f(f(y)) = y$.\n\nNow put $x = f(z)$: $f(f(z) + f(y)) = f(f(z)) + y = z + y$. But also $f(f(z + y)) = z + y$. So $f(f(z) + f(y)) = f(f(z + y))$, and injectivity cancels the outer $f$: $f(z) + f(y) = f(z + y)$. That is Cauchy's equation on $\\mathbb{Q}$, so $f(x) = cx$.\n\nFinally $f(f(y)) = y$ gives $c^{2}y = y$, so $c = 1$ or $c = -1$. Check both: $f(x) = x$ gives $x + y = x + y$; $f(x) = -x$ gives $-(x - y) = -x + y$. Both work, so the answer is $f(x) = x$ and $f(x) = -x$.\n\nHow to remember: \"nested $f$ means look for a bijection\". The slip to avoid is cancelling $f$ before you have proved injectivity.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find the zero of f",
+     "prompt": "For $f(x + f(y)) = f(x) + y$ on $\\mathbb{Q}$, prove that $f(0) = 0$.",
+     "steps": [
+      "Put $x = 0$: $f(f(y)) = f(0) + y$, so every rational is a value of $f$ (surjective).",
+      "Choose $a$ with $f(a) = 0$.",
+      "Put $y = a$: $f(x) = f(x) + a$, so $a = 0$.",
+      "Therefore $f(0) = f(a) = 0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Functions on the integers",
+   "body": "When the domain is $\\mathbb{Z}$ or $\\mathbb{Z}_{\\ge 0}$ (the nonnegative integers), you get a new tool: induction. A relation between $f(n)$ and $f(n + 1)$ is a recurrence, and a recurrence plus a starting value determines everything.\n\nIllustration: if $f(n + 1) = f(n) + 3$ and $f(0) = 2$, then $f(1) = 5$, $f(2) = 8$, and in general $f(n) = 3n + 2$. To prove it, check $n = 0$, then note that if $f(n) = 3n + 2$ then $f(n + 1) = 3n + 5 = 3(n + 1) + 2$.\n\nInteger problems also allow parity and divisibility arguments that make no sense over the reals. A typical pattern: from $f(f(n)) = n + k$ you get, by applying $f$ once more in two ways, $f(n + k) = f(n) + k$. So $f(n) - n$ only depends on the remainder of $n$ when divided by $k$, and the whole function is decided by its first $k$ values.\n\nWork out the case $k = 2$ on $\\mathbb{Z}_{\\ge 0}$. Write $f(0) = a$. Then $f(a) = f(f(0)) = 2$. If $a$ is even, $a = 2m$, then $f(a) = f(0) + 2m = 4m$, and $4m = 2$ is impossible. So $a$ is odd, $a = 2m + 1$, and with $b = f(1)$ we get $f(a) = b + 2m = 2$, so $b = 2 - 2m \\ge 0$, giving $m = 0$ or $m = 1$. These lead to $f(n) = n + 1$ and to the function with $f(0) = 3$, $f(1) = 0$ (even $n \\mapsto n + 3$, odd $n \\mapsto n - 1$). Both check out. Surprise: there are exactly two solutions, and the second is not a \"nice formula\" at all.\n\nCommon slip: assuming the answer must be linear. On the integers, piecewise answers depending on parity are common.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f: \\mathbb{Z} \\to \\mathbb{Z}$ satisfies $f(n + 1) = f(n) + 3$ and $f(0) = 2$. Find $f(10)$.",
+     "answer": "32",
+     "hint": "Each step up adds $3$.",
+     "explain": "$f(n) = 3n + 2$, so $f(10) = 32$."
+    },
+    {
+     "type": "mcq",
+     "q": "$f: \\mathbb{Z}_{\\ge 0} \\to \\mathbb{Z}_{\\ge 0}$ satisfies $f(f(n)) = n + 2$. How many such functions are there?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$2$",
+      "infinitely many"
+     ],
+     "answer": 2,
+     "explain": "$f(0)$ must be odd and equal to $1$ or $3$, and each choice gives exactly one function: $f(n) = n + 1$, and the parity-switching function with $f(0) = 3$, $f(1) = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: polynomials, inequalities and the write-up",
+   "body": "Two more tools finish the toolkit.\n\nDegree arguments. If the unknown is a polynomial, compare degrees and leading coefficients. For $P(x + 1) - P(x) = 2x + 1$: if $P$ has degree $n \\ge 1$ and leading coefficient $a$, then $P(x + 1) - P(x)$ has degree $n - 1$ and leading coefficient $na$. Matching with $2x + 1$ gives $n = 2$ and $2a = 2$, so $a = 1$. Then $P(x) = x^{2} + bx + c$ and $P(x + 1) - P(x) = 2x + 1 + b$, so $b = 0$. Answer: $P(x) = x^{2} + c$ for any constant $c$.\n\nInequalities. If an equation gives $f(\\text{something}) \\le$ and $\\ge$ the same quantity, you are done. Example: if $f(x + y) \\le f(x) + f(y)$ and $f(x) \\le 3x$ for all reals, then $f(0) \\le 0$ from the second and $f(0) \\le 2f(0)$, so $f(0) \\ge 0$; hence $f(0) = 0$. Then $0 = f(x + (-x)) \\le f(x) + f(-x) \\le 3x - 3x = 0$, so all the inequalities are equalities: $f(x) = 3x$.\n\nWrite-up checklist for a contest solution:\n1. State the answer first: \"The solutions are $f(x) = x$ and $f(x) = -x$.\"\n2. Verify each one in the original equation.\n3. Prove there are no others, labelling each substitution, such as $P(0, y)$.\n4. Mention every regularity condition you used (continuity, monotonicity) and where.\n\nLevel guide: problems solved by one or two substitutions appear as early problems in national olympiads. Problems that need a bijection plus Cauchy, like section 5, are typical of IMO Problem 1 or 4 (for example IMO 2019 Problem 1, on functions from the integers to themselves, is solved by exactly these moves). The hardest ones, like IMO 2017 Problem 2, need long chains of clever substitutions and are among the hardest problems on the paper.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which polynomials $P$ satisfy $P(2x) = 4P(x)$ for all $x$?",
+     "choices": [
+      "only $P = 0$",
+      "$P(x) = cx^{2}$",
+      "$P(x) = cx$",
+      "$P(x) = cx^{4}$"
+     ],
+     "answer": 1,
+     "explain": "Compare coefficients of $x^{k}$: $2^{k}a_{k} = 4a_{k}$, so $a_{k} = 0$ unless $k = 2$. Thus $P(x) = cx^{2}$ (including $c = 0$)."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Giving the answer without verifying that it satisfies the original equation.",
+  "Verifying a guessed answer but never proving that no other function works.",
+  "Cancelling $f$ from $f(a) = f(b)$ before injectivity has been proved.",
+  "Claiming $f(x) = cx$ from Cauchy's equation on $\\mathbb{R}$ without a continuity, monotonicity or boundedness condition.",
+  "Substituting a value that is outside the domain of the function, such as 0 for a function defined only on positive reals.",
+  "Assuming every solution is a polynomial or a single formula, when integer problems often have piecewise answers."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x - y) = f(x) - y$ for all real $x, y$.",
+   "solution": "Setting $y = x$ gives $f(0) = f(x) - x$, so $f(x) = x + c$ with $c = f(0)$. Conversely $f(x) = x + c$ gives $f(x - y) = x - y + c = f(x) - y$, so every constant $c$ works. The solutions are $f(x) = x + c$.",
+   "steps": [
+    "Choose $y = x$ so the left side becomes $f(0)$.",
+    "Read off $f(x) = x + f(0)$.",
+    "Call $f(0) = c$; it is still unknown.",
+    "Check $f(x) = x + c$ in the original equation: it works for every $c$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find all $f$ defined on the nonzero reals with $f(x) + 2f(\\frac{1}{x}) = 3x$.",
+   "solution": "Replacing $x$ by $\\frac{1}{x}$ gives $f(\\frac{1}{x}) + 2f(x) = \\frac{3}{x}$. Doubling this and subtracting the original gives $3f(x) = \\frac{6}{x} - 3x$, so $f(x) = \\frac{2}{x} - x$. Check: $\\frac{2}{x} - x + 2(2x - \\frac{1}{x}) = 3x$. So $f(x) = \\frac{2}{x} - x$ is the only solution.",
+   "steps": [
+    "Swap $x \\to \\frac{1}{x}$ to get a second equation.",
+    "Treat $f(x)$ and $f(\\frac{1}{x})$ as two unknowns.",
+    "Eliminate: $3f(x) = \\frac{6}{x} - 3x$.",
+    "Verify the result in the original equation."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x)f(y) - f(xy) = x + y$.",
+   "solution": "With $x = y = 0$, $f(0)^{2} = f(0)$, so $f(0) \\in \\{0, 1\\}$. With $y = 0$, $f(0)(f(x) - 1) = x$. If $f(0) = 0$ this reads $0 = x$ for all $x$, impossible. So $f(0) = 1$ and $f(x) = x + 1$. Check: $(x + 1)(y + 1) - (xy + 1) = x + y$. The only solution is $f(x) = x + 1$.",
+   "steps": [
+    "$P(0, 0)$: $f(0) = 0$ or $1$.",
+    "$P(x, 0)$: $f(0)f(x) - f(0) = x$.",
+    "$f(0) = 0$ gives a contradiction.",
+    "So $f(x) = x + 1$; verify it."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(f(x)) = 3x + 2$. Prove $f$ is a bijection and find $f(-1)$.",
+   "solution": "If $f(a) = f(b)$, applying $f$ gives $3a + 2 = 3b + 2$, so $a = b$: injective. Any real $t$ equals $3x + 2$ for $x = \\frac{t - 2}{3}$, so $t = f(f(x))$ is a value of $f$: surjective. Evaluating $f(f(f(x)))$ in two ways gives $f(3x + 2) = 3f(x) + 2$; at $x = -1$ this says $f(-1) = 3f(-1) + 2$, so $f(-1) = -1$.",
+   "steps": [
+    "Injective: apply $f$ to $f(a) = f(b)$.",
+    "Surjective: every $t$ is $3x + 2$ for some $x$.",
+    "Compute $f(f(f(x)))$ as $f(3x + 2)$ and as $3f(x) + 2$.",
+    "Use the fixed point $x = -1$ of $3x + 2$.",
+    "Solve $f(-1) = 3f(-1) + 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$f: \\mathbb{Q} \\to \\mathbb{Q}$ is additive and $f(2) = 5$. Find $f(\\frac{3}{4})$.",
+   "solution": "Additive functions on $\\mathbb{Q}$ are $f(x) = cx$. From $f(2) = 2c = 5$ we get $c = \\frac{5}{2}$, so $f(\\frac{3}{4}) = \\frac{15}{8}$. Directly: $4f(\\frac{3}{4}) = f(3) = \\frac{3}{2}f(2) = \\frac{15}{2}$.",
+   "steps": [
+    "Additive on $\\mathbb{Q}$ means $f(x) = cx$.",
+    "$2c = 5$, so $c = \\frac{5}{2}$.",
+    "$f(\\frac{3}{4}) = \\frac{5}{2} \\cdot \\frac{3}{4} = \\frac{15}{8}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all polynomials $P$ with real coefficients such that $P(x + 1) - P(x) = 2x + 1$.",
+   "solution": "A constant $P$ gives $0$ on the left, so $\\deg P = n \\ge 1$. If $P$ has leading term $ax^{n}$, then $P(x + 1) - P(x)$ has leading term $nax^{n - 1}$. Matching $2x + 1$: $n = 2$ and $a = 1$. Writing $P = x^{2} + bx + c$ gives $P(x + 1) - P(x) = 2x + 1 + b$, so $b = 0$. Answer: $P(x) = x^{2} + c$, and every such $P$ works.",
+   "steps": [
+    "Rule out constants.",
+    "The difference lowers the degree by one and multiplies the leading coefficient by $n$.",
+    "Match: $n = 2$, $a = 1$.",
+    "Find $b = 0$; $c$ is free.",
+    "Check $(x + 1)^{2} - x^{2} = 2x + 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$f: \\mathbb{R} \\to \\mathbb{R}$ is additive and $f(x) \\ge 0$ whenever $x \\ge 0$. Prove $f(x) = cx$.",
+   "solution": "By section 4, $f(r) = cr$ for rational $r$, where $c = f(1) \\ge 0$. If $y \\ge x$ then $f(y) - f(x) = f(y - x) \\ge 0$, so $f$ is increasing. For real $x$ and rationals $r < x < s$, $cr \\le f(x) \\le cs$. Letting $r$ and $s$ tend to $x$ squeezes $f(x) = cx$.",
+   "steps": [
+    "Get $f(r) = cr$ on the rationals.",
+    "Show $f$ is increasing using $f(y) - f(x) = f(y - x)$.",
+    "Trap $x$ between rationals $r$ and $s$.",
+    "Squeeze: $f(x) = cx$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all $f: \\mathbb{Q} \\to \\mathbb{Q}$ with $f(x + f(y)) = f(x) + y$.",
+   "solution": "$P(0, y)$ gives $f(f(y)) = f(0) + y$, so $f$ is bijective. Take $a$ with $f(a) = 0$; $P(x, a)$ gives $a = 0$, so $f(0) = 0$ and $f(f(y)) = y$. $P(f(z), y)$ gives $f(f(z) + f(y)) = z + y = f(f(z + y))$, and injectivity gives $f(z) + f(y) = f(z + y)$. So $f(x) = cx$ with $c^{2} = 1$. Both $f(x) = x$ and $f(x) = -x$ satisfy the equation.",
+   "steps": [
+    "$P(0, y)$: $f$ is a bijection.",
+    "Find the zero of $f$: it is $0$.",
+    "So $f(f(y)) = y$.",
+    "Substitute $x = f(z)$ and cancel $f$: Cauchy.",
+    "$f(x) = cx$ with $c = \\pm 1$; verify both."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x)f(y) = f(x + y) + xy$.",
+   "solution": "$y = 0$: $f(x)(f(0) - 1) = 0$; $f \\equiv 0$ fails, so $f(0) = 1$. $y = -x$: $f(x)f(-x) = 1 - x^{2}$, so $f(1)f(-1) = 0$. Let $a = f(1)$, $b = f(-1)$, so $ab = 0$. $y = 1$: $f(x + 1) = af(x) - x$. $y = -1$ with $x + 1$ in place of $x$: $f(x) = bf(x + 1) + x + 1 = abf(x) - bx + x + 1 = (1 - b)x + 1$. So $f(x) = kx + 1$, and substituting gives $k^{2}xy = xy$, so $k = \\pm 1$. Answer: $f(x) = 1 + x$ and $f(x) = 1 - x$; both check.",
+   "steps": [
+    "Find $f(0) = 1$.",
+    "$y = -x$ gives $f(1)f(-1) = 0$.",
+    "Use $y = 1$ and $y = -1$ to get two shift relations.",
+    "Combine them; the product $ab = 0$ kills the $f$ term.",
+    "Conclude $f$ is linear, then solve $k^{2} = 1$ and verify."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $f: \\mathbb{Z}_{\\ge 0} \\to \\mathbb{Z}_{\\ge 0}$ with $f(f(n)) = n + 2$.",
+   "solution": "$f(n + 2) = f(f(f(n))) = f(n) + 2$, so $f$ is fixed by $a = f(0)$ and $b = f(1)$. From $f(a) = 2$: if $a = 2m$ then $f(a) = a + 2m = 4m \\ne 2$, so $a = 2m + 1$ and $f(a) = b + 2m = 2$, giving $(a, b) = (1, 2)$ or $(3, 0)$. These give $f(n) = n + 1$, and $f(n) = n + 3$ for even $n$, $f(n) = n - 1$ for odd $n$. Both satisfy $f(f(n)) = n + 2$ (the second sends even to odd and back, adding $3 - 1 = 2$). Exactly two solutions.",
+   "steps": [
+    "Derive $f(n + 2) = f(n) + 2$.",
+    "Reduce to the two values $a = f(0)$, $b = f(1)$.",
+    "Use $f(a) = 2$ and split on the parity of $a$.",
+    "Find $(a, b) = (1, 2)$ or $(3, 0)$.",
+    "Verify both functions."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $f$ if $f(2x + 1) = 4x + 5$ for all real $x$.",
+   "a": "Put $t = 2x + 1$, so $x = \\frac{t - 1}{2}$ and $f(t) = 2(t - 1) + 5 = 2t + 3$. Check: $f(2x + 1) = 4x + 2 + 3 = 4x + 5$.",
+   "hint": "Name the inside $t$ and solve for $x$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x) - 3f(-x) = 4x$.",
+   "a": "Replace $x$ by $-x$: $f(-x) - 3f(x) = -4x$, so $f(-x) = 3f(x) - 4x$. Substituting: $f(x) - 9f(x) + 12x = 4x$, so $f(x) = x$. Check: $x - 3(-x) = 4x$.",
+   "hint": "Swap $x \\to -x$."
+  },
+  {
+   "level": "Foundation",
+   "q": "If $f(x + y) = f(x) + f(y)$ for all reals, show $f(0) = 0$ and $f(-x) = -f(x)$.",
+   "a": "$x = y = 0$ gives $f(0) = 2f(0)$, so $f(0) = 0$. Then $y = -x$ gives $0 = f(x) + f(-x)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(xy) = f(x) + f(y)$ for all real $x, y$.",
+   "a": "$y = 0$: $f(0) = f(x) + f(0)$, so $f(x) = 0$ for all $x$. The zero function works. (On the positive reals instead, logarithms appear.)",
+   "hint": "Is $0$ in the domain?"
+  },
+  {
+   "level": "Core",
+   "q": "$f: \\mathbb{Z} \\to \\mathbb{Z}$ satisfies $f(n + 1) = f(n) + 2$ and $f(0) = 1$. Find $f(n)$ for all integers $n$.",
+   "a": "Induction upwards gives $f(n) = 2n + 1$ for $n \\ge 0$; the relation $f(n) = f(n + 1) - 2$ runs it downwards for negative $n$. So $f(n) = 2n + 1$ everywhere."
+  },
+  {
+   "level": "Core",
+   "q": "$f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(f(x)) = x^{3}$. Show $f$ is injective and list the possible values of $f(0)$.",
+   "a": "$f(a) = f(b)$ gives $a^{3} = b^{3}$, so $a = b$. Also $f(x^{3}) = f(f(f(x))) = f(x)^{3}$. At $x = 0$: $f(0) = f(0)^{3}$, so $f(0) \\in \\{-1, 0, 1\\}$.",
+   "hint": "Compute $f(f(f(x)))$ two ways."
+  },
+  {
+   "level": "Core",
+   "q": "$f: \\mathbb{Q} \\to \\mathbb{Q}$ is additive with $f(1) = 2$. Find $f(-\\frac{7}{3})$.",
+   "a": "$f(x) = 2x$, so $f(-\\frac{7}{3}) = -\\frac{14}{3}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that no $f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(x)f(y) - f(xy) = 2x + 2y$.",
+   "a": "$x = y = 0$ gives $f(0) \\in \\{0, 1\\}$; $y = 0$ gives $f(0)(f(x) - 1) = 2x$, so $f(0) = 1$ and $f(x) = 2x + 1$. But then the left side is $(2x + 1)(2y + 1) - (2xy + 1) = 2xy + 2x + 2y$, which is not $2x + 2y$ when $xy \\ne 0$. So no function works.",
+   "hint": "Follow the usual steps, then verify: the check fails."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all polynomials $P$ with $P(2x) = 4P(x)$.",
+   "a": "Comparing coefficients of $x^{k}$: $2^{k}a_{k} = 4a_{k}$, so $a_{k} = 0$ for $k \\ne 2$. Answer $P(x) = cx^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all continuous $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x + y) = f(x) + f(y) + xy$.",
+   "a": "Let $g(x) = f(x) - \\frac{x^{2}}{2}$. Then $g(x + y) = g(x) + g(y)$ because $\\frac{(x + y)^{2}}{2} = \\frac{x^{2}}{2} + \\frac{y^{2}}{2} + xy$. $g$ is continuous and additive, so $g(x) = cx$ and $f(x) = cx + \\frac{x^{2}}{2}$. These all work.",
+   "hint": "Subtract a quadratic to remove the $xy$ term."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x + y) \\le f(x) + f(y)$ and $f(x) \\le 3x$ for all reals.",
+   "a": "$f(0) \\le 0$ and $f(0) \\le 2f(0)$ give $f(0) = 0$. Then $0 \\le f(x) + f(-x) \\le 3x - 3x = 0$, so $f(x) = 3x$ and $f(-x) = -3x$ (both bounds are tight). $f(x) = 3x$ works.",
+   "hint": "Look at $f(x) + f(-x)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many functions $f: \\mathbb{Z}_{\\ge 0} \\to \\mathbb{Z}_{\\ge 0}$ satisfy $f(f(n)) = n + 4$?",
+   "a": "As before, $f(n + 4) = f(n) + 4$, so $f$ moves whole residue classes mod $4$. If $f$ sent class $r$ into itself then $f(f(r)) = r + 8t$ for some integer $t$, never $r + 4$; so the four classes are paired up, $3$ ways. For a pair $\\{r, s\\}$ one needs $f(r) = s + 4u$ and $f(s) = r + 4(1 - u)$ with $u \\in \\{0, 1\\}$: $2$ choices per pair. Total $3 \\times 2 \\times 2 = 12$ functions (confirmed by a computer search).",
+   "hint": "Residue classes mod 4 must be paired."
+  }
+ ]
+}

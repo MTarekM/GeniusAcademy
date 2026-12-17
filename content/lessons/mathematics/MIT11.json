@@ -1,0 +1,392 @@
+{
+ "unit": "MIT11",
+ "title": "Olympiad graph theory",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Apply $\\sum \\deg(v) = 2|E|$ to rule out impossible degree lists",
+  "Find the number of leaves of a tree from its other degrees using $|E| = n - 1$",
+  "Decide in one line whether a graph has an Euler circuit or an Euler trail",
+  "Prove that a triangle-free graph on $n$ vertices has at most $\\frac{n^{2}}{4}$ edges",
+  "Show that every red-blue colouring of the edges of $K_{6}$ has a monochromatic triangle, and in fact at least two",
+  "Translate a word problem about people, cities or teams into a graph statement"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: counting basics (choosing pairs, $\\binom{n}{2} = \\frac{n(n - 1)}{2}$), proof by induction and contradiction, the pigeonhole principle, and the Cauchy-Schwarz inequality in its simplest form $\\left(\\sum x_{i}\\right)^{2} \\le n\\sum x_{i}^{2}$.\n\nA graph is a set of vertices (dots) with some pairs joined by edges (lines). In olympiad problems the vertices are usually people, cities or teams, and an edge means \"know each other\", \"joined by a flight\" or \"played a match\". We work with simple graphs: no edge from a vertex to itself and at most one edge between two vertices.\n\nVocabulary. The degree $\\deg(v)$ is the number of edges at $v$. Two vertices joined by an edge are neighbours. A path is a sequence of distinct vertices, each joined to the next; a cycle is a path that returns to its start. A graph is connected if every two vertices are joined by a path. $K_{n}$ is the complete graph on $n$ vertices, with all $\\binom{n}{2}$ edges.\n\nWhy graphs: a problem that sounds like a story (\"at a party, ...\") becomes a precise statement about dots and lines, and a small toolbox of graph facts then solves it. The translation step is often the hardest part. Ask: what are the objects (vertices)? What is the relationship (edges)? Is it symmetric (ordinary edges) or one-directional (arrows, as in tournaments)?\n\nHow the lesson fits: the previous unit used combinatorial counting and invariants. Graphs give those ideas a geometric picture. The next units on combinatorics use this language constantly.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many edges does the complete graph $K_{9}$ have?",
+     "answer": "36",
+     "hint": "Every pair of the $9$ vertices is joined: $\\binom{9}{2}$.",
+     "explain": "$\\binom{9}{2} = \\frac{9 \\times 8}{2} = 36$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The handshake lemma and parity",
+   "body": "The first fact of graph theory:\n\n$$\\sum_{v} \\deg(v) = 2|E|.$$\n\nReason: each edge has two ends, and it adds $1$ to the degree of each end. So summing degrees counts every edge exactly twice. This is double counting: count the pairs (vertex, edge at that vertex) in two ways.\n\nConsequence: the number of vertices with odd degree is even. (A sum of numbers is even exactly when an even number of them are odd.)\n\nIllustration. Can $7$ people each shake hands with exactly $3$ of the others? The degree sum would be $7 \\times 3 = 21$, which is odd. But it must equal $2|E|$, which is even. So it is impossible. With $8$ people it is possible: the degree sum is $24$, so $12$ handshakes, realised for instance by the corners of a cube.\n\nThe lemma is a necessary condition, not a sufficient one. The list of degrees $4, 4, 4, 1, 1$ has even sum $14$, but no graph has it: three vertices of degree $4$ in a $5$-vertex graph are joined to everyone, so each of the last two vertices has degree at least $3$, not $1$.\n\nHow to remember: \"edges have two ends\". When a problem asks whether a configuration of handshakes, games or friendships can exist, add up the degrees first. Odd total means no.\n\nCommon slip: confusing \"the number of odd vertices is even\" with \"the number of odd degrees is even\". It is the count of vertices with odd degree that is even. A graph can certainly have vertices of degree $1$ and $3$ together, as long as there are an even number of such vertices.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which list can be the degrees of a simple graph?",
+     "choices": [
+      "$3, 3, 3, 3, 3$",
+      "$4, 4, 4, 1, 1$",
+      "$2, 2, 2, 2, 2$",
+      "$5, 1, 1, 1, 1$"
+     ],
+     "answer": 2,
+     "explain": "The $5$-cycle has all degrees $2$. A has odd sum $15$. B fails as explained above. D needs a vertex of degree $5$ in a graph with only $5$ vertices, but the most it can have is $4$ neighbours."
+    },
+    {
+     "type": "check",
+     "q": "In a graph with $12$ edges, what is the sum of all the degrees?",
+     "answer": "24",
+     "hint": "Each edge contributes $2$.",
+     "explain": "$2 \\times 12 = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Trees",
+   "body": "A tree is a connected graph with no cycles. Trees are the \"skeletons\" of connected graphs, and they have a famous counting property:\n\n$$\\text{a tree with } n \\text{ vertices has exactly } n - 1 \\text{ edges.}$$\n\nWhy. First, every tree with at least two vertices has a leaf (a vertex of degree $1$): take a longest path; its end cannot have a second neighbour on the path (that would make a cycle) or off the path (that would make a longer path), so its degree is $1$. Removing a leaf and its edge leaves a smaller tree. Repeating, we remove one vertex and one edge each time until a single vertex with no edges remains. So edges $=$ vertices $- 1$.\n\nIn fact a longest path has two ends, so every tree with at least two vertices has at least two leaves.\n\nEquivalent descriptions of a tree on $n$ vertices: connected with $n - 1$ edges; no cycles with $n - 1$ edges; exactly one path between any two vertices. Every connected graph contains a spanning tree (delete edges from cycles until none remain), so a connected graph on $n$ vertices has at least $n - 1$ edges, and a graph with $n$ vertices and at least $n$ edges contains a cycle.\n\nCounting leaves with the handshake lemma. A tree has $3$ vertices of degree $3$, $2$ of degree $2$, and $L$ leaves, nothing else. Then $n = 5 + L$ and the degree sum is $9 + 4 + L = 2(n - 1) = 8 + 2L$. So $L = 5$.\n\nCommon slip: applying $|E| = n - 1$ to a graph that is not connected. A forest (a graph with no cycles) with $c$ components has $n - c$ edges.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A tree has $10$ vertices of degree $4$ and all its other vertices are leaves. How many leaves does it have?",
+     "answer": "22",
+     "hint": "Let $L$ be the number of leaves; write the degree sum two ways.",
+     "explain": "$n = 10 + L$ and $40 + L = 2(n - 1) = 18 + 2L$, so $L = 22$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why a tree has a leaf",
+     "prompt": "Show that a tree with at least two vertices has at least two leaves.",
+     "steps": [
+      "Take a path $v_{1}, v_{2}, \\dots, v_{k}$ with as many vertices as possible ($k \\ge 2$ since the tree is connected with at least one edge).",
+      "If $v_{k}$ had a neighbour $v_{i}$ on the path with $i < k - 1$, the path from $v_{i}$ to $v_{k}$ plus that edge would be a cycle: impossible in a tree.",
+      "If $v_{k}$ had a neighbour $w$ off the path, then $v_{1}, \\dots, v_{k}, w$ would be a longer path: impossible.",
+      "So $v_{k}$ has degree $1$, and by the same argument so does $v_{1}$: two leaves."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Euler circuits and trails",
+   "body": "An Euler circuit is a closed walk that uses every edge exactly once. An Euler trail does the same but may start and end at different vertices.\n\nEuler's theorem. A connected graph has an Euler circuit if and only if every vertex has even degree. It has an Euler trail (not closed) if and only if exactly two vertices have odd degree, and then the trail starts at one and ends at the other.\n\nWhy even degrees are needed: each time the walk passes through a vertex it uses two edges there, one in and one out. At the start vertex of a closed walk, the first edge out pairs with the last edge in. So every degree is even.\n\nWhy they are enough (sketch): start anywhere and walk without reusing edges. With all degrees even, you can only get stuck back at the start, so you get a closed walk. If edges remain, some vertex on your walk still has unused edges (the graph is connected); start a new closed walk there with the unused edges, which still have even degrees, and splice it in. Repeat until all edges are used.\n\nIllustration. $K_{n}$ has every degree equal to $n - 1$. So $K_{5}$ (degree $4$) has an Euler circuit through all $10$ edges, while $K_{6}$ (degree $5$, six odd vertices) has not even an Euler trail.\n\nCompare Hamilton cycles, which visit every vertex exactly once. There is no simple test for them; a useful sufficient condition is Dirac's theorem: if $n \\ge 3$ and every degree is at least $\\frac{n}{2}$, there is a Hamilton cycle.\n\nCommon slip: forgetting connectedness. Two separate triangles have all degrees even but no Euler circuit.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A connected graph has degrees $2, 2, 3, 3, 4, 4$. What can you say?",
+     "choices": [
+      "It has an Euler circuit",
+      "It has an Euler trail from one degree-$3$ vertex to the other, but no circuit",
+      "It has neither",
+      "It has a Hamilton cycle"
+     ],
+     "answer": 1,
+     "explain": "Exactly two vertices have odd degree, so there is an Euler trail between them and no Euler circuit. Nothing in the degrees guarantees a Hamilton cycle."
+    }
+   ]
+  },
+  {
+   "heading": "5. Bipartite graphs and matchings",
+   "body": "A graph is bipartite if its vertices split into two groups $A$ and $B$ so that every edge joins $A$ to $B$. Think of \"students and clubs\" or \"boys and girls\" with edges only across.\n\nTheorem: a graph is bipartite if and only if it has no cycle of odd length.\n\nOne direction is easy: walking around a cycle you switch sides at every step, and to return to the start you need an even number of steps. For the other, fix a vertex $r$ in each component and put a vertex in $A$ or $B$ according to whether its distance from $r$ is even or odd. An edge inside one group would create a closed walk of odd length, which contains an odd cycle.\n\nSo the cycle $C_{n}$ is bipartite exactly when $n$ is even, and colouring the vertices of $C_{7}$ so that neighbours differ needs $3$ colours.\n\nMatchings. A matching is a set of edges with no common endpoint. In a bipartite graph with groups $A$ and $B$, when can every vertex of $A$ be matched? Hall's theorem: exactly when every set $S \\subseteq A$ has at least $|S|$ neighbours in $B$. The condition is clearly necessary; that it is sufficient is the deep part.\n\nIllustration: if every vertex has the same degree $k \\ge 1$ (a $k$-regular bipartite graph), Hall's condition holds. A set $S \\subseteq A$ sends out $k|S|$ edges, all landing in its neighbourhood $N(S)$, whose vertices receive at most $k|N(S)|$ edges in total. So $k|S| \\le k|N(S)|$, i.e. $|N(S)| \\ge |S|$. Hence there is a perfect matching.\n\nCommon slip: checking Hall's condition only for single vertices and pairs. The condition must hold for every subset; a failure can hide in a large set.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest number of colours needed to colour the vertices of the cycle $C_{7}$ so that neighbours get different colours?",
+     "answer": "3",
+     "hint": "Is $C_{7}$ bipartite?",
+     "explain": "$C_{7}$ is an odd cycle, so it is not bipartite and $2$ colours are not enough. Colour around the cycle $1, 2, 1, 2, 1, 2, 3$: three colours suffice."
+    },
+    {
+     "type": "reveal",
+     "title": "A perfect matching from regularity",
+     "prompt": "Each of $n$ students belongs to exactly $3$ of $n$ clubs, and each club has exactly $3$ of the students. Show that each student can be made president of a different club they belong to.",
+     "steps": [
+      "Make a bipartite graph: students on one side, clubs on the other, an edge for membership. Every vertex has degree $3$.",
+      "Take any set $S$ of students. They have $3|S|$ membership edges in total.",
+      "All these edges go to the clubs in $N(S)$, and those clubs have only $3|N(S)|$ edges in total.",
+      "So $3|S| \\le 3|N(S)|$, i.e. $|N(S)| \\ge |S|$: Hall's condition holds.",
+      "Hall's theorem gives a matching of all students to distinct clubs."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Extremal graph theory: Mantel's theorem",
+   "body": "Extremal questions ask: how many edges can a graph have without containing some pattern? The first answer is for triangles.\n\nMantel's theorem. A graph on $n$ vertices with no triangle has at most $\\frac{n^{2}}{4}$ edges.\n\nProof by double counting. Let the graph have $m$ edges. If $uv$ is an edge, then $u$ and $v$ have no common neighbour (that would make a triangle), so $\\deg(u) + \\deg(v) \\le n$. Add this over all $m$ edges. On the left, each vertex $w$ appears once for each edge at $w$, so it contributes $\\deg(w)$ times $\\deg(w)$:\n\n$$\\sum_{w} \\deg(w)^{2} \\le mn.$$\n\nBy Cauchy-Schwarz (or the power mean inequality), $\\sum \\deg(w)^{2} \\ge \\frac{1}{n}\\left(\\sum \\deg(w)\\right)^{2} = \\frac{4m^{2}}{n}$. So $\\frac{4m^{2}}{n} \\le mn$, which gives $m \\le \\frac{n^{2}}{4}$.\n\nThe bound is sharp: split the vertices into two halves of sizes $\\lfloor \\frac{n}{2} \\rfloor$ and $\\lceil \\frac{n}{2} \\rceil$ and join every pair across. This complete bipartite graph has no triangle (it is bipartite) and has $\\lfloor \\frac{n^{2}}{4} \\rfloor$ edges. For $n = 10$: $5 \\times 5 = 25$ edges.\n\nTurán's theorem generalises this: with no complete graph $K_{r + 1}$, the maximum is reached by splitting into $r$ nearly equal parts and joining all pairs across. For $n = 9$ and no $K_{4}$, three parts of $3$ give $27$ edges.\n\nTypical use in contests: \"each of $n$ people... no three mutual friends... prove at most so many friendships\", or the contrapositive \"more than $\\frac{n^{2}}{4}$ friendships force a triangle of friends\".\n\nCommon slip: thinking the extremal graph is \"as spread out as possible\". It is the opposite: two dense blocks of cross edges.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the largest number of edges in a triangle-free graph on $11$ vertices?",
+     "answer": "30",
+     "hint": "Use the complete bipartite graph with parts as equal as possible.",
+     "explain": "$\\lfloor \\frac{121}{4} \\rfloor = 30$, achieved by parts of sizes $5$ and $6$: $5 \\times 6 = 30$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Ramsey arguments",
+   "body": "Colour every edge of $K_{6}$ red or blue. Then there is a triangle with all three edges the same colour. This is the smallest case of Ramsey's theorem, and the argument behind it is a model for many olympiad problems.\n\nProof. Pick a vertex $v$. It has $5$ edges, so by pigeonhole at least $3$ have the same colour, say red, going to $a, b, c$. If any edge among $a, b, c$ is red, it forms a red triangle with $v$. If none is red, then $a, b, c$ form a blue triangle.\n\nSix is the smallest number that works: colour the edges of a pentagon red and its diagonals (a five-pointed star) blue. The red edges form a $5$-cycle and the blue edges another $5$-cycle, and neither contains a triangle. In symbols, $R(3, 3) = 6$.\n\nCounting monochromatic triangles. We can say more: every colouring of $K_{6}$ has at least two monochromatic triangles. Count \"bichromatic angles\": pairs of edges at one vertex with different colours. A vertex with $r$ red and $5 - r$ blue edges has $r(5 - r) \\le 6$ such angles, so there are at most $6 \\times 6 = 36$ in total. A triangle that is not monochromatic has exactly two bichromatic angles (two of its colours are equal and one differs; the odd edge meets each of the other two at a bichromatic angle). So there are at most $18$ non-monochromatic triangles. Since $K_{6}$ has $\\binom{6}{3} = 20$ triangles, at least $2$ are monochromatic.\n\nThe same count for $K_{7}$: at most $7 \\times 9 = 63$ bichromatic angles, at most $31$ non-monochromatic triangles out of $35$, so at least $4$ monochromatic ones.\n\nCommon slip: in the pigeonhole step, using $K_{5}$ (only $4$ edges at a vertex, which may split $2$ and $2$). The argument needs $5$ edges to force $3$ of one colour.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Every red-blue colouring of $K_{n}$ contains a monochromatic triangle. What is the smallest $n$ for which this is true?",
+     "choices": [
+      "$5$",
+      "$6$",
+      "$7$",
+      "$9$"
+     ],
+     "answer": 1,
+     "explain": "$K_{5}$ can be coloured as a red pentagon and a blue star with no monochromatic triangle, while every colouring of $K_{6}$ has one. So the answer is $6$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How graph theory appears at olympiad level.\n\nNational olympiads. Parity of degrees, trees and edge counts, Euler trails, and the $K_{6}$ argument. The problem is usually told as a story, and the first step is to define the graph clearly: \"Let the vertices be the cities and join two cities if there is a direct flight\".\n\nIMO shortlist C1 to C4. Extremal arguments (longest path, vertex of largest degree), double counting edges, triangles or angles, Mantel and Turán bounds, and matchings via Hall's theorem. Many combinatorics problems that do not mention graphs become graph problems after translation.\n\nHarder problems. Directed graphs and tournaments, colourings, and clever invariants. Contests to look at later: IMO 2007 Problem 3 and IMO 1964 Problem 4 (a Ramsey-type problem with three colours) are classic graph problems; IMO Shortlist combinatorics sections contain several Hall's theorem problems most years.\n\nTools to reach for, in order:\n1. Handshake and parity for \"can this exist\".\n2. A longest path or a vertex of maximum degree for structure.\n3. Double counting for bounds (edges, triangles, angles).\n4. Pigeonhole at one vertex for Ramsey-type forcing.\n5. Bipartite structure and Hall's theorem for assignments.\n\nWriting advice. Define every graph you use, and say what the vertices and edges are. When you use a named theorem (Euler, Hall, Mantel, Dirac), state it once. For an extremal argument, say exactly which object is chosen and why it exists.\n\nSelf-check list: (1) Is the graph simple, or are multiple edges possible? (2) Did you use connectedness where you needed it? (3) For a bound, did you show an example reaching it, if the problem asks for the maximum?",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "At least four monochromatic triangles in K7",
+     "prompt": "Show that every red-blue colouring of the edges of $K_{7}$ has at least $4$ monochromatic triangles.",
+     "steps": [
+      "At a vertex with $r$ red and $6 - r$ blue edges there are $r(6 - r) \\le 9$ bichromatic angles.",
+      "Over $7$ vertices: at most $63$ bichromatic angles.",
+      "Each non-monochromatic triangle contains exactly $2$ bichromatic angles, so there are at most $\\frac{63}{2}$, i.e. at most $31$ such triangles.",
+      "$K_{7}$ has $\\binom{7}{3} = 35$ triangles, so at least $35 - 31 = 4$ are monochromatic."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting that the handshake lemma is only a necessary condition: an even degree sum does not guarantee that a graph exists.",
+  "Using $|E| = n - 1$ for a graph that is not connected; a forest with $c$ components has $n - c$ edges.",
+  "Claiming an Euler circuit from even degrees without checking that the graph is connected.",
+  "Mixing up Euler circuits (every edge once) with Hamilton cycles (every vertex once).",
+  "In Ramsey arguments, applying the pigeonhole step at a vertex of $K_{5}$, where $4$ edges can split $2$ and $2$.",
+  "Checking Hall's condition only for small sets instead of every subset."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Can $7$ people each shake hands with exactly $3$ others? What about $8$ people?",
+   "solution": "Make a graph with people as vertices and handshakes as edges. For $7$ people the degree sum would be $7 \\times 3 = 21$, but every degree sum equals $2|E|$, an even number. So it is impossible. For $8$ people the degree sum is $24$, so there would be $12$ handshakes, and the corners and edges of a cube give exactly such a graph: each corner has $3$ neighbours.",
+   "steps": [
+    "Translate: people are vertices, handshakes are edges.",
+    "Degree sum for $7$ people: $21$, odd.",
+    "Handshake lemma: the sum must be even, contradiction.",
+    "For $8$ people, the cube graph works."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A tree has $3$ vertices of degree $3$, $2$ vertices of degree $2$, and all other vertices are leaves. How many leaves are there?",
+   "solution": "Let $L$ be the number of leaves. Then the tree has $n = 5 + L$ vertices and $n - 1 = 4 + L$ edges. The degree sum is $3 \\cdot 3 + 2 \\cdot 2 + L = 13 + L$, and it must equal $2(4 + L) = 8 + 2L$. So $L = 5$.",
+   "steps": [
+    "Unknown: number of leaves $L$.",
+    "Vertices $5 + L$, edges $4 + L$.",
+    "Degree sum: $13 + L = 2(4 + L)$.",
+    "Solve: $L = 5$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "For which $n$ does $K_{n}$ have an Euler circuit? Check $n = 5$ and $n = 6$.",
+   "solution": "$K_{n}$ is connected and every vertex has degree $n - 1$. By Euler's theorem there is an Euler circuit exactly when $n - 1$ is even, i.e. $n$ is odd. So $K_{5}$ (degree $4$) has an Euler circuit through its $10$ edges. $K_{6}$ (degree $5$) has six vertices of odd degree, so it has neither an Euler circuit nor an Euler trail.",
+   "steps": [
+    "Degrees in $K_{n}$: all equal to $n - 1$.",
+    "Euler circuit iff connected and all degrees even.",
+    "So $n$ must be odd.",
+    "$K_{6}$ has six odd vertices: not even a trail."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that in every group, the number of people who have shaken an odd number of hands is even.",
+   "solution": "Let the people be vertices and the handshakes edges. The degree sum is $2|E|$, which is even. Split the sum into the degrees that are even and those that are odd. The even ones add to an even number, so the odd ones must also add to an even number, which happens only when there is an even number of them.",
+   "steps": [
+    "Model handshakes as a graph.",
+    "Degree sum is even.",
+    "Even degrees contribute an even amount.",
+    "So the number of odd degrees is even."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that a graph with $n$ vertices and at least $n$ edges contains a cycle.",
+   "solution": "Suppose it has no cycle, so it is a forest. Each component with $n_{i}$ vertices is a tree and has $n_{i} - 1$ edges. If there are $c \\ge 1$ components, the total number of edges is $\\sum (n_{i} - 1) = n - c \\le n - 1$. This contradicts having at least $n$ edges. So there is a cycle.",
+   "steps": [
+    "Assume no cycle: every component is a tree.",
+    "A tree on $n_{i}$ vertices has $n_{i} - 1$ edges.",
+    "Total edges $n - c \\le n - 1$.",
+    "Contradiction with at least $n$ edges."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For which $n$ is the cycle $C_{n}$ bipartite, and how many colours does $C_{n}$ need?",
+   "solution": "Walking around $C_{n}$, a bipartite split forces the colours to alternate $A, B, A, B, \\dots$; returning to the start needs $n$ even. So $C_{n}$ is bipartite exactly when $n$ is even, and then $2$ colours suffice. For odd $n$, $2$ colours fail; colouring $1, 2, 1, 2, \\dots, 1, 2, 3$ around the cycle uses $3$ colours. So $C_{n}$ needs $2$ colours for even $n$ and $3$ for odd $n$.",
+   "steps": [
+    "Bipartite means the two colours alternate along every edge.",
+    "Around a cycle, alternating returns to the start only for even length.",
+    "Odd cycles need a third colour.",
+    "Give an explicit $3$-colouring."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove Mantel's theorem: a triangle-free graph on $n$ vertices has at most $\\frac{n^{2}}{4}$ edges. Find the maximum for $n = 10$.",
+   "solution": "For an edge $uv$, the neighbours of $u$ and of $v$ are disjoint (a common neighbour gives a triangle), so $\\deg(u) + \\deg(v) \\le n$. Summing over the $m$ edges, each vertex $w$ appears $\\deg(w)$ times, giving $\\sum_{w} \\deg(w)^{2} \\le mn$. By Cauchy-Schwarz, $\\sum \\deg(w)^{2} \\ge \\frac{(2m)^{2}}{n}$. Hence $\\frac{4m^{2}}{n} \\le mn$ and $m \\le \\frac{n^{2}}{4}$. For $n = 10$ the bound is $25$, reached by the complete bipartite graph with parts of size $5$ and $5$.",
+   "steps": [
+    "No triangle: $\\deg(u) + \\deg(v) \\le n$ for each edge.",
+    "Sum over edges: $\\sum \\deg(w)^{2} \\le mn$.",
+    "Cauchy-Schwarz: $\\sum \\deg(w)^{2} \\ge \\frac{4m^{2}}{n}$.",
+    "Combine: $m \\le \\frac{n^{2}}{4}$.",
+    "Sharp example: $K_{5,5}$ with $25$ edges."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that every red-blue colouring of the edges of $K_{6}$ has a monochromatic triangle, and that $K_{5}$ has a colouring with none.",
+   "solution": "Pick a vertex $v$ with $5$ edges. By pigeonhole, $3$ of them share a colour, say red, to $a, b, c$. If an edge among $a, b, c$ is red, it closes a red triangle with $v$; otherwise $abc$ is a blue triangle. For $K_{5}$, colour the $5$ sides of a pentagon red and the $5$ diagonals blue. The red edges form a $5$-cycle and so do the blue ones; a $5$-cycle has no triangle.",
+   "steps": [
+    "At one vertex, $5$ edges force $3$ of one colour.",
+    "Look at the three edges among the endpoints.",
+    "Either one is the same colour or all three are the other colour.",
+    "For $K_{5}$: pentagon and star, two $5$-cycles."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Each of $n$ students is in exactly $3$ of $n$ clubs, and each club has exactly $3$ students. Show that every student can lead a different club that the student belongs to.",
+   "solution": "Form the bipartite graph between students and clubs with an edge for membership; all degrees are $3$. For a set $S$ of students, the $3|S|$ edges from $S$ all end in $N(S)$, which can receive at most $3|N(S)|$ edges. So $|N(S)| \\ge |S|$ for every $S$, which is Hall's condition. Hall's theorem gives a matching that pairs each student with a different club.",
+   "steps": [
+    "Bipartite graph: students and clubs.",
+    "Count edges leaving a set $S$: $3|S|$.",
+    "They fit into $N(S)$, which takes at most $3|N(S)|$.",
+    "Hall's condition holds, so a perfect matching exists."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every red-blue colouring of $K_{6}$ has at least two monochromatic triangles.",
+   "solution": "Call an angle (two edges at a common vertex) bichromatic if its edges have different colours. A vertex with $r$ red and $5 - r$ blue edges has $r(5 - r)$ bichromatic angles, which is at most $2 \\cdot 3 = 6$. So there are at most $36$ bichromatic angles. A non-monochromatic triangle has two edges of one colour and one of the other, so exactly $2$ of its $3$ angles are bichromatic, and different triangles have different angles. Hence there are at most $18$ non-monochromatic triangles, and at least $\\binom{6}{3} - 18 = 2$ monochromatic ones.",
+   "steps": [
+    "Define bichromatic angles.",
+    "At each vertex: at most $6$, since $r(5 - r) \\le 6$.",
+    "Each non-monochromatic triangle owns exactly $2$ of them.",
+    "At most $18$ such triangles out of $20$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a graph every vertex has degree at least $k \\ge 2$. Prove that there is a cycle of length at least $k + 1$.",
+   "solution": "Take a longest path $v_{1}, v_{2}, \\dots, v_{t}$. All neighbours of $v_{1}$ lie on the path, otherwise we could extend it. Since $\\deg(v_{1}) \\ge k$, $v_{1}$ has a neighbour $v_{j}$ with $j \\ge k + 1$ (its at least $k$ neighbours are among $v_{2}, \\dots, v_{t}$, so the farthest has index at least $k + 1$). Then $v_{1}, v_{2}, \\dots, v_{j}, v_{1}$ is a cycle with $j \\ge k + 1$ vertices.",
+   "steps": [
+    "Choose a longest path.",
+    "Its first vertex has all neighbours on the path.",
+    "At least $k$ neighbours among $v_{2}, \\dots, v_{t}$: the farthest is $v_{j}$ with $j \\ge k + 1$.",
+    "Close the cycle $v_{1} \\dots v_{j} v_{1}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A graph has $2n$ vertices and every vertex has degree at least $n$. Prove that the graph is connected, and in fact any two vertices are adjacent or have a common neighbour.",
+   "solution": "Take two non-adjacent vertices $u$ and $v$. Their neighbours lie among the other $2n - 2$ vertices. Each has at least $n$ neighbours, so together at least $2n$ neighbour slots in a set of $2n - 2$ vertices; by pigeonhole some vertex is a neighbour of both. So any two vertices are joined by a path of length at most $2$, and the graph is connected.",
+   "steps": [
+    "Take non-adjacent $u$, $v$.",
+    "Their neighbourhoods sit inside the other $2n - 2$ vertices.",
+    "Sizes add to at least $2n > 2n - 2$.",
+    "Overlap gives a common neighbour."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Is there a graph with degrees $3, 3, 3, 3, 3$?",
+   "a": "No: the degree sum $15$ is odd, but it must be $2|E|$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many edges does a tree with $50$ vertices have?",
+   "a": "$49$, since a tree on $n$ vertices has $n - 1$ edges."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is there a simple graph with degrees $4, 4, 4, 1, 1$?",
+   "a": "No. With $5$ vertices, a vertex of degree $4$ is joined to all others. Three such vertices give each of the remaining two vertices degree at least $3$, not $1$.",
+   "hint": "Look at what a degree-$4$ vertex forces in a $5$-vertex graph."
+  },
+  {
+   "level": "Core",
+   "q": "Does $K_{7}$ have an Euler circuit? How many edges does the circuit use?",
+   "a": "Yes: $K_{7}$ is connected and each degree is $6$, which is even. The circuit uses all $\\binom{7}{2} = 21$ edges."
+  },
+  {
+   "level": "Core",
+   "q": "A tree has only vertices of degree $1$ and $4$, with $10$ vertices of degree $4$. How many leaves does it have?",
+   "a": "$n = 10 + L$ vertices and $9 + L$ edges, so $40 + L = 18 + 2L$, giving $L = 22$.",
+   "hint": "Write the degree sum in two ways."
+  },
+  {
+   "level": "Core",
+   "q": "What is the smallest number of colours for the vertices of $C_{7}$ with neighbours coloured differently?",
+   "a": "$3$. Two colours must alternate, which fails on an odd cycle; $1, 2, 1, 2, 1, 2, 3$ works."
+  },
+  {
+   "level": "Core",
+   "q": "A connected graph has exactly $4$ vertices of odd degree. What is the smallest number of trails needed to cover every edge exactly once?",
+   "a": "$2$. Each trail has at most two odd-degree ends, so one trail is not enough (the graph has $4$ odd vertices and no Euler trail). Adding one extra edge between two odd vertices leaves exactly $2$ odd vertices, giving an Euler trail; removing the extra edge splits it into $2$ trails.",
+   "hint": "Each trail can fix only two odd vertices."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the largest number of edges in a triangle-free graph on $11$ vertices?",
+   "a": "Mantel gives at most $\\frac{121}{4}$, so at most $30$; the complete bipartite graph with parts $5$ and $6$ has $30$ edges and no triangle.",
+   "hint": "Use Mantel's bound and its sharp example."
+  },
+  {
+   "level": "Advanced",
+   "q": "Colour the edges of $K_{5}$ red and blue with no monochromatic triangle.",
+   "a": "Place the vertices on a regular pentagon. Colour the $5$ sides red and the $5$ diagonals blue. The red edges form a $5$-cycle and the blue edges form another $5$-cycle (the star), and neither contains a triangle."
+  },
+  {
+   "level": "Advanced",
+   "q": "Every vertex of a graph has degree at least $3$. Prove that there is a cycle of length at least $4$.",
+   "a": "Take a longest path $v_{1}, \\dots, v_{t}$. All neighbours of $v_{1}$ are on the path, and there are at least $3$ of them among $v_{2}, \\dots, v_{t}$, so one is $v_{j}$ with $j \\ge 4$. Then $v_{1}, \\dots, v_{j}, v_{1}$ is a cycle of length $j \\ge 4$.",
+   "hint": "Longest path; look at the neighbours of its first vertex."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that a graph with average degree $d > 0$ has a nonempty subgraph in which every degree is at least $\\frac{d}{2}$.",
+   "a": "The graph has $m = \\frac{dn}{2}$ edges, so $\\frac{m}{n} = \\frac{d}{2}$. Repeatedly delete a vertex of degree less than $\\frac{d}{2}$. Each deletion removes one vertex and fewer than $\\frac{d}{2}$ edges, so the ratio of edges to vertices never drops below $\\frac{d}{2}$ (after the first deletion it is strictly above). A single vertex has ratio $0$, so the process stops before the graph is reduced to one vertex, at a nonempty subgraph where every degree is at least $\\frac{d}{2}$.",
+   "hint": "Track the ratio of edges to vertices while deleting low-degree vertices."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every red-blue colouring of $K_{7}$ has at least $4$ monochromatic triangles.",
+   "a": "A vertex with $r$ red and $6 - r$ blue edges has $r(6 - r) \\le 9$ bichromatic angles: at most $63$ in total. Each non-monochromatic triangle has exactly $2$, so there are at most $31$ of them. Out of $\\binom{7}{3} = 35$ triangles, at least $4$ are monochromatic.",
+   "hint": "Count bichromatic angles as for $K_{6}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "There are $n$ boys and $n$ girls; each boy knows exactly $k \\ge 1$ girls and each girl knows exactly $k$ boys. Prove that they can be paired into $n$ couples who know each other.",
+   "a": "In the bipartite acquaintance graph all degrees are $k$. For a set $S$ of boys, the $k|S|$ edges from $S$ land in $N(S)$, which has at most $k|N(S)|$ edges. So $|N(S)| \\ge |S|$, Hall's condition, and Hall's theorem gives a perfect matching.",
+   "hint": "Check Hall's condition by counting edges."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A graph on $10$ vertices has $26$ edges. Prove that it contains a triangle.",
+   "a": "By Mantel's theorem a triangle-free graph on $10$ vertices has at most $\\frac{100}{4} = 25$ edges. Since $26 > 25$, the graph has a triangle.",
+   "hint": "Compare with Mantel's bound."
+  }
+ ]
+}
