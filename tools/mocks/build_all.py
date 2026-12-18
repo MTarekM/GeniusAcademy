@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py", "ioi_mock1_day2.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py", "ioi_mock1_day2.py", "ipho_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -77,7 +77,8 @@ C = [
                   (15, "Above the recent USAPhO cut-offs", "At or above the 2024 and 2025 USAPhO cut-offs.")],
       source="From the AAPT's published F=ma results for 2024 and 2025 (read 16 December 2026). Cut-offs move every year."),
  comp("ipho", "IPhO", "physics", "International olympiad", "The International Physics Olympiad: long theory problems and a separate experimental exam.",
-      3, 300, "worked solutions", ["Theory: 3 long problems in 5 hours, 30 points.", "Experiment: a separate 5-hour practical exam, 20 points."], sittings=2),
+      3, 300, "worked solutions", ["Theory: 3 long problems in 5 hours, 30 points.", "Experiment: a separate 5-hour practical exam, 20 points."], sittings=2,
+      papers=[("ipho-mock-1-theory", "IPhO Mock 1, Theory", "content/mocks/ipho/ipho-mock-1-theory.json")]),
  comp("usnco", "USNCO Local", "chemistry", "National first round", "The first round of the US National Chemistry Olympiad.",
       60, 110, "multiple choice", ["60 multiple-choice questions with four choices each (A to D).", "110 minutes.", "1 point per correct answer, no penalty for a wrong one (maximum 60).",
                                    "A non-programmable calculator is allowed; a periodic table and constants are provided."],
