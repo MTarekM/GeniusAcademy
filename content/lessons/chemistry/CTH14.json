@@ -1,0 +1,515 @@
+{
+ "unit": "CTH14",
+ "title": "Thermochemistry in depth: calorimetry, Hess's law, bond enthalpies and Born–Haber cycles",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Use q = mcΔT and ΔH = −q/n",
+  "Combine equations or data with Hess's law",
+  "Use ΔH = Σ(bonds broken) − Σ(bonds formed)",
+  "Build a Born–Haber cycle and solve for the unknown",
+  "Compare lattice enthalpies of different salts"
+ ],
+ "sections": [
+  {
+   "heading": "1. Enthalpy and its sign",
+   "body": "The **enthalpy change** $\\Delta H$ is the heat taken in by a reaction at constant pressure.\n\n- **Exothermic:** heat given out, $\\Delta H < 0$, surroundings warm up (combustion, neutralisation).\n- **Endothermic:** heat taken in, $\\Delta H > 0$, surroundings cool down (dissolving NH₄NO₃, thermal decomposition).\n\n**Standard** values ($\\Delta H^\\circ$) refer to 100 kPa, a stated temperature (usually 298 K) and substances in their standard states.\n\nKey definitions:\n- **Standard enthalpy of formation** $\\Delta H_f^\\circ$: 1 mol of compound formed from its elements in their standard states. For an element in its standard state it is **zero**.\n- **Standard enthalpy of combustion** $\\Delta H_c^\\circ$: 1 mol burned completely in oxygen.\n- **Enthalpy of neutralisation:** 1 mol of water formed from an acid and a base, about −57 kJ/mol for strong acids and bases."
+  },
+  {
+   "heading": "2. Calorimetry",
+   "body": "Let the reaction heat a known mass of water (or a dilute solution, treated as water):\n\n$$q = m\\,c\\,\\Delta T, \\qquad c = 4.18\\ \\text{J g}^{-1}\\text{K}^{-1},$$\n\nthen\n\n$$\\Delta H = -\\frac{q}{n},$$\n\nwhere $n$ is the moles of the limiting reactant. The minus sign is because heat gained by the water was lost by the reaction.\n\n**Worked example.** 50 mL of 1.0 M HCl and 50 mL of 1.0 M NaOH at 22 °C are mixed; the highest temperature is 28.8 °C. $q = 100 \\times 4.18 \\times 6.8 = 2842$ J. Moles of water $= 0.050$. $\\Delta H = -2842/0.050 = -56.8$ kJ/mol.\n\n**Heat loss.** A real cup leaks heat while the reaction runs, so the highest reading is too low. The fix: record the temperature for a while after mixing, draw the cooling line and extrapolate it back to the moment of mixing.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A coffee-cup calorimeter. A reaction releases heat Q into the water, quickly at first and then more slowly, while the cup slowly loses heat to the room. The highest temperature you read is a little lower than the ideal rise Q/(mc), because some heat leaks out while the reaction is still going. Raise the leak rate k to see why chemists extrapolate the cooling line back to the moment of mixing.",
+     "params": [
+      {
+       "id": "Q",
+       "label": "heat released Q",
+       "min": 500,
+       "max": 6000,
+       "value": 2842,
+       "step": 10,
+       "unit": "J"
+      },
+      {
+       "id": "m",
+       "label": "mass of solution",
+       "min": 50,
+       "max": 300,
+       "value": 100,
+       "step": 5,
+       "unit": "g"
+      },
+      {
+       "id": "r",
+       "label": "reaction speed",
+       "min": 0.05,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.05,
+       "unit": "per s"
+      },
+      {
+       "id": "k",
+       "label": "heat-leak rate k",
+       "min": 0,
+       "max": 0.05,
+       "value": 0.005,
+       "step": 0.001,
+       "unit": "per s"
+      }
+     ],
+     "defs": [
+      [
+       "c",
+       "4.18"
+      ],
+      [
+       "dTi",
+       "Q/(m*c)"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "T",
+        "init": 22
+       }
+      ],
+      "rate": {
+       "T": "Q*r*exp(-r*t)/(m*c)-k*(T-22)"
+      },
+      "dt": 0.02
+     },
+     "time": {
+      "max": 120,
+      "speed": 8,
+      "unit": "s"
+     },
+     "plots": [
+      {
+       "title": "Temperature of the solution",
+       "xmin": 0,
+       "xmax": 120,
+       "ymin": 20,
+       "ymax": 40,
+       "xlabel": "t (s)",
+       "ylabel": "T (°C)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "T",
+         "label": "measured"
+        },
+        {
+         "kind": "function",
+         "y": "22+dTi",
+         "dash": true,
+         "label": "ideal: 22 + Q/(mc)"
+        },
+        {
+         "kind": "function",
+         "y": "22+dTi*exp(-k*x)",
+         "dash": true,
+         "label": "cooling line, extrapolated"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "temperature now",
+       "expr": "T",
+       "unit": "°C",
+       "digits": 2
+      },
+      {
+       "label": "ideal rise Q/(mc)",
+       "expr": "dTi",
+       "unit": "°C",
+       "digits": 2
+      },
+      {
+       "label": "rise read now",
+       "expr": "T-22",
+       "unit": "°C",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Burning 0.50 g of ethanol (M = 46 g/mol) heats 200 g of water by 15.0 °C. What is the enthalpy of combustion found, in kJ/mol? (Give a negative number.)",
+     "answer": -1154,
+     "tol": 3,
+     "hint": "q = 200 × 4.18 × 15; n = 0.50/46.",
+     "explain": "q = 12 540 J; n = 0.01087 mol; ΔH = −12.54/0.01087 ≈ −1154 kJ/mol. The data-book value is −1367: heat is lost to the air and the can."
+    }
+   ]
+  },
+  {
+   "heading": "3. Hess's law",
+   "body": "Enthalpy is a **state function**: the total change depends only on where you start and finish. So if a reaction can be written as a sum of other reactions, its $\\Delta H$ is the sum of theirs.\n\n**Two shortcuts.**\n\n$$\\Delta H_r = \\sum \\Delta H_f(\\text{products}) - \\sum \\Delta H_f(\\text{reactants})$$\n\n$$\\Delta H_r = \\sum \\Delta H_c(\\text{reactants}) - \\sum \\Delta H_c(\\text{products})$$\n\n(Note the order is reversed for combustion data.)\n\n**Worked example.** Find $\\Delta H_f$ of methane, C(s) + 2H₂(g) → CH₄(g), from $\\Delta H_c$: C −394, H₂ −286, CH₄ −890 kJ/mol.\n\n$$\\Delta H_f = [-394 + 2(-286)] - (-890) = -76\\ \\text{kJ/mol}.$$\n\nThis cannot be measured directly (carbon and hydrogen do not react cleanly), but Hess's law gives it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Given ΔHf: CO₂ −394, H₂O(l) −286, C₂H₆ −85 kJ/mol, find ΔHc of ethane (C₂H₆ + 3½O₂ → 2CO₂ + 3H₂O), in kJ/mol.",
+     "answer": -1561,
+     "tol": 1,
+     "hint": "Products minus reactants; O₂ has ΔHf = 0.",
+     "explain": "2(−394) + 3(−286) − (−85) = −788 − 858 + 85 = −1561 kJ/mol."
+    }
+   ]
+  },
+  {
+   "heading": "4. Bond enthalpies",
+   "body": "The **bond enthalpy** is the energy needed to break 1 mol of a bond in the gas phase. Average values (kJ/mol): C–H 413, C–C 347, C=C 614, O=O 498, C=O 805 (in CO₂), O–H 464, H–H 436.\n\n$$\\Delta H \\approx \\sum(\\text{bonds broken}) - \\sum(\\text{bonds formed}).$$\n\n**Worked example.** CH₄ + 2O₂ → CO₂ + 2H₂O(g). Broken: $4(413) + 2(498) = 2648$. Formed: $2(805) + 4(464) = 3466$. $\\Delta H \\approx 2648 - 3466 = -818$ kJ/mol.\n\nThe accurate value is about −802 kJ/mol for gaseous water. Bond-enthalpy answers are approximate because they are averages over many molecules and assume everything is gaseous.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Estimate ΔH for H₂ + Cl₂ → 2HCl, with H–H 436, Cl–Cl 243 and H–Cl 432 kJ/mol.",
+     "answer": -185,
+     "tol": 0,
+     "hint": "Break one H–H and one Cl–Cl; make two H–Cl.",
+     "explain": "(436 + 243) − 2(432) = 679 − 864 = −185 kJ/mol."
+    }
+   ]
+  },
+  {
+   "heading": "5. Born–Haber cycles",
+   "body": "The **lattice enthalpy** is the enthalpy change when 1 mol of an ionic solid forms from its gaseous ions, for example Na⁺(g) + Cl⁻(g) → NaCl(s). It cannot be measured directly, so we go round a cycle.\n\nFor NaCl (kJ/mol):\n1. Atomise sodium: Na(s) → Na(g), +107\n2. Ionise: Na(g) → Na⁺(g) + e⁻, +496\n3. Atomise chlorine: ½Cl₂ → Cl(g), +122\n4. Electron affinity: Cl(g) + e⁻ → Cl⁻(g), −349\n5. Lattice formation: Na⁺(g) + Cl⁻(g) → NaCl(s), $\\Delta H_{latt}$\n\nThe direct route, $\\Delta H_f$ = −411, equals the sum of the steps:\n\n$$-411 = 107 + 496 + 122 - 349 + \\Delta H_{latt} \\Rightarrow \\Delta H_{latt} = -787\\ \\text{kJ/mol}.$$\n\n**Trends.** Lattice enthalpy is more negative for **higher charges** and **smaller ions** (stronger attraction, roughly $\\propto q_+q_-/(r_+ + r_-)$). MgO (2+, 2−) is about −3800 kJ/mol, four or five times NaCl.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A Born–Haber cycle for a salt MX. Going round the cycle the enthalpy changes must add up (Hess's law), so the lattice enthalpy, which cannot be measured directly, is found from the others. The default values are for sodium chloride, in kJ/mol.",
+     "params": [
+      {
+       "id": "Hf",
+       "label": "ΔHf of MX(s)",
+       "min": -900,
+       "max": -100,
+       "value": -411,
+       "step": 1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "Hs",
+       "label": "atomisation of M",
+       "min": 50,
+       "max": 200,
+       "value": 107,
+       "step": 1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "IE",
+       "label": "first ionisation energy of M",
+       "min": 350,
+       "max": 600,
+       "value": 496,
+       "step": 1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "Ha",
+       "label": "atomisation of X (½ bond energy)",
+       "min": 70,
+       "max": 200,
+       "value": 122,
+       "step": 1,
+       "unit": "kJ/mol"
+      },
+      {
+       "id": "EA",
+       "label": "electron affinity of X",
+       "min": -400,
+       "max": -250,
+       "value": -349,
+       "step": 1,
+       "unit": "kJ/mol"
+      }
+     ],
+     "defs": [
+      [
+       "y1",
+       "Hs"
+      ],
+      [
+       "y2",
+       "Hs+IE"
+      ],
+      [
+       "y3",
+       "Hs+IE+Ha"
+      ],
+      [
+       "y4",
+       "Hs+IE+Ha+EA"
+      ],
+      [
+       "U",
+       "Hf-y4"
+      ],
+      [
+       "sc",
+       "0.01"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 10,
+      "ymin": -10,
+      "ymax": 10,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "0",
+        "x2": "3",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "1.7",
+        "y": "0.5",
+        "text": "M(s) + ½X₂: {0:0}"
+       },
+       {
+        "shape": "arrow",
+        "x": "1",
+        "y": "0",
+        "dx": "0",
+        "dy": "sc*y1",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "sc*y1",
+        "x2": "3",
+        "y2": "sc*y1",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "2",
+        "y": "sc*y1",
+        "dx": "0",
+        "dy": "sc*IE",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "1.5",
+        "y1": "sc*y2",
+        "x2": "4",
+        "y2": "sc*y2",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "3",
+        "y": "sc*y2",
+        "dx": "0",
+        "dy": "sc*Ha",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "2.5",
+        "y1": "sc*y3",
+        "x2": "8",
+        "y2": "sc*y3",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.5",
+        "y": "sc*y3+0.5",
+        "text": "M⁺(g) + X(g): {y3:0}"
+       },
+       {
+        "shape": "arrow",
+        "x": "4",
+        "y": "sc*y3",
+        "dx": "0",
+        "dy": "sc*EA",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "3.5",
+        "y1": "sc*y4",
+        "x2": "8",
+        "y2": "sc*y4",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.5",
+        "y": "sc*y4+0.5",
+        "text": "M⁺(g) + X⁻(g): {y4:0}"
+       },
+       {
+        "shape": "arrow",
+        "x": "7",
+        "y": "sc*y4",
+        "dx": "0",
+        "dy": "sc*U",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "sc*Hf",
+        "x2": "8",
+        "y2": "sc*Hf",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "sc*Hf-0.6",
+        "text": "MX(s): {Hf:0}"
+       },
+       {
+        "shape": "arrow",
+        "x": "0.7",
+        "y": "0",
+        "dx": "0",
+        "dy": "sc*Hf",
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "M⁺(g) + X⁻(g) lies at",
+       "expr": "y4",
+       "unit": "kJ/mol",
+       "digits": 0
+      },
+      {
+       "label": "lattice formation enthalpy ΔH(latt)",
+       "expr": "U",
+       "unit": "kJ/mol",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For KCl: ΔHf −437, atomisation of K +89, IE of K +419, ½ bond energy of Cl₂ +122, EA of Cl −349 (kJ/mol). Find the lattice formation enthalpy in kJ/mol.",
+     "answer": -718,
+     "tol": 0,
+     "hint": "ΔHlatt = ΔHf − (sum of the other steps).",
+     "explain": "Sum of steps = 89 + 419 + 122 − 349 = 281; ΔHlatt = −437 − 281 = −718 kJ/mol. Less negative than NaCl because K⁺ is bigger."
+    },
+    {
+     "type": "mcq",
+     "q": "Why is the lattice enthalpy of MgO much more negative than that of NaF?",
+     "choices": [
+      "Mg²⁺ and O²⁻ carry double charges",
+      "MgO has larger ions",
+      "NaF is covalent",
+      "Oxygen is more electronegative than fluorine"
+     ],
+     "answer": 0,
+     "explain": "Attraction scales with the product of charges: 2 × 2 = 4 times larger, with similar ion sizes."
+    }
+   ]
+  },
+  {
+   "heading": "6. Problem-solving checklist",
+   "body": "1. **Signs first:** exothermic is negative; the water's gain is the reaction's loss.\n2. **Per mole:** divide q by the moles of the limiting reactant, and convert J to kJ.\n3. **Hess:** formation data are products − reactants; combustion data are reactants − products.\n4. **Bonds:** broken − formed; count every bond, including double bonds as one bond of their own type.\n5. **Born–Haber:** write every step with its sign; ionisation energies and atomisations are positive, first electron affinities are negative.\n6. **Check the size:** neutralisation about −57, combustion of fuels hundreds to thousands, lattice enthalpies hundreds to thousands of kJ/mol."
+  }
+ ],
+ "traps": [
+  "Forgetting the minus sign in ΔH = −q/n.",
+  "Using the volume of one solution only, instead of the total mass, in q = mcΔT.",
+  "Reversing the order for combustion data in Hess's law.",
+  "Forgetting that the enthalpy of formation of an element in its standard state is zero.",
+  "Counting ½ bond energy wrongly when atomising a diatomic element."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Dissolving 4.0 g of NaOH (M = 40) in 100 g of water raises the temperature by 10.6 °C. Find ΔH of solution.",
+   "solution": "About −44 kJ/mol.",
+   "steps": [
+    "q = 100 × 4.18 × 10.6 = 4431 J.",
+    "n = 4.0/40 = 0.10 mol.",
+    "ΔH = −4.43 kJ/0.10 mol ≈ −44 kJ/mol."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use ΔHc (C −394, H₂ −286, C₂H₅OH −1367 kJ/mol) to find ΔHf of ethanol, 2C + 3H₂ + ½O₂ → C₂H₅OH.",
+   "solution": "−279 kJ/mol.",
+   "steps": [
+    "Reactants' combustion: 2(−394) + 3(−286) = −1646 (O₂ does not burn).",
+    "Minus products' combustion: −1646 − (−1367) = −279 kJ/mol.",
+    "The data-book value is −277 kJ/mol."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Estimate ΔH for C₂H₄ + H₂ → C₂H₆ with C=C 614, C–C 347, H–H 436, C–H 413.",
+   "solution": "−123 kJ/mol.",
+   "steps": [
+    "Broken: C=C 614 + H–H 436 = 1050.",
+    "Formed: C–C 347 + two new C–H 826 = 1173.",
+    "ΔH ≈ 1050 − 1173 = −123 kJ/mol (the other four C–H bonds are unchanged and cancel)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The second electron affinity of oxygen, O⁻(g) + e⁻ → O²⁻(g), is +798 kJ/mol. Why is it positive, and why does MgO exist anyway?",
+   "solution": "Adding an electron to a negative ion needs energy because of repulsion; the huge lattice enthalpy of Mg²⁺O²⁻ (about −3800 kJ/mol) more than pays for it.",
+   "steps": [
+    "O⁻ already repels incoming electrons, so energy must be supplied.",
+    "In the Born–Haber cycle for MgO, the second ionisation of Mg and the second EA of O are both large and positive.",
+    "But the lattice enthalpy, with charges 2+ and 2−, is so negative that ΔHf of MgO is still −602 kJ/mol."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is ΔHf of O₂(g)?",
+   "a": "Zero, because O₂ is an element in its standard state.",
+   "hint": "Elements in their standard states."
+  },
+  {
+   "level": "Foundation",
+   "q": "A reaction warms 50 g of water by 4.0 °C. How much heat did it release?",
+   "a": "836 J",
+   "hint": "q = mcΔT."
+  },
+  {
+   "level": "Core",
+   "q": "Given ΔHf of NO₂ = +33 and N₂O₄ = +9 kJ/mol, find ΔH for 2NO₂ → N₂O₄.",
+   "a": "−57 kJ/mol",
+   "hint": "9 − 2(33)."
+  },
+  {
+   "level": "Core",
+   "q": "Why are bond-enthalpy estimates less accurate than Hess's-law values from formation data?",
+   "a": "Bond enthalpies are averages over many compounds and apply to gases only.",
+   "hint": "Average and gas phase."
+  },
+  {
+   "level": "Advanced",
+   "q": "Without numbers, put in order of increasingly negative lattice enthalpy: NaCl, KCl, MgCl₂, MgO.",
+   "a": "KCl < NaCl < MgCl₂ < MgO",
+   "hint": "Larger charge and smaller ions give stronger attraction."
+  }
+ ]
+}

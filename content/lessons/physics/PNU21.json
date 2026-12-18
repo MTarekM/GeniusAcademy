@@ -1,0 +1,438 @@
+{
+ "unit": "PNU21",
+ "title": "Nuclear physics: decay laws, half-life, binding energy, fission and fusion",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Balance α, β⁻, β⁺ and γ decay equations",
+  "Use λ, half-life, activity A = λN and N = N₀e^(−λt)",
+  "Solve radiocarbon dating problems",
+  "Compute binding energy from atomic masses",
+  "Read the binding-energy curve to explain fission and fusion"
+ ],
+ "sections": [
+  {
+   "heading": "1. The nucleus and its notation",
+   "body": "A nucleus is written $^{A}_{Z}\\text{X}$: $Z$ protons (the atomic number, which fixes the element) and $A - Z$ neutrons ($A$ is the mass number). Nuclei with the same $Z$ but different $A$ are **isotopes**: $^{12}_{6}$C and $^{14}_{6}$C.\n\nThe nuclear radius grows as $R \\approx 1.2\\ \\text{fm} \\times A^{1/3}$ (1 fm = $10^{-15}$ m), so every nucleus has about the same density: nuclear matter is like a liquid drop.\n\nProtons repel each other electrically. What holds the nucleus together is the **strong nuclear force**: very strong, attractive, but with a range of only about 2 fm."
+  },
+  {
+   "heading": "2. Kinds of decay",
+   "body": "Unstable nuclei change by emitting radiation. In every equation **A and Z must balance**.\n\n- **Alpha (α):** emits $^4_2$He. $^{238}_{92}\\text{U} \\to\\ ^{234}_{90}\\text{Th} +\\ ^4_2\\text{He}$. Heavy nuclei; stopped by paper.\n- **Beta minus (β⁻):** a neutron becomes a proton, emitting an electron and an antineutrino. $^{14}_{6}\\text{C} \\to\\ ^{14}_{7}\\text{N} + e^- + \\bar\\nu$. Nuclei with too many neutrons; stopped by a few mm of aluminium.\n- **Beta plus (β⁺):** a proton becomes a neutron, emitting a positron and a neutrino. $^{18}_{9}\\text{F} \\to\\ ^{18}_{8}\\text{O} + e^+ + \\nu$ (used in PET scans). Nuclei with too many protons.\n- **Gamma (γ):** an excited nucleus drops to a lower energy level, emitting a photon. A and Z do not change. Very penetrating: needs thick lead or concrete.\n\n**Worked example.** Radium-226 ($Z = 88$) undergoes α decay: $^{226}_{88}\\text{Ra} \\to\\ ^{222}_{86}\\text{Rn} +\\ ^4_2\\text{He}$. Check: $226 = 222 + 4$, $88 = 86 + 2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Thorium-234 (Z = 90) undergoes β⁻ decay. What is the atomic number of the product?",
+     "answer": 91,
+     "tol": 0,
+     "hint": "A neutron turns into a proton.",
+     "explain": "Z rises by 1 to 91 (protactinium-234); A stays 234."
+    },
+    {
+     "type": "check",
+     "q": "U-238 decays to Pb-206 through a chain of α and β⁻ decays. How many α decays are in the chain?",
+     "answer": 8,
+     "tol": 0,
+     "hint": "Only α decays change A, each by 4.",
+     "explain": "(238 − 206)/4 = 8 α decays. (They lower Z by 16, from 92 to 76; Pb has Z = 82, so there must also be 6 β⁻ decays.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. The decay law",
+   "body": "Each nucleus has a fixed probability $\\lambda$ per second of decaying (the **decay constant**), whatever its age. For a large number $N$:\n\n$$\\frac{dN}{dt} = -\\lambda N \\quad\\Longrightarrow\\quad N = N_0 e^{-\\lambda t}.$$\n\nThe **half-life** is the time for half to decay: $e^{-\\lambda T_{1/2}} = \\tfrac12$, so\n\n$$T_{1/2} = \\frac{\\ln 2}{\\lambda} \\approx \\frac{0.693}{\\lambda}.$$\n\nAfter $n$ half-lives the fraction left is $(1/2)^n$.\n\nThe **activity** is the number of decays per second: $A = \\lambda N$, measured in becquerels (1 Bq = 1 decay/s). It falls with the same half-life.\n\n**Worked example.** 1 g of radium-226 ($T_{1/2} = 1600$ years): $N = 6.022\\times10^{23}/226 = 2.66\\times10^{21}$; $\\lambda = 0.693/(1600 \\times 3.156\\times10^7\\ \\text{s}) = 1.37\\times10^{-11}$ s⁻¹; $A = \\lambda N \\approx 3.7\\times10^{10}$ Bq. This is the old unit, the **curie**.\n\n**Decay chains.** If the parent decays to a radioactive daughter, $dN_2/dt = \\lambda_1 N_1 - \\lambda_2 N_2$. When the daughter's half-life is much shorter, its activity grows until it equals the parent's: try it in the simulation.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A decay chain: parent → daughter → stable product. Each nucleus decays at random, but a large sample follows dN/dt = −λN with λ = ln 2 / half-life. When the daughter lives much shorter than the parent, its activity catches up with the parent's (equilibrium), as in the radon from radium in rocks.",
+     "params": [
+      {
+       "id": "T1",
+       "label": "parent half-life",
+       "min": 0.5,
+       "max": 20,
+       "value": 5,
+       "step": 0.5,
+       "unit": "h"
+      },
+      {
+       "id": "T2",
+       "label": "daughter half-life",
+       "min": 0.1,
+       "max": 20,
+       "value": 1,
+       "step": 0.1,
+       "unit": "h"
+      }
+     ],
+     "defs": [
+      [
+       "l1",
+       "0.6931/T1"
+      ],
+      [
+       "l2",
+       "0.6931/T2"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "P",
+        "init": 1000
+       },
+       {
+        "id": "D",
+        "init": 0
+       },
+       {
+        "id": "S",
+        "init": 0
+       }
+      ],
+      "rate": {
+       "P": "-l1*P",
+       "D": "l1*P-l2*D",
+       "S": "l2*D"
+      },
+      "dt": 0.005
+     },
+     "time": {
+      "max": 30,
+      "speed": 2,
+      "unit": "h"
+     },
+     "plots": [
+      {
+       "title": "Number of nuclei",
+       "xmin": 0,
+       "xmax": 30,
+       "ymin": 0,
+       "ymax": 1000,
+       "xlabel": "t (h)",
+       "ylabel": "N",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "P",
+         "label": "parent"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "D",
+         "label": "daughter"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "S",
+         "label": "stable product"
+        },
+        {
+         "kind": "function",
+         "y": "1000*exp(-l1*x)",
+         "dash": true,
+         "label": "N₀e^(−λt)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "parent activity λ₁N₁",
+       "expr": "l1*P",
+       "unit": "per h",
+       "digits": 1
+      },
+      {
+       "label": "daughter activity λ₂N₂",
+       "expr": "l2*D",
+       "unit": "per h",
+       "digits": 1
+      },
+      {
+       "label": "parent left",
+       "expr": "P/10",
+       "unit": "%",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Iodine-131 has a half-life of 8 days. What percentage of a dose remains after 24 days?",
+     "answer": 12.5,
+     "tol": 0.01,
+     "hint": "24 days is three half-lives.",
+     "explain": "(1/2)³ = 1/8 = 12.5%."
+    },
+    {
+     "type": "mcq",
+     "q": "In the simulation, set the parent half-life to 10 h and the daughter's to 0.5 h. After a few hours, the two activities are",
+     "choices": [
+      "almost equal",
+      "the daughter's is 20 times larger",
+      "the daughter's is zero",
+      "the parent's is 20 times larger"
+     ],
+     "answer": 0,
+     "explain": "With a short-lived daughter, it decays as fast as it is made: secular equilibrium, λ₁N₁ ≈ λ₂N₂."
+    }
+   ]
+  },
+  {
+   "heading": "4. Radiocarbon dating",
+   "body": "Cosmic rays keep making carbon-14 in the atmosphere. Living things exchange carbon with the air, so they keep the same ratio of $^{14}$C to $^{12}$C. When an organism dies the exchange stops and $^{14}$C decays with $T_{1/2} = 5730$ years.\n\nIf a sample has a fraction $f$ of the living activity, its age is\n\n$$t = \\frac{T_{1/2}}{\\ln 2}\\ln\\frac{1}{f}.$$\n\n**Worked examples.** 25% of the living activity: two half-lives, 11 460 years. 30%: $t = 5730 \\times \\ln(1/0.3)/0.693 \\approx 9950$ years.\n\nThe method works up to about 50 000 years; after that too little $^{14}$C is left to measure. Rocks are dated with longer-lived isotopes (U-238, $4.5\\times10^9$ years; K-40).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A wooden tool has 50% of the carbon-14 activity of living wood. How old is it, in years?",
+     "answer": 5730,
+     "tol": 1,
+     "hint": "Half is left.",
+     "explain": "Exactly one half-life: 5730 years."
+    }
+   ]
+  },
+  {
+   "heading": "5. Mass defect and binding energy",
+   "body": "A nucleus weighs **less** than its separate protons and neutrons. The missing mass $\\Delta m$ (the **mass defect**) is the binding energy divided by $c^2$:\n\n$$E_B = \\Delta m\\,c^2, \\qquad 1\\ \\text{u} \\leftrightarrow 931.5\\ \\text{MeV}.$$\n\n**Worked example: helium-4.** Using atomic masses (the electrons cancel): $2 \\times 1.007825$ (H atoms) $+ 2 \\times 1.008665$ (neutrons) $- 4.002603 = 0.030377$ u. So $E_B = 0.030377 \\times 931.5 \\approx 28.3$ MeV, or $7.07$ MeV per nucleon.\n\n**The binding-energy curve.** Plot $E_B/A$ against $A$: it rises steeply for light nuclei, peaks near **iron-56 (about 8.8 MeV)**, then falls slowly to about 7.6 MeV for uranium.\n\nThe **liquid-drop model** explains the shape with four terms: a volume term (each nucleon bonds to its neighbours), minus a surface term (surface nucleons have fewer neighbours, important for small nuclei), minus a Coulomb term (proton repulsion, important for large nuclei), minus an asymmetry term (too many neutrons or protons costs energy).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Binding energy per nucleon from the liquid-drop (semi-empirical) mass formula, B = aV·A − aS·A^(2/3) − aC·Z(Z−1)/A^(1/3) − aA·(A − 2Z)²/A, using the most stable Z for each A. The curve peaks near iron-56: light nuclei release energy by fusing, heavy ones by splitting.",
+     "params": [
+      {
+       "id": "A",
+       "label": "mass number A",
+       "min": 4,
+       "max": 250,
+       "value": 56,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "Z",
+       "A/(1.98+0.0155*A^(2/3))"
+      ],
+      [
+       "bv",
+       "15.75"
+      ],
+      [
+       "bs",
+       "17.8*A^(2/3)/A"
+      ],
+      [
+       "bc",
+       "0.711*Z*(Z-1)/A^(1/3)/A"
+      ],
+      [
+       "ba",
+       "23.7*(A-2*Z)^2/A/A"
+      ],
+      [
+       "bpn",
+       "bv-bs-bc-ba"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Binding energy per nucleon",
+       "xmin": 0,
+       "xmax": 250,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "mass number A",
+       "ylabel": "B/A (MeV)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "15.75-17.8/x^(1/3)-0.711*(x/(1.98+0.0155*x^(2/3)))*(x/(1.98+0.0155*x^(2/3))-1)/x^(4/3)-23.7*(x-2*x/(1.98+0.0155*x^(2/3)))^2/(x*x)",
+         "label": "liquid-drop formula"
+        },
+        {
+         "kind": "points",
+         "data": [
+          [
+           4,
+           7.07
+          ],
+          [
+           12,
+           7.68
+          ],
+          [
+           16,
+           7.98
+          ],
+          [
+           56,
+           8.79
+          ],
+          [
+           120,
+           8.51
+          ],
+          [
+           208,
+           7.87
+          ],
+          [
+           238,
+           7.57
+          ]
+         ],
+         "label": "measured (He, C, O, Fe, Sn, Pb, U)"
+        },
+        {
+         "kind": "marker",
+         "x": "A",
+         "y": "bpn",
+         "label": "your A"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "most stable Z",
+       "expr": "Z",
+       "digits": 1
+      },
+      {
+       "label": "volume term",
+       "expr": "bv",
+       "unit": "MeV",
+       "digits": 2
+      },
+      {
+       "label": "surface term",
+       "expr": "-bs",
+       "unit": "MeV",
+       "digits": 2
+      },
+      {
+       "label": "Coulomb term",
+       "expr": "-bc",
+       "unit": "MeV",
+       "digits": 2
+      },
+      {
+       "label": "asymmetry term",
+       "expr": "-ba",
+       "unit": "MeV",
+       "digits": 2
+      },
+      {
+       "label": "B/A",
+       "expr": "bpn",
+       "unit": "MeV",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Using the simulation's formula, what is B/A for A = 56, to 1 decimal place, in MeV?",
+     "answer": 8.8,
+     "tol": 0.05,
+     "hint": "Set A = 56 and read B/A.",
+     "explain": "About 8.8 MeV, very close to the measured 8.79 MeV for iron-56."
+    }
+   ]
+  },
+  {
+   "heading": "6. Fission and fusion",
+   "body": "Moving towards the peak of the curve releases energy.\n\n**Fission.** A slow neutron makes U-235 split into two medium nuclei and 2–3 neutrons:\n\n$$^{235}_{92}\\text{U} + n \\to\\ ^{141}_{56}\\text{Ba} +\\ ^{92}_{36}\\text{Kr} + 3n + \\approx 200\\ \\text{MeV}.$$\n\nEstimate from the curve: about 236 nucleons go from 7.6 to about 8.5 MeV each: $236 \\times 0.9 \\approx 210$ MeV. The released neutrons can split more nuclei: a **chain reaction**, controlled in reactors by control rods that absorb neutrons and a moderator that slows them. Fissioning 1 kg of U-235 releases about $8\\times10^{13}$ J, as much as burning about 2 million kg of coal.\n\n**Fusion.** Light nuclei join, for example in the Sun (net $4\\,^1$H $\\to\\,^4$He, 26.7 MeV) and in experimental reactors ($^2$H $+\\,^3$H $\\to\\,^4$He $+ n + 17.6$ MeV). The nuclei must get close despite their repulsion, which needs temperatures of over $10^7$ K."
+  },
+  {
+   "heading": "7. Problem-solving checklist",
+   "body": "1. **Balance A and Z** in every nuclear equation.\n2. **Half-life problems:** if the time is a whole number of half-lives, use $(1/2)^n$; otherwise $N = N_0e^{-\\lambda t}$ with $\\lambda = 0.693/T_{1/2}$.\n3. **Activity** $A = \\lambda N$: use seconds and the number of nuclei (moles × $N_A$).\n4. **Binding energy:** use atomic masses consistently, then $\\times 931.5$ MeV/u.\n5. **Energy released** = (mass before − mass after) $\\times c^2$, or the change in total binding energy.\n6. **Sanity check:** chemical reactions give eV per atom; nuclear ones give MeV, a million times more."
+  }
+ ],
+ "traps": [
+  "Changing A in β decay (only Z changes).",
+  "Using the half-life in place of λ in A = λN.",
+  "Mixing nuclear and atomic masses in one mass-defect calculation.",
+  "Thinking a nucleus 'remembers' its age: the decay chance per second is constant.",
+  "Saying fusion of iron releases energy: beyond the peak it costs energy."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Complete: ²¹⁰₈₄Po → ? + ⁴₂He.",
+   "solution": "²⁰⁶₈₂Pb.",
+   "steps": [
+    "A: 210 − 4 = 206.",
+    "Z: 84 − 2 = 82, which is lead."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A sample's activity falls from 800 Bq to 50 Bq in 20 hours. Find its half-life.",
+   "solution": "5 hours.",
+   "steps": [
+    "800/50 = 16 = 2⁴, so 4 half-lives passed.",
+    "20 h / 4 = 5 h."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A bone has 30% of the carbon-14 activity of living bone. How old is it?",
+   "solution": "About 9950 years.",
+   "steps": [
+    "t = (5730/0.693) × ln(1/0.3).",
+    "ln(3.33) ≈ 1.204.",
+    "t ≈ 8268 × 1.204 ≈ 9950 years."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Estimate the energy released when two deuterium nuclei fuse to helium-4, given B/A ≈ 1.11 MeV for ²H and 7.07 MeV for ⁴He.",
+   "solution": "About 23.8 MeV.",
+   "steps": [
+    "Binding before: 2 nuclei × 2 nucleons × 1.11 = 4.44 MeV.",
+    "Binding after: 4 × 7.07 = 28.28 MeV.",
+    "Released = 28.28 − 4.44 ≈ 23.8 MeV.",
+    "(In practice this reaction usually ends in ³He + n or ³H + p, releasing about 3–4 MeV.)"
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What particle is emitted in β⁺ decay?",
+   "a": "A positron (with a neutrino)",
+   "hint": "The antimatter partner of the electron."
+  },
+  {
+   "level": "Foundation",
+   "q": "A sample has a half-life of 2 days. What fraction is left after 10 days?",
+   "a": "1/32",
+   "hint": "Five half-lives."
+  },
+  {
+   "level": "Core",
+   "q": "Find λ for a half-life of 10 minutes, in s⁻¹.",
+   "a": "about 1.16 × 10⁻³ s⁻¹",
+   "hint": "0.693/600 s."
+  },
+  {
+   "level": "Core",
+   "q": "Why does a fissioning uranium nucleus release energy?",
+   "a": "Its products are nearer the peak of the binding-energy curve, so they are more tightly bound; the extra binding energy is released.",
+   "hint": "Compare B/A of U and of medium nuclei."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the activity of a sample halves in one half-life.",
+   "a": "A = λN and N halves in T½ while λ is constant, so A halves too.",
+   "hint": "A is proportional to N."
+  }
+ ]
+}

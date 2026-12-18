@@ -1,0 +1,460 @@
+{
+ "unit": "RSA16",
+ "title": "Ordering and seating puzzles: races, rows and round tables",
+ "estimatedMinutes": 60,
+ "goals": [
+  "Draw every puzzle as a line or a circle before reasoning",
+  "Start from the strongest clue",
+  "Treat 'next to' clues as blocks",
+  "Fix one person at a round table",
+  "Count arrangements with n!, (n−1)! and blocks"
+ ],
+ "sections": [
+  {
+   "heading": "1. Draw first, think second",
+   "body": "Ordering puzzles give clues such as \"A finished before B\", \"C sits next to D\" or \"E is opposite F\". Hold them in your head and you will make mistakes. Draw:\n\n- **A line** for races, queues, floors of a building and rows of seats: positions 1, 2, 3, … from left to right (or first to last).\n- **A circle** for round tables, with seats numbered clockwise.\n\nThen sort the clues by strength:\n1. **Exact clues** fix a position: \"B is in seat 3\", \"D sits opposite A\".\n2. **Block clues** glue people together: \"T came straight after P\", \"E sits next to F\".\n3. **Order clues** only say who is ahead: \"Q beat R\".\n4. **Negative clues** remove options: \"S was not last\".\n\nUse the strongest clues first, and write the possible places for each person until only one arrangement survives. Finally, **check every clue** against your answer."
+  },
+  {
+   "heading": "2. Races and rows",
+   "body": "**Example.** Five runners P, Q, R, S, T. Clues: (1) Q beat R. (2) T finished immediately after P. (3) S was neither first nor last. (4) S beat Q.\n\n- Clues 1 and 4 give a chain: **S before Q before R**.\n- Clue 2 makes a block **PT**.\n- So the order is made of the chain S…Q…R and the block PT.\n- S is not first, so the block PT must come before S: P, T, S, Q, R. (If PT came anywhere later, S would be first.)\n\nAnswer: **P, T, S, Q, R**. Check: Q (4th) beat R (5th) ✓, T right after P ✓, S is 3rd ✓, S beat Q ✓.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "A computer can check a race puzzle by trying all 5! = 120 finishing orders. Here are a few of them being tested (the program tries all 120 in turn; only one survives every clue).",
+     "code": [
+      "for order in permutations('PQRST'):",
+      "    pos = {r: i for i, r in enumerate(order)}",
+      "    if pos['T'] != pos['P'] + 1: continue",
+      "    if pos['S'] in (0, 4): continue",
+      "    if not pos['S'] < pos['Q'] < pos['R']: continue",
+      "    print(order)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "order": "PQRST"
+       },
+       "note": "Try the order P, Q, R, S, T."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "order": "PQRST",
+        "pos[P]": 0,
+        "pos[T]": 4
+       },
+       "note": "T is not straight after P: rejected."
+      },
+      {
+       "line": 0,
+       "vars": {
+        "order": "PTQRS"
+       },
+       "note": "Skip ahead to P, T, Q, R, S."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "order": "PTQRS",
+        "pos[S]": 4
+       },
+       "note": "T follows P, but S is last: rejected."
+      },
+      {
+       "line": 0,
+       "vars": {
+        "order": "PTQSR"
+       },
+       "note": "Next, P, T, Q, S, R."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "order": "PTQSR",
+        "pos[S]": 3,
+        "pos[Q]": 2
+       },
+       "note": "S did not beat Q: rejected."
+      },
+      {
+       "line": 0,
+       "vars": {
+        "order": "PTSQR"
+       },
+       "note": "Now P, T, S, Q, R."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "order": "PTSQR"
+       },
+       "out": "('P', 'T', 'S', 'Q', 'R')",
+       "note": "Every clue holds, so this order is printed. All the other 119 orders fail at least one clue."
+      }
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "A row puzzle",
+     "prompt": "Ali, Bona, Cy and Dina sit in seats 1 to 4, left to right. Bona is not at an end. Ali sits immediately to the right of Cy. Dina is not in seat 1. Where does everyone sit?",
+     "steps": [
+      "Bona is in seat 2 or 3.",
+      "Cy–Ali is a block of two neighbouring seats, Cy on the left.",
+      "If Bona is in seat 2, the block must be seats 3–4, leaving Dina in seat 1: not allowed.",
+      "So Bona is in seat 3. The block cannot use seat 3, so it is seats 1–2: Cy 1, Ali 2.",
+      "Dina takes seat 4. Answer: Cy, Ali, Bona, Dina. All three clues check."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Six people stand in a queue. A is ahead of B, B is ahead of C, and C is ahead of A. What can you conclude?",
+     "choices": [
+      "The clues contradict each other",
+      "A is first",
+      "C is last",
+      "There are 6 solutions"
+     ],
+     "answer": 0,
+     "explain": "'Ahead of' cannot go round in a circle: A before B before C before A is impossible. Spotting a contradiction is also a valid answer."
+    }
+   ]
+  },
+  {
+   "heading": "3. Round tables",
+   "body": "At a round table only the **relative** positions matter: turning everyone one seat round gives the same seating. So:\n\n- **Fix one person** in a seat (say A at the top). Every other position is now measured from A.\n- With 6 seats, \"opposite\" means 3 seats away; \"next to\" means 1 seat away on either side.\n- Decide what \"left\" and \"right\" mean. For people facing the centre, a person's right is the next seat **anticlockwise** when the table is viewed from above. Puzzles should say which; if they say \"clockwise\", use that.\n\n**Example.** A, B, C, D, E, F sit around a round table with six seats. (1) D sits opposite A. (2) B sits in the next seat clockwise from A. (3) E sits next to F. (4) E does not sit next to A.\n\nNumber the seats 0 to 5 clockwise with A in seat 0. Then D is in seat 3 and B in seat 1. Seats 2, 4 and 5 remain for C, E and F. E is not next to A, so E is not in seat 5; E must be next to F, and seat 2 has no free neighbour (seats 1 and 3 are taken), so E is in seat 4 and F in seat 5. C takes seat 2.\n\nClockwise from A: **A, B, C, D, E, F**.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the round-table example, who sits directly opposite B?",
+     "choices": [
+      "E",
+      "F",
+      "C",
+      "D"
+     ],
+     "answer": 0,
+     "explain": "B is in seat 1, so the opposite seat is 4, where E sits."
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting arrangements",
+   "body": "Some questions ask **how many** seatings fit the rules.\n\n- In a row, $n$ people: $n!$ arrangements.\n- Round table, rotations the same: fix one person, so $(n-1)!$.\n- **Together:** glue the two people into one block. In a row there are $(n-1)!$ arrangements of the block and the others, times 2 for the order inside the block: $2(n-1)!$. At a round table: $2(n-2)!$.\n- **Apart:** all arrangements minus the \"together\" ones.\n- **A before B** (anywhere in a row): by symmetry exactly half, $n!/2$.\n\nFor 6 people at a round table: $5! = 120$ seatings, $2\\cdot4! = 48$ with two friends together, $120-48=72$ with them apart.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "n people around a round table. Turning everyone one seat round gives the same seating, so there are (n−1)! round seatings but n! seatings in a row. Seats 1 and 2 (red) show two friends who insist on sitting together: glue them into one block, count the arrangements of the block and the others, then multiply by 2 for the order inside the block.",
+     "params": [
+      {
+       "id": "n",
+       "label": "number of people n",
+       "min": 3,
+       "max": 8,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "row",
+       "(((n)>=2?2:1)*((n)>=3?3:1)*((n)>=4?4:1)*((n)>=5?5:1)*((n)>=6?6:1)*((n)>=7?7:1)*((n)>=8?8:1))"
+      ],
+      [
+       "rnd",
+       "(((n-1)>=2?2:1)*((n-1)>=3?3:1)*((n-1)>=4?4:1)*((n-1)>=5?5:1)*((n-1)>=6?6:1)*((n-1)>=7?7:1)*((n-1)>=8?8:1))"
+      ],
+      [
+       "tog",
+       "2*(((n-2)>=2?2:1)*((n-2)>=3?3:1)*((n-2)>=4?4:1)*((n-2)>=5?5:1)*((n-2)>=6?6:1)*((n-2)>=7?7:1)*((n-2)>=8?8:1))"
+      ],
+      [
+       "rtog",
+       "2*(((n-1)>=2?2:1)*((n-1)>=3?3:1)*((n-1)>=4?4:1)*((n-1)>=5?5:1)*((n-1)>=6?6:1)*((n-1)>=7?7:1)*((n-1)>=8?8:1))"
+      ]
+     ],
+     "scene": {
+      "xmin": -2,
+      "xmax": 2,
+      "ymin": -2,
+      "ymax": 2,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "1",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(1-1)/n)",
+        "y": "1.45*sin(6.28318*(1-1)/n)",
+        "r": "0.22",
+        "color": 2,
+        "show": "1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(1-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(1-1)/n)-0.07",
+        "text": "{1:0}",
+        "show": "1<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(2-1)/n)",
+        "y": "1.45*sin(6.28318*(2-1)/n)",
+        "r": "0.22",
+        "color": 2,
+        "show": "2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(2-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(2-1)/n)-0.07",
+        "text": "{2:0}",
+        "show": "2<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(3-1)/n)",
+        "y": "1.45*sin(6.28318*(3-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(3-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(3-1)/n)-0.07",
+        "text": "{3:0}",
+        "show": "3<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(4-1)/n)",
+        "y": "1.45*sin(6.28318*(4-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(4-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(4-1)/n)-0.07",
+        "text": "{4:0}",
+        "show": "4<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(5-1)/n)",
+        "y": "1.45*sin(6.28318*(5-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(5-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(5-1)/n)-0.07",
+        "text": "{5:0}",
+        "show": "5<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(6-1)/n)",
+        "y": "1.45*sin(6.28318*(6-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(6-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(6-1)/n)-0.07",
+        "text": "{6:0}",
+        "show": "6<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(7-1)/n)",
+        "y": "1.45*sin(6.28318*(7-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "7<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(7-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(7-1)/n)-0.07",
+        "text": "{7:0}",
+        "show": "7<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.45*cos(6.28318*(8-1)/n)",
+        "y": "1.45*sin(6.28318*(8-1)/n)",
+        "r": "0.22",
+        "color": 1,
+        "show": "8<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.45*cos(6.28318*(8-1)/n)-0.07",
+        "y": "1.45*sin(6.28318*(8-1)/n)-0.07",
+        "text": "{8:0}",
+        "show": "8<=n"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "seatings in a row, n!",
+       "expr": "row",
+       "digits": 0
+      },
+      {
+       "label": "round-table seatings, (n−1)!",
+       "expr": "rnd",
+       "digits": 0
+      },
+      {
+       "label": "round table, the two friends together, 2·(n−2)!",
+       "expr": "tog",
+       "digits": 0
+      },
+      {
+       "label": "round table, the two friends apart",
+       "expr": "rnd-tog",
+       "digits": 0
+      },
+      {
+       "label": "in a row, the two friends together, 2·(n−1)!",
+       "expr": "rtog",
+       "digits": 0
+      },
+      {
+       "label": "in a row, the two friends apart",
+       "expr": "row-rtog",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can 6 people sit around a round table (rotations count as the same)?",
+     "answer": 120,
+     "tol": 0,
+     "hint": "Fix one person.",
+     "explain": "(6 − 1)! = 5! = 120."
+    },
+    {
+     "type": "check",
+     "q": "Six people sit around a round table. In how many seatings are Hana and Omar NOT next to each other?",
+     "answer": 72,
+     "tol": 0,
+     "hint": "Count the seatings with them together and subtract.",
+     "explain": "Together: 2 × 4! = 48. Apart: 120 − 48 = 72. Check it in the simulator with n = 6."
+    },
+    {
+     "type": "check",
+     "q": "Five people stand in a row. In how many orders are A and B not next to each other?",
+     "answer": 72,
+     "tol": 0,
+     "hint": "5! minus the orders with A and B glued together.",
+     "explain": "5! = 120; together 2 × 4! = 48; apart 120 − 48 = 72."
+    },
+    {
+     "type": "check",
+     "q": "Five people stand in a row. In how many orders is A somewhere to the left of B?",
+     "answer": 60,
+     "tol": 0,
+     "hint": "Swap A and B in any order.",
+     "explain": "Swapping A and B pairs up the 120 orders, and exactly one of each pair has A on the left: 120 / 2 = 60."
+    }
+   ]
+  },
+  {
+   "heading": "5. Exam checklist",
+   "body": "1. Draw a line or a circle, with numbered positions.\n2. Place exact clues first; at a round table fix one person.\n3. Turn 'next to' and 'immediately after' into blocks.\n4. Chain the 'before/after' clues.\n5. Try the few remaining cases one by one; strike out any that break a clue.\n6. Check every clue against your final answer.\n7. For counting: blocks for 'together', subtraction for 'apart', symmetry for 'before'."
+  }
+ ],
+ "traps": [
+  "Treating 'before' as 'immediately before'.",
+  "Counting rotations of a round table as different seatings.",
+  "Forgetting the factor 2 for the order inside a block.",
+  "Mixing up left and right at a round table.",
+  "Not checking the final answer against every clue."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Four books A, B, C, D on a shelf. B is immediately left of D. A is at the right end. C is not at the left end. Find the order.",
+   "solution": "B, D, C, A",
+   "steps": [
+    "A is in place 4.",
+    "C is not in place 1, so C is in 2 or 3.",
+    "The block BD needs two neighbouring places among 1–3.",
+    "If C were in 2, BD would need places 1–2 or 3–4, both blocked. So C is in 3 and BD fills 1–2.",
+    "Order: B, D, C, A. All clues check."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Seven people sit in a row. Three friends insist on sitting together (in any order). How many arrangements are there?",
+   "solution": "720",
+   "steps": [
+    "Glue the three friends into one block: now 5 units to arrange, 5! = 120.",
+    "Inside the block the friends can be ordered in 3! = 6 ways.",
+    "Total 120 × 6 = 720."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Four couples sit around a round table, each couple together. How many seatings are there (rotations the same)?",
+   "solution": "96",
+   "steps": [
+    "Treat each couple as a block: 4 blocks round a table, (4 − 1)! = 6.",
+    "Each couple can sit in 2 orders: 2⁴ = 16.",
+    "Total 6 × 16 = 96."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In how many ways can 4 people sit in a row?",
+   "a": "24",
+   "hint": "4!"
+  },
+  {
+   "level": "Foundation",
+   "q": "In how many ways can 4 people sit around a round table (rotations the same)?",
+   "a": "6",
+   "hint": "3!"
+  },
+  {
+   "level": "Core",
+   "q": "Five people sit in a row and two of them must sit together. How many arrangements?",
+   "a": "48",
+   "hint": "2 × 4!"
+  },
+  {
+   "level": "Core",
+   "q": "A, B, C finish a race. A did not win. C beat A. B was neither first nor last. Who won?",
+   "a": "C (order C, B, A)",
+   "hint": "Try the three possible winners."
+  },
+  {
+   "level": "Advanced",
+   "q": "Eight people sit around a round table. In how many seatings are two particular people opposite each other?",
+   "a": "720",
+   "hint": "Fix one of them; the other's seat is then fixed, and 6 people fill 6 seats."
+  }
+ ]
+}
