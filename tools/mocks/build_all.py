@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py", "ioi_mock1_day2.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -96,7 +96,7 @@ C = [
               ("usaco-silver-mock-1", "USACO Silver Mock 1", "content/mocks/usaco/usaco-silver-mock-1.json")]),
  comp("ioi", "IOI", "informatics", "International olympiad", "The International Olympiad in Informatics: algorithmic tasks with partial-score subtasks.",
       6, 300, "programs", ["3 tasks per day over two days.", "5 hours each day.", "Each task is worth 100 points, split into subtasks (maximum 600)."], sittings=2,
-      papers=[("ioi-mock-1-day-1", "IOI Mock 1, Day 1", "content/mocks/ioi/ioi-mock-1-day-1.json")]),
+      papers=[("ioi-mock-1-day-1", "IOI Mock 1, Day 1", "content/mocks/ioi/ioi-mock-1-day-1.json"), ("ioi-mock-1-day-2", "IOI Mock 1, Day 2", "content/mocks/ioi/ioi-mock-1-day-2.json")]),
  comp("chess-tactics", "Genius Academy Tactics Olympiad", "chess", "Academy format", "Our own timed chess exam: positions to solve, from mate-in-one to deep combinations.",
       20, 60, "first move", ["20 positions, easiest first: 7 mates in one, 9 mates in two, 4 mates in three.", "60 minutes.", "You enter White's first move. 1 point for a mate in one, 2 for a mate in two, 3 for a mate in three (maximum 37)."],
       papers=[("chess-tactics-mock-1", "Tactics Olympiad Mock 1", "content/mocks/chess/chess-tactics-mock-1.json")]),
