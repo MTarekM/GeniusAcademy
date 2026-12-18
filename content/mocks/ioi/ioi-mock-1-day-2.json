@@ -1,0 +1,211 @@
+{
+ "id": "ioi-mock-1-day-2",
+ "competition": "ioi",
+ "title": "IOI Mock 1, Day 2",
+ "description": "Three original tasks in the IOI format: fewest walls to break in a grid, the heaviest truck between two towns, and counting tidy blocks of shelves. 5 hours, 300 points, each task split into five subtasks, every test input on the page.",
+ "minutes": 300,
+ "sitting": 2,
+ "instructions": [
+  "3 tasks, 5 hours, 300 points in all. Each task is worth 100 points, split into 5 subtasks that get harder.",
+  "On the real IOI you submit code and a judge runs it on hidden tests for each subtask. Here each subtask shows one test input: run your own program on it and type what it prints. A correct output earns that subtask's points.",
+  "Small subtasks give the data in full. Large ones give only a seed, and your program builds the data with the generator in the statement, so a slow program will not finish them. Aim for every test to run in a few seconds.",
+  "A partial idea still scores: a slow but correct program earns the small subtasks, just as at the IOI.",
+  "Use any programming language and your own editor. Work alone, without AI tools or anyone else's code. After you finish, every task shows its key idea and a full program in Python and in C++."
+ ],
+ "scoring": {
+  "mode": "per_item",
+  "correct": 1,
+  "blank": 0,
+  "wrong": 0
+ },
+ "problems": [
+  {
+   "n": 1,
+   "label": "Walls",
+   "type": "output",
+   "topic": "0-1 BFS (shortest paths with costs 0 and 1)",
+   "statement": "A museum floor is a grid of $R$ rows and $C$ columns. Each cell is open (.) or holds a thin wall (#). A robot starts in the top-left cell and must reach the bottom-right cell, moving up, down, left or right. Stepping into an open cell is free. Stepping into a wall cell means breaking that wall first, which costs 1. Both the start and the goal are open. What is the smallest number of walls the robot must break?\n\n**Input.** The first line holds $R$, $C$, $S$ and $P$. If $S = 0$, the next $R$ lines give the map ($P$ is then 0 and unused). If $S > 0$, the map is generated row by row, left to right: a cell is a wall when $\\text{next()} \\bmod 100 < P$. After that, the start and goal cells are made open, whatever the generator gave them.\n\n**Output.** One number: the smallest number of walls to break.\n\n**Limits.** $1 \\le R \\times C \\le 10^6$, $0 \\le P \\le 100$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (10 points): $R, C \\le 6$, map in full. 2 (15 points): $R = 1$. 3 (20 points): $R \\times C \\le 10^4$. 4 (25 points): $R, C \\le 1000$ and $P \\ge 60$. 5 (30 points): no extra limits.\n\n**Sample 1.** Input:\n\n```\n5 5 0 0\n..#.#\n####.\n...##\n#.#..\n#####\n```\n\nOutput: 3.\n\n**Sample 2.** Input:\n\n```\n4 6 2026 45\n```\n\nThe generated map is:\n\n```\n.....#\n...###\n#..##.\n.##...\n```\n\nOutput: 1.",
+   "points": 100,
+   "tests": [
+    {
+     "input": "5 6 0 0\n.#.#..\n##.###\n#.#.#.\n.###.#\n#..##.",
+     "answer": "4",
+     "points": 10,
+     "note": "Subtask 1: R, C ≤ 6, map in full"
+    },
+    {
+     "input": "1 1000000 141421 40",
+     "answer": "398971",
+     "points": 15,
+     "note": "Subtask 2: R = 1 (a single corridor)"
+    },
+    {
+     "input": "100 100 173205 45",
+     "answer": "5",
+     "points": 20,
+     "note": "Subtask 3: R × C ≤ 10 000"
+    },
+    {
+     "input": "1000 1000 223606 65",
+     "answer": "447",
+     "points": 25,
+     "note": "Subtask 4: R, C ≤ 1000 and P ≥ 60 (mostly walls)"
+    },
+    {
+     "input": "800 1250 244948 50",
+     "answer": "127",
+     "points": 30,
+     "note": "Subtask 5: R × C ≤ 1 000 000"
+    }
+   ],
+   "solution": {
+    "idea": "Treat the grid as a graph where entering a cell costs 0 or 1. A shortest path with only these two costs needs no heap: keep a double-ended queue, put a cell reached for free at the front and a cell reached through a wall at the back. Every cell is handled in order of its distance, so the whole grid takes $O(RC)$.",
+    "steps": [
+     "Subtask 2: with one row there is only one way to go, so the answer is the number of walls in the row.",
+     "In general this is a shortest path problem. Each cell is a node, each move is an edge, and an edge costs 1 when it enters a wall and 0 otherwise.",
+     "Dijkstra's algorithm with a heap solves it in $O(RC \\log(RC))$. That is fine for subtasks 1 to 3 and may pass the rest in a fast language.",
+     "With costs 0 and 1 we can drop the heap. Keep a deque of cells. Take a cell from the front; for each neighbour that gets a smaller distance, put it at the front if the step was free, at the back if it broke a wall.",
+     "Why the order stays right: the deque always holds cells with distance $d$ at the front and $d + 1$ behind them. A free step keeps distance $d$ (front), a wall step gives $d + 1$ (back), so cells leave the deque in order of distance, just as in Dijkstra.",
+     "A cell can enter the deque more than once if its distance improves later; checking that the new distance is strictly smaller keeps this rare and the program correct."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\nfrom collections import deque\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    r, c, s, p = int(data[0]), int(data[1]), int(data[2]), int(data[3])\n    if s == 0:\n        rows = [data[4 + i].decode() for i in range(r)]\n        cost = [1 if ch == \"#\" else 0 for row in rows for ch in row]\n    else:\n        x, cost = s, []\n        for _ in range(r * c):                 # row by row, left to right\n            x = x * 48271 % 2147483647\n            cost.append(1 if x % 100 < p else 0)\n    cost[0] = cost[-1] = 0                     # start and goal are always open\n    INF = 1 << 30\n    dist = [INF] * (r * c)\n    dist[0] = 0\n    dq = deque([0])\n    while dq:\n        v = dq.popleft()\n        dv = dist[v]\n        i, j = divmod(v, c)\n        for u in ((v - c) if i else -1, (v + c) if i + 1 < r else -1,\n                  (v - 1) if j else -1, (v + 1) if j + 1 < c else -1):\n            if u >= 0 and dv + cost[u] < dist[u]:\n                dist[u] = dv + cost[u]\n                if cost[u] == 0:\n                    dq.appendleft(u)           # free step: same distance, goes to the front\n                else:\n                    dq.append(u)               # a wall: one more, goes to the back\n    print(dist[-1])\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int r, c; long long s; int p;\n    scanf(\"%d %d %lld %d\", &r, &c, &s, &p);\n    vector<char> wall(r * c);\n    if (s == 0) {\n        static char buf[1000005];\n        for (int i = 0; i < r; i++) { scanf(\"%s\", buf); for (int j = 0; j < c; j++) wall[i * c + j] = buf[j] == '#'; }\n    } else {\n        long long x = s;\n        for (int v = 0; v < r * c; v++) { x = x * 48271 % 2147483647; wall[v] = x % 100 < p; }\n    }\n    wall[0] = wall[r * c - 1] = 0;             // start and goal are always open\n    vector<int> dist(r * c, INT_MAX);\n    deque<int> dq;\n    dist[0] = 0; dq.push_back(0);\n    while (!dq.empty()) {\n        int v = dq.front(); dq.pop_front();\n        int i = v / c, j = v % c;\n        int nb[4] = {i ? v - c : -1, i + 1 < r ? v + c : -1, j ? v - 1 : -1, j + 1 < c ? v + 1 : -1};\n        for (int u : nb) {\n            if (u < 0 || dist[v] + wall[u] >= dist[u]) continue;\n            dist[u] = dist[v] + wall[u];\n            if (wall[u]) dq.push_back(u); else dq.push_front(u);\n        }\n    }\n    printf(\"%d\\n\", dist[r * c - 1]);\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: a heap-based Dijkstra on the same map also gives 3. In subtask 2 the answer equals the number of # in the row. A quick sanity bound: the answer is never more than the walls along any one route, for example along the top row and then down the last column.",
+    "trap": "Using a plain breadth-first search that counts steps: it finds the shortest walk, not the one with fewest walls, and long detours through open cells are often cheaper. Another trap is forgetting that the start and goal are open even when the generator marks them as walls; the generator is still called for those cells, so skipping the call shifts every later cell."
+   }
+  },
+  {
+   "n": 2,
+   "label": "Trucks",
+   "type": "output",
+   "topic": "Kruskal order, DSU, small-to-large merging",
+   "statement": "A country has $n$ towns and $m$ two-way roads. Road $i$ joins towns $u_i$ and $v_i$ and has a weight limit $w_i$: a truck heavier than $w_i$ may not use it. You are asked $Q$ questions. Each gives two different towns $u$ and $v$: what is the heaviest truck that can drive from $u$ to $v$? That is the largest $W$ such that some route from $u$ to $v$ uses only roads with limit at least $W$. If no route exists at all, the answer to that question is 0. Print the sum of all $Q$ answers.\n\n**Input.** The first line holds $n$, $m$, $Q$ and $S$. If $S = 0$, the next $m$ lines hold $u_i\\ v_i\\ w_i$ and the next $Q$ lines hold a question $u\\ v$. If $S > 0$, the roads are generated first, each as $u = \\text{next()} \\bmod n + 1$, then $v = \\text{next()} \\bmod n + 1$, then $w = \\text{next()} \\bmod 10^9 + 1$ (a road may join a town to itself; it never helps). Then each question is generated as $u = \\text{next()} \\bmod n + 1$ and $v = (u + \\text{next()} \\bmod (n - 1)) \\bmod n + 1$, which is never equal to $u$.\n\n**Output.** One number: the sum of the answers.\n\n**Limits.** $2 \\le n \\le 2 \\times 10^5$, $1 \\le m \\le 3 \\times 10^5$, $1 \\le Q \\le 2 \\times 10^5$, $1 \\le w_i \\le 10^9$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (8 points): $n \\le 8$, data in full. 2 (12 points): $n, m, Q \\le 2000$. 3 (20 points): $Q \\le 10$. 4 (25 points): $n, m, Q \\le 5 \\times 10^4$. 5 (35 points): no extra limits.\n\n**Sample 1.** Input:\n\n```\n6 5 4 0\n1 2 7\n2 3 4\n1 3 2\n3 4 9\n5 6 3\n1 4\n2 3\n4 6\n1 2\n```\n\nOutput: 15. The answers are 4, 4, 0, 7: from 1 to 4 the best route is 1, 2, 3, 4 with limits 7, 4, 9, so 4; towns 4 and 6 are not connected, so 0.\n\n**Sample 2.** Input:\n\n```\n5 6 3 13\n```\n\nThe generated roads are 4–1 (755747990); 5–5 (656586); 2–1 (897176043); 1–2 (612181163); 3–3 (492381341); 1–1 (10257559), and the questions are 2 to 1; 1 to 4; 4 to 3. The answers are 897176043, 755747990, 0, so the output is 1652924033.",
+   "points": 100,
+   "tests": [
+    {
+     "input": "8 10 6 0\n6 6 25\n8 6 26\n2 3 49\n7 6 48\n5 3 28\n8 3 16\n3 5 11\n8 5 36\n8 2 24\n5 8 35\n1 3\n5 4\n6 4\n4 6\n5 2\n4 1",
+     "answer": "28",
+     "points": 8,
+     "note": "Subtask 1: n ≤ 8, data in full"
+    },
+    {
+     "input": "2000 2000 2000 314271",
+     "answer": "274512568618",
+     "points": 12,
+     "note": "Subtask 2: n, m, Q ≤ 2000"
+    },
+    {
+     "input": "200000 300000 10 271314",
+     "answer": "2627779680",
+     "points": 20,
+     "note": "Subtask 3: Q ≤ 10"
+    },
+    {
+     "input": "50000 75000 50000 161828",
+     "answer": "16779306118041",
+     "points": 25,
+     "note": "Subtask 4: n, m, Q ≤ 50 000"
+    },
+    {
+     "input": "200000 300000 200000 828161",
+     "answer": "66949578190804",
+     "points": 35,
+     "note": "Subtask 5: no extra limits"
+    }
+   ],
+   "solution": {
+    "idea": "Add the roads from heaviest to lightest, as in Kruskal's algorithm, joining towns with a union-find structure. The answer to a question is the limit of the road at the moment its two towns first land in the same group. To spot that moment for every question at once, keep each group's open questions in a list and always merge the shorter list into the longer one.",
+    "steps": [
+     "Subtask 2: for one question, add roads heaviest first and stop when $u$ and $v$ join. That is $O(m)$ per question, $O(Qm)$ in all, which is fine for 2000 by 2000 and also for subtask 3.",
+     "Why this is right: when $u$ and $v$ first join after adding all roads with limit at least $W$, every route using only those roads works for a truck of weight $W$. Before that moment no route exists with a larger limit, so $W$ is the best.",
+     "To answer all questions in one pass, store each question at both of its towns. Each union-find group keeps the list of questions with at least one town inside it.",
+     "When two groups merge through a road of limit $w$, walk through the questions of the smaller list. A question whose two towns are now in the merged group is answered with $w$; the others move to the larger list.",
+     "Small-to-large: a question moves only when its list is the smaller one, so the list holding it at least doubles each time. A question moves at most $\\log_2 Q$ times, giving about $O((m + Q) \\log n)$ in all, plus the sort.",
+     "Another full solution: build the maximum spanning tree and answer each question with the smallest edge on its tree path, using binary lifting as in Day 1's Roads."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, m, q, s = int(data[0]), int(data[1]), int(data[2]), int(data[3])\n    es, qs = [], []\n    if s == 0:\n        k = 4\n        for _ in range(m):\n            es.append((int(data[k + 2]), int(data[k]), int(data[k + 1]))); k += 3\n        for _ in range(q):\n            qs.append((int(data[k]), int(data[k + 1]))); k += 2\n    else:\n        x = s\n        def nxt():\n            nonlocal x\n            x = x * 48271 % 2147483647\n            return x\n        for _ in range(m):\n            u = nxt() % n + 1; v = nxt() % n + 1; w = nxt() % 1000000000 + 1\n            es.append((w, u, v))\n        for _ in range(q):\n            u = nxt() % n + 1; v = (u + nxt() % (n - 1)) % n + 1\n            qs.append((u, v))\n    par = list(range(n + 1))\n    def find(x):\n        while par[x] != x:\n            par[x] = par[par[x]]\n            x = par[x]\n        return x\n    pend = [[] for _ in range(n + 1)]          # questions still open at each town\n    for k, (u, v) in enumerate(qs):\n        pend[u].append(k); pend[v].append(k)\n    ans = [0] * q\n    es.sort(reverse=True)                      # heaviest roads first\n    for w, u, v in es:\n        a, b = find(u), find(v)\n        if a == b:\n            continue\n        if len(pend[a]) > len(pend[b]):\n            a, b = b, a                        # merge the smaller list into the larger\n        par[a] = b\n        for k in pend[a]:\n            if ans[k]:\n                continue\n            x, y = qs[k]\n            if find(x) == b and find(y) == b:\n                ans[k] = w                     # u and v just met: this road is the bottleneck\n            else:\n                pend[b].append(k)\n        pend[a] = []\n    print(sum(ans))\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> par;\nint find(int x) { while (par[x] != x) x = par[x] = par[par[x]]; return x; }\n\nint main() {\n    int n, m, q; long long s;\n    scanf(\"%d %d %d %lld\", &n, &m, &q, &s);\n    long long x = s;\n    auto nxt = [&]() { x = x * 48271 % 2147483647; return x; };\n    vector<array<long long, 3>> es(m);          // (w, u, v)\n    vector<pair<int, int>> qs(q);\n    for (auto &e : es) {\n        if (s == 0) scanf(\"%lld %lld %lld\", &e[1], &e[2], &e[0]);\n        else { e[1] = nxt() % n + 1; e[2] = nxt() % n + 1; e[0] = nxt() % 1000000000 + 1; }\n    }\n    for (auto &[u, v] : qs) {\n        if (s == 0) scanf(\"%d %d\", &u, &v);\n        else { u = nxt() % n + 1; v = (u + nxt() % (n - 1)) % n + 1; }\n    }\n    par.resize(n + 1); iota(par.begin(), par.end(), 0);\n    vector<vector<int>> pend(n + 1);\n    for (int k = 0; k < q; k++) { pend[qs[k].first].push_back(k); pend[qs[k].second].push_back(k); }\n    vector<long long> ans(q, 0);\n    sort(es.rbegin(), es.rend());               // heaviest roads first\n    for (auto [w, u, v] : es) {\n        int a = find(u), b = find(v);\n        if (a == b) continue;\n        if (pend[a].size() > pend[b].size()) swap(a, b);\n        par[a] = b;\n        for (int k : pend[a]) {\n            if (ans[k]) continue;\n            if (find(qs[k].first) == b && find(qs[k].second) == b) ans[k] = w;\n            else pend[b].push_back(k);\n        }\n        vector<int>().swap(pend[a]);\n    }\n    printf(\"%lld\\n\", accumulate(ans.begin(), ans.end(), 0LL));\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: an exhaustive search that tries every limit and runs a search over the roads gives the same answers 4, 4, 0, 7. The answers to the large tests were checked against the one-question-at-a-time method on the smaller tests. A road that joins a town to itself never changes a group, so it is simply skipped.",
+    "trap": "Answering a question the first time one of its towns joins any group, instead of when both towns are in the same group. Another is printing the answers one by one; the task asks only for their sum, which reaches about $2 \\times 10^{14}$, so use 64-bit integers. Remember that a question with no route adds 0."
+   }
+  },
+  {
+   "n": 3,
+   "label": "Shelves",
+   "type": "output",
+   "topic": "Two pointers with monotonic deques",
+   "statement": "A library has $n$ shelves in a row with heights $a_1, \\ldots, a_n$. A display uses a block of shelves next to each other, from shelf $l$ to shelf $r$ ($l \\le r$). A block looks tidy when its tallest and shortest shelves differ by at most $K$. How many tidy blocks are there?\n\n**Input.** The first line holds $n$, $K$, $S$ and $V$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$ ($V$ is then 0 and unused). If $S > 0$, the heights are generated in order: $a_i = \\text{next()} \\bmod V + 1$.\n\n**Output.** One number: the count of tidy blocks.\n\n**Limits.** $1 \\le n \\le 10^6$, $0 \\le K \\le 10^9$, $1 \\le a_i \\le 10^9$. The answer can be about $5 \\times 10^{11}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (10 points): $n \\le 10$, data in full. 2 (15 points): $n \\le 3000$. 3 (20 points): $K = 0$. 4 (25 points): $n \\le 2 \\times 10^5$. 5 (30 points): $n \\le 10^6$.\n\n**Sample 1.** Input:\n\n```\n6 2 0 0\n4 6 5 9 8 8\n```\n\nOutput: 12. The six single shelves are tidy, and so are 1–2, 1–3, 2–3, 4–5, 4–6, 5–6.\n\n**Sample 2.** Input:\n\n```\n8 3 31 10\n```\n\nThe heights are 2, 1, 1, 9, 2, 9, 7, 2. Output: 12.",
+   "points": 100,
+   "tests": [
+    {
+     "input": "10 3 0 0\n3 4 3 2 6 6 5 7 8 7",
+     "answer": "31",
+     "points": 10,
+     "note": "Subtask 1: n ≤ 10, data in full"
+    },
+    {
+     "input": "3000 25000000 112358 100000000",
+     "answer": "4970",
+     "points": 15,
+     "note": "Subtask 2: n ≤ 3000"
+    },
+    {
+     "input": "1000000 0 132134 3",
+     "answer": "1501775",
+     "points": 20,
+     "note": "Subtask 3: K = 0"
+    },
+    {
+     "input": "200000 900 213455 1000",
+     "answer": "3829952",
+     "points": 25,
+     "note": "Subtask 4: n ≤ 200 000"
+    },
+    {
+     "input": "1000000 990000000 345589 1000000000",
+     "answer": "178736907",
+     "points": 30,
+     "note": "Subtask 5: n ≤ 1 000 000"
+    }
+   ],
+   "solution": {
+    "idea": "If a block is tidy, every smaller block inside it is tidy too. So for each right end $r$ the tidy blocks are exactly those starting at some $l \\ge \\text{lo}(r)$, and $\\text{lo}(r)$ never moves left as $r$ grows. Move two pointers and keep the window's maximum and minimum in two monotonic deques, for $O(n)$ in all.",
+    "steps": [
+     "Subtask 2: fix the left end, extend the right end one shelf at a time and keep a running maximum and minimum. Count while the gap is at most $K$. This is $O(n^2)$.",
+     "Subtask 3 ($K = 0$): a tidy block is a run of equal heights. A run of length $L$ ends a new tidy block at each of its $L$ shelves in turn, so add the current run length at every shelf.",
+     "Full task: for each right end $r$ let $\\text{lo}$ be the smallest left end that makes the block tidy. Then the blocks ending at $r$ number $r - \\text{lo} + 1$. When $r$ moves right, a block can only get less tidy, so lo only moves right.",
+     "To check the gap quickly, keep a deque of positions whose heights go down (front is the window's tallest shelf) and another whose heights go up (front is the shortest). A new shelf removes from the back every position it beats, since that position can never be the tallest (or shortest) again.",
+     "While the front heights differ by more than $K$, move lo right and drop deque fronts that fall out of the window. Each position enters and leaves each deque once, so all of this is $O(n)$."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\nfrom collections import deque\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, k, s, v = int(data[0]), int(data[1]), int(data[2]), int(data[3])\n    if s == 0:\n        a = [int(t) for t in data[4:4 + n]]\n    else:\n        x, a = s, []\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            a.append(x % v + 1)\n    mx, mn = deque(), deque()        # positions; heights fall along mx and rise along mn\n    lo, total = 0, 0\n    for i, h in enumerate(a):\n        while mx and a[mx[-1]] <= h:\n            mx.pop()\n        mx.append(i)\n        while mn and a[mn[-1]] >= h:\n            mn.pop()\n        mn.append(i)\n        while a[mx[0]] - a[mn[0]] > k:   # window too uneven: move its left end\n            lo += 1\n            if mx[0] < lo:\n                mx.popleft()\n            if mn[0] < lo:\n                mn.popleft()\n        total += i - lo + 1              # every window ending at i that starts at lo or later\n    print(total)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n; long long k, s, v;\n    scanf(\"%d %lld %lld %lld\", &n, &k, &s, &v);\n    vector<long long> a(n);\n    long long x = s;\n    for (auto &h : a) {\n        if (s == 0) scanf(\"%lld\", &h);\n        else { x = x * 48271 % 2147483647; h = x % v + 1; }\n    }\n    deque<int> mx, mn;               // positions; heights fall along mx and rise along mn\n    int lo = 0; long long total = 0;\n    for (int i = 0; i < n; i++) {\n        while (!mx.empty() && a[mx.back()] <= a[i]) mx.pop_back();\n        mx.push_back(i);\n        while (!mn.empty() && a[mn.back()] >= a[i]) mn.pop_back();\n        mn.push_back(i);\n        while (a[mx.front()] - a[mn.front()] > k) {\n            lo++;\n            if (mx.front() < lo) mx.pop_front();\n            if (mn.front() < lo) mn.pop_front();\n        }\n        total += i - lo + 1;\n    }\n    printf(\"%lld\\n\", total);\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: listing every block by hand gives 12, and so does the $O(n^2)$ method. In subtask 3 the deque answer was checked against the run-length count. A size check: there are $n(n+1)/2$ blocks in total, so the answer can never be larger than that.",
+    "trap": "Counting with a 32-bit integer: test 5 has an answer far above $2^{31}$. Another trap is moving lo past a position but forgetting to remove it from the front of a deque, which leaves a shelf outside the window deciding the gap."
+   }
+  }
+ ]
+}
