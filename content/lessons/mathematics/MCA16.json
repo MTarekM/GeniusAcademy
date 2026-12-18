@@ -1,0 +1,415 @@
+{
+ "unit": "MCA16",
+ "title": "Improper integrals",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Write $\\int_{a}^{\\infty}f(x)\\,dx$ as $\\lim_{b \\to \\infty}\\int_{a}^{b}f(x)\\,dx$ and decide whether it converges",
+  "Handle integrands that blow up at an endpoint or inside the interval by splitting and taking one-sided limits",
+  "Know the p-test: $\\int_{1}^{\\infty}\\frac{dx}{x^{p}}$ converges exactly when $p > 1$, and $\\int_{0}^{1}\\frac{dx}{x^{p}}$ exactly when $p < 1$",
+  "Decide convergence by comparing with a known integral, directly or with a limit of ratios",
+  "Evaluate $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$ and other standard results",
+  "Use symmetry and the substitution $x \\mapsto \\frac{1}{x}$ on contest integrals"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the fundamental theorem of calculus (MCA10), the integration techniques of MCA11 to MCA13, and limits at infinity (MCA15), especially the growth ladder $\\ln x \\ll x^{a} \\ll e^{x}$.\n\nQuick recap: the definite integral $\\int_{a}^{b}f(x)\\,dx$ was defined for a bounded function on a finite interval $[a, b]$. Riemann sums need both: finitely many strips of finite height.\n\nTwo natural questions break those rules. What is the area under $y = \\frac{1}{x^{2}}$ from $x = 1$ all the way to infinity? And what is the area under $y = \\frac{1}{\\sqrt{x}}$ from $0$ to $1$, when the curve shoots up to infinity at $x = 0$? Integrals like these are called improper. The surprise is that an infinitely long or infinitely tall region can have a finite area.\n\nThe method is always the same: cut off the bad part, integrate normally, and then let the cut-off move towards the bad point. If the result has a finite limit, the integral converges and its value is that limit. Otherwise it diverges.\n\nHow it fits: improper integrals are the continuous cousins of infinite series (MCA17 and MCA18). The integral test links the two: $\\sum\\frac{1}{n^{p}}$ and $\\int_{1}^{\\infty}\\frac{dx}{x^{p}}$ converge for exactly the same $p$. They also appear everywhere in probability (total probability $1$ over an infinite range) and physics (escape velocity, the work to move a charge to infinity).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\int_{1}^{b}\\frac{dx}{x^{2}}$ when $b = 10$. Give a decimal.",
+     "answer": "0.9",
+     "hint": "An antiderivative is $-\\frac{1}{x}$.",
+     "explain": "$\\left[-\\frac{1}{x}\\right]_{1}^{10} = -\\frac{1}{10} + 1 = 0.9$.",
+     "accept": [
+      "9/10"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Infinite intervals",
+   "body": "Definition. If $f$ is integrable on every $[a, b]$, then\n\n$$\\int_{a}^{\\infty}f(x)\\,dx = \\lim_{b \\to \\infty}\\int_{a}^{b}f(x)\\,dx$$\n\nwhen this limit exists and is finite. Then we say the integral converges. If the limit is infinite or does not exist, it diverges.\n\nExample 1. $\\int_{1}^{b}\\frac{dx}{x^{2}} = 1 - \\frac{1}{b}$. As $b \\to \\infty$ this tends to $1$. So the infinitely long region under $\\frac{1}{x^{2}}$ to the right of $x = 1$ has area exactly $1$. The values for $b = 10, 100, 1{,}000$ are $0.9$, $0.99$, $0.999$: the extra area beyond $b$ is only $\\frac{1}{b}$.\n\nExample 2. $\\int_{1}^{b}\\frac{dx}{x} = \\ln b$, which grows without bound. So $\\int_{1}^{\\infty}\\frac{dx}{x}$ diverges, even though $\\frac{1}{x} \\to 0$. The curve does go down to $0$, but not fast enough: the area keeps growing, slowly, like a logarithm.\n\nExample 3. $\\int_{0}^{\\infty}e^{-2x}\\,dx = \\lim_{b \\to \\infty}\\left[-\\frac{e^{-2x}}{2}\\right]_{0}^{b} = \\lim\\left(\\frac{1}{2} - \\frac{e^{-2b}}{2}\\right) = \\frac{1}{2}$.\n\nThe lesson of Examples 1 and 2: the integrand tending to $0$ is necessary for convergence of this kind of integral (for nice functions), but it is not enough. What matters is how fast it goes to $0$.\n\nNotation: people often write $\\left[-\\frac{1}{x}\\right]_{1}^{\\infty} = 0 - (-1) = 1$, meaning the limit. That is fine as shorthand, as long as you remember that \"the value at infinity\" means a limit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\infty}e^{-3x}\\,dx$ as a fraction.",
+     "answer": "1/3",
+     "hint": "Antiderivative $-\\frac{1}{3}e^{-3x}$.",
+     "explain": "$\\left[-\\frac{1}{3}e^{-3x}\\right]_{0}^{\\infty} = 0 + \\frac{1}{3} = \\frac{1}{3}$.",
+     "accept": [
+      "0.3333"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement is true?",
+     "choices": [
+      "If $f(x) \\to 0$ as $x \\to \\infty$, then $\\int_{1}^{\\infty}f(x)\\,dx$ converges.",
+      "$\\int_{1}^{\\infty}\\frac{dx}{x}$ converges because $\\frac{1}{x} \\to 0$.",
+      "$\\int_{1}^{\\infty}\\frac{dx}{x}$ diverges even though $\\frac{1}{x} \\to 0$.",
+      "Every integral over an infinite interval diverges."
+     ],
+     "answer": 2,
+     "explain": "$\\int_{1}^{b}\\frac{dx}{x} = \\ln b \\to \\infty$. Tending to zero is not enough; the speed matters."
+    }
+   ]
+  },
+  {
+   "heading": "3. The p-test",
+   "body": "The powers $\\frac{1}{x^{p}}$ are the measuring sticks for every convergence question, so learn their behaviour well.\n\nAt infinity. For $p \\ne 1$, $\\int_{1}^{b}x^{-p}\\,dx = \\frac{b^{1 - p} - 1}{1 - p}$. If $p > 1$ then $b^{1 - p} \\to 0$ and the integral converges to $\\frac{1}{p - 1}$. If $p < 1$ then $b^{1 - p} \\to \\infty$ and it diverges. We saw $p = 1$ diverges too. So\n\n$$\\int_{1}^{\\infty}\\frac{dx}{x^{p}}\\ \\text{converges} \\iff p > 1$$\n\nNear zero. For $p \\ne 1$, $\\int_{\\varepsilon}^{1}x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1 - p}}{1 - p}$. Now $\\varepsilon \\to 0^{+}$, and $\\varepsilon^{1 - p} \\to 0$ exactly when $p < 1$. So\n\n$$\\int_{0}^{1}\\frac{dx}{x^{p}}\\ \\text{converges} \\iff p < 1$$\n\nwith value $\\frac{1}{1 - p}$. For example $\\int_{0}^{1}\\frac{dx}{\\sqrt{x}} = 2$.\n\nThe two tests point in opposite directions, and that is easy to remember with a picture. Near infinity we need the curve to be low, so a big $p$ helps. Near zero we need the spike to be thin, and a big $p$ makes the spike worse. The borderline $p = 1$ fails at both ends: $\\int_{0}^{\\infty}\\frac{dx}{x}$ diverges in two ways at once.\n\nMemory aid: \"at infinity, more than one; at zero, less than one\".\n\nA consequence: $\\int_{0}^{\\infty}\\frac{dx}{x^{p}}$ diverges for every $p$, because no $p$ is both bigger and smaller than $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{1}^{\\infty}x^{-3/2}\\,dx$.",
+     "answer": "2",
+     "hint": "Use $\\frac{1}{p - 1}$ with $p = \\frac{3}{2}$.",
+     "explain": "$\\left[-2x^{-1/2}\\right]_{1}^{\\infty} = 0 + 2 = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "For which value of $p$ do BOTH $\\int_{0}^{1}x^{-p}\\,dx$ and $\\int_{1}^{\\infty}x^{-p}\\,dx$ converge?",
+     "choices": [
+      "$p = \\frac{1}{2}$",
+      "$p = 1$",
+      "$p = 2$",
+      "No value of $p$"
+     ],
+     "answer": 3,
+     "explain": "The first needs $p < 1$, the second $p > 1$. No $p$ satisfies both."
+    }
+   ]
+  },
+  {
+   "heading": "4. Integrands that blow up",
+   "body": "If $f$ is continuous on $(a, b]$ but unbounded near $a$, define\n\n$$\\int_{a}^{b}f(x)\\,dx = \\lim_{\\varepsilon \\to 0^{+}}\\int_{a + \\varepsilon}^{b}f(x)\\,dx$$\n\nand similarly at the right endpoint.\n\nExample: $\\int_{0}^{1}\\ln x\\,dx$. Here $\\ln x \\to -\\infty$ as $x \\to 0^{+}$. An antiderivative is $x\\ln x - x$, and $x\\ln x \\to 0$ as $x \\to 0^{+}$ (the power beats the logarithm). So the integral is $(0 - 1) - (0 - 0) = -1$.\n\nThe hidden danger: a singularity inside the interval. Look at $\\int_{-1}^{1}\\frac{dx}{x^{2}}$. A careless calculation gives $\\left[-\\frac{1}{x}\\right]_{-1}^{1} = -1 - 1 = -2$. That cannot be right: the integrand is positive everywhere, so a negative answer is absurd. The function blows up at $x = 0$, and the fundamental theorem does not apply across that point. Split the integral at $0$: $\\int_{0}^{1}\\frac{dx}{x^{2}}$ diverges by the p-test ($p = 2$ is not less than $1$), so the whole integral diverges.\n\nRule: before integrating, scan the interval for points where the integrand is undefined or infinite (zeros of a denominator, a logarithm at $0$, $\\tan x$ at $\\frac{\\pi}{2}$). Split at each one, and the whole integral converges only if every piece converges.\n\nGood example: $\\int_{-1}^{1}\\frac{dx}{x^{2/3}}$. Split at $0$. Each half is $\\int_{0}^{1}x^{-2/3}\\,dx = \\left[3x^{1/3}\\right]_{0}^{1} = 3$, which converges because $\\frac{2}{3} < 1$. The total is $6$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Interior singularity",
+     "prompt": "Evaluate $\\int_{0}^{3}\\frac{dx}{(x - 1)^{2/3}}$.",
+     "steps": [
+      "The integrand blows up at $x = 1$, inside the interval, so split: $\\int_{0}^{1} + \\int_{1}^{3}$.",
+      "An antiderivative is $3(x - 1)^{1/3}$ (cube roots of negatives are fine).",
+      "First piece: $\\lim_{b \\to 1^{-}}\\left[3(x - 1)^{1/3}\\right]_{0}^{b} = 0 - 3(-1) = 3$.",
+      "Second piece: $\\left[3(x - 1)^{1/3}\\right]_{1}^{3} = 3\\sqrt[3]{2}$.",
+      "Both converge, so the total is $3 + 3\\sqrt[3]{2} \\approx 6.780$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1}x\\ln x\\,dx$ as a fraction.",
+     "answer": "-1/4",
+     "hint": "Parts with $u = \\ln x$, $dv = x\\,dx$.",
+     "explain": "Antiderivative $\\frac{x^{2}\\ln x}{2} - \\frac{x^{2}}{4}$; at $0^{+}$ it tends to $0$, at $1$ it is $-\\frac{1}{4}$.",
+     "accept": [
+      "-0.25"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Both ends infinite, and why we must split",
+   "body": "Definition. $\\int_{-\\infty}^{\\infty}f(x)\\,dx$ means $\\int_{-\\infty}^{c}f(x)\\,dx + \\int_{c}^{\\infty}f(x)\\,dx$ for some point $c$, and it converges only if BOTH pieces converge separately. The choice of $c$ does not matter.\n\nExample: $\\int_{-\\infty}^{\\infty}\\frac{dx}{1 + x^{2}}$. Split at $0$. $\\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\lim_{b \\to \\infty}\\arctan b = \\frac{\\pi}{2}$, and the left half is the same by symmetry. Total $\\pi$. A whole infinite bell-shaped region with area exactly $\\pi$.\n\nWhy not just take $\\lim_{b \\to \\infty}\\int_{-b}^{b}$? Look at $f(x) = x$. For every $b$, $\\int_{-b}^{b}x\\,dx = 0$ because the positive and negative areas cancel. But $\\int_{0}^{\\infty}x\\,dx$ is infinite. If we accepted the symmetric limit we could also take $\\int_{-b}^{2b}x\\,dx = \\frac{3b^{2}}{2} \\to \\infty$, getting a different answer from the same function. Results that depend on how you cut are useless, so the definition insists on separate convergence. (The symmetric version has a name, the Cauchy principal value, and it is used in advanced work, but it is not the improper integral.)\n\nAnother example: $\\int_{-\\infty}^{\\infty}e^{-|x|}\\,dx = 2\\int_{0}^{\\infty}e^{-x}\\,dx = 2$.\n\nA famous fact worth knowing (proved in multivariable calculus): $\\int_{-\\infty}^{\\infty}e^{-x^{2}}\\,dx = \\sqrt{\\pi}$. The function $e^{-x^{2}}$ has no elementary antiderivative, yet its total area is known exactly.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the correct verdict on $\\int_{-\\infty}^{\\infty}\\frac{x}{1 + x^{2}}\\,dx$?",
+     "choices": [
+      "It equals $0$ because the integrand is odd.",
+      "It diverges, because $\\int_{0}^{\\infty}\\frac{x}{1 + x^{2}}\\,dx$ diverges.",
+      "It equals $\\pi$.",
+      "It equals $\\ln 2$."
+     ],
+     "answer": 1,
+     "explain": "$\\int_{0}^{b}\\frac{x}{1 + x^{2}}\\,dx = \\frac{1}{2}\\ln(1 + b^{2}) \\to \\infty$. One divergent half makes the whole integral diverge, oddness notwithstanding."
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\infty}\\frac{dx}{x^{2} + 4}$. Give a decimal to 4 places.",
+     "answer": "0.7854",
+     "hint": "$\\int\\frac{dx}{x^{2} + a^{2}} = \\frac{1}{a}\\arctan\\frac{x}{a}$.",
+     "explain": "$\\frac{1}{2}\\left(\\frac{\\pi}{2} - 0\\right) = \\frac{\\pi}{4} \\approx 0.7854$.",
+     "accept": [
+      "pi/4"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "6. Comparison tests",
+   "body": "Often we only need to know whether an integral converges, and the integral itself cannot be computed. Comparison settles this.\n\nDirect comparison. Suppose $0 \\le f(x) \\le g(x)$ for $x \\ge a$.\n- If $\\int_{a}^{\\infty}g$ converges, so does $\\int_{a}^{\\infty}f$ (a smaller positive area is still finite).\n- If $\\int_{a}^{\\infty}f$ diverges, so does $\\int_{a}^{\\infty}g$.\n\nExample: $\\int_{1}^{\\infty}e^{-x^{2}}\\,dx$. For $x \\ge 1$, $x^{2} \\ge x$, so $e^{-x^{2}} \\le e^{-x}$, and $\\int_{1}^{\\infty}e^{-x}\\,dx = \\frac{1}{e}$ converges. So our integral converges (to about $0.1394$), even though we cannot find an antiderivative.\n\nExample: $\\int_{1}^{\\infty}\\frac{\\sin^{2}x}{x^{2}}\\,dx$ converges, because $0 \\le \\frac{\\sin^{2}x}{x^{2}} \\le \\frac{1}{x^{2}}$.\n\nExample: $\\int_{2}^{\\infty}\\frac{dx}{\\ln x}$ diverges, because $\\ln x < x$, so $\\frac{1}{\\ln x} > \\frac{1}{x}$, and $\\int_{2}^{\\infty}\\frac{dx}{x}$ diverges.\n\nLimit comparison. If $f, g > 0$ and $\\frac{f(x)}{g(x)} \\to c$ with $0 < c < \\infty$, then $\\int_{a}^{\\infty}f$ and $\\int_{a}^{\\infty}g$ either both converge or both diverge. This is usually easier, because you do not need an exact inequality, only the right \"size\". For $\\frac{x + 1}{x^{3} + 2}$ the dominant terms give size $\\frac{x}{x^{3}} = \\frac{1}{x^{2}}$; the ratio tends to $1$, and $\\int_{1}^{\\infty}\\frac{dx}{x^{2}}$ converges, so ours converges.\n\nThe working method: find the dominant behaviour of the integrand at each bad point (as in MCA15), compare with a power, and read off the answer from the p-test.\n\nCommon slip: comparing in the wrong direction. Being smaller than a divergent integral proves nothing; being larger than a convergent one proves nothing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Choosing the comparison",
+     "prompt": "Does $\\int_{1}^{\\infty}\\frac{\\sqrt{x}}{x^{2} + 1}\\,dx$ converge?",
+     "steps": [
+      "For large $x$ the integrand behaves like $\\frac{\\sqrt{x}}{x^{2}} = x^{-3/2}$.",
+      "Ratio: $\\frac{\\sqrt{x}/(x^{2} + 1)}{x^{-3/2}} = \\frac{x^{2}}{x^{2} + 1} \\to 1$, a positive finite number.",
+      "$\\int_{1}^{\\infty}x^{-3/2}\\,dx$ converges by the p-test since $\\frac{3}{2} > 1$.",
+      "By limit comparison, the given integral converges."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Using $\\int_{2}^{\\infty}\\frac{dx}{x(\\ln x)^{2}}$, substitute $u = \\ln x$ and give the value to 4 decimal places.",
+     "answer": "1.4427",
+     "hint": "$du = \\frac{dx}{x}$ turns it into $\\int_{\\ln 2}^{\\infty}u^{-2}\\,du$.",
+     "explain": "$\\int_{\\ln 2}^{\\infty}u^{-2}\\,du = \\frac{1}{\\ln 2} \\approx 1.4427$.",
+     "accept": [
+      "1/ln2",
+      "1/ln(2)"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "7. The classic improper integrals and the Gamma function",
+   "body": "A handful of improper integrals come up again and again. Learn them and how they are proved.\n\nExponentials. For $a > 0$, $\\int_{0}^{\\infty}e^{-ax}\\,dx = \\frac{1}{a}$.\n\nPower times exponential. Let $I_{n} = \\int_{0}^{\\infty}x^{n}e^{-x}\\,dx$. Integrate by parts with $u = x^{n}$, $dv = e^{-x}dx$:\n\n$$I_{n} = \\left[-x^{n}e^{-x}\\right]_{0}^{\\infty} + n\\int_{0}^{\\infty}x^{n - 1}e^{-x}\\,dx = 0 + nI_{n - 1}$$\n\nThe boundary term vanishes because $x^{n}e^{-x} \\to 0$ (exponential beats power). Since $I_{0} = 1$, we get $I_{1} = 1$, $I_{2} = 2$, $I_{3} = 6$, and in general $I_{n} = n!$. So\n\n$$\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$$\n\nThis lets us define a \"factorial\" for non-whole numbers: the Gamma function $\\Gamma(s) = \\int_{0}^{\\infty}x^{s - 1}e^{-x}\\,dx$, with $\\Gamma(n + 1) = n!$. Using the Gaussian integral one finds $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$.\n\nArctangent type. $\\int_{0}^{\\infty}\\frac{dx}{x^{2} + a^{2}} = \\frac{\\pi}{2a}$. Completing the square brings many quadratics to this form: $\\int_{0}^{\\infty}\\frac{dx}{x^{2} + 2x + 2} = \\int_{0}^{\\infty}\\frac{dx}{(x + 1)^{2} + 1} = \\frac{\\pi}{2} - \\frac{\\pi}{4} = \\frac{\\pi}{4}$.\n\nOscillating example. $\\int_{0}^{\\infty}e^{-x}\\sin x\\,dx = \\frac{1}{2}$ (parts twice, as in MCA12). The factor $e^{-x}$ makes the swings die out.\n\nConditional convergence (for interest). $\\int_{0}^{\\infty}\\frac{\\sin x}{x}\\,dx$ converges, to $\\frac{\\pi}{2}$, though $\\int_{0}^{\\infty}\\frac{|\\sin x|}{x}\\,dx$ diverges. Positive and negative humps nearly cancel. The comparison tests above are for non-negative integrands and cannot detect this kind of convergence.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\infty}x^{4}e^{-x}\\,dx$.",
+     "answer": "24",
+     "hint": "Use $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$.",
+     "explain": "$4! = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Improper integrals appear in the Putnam and university olympiads, usually as integrals whose antiderivative is hopeless but whose value falls out of a symmetry. Three tools cover most of them.\n\nThe swap $x \\mapsto \\frac{1}{x}$. On $(0, \\infty)$ this substitution maps the interval to itself, swapping $(0, 1)$ with $(1, \\infty)$, with $dx = -\\frac{dt}{t^{2}}$. Example: $I = \\int_{0}^{\\infty}\\frac{\\ln x}{1 + x^{2}}\\,dx$. With $x = \\frac{1}{t}$, $\\frac{dx}{1 + x^{2}} = -\\frac{dt}{t^{2} + 1}$ and $\\ln x = -\\ln t$, so $I = \\int_{0}^{\\infty}\\frac{-\\ln t}{1 + t^{2}}\\,dt = -I$. Hence $I = 0$. (It converges by comparison at both ends.)\n\nAdding the integral to its image. Let $I = \\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{k})}$ for any $k$. The swap gives $I = \\int_{0}^{\\infty}\\frac{t^{k}\\,dt}{(1 + t^{2})(1 + t^{k})}$. Adding the two forms, the $(1 + x^{k})$ factors cancel: $2I = \\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$ whatever $k$ is. A problem that looks impossible for $k = 2026$ becomes two lines.\n\nComparison with a series. The integral test says that for a positive decreasing $f$, $\\sum_{n \\ge 1}f(n)$ and $\\int_{1}^{\\infty}f(x)\\,dx$ converge together. So $\\sum\\frac{1}{n\\ln n}$ diverges (like $\\ln\\ln x$) while $\\sum\\frac{1}{n(\\ln n)^{2}}$ converges. Contest problems about sums often go through this bridge.\n\nHow hard: the swap and the \"add the reflection\" trick are classic Putnam A2/B2 material; recognising when a parameter like $k$ is irrelevant is the key insight. Always check convergence first, because manipulating a divergent integral can \"prove\" false things.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The x to 1/x swap",
+     "prompt": "Evaluate $\\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{2026})}$.",
+     "steps": [
+      "Call it $I$. Substitute $x = \\frac{1}{t}$, $dx = -\\frac{dt}{t^{2}}$; the limits $0, \\infty$ swap, which absorbs the minus sign.",
+      "$\\frac{1}{1 + t^{-2}} \\cdot \\frac{1}{t^{2}} = \\frac{1}{t^{2} + 1}$ and $\\frac{1}{1 + t^{-2026}} = \\frac{t^{2026}}{t^{2026} + 1}$, so $I = \\int_{0}^{\\infty}\\frac{t^{2026}\\,dt}{(1 + t^{2})(1 + t^{2026})}$.",
+      "Add the two expressions for $I$: $2I = \\int_{0}^{\\infty}\\frac{1 + x^{2026}}{(1 + x^{2})(1 + x^{2026})}\\,dx = \\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$.",
+      "So $I = \\frac{\\pi}{4}$, independent of the exponent."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Integrating straight across a point where the integrand blows up, as in the false result $\\int_{-1}^{1}\\frac{dx}{x^{2}} = -2$.",
+  "Thinking that $f(x) \\to 0$ is enough for $\\int_{a}^{\\infty}f$ to converge; $\\frac{1}{x}$ is the counterexample.",
+  "Mixing up the two p-tests: at infinity you need $p > 1$, near zero you need $p < 1$.",
+  "Using a symmetric limit $\\int_{-b}^{b}$ for $\\int_{-\\infty}^{\\infty}$ and calling an odd divergent integral zero.",
+  "Comparing in the wrong direction: smaller than divergent, or larger than convergent, proves nothing.",
+  "Forgetting that a boundary term such as $x^{n}e^{-x}$ at infinity is a limit that must be checked."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{1}^{\\infty}\\frac{dx}{x^{3}}$.",
+   "solution": "Cut off at $b$: $\\int_{1}^{b}x^{-3}\\,dx = \\left[-\\frac{1}{2x^{2}}\\right]_{1}^{b} = \\frac{1}{2} - \\frac{1}{2b^{2}}$. As $b \\to \\infty$ the last term vanishes, so the integral converges to $\\frac{1}{2}$. This agrees with the p-test value $\\frac{1}{p - 1}$ for $p = 3$.",
+   "steps": [
+    "Replace $\\infty$ by $b$.",
+    "Antiderivative $-\\frac{1}{2x^{2}}$.",
+    "Value $\\frac{1}{2} - \\frac{1}{2b^{2}}$.",
+    "Let $b \\to \\infty$: $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{0}^{1}\\frac{dx}{\\sqrt{x}}$.",
+   "solution": "The integrand blows up at $0$. Cut off at $\\varepsilon$: $\\int_{\\varepsilon}^{1}x^{-1/2}\\,dx = \\left[2\\sqrt{x}\\right]_{\\varepsilon}^{1} = 2 - 2\\sqrt{\\varepsilon} \\to 2$. So the infinitely tall region has area $2$.",
+   "steps": [
+    "Bad point: $x = 0$.",
+    "Integrate from $\\varepsilon$ to $1$.",
+    "Get $2 - 2\\sqrt{\\varepsilon}$.",
+    "Let $\\varepsilon \\to 0^{+}$: $2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{0}^{\\infty}e^{-2x}\\,dx$.",
+   "solution": "$\\int_{0}^{b}e^{-2x}\\,dx = \\left[-\\frac{1}{2}e^{-2x}\\right]_{0}^{b} = \\frac{1}{2} - \\frac{1}{2}e^{-2b}$. Since $e^{-2b} \\to 0$, the value is $\\frac{1}{2}$.",
+   "steps": [
+    "Antiderivative $-\\frac{1}{2}e^{-2x}$.",
+    "Evaluate from $0$ to $b$.",
+    "$e^{-2b} \\to 0$.",
+    "Answer $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{\\infty}xe^{-x}\\,dx$.",
+   "solution": "Parts with $u = x$, $dv = e^{-x}dx$: $\\int_{0}^{b}xe^{-x}\\,dx = \\left[-xe^{-x}\\right]_{0}^{b} + \\int_{0}^{b}e^{-x}\\,dx = -be^{-b} + 1 - e^{-b}$. As $b \\to \\infty$, $be^{-b} \\to 0$ (exponential beats power), so the value is $1$, which is $1!$.",
+   "steps": [
+    "Parts: $u = x$, $dv = e^{-x}dx$.",
+    "Boundary term $-be^{-b}$.",
+    "Remaining integral $1 - e^{-b}$.",
+    "Limit $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{-\\infty}^{\\infty}\\frac{dx}{1 + x^{2}}$.",
+   "solution": "Split at $0$ and check each half. $\\int_{0}^{b}\\frac{dx}{1 + x^{2}} = \\arctan b \\to \\frac{\\pi}{2}$. By symmetry the left half is also $\\frac{\\pi}{2}$. Both converge, so the total is $\\pi$.",
+   "steps": [
+    "Split at $0$.",
+    "Right half: $\\arctan b \\to \\frac{\\pi}{2}$.",
+    "Left half equal by symmetry.",
+    "Total $\\pi$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{1}\\ln x\\,dx$.",
+   "solution": "The integrand tends to $-\\infty$ at $0$. An antiderivative is $x\\ln x - x$. At $1$ it equals $-1$. As $x \\to 0^{+}$, $x\\ln x \\to 0$ (write it as $\\frac{\\ln x}{1/x}$ and use L'Hopital), so the antiderivative tends to $0$. The value is $-1$; it is negative because $\\ln x < 0$ on $(0, 1)$.",
+   "steps": [
+    "Bad point $x = 0$.",
+    "Antiderivative $x\\ln x - x$.",
+    "$x\\ln x \\to 0$ as $x \\to 0^{+}$.",
+    "Value $-1 - 0 = -1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{e}^{\\infty}\\frac{dx}{x(\\ln x)^{2}}$.",
+   "solution": "Substitute $u = \\ln x$, $du = \\frac{dx}{x}$. When $x = e$, $u = 1$; as $x \\to \\infty$, $u \\to \\infty$. The integral becomes $\\int_{1}^{\\infty}u^{-2}\\,du = 1$. Notice how slowly $\\frac{1}{x(\\ln x)^{2}}$ shrinks, yet the area is finite.",
+   "steps": [
+    "Let $u = \\ln x$.",
+    "New limits $1$ to $\\infty$.",
+    "Integral $\\int_{1}^{\\infty}u^{-2}\\,du$.",
+    "Value $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Does $\\int_{1}^{\\infty}\\frac{x + 1}{x^{3} + 2}\\,dx$ converge?",
+   "solution": "For large $x$ the integrand behaves like $\\frac{x}{x^{3}} = \\frac{1}{x^{2}}$. The ratio $\\frac{(x + 1)/(x^{3} + 2)}{1/x^{2}} = \\frac{x^{3} + x^{2}}{x^{3} + 2} \\to 1$. Since $\\int_{1}^{\\infty}\\frac{dx}{x^{2}}$ converges, so does ours by limit comparison (its value is about $1.059$).",
+   "steps": [
+    "Find the dominant behaviour $\\frac{1}{x^{2}}$.",
+    "Compute the ratio limit: $1$.",
+    "$\\int_{1}^{\\infty}x^{-2}\\,dx$ converges.",
+    "Conclude: converges."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{3}\\frac{dx}{(x - 1)^{2/3}}$.",
+   "solution": "The integrand blows up at $x = 1$, inside $[0, 3]$, so split there. With antiderivative $3(x - 1)^{1/3}$: the left piece is $0 - 3(-1) = 3$ and the right piece is $3\\sqrt[3]{2} - 0$. Both converge, so the integral is $3 + 3\\sqrt[3]{2} \\approx 6.780$.",
+   "steps": [
+    "Spot the interior bad point $x = 1$.",
+    "Split into $[0, 1]$ and $[1, 3]$.",
+    "Use $3(x - 1)^{1/3}$ on each.",
+    "Add: $3 + 3\\sqrt[3]{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\int_{0}^{\\infty}\\frac{\\ln x}{1 + x^{2}}\\,dx$.",
+   "solution": "First, convergence: near $0$, $|\\ln x| \\le x^{-1/2}$ on $(0, 1)$ and $\\int_{0}^{1}x^{-1/2}\\,dx$ converges, and near infinity $\\frac{\\ln x}{x^{2}} \\le x^{-3/2}$. Now substitute $x = \\frac{1}{t}$: $\\ln x = -\\ln t$ and $\\frac{dx}{1 + x^{2}} = -\\frac{dt}{1 + t^{2}}$, with the limits swapping. So the integral equals minus itself, and is $0$. The parts on $(0, 1)$ and $(1, \\infty)$ cancel exactly.",
+   "steps": [
+    "Check convergence at both ends.",
+    "Substitute $x = \\frac{1}{t}$.",
+    "Show $I = -I$.",
+    "Conclude $I = 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$ for every whole number $n \\ge 0$.",
+   "solution": "Let $I_{n}$ be the integral. $I_{0} = \\int_{0}^{\\infty}e^{-x}\\,dx = 1$. For $n \\ge 1$, parts with $u = x^{n}$, $dv = e^{-x}dx$ give $I_{n} = \\left[-x^{n}e^{-x}\\right]_{0}^{\\infty} + nI_{n - 1}$. The boundary term is $0$ at $x = 0$ and tends to $0$ at infinity, since $x^{n}e^{-x} \\to 0$. So $I_{n} = nI_{n - 1}$, and by induction $I_{n} = n \\cdot (n - 1) \\cdots 1 \\cdot I_{0} = n!$.",
+   "steps": [
+    "Base case $I_{0} = 1$.",
+    "Integrate by parts.",
+    "Boundary term vanishes.",
+    "Recurrence $I_{n} = nI_{n - 1}$.",
+    "Induction gives $n!$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{8}x^{-1/3}\\,dx$.",
+   "a": "$\\left[\\frac{3}{2}x^{2/3}\\right]_{0}^{8} = \\frac{3}{2} \\times 4 = 6$. It converges because $\\frac{1}{3} < 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\int_{1}^{\\infty}\\frac{dx}{\\sqrt{x}}$ diverges.",
+   "a": "$\\int_{1}^{b}x^{-1/2}\\,dx = 2\\sqrt{b} - 2 \\to \\infty$. (p-test: $\\frac{1}{2}$ is not greater than $1$.)",
+   "hint": "Use the p-test at infinity."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{\\infty}x^{2}e^{-x}\\,dx$.",
+   "a": "By the factorial formula it is $2! = 2$. Directly: parts twice, every boundary term vanishes."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{2}^{\\infty}\\frac{dx}{x^{2} - 1}$.",
+   "a": "Partial fractions: $\\frac{1}{x^{2} - 1} = \\frac{1}{2}\\left(\\frac{1}{x - 1} - \\frac{1}{x + 1}\\right)$. Antiderivative $\\frac{1}{2}\\ln\\frac{x - 1}{x + 1}$, which tends to $0$ at infinity. Value $0 - \\frac{1}{2}\\ln\\frac{1}{3} = \\frac{1}{2}\\ln 3 \\approx 0.5493$.",
+   "hint": "Partial fractions; keep the logs together before the limit."
+  },
+  {
+   "level": "Core",
+   "q": "Does $\\int_{0}^{\\pi/2}\\tan x\\,dx$ converge?",
+   "a": "$\\int_{0}^{b}\\tan x\\,dx = -\\ln\\cos b$, and $\\cos b \\to 0^{+}$ as $b \\to \\frac{\\pi}{2}^{-}$, so it tends to $\\infty$. It diverges.",
+   "hint": "Antiderivative $-\\ln|\\cos x|$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{-1}^{1}\\frac{dx}{x^{2/3}}$.",
+   "a": "Split at $0$. Each half is $\\left[3x^{1/3}\\right]$ over a unit interval, giving $3$. Total $6$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\infty}\\frac{dx}{e^{x} + e^{-x}}$.",
+   "a": "Multiply top and bottom by $e^{x}$: $\\int\\frac{e^{x}\\,dx}{e^{2x} + 1} = \\arctan(e^{x})$. Value $\\frac{\\pi}{2} - \\frac{\\pi}{4} = \\frac{\\pi}{4}$.",
+   "hint": "Substitute $u = e^{x}$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\infty}\\frac{x}{(1 + x^{2})^{2}}\\,dx$, and show that $\\int_{0}^{\\infty}\\frac{x}{1 + x^{2}}\\,dx$ diverges.",
+   "a": "First: with $u = 1 + x^{2}$, $\\int\\frac{x\\,dx}{(1 + x^{2})^{2}} = -\\frac{1}{2(1 + x^{2})}$, value $\\frac{1}{2}$. Second: $\\frac{1}{2}\\ln(1 + b^{2}) \\to \\infty$.",
+   "hint": "The same substitution $u = 1 + x^{2}$ works for both."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{1}^{\\infty}\\frac{\\arctan x}{x^{2}}\\,dx$.",
+   "a": "Parts: $u = \\arctan x$, $dv = x^{-2}dx$. Boundary term $\\left[-\\frac{\\arctan x}{x}\\right]_{1}^{\\infty} = \\frac{\\pi}{4}$. Remaining $\\int_{1}^{\\infty}\\frac{dx}{x(1 + x^{2})} = \\left[\\ln x - \\frac{1}{2}\\ln(1 + x^{2})\\right]_{1}^{\\infty} = \\frac{1}{2}\\ln 2$. Total $\\frac{\\pi}{4} + \\frac{\\ln 2}{2} \\approx 1.1320$.",
+   "hint": "Parts with $u = \\arctan x$, then partial fractions."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{\\ln x}{\\sqrt{x}}\\,dx$.",
+   "a": "Parts: $u = \\ln x$, $dv = x^{-1/2}dx$, $v = 2\\sqrt{x}$. Boundary term $2\\sqrt{x}\\ln x$ is $0$ at $1$ and tends to $0$ at $0^{+}$. Remaining $-\\int_{0}^{1}2x^{-1/2}\\,dx = -4$. Value $-4$.",
+   "hint": "Check the boundary term with L'Hopital."
+  },
+  {
+   "level": "Advanced",
+   "q": "For which $p$ does $\\int_{2}^{\\infty}\\frac{dx}{x(\\ln x)^{p}}$ converge?",
+   "a": "With $u = \\ln x$ it becomes $\\int_{\\ln 2}^{\\infty}u^{-p}\\,du$, which converges exactly when $p > 1$. For $p = 2$ the value is $\\frac{1}{\\ln 2}$.",
+   "hint": "Substitute $u = \\ln x$ and use the p-test."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\infty}e^{-x}\\sin x\\,dx$.",
+   "a": "Let $J$ be the integral. Parts twice gives $J = 1 - J$ (all boundary terms at infinity vanish thanks to $e^{-x}$), so $J = \\frac{1}{2}$.",
+   "hint": "Integrate by parts twice and solve for $J$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For which real $p$ does $\\int_{0}^{\\infty}\\frac{dx}{x^{p}(1 + x)}$ converge?",
+   "a": "Near $0$ the integrand behaves like $x^{-p}$, which needs $p < 1$. Near infinity it behaves like $x^{-p - 1}$, which needs $p + 1 > 1$, that is $p > 0$. So it converges exactly for $0 < p < 1$. (For $p = \\frac{1}{2}$, the substitution $x = u^{2}$ gives $\\int_{0}^{\\infty}\\frac{2\\,du}{1 + u^{2}} = \\pi$.)",
+   "hint": "Check each end separately."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{k})}$ does not depend on $k$, and find its value.",
+   "a": "Substituting $x = \\frac{1}{t}$ gives $I = \\int_{0}^{\\infty}\\frac{t^{k}\\,dt}{(1 + t^{2})(1 + t^{k})}$. Adding to the original, $2I = \\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$ for every $k$.",
+   "hint": "Add the integral to its image under $x \\mapsto \\frac{1}{x}$."
+  }
+ ]
+}

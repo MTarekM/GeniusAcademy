@@ -1,0 +1,377 @@
+{
+ "unit": "MPU16",
+ "title": "Real analysis V: integrals and inequalities",
+ "estimatedMinutes": 175,
+ "goals": [
+  "Recognise $\\frac{1}{n}\\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$ as a Riemann sum tending to $\\int_{0}^{1} f(x)\\,dx$",
+  "Use the substitution $x \\mapsto a + b - x$ to evaluate integrals like $\\int_{0}^{\\pi/2} \\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx = \\frac{\\pi}{4}$",
+  "Trap a sum between two integrals, for example $18 < \\sum_{k=1}^{100} \\frac{1}{\\sqrt{k}} < 19$",
+  "Apply the Cauchy-Schwarz inequality $\\left(\\int fg\\right)^{2} \\le \\int f^{2} \\int g^{2}$",
+  "Differentiate $\\int_{0}^{u(x)} g(t)\\,dt$ and use differentiation with respect to a parameter",
+  "Decide whether improper integrals like $\\int_{1}^{\\infty} \\frac{dx}{x^{p}}$ converge"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: derivatives and the mean value theorem (MPU15), the antiderivatives of standard functions, and series (MPU13).\n\nThe definite integral $\\int_{a}^{b} f(x)\\,dx$ is the signed area under the graph. Precisely, split $[a, b]$ into $n$ equal pieces of width $\\frac{b-a}{n}$, pick a point $x_{k}$ in each, and form the Riemann sum\n\n$$\\sum_{k=1}^{n} f(x_{k}) \\cdot \\frac{b - a}{n}.$$\n\nFor continuous $f$ these sums tend to a single number as $n \\to \\infty$, and that number is the integral.\n\nThe fundamental theorem of calculus (FTC) links integrals to derivatives in two directions:\n\n$$\\frac{d}{dx}\\int_{a}^{x} f(t)\\,dt = f(x), \\qquad \\int_{a}^{b} F'(x)\\,dx = F(b) - F(a).$$\n\nThe first says integrating and then differentiating gets you back where you started. The second is how we compute: find an antiderivative and subtract.\n\nIllustration: $\\int_{0}^{1} x^{2}\\,dx = \\left[\\frac{x^{3}}{3}\\right]_{0}^{1} = \\frac{1}{3}$. The Riemann sum with right endpoints is $\\frac{1}{n}\\sum_{k=1}^{n}\\frac{k^{2}}{n^{2}} = \\frac{(n+1)(2n+1)}{6n^{2}}$, which indeed tends to $\\frac{1}{3}$.\n\nHow the unit fits: Putnam integral problems are rarely routine antiderivative drills. They ask for a clever evaluation (symmetry, substitution), a limit that is secretly an integral, or an inequality between integrals. Each section below gives one of these tools.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1} x e^{x}\\,dx$.",
+     "answer": "1",
+     "hint": "Integrate by parts with $u = x$, $dv = e^{x}\\,dx$.",
+     "explain": "$\\int x e^{x}\\,dx = xe^{x} - e^{x}$, so the value is $(e - e) - (0 - 1) = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Riemann sums: limits that are secretly integrals",
+   "body": "When a limit of a sum has $n$ in a pattern like $\\frac{k}{n}$, it is probably a Riemann sum. The standard form is\n\n$$\\lim_{n \\to \\infty} \\frac{1}{n}\\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right) = \\int_{0}^{1} f(x)\\,dx.$$\n\nThe recipe: factor out $\\frac{1}{n}$ so that what remains depends only on $\\frac{k}{n}$. Then replace $\\frac{k}{n}$ by $x$ and $\\frac{1}{n}$ by $dx$.\n\nExample 1: $\\sum_{k=1}^{n} \\frac{1}{n + k} = \\frac{1}{n}\\sum_{k=1}^{n} \\frac{1}{1 + k/n} \\to \\int_{0}^{1} \\frac{dx}{1 + x} = \\ln 2$.\n\nExample 2: $\\sum_{k=1}^{n} \\frac{n}{n^{2} + k^{2}} = \\frac{1}{n}\\sum_{k=1}^{n} \\frac{1}{1 + (k/n)^{2}} \\to \\int_{0}^{1} \\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$.\n\nProducts become sums after taking logarithms. To find $\\lim \\frac{(n!)^{1/n}}{n}$, take the log:\n\n$$\\ln\\frac{(n!)^{1/n}}{n} = \\frac{1}{n}\\sum_{k=1}^{n} \\ln\\frac{k}{n} \\to \\int_{0}^{1} \\ln x\\,dx = -1,$$\n\nso the limit is $\\frac{1}{e}$. (The integral is improper at $0$ but converges; Section 7.)\n\nHow to spot the factor: count powers of $n$. In $\\frac{n}{n^{2} + k^{2}}$, the bottom has degree $2$ and the top degree $1$, so the term is about $\\frac{1}{n}$ in size, as it should be for a Riemann sum.\n\nCommon slip: forgetting that the sum must have about $n$ terms over an interval of length $1$. A sum from $k = 1$ to $2n$ gives an integral from $0$ to $2$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{n \\to \\infty} \\frac{1}{n}\\sum_{k=1}^{n}\\sqrt{\\frac{k}{n}}$. Give a fraction.",
+     "answer": "2/3",
+     "hint": "It is $\\int_{0}^{1}\\sqrt{x}\\,dx$.",
+     "explain": "$\\int_{0}^{1} x^{1/2}\\,dx = \\left[\\frac{2}{3}x^{3/2}\\right]_{0}^{1} = \\frac{2}{3}$.",
+     "accept": [
+      "0.6667",
+      "0.667"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which integral equals $\\lim_{n \\to \\infty} \\sum_{k=1}^{n} \\frac{k}{n^{2} + k^{2}}$?",
+     "choices": [
+      "$\\int_{0}^{1} \\frac{dx}{1 + x^{2}}$",
+      "$\\int_{0}^{1} \\frac{x\\,dx}{1 + x^{2}}$",
+      "$\\int_{0}^{1} \\frac{x^{2}\\,dx}{1 + x^{2}}$",
+      "$\\int_{1}^{2} \\frac{dx}{x}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{k}{n^{2} + k^{2}} = \\frac{1}{n} \\cdot \\frac{k/n}{1 + (k/n)^{2}}$, giving $\\int_{0}^{1} \\frac{x}{1+x^{2}}\\,dx = \\frac{\\ln 2}{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Evaluation tricks: substitution, parts and symmetry",
+   "body": "Integration by parts, $\\int u\\,dv = uv - \\int v\\,du$, is best when one factor gets simpler when differentiated (a polynomial, or $\\ln x$) and the other is easy to integrate. For example $\\int_{0}^{\\pi} x\\sin x\\,dx = [-x\\cos x]_{0}^{\\pi} + \\int_{0}^{\\pi}\\cos x\\,dx = \\pi$.\n\nThe symmetry trick is the Putnam favourite. The substitution $x \\mapsto a + b - x$ maps $[a, b]$ to itself, so\n\n$$\\int_{a}^{b} f(x)\\,dx = \\int_{a}^{b} f(a + b - x)\\,dx.$$\n\nWrite $I$ for the integral, compute it both ways, and add. Often the sum is trivial.\n\nExample: $I = \\int_{0}^{\\pi/2} \\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$. The substitution $x \\mapsto \\frac{\\pi}{2} - x$ swaps $\\sin$ and $\\cos$, giving $I = \\int_{0}^{\\pi/2} \\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding, $2I = \\int_{0}^{\\pi/2} 1\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$. The exponent $3$ does not matter; any power gives $\\frac{\\pi}{4}$.\n\nOdd functions: if $f(-x) = -f(x)$, then $\\int_{-a}^{a} f = 0$. So $\\int_{-1}^{1} x^{5}\\cos x\\,dx = 0$ without any work.\n\nA deeper use of symmetry: $\\int_{0}^{1} \\frac{\\ln(1 + x)}{1 + x^{2}}\\,dx$. Put $x = \\tan\\theta$ to get $\\int_{0}^{\\pi/4} \\ln(1 + \\tan\\theta)\\,d\\theta$. Now $\\theta \\mapsto \\frac{\\pi}{4} - \\theta$ turns $1 + \\tan\\theta$ into $\\frac{2}{1 + \\tan\\theta}$, so adding the two forms gives $2I = \\int_{0}^{\\pi/4}\\ln 2\\,d\\theta$ and $I = \\frac{\\pi}{8}\\ln 2$.\n\nHow to remember it: when an integrand has a part that \"pairs up\" under reflection (sin with cos, $x$ with $1 - x$, $\\tan\\theta$ with $\\tan(\\frac{\\pi}{4} - \\theta)$), reflect and add.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Symmetry with cos over sin + cos",
+     "prompt": "Evaluate $\\int_{0}^{\\pi/2} \\frac{\\cos x}{\\sin x + \\cos x}\\,dx$.",
+     "steps": [
+      "Call it $I$. Substitute $x \\mapsto \\frac{\\pi}{2} - x$: $I = \\int_{0}^{\\pi/2} \\frac{\\sin x}{\\cos x + \\sin x}\\,dx$.",
+      "Add the two expressions for $I$: the integrand becomes $\\frac{\\cos x + \\sin x}{\\sin x + \\cos x} = 1$.",
+      "So $2I = \\frac{\\pi}{2}$.",
+      "Hence $I = \\frac{\\pi}{4}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Comparing sums with integrals",
+   "body": "When a sum cannot be computed exactly, an integral can trap it. If $f$ is decreasing on $[1, \\infty)$, each term $f(k)$ is the height of a rectangle of width $1$ that sits above the graph on $[k, k+1]$ and below it on $[k-1, k]$. Adding up:\n\n$$\\int_{1}^{n+1} f(x)\\,dx \\le \\sum_{k=1}^{n} f(k) \\le f(1) + \\int_{1}^{n} f(x)\\,dx.$$\n\nFor increasing $f$ the inequalities flip.\n\nExample: $f(x) = \\frac{1}{\\sqrt{x}}$ and $n = 100$. The lower bound is $\\int_{1}^{101} x^{-1/2}\\,dx = 2(\\sqrt{101} - 1) \\approx 18.10$; the upper bound is $1 + \\int_{1}^{100} x^{-1/2}\\,dx = 1 + 18 = 19$. So $18 < \\sum_{k=1}^{100}\\frac{1}{\\sqrt{k}} < 19$. (The true value is about $18.59$.)\n\nHarmonic numbers: with $f(x) = \\frac{1}{x}$,\n\n$$\\ln(n + 1) \\le H_{n} \\le 1 + \\ln n.$$\n\nSo $H_{n}$ grows like $\\ln n$; more precisely $H_{n} - \\ln n$ decreases to Euler's constant $\\gamma \\approx 0.5772$.\n\nFactorials: $\\ln n! = \\sum_{k=1}^{n}\\ln k$, and $\\ln x$ is increasing, so\n\n$$\\int_{1}^{n}\\ln x\\,dx \\le \\ln n! \\le \\int_{1}^{n+1}\\ln x\\,dx.$$\n\nSince $\\int \\ln x\\,dx = x\\ln x - x$, this gives $\\ln n! = n\\ln n - n + O(\\ln n)$, the first step towards Stirling's formula $n! \\approx \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^{n}$.\n\nHow to remember it: draw the rectangles. Common slip: putting the extra term $f(1)$ on the wrong side, or using the wrong endpoint ($n$ versus $n + 1$) in the integral.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $\\int_{1}^{n+1}\\frac{dx}{x} \\le H_{n}$, what is the smallest integer $n$ for which this bound alone guarantees $H_{n} > 3$? (Find the least $n$ with $\\ln(n+1) > 3$.)",
+     "answer": "20",
+     "hint": "$e^{3} \\approx 20.09$.",
+     "explain": "We need $n + 1 > e^{3} \\approx 20.09$, so $n + 1 \\ge 21$ and $n = 20$. (In fact $H_{11} \\approx 3.02$ already exceeds $3$; the bound is not sharp.)"
+    }
+   ]
+  },
+  {
+   "heading": "5. Integral inequalities",
+   "body": "Integrals respect order: if $f \\le g$ on $[a, b]$, then $\\int_{a}^{b} f \\le \\int_{a}^{b} g$. Two direct uses:\n\nBounding by pointwise bounds: on $[0, 1]$, $1 \\le e^{x^{2}} \\le e$, so $1 \\le \\int_{0}^{1} e^{x^{2}}\\,dx \\le e$. A sharper lower bound uses $e^{t} \\ge 1 + t$: $\\int_{0}^{1} e^{x^{2}}\\,dx \\ge \\int_{0}^{1}(1 + x^{2})\\,dx = \\frac{4}{3}$. (The value is about $1.4627$.)\n\nTriangle inequality: $\\left|\\int f\\right| \\le \\int |f|$.\n\nCauchy-Schwarz for integrals:\n\n$$\\left(\\int_{a}^{b} f g\\right)^{2} \\le \\int_{a}^{b} f^{2} \\cdot \\int_{a}^{b} g^{2}.$$\n\nProof: for every real $t$, $\\int (f + tg)^{2} \\ge 0$. This is a quadratic in $t$ that is never negative, so its discriminant $4\\left(\\int fg\\right)^{2} - 4\\int f^{2}\\int g^{2}$ is at most $0$.\n\nClassic use: if $f > 0$ is continuous on $[0, 1]$, then $\\int_{0}^{1} f \\cdot \\int_{0}^{1}\\frac{1}{f} \\ge 1$. Apply Cauchy-Schwarz to $\\sqrt{f}$ and $\\frac{1}{\\sqrt{f}}$, whose product is $1$.\n\nJensen's inequality: if $\\varphi$ is convex, then $\\varphi\\left(\\int_{0}^{1} f\\right) \\le \\int_{0}^{1}\\varphi(f)$. With $\\varphi(t) = t^{2}$ this says $\\left(\\int_{0}^{1} f\\right)^{2} \\le \\int_{0}^{1} f^{2}$, which is Cauchy-Schwarz with $g = 1$.\n\nWeighted version: choosing $g$ cleverly is the art. To bound $\\int_{0}^{1} x f(x)\\,dx$ by $\\int f^{2}$, use $g(x) = x$: $\\left(\\int_{0}^{1} xf\\right)^{2} \\le \\int_{0}^{1}x^{2} \\cdot \\int_{0}^{1}f^{2} = \\frac{1}{3}\\int_{0}^{1} f^{2}$.\n\nCommon slip: equality in Cauchy-Schwarz needs $f$ and $g$ proportional; check that before claiming a bound is sharp.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For a continuous $f > 0$ on $[0, 1]$ with $\\int_{0}^{1} f = 2$, what is the smallest possible value of $\\int_{0}^{1}\\frac{1}{f}$?",
+     "choices": [
+      "$\\frac{1}{4}$",
+      "$\\frac{1}{2}$",
+      "$1$",
+      "$2$"
+     ],
+     "answer": 1,
+     "explain": "Cauchy-Schwarz gives $\\int f \\cdot \\int \\frac{1}{f} \\ge 1$, so $\\int\\frac{1}{f} \\ge \\frac{1}{2}$, with equality for the constant $f = 2$."
+    },
+    {
+     "type": "reveal",
+     "title": "Cauchy-Schwarz proof by a quadratic",
+     "prompt": "Prove $\\left(\\int fg\\right)^{2} \\le \\int f^{2}\\int g^{2}$ on $[a, b]$.",
+     "steps": [
+      "For any real $t$: $0 \\le \\int (f + tg)^{2} = \\int f^{2} + 2t\\int fg + t^{2}\\int g^{2}$.",
+      "If $\\int g^{2} = 0$ then $g = 0$ (continuous) and both sides are $0$.",
+      "Otherwise it is a quadratic in $t$ that is never negative, so its discriminant is $\\le 0$.",
+      "Discriminant: $4\\left(\\int fg\\right)^{2} - 4\\int f^{2}\\int g^{2} \\le 0$, which is the claim."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Differentiating integrals",
+   "body": "Variable limits. By the FTC and the chain rule,\n\n$$\\frac{d}{dx}\\int_{v(x)}^{u(x)} g(t)\\,dt = g(u(x))u'(x) - g(v(x))v'(x).$$\n\nFor example, $\\frac{d}{dx}\\int_{0}^{x^{2}}\\sin(t^{2})\\,dt = \\sin(x^{4}) \\cdot 2x$. This turns many integral problems into derivative problems: an equation like $\\int_{0}^{x} f(t)\\,dt = x f(x) - x^{2}$ can be differentiated to give $f(x) = f(x) + xf'(x) - 2x$, so $f'(x) = 2$.\n\nDifferentiation under the integral sign (often called Feynman's trick). If $I(a) = \\int_{c}^{d} h(x, a)\\,dx$ and $h$ and $\\frac{\\partial h}{\\partial a}$ are continuous, then\n\n$$I'(a) = \\int_{c}^{d} \\frac{\\partial h}{\\partial a}(x, a)\\,dx.$$\n\nExample: $I(a) = \\int_{0}^{1}\\frac{x^{a} - 1}{\\ln x}\\,dx$ for $a > -1$. Differentiating in $a$ removes the awkward $\\ln x$, because $\\frac{\\partial}{\\partial a}x^{a} = x^{a}\\ln x$:\n\n$$I'(a) = \\int_{0}^{1} x^{a}\\,dx = \\frac{1}{a + 1}.$$\n\nWith $I(0) = 0$, we get $I(a) = \\ln(a + 1)$. So $\\int_{0}^{1}\\frac{x - 1}{\\ln x}\\,dx = \\ln 2$ and $\\int_{0}^{1}\\frac{x^{2} - 1}{\\ln x}\\,dx = \\ln 3$.\n\nA related idea: repeated differentiation of a simple integral. From $\\int_{0}^{\\infty} e^{-ax}\\,dx = \\frac{1}{a}$, differentiating $n$ times in $a$ gives $\\int_{0}^{\\infty} x^{n}e^{-ax}\\,dx = \\frac{n!}{a^{n+1}}$; at $a = 1$, $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$.\n\nHow to choose the parameter: put it where it will make the integrand simpler after differentiating, usually in an exponent.\n\nCommon slip: forgetting the chain-rule factor $u'(x)$ when the upper limit is not just $x$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $F(x) = \\int_{0}^{x^{3}} \\frac{dt}{1 + t}$. Compute $F'(1)$. Give a fraction.",
+     "answer": "3/2",
+     "hint": "$F'(x) = \\frac{1}{1 + x^{3}} \\cdot 3x^{2}$.",
+     "explain": "At $x = 1$: $\\frac{1}{2} \\cdot 3 = \\frac{3}{2}$.",
+     "accept": [
+      "1.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Improper integrals",
+   "body": "An integral over an infinite interval, or of a function that blows up, is defined as a limit: $\\int_{1}^{\\infty} f = \\lim_{R \\to \\infty}\\int_{1}^{R} f$. It converges if the limit is finite.\n\nThe comparison family, parallel to p-series:\n\n$$\\int_{1}^{\\infty}\\frac{dx}{x^{p}} \\text{ converges iff } p > 1, \\qquad \\int_{0}^{1}\\frac{dx}{x^{p}} \\text{ converges iff } p < 1.$$\n\nSo $\\int_{0}^{1}\\frac{dx}{\\sqrt{x}} = 2$ but $\\int_{0}^{1}\\frac{dx}{x}$ diverges. As with series, comparison and limit comparison decide most cases: $\\int_{1}^{\\infty}\\frac{\\ln x}{x^{2}}\\,dx$ converges because $\\ln x < \\sqrt{x}$ for large $x$, so the integrand is below $x^{-3/2}$. By parts it equals exactly $1$.\n\nSome improper integrals with famous values:\n\n$$\\int_{0}^{\\infty} e^{-x^{2}}\\,dx = \\frac{\\sqrt{\\pi}}{2}, \\qquad \\int_{0}^{\\pi/2}\\ln(\\sin x)\\,dx = -\\frac{\\pi}{2}\\ln 2, \\qquad \\int_{0}^{1}\\ln x\\,dx = -1.$$\n\nThe first comes from squaring and using polar coordinates. The second comes from the symmetry trick: with $J$ the integral, $2J = \\int_{0}^{\\pi/2}\\ln(\\sin x\\cos x)\\,dx = \\int_{0}^{\\pi/2}\\ln\\frac{\\sin 2x}{2}\\,dx$, and the substitution $u = 2x$ shows this equals $J - \\frac{\\pi}{2}\\ln 2$, so $J = -\\frac{\\pi}{2}\\ln 2$.\n\nConditional convergence also happens: $\\int_{1}^{\\infty}\\frac{\\sin x}{x}\\,dx$ converges (integrate by parts to get $\\int \\frac{\\cos x}{x^{2}}$, which converges absolutely), but $\\int_{1}^{\\infty}\\frac{|\\sin x|}{x}\\,dx$ diverges.\n\nLimits of integrals: to show $\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx \\to 0$, bound the integrand by $x^{n}$: the integral is at most $\\frac{1}{n+1}$.\n\nCommon slip: treating an integral that blows up inside the interval, such as $\\int_{-1}^{1}\\frac{dx}{x^{2}}$, as an ordinary one. Antidifferentiating blindly gives $-2$, a nonsense negative answer for a positive integrand; the integral actually diverges.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which improper integral converges?",
+     "choices": [
+      "$\\int_{1}^{\\infty}\\frac{dx}{\\sqrt{x}}$",
+      "$\\int_{0}^{1}\\frac{dx}{x^{2}}$",
+      "$\\int_{1}^{\\infty}\\frac{dx}{x^{1.5}}$",
+      "$\\int_{0}^{1}\\frac{dx}{x}$"
+     ],
+     "answer": 2,
+     "explain": "At infinity we need $p > 1$, and $1.5 > 1$. Near $0$ we need $p < 1$, which fails for $p = 2$ and $p = 1$; at infinity $p = \\frac{1}{2}$ fails."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How integrals appear on the Putnam.\n\nA1/B1 level: a limit of sums that is a Riemann sum, or an integral that collapses under the symmetry $x \\mapsto a + b - x$. Time: 10 to 20 minutes once you see the trick. Always try reflecting first when the integrand looks unpleasant but the limits are \"nice\" (like $0$ and $\\frac{\\pi}{2}$, or $0$ and $1$).\n\nA2 to A4 level: inequalities. Typical tasks: show $\\int f^{2} \\ge c\\left(\\int xf\\right)^{2}$, or bound $\\int f$ given constraints on $f$ and $f'$. Tools: Cauchy-Schwarz with a good second function, the mean value theorem on $f$, or writing $f(x) = f(0) + \\int_{0}^{x}f'$.\n\nA5/B5 level: parametrised integrals and asymptotics. Differentiate under the integral sign, compare sums and integrals with error terms, or find the rate at which $\\int_{0}^{1} x^{n}f(x)\\,dx \\to 0$ (it behaves like $\\frac{f(1)}{n}$, since the integrand concentrates near $x = 1$).\n\nChecklist:\n1. Limit of a sum with $\\frac{k}{n}$? Riemann sum.\n2. Nasty integrand, nice limits? Reflect and add.\n3. Product of two functions inside a square? Cauchy-Schwarz.\n4. Parameter in an exponent? Differentiate in the parameter.\n5. Sum with no closed form? Trap it between integrals.\n6. Infinite interval or blow-up? Check convergence before computing.\n\nUseful facts to know cold: $\\int_{0}^{1}x^{m}(1-x)^{n}\\,dx = \\frac{m!\\,n!}{(m+n+1)!}$ (the beta integral) and $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use the beta integral to compute $\\int_{0}^{1}x^{2}(1-x)^{3}\\,dx$. Give a fraction.",
+     "answer": "1/60",
+     "hint": "$\\frac{2!\\,3!}{6!}$.",
+     "explain": "$\\frac{2 \\cdot 6}{720} = \\frac{12}{720} = \\frac{1}{60}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to factor out exactly $\\frac{1}{n}$ when turning a sum into a Riemann sum, or using the wrong interval when the sum has $2n$ terms.",
+  "Dropping the chain-rule factor $u'(x)$ when differentiating $\\int_{0}^{u(x)} g(t)\\,dt$.",
+  "Antidifferentiating across a point where the integrand blows up, as in $\\int_{-1}^{1}\\frac{dx}{x^{2}}$.",
+  "Putting the extra term on the wrong side when trapping a sum between integrals.",
+  "Claiming equality in Cauchy-Schwarz without checking that the two functions are proportional.",
+  "Assuming $\\int_{0}^{1}\\frac{dx}{x^{p}}$ and $\\int_{1}^{\\infty}\\frac{dx}{x^{p}}$ converge for the same $p$; the conditions are opposite."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\lim_{n \\to \\infty}\\frac{1}{n}\\sum_{k=1}^{n}\\left(\\frac{k}{n}\\right)^{2}$.",
+   "solution": "This is a right-endpoint Riemann sum for $f(x) = x^{2}$ on $[0, 1]$, so the limit is $\\int_{0}^{1}x^{2}\\,dx = \\frac{1}{3}$. Directly, $\\frac{1}{n^{3}}\\sum k^{2} = \\frac{(n+1)(2n+1)}{6n^{2}} \\to \\frac{2}{6} = \\frac{1}{3}$.",
+   "steps": [
+    "Factor out $\\frac{1}{n}$; the rest depends on $\\frac{k}{n}$.",
+    "Identify $f(x) = x^{2}$ on $[0, 1]$.",
+    "Integrate: $\\frac{1}{3}$.",
+    "Check with $\\sum k^{2} = \\frac{n(n+1)(2n+1)}{6}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{0}^{\\pi} x\\sin x\\,dx$.",
+   "solution": "By parts with $u = x$, $dv = \\sin x\\,dx$: $\\int x\\sin x\\,dx = -x\\cos x + \\sin x$. From $0$ to $\\pi$: $(-\\pi\\cos\\pi + \\sin\\pi) - (0 + 0) = \\pi$.",
+   "steps": [
+    "Choose $u = x$ (it simplifies when differentiated).",
+    "$v = -\\cos x$.",
+    "$\\int x\\sin x\\,dx = -x\\cos x + \\int\\cos x\\,dx$.",
+    "Evaluate: $\\pi$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{1}{n + k}$.",
+   "solution": "$\\frac{1}{n + k} = \\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$, so the sum is a Riemann sum for $\\frac{1}{1+x}$ on $[0, 1]$ and the limit is $\\int_{0}^{1}\\frac{dx}{1 + x} = \\ln 2 \\approx 0.693$.",
+   "steps": [
+    "Divide top and bottom by $n$.",
+    "Recognise $\\frac{1}{n}\\sum f\\left(\\frac{k}{n}\\right)$ with $f(x) = \\frac{1}{1+x}$.",
+    "Integrate.",
+    "Answer $\\ln 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$.",
+   "solution": "$\\frac{n}{n^{2} + k^{2}} = \\frac{1}{n}\\cdot\\frac{1}{1 + (k/n)^{2}}$, giving $\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\arctan 1 = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Divide top and bottom by $n^{2}$.",
+    "Factor $\\frac{1}{n}$.",
+    "Function $\\frac{1}{1 + x^{2}}$ on $[0, 1]$.",
+    "Answer $\\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{\\pi/2}\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$.",
+   "solution": "Call it $I$. The substitution $x \\mapsto \\frac{\\pi}{2} - x$ gives $I = \\int_{0}^{\\pi/2}\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding, $2I = \\int_{0}^{\\pi/2}1\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Reflect: $\\sin\\left(\\frac{\\pi}{2} - x\\right) = \\cos x$.",
+    "Write the reflected integral.",
+    "Add the two integrands: they sum to $1$.",
+    "$I = \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $18 < \\sum_{k=1}^{100}\\frac{1}{\\sqrt{k}} < 19$.",
+   "solution": "$f(x) = x^{-1/2}$ is decreasing. Lower: $\\sum_{k=1}^{100} f(k) > \\int_{1}^{101} f = 2(\\sqrt{101} - 1) \\approx 18.10$. Upper: $\\sum_{k=1}^{100} f(k) < f(1) + \\int_{1}^{100} f = 1 + 2(10 - 1) = 19$. The actual sum is about $18.59$.",
+   "steps": [
+    "$f$ is decreasing, so compare rectangles with the area under the curve.",
+    "Lower bound $\\int_{1}^{101}x^{-1/2}\\,dx = 2\\sqrt{101} - 2$.",
+    "$2\\sqrt{101} > 20$, so the lower bound exceeds $18$.",
+    "Upper bound $1 + \\int_{1}^{100}x^{-1/2}\\,dx = 19$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $f$ be continuous and positive on $[0, 1]$. Prove $\\int_{0}^{1}f \\cdot \\int_{0}^{1}\\frac{1}{f} \\ge 1$.",
+   "solution": "Apply Cauchy-Schwarz to $\\sqrt{f}$ and $\\frac{1}{\\sqrt{f}}$: $\\left(\\int_{0}^{1}\\sqrt{f}\\cdot\\frac{1}{\\sqrt{f}}\\right)^{2} \\le \\int_{0}^{1}f\\int_{0}^{1}\\frac{1}{f}$. The left side is $\\left(\\int_{0}^{1}1\\right)^{2} = 1$. Equality holds exactly when $f$ is constant.",
+   "steps": [
+    "Look for two functions whose product is $1$.",
+    "Take $\\sqrt{f}$ and $\\frac{1}{\\sqrt{f}}$.",
+    "Cauchy-Schwarz.",
+    "Left side equals $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{1}\\frac{x^{2} - 1}{\\ln x}\\,dx$.",
+   "solution": "Let $I(a) = \\int_{0}^{1}\\frac{x^{a} - 1}{\\ln x}\\,dx$ for $a > -1$. Then $I'(a) = \\int_{0}^{1}x^{a}\\,dx = \\frac{1}{a+1}$, and $I(0) = 0$. So $I(a) = \\ln(a + 1)$ and the answer is $I(2) = \\ln 3 \\approx 1.0986$.",
+   "steps": [
+    "Introduce the parameter in the exponent: $I(a)$.",
+    "Differentiate in $a$: $\\frac{\\partial}{\\partial a}x^{a} = x^{a}\\ln x$ cancels the $\\ln x$.",
+    "$I'(a) = \\frac{1}{a+1}$, $I(0) = 0$.",
+    "$I(a) = \\ln(a+1)$; put $a = 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\int_{0}^{1}\\frac{\\ln(1 + x)}{1 + x^{2}}\\,dx$.",
+   "solution": "Put $x = \\tan\\theta$: $dx = (1 + \\tan^{2}\\theta)\\,d\\theta$, so $I = \\int_{0}^{\\pi/4}\\ln(1 + \\tan\\theta)\\,d\\theta$. Reflect $\\theta \\mapsto \\frac{\\pi}{4} - \\theta$: $\\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{1 - \\tan\\theta}{1 + \\tan\\theta}$, so $1 + \\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{2}{1 + \\tan\\theta}$. Then $I = \\int_{0}^{\\pi/4}\\left(\\ln 2 - \\ln(1 + \\tan\\theta)\\right)d\\theta = \\frac{\\pi}{4}\\ln 2 - I$, giving $I = \\frac{\\pi}{8}\\ln 2 \\approx 0.2722$.",
+   "steps": [
+    "Substitute $x = \\tan\\theta$; the denominator cancels.",
+    "New integral $\\int_{0}^{\\pi/4}\\ln(1 + \\tan\\theta)\\,d\\theta$.",
+    "Reflect in $\\frac{\\pi}{8}$: $1 + \\tan$ becomes $\\frac{2}{1 + \\tan}$.",
+    "Add: $2I = \\frac{\\pi}{4}\\ln 2$.",
+    "$I = \\frac{\\pi}{8}\\ln 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{n \\to \\infty}\\frac{(n!)^{1/n}}{n}$.",
+   "solution": "Take logs: $\\ln\\frac{(n!)^{1/n}}{n} = \\frac{1}{n}\\sum_{k=1}^{n}\\ln\\frac{k}{n}$, a Riemann sum for $\\int_{0}^{1}\\ln x\\,dx = [x\\ln x - x]_{0}^{1} = -1$ (improper at $0$, but $x\\ln x \\to 0$). To justify the improper Riemann sum: $\\ln$ is increasing, so $\\frac{1}{n}\\ln\\frac{k}{n} \\ge \\int_{(k-1)/n}^{k/n}\\ln x\\,dx$, giving the sum $\\ge -1$; and $\\frac{1}{n}\\ln\\frac{k}{n} \\le \\int_{k/n}^{(k+1)/n}\\ln x\\,dx$ for $k < n$ (the term $k = n$ is $0$), giving the sum $\\le \\int_{1/n}^{1}\\ln x\\,dx \\to -1$. So the limit is $e^{-1} = \\frac{1}{e}$.",
+   "steps": [
+    "A product: take logarithms.",
+    "$\\ln\\frac{(n!)^{1/n}}{n} = \\frac{1}{n}\\sum\\ln\\frac{k}{n}$.",
+    "Riemann sum for $\\int_{0}^{1}\\ln x\\,dx = -1$.",
+    "Exponentiate: $\\frac{1}{e}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $f$ be continuous on $[0, 1]$. Prove $\\int_{0}^{1}f^{2} \\ge 3\\left(\\int_{0}^{1}xf(x)\\,dx\\right)^{2}$, and find when equality holds.",
+   "solution": "Cauchy-Schwarz with $g(x) = x$: $\\left(\\int_{0}^{1}xf\\right)^{2} \\le \\int_{0}^{1}x^{2}\\,dx \\cdot \\int_{0}^{1}f^{2} = \\frac{1}{3}\\int_{0}^{1}f^{2}$. Multiply by $3$. Equality needs $f$ proportional to $x$, that is $f(x) = cx$.",
+   "steps": [
+    "The left side has $f^{2}$, the right side has $xf$: pair $f$ with $g = x$.",
+    "Cauchy-Schwarz.",
+    "$\\int_{0}^{1}x^{2} = \\frac{1}{3}$.",
+    "Equality when $f = cx$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx$.",
+   "a": "Substitute $u = 1 + x^{2}$: $\\frac{1}{2}\\int_{1}^{2}\\frac{du}{u} = \\frac{\\ln 2}{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{-1}^{1}x^{5}\\cos x\\,dx$.",
+   "a": "The integrand is odd ($(-x)^{5}\\cos(-x) = -x^{5}\\cos x$) and the interval is symmetric, so the integral is $0$.",
+   "hint": "Is the integrand odd or even?"
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\frac{d}{dx}\\int_{0}^{x^{2}}\\sin(t^{2})\\,dt$.",
+   "a": "FTC with chain rule: $\\sin\\left((x^{2})^{2}\\right)\\cdot 2x = 2x\\sin(x^{4})$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$.",
+   "a": "$\\frac{1}{n}\\sum\\frac{k/n}{1 + (k/n)^{2}} \\to \\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx = \\frac{\\ln 2}{2}$.",
+   "hint": "Divide top and bottom by $n^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\frac{4}{3} \\le \\int_{0}^{1}e^{x^{2}}\\,dx \\le e$.",
+   "a": "Since $e^{t} \\ge 1 + t$, $e^{x^{2}} \\ge 1 + x^{2}$, whose integral is $\\frac{4}{3}$. Since $x^{2} \\le 1$, $e^{x^{2}} \\le e$. (The value is about $1.4627$.)",
+   "hint": "Use $e^{t} \\ge 1 + t$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{1}^{\\infty}\\frac{\\ln x}{x^{2}}\\,dx$.",
+   "a": "By parts: $\\int\\frac{\\ln x}{x^{2}}\\,dx = -\\frac{\\ln x}{x} - \\frac{1}{x}$. As $x \\to \\infty$ both terms tend to $0$; at $x = 1$ the value is $-1$. So the integral is $0 - (-1) = 1$.",
+   "hint": "Parts with $u = \\ln x$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $\\ln(n + 1) \\le H_{n} \\le 1 + \\ln n$.",
+   "a": "$\\frac{1}{x}$ is decreasing, so $\\frac{1}{k} \\ge \\int_{k}^{k+1}\\frac{dx}{x}$ and $\\frac{1}{k} \\le \\int_{k-1}^{k}\\frac{dx}{x}$ for $k \\ge 2$. Summing the first for $k = 1, \\dots, n$ gives $H_{n} \\ge \\ln(n+1)$; summing the second for $k = 2, \\dots, n$ and adding $1$ gives $H_{n} \\le 1 + \\ln n$.",
+   "hint": "Draw rectangles under and over $\\frac{1}{x}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $\\lim_{n \\to \\infty}\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx = 0$.",
+   "a": "On $[0, 1]$, $0 \\le \\frac{x^{n}}{1 + x} \\le x^{n}$, so $0 \\le \\int_{0}^{1}\\frac{x^{n}}{1+x}\\,dx \\le \\frac{1}{n + 1} \\to 0$.",
+   "hint": "Drop the denominator."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\infty}x^{5}e^{-x}\\,dx$.",
+   "a": "Differentiate $\\int_{0}^{\\infty}e^{-ax}\\,dx = \\frac{1}{a}$ five times in $a$: $\\int_{0}^{\\infty}x^{5}e^{-ax}\\,dx = \\frac{5!}{a^{6}}$. At $a = 1$: $120$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all continuous $f$ with $\\int_{0}^{x}f(t)\\,dt = xf(x) - x^{2}$ for all $x$.",
+   "a": "Differentiate: $f(x) = f(x) + xf'(x) - 2x$, so $f'(x) = 2$ for $x \\ne 0$, and $f(x) = 2x + c$. Check: $\\int_{0}^{x}(2t + c)\\,dt = x^{2} + cx$ and $xf(x) - x^{2} = 2x^{2} + cx - x^{2} = x^{2} + cx$. So every $f(x) = 2x + c$ works.",
+   "hint": "Differentiate both sides."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{1}x^{3}(1 - x)^{4}\\,dx$.",
+   "a": "Beta integral: $\\frac{3!\\,4!}{8!} = \\frac{6 \\cdot 24}{40320} = \\frac{1}{280}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\int_{0}^{\\pi/2}\\ln(\\sin x)\\,dx = -\\frac{\\pi}{2}\\ln 2$.",
+   "a": "Let $J$ be the integral (it converges since $\\ln\\sin x \\approx \\ln x$ near $0$). By reflection $J = \\int_{0}^{\\pi/2}\\ln\\cos x\\,dx$, so $2J = \\int_{0}^{\\pi/2}\\ln\\frac{\\sin 2x}{2}\\,dx = \\int_{0}^{\\pi/2}\\ln\\sin 2x\\,dx - \\frac{\\pi}{2}\\ln 2$. With $u = 2x$, $\\int_{0}^{\\pi/2}\\ln\\sin 2x\\,dx = \\frac{1}{2}\\int_{0}^{\\pi}\\ln\\sin u\\,du = J$ (the integral over $[0, \\pi]$ is $2J$ by symmetry about $\\frac{\\pi}{2}$). So $2J = J - \\frac{\\pi}{2}\\ln 2$ and $J = -\\frac{\\pi}{2}\\ln 2$.",
+   "hint": "Add the sine and cosine versions and use $\\sin x\\cos x = \\frac{1}{2}\\sin 2x$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f$ be continuously differentiable on $[0, 1]$ with $f(0) = 0$. Prove $\\int_{0}^{1}f^{2} \\le \\frac{1}{2}\\int_{0}^{1}(f')^{2}$.",
+   "a": "$f(x) = \\int_{0}^{x}f'(t)\\,dt$, so by Cauchy-Schwarz $f(x)^{2} \\le x\\int_{0}^{x}(f')^{2} \\le x\\int_{0}^{1}(f')^{2}$. Integrate over $[0, 1]$: $\\int_{0}^{1}f^{2} \\le \\int_{0}^{1}x\\,dx\\cdot\\int_{0}^{1}(f')^{2} = \\frac{1}{2}\\int_{0}^{1}(f')^{2}$.",
+   "hint": "Write $f$ as the integral of $f'$ and apply Cauchy-Schwarz with $g = 1$ on $[0, x]$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\lim_{n \\to \\infty}n\\int_{0}^{1}x^{n}e^{x}\\,dx = e$.",
+   "a": "Integrate by parts, integrating $x^{n}$: $\\int_{0}^{1}x^{n}e^{x}\\,dx = \\frac{e}{n+1} - \\frac{1}{n+1}\\int_{0}^{1}x^{n+1}e^{x}\\,dx$. The last integral is at most $\\frac{e}{n+2}$. Multiply by $n$: $\\frac{ne}{n+1} - O\\left(\\frac{1}{n}\\right) \\to e$.",
+   "hint": "Integrate $x^{n}$ and differentiate $e^{x}$."
+  }
+ ]
+}

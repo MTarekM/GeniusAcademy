@@ -1,0 +1,380 @@
+{
+ "unit": "MPU15",
+ "title": "Real analysis IV: derivatives and mean value theorems",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Compute a derivative from the definition $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$ when the rules do not apply",
+  "Apply the mean value theorem $f(b) - f(a) = f'(c)(b - a)$ to prove bounds such as $|\\sin a - \\sin b| \\le |a - b|$",
+  "Use Rolle's theorem to count real roots: between two roots of $f$ lies a root of $f'$",
+  "Find the auxiliary function that turns a condition like $f'(c) = f(c)$ into a Rolle problem",
+  "Evaluate limits such as $\\lim_{x \\to 0} \\frac{\\sin x - x}{x^{3}} = -\\frac{1}{6}$ by L'Hopital or Taylor",
+  "Prove inequalities like $e^{x} \\ge 1 + x$ by studying the sign of a derivative"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: continuity and the intermediate and extreme value theorems (MPU14), and the standard derivative rules (sum, product, quotient, chain), with the derivatives of $x^{n}$, $e^{x}$, $\\ln x$, $\\sin x$, $\\cos x$, $\\arctan x$.\n\nThe derivative of $f$ at $a$ is the limit of slopes of chords:\n\n$$f'(a) = \\lim_{h \\to 0} \\frac{f(a + h) - f(a)}{h}.$$\n\nIt measures the instantaneous rate of change, and geometrically it is the slope of the tangent line. If the limit exists we say $f$ is differentiable at $a$.\n\nDifferentiable implies continuous: $f(a + h) - f(a) = \\frac{f(a+h) - f(a)}{h} \\cdot h \\to f'(a) \\cdot 0 = 0$. The converse fails. $|x|$ is continuous at $0$, but the chord slopes are $+1$ from the right and $-1$ from the left, so there is no derivative there.\n\nThe heart of this unit is the mean value theorem (MVT). It says, roughly, that if you drive $100$ km in one hour, at some instant your speedometer read exactly $100$ km per hour. That simple statement links the derivative, a local quantity, to the values of $f$ far apart, which is exactly what contest problems need.\n\nHow the unit fits: derivatives appear in nearly every Putnam, inside inequalities, root-counting, limits and functional equations. MVT-type arguments are among the most common A2/B2 ideas.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the definition, compute $f'(3)$ for $f(x) = x^{2}$.",
+     "answer": "6",
+     "hint": "$\\frac{(3+h)^{2} - 9}{h} = 6 + h$.",
+     "explain": "$\\frac{(3+h)^{2} - 9}{h} = \\frac{6h + h^{2}}{h} = 6 + h \\to 6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Derivatives from the definition",
+   "body": "The rules cover formulas, but contest problems often define functions piecewise or by conditions. Then you go back to the limit.\n\nExample: $f(x) = x^{2}\\sin\\frac{1}{x}$ for $x \\ne 0$, $f(0) = 0$. At $0$,\n\n$$\\frac{f(h) - f(0)}{h} = h \\sin\\frac{1}{h},$$\n\nwhich tends to $0$ by squeezing, since $|h\\sin\\frac{1}{h}| \\le |h|$. So $f'(0) = 0$. For $x \\ne 0$ the rules give $f'(x) = 2x\\sin\\frac{1}{x} - \\cos\\frac{1}{x}$, which has no limit as $x \\to 0$. So $f$ is differentiable everywhere, but $f'$ is not continuous at $0$. Derivatives can be discontinuous; they just cannot jump (see Section 7).\n\nThe definition also evaluates limits. Any limit of the form $\\lim_{h \\to 0} \\frac{g(a + h) - g(a)}{h}$ is simply $g'(a)$. For instance\n\n$$\\lim_{x \\to 0} \\frac{e^{x} - 1}{x} = \\frac{d}{dx}e^{x}\\Big|_{x=0} = 1, \\qquad \\lim_{x \\to 0} \\frac{\\ln(1 + x)}{x} = 1.$$\n\nFunctional equations too: if $f(x + y) = f(x) f(y)$, $f(0) = 1$ and $f'(0) = k$, then\n\n$$f'(x) = \\lim_{h \\to 0} \\frac{f(x)f(h) - f(x)}{h} = f(x) \\lim_{h \\to 0} \\frac{f(h) - 1}{h} = k f(x),$$\n\nso $f$ satisfies $f' = kf$, which (MPU17) forces $f(x) = e^{kx}$.\n\nCommon slip: computing $f'(0)$ by taking the limit of the formula for $f'(x)$. That works only when $f'$ happens to be continuous at $0$, which is exactly what can fail.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$f(x) = x|x|$. Which is true at $x = 0$?",
+     "choices": [
+      "$f$ is not continuous",
+      "$f$ is continuous but not differentiable",
+      "$f'(0) = 0$",
+      "$f'(0) = 1$"
+     ],
+     "answer": 2,
+     "explain": "$\\frac{f(h) - f(0)}{h} = \\frac{h|h|}{h} = |h| \\to 0$, so $f'(0) = 0$. (In fact $f'(x) = 2|x|$.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. Rolle's theorem and the mean value theorem",
+   "body": "Rolle's theorem: if $f$ is continuous on $[a, b]$, differentiable on $(a, b)$, and $f(a) = f(b)$, then $f'(c) = 0$ for some $c$ in $(a, b)$.\n\nProof: by the extreme value theorem $f$ has a maximum and a minimum on $[a, b]$. If both occur at the endpoints, then $f$ is constant (max equals min because $f(a) = f(b)$), and every $c$ works. Otherwise an extreme occurs at an interior point $c$. There the chord slopes from the right are $\\le 0$ and from the left $\\ge 0$ (for a maximum), so the derivative, which is the common limit, is $0$.\n\nThe mean value theorem: if $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, then\n\n$$f(b) - f(a) = f'(c)(b - a) \\text{ for some } c \\text{ in } (a, b).$$\n\nProof: tilt the graph so the endpoints are level. The function $g(x) = f(x) - \\frac{f(b) - f(a)}{b - a}(x - a)$ has $g(a) = g(b) = f(a)$, so Rolle gives $g'(c) = 0$, which is the claim.\n\nIllustration: $f(x) = x^{2}$ on $[1, 3]$. The chord slope is $\\frac{9 - 1}{2} = 4$, and $f'(c) = 2c = 4$ at $c = 2$.\n\nThe MVT is a bounding tool. If $|f'| \\le M$ on an interval, then $|f(b) - f(a)| \\le M|b - a|$. Since $|\\cos| \\le 1$,\n\n$$|\\sin a - \\sin b| \\le |a - b|.$$\n\nIt also estimates: $\\sqrt{101} - \\sqrt{100} = \\frac{1}{2\\sqrt{c}}$ for some $c$ in $(100, 101)$, so it lies between $\\frac{1}{2\\sqrt{101}}$ and $\\frac{1}{20}$. Thus $\\sqrt{101}$ is just below $10.05$ (the true value is $10.0499$).\n\nHow to remember it: the MVT says that some tangent is parallel to the chord.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $f(x) = x^{3}$ on $[0, 2]$, find the $c$ given by the MVT. Give a decimal to $3$ places.",
+     "answer": "1.155",
+     "hint": "Chord slope $\\frac{8 - 0}{2} = 4$; solve $3c^{2} = 4$.",
+     "explain": "$3c^{2} = 4$ gives $c = \\frac{2}{\\sqrt{3}} \\approx 1.155$, which is in $(0, 2)$.",
+     "accept": [
+      "2/sqrt(3)",
+      "1.1547"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "reveal",
+     "title": "Proving e^x >= 1 + x",
+     "prompt": "Prove $e^{x} \\ge 1 + x$ for all real $x$.",
+     "steps": [
+      "Let $g(x) = e^{x} - 1 - x$, so $g(0) = 0$ and $g'(x) = e^{x} - 1$.",
+      "For $x > 0$, $g' > 0$, so $g$ is increasing on $[0, \\infty)$ and $g(x) > g(0) = 0$.",
+      "For $x < 0$, $g' < 0$, so $g$ is decreasing on $(-\\infty, 0]$ and $g(x) > g(0) = 0$.",
+      "Hence $g(x) \\ge 0$ everywhere, with equality only at $x = 0$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Consequences: monotonicity and counting roots",
+   "body": "Three corollaries of the MVT are used constantly.\n\nZero derivative means constant. If $f' = 0$ on an interval, then $f(b) - f(a) = 0 \\cdot (b - a)$ for any two points, so $f$ is constant. Use: to prove an identity like $\\arctan x + \\arctan\\frac{1}{x} = \\frac{\\pi}{2}$ for $x > 0$, show the derivative of the left side is $\\frac{1}{1+x^{2}} - \\frac{1}{x^{2}} \\cdot \\frac{1}{1 + 1/x^{2}} = 0$, then evaluate at $x = 1$.\n\nSign of the derivative gives monotonicity. If $f' > 0$ on an interval, then $f(b) - f(a) = f'(c)(b - a) > 0$ for $b > a$, so $f$ is strictly increasing. Use: $x^{3} + 3x + 1$ has derivative $3x^{2} + 3 > 0$, so it is strictly increasing and has exactly one real root.\n\nRolle counts roots. If $f$ has $k$ distinct real roots, then between each consecutive pair Rolle gives a root of $f'$, so $f'$ has at least $k - 1$ distinct real roots. Turned around: if $f'$ has at most $m$ real roots, then $f$ has at most $m + 1$.\n\nExample: $f(x) = x^{4} - 4x + 1$. Here $f'(x) = 4x^{3} - 4$ vanishes only at $x = 1$, so $f$ has at most two real roots. Since $f(0) = 1 > 0$, $f(1) = -2 < 0$ and $f(2) = 9 > 0$, it has exactly two (about $0.251$ and $1.493$).\n\nThe same idea proves: if a polynomial of degree $n$ has $n$ distinct real roots, so do all its derivatives (with $n - 1$, $n - 2$, ... roots). And $e^{x} = ax^{2} + bx + c$ has at most three real solutions, because the third derivative of $e^{x} - ax^{2} - bx - c$ is $e^{x}$, which is never zero.\n\nCommon slip: Rolle gives at least one root of $f'$ between two roots of $f$, not exactly one.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$f(x) = x^{5} - 5x + c$. What is the largest possible number of real roots, over all real $c$?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$3$",
+      "$5$"
+     ],
+     "answer": 2,
+     "explain": "$f'(x) = 5x^{4} - 5$ has exactly two real roots, $\\pm 1$, so $f$ has at most three real roots. With $c = 0$ it has three: $0$ and $\\pm 5^{1/4}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Auxiliary functions for Rolle",
+   "body": "Many problems ask you to show there is a $c$ with some relation between $f(c)$ and $f'(c)$. The method: rewrite the relation as $g'(c) = 0$ for a clever $g$ with $g(a) = g(b)$.\n\nThe most important trick. To get $f'(c) = k f(c)$, use $g(x) = e^{-kx} f(x)$, since\n\n$$g'(x) = e^{-kx}\\left(f'(x) - k f(x)\\right),$$\n\nand the exponential factor is never zero. So if $f(a) = f(b) = 0$, then $g(a) = g(b) = 0$, Rolle gives $g'(c) = 0$, and $f'(c) = k f(c)$.\n\nOther common choices:\n1. $f'(c) = \\frac{f(c)}{c}$: use $g(x) = \\frac{f(x)}{x}$, since $g' = \\frac{x f' - f}{x^{2}}$.\n2. $c f'(c) + n f(c) = 0$: use $g(x) = x^{n} f(x)$.\n3. $f'(c) = 2c$: use $g(x) = f(x) - x^{2}$.\n4. $f'(c) + f(c) g'(c) = 0$: use $e^{g(x)} f(x)$.\n\nHow to find $g$: think of the expression as the top of a product rule or quotient rule, or solve the differential equation $y' = (\\text{relation})$ and turn its solution into a constant of motion. For $f' = kf$ the solutions are $Ce^{kx}$, so $e^{-kx}f$ is the quantity that would be constant; its derivative measures the failure, and Rolle says that failure is zero somewhere.\n\nIllustration: $f(0) = 0$, $f(1) = 1$, and we want $f'(c) = 2c$. Then $g(x) = f(x) - x^{2}$ has $g(0) = 0 = g(1)$, so $g'(c) = 0$ for some $c$, that is, $f'(c) = 2c$.\n\nCommon slip: choosing $g$ but forgetting to check $g(a) = g(b)$. That equality is the whole point.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Showing f'(c) = f(c)",
+     "prompt": "$f$ is differentiable on $[0, 1]$ with $f(0) = f(1) = 0$. Prove $f'(c) = f(c)$ for some $c$ in $(0, 1)$.",
+     "steps": [
+      "We want $f' - f = 0$. Multiply by $e^{-x}$: $(e^{-x} f)' = e^{-x}(f' - f)$.",
+      "Let $g(x) = e^{-x}f(x)$. Then $g(0) = 0$ and $g(1) = 0$.",
+      "Rolle: $g'(c) = 0$ for some $c$ in $(0, 1)$.",
+      "Since $e^{-c} \\ne 0$, we get $f'(c) - f(c) = 0$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Which exponent $n$ makes $g(x) = x^{n} f(x)$ the right auxiliary function for $c f'(c) + 3 f(c) = 0$?",
+     "answer": "3",
+     "hint": "Compute $(x^{n} f)'$ and factor out $x^{n-1}$.",
+     "explain": "$(x^{n}f)' = x^{n-1}(x f' + n f)$, so $n = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Cauchy's MVT, L'Hopital and Taylor",
+   "body": "Cauchy's mean value theorem compares two functions: if $f$, $g$ are continuous on $[a, b]$ and differentiable inside, then for some $c$,\n\n$$(f(b) - f(a)) g'(c) = (g(b) - g(a)) f'(c).$$\n\nProof: apply Rolle to $h(x) = (f(b) - f(a))g(x) - (g(b) - g(a))f(x)$, which has $h(a) = h(b)$.\n\nL'Hopital's rule follows. If $f(a) = g(a) = 0$ and $\\frac{f'(x)}{g'(x)} \\to L$ as $x \\to a$, then $\\frac{f(x)}{g(x)} = \\frac{f'(c)}{g'(c)}$ with $c$ between $a$ and $x$, which also tends to $L$. It also works for $\\frac{\\infty}{\\infty}$ and at infinity.\n\nExample: $\\lim_{x \\to 0} \\frac{\\sin x - x}{x^{3}}$. Apply the rule three times: $\\frac{\\cos x - 1}{3x^{2}} \\to \\frac{-\\sin x}{6x} \\to \\frac{-\\cos x}{6} \\to -\\frac{1}{6}$.\n\nTaylor's theorem is often cleaner. If $f$ has $n + 1$ derivatives, then\n\n$$f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^{k} + \\frac{f^{(n+1)}(\\xi)}{(n+1)!}(x - a)^{n+1}$$\n\nfor some $\\xi$ between $a$ and $x$ (Lagrange remainder, proved by repeated Cauchy MVT). The key expansions near $0$:\n\n$$e^{x} = 1 + x + \\frac{x^{2}}{2} + \\dots, \\quad \\sin x = x - \\frac{x^{3}}{6} + \\dots, \\quad \\cos x = 1 - \\frac{x^{2}}{2} + \\dots, \\quad \\ln(1+x) = x - \\frac{x^{2}}{2} + \\frac{x^{3}}{3} - \\dots$$\n\nWith them, $\\frac{\\sin x - x}{x^{3}} = \\frac{-x^{3}/6 + \\dots}{x^{3}} \\to -\\frac{1}{6}$ in one line.\n\nThe remainder gives error bounds. $\\ln(1.1) \\approx 0.1 - 0.005 + 0.000333 = 0.095333$, with error at most $\\frac{0.1^{4}}{4} = 0.000025$ (the fourth derivative of $\\ln(1 + x)$ is $-\\frac{6}{(1+x)^{4}}$, of size at most $6$). The true value is $0.0953102$.\n\nCommon slip: applying L'Hopital when the limit is not of the form $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^{2}}$.",
+     "answer": "1/2",
+     "hint": "Use $\\cos x = 1 - \\frac{x^{2}}{2} + \\dots$.",
+     "explain": "$1 - \\cos x = \\frac{x^{2}}{2} - \\dots$, so the ratio tends to $\\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Darboux, convexity and inequalities",
+   "body": "Darboux's theorem: a derivative has the intermediate value property, even when it is not continuous. If $f$ is differentiable on $[a, b]$ and $f'(a) < y < f'(b)$, then $f'(c) = y$ for some $c$.\n\nProof: $g(x) = f(x) - yx$ has $g'(a) < 0 < g'(b)$. So $g$ decreases just after $a$ and increases just before $b$, which means its minimum on $[a, b]$ (EVT) is at an interior point $c$, where $g'(c) = 0$. Consequence: a derivative can never have a jump discontinuity, so a function like the sign function is not the derivative of anything.\n\nConvexity. A twice-differentiable $f$ with $f'' \\ge 0$ is convex: its graph lies above every tangent line and below every chord. Two inequalities come out at once:\n\n$$f(x) \\ge f(a) + f'(a)(x - a) \\quad \\text{(tangent line)}, \\qquad f\\left(\\frac{x + y}{2}\\right) \\le \\frac{f(x) + f(y)}{2} \\quad \\text{(Jensen)}.$$\n\nThe tangent line at $0$ of $e^{x}$ gives $e^{x} \\ge 1 + x$ again. The tangent line of the concave function $\\ln x$ at $x = 1$ gives $\\ln x \\le x - 1$.\n\nMonotone-function method for inequalities. To prove $F(x) \\ge G(x)$ for $x \\ge a$: check $F(a) \\ge G(a)$ and $F'(x) \\ge G'(x)$. Then $F - G$ is increasing and stays non-negative. Example: $\\ln(1 + x) < x$ for $x > 0$, since both sides are $0$ at $x = 0$ and $\\frac{1}{1+x} < 1$.\n\nChains of derivatives work too: $\\sin x \\ge x - \\frac{x^{3}}{6}$ for $x \\ge 0$, because the difference $D(x)$ has $D(0) = D'(0) = D''(0) = 0$ and $D'''(x) = 1 - \\cos x \\ge 0$; integrate the sign back up three times.\n\nCommon slip: forgetting to check the starting value. $F' \\ge G'$ alone proves nothing about $F \\ge G$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which inequality follows from the tangent line of $\\ln x$ at $x = 1$?",
+     "choices": [
+      "$\\ln x \\ge x - 1$",
+      "$\\ln x \\le x - 1$",
+      "$\\ln x \\le \\frac{x}{2}$ only",
+      "$\\ln x \\ge 1 - x$"
+     ],
+     "answer": 1,
+     "explain": "$\\ln$ is concave ($(\\ln x)'' = -\\frac{1}{x^{2}} < 0$), so it lies below its tangent $y = x - 1$ at $x = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How derivatives and mean value theorems appear on the Putnam.\n\nA1/B1 level: prove an inequality by studying $F - G$ and its derivative, count roots of a polynomial or transcendental equation with Rolle, or compute a limit by Taylor expansion. Time: 15 to 20 minutes.\n\nA2 to A4 level: \"show there is a $c$ with ...\" problems, solved by the right auxiliary function and Rolle or Cauchy's MVT. Sometimes you need two applications: for example, find a point $c$ by the IVT first, then apply the MVT on $[a, c]$ and $[c, b]$ separately to get two points with a product or sum condition.\n\nA5/B5 level: structural results like Darboux's theorem, or growth arguments: a function with $|f'| \\le |f|$ and $f(0) = 0$ must be identically zero (the MVT on a short interval shows the maximum of $|f|$ is at most half itself). Also limits of sequences defined by $x_{n+1} = f(x_{n})$, where the MVT gives $|x_{n+1} - L| = |f'(c)||x_{n} - L|$ and a contraction bound $|f'| \\le q < 1$ proves convergence.\n\nChecklist:\n1. Inequality? Move everything to one side, differentiate, check the starting value.\n2. Equation with several roots? Rolle in reverse: bound the roots of a derivative.\n3. \"There exists $c$ with a relation\"? Make it $g'(c) = 0$; common $g$: $e^{-kx}f$, $\\frac{f}{x}$, $x^{n}f$.\n4. Two points needed? Split the interval with the IVT, then MVT twice.\n5. Limit? Taylor first, L'Hopital second.\n\nWrite-up tip: always state the hypotheses (continuous on the closed interval, differentiable on the open one) when you cite Rolle or the MVT.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f$ is differentiable on $[0, 1]$ with $f(0) = 0$, $f(1) = 1$. Let $c$ be a point with $f(c) = \\frac{1}{2}$. The MVT on $[0, c]$ and $[c, 1]$ gives $f'(a) = \\frac{1}{2c}$ and $f'(b) = \\frac{1}{2(1-c)}$. What is $\\frac{1}{f'(a)} + \\frac{1}{f'(b)}$?",
+     "answer": "2",
+     "hint": "Invert each and add.",
+     "explain": "$\\frac{1}{f'(a)} + \\frac{1}{f'(b)} = 2c + 2(1 - c) = 2$, whatever $c$ is."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Finding $f'(0)$ as the limit of the formula for $f'(x)$, which fails when $f'$ is discontinuous, as for $x^{2}\\sin\\frac{1}{x}$.",
+  "Applying Rolle or the MVT without continuity on the closed interval and differentiability on the open one.",
+  "Thinking Rolle gives exactly one root of $f'$ between two roots of $f$; it gives at least one.",
+  "Using L'Hopital's rule on a limit that is not of the form $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$.",
+  "Proving $F \\ge G$ from $F' \\ge G'$ without checking the starting value $F(a) \\ge G(a)$.",
+  "Choosing an auxiliary function for Rolle without checking that it has equal values at the two ends."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Let $f(x) = x^{2}\\sin\\frac{1}{x}$ for $x \\ne 0$ and $f(0) = 0$. Find $f'(0)$.",
+   "solution": "From the definition, $\\frac{f(h) - f(0)}{h} = h\\sin\\frac{1}{h}$, and $|h\\sin\\frac{1}{h}| \\le |h| \\to 0$. So $f'(0) = 0$, even though the formula $f'(x) = 2x\\sin\\frac{1}{x} - \\cos\\frac{1}{x}$ has no limit at $0$.",
+   "steps": [
+    "The rules do not apply at $0$, so use the definition.",
+    "Difference quotient: $h\\sin\\frac{1}{h}$.",
+    "Squeeze: $|h\\sin\\frac{1}{h}| \\le |h|$.",
+    "$f'(0) = 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the point $c$ promised by the MVT for $f(x) = x^{2}$ on $[1, 3]$.",
+   "solution": "The chord slope is $\\frac{f(3) - f(1)}{3 - 1} = \\frac{9 - 1}{2} = 4$. Setting $f'(c) = 2c = 4$ gives $c = 2$, which lies in $(1, 3)$.",
+   "steps": [
+    "Chord slope $4$.",
+    "$f'(c) = 2c$.",
+    "Solve $2c = 4$.",
+    "$c = 2$, inside the interval."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $|\\sin a - \\sin b| \\le |a - b|$ for all real $a, b$.",
+   "solution": "If $a = b$ there is nothing to prove. Otherwise the MVT gives $\\sin a - \\sin b = \\cos c \\,(a - b)$ for some $c$ between them. Since $|\\cos c| \\le 1$, $|\\sin a - \\sin b| \\le |a - b|$.",
+   "steps": [
+    "Apply the MVT to $\\sin$ on the interval between $a$ and $b$.",
+    "$\\sin a - \\sin b = \\cos c\\,(a - b)$.",
+    "$|\\cos c| \\le 1$.",
+    "Conclude the bound."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $x^{3} + 3x + 1 = 0$ has exactly one real root.",
+   "solution": "It is a cubic, so it has at least one real root (odd degree, MPU14). Its derivative $3x^{2} + 3 \\ge 3 > 0$, so it is strictly increasing and can cross zero at most once. Hence exactly one real root (it lies in $(-1, 0)$, since $f(-1) = -3$, $f(0) = 1$).",
+   "steps": [
+    "Existence: odd degree, or $f(-1) < 0 < f(0)$.",
+    "Derivative $3x^{2} + 3 > 0$.",
+    "Strictly increasing means at most one root.",
+    "Exactly one root."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $\\arctan x + \\arctan\\frac{1}{x} = \\frac{\\pi}{2}$ for all $x > 0$.",
+   "solution": "Let $h(x) = \\arctan x + \\arctan\\frac{1}{x}$. Then $h'(x) = \\frac{1}{1 + x^{2}} + \\frac{1}{1 + 1/x^{2}} \\cdot \\left(-\\frac{1}{x^{2}}\\right) = \\frac{1}{1 + x^{2}} - \\frac{1}{x^{2} + 1} = 0$. So $h$ is constant on $(0, \\infty)$, and $h(1) = \\frac{\\pi}{4} + \\frac{\\pi}{4} = \\frac{\\pi}{2}$.",
+   "steps": [
+    "Differentiate the left side.",
+    "Chain rule on $\\arctan\\frac{1}{x}$.",
+    "The derivative is $0$, so $h$ is constant on the interval.",
+    "Evaluate at $x = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$f$ is differentiable on $[0, 1]$ with $f(0) = f(1) = 0$. Prove that $f'(c) = 3f(c)$ for some $c$ in $(0, 1)$.",
+   "solution": "Let $g(x) = e^{-3x}f(x)$. Then $g(0) = g(1) = 0$, so Rolle gives $c$ with $g'(c) = e^{-3c}(f'(c) - 3f(c)) = 0$. As $e^{-3c} \\ne 0$, $f'(c) = 3f(c)$.",
+   "steps": [
+    "Target $f' - 3f = 0$.",
+    "Integrating factor: $(e^{-3x}f)' = e^{-3x}(f' - 3f)$.",
+    "$g$ vanishes at both ends.",
+    "Rolle, then divide by $e^{-3c}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\lim_{x \\to 0} \\frac{\\sin x - x}{x^{3}}$.",
+   "solution": "Taylor: $\\sin x = x - \\frac{x^{3}}{6} + O(x^{5})$, so $\\frac{\\sin x - x}{x^{3}} = -\\frac{1}{6} + O(x^{2}) \\to -\\frac{1}{6}$. L'Hopital three times gives the same: $\\frac{\\cos x - 1}{3x^{2}}$, $\\frac{-\\sin x}{6x}$, $\\frac{-\\cos x}{6} \\to -\\frac{1}{6}$.",
+   "steps": [
+    "Form $\\frac{0}{0}$.",
+    "Expand $\\sin x$ to the $x^{3}$ term.",
+    "Cancel $x$ and divide by $x^{3}$.",
+    "Limit $-\\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Estimate $\\ln(1.1)$ with a degree-$3$ Taylor polynomial and bound the error.",
+   "solution": "$\\ln(1 + x) \\approx x - \\frac{x^{2}}{2} + \\frac{x^{3}}{3}$ gives $0.1 - 0.005 + 0.000333 = 0.095333$. The remainder is $\\frac{f^{(4)}(\\xi)}{4!}x^{4}$ with $f^{(4)}(t) = -\\frac{6}{(1+t)^{4}}$, so its size is at most $\\frac{6}{24}(0.1)^{4} = 0.000025$. The true value $0.0953102$ is indeed within $0.000025$ (the error is about $0.0000232$).",
+   "steps": [
+    "Write the degree-3 polynomial of $\\ln(1+x)$.",
+    "Plug in $x = 0.1$: $0.095333$.",
+    "Fourth derivative has size at most $6$ on $[0, 0.1]$.",
+    "Error at most $\\frac{6}{24} \\cdot 10^{-4} = 2.5 \\times 10^{-5}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that the derivative of a differentiable function has the intermediate value property (Darboux's theorem).",
+   "solution": "Let $f'(a) < y < f'(b)$ and $g(x) = f(x) - yx$, so $g'(a) < 0 < g'(b)$. Since $g'(a) < 0$, $g(x) < g(a)$ for $x$ slightly above $a$; since $g'(b) > 0$, $g(x) < g(b)$ for $x$ slightly below $b$. So the minimum of $g$ on $[a, b]$ (EVT) is not at $a$ or $b$; at the interior minimum $c$, $g'(c) = 0$, so $f'(c) = y$.",
+   "steps": [
+    "Subtract the target slope: $g(x) = f(x) - yx$.",
+    "$g$ goes down at $a$ and up at $b$.",
+    "So its minimum is interior.",
+    "Interior minimum gives $g'(c) = 0$, so $f'(c) = y$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$f$ is differentiable on $\\mathbb{R}$, $f(0) = 0$ and $|f'(x)| \\le |f(x)|$ for all $x$. Prove $f \\equiv 0$.",
+   "solution": "On $\\left[0, \\frac{1}{2}\\right]$ let $M = \\max|f|$, attained at $x_{0}$. The MVT gives $|f(x_{0})| = |f'(\\xi)|x_{0} \\le |f(\\xi)| \\cdot \\frac{1}{2} \\le \\frac{M}{2}$. So $M \\le \\frac{M}{2}$, hence $M = 0$. Now $f\\left(\\frac{1}{2}\\right) = 0$ and the same argument works on $\\left[\\frac{1}{2}, 1\\right]$, and so on in steps of $\\frac{1}{2}$ in both directions. So $f$ is zero everywhere.",
+   "steps": [
+    "Work on a short interval $[0, \\frac{1}{2}]$.",
+    "Let $M$ be the maximum of $|f|$ there.",
+    "MVT from $0$: $|f(x_{0})| \\le \\frac{1}{2}M$.",
+    "So $M = 0$.",
+    "Step along in intervals of length $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\lim_{n \\to \\infty} n\\left(\\left(1 + \\frac{1}{n}\\right)^{n} - e\\right)$.",
+   "solution": "Write $\\left(1 + \\frac{1}{n}\\right)^{n} = e^{n\\ln(1 + 1/n)}$. With $t = \\frac{1}{n}$, $n\\ln(1 + t) = \\frac{t - t^{2}/2 + O(t^{3})}{t} = 1 - \\frac{t}{2} + O(t^{2})$. So the expression is $e \\cdot e^{-t/2 + O(t^{2})} = e\\left(1 - \\frac{t}{2} + O(t^{2})\\right)$. Subtract $e$, multiply by $n = \\frac{1}{t}$: the limit is $-\\frac{e}{2}$.",
+   "steps": [
+    "Rewrite the power as an exponential.",
+    "Taylor-expand $\\ln(1 + t)$ to second order.",
+    "Exponent is $1 - \\frac{t}{2} + O(t^{2})$.",
+    "Expand $e^{-t/2}$.",
+    "Limit $-\\frac{e}{2} \\approx -1.359$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to 0} \\frac{e^{x} - 1 - x}{x^{2}}$.",
+   "a": "$e^{x} = 1 + x + \\frac{x^{2}}{2} + \\dots$, so the ratio tends to $\\frac{1}{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove $\\ln(1 + x) < x$ for all $x > 0$.",
+   "a": "$h(x) = x - \\ln(1 + x)$ has $h(0) = 0$ and $h'(x) = 1 - \\frac{1}{1+x} = \\frac{x}{1+x} > 0$ for $x > 0$. So $h$ is increasing and $h(x) > 0$.",
+   "hint": "Study $x - \\ln(1+x)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove $|\\arctan a - \\arctan b| \\le |a - b|$.",
+   "a": "MVT: $\\arctan a - \\arctan b = \\frac{a - b}{1 + c^{2}}$ for some $c$, and $\\frac{1}{1 + c^{2}} \\le 1$."
+  },
+  {
+   "level": "Core",
+   "q": "How many real roots does $x^{4} - 4x + 1$ have?",
+   "a": "$f'(x) = 4x^{3} - 4$ has one real root $x = 1$, so $f$ has at most $2$ real roots. $f(0) = 1$, $f(1) = -2$, $f(2) = 9$ give two sign changes, so exactly $2$.",
+   "hint": "Count roots of $f'$ first."
+  },
+  {
+   "level": "Core",
+   "q": "$f$ is differentiable on $[0, 1]$ with $f(0) = 0$ and $f(1) = 1$. Prove $f'(c) = 2c$ for some $c$ in $(0, 1)$.",
+   "a": "$g(x) = f(x) - x^{2}$ has $g(0) = 0 = g(1)$, so Rolle gives $g'(c) = f'(c) - 2c = 0$.",
+   "hint": "Subtract $x^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to 0} \\frac{\\tan x - x}{x^{3}}$.",
+   "a": "$\\tan x = x + \\frac{x^{3}}{3} + O(x^{5})$, so the limit is $\\frac{1}{3}$. (By L'Hopital: $\\frac{\\sec^{2}x - 1}{3x^{2}} = \\frac{\\tan^{2}x}{3x^{2}} \\to \\frac{1}{3}$.)"
+  },
+  {
+   "level": "Core",
+   "q": "Use the MVT to show $10 + \\frac{1}{2\\sqrt{101}} < \\sqrt{101} < 10.05$.",
+   "a": "$\\sqrt{101} - 10 = \\frac{1}{2\\sqrt{c}}$ with $100 < c < 101$, so it lies between $\\frac{1}{2\\sqrt{101}}$ and $\\frac{1}{20} = 0.05$.",
+   "hint": "Apply the MVT to $\\sqrt{x}$ on $[100, 101]$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove Bernoulli's inequality $(1 + x)^{r} \\ge 1 + rx$ for $x > -1$ and real $r \\ge 1$.",
+   "a": "$g(x) = (1 + x)^{r} - 1 - rx$ has $g(0) = 0$ and $g'(x) = r((1+x)^{r-1} - 1)$, which is $\\le 0$ for $-1 < x < 0$ and $\\ge 0$ for $x > 0$ (since $r - 1 \\ge 0$). So $g$ has its minimum $0$ at $x = 0$.",
+   "hint": "Find the minimum of the difference."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $e^{x} = 1 + x + \\frac{x^{2}}{2}$ has only the solution $x = 0$.",
+   "a": "$h(x) = e^{x} - 1 - x - \\frac{x^{2}}{2}$ has $h'(x) = e^{x} - 1 - x \\ge 0$, with equality only at $0$. So $h$ is strictly increasing and vanishes only at $x = 0$.",
+   "hint": "Differentiate once and use $e^{x} \\ge 1 + x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f$ is differentiable on $[1, 2]$ with $f(1) = f(2) = 0$. Prove $c f'(c) + 2f(c) = 0$ for some $c$ in $(1, 2)$.",
+   "a": "$g(x) = x^{2}f(x)$ has $g(1) = g(2) = 0$ and $g'(x) = x(xf'(x) + 2f(x))$. Rolle gives $g'(c) = 0$ with $c > 0$, so $cf'(c) + 2f(c) = 0$.",
+   "hint": "Try $x^{n}f(x)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f$ is differentiable on $[0, 1]$, $f(0) = 0$, $f(1) = 1$. Prove there are distinct $a, b$ in $(0, 1)$ with $\\frac{1}{f'(a)} + \\frac{1}{f'(b)} = 2$.",
+   "a": "By the IVT pick $c$ in $(0, 1)$ with $f(c) = \\frac{1}{2}$. The MVT on $[0, c]$ gives $a$ with $f'(a) = \\frac{1}{2c}$, and on $[c, 1]$ gives $b$ with $f'(b) = \\frac{1}{2(1 - c)}$; $a < c < b$ so they are distinct and both derivatives are nonzero. Then $\\frac{1}{f'(a)} + \\frac{1}{f'(b)} = 2c + 2(1 - c) = 2$.",
+   "hint": "Split at the point where $f = \\frac{1}{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $p$ be a real polynomial all of whose roots are real. Prove $p'(x)^{2} \\ge p(x)p''(x)$ for all real $x$.",
+   "a": "Write $p = a\\prod(x - r_{i})$. Away from the roots, $\\frac{p'}{p} = \\sum \\frac{1}{x - r_{i}}$, and differentiating gives $\\frac{p''p - p'^{2}}{p^{2}} = -\\sum \\frac{1}{(x - r_{i})^{2}} < 0$. So $p'^{2} > pp''$ there. At a root, $p = 0$ and the inequality reads $p'^{2} \\ge 0$.",
+   "hint": "Differentiate the logarithmic derivative."
+  },
+  {
+   "level": "Olympiad",
+   "q": "The sequence $x_{1} = 1$, $x_{n+1} = \\cos x_{n}$ converges. Explain why using the MVT, and say what the limit satisfies.",
+   "a": "All terms from $x_{2}$ on lie in $[\\cos 1, 1] \\subset [0.54, 1]$. Let $L$ be the solution of $\\cos L = L$ (about $0.739$). The MVT gives $|x_{n+1} - L| = |\\cos x_{n} - \\cos L| = |\\sin c|\\,|x_{n} - L| \\le \\sin 1 \\cdot |x_{n} - L|$, and $\\sin 1 \\approx 0.84 < 1$. So the error shrinks geometrically and $x_{n} \\to L$, the root of $\\cos L = L$.",
+   "hint": "Show $|\\cos a - \\cos b| \\le q|a - b|$ with $q < 1$ on the relevant interval."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $e^{x} = ax^{2} + bx + c$ has at most three real solutions for any real $a, b, c$.",
+   "a": "Let $h(x) = e^{x} - ax^{2} - bx - c$. If $h$ had four real roots, Rolle would give $h'$ three roots, $h''$ two, and $h'''$ one. But $h'''(x) = e^{x} > 0$. Contradiction.",
+   "hint": "Differentiate three times."
+  }
+ ]
+}

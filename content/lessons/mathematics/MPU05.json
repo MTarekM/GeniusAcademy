@@ -1,0 +1,380 @@
+{
+ "unit": "MPU05",
+ "title": "Probability for Putnam",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Write a count as a sum of indicators $X = \\sum I_{k}$ and use $E[X] = \\sum P(A_{k})$ even when the events are dependent",
+  "Solve waiting-time problems by first-step equations, such as $E = 6$ flips to see two heads in a row",
+  "Use symmetry: among $n$ continuous independent identically distributed values each is the largest with probability $\\frac{1}{n}$",
+  "Turn continuous probability questions into areas, such as the broken-stick probability $\\frac{1}{4}$",
+  "Use $\\operatorname{Var}(X) = E[X^{2}] - E[X]^{2}$, the tail-sum formula $E[X] = \\sum_{k \\ge 1} P(X \\ge k)$, and the coupon-collector answer $nH_{n}$",
+  "Apply Bayes' rule correctly to conditional probabilities"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: basic counting (permutations and combinations, from the combinatorics unit), fractions, the idea of a probability as favourable outcomes over equally likely outcomes, and simple integrals over intervals and squares.\n\nProbability appears on almost every Putnam, usually in one or two problems, and the surprising thing is how few tools are needed. Most problems are solved by one of five ideas: linearity of expectation with indicators, conditioning on what happens first, symmetry, turning a continuous problem into an area, or a variance or tail-sum computation. The skill is recognising which one fits.\n\nQuick recap. For events $A$ and $B$: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B)$; the complement rule $P(\\text{not } A) = 1 - P(A)$; conditional probability $P(A \\mid B) = \\frac{P(A \\text{ and } B)}{P(B)}$; and $A, B$ independent means $P(A \\text{ and } B) = P(A)P(B)$. The expected value of a random variable $X$ is the probability-weighted average of its values, $E[X] = \\sum x\\,P(X = x)$.\n\nIllustration: roll two fair dice. There are $36$ equally likely outcomes, and $6$ of them have sum $7$, so $P(\\text{sum } 7) = \\frac{1}{6}$. The expected sum is $7$, because each die has expected value $3.5$.\n\nHow the unit runs: indicators (section 2), conditioning and waiting times (section 3), symmetry (section 4), geometric probability (section 5), variance and tail sums (section 6), conditional probability and Bayes (section 7), and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two fair dice are rolled. What is the probability that at least one shows a $6$? Give a fraction.",
+     "answer": "11/36",
+     "hint": "Use the complement: no six on either die.",
+     "explain": "$P(\\text{no six}) = \\left(\\frac{5}{6}\\right)^{2} = \\frac{25}{36}$, so the answer is $1 - \\frac{25}{36} = \\frac{11}{36}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Indicators and linearity of expectation",
+   "body": "Linearity of expectation says $E[X + Y] = E[X] + E[Y]$ for any random variables, independent or not. This is the most powerful single fact in contest probability, precisely because it ignores dependence.\n\nTo use it, write the quantity you care about as a sum of indicators. An indicator $I_{A}$ is $1$ if the event $A$ happens and $0$ otherwise, so $E[I_{A}] = P(A)$. If $X$ counts how many of the events $A_{1}, \\dots, A_{n}$ happen, then\n\n$$X = \\sum_{k=1}^{n} I_{A_{k}}, \\qquad E[X] = \\sum_{k=1}^{n} P(A_{k}).$$\n\nIllustration: fixed points of a random permutation. Shuffle $n$ cards labelled $1$ to $n$. Let $A_{k}$ be \"card $k$ is in position $k$\". Then $P(A_{k}) = \\frac{1}{n}$, so the expected number of fixed points is $n \\cdot \\frac{1}{n} = 1$, for every $n$. The events are far from independent, but linearity does not care.\n\nSecond illustration: roll a die $6$ times. The expected number of different faces seen is the sum over faces of $P(\\text{face appears}) = 1 - \\left(\\frac{5}{6}\\right)^{6}$, giving $6\\left(1 - \\left(\\frac{5}{6}\\right)^{6}\\right) = \\frac{31031}{7776} \\approx 3.99$.\n\nWhy it works: expectation is a weighted sum, and sums can be rearranged. Computing the full distribution of $X$ is often hopeless, but each indicator is easy.\n\nHow to remember: \"count with indicators, then add probabilities\". Common slip: trying to multiply expectations. $E[XY] = E[X]E[Y]$ needs independence; $E[X + Y] = E[X] + E[Y]$ never does.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In a random permutation of $1, 2, \\dots, 10$, what is the expected number of positions $i \\le 9$ with the entry in position $i$ smaller than the entry in position $i + 1$? Give a fraction or decimal.",
+     "answer": "9/2",
+     "hint": "Each adjacent pair is increasing with probability $\\frac{1}{2}$.",
+     "explain": "There are $9$ adjacent pairs, each increasing with probability $\\frac{1}{2}$ by symmetry. So the expectation is $\\frac{9}{2}$.",
+     "accept": [
+      "4.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For a random permutation of $n \\ge 2$ elements, the expected number of fixed points is:",
+     "choices": [
+      "$\\frac{1}{n}$",
+      "$1$",
+      "$\\frac{n}{2}$",
+      "It depends on $n$ and tends to $\\frac{1}{e}$"
+     ],
+     "answer": 1,
+     "explain": "Each of the $n$ positions is fixed with probability $\\frac{1}{n}$; by linearity the expected count is exactly $1$. The value $\\frac{1}{e}$ is the limiting probability of no fixed points, a different quantity."
+    }
+   ]
+  },
+  {
+   "heading": "3. Conditioning on the first step",
+   "body": "When a process can restart, condition on what happens first and write an equation. This is called first-step analysis.\n\nIllustration: how many fair-coin flips, on average, until two heads appear in a row? Let $E_{0}$ be the expected number of further flips from a fresh start, and $E_{1}$ the expected number when the last flip was a head. After one flip from the start, we have a head with probability $\\frac{1}{2}$ or are back to the start:\n\n$$E_{0} = 1 + \\frac{1}{2}E_{1} + \\frac{1}{2}E_{0}, \\qquad E_{1} = 1 + \\frac{1}{2} \\cdot 0 + \\frac{1}{2}E_{0}.$$\n\nSolving gives $E_{1} = 4$ and $E_{0} = 6$. For the pattern head-then-tail the answer is only $4$, because a failed attempt (a second head) still leaves you one step along. Patterns that overlap themselves take longer.\n\nRandom walks and gambler's ruin. A player starts with $k$ coins and bets one coin at a time on a fair coin, stopping at $0$ or $N$. Let $p_{k}$ be the chance of reaching $N$. Conditioning on the first bet gives $p_{k} = \\frac{1}{2}p_{k-1} + \\frac{1}{2}p_{k+1}$, so the $p_{k}$ form an arithmetic progression with $p_{0} = 0$, $p_{N} = 1$; hence $p_{k} = \\frac{k}{N}$. With a coin that wins with probability $p \\ne \\frac{1}{2}$ and $q = 1 - p$, the same method gives\n\n$$p_{k} = \\frac{1 - (q/p)^{k}}{1 - (q/p)^{N}}.$$\n\nA useful special case: the expected number of trials until a success of probability $p$ is $\\frac{1}{p}$. For a die, you wait $6$ rolls on average for a six.\n\nCommon slip: forgetting the $1$ for the step you just took. Every first-step equation for an expected count starts with \"$1 +$\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many fair-coin flips are needed on average until the pattern head, tail first appears?",
+     "answer": "4",
+     "hint": "Let $E_{1}$ be the expected remaining flips after a head: $E_{1} = 1 + \\frac{1}{2}E_{1}$.",
+     "explain": "$E_{1} = 2$ (from a head, wait for a tail). From the start you first wait $2$ flips on average for a head. Total $4$."
+    },
+    {
+     "type": "reveal",
+     "title": "Biased gambler's ruin",
+     "prompt": "A player wins each bet with probability $\\frac{2}{3}$. Starting with $1$ coin, what is the chance of reaching $3$ coins before going broke?",
+     "steps": [
+      "Let $p_{k}$ be the chance from $k$ coins: $p_{0} = 0$, $p_{3} = 1$.",
+      "First step: $p_{1} = \\frac{2}{3}p_{2}$ and $p_{2} = \\frac{2}{3} + \\frac{1}{3}p_{1}$.",
+      "Substitute: $p_{1} = \\frac{4}{9} + \\frac{2}{9}p_{1}$, so $\\frac{7}{9}p_{1} = \\frac{4}{9}$.",
+      "$p_{1} = \\frac{4}{7}$, matching the formula with $\\frac{q}{p} = \\frac{1}{2}$: $\\frac{1 - 1/2}{1 - 1/8} = \\frac{4}{7}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Symmetry",
+   "body": "Many probabilities can be found with no computation at all, by noticing that several outcomes must be equally likely.\n\nRanks of independent values. If $X_{1}, \\dots, X_{n}$ are independent with the same continuous distribution, all $n!$ orderings are equally likely. So each $X_{i}$ is the largest with probability $\\frac{1}{n}$, and $X_{1} < X_{2} < \\dots < X_{n}$ happens with probability $\\frac{1}{n!}$.\n\nRecords. In a random permutation, position $k$ holds a record (larger than everything before it) with probability $\\frac{1}{k}$, because among the first $k$ entries each is equally likely to be the largest. The expected number of records is $H_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$.\n\nSpacings of uniform points. Drop $n$ independent uniform points in $[0, 1]$. They cut the interval into $n + 1$ pieces, and by a symmetry argument (place $n + 1$ points on a circle and cut at one of them) all pieces have the same expected length $\\frac{1}{n + 1}$. Hence the expected minimum is $\\frac{1}{n + 1}$ and the expected maximum is $\\frac{n}{n + 1}$.\n\nA surprising one: in a random permutation of $n \\ge 2$ elements, the elements $1$ and $2$ lie in the same cycle with probability exactly $\\frac{1}{2}$. Follow the cycle of $1$: $1 \\to \\sigma(1) \\to \\sigma(\\sigma(1)) \\to \\dots$. At every step the next element is equally likely to be any element not yet used or to be $1$ again, which closes the cycle. So at each step \"meet $2$\" and \"close the cycle\" have the same chance, and whichever of the two happens first is equally likely to be either one. (A brute-force check for $n = 5$ agrees: $60$ of $120$.)\n\nWhy symmetry is so useful: it replaces a sum or an integral by the statement \"these $m$ things are equally likely and one of them happens\", giving $\\frac{1}{m}$. Common slip: claiming symmetry when it is false. Values from different distributions, or ties with positive probability, break it.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Three independent numbers are chosen uniformly from $[0, 1]$. What is the expected value of the largest?",
+     "choices": [
+      "$\\frac{1}{2}$",
+      "$\\frac{2}{3}$",
+      "$\\frac{3}{4}$",
+      "$\\frac{5}{6}$"
+     ],
+     "answer": 2,
+     "explain": "Three points cut $[0, 1]$ into four pieces of equal expected length $\\frac{1}{4}$, so the largest point is at $1 - \\frac{1}{4} = \\frac{3}{4}$ on average."
+    },
+    {
+     "type": "check",
+     "q": "Five people draw distinct random numbers. What is the probability that they come out in increasing order of age? Give a fraction.",
+     "answer": "1/120",
+     "hint": "All orderings are equally likely.",
+     "explain": "There are $5! = 120$ equally likely orderings and exactly one is increasing in age, so $\\frac{1}{120}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Geometric probability",
+   "body": "When choices are continuous and uniform, a probability is a ratio of lengths, areas or volumes. Draw the sample space and shade the favourable region.\n\nIllustration: the meeting problem. Two friends arrive at independent uniform times in one hour and each waits $15$ minutes. Measure time in hours: the sample space is the unit square, and they meet when $|x - y| \\le \\frac{1}{4}$. The non-meeting region is two triangles with legs $\\frac{3}{4}$, of total area $\\left(\\frac{3}{4}\\right)^{2} = \\frac{9}{16}$, so they meet with probability $\\frac{7}{16}$.\n\nThe broken stick. Break a unit stick at two independent uniform points. The three pieces form a triangle exactly when every piece is shorter than $\\frac{1}{2}$. In the square of break points $(x, y)$, this region is two small triangles of total area $\\frac{1}{4}$, so the probability is $\\frac{1}{4}$.\n\nPoints on a circle. Choose $n$ independent uniform points on a circle. All lie in some semicircle with probability $\\frac{n}{2^{n-1}}$: for each point, the chance that the others all lie in the semicircle starting at it and going clockwise is $\\frac{1}{2^{n-1}}$, and these $n$ events cannot happen together. For $n = 3$ this is $\\frac{3}{4}$, so three random points form an acute triangle (the centre is inside) with probability $\\frac{1}{4}$.\n\nExpected distance. For two independent uniform points in $[0, 1]$, $E|X - Y| = \\int_{0}^{1}\\int_{0}^{1}|x - y|\\,dx\\,dy = \\frac{1}{3}$.\n\nCommon slip: the word \"random\" needs a precise meaning. A random chord of a circle can be chosen in several natural ways, and they give different answers. Always fix the sample space first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two friends arrive independently and uniformly between noon and 1 pm and each waits $15$ minutes. What is the probability they meet? Give a fraction.",
+     "answer": "7/16",
+     "hint": "Shade $|x - y| \\le \\frac{1}{4}$ in the unit square.",
+     "explain": "The complement is two triangles of area $\\frac{1}{2}\\left(\\frac{3}{4}\\right)^{2}$ each, total $\\frac{9}{16}$. So $1 - \\frac{9}{16} = \\frac{7}{16}$."
+    },
+    {
+     "type": "reveal",
+     "title": "The broken stick",
+     "prompt": "A unit stick is broken at two independent uniform points. Find the probability that the pieces form a triangle.",
+     "steps": [
+      "Let the break points be $x$ and $y$; the sample space is the unit square, area $1$.",
+      "Take $x < y$ (half the square). Pieces $x$, $y - x$, $1 - y$ must each be $< \\frac{1}{2}$.",
+      "So $x < \\frac{1}{2}$, $y > \\frac{1}{2}$ and $y < x + \\frac{1}{2}$: a triangle with vertices $\\left(0, \\frac{1}{2}\\right), \\left(\\frac{1}{2}, \\frac{1}{2}\\right), \\left(\\frac{1}{2}, 1\\right)$, area $\\frac{1}{8}$.",
+      "The case $y < x$ gives another $\\frac{1}{8}$; total $\\frac{1}{4}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Variance and tail sums",
+   "body": "Expectation tells you the average; variance measures the spread. Define\n\n$$\\operatorname{Var}(X) = E\\left[(X - E[X])^{2}\\right] = E[X^{2}] - E[X]^{2}.$$\n\nFor a sum of indicators $X = \\sum I_{k}$, expand $X^{2} = \\sum_{k} I_{k} + \\sum_{j \\ne k} I_{j}I_{k}$ and note $E[I_{j}I_{k}] = P(A_{j} \\text{ and } A_{k})$. For fixed points of a random permutation, $P(A_{j} \\text{ and } A_{k}) = \\frac{1}{n(n-1)}$, so $E[X^{2}] = 1 + n(n - 1) \\cdot \\frac{1}{n(n-1)} = 2$ and $\\operatorname{Var}(X) = 2 - 1 = 1$.\n\nFor independent variables the variances add. So the number of heads in $n$ fair flips has variance $n \\cdot \\frac{1}{4}$, since one flip has variance $\\frac{1}{2} - \\frac{1}{4} = \\frac{1}{4}$.\n\nChebyshev's inequality turns variance into a bound: $P(|X - E[X]| \\ge t) \\le \\frac{\\operatorname{Var}(X)}{t^{2}}$. With $100$ fair flips, $P(|X - 50| \\ge 10) \\le \\frac{25}{100} = \\frac{1}{4}$.\n\nTail sums. For a variable taking values $0, 1, 2, \\dots$,\n\n$$E[X] = \\sum_{k=1}^{\\infty} P(X \\ge k),$$\n\nbecause each value $x$ is counted once for each $k = 1, \\dots, x$. A beautiful use: add uniform numbers from $[0, 1]$ until the total exceeds $1$. The first $k$ have total at most $1$ with probability $\\frac{1}{k!}$ (the volume of a corner of the cube), so the expected count is $\\sum_{k \\ge 0} \\frac{1}{k!} = e$.\n\nThe coupon collector. To see all $n$ coupon types, the waiting time after having $j$ types is geometric with mean $\\frac{n}{n - j}$. Adding, the expected total is $n\\left(1 + \\frac{1}{2} + \\dots + \\frac{1}{n}\\right) = nH_{n}$; for a die, $6H_{6} = 14.7$ rolls.\n\nCommon slip: $\\operatorname{Var}(X + Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y)$ needs independence (or at least zero covariance), unlike linearity of expectation.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "On average, how many rolls of a fair die are needed to see all six faces? Give a decimal or fraction.",
+     "answer": "14.7",
+     "hint": "Sum $\\frac{6}{6} + \\frac{6}{5} + \\dots + \\frac{6}{1}$.",
+     "explain": "$6\\left(1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\frac{1}{5} + \\frac{1}{6}\\right) = 6 \\cdot \\frac{49}{20} = \\frac{147}{10} = 14.7$.",
+     "accept": [
+      "147/10"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Conditional probability and Bayes",
+   "body": "Conditional probability updates chances when you learn something. Bayes' rule reverses a condition:\n\n$$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\text{not } A)\\,P(\\text{not } A)}.$$\n\nIllustration: a disease affects $1$ person in $100$. A test detects it in $99$ of $100$ sick people but also gives a false positive for $5$ of $100$ healthy people. Out of $10{,}000$ people, $100$ are sick and $99$ of them test positive; $9{,}900$ are healthy and $495$ test positive. So among the $594$ positives, only $99$ are sick: $P(\\text{sick} \\mid \\text{positive}) = \\frac{99}{594} = \\frac{1}{6}$. Thinking in counts of people is the safest way to apply Bayes.\n\nThe law of total probability is the denominator above: split by cases, $P(B) = \\sum_{i} P(B \\mid A_{i})P(A_{i})$. This is exactly what first-step analysis does.\n\nThe ballot theorem is a famous conditional result. If candidate $A$ gets $a$ votes and $B$ gets $b < a$, and the votes are counted in random order, then $A$ is strictly ahead throughout the count with probability $\\frac{a - b}{a + b}$. For $a = 5$, $b = 3$ this is $\\frac{1}{4}$, which a direct count of the $\\binom{8}{3} = 56$ orders confirms ($14$ good ones).\n\nWhy conditioning is subtle: information changes the sample space. In the classic two-children puzzle, \"at least one child is a girl\" and \"the older child is a girl\" give different answers ($\\frac{1}{3}$ and $\\frac{1}{2}$ for two girls), because they rule out different outcomes.\n\nCommon slip: confusing $P(A \\mid B)$ with $P(B \\mid A)$. A test that is $99$ out of $100$ accurate on sick people does not make a positive person $99$ out of $100$ likely to be sick.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A family has two children, and you learn that at least one is a girl. Assuming each child is independently a girl or a boy with probability $\\frac{1}{2}$, what is the probability both are girls?",
+     "choices": [
+      "$\\frac{1}{4}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{1}{2}$",
+      "$\\frac{2}{3}$"
+     ],
+     "answer": 1,
+     "explain": "The outcomes GG, GB, BG remain equally likely (BB is ruled out), and only GG has two girls: $\\frac{1}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where this shows up. Putnam probability problems range from A1-level questions solved in one line by linearity to B5 or B6 problems mixing probability with analysis (limits of probabilities, integrals over simplices) or combinatorics (random permutations, random walks).\n\nA diagnostic list. Ask these in order.\n\nFirst, does the problem ask for an expected count? Then write it as a sum of indicators.\n\nSecond, does a process restart or move between a few states? Then condition on the first step and solve the linear equations.\n\nThird, are several outcomes interchangeable? Then use symmetry and look for an answer like $\\frac{1}{m}$.\n\nFourth, are the choices continuous and uniform? Draw the region and compute an area or volume, or set up an integral.\n\nFifth, does the problem ask for $E[X]$ of a waiting time or a count with awkward distribution? Try the tail-sum formula.\n\nSanity checks. Test the answer on the smallest cases ($n = 1, 2, 3$) by listing outcomes. Check that probabilities lie between $0$ and $1$ and that a limit behaves sensibly. A quick simulation in your head (or on paper in practice) catches many errors.\n\nDifficulty guide. The Foundation and Core examples below are A1 or B1 level. The Advanced ones are typical A2 or B2 problems. The Olympiad ones (all points in a semicircle, the number $e$ as an expected count) show the kind of idea that turns a frightening problem into a short solution.\n\nWrite-up advice: define your sample space and random variables precisely, justify every use of independence or symmetry, and state clearly where linearity of expectation is used, since graders want to see that you know it holds without independence.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Expected number of local maxima",
+     "prompt": "In a random arrangement of $1, \\dots, n$ in a row ($n \\ge 2$), a position is a local maximum if its entry is larger than its neighbours. Find the expected number of local maxima.",
+     "steps": [
+      "Use indicators, one per position.",
+      "An end position has one neighbour, so it is a local maximum with probability $\\frac{1}{2}$.",
+      "An interior position is the largest of three equally likely entries with probability $\\frac{1}{3}$.",
+      "Total: $2 \\cdot \\frac{1}{2} + (n - 2) \\cdot \\frac{1}{3} = \\frac{n + 1}{3}$. For $n = 5$ this is $2$, which a full check of all $120$ arrangements confirms."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Thinking linearity of expectation needs independence; it never does.",
+  "Forgetting the 1 for the current step in a first-step equation for an expected count.",
+  "Claiming symmetry when the outcomes are not really interchangeable.",
+  "Using the word random without fixing the sample space, as in the random chord paradox.",
+  "Adding variances of dependent variables.",
+  "Confusing P(A given B) with P(B given A) in Bayes problems."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Roll a fair die $6$ times. Find the expected number of different faces that appear.",
+   "solution": "Let $I_{f}$ indicate that face $f$ appears. $P(I_{f} = 1) = 1 - \\left(\\frac{5}{6}\\right)^{6}$. By linearity the expectation is $6\\left(1 - \\left(\\frac{5}{6}\\right)^{6}\\right) = \\frac{31031}{7776} \\approx 3.99$.",
+   "steps": [
+    "Define six indicators, one per face.",
+    "Face $f$ is missing from all rolls with probability $\\left(\\frac{5}{6}\\right)^{6} = \\frac{15625}{46656}$.",
+    "So it appears with probability $\\frac{31031}{46656}$.",
+    "Multiply by $6$: $\\frac{31031}{7776}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many rolls of a fair die are needed on average to get a six?",
+   "solution": "Let $E$ be the expected number. Conditioning on the first roll: $E = 1 + \\frac{5}{6}E$, so $E = 6$.",
+   "steps": [
+    "The first roll always counts: the $1$.",
+    "With probability $\\frac{1}{6}$ we are done; with probability $\\frac{5}{6}$ we start over.",
+    "$E = 1 + \\frac{5}{6}E$.",
+    "Solve: $\\frac{1}{6}E = 1$, $E = 6$, in line with the rule $\\frac{1}{p}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the expected number of fair-coin flips until two heads in a row appear.",
+   "solution": "With $E_{0}$ from the start and $E_{1}$ after a head: $E_{0} = 1 + \\frac{1}{2}E_{1} + \\frac{1}{2}E_{0}$ and $E_{1} = 1 + \\frac{1}{2}E_{0}$. Then $E_{0} = 2 + E_{1} = 2 + 1 + \\frac{1}{2}E_{0}$, so $E_{0} = 6$.",
+   "steps": [
+    "States: fresh start, or one head just seen.",
+    "Write the two first-step equations.",
+    "From the first: $\\frac{1}{2}E_{0} = 1 + \\frac{1}{2}E_{1}$, so $E_{0} = 2 + E_{1}$.",
+    "Substitute $E_{1} = 1 + \\frac{1}{2}E_{0}$: $E_{0} = 6$, $E_{1} = 4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two friends arrive independently and uniformly in an hour and each waits $15$ minutes. Find the probability they meet.",
+   "solution": "In the unit square they meet when $|x - y| \\le \\frac{1}{4}$. The complement is two right triangles with legs $\\frac{3}{4}$, total area $\\frac{9}{16}$. Probability $\\frac{7}{16}$.",
+   "steps": [
+    "Sample space: $[0, 1]^{2}$, area $1$.",
+    "Favourable: the band $|x - y| \\le \\frac{1}{4}$ around the diagonal.",
+    "Complement: two triangles of area $\\frac{1}{2} \\cdot \\frac{9}{16}$ each.",
+    "Answer $1 - \\frac{9}{16} = \\frac{7}{16}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A disease affects $1$ in $100$ people. A test is positive for $99$ of $100$ sick people and for $5$ of $100$ healthy people. A person tests positive. How likely is it that they are sick?",
+   "solution": "In $10{,}000$ people: $99$ sick positives, $495$ healthy positives. So $P = \\frac{99}{594} = \\frac{1}{6}$.",
+   "steps": [
+    "Imagine $10{,}000$ people: $100$ sick, $9{,}900$ healthy.",
+    "Positives among sick: $99$; among healthy: $495$.",
+    "Total positives: $594$.",
+    "$P(\\text{sick} \\mid +) = \\frac{99}{594} = \\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In a random permutation of $1, \\dots, n$, find the variance of the number of fixed points.",
+   "solution": "$E[X] = 1$. $E[X^{2}] = \\sum_{k} P(A_{k}) + \\sum_{j \\ne k} P(A_{j}A_{k}) = 1 + n(n - 1)\\frac{1}{n(n-1)} = 2$ for $n \\ge 2$. So $\\operatorname{Var}(X) = 1$.",
+   "steps": [
+    "Write $X = \\sum I_{k}$ with $I_{k}$ the indicator that $k$ is fixed.",
+    "$X^{2} = \\sum I_{k} + \\sum_{j \\ne k} I_{j}I_{k}$ since $I_{k}^{2} = I_{k}$.",
+    "$P(j \\text{ and } k \\text{ fixed}) = \\frac{(n-2)!}{n!} = \\frac{1}{n(n-1)}$, and there are $n(n-1)$ ordered pairs.",
+    "$E[X^{2}] = 2$, $\\operatorname{Var} = 2 - 1 = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the expected number of records (entries larger than all earlier entries) in a random permutation of $1, \\dots, n$.",
+   "solution": "Position $k$ is a record exactly when its entry is the largest of the first $k$, probability $\\frac{1}{k}$ by symmetry. The expected number is $H_{n} = \\sum_{k=1}^{n} \\frac{1}{k}$; for $n = 5$ it is $\\frac{137}{60}$.",
+   "steps": [
+    "Indicator for each position $k$.",
+    "Among the first $k$ entries, each is equally likely to be the largest.",
+    "So $P(\\text{record at } k) = \\frac{1}{k}$.",
+    "Sum: $H_{n}$, which grows like $\\ln n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A unit stick is broken at two independent uniform points. Find the probability that the three pieces form a triangle.",
+   "solution": "The pieces form a triangle iff each is shorter than $\\frac{1}{2}$. In the unit square of break points, this region consists of two triangles of area $\\frac{1}{8}$ each, so the probability is $\\frac{1}{4}$.",
+   "steps": [
+    "Triangle inequality for pieces summing to $1$: each piece $< \\frac{1}{2}$.",
+    "With $x < y$: $x < \\frac{1}{2}$, $y > \\frac{1}{2}$, $y - x < \\frac{1}{2}$.",
+    "That region has area $\\frac{1}{8}$.",
+    "Add the mirror case: $\\frac{1}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Choose $n \\ge 2$ independent uniform points on a circle. Find the probability that all lie in some semicircle.",
+   "solution": "For each point $P_{i}$ let $A_{i}$ be the event that all other points lie in the semicircle that starts at $P_{i}$ and runs clockwise. $P(A_{i}) = 2^{-(n-1)}$, and at most one $A_{i}$ can happen (with probability $1$). All points lie in a semicircle iff some $A_{i}$ happens. So the probability is $\\frac{n}{2^{n-1}}$.",
+   "steps": [
+    "If the points fit in a semicircle, the most anticlockwise point $P_{i}$ of that set makes $A_{i}$ happen.",
+    "Conversely $A_{i}$ clearly puts all points in a semicircle.",
+    "Two of the events cannot happen together except on a probability-$0$ set.",
+    "So $P = \\sum P(A_{i}) = n \\cdot 2^{-(n-1)}$; for $n = 3$ this is $\\frac{3}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Add independent uniform numbers from $[0, 1]$ until the total first exceeds $1$. Find the expected number of numbers used.",
+   "solution": "Let $N$ be the count. $N > k$ iff the first $k$ numbers have total at most $1$, which has probability $\\frac{1}{k!}$ (the volume of the simplex $x_{1} + \\dots + x_{k} \\le 1$, $x_{i} \\ge 0$). Tail sums: $E[N] = \\sum_{k \\ge 0} P(N > k) = \\sum_{k \\ge 0} \\frac{1}{k!} = e$.",
+   "steps": [
+    "Use the tail-sum formula $E[N] = \\sum_{k \\ge 0} P(N > k)$.",
+    "$P(N > k) = P(U_{1} + \\dots + U_{k} \\le 1)$.",
+    "That is the volume of a $k$-dimensional simplex: $\\frac{1}{k!}$ (with $P(N > 0) = 1$).",
+    "$E[N] = \\sum_{k=0}^{\\infty} \\frac{1}{k!} = e \\approx 2.718$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the probability that the sum of two fair dice is $7$.",
+   "a": "$6$ of the $36$ outcomes ($1+6, 2+5, \\dots, 6+1$) give $7$: probability $\\frac{1}{6}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Ten people put their hats in a box and each takes one at random. What is the expected number who get their own hat?",
+   "a": "By linearity, $10 \\cdot \\frac{1}{10} = 1$.",
+   "hint": "Indicator for each person."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many flips of a fair coin are needed on average to get the first head?",
+   "a": "$E = 1 + \\frac{1}{2}E$, so $E = 2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the variance of the number of heads in $100$ fair coin flips.",
+   "a": "Each flip has variance $\\frac{1}{4}$ and the flips are independent, so the variance is $100 \\cdot \\frac{1}{4} = 25$."
+  },
+  {
+   "level": "Core",
+   "q": "A player wins each bet with probability $\\frac{1}{2}$, starts with $3$ coins, and stops at $0$ or $10$. Find the probability of reaching $10$.",
+   "a": "For a fair game $p_{k} = \\frac{k}{N}$, so $p_{3} = \\frac{3}{10}$.",
+   "hint": "The $p_{k}$ form an arithmetic progression."
+  },
+  {
+   "level": "Core",
+   "q": "Find the expected number of inversions (pairs $i < j$ with the $i$-th entry larger than the $j$-th) in a random permutation of $1, \\dots, 5$.",
+   "a": "Each of the $\\binom{5}{2} = 10$ pairs is inverted with probability $\\frac{1}{2}$, so the expectation is $5$; in general $\\frac{n(n-1)}{4}$.",
+   "hint": "Indicator for each pair of positions."
+  },
+  {
+   "level": "Core",
+   "q": "Two numbers are chosen independently and uniformly from $[0, 1]$. Find the expected distance between them.",
+   "a": "$E|X - Y| = 2\\int_{0}^{1}\\int_{0}^{x}(x - y)\\,dy\\,dx = 2\\int_{0}^{1}\\frac{x^{2}}{2}\\,dx = \\frac{1}{3}$.",
+   "hint": "Use symmetry to integrate over $y < x$ and double."
+  },
+  {
+   "level": "Core",
+   "q": "In an election, $A$ gets $5$ votes and $B$ gets $3$. If the votes are counted in random order, what is the chance $A$ is strictly ahead throughout?",
+   "a": "Ballot theorem: $\\frac{5 - 3}{5 + 3} = \\frac{1}{4}$. Directly, $14$ of the $56$ orders work."
+  },
+  {
+   "level": "Advanced",
+   "q": "Roll a fair die repeatedly. Find the expected number of rolls until both a $5$ and a $6$ have appeared.",
+   "a": "Wait for the first of $\\{5, 6\\}$: mean $\\frac{6}{2} = 3$. Then wait for the other: mean $6$. Total $9$.",
+   "hint": "Split the wait into two geometric stages."
+  },
+  {
+   "level": "Advanced",
+   "q": "Three points are chosen independently and uniformly on a circle. Find the probability that the triangle they form contains the centre.",
+   "a": "The triangle contains the centre iff the points are not all in a semicircle, so the probability is $1 - \\frac{3}{4} = \\frac{1}{4}$.",
+   "hint": "Use the semicircle result with $n = 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "In a random permutation of $1, \\dots, 5$, find the probability that $1$ and $2$ are in the same cycle.",
+   "a": "The answer is $\\frac{1}{2}$ for every $n \\ge 2$. One proof: follow $1 \\to \\sigma(1) \\to \\dots$. At each step the next element is equally likely to be any unused element or $1$ itself (closing the cycle), so meeting $2$ and closing the cycle always have equal chances, and each is equally likely to happen first. A full check over the $120$ permutations gives $60$ favourable."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use Chebyshev's inequality to bound the probability that $100$ fair coin flips give a number of heads differing from $50$ by at least $10$.",
+   "a": "$\\operatorname{Var} = 25$, so $P(|X - 50| \\ge 10) \\le \\frac{25}{100} = \\frac{1}{4}$. (The true value is much smaller; Chebyshev is crude but always valid.)"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Choose $4$ independent uniform points on a circle. Find the probability that they all lie in some semicircle.",
+   "a": "$\\frac{n}{2^{n-1}}$ with $n = 4$: $\\frac{4}{8} = \\frac{1}{2}$.",
+   "hint": "Use the events that all others lie clockwise within a half turn of a given point."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$n$ independent uniform numbers are chosen from $[0, 1]$. Show that the expected value of the smallest is $\\frac{1}{n + 1}$.",
+   "a": "$P(\\min > t) = (1 - t)^{n}$, so $E[\\min] = \\int_{0}^{1}(1 - t)^{n}\\,dt = \\frac{1}{n + 1}$, the continuous form of the tail-sum formula.",
+   "hint": "Use $E[X] = \\int_{0}^{1} P(X > t)\\,dt$ for $X \\in [0, 1]$."
+  }
+ ]
+}

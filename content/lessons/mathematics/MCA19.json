@@ -1,0 +1,401 @@
+{
+ "unit": "MCA19",
+ "title": "Parametric curves",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Read $x = x(t)$, $y = y(t)$ as the path of a moving point, and convert to a Cartesian equation when possible",
+  "Find slopes with $\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt}$ and locate horizontal and vertical tangents",
+  "Compute $\\frac{d^{2}y}{dx^{2}} = \\frac{\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)}{dx/dt}$ correctly",
+  "Find areas with $\\int y\\,\\frac{dx}{dt}\\,dt$ and the loop formula $\\frac{1}{2}\\oint(x\\,dy - y\\,dx)$",
+  "Compute arc length $\\int\\sqrt{x'(t)^{2} + y'(t)^{2}}\\,dt$ and surface area $2\\pi\\int y\\,ds$",
+  "Analyse classic curves: the cycloid, the astroid, ellipses and self-intersecting loops"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: derivatives and the chain rule (MCA05), integration techniques (MCA11 to MCA13), and arc length and surface area for graphs $y = f(x)$ (MCA14). Trigonometric identities such as $\\cos^{2}t + \\sin^{2}t = 1$ and $1 - \\cos t = 2\\sin^{2}\\frac{t}{2}$ will be used often.\n\nQuick recap: in MCA14 a curve was the graph of a function, $y = f(x)$, and its arc length was $\\int\\sqrt{1 + f'(x)^{2}}\\,dx$. But many curves are not graphs. A circle fails the vertical line test. A curve that loops back over itself, or the path of a point on a rolling wheel, cannot be written as $y = f(x)$ at all.\n\nThe new idea: describe the curve by giving both coordinates as functions of a third variable $t$, the parameter:\n\n$$x = x(t),\\quad y = y(t),\\quad a \\le t \\le b$$\n\nThink of $t$ as time and $(x(t), y(t))$ as the position of a moving point. The curve is the path; the parametrisation also tells you the direction of travel and the speed. The same path can be traced in many ways: $(\\cos t, \\sin t)$ and $(\\cos 2t, \\sin 2t)$ both trace the unit circle, the second twice as fast.\n\nHow it fits: parametric curves lead straight into polar curves (MCA20), which are a special kind of parametrisation, and into vectors and multivariable calculus. They are also the natural language of physics, where $t$ really is time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The point moves by $x = \\cos t$, $y = \\sin t$. What is $x^{2} + y^{2}$ for every $t$?",
+     "answer": "1",
+     "hint": "Use $\\cos^{2}t + \\sin^{2}t = 1$.",
+     "explain": "$x^{2} + y^{2} = \\cos^{2}t + \\sin^{2}t = 1$: the point stays on the unit circle."
+    }
+   ]
+  },
+  {
+   "heading": "2. Describing curves with a parameter",
+   "body": "Eliminating the parameter. To see the shape, try to remove $t$ and get an equation in $x$ and $y$ alone.\n\nLine: $x = 1 + 2t$, $y = 3 - t$. From the second, $t = 3 - y$; substituting, $x = 1 + 2(3 - y)$, so $x + 2y = 7$. In general $x = x_{0} + at$, $y = y_{0} + bt$ is the line through $(x_{0}, y_{0})$ with direction $(a, b)$.\n\nEllipse: $x = 2\\cos t$, $y = 3\\sin t$. Then $\\frac{x}{2} = \\cos t$ and $\\frac{y}{3} = \\sin t$, so $\\frac{x^{2}}{4} + \\frac{y^{2}}{9} = 1$.\n\nHyperbola: $x = \\sec t$, $y = \\tan t$ gives $x^{2} - y^{2} = 1$, from $\\sec^{2}t - \\tan^{2}t = 1$.\n\nParabola piece: $x = t^{2}$, $y = t^{3}$ gives $y^{2} = x^{3}$, a curve with a sharp point (a cusp) at the origin.\n\nEliminating can lose information. $x = \\sin t$, $y = \\sin^{2}t$ gives $y = x^{2}$, but only the piece with $-1 \\le x \\le 1$, traced back and forth forever. Always note the range of $x$ and $y$ that the parameter actually produces.\n\nThe cycloid. A wheel of radius $r$ rolls along the $x$-axis; follow a point on its rim that starts at the origin. After the wheel turns through angle $t$, its centre has moved a distance $rt$ (no slipping), to $(rt, r)$. The point sits at angle $t$ behind the bottom, so\n\n$$x = r(t - \\sin t),\\quad y = r(1 - \\cos t)$$\n\nEliminating $t$ gives a messy equation; the parametric form is the natural description. One arch corresponds to $0 \\le t \\le 2\\pi$.\n\nHow to remember: to eliminate $t$, look for an identity ($\\cos^{2} + \\sin^{2} = 1$, $\\sec^{2} - \\tan^{2} = 1$) or solve one equation for $t$ and substitute.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which Cartesian equation describes $x = \\sec t$, $y = \\tan t$?",
+     "choices": [
+      "$x^{2} + y^{2} = 1$",
+      "$x^{2} - y^{2} = 1$",
+      "$y = x^{2}$",
+      "$xy = 1$"
+     ],
+     "answer": 1,
+     "explain": "$\\sec^{2}t - \\tan^{2}t = 1$, so $x^{2} - y^{2} = 1$, a hyperbola."
+    }
+   ]
+  },
+  {
+   "heading": "3. Slopes and tangent lines",
+   "body": "If $x$ and $y$ both depend on $t$, the chain rule gives $\\frac{dy}{dt} = \\frac{dy}{dx} \\cdot \\frac{dx}{dt}$. Solving,\n\n$$\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt}\\qquad\\text{whenever } \\frac{dx}{dt} \\ne 0$$\n\nPicture it: in a short time $dt$ the point moves $dx$ across and $dy$ up, so the slope is $\\frac{dy}{dx}$, and the $dt$ cancels.\n\nExample: $x = t^{2}$, $y = t^{3}$ at $t = 2$. The point is $(4, 8)$. Here $\\frac{dx}{dt} = 2t = 4$ and $\\frac{dy}{dt} = 3t^{2} = 12$, so the slope is $3$ and the tangent line is $y - 8 = 3(x - 4)$, that is $y = 3x - 4$.\n\nHorizontal tangents occur where $\\frac{dy}{dt} = 0$ and $\\frac{dx}{dt} \\ne 0$. Vertical tangents occur where $\\frac{dx}{dt} = 0$ and $\\frac{dy}{dt} \\ne 0$. If both are zero, the point stops for an instant and anything can happen; look more closely (often a cusp, as for $t^{2}, t^{3}$ at $t = 0$).\n\nExample: $x = t^{2} - 1$, $y = t^{3} - 3t$. $\\frac{dy}{dt} = 3t^{2} - 3 = 0$ at $t = \\pm1$, giving horizontal tangents at $(0, -2)$ and $(0, 2)$. $\\frac{dx}{dt} = 2t = 0$ at $t = 0$, giving a vertical tangent at $(-1, 0)$.\n\nSelf-intersection. The same curve passes through $(2, 0)$ twice: $t^{2} - 1 = 2$ at $t = \\pm\\sqrt{3}$, and then $y = t(t^{2} - 3) = 0$ for both. At $t = \\sqrt{3}$ the slope is $\\frac{6}{2\\sqrt{3}} = \\sqrt{3}$; at $t = -\\sqrt{3}$ it is $-\\sqrt{3}$. Two tangent lines at one point, a thing no graph $y = f(x)$ can do.\n\nCommon slip: dividing the other way, $\\frac{dx/dt}{dy/dt}$. Remember \"rise over run\": $y$ on top.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $x = t^{3} - t$, $y = t^{2}$, find the slope $\\frac{dy}{dx}$ at $t = 2$ as a fraction.",
+     "answer": "4/11",
+     "hint": "$\\frac{dx}{dt} = 3t^{2} - 1$ and $\\frac{dy}{dt} = 2t$.",
+     "explain": "At $t = 2$: $\\frac{4}{11}$. The point is $(6, 4)$.",
+     "accept": [
+      "0.3636"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Horizontal and vertical tangents",
+     "prompt": "Find the horizontal and vertical tangents of $x = t^{3} - 3t$, $y = t^{2}$.",
+     "steps": [
+      "$\\frac{dx}{dt} = 3t^{2} - 3$ and $\\frac{dy}{dt} = 2t$.",
+      "Horizontal: $\\frac{dy}{dt} = 0$ at $t = 0$, where $\\frac{dx}{dt} = -3 \\ne 0$. Point $(0, 0)$.",
+      "Vertical: $\\frac{dx}{dt} = 0$ at $t = \\pm1$, where $\\frac{dy}{dt} = \\pm2 \\ne 0$.",
+      "Points $(-2, 1)$ for $t = 1$ and $(2, 1)$ for $t = -1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The second derivative and concavity",
+   "body": "To find $\\frac{d^{2}y}{dx^{2}}$ we differentiate the slope $\\frac{dy}{dx}$ with respect to $x$. But the slope is a function of $t$, so we use the same trick again: differentiate with respect to $t$ and divide by $\\frac{dx}{dt}$.\n\n$$\\frac{d^{2}y}{dx^{2}} = \\frac{\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)}{dx/dt}$$\n\nExample: $x = t^{2}$, $y = t^{3}$. The slope is $\\frac{3t^{2}}{2t} = \\frac{3t}{2}$ (for $t \\ne 0$). Its $t$-derivative is $\\frac{3}{2}$. Divide by $\\frac{dx}{dt} = 2t$: $\\frac{d^{2}y}{dx^{2}} = \\frac{3}{4t}$. So the curve is concave up for $t > 0$ (the upper branch) and concave down for $t < 0$ (the lower branch). At $t = 1$ the value is $\\frac{3}{4}$.\n\nThe big trap. It is tempting to compute $\\frac{d^{2}y/dt^{2}}{d^{2}x/dt^{2}}$. For the example that gives $\\frac{6t}{2} = 3t$, which is simply wrong (at $t = 1$ it says $3$ instead of $\\frac{3}{4}$). Second derivatives do not cancel like first derivatives.\n\nExample: the unit circle, $x = \\cos t$, $y = \\sin t$. The slope is $\\frac{\\cos t}{-\\sin t} = -\\cot t$. Its derivative is $\\csc^{2}t$. Divide by $\\frac{dx}{dt} = -\\sin t$: $\\frac{d^{2}y}{dx^{2}} = -\\csc^{3}t$. For $0 < t < \\pi$ (upper half) $\\sin t > 0$ so this is negative: concave down, as the top of a circle should be.\n\nA useful formula for later work: the curvature of a parametric curve is $\\kappa = \\frac{|x'y'' - y'x''|}{(x'^{2} + y'^{2})^{3/2}}$, which for the circle of radius $r$ gives $\\frac{1}{r}$. The numerator $x'y'' - y'x''$ is exactly the combination that the second derivative formula produces.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For $x = t^{2}$, $y = t^{3}$, the value of $\\frac{d^{2}y}{dx^{2}}$ at $t = 1$ is:",
+     "choices": [
+      "$3$",
+      "$\\frac{3}{2}$",
+      "$\\frac{3}{4}$",
+      "$6$"
+     ],
+     "answer": 2,
+     "explain": "Slope $\\frac{3t}{2}$, its $t$-derivative $\\frac{3}{2}$, divided by $\\frac{dx}{dt} = 2$ gives $\\frac{3}{4}$. The tempting $\\frac{y''}{x''} = 3$ is wrong."
+    },
+    {
+     "type": "check",
+     "q": "For $x = t^{2}$, $y = t^{3}$, at which value of $t$ (other than $0$) does $\\frac{d^{2}y}{dx^{2}}$ equal $\\frac{3}{8}$?",
+     "answer": "2",
+     "hint": "Use $\\frac{d^{2}y}{dx^{2}} = \\frac{3}{4t}$.",
+     "explain": "$\\frac{3}{4t} = \\frac{3}{8}$ gives $t = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Areas",
+   "body": "For a curve traced left to right ($x$ increasing) above the $x$-axis, the area under it is $\\int y\\,dx$. Substituting $x = x(t)$, $dx = x'(t)\\,dt$:\n\n$$A = \\int_{t_{1}}^{t_{2}}y(t)\\,x'(t)\\,dt$$\n\nwhere the limits are the parameter values at the left and right ends. If the curve is traced right to left, the formula gives the negative of the area.\n\nEllipse. $x = a\\cos t$, $y = b\\sin t$. The upper half is traced from $t = \\pi$ (left end) to $t = 0$ (right end). So the area of the upper half is $\\int_{\\pi}^{0}b\\sin t \\cdot(-a\\sin t)\\,dt = ab\\int_{0}^{\\pi}\\sin^{2}t\\,dt = \\frac{\\pi ab}{2}$. The whole ellipse has area $\\pi ab$. With $a = b = r$ this is the circle's $\\pi r^{2}$.\n\nCycloid arch. With $x = r(t - \\sin t)$, $y = r(1 - \\cos t)$, $0 \\le t \\le 2\\pi$:\n\n$$A = \\int_{0}^{2\\pi}r(1 - \\cos t) \\cdot r(1 - \\cos t)\\,dt = r^{2}\\int_{0}^{2\\pi}(1 - 2\\cos t + \\cos^{2}t)\\,dt = r^{2}(2\\pi + \\pi) = 3\\pi r^{2}$$\n\nThree times the area of the rolling wheel, a fact once estimated by weighing paper cut-outs and later proved exactly.\n\nClosed loops. For a simple closed curve traced once anticlockwise, the area inside is\n\n$$A = \\frac{1}{2}\\oint(x\\,dy - y\\,dx) = \\frac{1}{2}\\int_{a}^{b}\\big(x(t)y'(t) - y(t)x'(t)\\big)\\,dt$$\n\nCheck on the unit circle: $x y' - y x' = \\cos^{2}t + \\sin^{2}t = 1$, so $A = \\frac{1}{2} \\cdot 2\\pi = \\pi$. This formula is the continuous version of the shoelace formula for polygons and a special case of Green's theorem. It is convenient because you do not need to split the loop into top and bottom halves. If you trace clockwise, you get the negative, so take the absolute value.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the region inside one arch of the cycloid $x = t - \\sin t$, $y = 1 - \\cos t$ and above the $x$-axis. Give 4 decimal places.",
+     "answer": "9.4248",
+     "hint": "Use $3\\pi r^{2}$ with $r = 1$.",
+     "explain": "$\\int_{0}^{2\\pi}(1 - \\cos t)^{2}\\,dt = 3\\pi \\approx 9.4248$.",
+     "accept": [
+      "3pi",
+      "3*pi"
+     ],
+     "tol": 0.001
+    },
+    {
+     "type": "reveal",
+     "title": "Area of a loop",
+     "prompt": "The curve $x = t^{2} - 1$, $y = t^{3} - 3t$ makes a loop for $-\\sqrt{3} \\le t \\le \\sqrt{3}$. Find its area.",
+     "steps": [
+      "Use $A = \\left|\\int y\\,x'\\,dt\\right|$ over the loop: $\\int_{-\\sqrt{3}}^{\\sqrt{3}}(t^{3} - 3t)(2t)\\,dt$.",
+      "The integrand $2t^{4} - 6t^{2}$ is even, so this is $2\\int_{0}^{\\sqrt{3}}(2t^{4} - 6t^{2})\\,dt = 2\\left[\\frac{2t^{5}}{5} - 2t^{3}\\right]_{0}^{\\sqrt{3}}$.",
+      "At $\\sqrt{3}$: $\\frac{2 \\cdot 9\\sqrt{3}}{5} - 6\\sqrt{3} = -\\frac{12\\sqrt{3}}{5}$, so the integral is $-\\frac{24\\sqrt{3}}{5}$; the sign shows the loop is traced clockwise.",
+      "The area is $\\frac{24\\sqrt{3}}{5} \\approx 8.314$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Arc length",
+   "body": "In a short time $dt$ the point moves $dx = x'\\,dt$ across and $dy = y'\\,dt$ up. By Pythagoras the distance moved is $ds = \\sqrt{dx^{2} + dy^{2}} = \\sqrt{x'(t)^{2} + y'(t)^{2}}\\,dt$. Adding up:\n\n$$L = \\int_{a}^{b}\\sqrt{x'(t)^{2} + y'(t)^{2}}\\,dt$$\n\nprovided the curve is traced exactly once as $t$ runs from $a$ to $b$. The quantity $\\sqrt{x'^{2} + y'^{2}}$ is the speed of the moving point. When $x = t$ this reduces to the old formula $\\int\\sqrt{1 + f'(x)^{2}}\\,dx$.\n\nCircle check: $x = r\\cos t$, $y = r\\sin t$ has speed $\\sqrt{r^{2}\\sin^{2}t + r^{2}\\cos^{2}t} = r$, so the length for $0 \\le t \\le 2\\pi$ is $2\\pi r$.\n\nCycloid arch. $x' = r(1 - \\cos t)$, $y' = r\\sin t$, so $x'^{2} + y'^{2} = r^{2}(2 - 2\\cos t) = 4r^{2}\\sin^{2}\\frac{t}{2}$. For $0 \\le t \\le 2\\pi$, $\\sin\\frac{t}{2} \\ge 0$, so the speed is $2r\\sin\\frac{t}{2}$ and\n\n$$L = \\int_{0}^{2\\pi}2r\\sin\\frac{t}{2}\\,dt = \\left[-4r\\cos\\frac{t}{2}\\right]_{0}^{2\\pi} = 8r$$\n\nA rational multiple of $r$, with no $\\pi$ at all: one arch is exactly four wheel diameters long.\n\nAstroid. $x = \\cos^{3}t$, $y = \\sin^{3}t$ has $x' = -3\\cos^{2}t\\sin t$ and $y' = 3\\sin^{2}t\\cos t$, so the speed is $3|\\sin t\\cos t|$. By symmetry the length is $4\\int_{0}^{\\pi/2}3\\sin t\\cos t\\,dt = 4 \\cdot \\frac{3}{2} = 6$.\n\nTwo traps. First, a curve traced twice gives double the length: $(\\cos 2t, \\sin 2t)$ for $0 \\le t \\le 2\\pi$ has length $4\\pi$, not $2\\pi$. Second, $\\sqrt{u^{2}} = |u|$: when you simplify the speed, keep absolute values or split the interval where the inside changes sign.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the length of $x = 3t^{2}$, $y = 2t^{3}$ for $0 \\le t \\le 1$. Give 4 decimal places.",
+     "answer": "3.6569",
+     "hint": "The speed is $\\sqrt{36t^{2} + 36t^{4}} = 6t\\sqrt{1 + t^{2}}$.",
+     "explain": "$\\int_{0}^{1}6t\\sqrt{1 + t^{2}}\\,dt = 2\\left[(1 + t^{2})^{3/2}\\right]_{0}^{1} = 4\\sqrt{2} - 2 \\approx 3.6569$.",
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "7. Motion and surface area",
+   "body": "Motion. If $(x(t), y(t))$ is a position at time $t$, then $(x'(t), y'(t))$ is the velocity, pointing along the tangent in the direction of travel, and its length $\\sqrt{x'^{2} + y'^{2}}$ is the speed. The arc length formula says: distance travelled is the integral of speed.\n\nProjectile example. A ball thrown with velocity $20$ m/s across and $20$ m/s up, with $g = 10$, follows $x = 20t$, $y = 20t - 5t^{2}$. It lands when $y = 0$, at $t = 4$, after travelling $80$ m across. The top is where $y' = 20 - 10t = 0$, at $t = 2$, height $20$ m. At the top the velocity is $(20, 0)$: moving purely sideways. Eliminating $t$ gives $y = x - \\frac{x^{2}}{80}$, a parabola, as Galileo found.\n\nSurface area of revolution. Rotating the curve about the $x$-axis (with $y \\ge 0$), each small piece of length $ds$ sweeps a thin band of area $2\\pi y\\,ds$:\n\n$$S = 2\\pi\\int_{a}^{b}y(t)\\sqrt{x'(t)^{2} + y'(t)^{2}}\\,dt$$\n\nSphere check: rotate the semicircle $x = r\\cos t$, $y = r\\sin t$, $0 \\le t \\le \\pi$. The speed is $r$, so $S = 2\\pi\\int_{0}^{\\pi}r\\sin t \\cdot r\\,dt = 2\\pi r^{2} \\cdot 2 = 4\\pi r^{2}$. Far quicker than the version with $y = \\sqrt{r^{2} - x^{2}}$ in MCA14.\n\nCycloid arch about the $x$-axis: $S = 2\\pi\\int_{0}^{2\\pi}r(1 - \\cos t) \\cdot 2r\\sin\\frac{t}{2}\\,dt$. Using $1 - \\cos t = 2\\sin^{2}\\frac{t}{2}$, this is $8\\pi r^{2}\\int_{0}^{2\\pi}\\sin^{3}\\frac{t}{2}\\,dt = \\frac{64\\pi r^{2}}{3}$.\n\nHow to remember: every formula in this unit comes from replacing $dx$ by $x'(t)\\,dt$ and the length element by $\\sqrt{x'^{2} + y'^{2}}\\,dt$. Learn the two replacements, not a table of formulas.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The unit circle is traced by $x = \\cos 2t$, $y = \\sin 2t$ for $0 \\le t \\le 2\\pi$. The integral $\\int_{0}^{2\\pi}\\sqrt{x'^{2} + y'^{2}}\\,dt$ equals:",
+     "choices": [
+      "$\\pi$",
+      "$2\\pi$",
+      "$4\\pi$",
+      "$8\\pi$"
+     ],
+     "answer": 2,
+     "explain": "The speed is $2$, so the integral is $4\\pi$: the circle is traced twice, so this is twice its circumference."
+    },
+    {
+     "type": "check",
+     "q": "For the projectile $x = 20t$, $y = 20t - 5t^{2}$, what is the speed at the moment it lands ($t = 4$)? Give a decimal to 2 places.",
+     "answer": "28.28",
+     "hint": "Speed $= \\sqrt{x'^{2} + y'^{2}}$ with $x' = 20$, $y' = 20 - 10t$.",
+     "explain": "At $t = 4$: $\\sqrt{400 + 400} = 20\\sqrt{2} \\approx 28.28$ m/s, the same as the launch speed.",
+     "accept": [
+      "20sqrt2",
+      "20*sqrt(2)"
+     ],
+     "tol": 0.01
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Parametric curves appear in competitions mainly through clever parametrisations: a good choice of parameter turns a hard locus or extremum problem into a routine calculation.\n\nTangent to the cycloid. At parameter $t$ the cycloid's slope is $\\frac{\\sin t}{1 - \\cos t} = \\cot\\frac{t}{2}$ (half-angle identities). The top of the rolling wheel at that moment is $(rt, 2r)$. The line from the curve point $\\big(r(t - \\sin t), r(1 - \\cos t)\\big)$ to that top has slope $\\frac{r(1 + \\cos t)}{r\\sin t} = \\cot\\frac{t}{2}$ as well. So the tangent always passes through the top of the wheel, a beautiful geometric fact proved by two lines of algebra.\n\nRational parametrisation. The substitution $t = \\tan\\frac{\\theta}{2}$ (MCA13) gives $\\left(\\frac{1 - t^{2}}{1 + t^{2}}, \\frac{2t}{1 + t^{2}}\\right)$, a parametrisation of the unit circle by rational functions. Rational $t$ gives rational points, which generates all Pythagorean triples: $t = \\frac{1}{2}$ gives $\\left(\\frac{3}{5}, \\frac{4}{5}\\right)$. This idea is a staple of number theory problems.\n\nLissajous figures. $x = \\sin t$, $y = \\sin 2t$ traces a figure eight. Each loop has area $\\int_{0}^{\\pi}\\sin 2t\\cos t\\,dt = \\int_{0}^{\\pi}2\\sin t\\cos^{2}t\\,dt = \\frac{4}{3}$, so the total is $\\frac{8}{3}$.\n\nOptimisation on a curve: to find the point of an ellipse farthest from a line, parametrise the ellipse by $(a\\cos t, b\\sin t)$ and maximise a one-variable function of $t$. This avoids Lagrange multipliers and is often the fastest route.\n\nHow hard: computing areas and lengths is routine (A1 level); proving geometric properties of curves like the cycloid or finding a good parametrisation for a locus is typical of A2/B2.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The tangent to a cycloid",
+     "prompt": "Show that the tangent to the cycloid $x = r(t - \\sin t)$, $y = r(1 - \\cos t)$ at parameter $t$ passes through the top point $(rt, 2r)$ of the rolling wheel.",
+     "steps": [
+      "Slope of the curve: $\\frac{r\\sin t}{r(1 - \\cos t)} = \\frac{2\\sin\\frac{t}{2}\\cos\\frac{t}{2}}{2\\sin^{2}\\frac{t}{2}} = \\cot\\frac{t}{2}$.",
+      "Slope from the curve point to $(rt, 2r)$: rise $2r - r(1 - \\cos t) = r(1 + \\cos t)$, run $rt - r(t - \\sin t) = r\\sin t$.",
+      "So that slope is $\\frac{1 + \\cos t}{\\sin t} = \\frac{2\\cos^{2}\\frac{t}{2}}{2\\sin\\frac{t}{2}\\cos\\frac{t}{2}} = \\cot\\frac{t}{2}$.",
+      "Equal slopes through a common point: the tangent line passes through the top of the wheel."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $\\frac{dy}{dx} = \\frac{dx/dt}{dy/dt}$ instead of $\\frac{dy/dt}{dx/dt}$.",
+  "Computing the second derivative as $\\frac{y''(t)}{x''(t)}$ instead of $\\frac{\\frac{d}{dt}(dy/dx)}{dx/dt}$.",
+  "Using parameter limits in the wrong order in $\\int y\\,x'\\,dt$, so the area comes out negative.",
+  "Integrating the speed over an interval on which the curve is traced more than once.",
+  "Simplifying $\\sqrt{4\\sin^{2}\\frac{t}{2}}$ to $2\\sin\\frac{t}{2}$ on an interval where the sine is negative.",
+  "Eliminating the parameter and forgetting the restricted range of $x$ and $y$ that the parametrisation covers."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Eliminate the parameter from $x = 1 + 2t$, $y = 3 - t$.",
+   "solution": "Solve the second equation for $t$: $t = 3 - y$. Substitute into the first: $x = 1 + 2(3 - y) = 7 - 2y$. So the curve is the line $x + 2y = 7$, traced in the direction $(2, -1)$ as $t$ increases.",
+   "steps": [
+    "Solve one equation for $t$.",
+    "Substitute into the other.",
+    "Simplify: $x + 2y = 7$.",
+    "Direction vector $(2, -1)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the tangent line to $x = t^{2}$, $y = t^{3}$ at $t = 2$.",
+   "solution": "The point is $(4, 8)$. $\\frac{dx}{dt} = 2t = 4$ and $\\frac{dy}{dt} = 3t^{2} = 12$, so the slope is $\\frac{12}{4} = 3$. The tangent is $y - 8 = 3(x - 4)$, that is $y = 3x - 4$.",
+   "steps": [
+    "Find the point at $t = 2$.",
+    "Compute $x'(2)$ and $y'(2)$.",
+    "Slope $= \\frac{y'}{x'} = 3$.",
+    "Tangent $y = 3x - 4$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x = 2\\cos t$, $y = 3\\sin t$ traces an ellipse and find the direction of motion.",
+   "solution": "$\\left(\\frac{x}{2}\\right)^{2} + \\left(\\frac{y}{3}\\right)^{2} = \\cos^{2}t + \\sin^{2}t = 1$, so the curve is the ellipse $\\frac{x^{2}}{4} + \\frac{y^{2}}{9} = 1$. At $t = 0$ the point is $(2, 0)$ with velocity $(0, 3)$, moving upward, so the ellipse is traced anticlockwise.",
+   "steps": [
+    "Divide: $\\frac{x}{2} = \\cos t$, $\\frac{y}{3} = \\sin t$.",
+    "Use $\\cos^{2} + \\sin^{2} = 1$.",
+    "Ellipse with semi-axes $2$ and $3$.",
+    "Velocity at $t = 0$ points up: anticlockwise."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all horizontal and vertical tangents of $x = t^{2} - 1$, $y = t^{3} - 3t$.",
+   "solution": "$\\frac{dy}{dt} = 3t^{2} - 3$ vanishes at $t = \\pm1$, where $\\frac{dx}{dt} = \\pm2 \\ne 0$: horizontal tangents at $(0, -2)$ ($t = 1$) and $(0, 2)$ ($t = -1$). $\\frac{dx}{dt} = 2t$ vanishes at $t = 0$, where $\\frac{dy}{dt} = -3 \\ne 0$: a vertical tangent at $(-1, 0)$.",
+   "steps": [
+    "Compute $x' = 2t$ and $y' = 3t^{2} - 3$.",
+    "$y' = 0$: $t = \\pm1$, check $x' \\ne 0$.",
+    "$x' = 0$: $t = 0$, check $y' \\ne 0$.",
+    "List the points."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For $x = \\cos t$, $y = \\sin t$, find $\\frac{d^{2}y}{dx^{2}}$ and decide the concavity of the upper half.",
+   "solution": "The slope is $\\frac{\\cos t}{-\\sin t} = -\\cot t$. Differentiating in $t$ gives $\\csc^{2}t$. Dividing by $\\frac{dx}{dt} = -\\sin t$ gives $\\frac{d^{2}y}{dx^{2}} = -\\csc^{3}t$. On the upper half, $0 < t < \\pi$, $\\sin t > 0$, so it is negative: concave down.",
+   "steps": [
+    "Slope $-\\cot t$.",
+    "$\\frac{d}{dt}(-\\cot t) = \\csc^{2}t$.",
+    "Divide by $x' = -\\sin t$.",
+    "Negative for $0 < t < \\pi$: concave down."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area of the ellipse $x = a\\cos t$, $y = b\\sin t$.",
+   "solution": "The upper half runs from the left end ($t = \\pi$) to the right end ($t = 0$). Its area is $\\int_{\\pi}^{0}b\\sin t(-a\\sin t)\\,dt = ab\\int_{0}^{\\pi}\\sin^{2}t\\,dt = \\frac{\\pi ab}{2}$. Doubling, the ellipse has area $\\pi ab$. Alternatively $\\frac{1}{2}\\int_{0}^{2\\pi}(xy' - yx')\\,dt = \\frac{1}{2}\\int_{0}^{2\\pi}ab\\,dt = \\pi ab$.",
+   "steps": [
+    "Area under the upper half is $\\int y\\,dx$.",
+    "Substitute $dx = -a\\sin t\\,dt$ with correct limits.",
+    "$\\int_{0}^{\\pi}\\sin^{2}t\\,dt = \\frac{\\pi}{2}$.",
+    "Double: $\\pi ab$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the length of one arch of the cycloid $x = r(t - \\sin t)$, $y = r(1 - \\cos t)$.",
+   "solution": "$x'^{2} + y'^{2} = r^{2}\\big((1 - \\cos t)^{2} + \\sin^{2}t\\big) = r^{2}(2 - 2\\cos t) = 4r^{2}\\sin^{2}\\frac{t}{2}$. On $[0, 2\\pi]$, $\\sin\\frac{t}{2} \\ge 0$, so the speed is $2r\\sin\\frac{t}{2}$. Then $L = \\int_{0}^{2\\pi}2r\\sin\\frac{t}{2}\\,dt = \\left[-4r\\cos\\frac{t}{2}\\right]_{0}^{2\\pi} = 4r + 4r = 8r$.",
+   "steps": [
+    "Compute $x'^{2} + y'^{2}$.",
+    "Use $1 - \\cos t = 2\\sin^{2}\\frac{t}{2}$.",
+    "Speed $2r\\sin\\frac{t}{2}$, non-negative here.",
+    "Integrate: $8r$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the area of the loop of $x = t^{2} - 1$, $y = t^{3} - 3t$.",
+   "solution": "The loop starts and ends at the self-intersection $(2, 0)$, for $t$ from $-\\sqrt{3}$ to $\\sqrt{3}$. Using $\\int y\\,x'\\,dt = \\int_{-\\sqrt{3}}^{\\sqrt{3}}(2t^{4} - 6t^{2})\\,dt = 4\\left[\\frac{t^{5}}{5} - t^{3}\\right]_{0}^{\\sqrt{3}} = 4\\left(\\frac{9\\sqrt{3}}{5} - 3\\sqrt{3}\\right) = -\\frac{24\\sqrt{3}}{5}$. The negative sign records clockwise travel; the area is $\\frac{24\\sqrt{3}}{5} \\approx 8.314$.",
+   "steps": [
+    "Find the self-intersection: $t = \\pm\\sqrt{3}$.",
+    "Set up $\\int y\\,x'\\,dt$ over the loop.",
+    "Use evenness to halve the work.",
+    "Take the absolute value: $\\frac{24\\sqrt{3}}{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the surface area when the semicircle $x = r\\cos t$, $y = r\\sin t$, $0 \\le t \\le \\pi$, is rotated about the $x$-axis.",
+   "solution": "The speed is $\\sqrt{r^{2}\\sin^{2}t + r^{2}\\cos^{2}t} = r$. So $S = 2\\pi\\int_{0}^{\\pi}y\\,ds = 2\\pi\\int_{0}^{\\pi}r\\sin t \\cdot r\\,dt = 2\\pi r^{2}\\big[-\\cos t\\big]_{0}^{\\pi} = 4\\pi r^{2}$, the surface area of a sphere.",
+   "steps": [
+    "Speed $= r$.",
+    "Set up $2\\pi\\int y \\cdot \\text{speed}\\,dt$.",
+    "$\\int_{0}^{\\pi}\\sin t\\,dt = 2$.",
+    "Answer $4\\pi r^{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the area of one arch of the cycloid and compare it with the area of the rolling wheel.",
+   "solution": "$A = \\int_{0}^{2\\pi}y\\,x'\\,dt = r^{2}\\int_{0}^{2\\pi}(1 - \\cos t)^{2}\\,dt = r^{2}\\int_{0}^{2\\pi}\\left(1 - 2\\cos t + \\frac{1 + \\cos 2t}{2}\\right)dt = r^{2}(2\\pi - 0 + \\pi) = 3\\pi r^{2}$. The wheel has area $\\pi r^{2}$, so the arch encloses exactly three times the wheel's area.",
+   "steps": [
+    "Set up $\\int y\\,x'\\,dt$ on $[0, 2\\pi]$.",
+    "Expand $(1 - \\cos t)^{2}$.",
+    "Integrate each term over a full period.",
+    "Result $3\\pi r^{2}$, three wheels."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the total length of the astroid $x = a\\cos^{3}t$, $y = a\\sin^{3}t$.",
+   "solution": "$x' = -3a\\cos^{2}t\\sin t$ and $y' = 3a\\sin^{2}t\\cos t$, so $x'^{2} + y'^{2} = 9a^{2}\\sin^{2}t\\cos^{2}t(\\cos^{2}t + \\sin^{2}t)$ and the speed is $3a|\\sin t\\cos t|$. The four arcs are congruent, so $L = 4\\int_{0}^{\\pi/2}3a\\sin t\\cos t\\,dt = 12a \\cdot \\frac{1}{2} = 6a$.",
+   "steps": [
+    "Differentiate both coordinates.",
+    "Factor: speed $3a|\\sin t\\cos t|$.",
+    "Use symmetry over four quadrants.",
+    "Integrate: $6a$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Eliminate the parameter: $x = t^{2} + 1$, $y = 2t - 1$.",
+   "a": "$t = \\frac{y + 1}{2}$, so $x = \\frac{(y + 1)^{2}}{4} + 1$: a parabola opening to the right with vertex $(1, -1)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the slope of $x = t^{3} - t$, $y = t^{2}$ at $t = 2$ and the tangent line there.",
+   "a": "$x' = 11$, $y' = 4$, slope $\\frac{4}{11}$. Point $(6, 4)$. Tangent $y - 4 = \\frac{4}{11}(x - 6)$.",
+   "hint": "Compute the point first."
+  },
+  {
+   "level": "Foundation",
+   "q": "For the projectile $x = 20t$, $y = 20t - 5t^{2}$, find the range and the maximum height.",
+   "a": "$y = 0$ at $t = 4$, so the range is $x(4) = 80$. $y' = 0$ at $t = 2$, height $40 - 20 = 20$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the horizontal and vertical tangents of $x = t^{3} - 3t$, $y = t^{2}$.",
+   "a": "Horizontal at $t = 0$: $(0, 0)$. Vertical at $t = \\pm1$: $(-2, 1)$ and $(2, 1)$.",
+   "hint": "Set $y' = 0$ and $x' = 0$ separately."
+  },
+  {
+   "level": "Core",
+   "q": "For $x = t^{2}$, $y = t^{3}$, find $\\frac{d^{2}y}{dx^{2}}$ and say where the curve is concave up.",
+   "a": "$\\frac{dy}{dx} = \\frac{3t}{2}$, so $\\frac{d^{2}y}{dx^{2}} = \\frac{3/2}{2t} = \\frac{3}{4t}$. Concave up for $t > 0$, down for $t < 0$.",
+   "hint": "Differentiate the slope in $t$, then divide by $x'(t)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the length of $x = 3t^{2}$, $y = 2t^{3}$, $0 \\le t \\le 1$.",
+   "a": "Speed $6t\\sqrt{1 + t^{2}}$; $L = 2\\left[(1 + t^{2})^{3/2}\\right]_{0}^{1} = 4\\sqrt{2} - 2 \\approx 3.657$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the length of $x = e^{t}\\cos t$, $y = e^{t}\\sin t$, $0 \\le t \\le 1$.",
+   "a": "$x' = e^{t}(\\cos t - \\sin t)$, $y' = e^{t}(\\sin t + \\cos t)$, so $x'^{2} + y'^{2} = 2e^{2t}$ and the speed is $\\sqrt{2}e^{t}$. $L = \\sqrt{2}(e - 1) \\approx 2.430$.",
+   "hint": "The cross terms cancel when you add the squares."
+  },
+  {
+   "level": "Core",
+   "q": "Use $\\frac{1}{2}\\oint(x\\,dy - y\\,dx)$ to find the area inside the circle $x = r\\cos t$, $y = r\\sin t$.",
+   "a": "$xy' - yx' = r^{2}\\cos^{2}t + r^{2}\\sin^{2}t = r^{2}$, so the area is $\\frac{1}{2}\\int_{0}^{2\\pi}r^{2}\\,dt = \\pi r^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the area enclosed by the astroid $x = \\cos^{3}t$, $y = \\sin^{3}t$.",
+   "a": "$\\frac{1}{2}\\int_{0}^{2\\pi}(xy' - yx')\\,dt$ with $xy' - yx' = 3\\sin^{2}t\\cos^{2}t$ gives $\\frac{3}{2}\\int_{0}^{2\\pi}\\sin^{2}t\\cos^{2}t\\,dt = \\frac{3}{2} \\cdot \\frac{\\pi}{4} = \\frac{3\\pi}{8} \\approx 1.178$.",
+   "hint": "$\\sin^{2}t\\cos^{2}t = \\frac{\\sin^{2}2t}{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the area of the figure eight $x = \\sin t$, $y = \\sin 2t$, $0 \\le t \\le 2\\pi$.",
+   "a": "The right loop ($0 \\le t \\le \\pi$) has area $\\left|\\int_{0}^{\\pi}\\sin 2t\\cos t\\,dt\\right| = \\int_{0}^{\\pi}2\\sin t\\cos^{2}t\\,dt = \\frac{4}{3}$. The left loop is congruent, so the total is $\\frac{8}{3}$.",
+   "hint": "Compute one loop with $\\int y\\,x'\\,dt$."
+  },
+  {
+   "level": "Advanced",
+   "q": "At which points does the curve $x = t^{2} - 1$, $y = t^{3} - 3t$ cross itself, and what angle do the two tangent lines make there?",
+   "a": "Equal $x$ needs $t = \\pm s$; equal $y$ then needs $s^{3} - 3s = -(s^{3} - 3s)$, so $s = \\sqrt{3}$. The crossing is $(2, 0)$ with slopes $\\pm\\sqrt{3}$, that is, lines at $60^{\\circ}$ and $120^{\\circ}$ to the $x$-axis, meeting at $60^{\\circ}$.",
+   "hint": "Look for $t_{1} \\ne t_{2}$ giving the same point."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the surface area when one arch of the cycloid $x = t - \\sin t$, $y = 1 - \\cos t$ is rotated about the $x$-axis.",
+   "a": "$S = 2\\pi\\int_{0}^{2\\pi}(1 - \\cos t) \\cdot 2\\sin\\frac{t}{2}\\,dt = 8\\pi\\int_{0}^{2\\pi}\\sin^{3}\\frac{t}{2}\\,dt$. With $u = \\frac{t}{2}$: $16\\pi\\int_{0}^{\\pi}\\sin^{3}u\\,du = 16\\pi \\cdot \\frac{4}{3} = \\frac{64\\pi}{3} \\approx 67.02$.",
+   "hint": "Write $1 - \\cos t = 2\\sin^{2}\\frac{t}{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the tangent line to the cycloid at parameter $t$ passes through the top $(rt, 2r)$ of the rolling wheel.",
+   "a": "The curve's slope is $\\frac{\\sin t}{1 - \\cos t} = \\cot\\frac{t}{2}$. The slope from the curve point to $(rt, 2r)$ is $\\frac{1 + \\cos t}{\\sin t} = \\cot\\frac{t}{2}$. Same slope through a common point, so the tangent passes through the top.",
+   "hint": "Use half-angle formulas on both slopes."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Using $t = \\tan\\frac{\\theta}{2}$, the unit circle is $\\left(\\frac{1 - t^{2}}{1 + t^{2}}, \\frac{2t}{1 + t^{2}}\\right)$. Which value of $t$ gives the point $\\left(\\frac{5}{13}, \\frac{12}{13}\\right)$, and what Pythagorean triple does $t = \\frac{1}{4}$ give?",
+   "a": "From $\\frac{y}{1 + x} = t$ (check: $\\frac{2t}{1 + t^{2}} \\div \\frac{2}{1 + t^{2}} = t$), $t = \\frac{12/13}{18/13} = \\frac{2}{3}$. For $t = \\frac{1}{4}$: $x = \\frac{15/16}{17/16} = \\frac{15}{17}$, $y = \\frac{8}{17}$, giving the triple $8, 15, 17$.",
+   "hint": "Show that $t = \\frac{y}{1 + x}$."
+  }
+ ]
+}
