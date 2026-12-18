@@ -48,6 +48,11 @@ for (const c of index.competitions) {
         if (!Array.isArray(q.choices) || ![4, 5].includes(q.choices.length)) errors.push(`${id}: needs 4 or 5 choices`);
         if (typeof q.answer !== "string" || q.answer.length !== 1 || !"ABCDE".slice(0, (q.choices || []).length).includes(q.answer)) errors.push(`${id}: answer must be one of the choice letters`);
         if (new Set(q.choices).size !== q.choices.length) errors.push(`${id}: duplicate choices`);
+      } else if (q.type === "tf") {
+        if (!Array.isArray(q.items) || q.items.length < 2 || q.items.length > 5 || q.items.some(x => typeof x !== "string" || !x.trim())) errors.push(`${id}: a true/false item needs 2 to 5 statements`);
+        else if (typeof q.answer !== "string" || !new RegExp(`^[TF]{${q.items.length}}$`).test(q.answer)) errors.push(`${id}: answer must be one T or F per statement`);
+        const sc = p.scoring.tf_scale;
+        if (sc && (!Array.isArray(sc) || sc.length !== (q.items || []).length + 1 || sc[sc.length - 1] !== 1)) errors.push(`${id}: tf_scale needs one entry per number right, ending at 1`);
       } else if (q.type === "integer") {
         if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 999) errors.push(`${id}: integer answer must be 0..999`);
       } else if (q.type === "proof") {
