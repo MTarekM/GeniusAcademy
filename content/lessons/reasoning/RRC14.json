@@ -1,0 +1,358 @@
+{
+ "unit": "RRC14",
+ "title": "River crossings and state puzzles: searching systematically",
+ "estimatedMinutes": 55,
+ "goals": [
+  "Turn a story into states and legal moves",
+  "Search the state space breadth-first for the shortest answer",
+  "Find the counter-intuitive backward move",
+  "Prove impossibility with an invariant or a full search",
+  "Solve jug puzzles with gcd thinking",
+  "Optimise the bridge-and-torch puzzle"
+ ],
+ "sections": [
+  {
+   "heading": "1. States and moves",
+   "body": "Many puzzles are journeys through a map:\n\n- A **state** records everything that matters right now (who is on which bank, how much water is in each jug).\n- A **move** changes one state into another (a boat trip, a pour).\n- Some states are **forbidden** (the goat alone with the cabbage).\n\nOnce you see the map, the puzzle becomes: *find a path from the start state to the goal state*. Draw the states as dots and the moves as lines, and the solution is often obvious.\n\n**Counting states** tells you how big the map is. For the wolf, goat and cabbage, each of the four (farmer included) is on one of two banks: $2^4 = 16$ states, of which 10 are safe. Small enough to draw by hand."
+  },
+  {
+   "heading": "2. Wolf, goat and cabbage",
+   "body": "A farmer must cross a river with a wolf, a goat and a cabbage. The boat holds the farmer and one item. Left alone, the wolf eats the goat and the goat eats the cabbage.\n\n**Solution (7 crossings):**\n1. Take the goat across.\n2. Return alone.\n3. Take the wolf across.\n4. **Bring the goat back.**\n5. Take the cabbage across.\n6. Return alone.\n7. Take the goat across.\n\nStep 4 is the key: moving backwards (undoing part of the progress) is what makes it possible. Many crossing puzzles hide such a move. (Taking the cabbage at step 3 and the wolf at step 5 works equally well.)\n\nThe search below proves that 7 is the minimum: no 5-crossing solution exists.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Breadth-first search on the wolf, goat and cabbage puzzle. A state lists who is on the starting bank (F = farmer, W = wolf, G = goat, C = cabbage). BFS explores states in order of the number of crossings, so the first time it reaches the goal it has found a shortest solution.",
+     "code": [
+      "queue = [start]; seen = {start}",
+      "while queue:",
+      "  s = queue.pop(0)",
+      "  if s is goal: stop",
+      "  for each crossing from s:",
+      "    t = state after the crossing",
+      "    if t is safe and t not in seen:",
+      "      seen.add(t); queue.append(t)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "start bank": "F W G C"
+       },
+       "note": "Everyone on the starting bank."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "try": "farmer takes goat",
+        "t": "W C"
+       },
+       "note": "Taking the wolf or the cabbage first leaves the goat with something it eats or that eats it: unsafe. Only the goat works."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[W C]",
+        "crossings": 1
+       },
+       "note": "Depth 1: one safe state."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[F W C]",
+        "crossings": 2
+       },
+       "note": "The farmer returns alone."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[C], [W]",
+        "crossings": 3
+       },
+       "note": "Take the wolf (leaving C) or the cabbage (leaving W). Both are safe because the goat is across with the farmer."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[F G C] ...",
+        "crossings": 4
+       },
+       "note": "Key idea: the farmer brings the goat back."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[G]",
+        "crossings": 5
+       },
+       "note": "Leave the goat, take the cabbage across."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "queue": "[F G]",
+        "crossings": 6
+       },
+       "note": "Return alone for the goat."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "state": "empty bank",
+        "crossings": 7
+       },
+       "out": "solved in 7 crossings",
+       "note": "BFS proves no solution has fewer than 7 crossings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Missionaries and cannibals",
+   "body": "Three missionaries and three cannibals must cross; the boat holds two and cannot cross empty. On either bank, if there are missionaries, they must not be outnumbered by cannibals.\n\nWrite a state as (missionaries, cannibals, boat) on the starting bank. Start (3, 3, here), goal (0, 0, there). A computer search finds the shortest solution has **11 crossings**:\n\n| Trip | Starting bank after the trip |\n|---|---|\n| 2 cannibals over | 3 M, 1 C |\n| 1 cannibal back | 3 M, 2 C |\n| 2 cannibals over | 3 M, 0 C |\n| 1 cannibal back | 3 M, 1 C |\n| 2 missionaries over | 1 M, 1 C |\n| 1 M and 1 C back | 2 M, 2 C |\n| 2 missionaries over | 0 M, 2 C |\n| 1 cannibal back | 0 M, 3 C |\n| 2 cannibals over | 0 M, 1 C |\n| 1 cannibal back | 0 M, 2 C |\n| 2 cannibals over | 0 M, 0 C |\n\nThe hard step is the sixth: a missionary and a cannibal come **back** together, the only way to keep both banks safe.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "After trip 5 the far bank has 2 missionaries, 2 cannibals and the boat. Why is sending 1 missionary and 1 cannibal back the right move?",
+     "choices": [
+      "Every other return either leaves missionaries outnumbered or just undoes trip 5",
+      "The boat must always carry a cannibal",
+      "Missionaries cannot row alone",
+      "It is the only legal move"
+     ],
+     "answer": 0,
+     "explain": "1 M back leaves 1 M with 2 C on the far bank; 1 C or 2 C back outnumbers the 1 M on the starting bank; 2 M back is legal but simply undoes trip 5. Only 1 M and 1 C makes progress."
+    }
+   ]
+  },
+  {
+   "heading": "4. Water jugs",
+   "body": "With a 3-litre jug, a 5-litre jug and a tap, measure exactly 4 litres. Moves: fill a jug, empty a jug, or pour one into the other until the first is empty or the second is full.\n\nThe shortest solution takes **6 moves**: fill 5; pour into 3 (leaving 2); empty 3; pour the 2 into 3; fill 5; pour into 3 until full (1 litre moves), leaving **4** in the 5-litre jug.\n\n**Which amounts are possible?** Every amount reached is a combination $3x + 5y$ with whole numbers $x, y$, so it must be a multiple of $\\gcd(3, 5) = 1$, and no bigger than the larger jug. With jugs of 4 and 6 litres you can only ever measure even amounts: 3 litres is impossible, because $\\gcd(4, 6) = 2$. This is an **invariant** argument: some property never changes, so a goal without it can never be reached.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Measure exactly 4 litres with a 3-litre and a 5-litre jug and a tap. Step through the shortest solution, found by searching every reachable state. Each step is one fill, empty or pour.",
+     "params": [
+      {
+       "id": "k",
+       "label": "step",
+       "min": 0,
+       "max": 6,
+       "value": 0,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "a",
+       "(k==0?0:(k==1?0:(k==2?3:(k==3?0:(k==4?2:(k==5?2:3))))))"
+      ],
+      [
+       "b",
+       "(k==0?0:(k==1?5:(k==2?2:(k==3?2:(k==4?0:(k==5?5:4))))))"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 10,
+      "ymin": 0,
+      "ymax": 7,
+      "axes": false,
+      "height": 240,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "1.5",
+        "y": "1",
+        "w": "2",
+        "h": "3",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "1.5",
+        "y": "1",
+        "w": "2",
+        "h": "a",
+        "color": 1,
+        "show": "a>0"
+       },
+       {
+        "shape": "rect",
+        "x": "5.5",
+        "y": "1",
+        "w": "2.4",
+        "h": "5",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "5.5",
+        "y": "1",
+        "w": "2.4",
+        "h": "b",
+        "color": 1,
+        "show": "b>0"
+       },
+       {
+        "shape": "text",
+        "x": "2.5",
+        "y": "0.4",
+        "text": "3 L jug: {a:0} L"
+       },
+       {
+        "shape": "text",
+        "x": "6.7",
+        "y": "0.4",
+        "text": "5 L jug: {b:0} L"
+       },
+       {
+        "shape": "circle",
+        "x": "9.3",
+        "y": "6.3",
+        "r": "0.35",
+        "color": 2,
+        "show": "b==4"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "3 L jug",
+       "expr": "a",
+       "unit": "L",
+       "digits": 0
+      },
+      {
+       "label": "5 L jug",
+       "expr": "b",
+       "unit": "L",
+       "digits": 0
+      },
+      {
+       "label": "total water",
+       "expr": "a+b",
+       "unit": "L",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With a 6-litre and a 9-litre jug, what is the smallest positive amount you can measure exactly?",
+     "answer": 3,
+     "tol": 0,
+     "hint": "gcd(6, 9).",
+     "explain": "Every reachable amount is a multiple of gcd(6, 9) = 3, and 3 itself is reachable (fill 9, pour into 6, leaving 3)."
+    }
+   ]
+  },
+  {
+   "heading": "5. The bridge and torch",
+   "body": "Four people must cross a bridge at night with one torch. At most two cross at a time, the pair moves at the slower person's speed, and the torch must be carried back each time. Their times are 1, 2, 5 and 10 minutes. What is the fastest total?\n\nThe obvious plan sends the fastest person (1) as the escort every time: $2 + 1 + 5 + 1 + 10 = 19$ minutes.\n\nThe best plan sends the **two slowest together** so their times overlap:\n1. 1 and 2 cross: 2 min.\n2. 1 returns: 1 min.\n3. **5 and 10 cross together**: 10 min.\n4. 2 returns: 2 min.\n5. 1 and 2 cross: 2 min.\n\nTotal **17 minutes**, and a full search confirms that no plan is faster.\n\n**General rule** for the two slowest, $c \\le d$, with fastest $a \\le b$: send them together (cost $a + 2b + d$) when $2b < a + c$; otherwise escort each with $a$ (cost $2a + c + d$). Here $2 \\times 2 = 4 < 1 + 5 = 6$, so pair them.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Times 1, 2, 7 and 10 minutes. What is the fastest total, in minutes?",
+     "answer": 17,
+     "tol": 0,
+     "hint": "Compare 2b with a + c: 4 versus 8.",
+     "explain": "Pair the slow ones: 2 + 1 + 10 + 2 + 2 = 17. Escorting each with 1 gives 2 + 1 + 7 + 1 + 10 = 21."
+    }
+   ]
+  },
+  {
+   "heading": "6. A method for any state puzzle",
+   "body": "1. **Choose the state**: the smallest description that decides what moves are legal.\n2. **List the moves** and the forbidden states.\n3. **Count states** to see how big the search is.\n4. **Search breadth-first** by hand for small maps: write all states one move away, then two, and so on, crossing out repeats. The first time you hit the goal you have a shortest solution.\n5. **Look for backward moves**: if the forward moves run out, the answer usually undoes something.\n6. **For impossibility, find an invariant** (a parity, a gcd, a colouring) or show the search runs out without reaching the goal."
+  }
+ ],
+ "traps": [
+  "Forgetting that the boat must be rowed back, so it always ends on the far side after an odd number of crossings.",
+  "Checking only one bank for safety.",
+  "Sending the fastest walker as escort every time in the bridge puzzle.",
+  "Assuming a jug amount is possible without checking the gcd.",
+  "Repeating states: a solution that revisits a state can always be shortened."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Why must the goat cross first?",
+   "solution": "Any other first trip leaves the goat with the wolf or with the cabbage.",
+   "steps": [
+    "Farmer alone: goat with both.",
+    "Wolf: goat with cabbage.",
+    "Cabbage: wolf with goat.",
+    "Only the goat leaves a safe pair (wolf and cabbage)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Measure 1 litre with a 3-litre and a 5-litre jug.",
+   "solution": "Fill 3, pour into 5; fill 3, pour into 5 until full: 1 litre stays in the 3-litre jug.",
+   "steps": [
+    "Fill 3 → (3, 0). Pour → (0, 3).",
+    "Fill 3 → (3, 3). Pour until 5 is full: 2 litres move → (1, 5).",
+    "4 moves. Check: 3 + 3 − 5 = 1."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that with jugs of 4 and 6 litres you can never have exactly 3 litres in the 6-litre jug.",
+   "solution": "Every jug always holds an even amount.",
+   "steps": [
+    "Start: 0 and 0, both even.",
+    "Filling gives 4 or 6, emptying gives 0: even.",
+    "Pouring moves an amount equal to a difference of even numbers: even.",
+    "So every amount stays even, and 3 is odd. Impossible."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Five people with times 1, 2, 5, 10 and 20 minutes cross with one torch. Find the fastest total.",
+   "solution": "33 minutes.",
+   "steps": [
+    "Move the two slowest with the pairing trick: 1&2 over (2), 1 back (1), 10&20 over (20), 2 back (2): 25 minutes, leaving 1, 2, 5 to cross.",
+    "Three people: 1&5 over (5), 1 back (1), 1&2 over (2): 8 minutes.",
+    "Total 33 minutes. A full search agrees that 33 is the minimum."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "In the wolf, goat and cabbage puzzle, how many times does the goat cross the river?",
+   "a": "3 (over, back, over)",
+   "hint": "Count step 4."
+  },
+  {
+   "level": "Foundation",
+   "q": "Can you measure exactly 7 litres with a 4-litre and a 10-litre jug?",
+   "a": "No, every amount is even because gcd(4, 10) = 2.",
+   "hint": "gcd."
+  },
+  {
+   "level": "Core",
+   "q": "Bridge times 1, 5, 6, 7. Is it better to pair the two slowest?",
+   "a": "No: 2b = 10 > a + c = 7, so escort each with 1: 5 + 1 + 6 + 1 + 7 = 20 minutes.",
+   "hint": "Compare 2b with a + c."
+  },
+  {
+   "level": "Core",
+   "q": "How many states does the missionaries and cannibals puzzle have if you ignore safety?",
+   "a": "4 × 4 × 2 = 32",
+   "hint": "0–3 missionaries, 0–3 cannibals, boat side."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why does breadth-first search guarantee the shortest solution?",
+   "a": "It reaches all states at distance 1 before any at distance 2, and so on, so the first time it meets the goal, no shorter path exists.",
+   "hint": "Layers."
+  }
+ ]
+}
