@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import save, ROOT
 
-for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py", "ioi_mock1_day2.py", "ipho_mock1.py"]:
+for b in ["amc_mock1.py", "aime_mock1.py", "imo_mock1.py", "amc8_mock1.py", "fma_mock1.py", "reasoning_mock1.py", "usnco_mock1.py", "usabo_mock1.py", "chess_mock1.py", "usamo_mock1.py", "putnam_mock1.py", "egmo_mock1.py", "usaco_bronze_mock1.py", "usaco_silver_mock1.py", "ioi_mock1_day1.py", "ioi_mock1_day2.py", "ipho_mock1.py", "icho_mock1.py"]:
     runpy.run_path(os.path.join(HERE, b), run_name="__main__")
 
 AMC_SRC = "Cut-offs are from the MAA results of the fall 2021 to 2025 contests, as listed on the AoPS wiki page 'AMC historical results' (read 15 December 2026). They move every year."
@@ -84,7 +84,8 @@ C = [
                                    "A non-programmable calculator is allowed; a periodic table and constants are provided."],
       papers=[("usnco-mock-1", "USNCO Local Mock 1", "content/mocks/chemistry/usnco-mock-1.json")]),
  comp("icho", "IChO", "chemistry", "International olympiad", "The International Chemistry Olympiad: a theory exam and a practical exam.",
-      None, 300, "worked solutions", ["Theory: several multi-part problems in 5 hours.", "Practical: a separate 5-hour laboratory exam."], sittings=2),
+      None, 300, "worked solutions", ["Theory: several multi-part problems in 5 hours.", "Practical: a separate 5-hour laboratory exam."], sittings=2,
+      papers=[("icho-mock-1-theory", "IChO Mock 1, Theory", "content/mocks/icho/icho-mock-1-theory.json")]),
  comp("usabo", "USABO Open", "biology", "National first round", "The open round of the USA Biology Olympiad.",
       50, 50, "multiple choice", ["Multiple choice, one answer per question; recent Open Exams have had about 50 questions.", "50 minutes, online, proctored at a school or approved centre.", "No penalty for guessing.",
                                   "The top 10% (US citizens and permanent residents) go on to the Semifinal Exam."],
