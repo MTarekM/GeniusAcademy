@@ -1,0 +1,423 @@
+{
+ "unit": "MPA03",
+ "title": "Number theory: primes, factors and multiples",
+ "estimatedMinutes": 120,
+ "goals": [
+  "List every factor of a number using factor pairs",
+  "Test divisibility quickly without dividing",
+  "Write numbers as products of primes, such as $72 = 2^{3} \\times 3^{2}$",
+  "Count how many factors a number has from its prime factorisation",
+  "Find the GCF and LCM of two numbers and choose which one a word problem needs"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "Number theory is the study of whole numbers: how they split into pieces, which ones cannot be split, and how they fit together. It is the heart of many competition problems, and it starts with ideas you already half know.\n\nWhat you need: times tables, division with remainders (for example, 17 divided by 5 is 3 remainder 2), and exponents from MPA02, such as $2^{3} = 2 \\times 2 \\times 2 = 8$. Nothing else.\n\nA tiny reminder about exponents, since we will use them: $3^{2}$ means $3 \\times 3 = 9$, and $2^{4}$ means four 2s multiplied, which is 16. The small raised number counts how many copies are multiplied.\n\nHere is the plan. First we meet factors and multiples, the two basic words. Then come divisibility tests, quick ways to see if one number divides another without doing the division. Then primes, the numbers that cannot be split. Then prime factorisation: every whole number above 1 is built from primes in exactly one way. That leads to counting factors and to two very useful tools, the greatest common factor (GCF) and the least common multiple (LCM). We finish with a contest corner.\n\nA picture to keep in mind: think of whole numbers as Lego models. Primes are the single bricks. Every model (every whole number bigger than 1) is built from bricks, and each model has exactly one brick list. Much of number theory is just reading that brick list.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Warm-up: what is $2^{3} \\times 3$?",
+     "answer": "24",
+     "hint": "$2^{3} = 8$.",
+     "explain": "$2^{3} = 2 \\times 2 \\times 2 = 8$, and $8 \\times 3 = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Factors and multiples",
+   "body": "Suppose you have 12 sweets and want to share them equally with nothing left over. You could make 1 pile of 12, 2 piles of 6, 3 piles of 4, 4 piles of 3, 6 piles of 2, or 12 piles of 1. The numbers 1, 2, 3, 4, 6 and 12 are the factors of 12: the whole numbers that divide 12 exactly, with no remainder.\n\nThe other side of the same coin is multiples. 12 is a multiple of 3, because $3 \\times 4 = 12$. The multiples of 3 are what you say when counting in threes: $3, 6, 9, 12, 15, \\dots$ They go on forever. Factors of a number are few and are never bigger than the number; multiples are endless and never smaller than the number (we only use positive multiples here).\n\nSo \"3 is a factor of 12\", \"12 is a multiple of 3\", \"3 divides 12\" and \"12 is divisible by 3\" all say the same thing.\n\nHow to find all factors without missing any: use factor pairs. Start at 1 and go up, writing each pair that multiplies to the number. For 36:\n\n$$1 \\times 36, \\quad 2 \\times 18, \\quad 3 \\times 12, \\quad 4 \\times 9, \\quad 6 \\times 6$$\n\n(5 does not divide 36, so it is skipped.) Once the two numbers in a pair meet or cross, stop: any further pair would just repeat one you already have, reversed. So the factors of 36 are 1, 2, 3, 4, 6, 9, 12, 18, 36, which is nine factors. Notice 6 pairs with itself, so it is written once. That is why 36 has an odd number of factors.\n\nCommon mistake: forgetting 1 and the number itself. Every whole number has 1 as a factor and is a factor of itself.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many factors does 24 have?",
+     "answer": "8",
+     "hint": "Write factor pairs: $1 \\times 24$, $2 \\times 12$, ...",
+     "explain": "The pairs are $1 \\times 24$, $2 \\times 12$, $3 \\times 8$, $4 \\times 6$. That gives 1, 2, 3, 4, 6, 8, 12, 24: eight factors."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is a multiple of 7?",
+     "choices": [
+      "17",
+      "27",
+      "49",
+      "57"
+     ],
+     "answer": 2,
+     "explain": "$49 = 7 \\times 7$. The others leave remainders: 17 gives remainder 3, 27 gives 6, and $57 = 7 \\times 8 + 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Divisibility tests",
+   "body": "Dividing a big number just to see if there is a remainder is slow. Divisibility tests let you decide by looking at the digits.\n\n- By 2: the last digit is even (0, 2, 4, 6, 8).\n- By 5: the last digit is 0 or 5.\n- By 10: the last digit is 0.\n- By 4: the number formed by the last two digits is divisible by 4. (2,034 is not, because 34 is not.)\n- By 8: the number formed by the last three digits is divisible by 8. (5,832 is, because $832 = 8 \\times 104$.)\n- By 3: the sum of the digits is divisible by 3.\n- By 9: the sum of the digits is divisible by 9.\n- By 6: it passes both the test for 2 and the test for 3.\n\nWhy do the tests for 2, 4 and 8 only look at the end? Because 10 is divisible by 2, 100 is divisible by 4 and 1,000 is divisible by 8. In 2,034 the part 2,000 is a multiple of 4 already, so only the 34 can cause a remainder.\n\nWhy does the digit-sum test for 3 and 9 work? Look at 738. It is $7 \\times 100 + 3 \\times 10 + 8$. Now $100 = 99 + 1$ and $10 = 9 + 1$, and 99 and 9 are multiples of 9. So 738 is a multiple of 9 plus $7 + 3 + 8$. Whatever remainder the digit sum $7 + 3 + 8 = 18$ has, 738 has the same one. Since 18 is divisible by 9, so is 738 (indeed $738 = 9 \\times 82$).\n\nCommon mistake: using the digit-sum test for 4 or 8. It only works for 3 and 9. For example 13 has digit sum 4 but is not divisible by 4.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number is divisible by 9?",
+     "choices": [
+      "1,234",
+      "4,512",
+      "8,019",
+      "7,777"
+     ],
+     "answer": 2,
+     "explain": "Digit sums: 1,234 gives 10; 4,512 gives 12; 8,019 gives 18; 7,777 gives 28. Only 18 is a multiple of 9."
+    },
+    {
+     "type": "check",
+     "q": "Is 4,512 divisible by 6? Type yes or no.",
+     "answer": "yes",
+     "hint": "Check the tests for 2 and for 3.",
+     "explain": "It is even (ends in 2), and its digit sum 4 + 5 + 1 + 2 = 12 is a multiple of 3. Passing both tests means it is divisible by 6.",
+     "accept": [
+      "Yes",
+      "YES",
+      "y"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Prime and composite numbers",
+   "body": "Some numbers can only be shared out in the boring way. 7 sweets can be 1 pile of 7 or 7 piles of 1, nothing else. A prime number is a whole number greater than 1 whose only factors are 1 and itself. A whole number greater than 1 with more factors is called composite: 12 is composite because it has factors like 3 and 4.\n\nThe number 1 is special: it is neither prime nor composite, because it has only one factor. (Mathematicians decided this so that every number has exactly one brick list; you will see why in the next section.)\n\nThe primes below 50 are:\n\n$$2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47$$\n\nThat is 15 primes. Notice 2 is the only even prime: every other even number has 2 as a factor, so it is composite.\n\nHow to find primes: the sieve of Eratosthenes. Write 2 to 50. Circle 2 and cross out all other multiples of 2. Circle the next number left, 3, and cross out its multiples. Then 5, then 7. Every number still standing is prime. Why can we stop after 7? Because any composite number up to 50 has a prime factor small enough that its square is at most 50, and the next prime, 11, has square 121, which is too big.\n\nThe same idea tests one number. To test 91, try primes whose square is at most 91: 2, 3, 5, 7. Indeed $91 = 7 \\times 13$, so it is composite. To test 97, try 2, 3, 5, 7: none divides it, and $11 \\times 11 = 121$ is already bigger than 97, so 97 is prime.\n\nCommon mistake: thinking every odd number is prime. 9, 15, 21, 51 and 91 are all odd and composite. Always test small primes.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these numbers is prime?",
+     "choices": [
+      "51",
+      "87",
+      "91",
+      "89"
+     ],
+     "answer": 3,
+     "explain": "$51 = 3 \\times 17$, $87 = 3 \\times 29$, $91 = 7 \\times 13$. For 89, none of 2, 3, 5, 7 divides it, and $11 \\times 11 = 121 > 89$, so 89 is prime."
+    },
+    {
+     "type": "check",
+     "q": "How many prime numbers are there between 20 and 40?",
+     "answer": "4",
+     "hint": "List the odd numbers from 21 to 39 and test 3 and 5 (and 7).",
+     "explain": "They are 23, 29, 31 and 37: four primes."
+    },
+    {
+     "type": "reveal",
+     "title": "Test a number",
+     "prompt": "Is 143 prime?",
+     "steps": [
+      "Find the primes whose square is at most 143: 2, 3, 5, 7, 11 (since $11 \\times 11 = 121$ and $13 \\times 13 = 169$).",
+      "143 is odd, its digit sum 8 is not a multiple of 3, and it does not end in 0 or 5.",
+      "$143 \\div 7$ is 20 remainder 3, so 7 fails.",
+      "$143 \\div 11 = 13$ exactly, so $143 = 11 \\times 13$.",
+      "143 is composite."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Prime factorisation",
+   "body": "Every whole number greater than 1 can be written as a product of primes, and there is only one way to do it (apart from the order). This is called the Fundamental Theorem of Arithmetic. It is why 1 is not called prime: if it were, we could add as many 1s as we liked and the brick list would not be unique.\n\nTo find the prime factorisation, use a factor tree. Split the number into any two factors, then keep splitting until every branch ends in a prime. For 72:\n\n$$72 = 8 \\times 9 = (2 \\times 2 \\times 2) \\times (3 \\times 3)$$\n\nWriting repeated factors with exponents gives\n\n$$72 = 2^{3} \\times 3^{2}$$\n\nIf you had started $72 = 6 \\times 12$ instead, the tree would look different but would end with the same bricks: three 2s and two 3s. Try it!\n\nAnother method is repeated division: divide by the smallest prime that works, again and again. $360 \\div 2 = 180$, $180 \\div 2 = 90$, $90 \\div 2 = 45$, $45 \\div 3 = 15$, $15 \\div 3 = 5$, $5 \\div 5 = 1$. The primes used are three 2s, two 3s and one 5, so\n\n$$360 = 2^{3} \\times 3^{2} \\times 5$$\n\nWhy is this useful? The brick list tells you everything about divisibility. A number divides 360 exactly when its own bricks are inside 360's bricks. For instance 12 = $2^{2} \\times 3$ fits inside, so 12 divides 360. But 16 = $2^{4}$ needs four 2s and 360 only has three, so 16 does not divide 360.\n\nCommon mistake: stopping too early, such as writing $72 = 8 \\times 9$ and calling that the prime factorisation. 8 and 9 are not prime. Keep going until every factor is prime.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write 60 as a product of primes. How many 2s appear in it (what is the exponent of 2)?",
+     "answer": "2",
+     "hint": "Split 60 into 6 and 10, then split each.",
+     "explain": "$60 = 6 \\times 10 = (2 \\times 3) \\times (2 \\times 5) = 2^{2} \\times 3 \\times 5$. There are two 2s, so the exponent of 2 is 2."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number does NOT divide $2^{3} \\times 3^{2} \\times 5$ (which is 360)?",
+     "choices": [
+      "18",
+      "40",
+      "45",
+      "27"
+     ],
+     "answer": 3,
+     "explain": "$27 = 3^{3}$ needs three 3s, but 360 has only two. The others fit: $18 = 2 \\times 3^{2}$, $40 = 2^{3} \\times 5$, $45 = 3^{2} \\times 5$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting factors",
+   "body": "How many factors does 72 have? You could list them, but there is a neat shortcut using the prime factorisation $72 = 2^{3} \\times 3^{2}$.\n\nEvery factor of 72 is built from some of its bricks. It can use zero, one, two or three of the 2s (that is 4 choices: $2^{0}, 2^{1}, 2^{2}, 2^{3}$) and zero, one or two of the 3s (3 choices). Each choice of 2s can go with each choice of 3s, so there are $4 \\times 3 = 12$ factors. Check by listing: 1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72. Twelve!\n\nThe rule: add 1 to each exponent, then multiply.\n\n$$\\text{if } n = p^{a} \\times q^{b} \\times r^{c}, \\text{ then } n \\text{ has } (a+1)(b+1)(c+1) \\text{ factors}$$\n\nWhy \"plus 1\"? Because using zero copies of a prime is a choice too: it gives a factor with none of that prime (remember $2^{0} = 1$ from MPA02).\n\nExamples: $100 = 2^{2} \\times 5^{2}$ has $3 \\times 3 = 9$ factors. $360 = 2^{3} \\times 3^{2} \\times 5^{1}$ has $4 \\times 3 \\times 2 = 24$ factors. A prime $p = p^{1}$ has $1 + 1 = 2$ factors, as it should.\n\nA lovely fact follows. A number has an odd number of factors exactly when every exponent is even, which means the number is a perfect square (like $36 = 2^{2} \\times 3^{2}$, with $3 \\times 3 = 9$ factors). This matches what we saw with factor pairs: in a square, one factor pairs with itself.\n\nCommon mistake: multiplying the exponents themselves. For $72 = 2^{3} \\times 3^{2}$ the answer is $(3+1)(2+1) = 12$, not $3 \\times 2 = 6$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many factors does $2^{4} \\times 3$ (which is 48) have?",
+     "answer": "10",
+     "hint": "Add 1 to each exponent: $3$ has exponent 1.",
+     "explain": "$(4+1)(1+1) = 5 \\times 2 = 10$. Listing confirms: 1, 2, 3, 4, 6, 8, 12, 16, 24, 48."
+    },
+    {
+     "type": "reveal",
+     "title": "Count the factors of 504",
+     "prompt": "How many factors does 504 have?",
+     "steps": [
+      "Factorise: $504 = 2 \\times 252 = 2 \\times 2 \\times 126 = 2 \\times 2 \\times 2 \\times 63$.",
+      "$63 = 3 \\times 3 \\times 7$, so $504 = 2^{3} \\times 3^{2} \\times 7$.",
+      "Add 1 to each exponent: $4$, $3$ and $2$.",
+      "Multiply: $4 \\times 3 \\times 2 = 24$ factors."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Greatest common factor and least common multiple",
+   "body": "Two questions come up again and again.\n\nThe greatest common factor (GCF) of two numbers is the biggest number that divides both. Picture cutting two ribbons, 12 cm and 18 cm long, into equal pieces as long as possible with nothing wasted. The piece length must divide both 12 and 18. Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18. The common ones are 1, 2, 3, 6, so the GCF is 6.\n\nThe least common multiple (LCM) is the smallest positive number that both divide. Picture two buses leaving a station together, one every 12 minutes and one every 18 minutes. When do they next leave together? Multiples of 12: 12, 24, 36, 48... Multiples of 18: 18, 36... The first common one is 36, so the LCM is 36 minutes.\n\nFor bigger numbers, use prime factorisations. Take $84 = 2^{2} \\times 3 \\times 7$ and $120 = 2^{3} \\times 3 \\times 5$.\n\n- GCF: take each prime both share, with the smaller exponent: $2^{2} \\times 3 = 12$.\n- LCM: take every prime that appears, with the bigger exponent: $2^{3} \\times 3 \\times 5 \\times 7 = 840$.\n\nWhy? A common factor can only use bricks that both numbers have, so it is limited by the smaller supply. A common multiple must contain all the bricks of each number, so it needs the larger supply.\n\nA handy check: for two numbers, GCF times LCM equals the product of the numbers. Here $12 \\times 840 = 10{,}080 = 84 \\times 120$.\n\nWhich one does a word problem want? \"Biggest equal pieces, groups or tiles\" points to the GCF (splitting into parts). \"When do things happen together again\" points to the LCM (repeating cycles).\n\nCommon mistake: mixing them up. A quick sense check: the GCF is never bigger than the smaller number, and the LCM is never smaller than the bigger number.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the LCM of 4, 6 and 10?",
+     "answer": "60",
+     "hint": "Use the biggest power of each prime: $4 = 2^{2}$, $6 = 2 \\times 3$, $10 = 2 \\times 5$.",
+     "explain": "$2^{2} \\times 3 \\times 5 = 60$."
+    },
+    {
+     "type": "mcq",
+     "q": "A floor is 48 cm by 36 cm. You want to cover it with equal square tiles, as large as possible, with no cutting. Which tool do you need, and what is the tile side?",
+     "choices": [
+      "LCM, 144 cm",
+      "GCF, 12 cm",
+      "GCF, 6 cm",
+      "LCM, 12 cm"
+     ],
+     "answer": 1,
+     "explain": "The tile side must divide both 48 and 36, and be as large as possible: that is the GCF. $48 = 2^{4} \\times 3$ and $36 = 2^{2} \\times 3^{2}$, so the GCF is $2^{2} \\times 3 = 12$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Number theory questions appear in every AMC 8. Here are the patterns that come up most at this level.\n\nSmallest number divisible by many numbers. The smallest number divisible by every whole number from 1 to 10 is their LCM. Take the largest power of each prime up to 10: $2^{3}$ (from 8), $3^{2}$ (from 9), 5 and 7. So it is $8 \\times 9 \\times 5 \\times 7 = 2{,}520$.\n\nCounting multiples. How many multiples of 7 are there from 1 to 100? Divide: $100 \\div 7$ is 14 remainder 2, so there are 14 (they are $7, 14, \\dots, 98$).\n\nRemainder puzzles. \"A number leaves remainder 1 when divided by 3, 4 and 5.\" Then the number minus 1 is divisible by all three, so it is a multiple of the LCM, which is 60. The smallest such number bigger than 1 is 61.\n\nExactly three factors. Since the factor count is $(a+1)(b+1)\\dots$ and 3 is prime, only one prime can appear, with exponent 2. So numbers with exactly three factors are squares of primes: 4, 9, 25, 49, ...\n\nThe only even prime. If two primes add to an odd number, one of them must be 2 (two odd numbers always add to an even number). So if two primes add to 25, they are 2 and 23.\n\nGCF times LCM. If two numbers multiply to 216 and their GCF is 6, their LCM is $216 \\div 6 = 36$.\n\nDifficulty guide: listing factors and divisibility tests are early AMC 8 questions; GCF/LCM word problems are mid-level; factor counting, remainder puzzles and the parity trick with 2 appear in the later questions. The winning habit: when stuck, write the prime factorisation.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A remainder puzzle",
+     "prompt": "What is the smallest whole number greater than 1 that leaves remainder 1 when divided by 2, 3, 4, 5 and 6?",
+     "steps": [
+      "If $n$ leaves remainder 1 each time, then $n - 1$ is divisible by 2, 3, 4, 5 and 6.",
+      "The smallest positive such $n - 1$ is the LCM of 2, 3, 4, 5, 6: $2^{2} \\times 3 \\times 5 = 60$.",
+      "So $n - 1 = 60$ and $n = 61$.",
+      "Check: 61 is 1 more than 60, a multiple of each of 2, 3, 4, 5, 6."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Two primes add up to 45. What is the larger prime?",
+     "answer": "43",
+     "hint": "An odd total needs one even prime.",
+     "explain": "One prime must be 2 (otherwise two odd primes would make an even sum). The other is 45 - 2 = 43, which is prime."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling 1 a prime number; it has only one factor, so it is neither prime nor composite.",
+  "Assuming every odd number is prime, for example 91, which is 7 times 13.",
+  "Using the digit-sum test for divisibility by 4 or 8; it only works for 3 and 9.",
+  "Stopping a factor tree before every branch is prime.",
+  "Counting factors by multiplying exponents instead of (exponent + 1)s: $2^{3} \\times 3^{2}$ has 12 factors, not 6.",
+  "Mixing up GCF (biggest equal pieces) and LCM (when things line up again)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List all the factors of 30.",
+   "solution": "Factor pairs: 1 and 30, 2 and 15, 3 and 10, 5 and 6. The factors are 1, 2, 3, 5, 6, 10, 15, 30.",
+   "steps": [
+    "Start with $1 \\times 30$.",
+    "Try 2: $2 \\times 15$. Try 3: $3 \\times 10$. 4 fails.",
+    "Try 5: $5 \\times 6$. The next number, 6, is already in a pair, so stop.",
+    "Factors: 1, 2, 3, 5, 6, 10, 15, 30."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Is 2,345 divisible by 3? By 5?",
+   "solution": "Digit sum 2 + 3 + 4 + 5 = 14 is not a multiple of 3, so no. It ends in 5, so it is divisible by 5.",
+   "steps": [
+    "Test for 3: add the digits.",
+    "2 + 3 + 4 + 5 = 14, which is not a multiple of 3.",
+    "Test for 5: the last digit is 5, so yes."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Is 57 prime?",
+   "solution": "$57 = 3 \\times 19$, so it is composite.",
+   "steps": [
+    "Try 2: 57 is odd.",
+    "Try 3: digit sum 5 + 7 = 12 is a multiple of 3.",
+    "$57 \\div 3 = 19$, so $57 = 3 \\times 19$: composite."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the prime factorisation of 180.",
+   "solution": "$180 = 2^{2} \\times 3^{2} \\times 5$.",
+   "steps": [
+    "$180 = 18 \\times 10$.",
+    "$18 = 2 \\times 3 \\times 3$ and $10 = 2 \\times 5$.",
+    "Collect: two 2s, two 3s, one 5.",
+    "$180 = 2^{2} \\times 3^{2} \\times 5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the GCF and LCM of 12 and 18.",
+   "solution": "GCF 6, LCM 36.",
+   "steps": [
+    "$12 = 2^{2} \\times 3$ and $18 = 2 \\times 3^{2}$.",
+    "GCF: smaller powers of shared primes, $2 \\times 3 = 6$.",
+    "LCM: bigger powers of all primes, $2^{2} \\times 3^{2} = 36$.",
+    "Check: $6 \\times 36 = 216 = 12 \\times 18$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many factors does 100 have?",
+   "solution": "$100 = 2^{2} \\times 5^{2}$, so it has $3 \\times 3 = 9$ factors.",
+   "steps": [
+    "Factorise: $100 = 4 \\times 25 = 2^{2} \\times 5^{2}$.",
+    "Add 1 to each exponent: 3 and 3.",
+    "Multiply: $3 \\times 3 = 9$.",
+    "List to check: 1, 2, 4, 5, 10, 20, 25, 50, 100."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Two lighthouses flash together at midnight. One flashes every 15 seconds and the other every 20 seconds. After how many seconds do they next flash together?",
+   "solution": "They flash together at the LCM of 15 and 20, which is 60 seconds.",
+   "steps": [
+    "Repeating cycles lining up: this is an LCM question.",
+    "$15 = 3 \\times 5$ and $20 = 2^{2} \\times 5$.",
+    "LCM $= 2^{2} \\times 3 \\times 5 = 60$.",
+    "They flash together again after 60 seconds."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the GCF and LCM of 84 and 120.",
+   "solution": "GCF 12, LCM 840.",
+   "steps": [
+    "$84 = 2^{2} \\times 3 \\times 7$.",
+    "$120 = 2^{3} \\times 3 \\times 5$.",
+    "GCF: $2^{2} \\times 3 = 12$.",
+    "LCM: $2^{3} \\times 3 \\times 5 \\times 7 = 840$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many three-digit numbers are multiples of 6?",
+   "solution": "There are 150.",
+   "steps": [
+    "Multiples of 6 up to 999: $999 \\div 6$ is 166 remainder 3, so 166 of them.",
+    "Multiples of 6 up to 99: $99 \\div 6$ is 16 remainder 3, so 16 of them.",
+    "These 16 are not three-digit, so subtract.",
+    "$166 - 16 = 150$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "What is the smallest positive whole number divisible by every whole number from 1 to 10?",
+   "solution": "The LCM of 1 to 10 is $2^{3} \\times 3^{2} \\times 5 \\times 7 = 2{,}520$.",
+   "steps": [
+    "We need the LCM of 1, 2, ..., 10.",
+    "Largest powers of each prime up to 10: $2^{3} = 8$, $3^{2} = 9$, $5$, $7$.",
+    "Multiply: $8 \\times 9 = 72$, $72 \\times 5 = 360$, $360 \\times 7 = 2{,}520$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many whole numbers from 1 to 100 have an odd number of factors?",
+   "solution": "Exactly the perfect squares, of which there are 10.",
+   "steps": [
+    "Factors come in pairs, except when a factor pairs with itself.",
+    "That happens only for perfect squares, like $36 = 6 \\times 6$.",
+    "The squares from 1 to 100 are $1, 4, 9, \\dots, 100$, which are $1^{2}$ up to $10^{2}$.",
+    "So there are 10 such numbers."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List all the factors of 20.",
+   "a": "1, 2, 4, 5, 10, 20 (pairs 1 and 20, 2 and 10, 4 and 5)."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write the first five multiples of 9.",
+   "a": "9, 18, 27, 36, 45."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which of these are prime: 21, 23, 25, 27, 29?",
+   "a": "23 and 29 are prime. 21 is 3 times 7, 25 is 5 times 5, 27 is 3 times 9.",
+   "hint": "Test each with 2, 3 and 5."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is 7,416 divisible by 4? By 9?",
+   "a": "Last two digits 16 are divisible by 4, so yes. Digit sum 7 + 4 + 1 + 6 = 18 is a multiple of 9, so yes."
+  },
+  {
+   "level": "Core",
+   "q": "Find the prime factorisation of 96.",
+   "a": "$96 = 2^{5} \\times 3$ (divide by 2 five times: 48, 24, 12, 6, 3).",
+   "hint": "Keep halving while you can."
+  },
+  {
+   "level": "Core",
+   "q": "Find the GCF of 45 and 75.",
+   "a": "$45 = 3^{2} \\times 5$ and $75 = 3 \\times 5^{2}$, so the GCF is $3 \\times 5 = 15$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the LCM of 15 and 20.",
+   "a": "$15 = 3 \\times 5$, $20 = 2^{2} \\times 5$; LCM $= 2^{2} \\times 3 \\times 5 = 60$."
+  },
+  {
+   "level": "Core",
+   "q": "How many factors does $2^{2} \\times 3 \\times 5$ (which is 60) have?",
+   "a": "$(2+1)(1+1)(1+1) = 12$ factors.",
+   "hint": "Add 1 to each exponent, then multiply."
+  },
+  {
+   "level": "Advanced",
+   "q": "Pencils come in packs of 8 and erasers in packs of 6. What is the smallest number of each you can buy to have equal numbers of pencils and erasers?",
+   "a": "You need the LCM of 8 and 6, which is 24: buy 3 packs of pencils and 4 packs of erasers, giving 24 of each.",
+   "hint": "Equal totals means a common multiple."
+  },
+  {
+   "level": "Advanced",
+   "q": "A gardener has 56 tulips and 98 roses. She wants identical bunches using all the flowers, with as many bunches as possible. How many bunches, and what is in each?",
+   "a": "The number of bunches is the GCF of 56 and 98: $56 = 2^{3} \\times 7$, $98 = 2 \\times 7^{2}$, GCF $= 14$. Each bunch has 4 tulips and 7 roses."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many factors does 360 have?",
+   "a": "$360 = 2^{3} \\times 3^{2} \\times 5$, so $(3+1)(2+1)(1+1) = 24$ factors."
+  },
+  {
+   "level": "Olympiad",
+   "q": "List all whole numbers below 50 that have exactly three factors.",
+   "a": "Exactly three factors means the square of a prime: $4, 9, 25, 49$.",
+   "hint": "What must the prime factorisation look like if the factor count is 3?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Two numbers have product 216 and greatest common factor 6. What is their least common multiple?",
+   "a": "GCF times LCM equals the product, so the LCM is $216 \\div 6 = 36$ (for example, the numbers 12 and 18)."
+  },
+  {
+   "level": "Olympiad",
+   "q": "What is the smallest whole number bigger than 1 that leaves remainder 1 when divided by 3, by 4 and by 5?",
+   "a": "$n - 1$ must be a multiple of the LCM of 3, 4, 5, which is 60, so $n = 61$.",
+   "hint": "Look at the number one less."
+  }
+ ]
+}
