@@ -30,7 +30,9 @@ for (const c of index.competitions) {
     if (!p.scoring || !["per_item", "rubric"].includes(p.scoring.mode)) errors.push(`${where}: bad scoring`);
     const nums = p.problems.map(x => x.n);
     nums.forEach((n, i) => { if (n !== i + 1) errors.push(`${where}: problem numbers must run 1..N`); });
-    if (c.format.problems && p.problems.length !== c.format.problems) errors.push(`${where}: ${p.problems.length} problems, real format has ${c.format.problems}`);
+    if (p.sitting != null && !(Number.isInteger(p.sitting) && p.sitting >= 1 && p.sitting <= (c.format.sittings || 1))) errors.push(`${where}: bad sitting`);
+    const expected = p.sitting != null && c.format.problems ? c.format.problems / c.format.sittings : c.format.problems;
+    if (expected && p.problems.length !== expected) errors.push(`${where}: ${p.problems.length} problems, real format has ${expected}`);
     const ss = p.sessions && p.sessions.length ? p.sessions : [{ minutes: p.minutes, problems: nums }];
     const covered = ss.flatMap(s => s.problems).sort((a, b) => a - b);
     if (covered.join() !== nums.join()) errors.push(`${where}: sessions must cover every problem once`);

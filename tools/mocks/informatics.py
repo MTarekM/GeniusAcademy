@@ -32,9 +32,11 @@ def weights(total, k):
     base = total // k
     return [base] * (k - 1) + [total - base * (k - 1)]
 
-def output(n, label, topic, statement, tests, total, idea, steps, check, trap, code):
-    """tests: list of (input_text, answer, note). code: list of (lang, src)."""
-    pts = weights(total, len(tests))
+def output(n, label, topic, statement, tests, total, idea, steps, check, trap, code, points=None):
+    """tests: list of (input_text, answer, note). code: list of (lang, src).
+    points: optional list of points per test (IOI subtasks); by default the total is split evenly."""
+    pts = points or weights(total, len(tests))
+    assert len(pts) == len(tests) and sum(pts) == total
     return {"n": n, "label": label, "type": "output", "topic": topic, "statement": statement, "points": total,
             "tests": [{"input": i, "answer": str(a), "points": p, **({"note": note} if note else {})} for (i, a, note), p in zip(tests, pts)],
             "solution": {"idea": idea, "steps": steps, "code": [{"lang": l, "src": s.strip("\n") + "\n"} for l, s in code], "check": check, "trap": trap}}
