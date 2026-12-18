@@ -1,0 +1,411 @@
+{
+ "unit": "MPU03",
+ "title": "Geometry and trigonometry for Putnam",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Find areas of triangles and polygons with the determinant and shoelace formulas, and volumes of tetrahedra with a $3 \\times 3$ determinant",
+  "Use $K = \\frac{1}{2}ab\\sin C$, Heron's formula, $R = \\frac{abc}{4K}$ and $r = \\frac{K}{s}$ together",
+  "Use $\\cos 3\\theta = 4\\cos^{3}\\theta - 3\\cos\\theta$ and $\\tan(\\alpha + \\beta) = \\frac{\\tan\\alpha + \\tan\\beta}{1 - \\tan\\alpha\\tan\\beta}$ to evaluate trigonometric products and sums",
+  "Solve shortest-path and largest-area problems with reflections and concavity",
+  "Compute areas and volumes with integrals and Pappus's theorem",
+  "Apply Pick's theorem $A = I + \\frac{B}{2} - 1$ and the gcd rule for boundary points"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: coordinates in the plane, basic trigonometry ($\\sin$, $\\cos$, $\\tan$ in radians and degrees), the formulas $\\sin^{2}\\theta + \\cos^{2}\\theta = 1$ and the double-angle formulas, a little integration ($\\int x^{n}\\,dx$), and comfort with algebraic manipulation from the earlier Putnam units.\n\nWhy a geometry unit for the Putnam? The Putnam rarely asks for the clever synthetic arguments of olympiad geometry (cyclic quadrilaterals, radical axes and so on). Instead, its geometry problems almost always yield to a small set of robust tools: put things in coordinates, use vectors and determinants, turn angles into trigonometric algebra, and when something must be maximised, use calculus or a convexity inequality. The winning habit is to look for the tool that turns the picture into a calculation you are sure of.\n\nQuick recap of three facts we will use constantly. The distance between $(x_{1}, y_{1})$ and $(x_{2}, y_{2})$ is $\\sqrt{(x_{2} - x_{1})^{2} + (y_{2} - y_{1})^{2}}$. The area of a triangle is half of base times height. And in any triangle the angles add to $\\pi$ radians, which is $180^{\\circ}$.\n\nHow the unit runs: first coordinates and vectors (section 2), then the triangle toolkit (section 3), trigonometry as algebra (section 4), extremal problems (section 5), areas and volumes by integration (section 6), lattice points (section 7), and finally a contest corner. Each idea comes with a small numeric illustration and a common slip to avoid.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the distance between $(1, 2)$ and $(4, 6)$?",
+     "answer": "5",
+     "hint": "The legs are $3$ and $4$.",
+     "explain": "$\\sqrt{3^{2} + 4^{2}} = \\sqrt{25} = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Coordinates, vectors and determinants",
+   "body": "The single most useful formula in contest geometry is the determinant formula for area. If a triangle has one vertex at the origin and the other two at $(a, b)$ and $(c, d)$, then\n\n$$\\text{Area} = \\frac{1}{2}\\left|ad - bc\\right|.$$\n\nWhy it works: the parallelogram spanned by the vectors $(a, b)$ and $(c, d)$ has area $|ad - bc|$ (the absolute value of the $2 \\times 2$ determinant), and the triangle is half of it. If no vertex is at the origin, first subtract one vertex from the other two. The sign of $ad - bc$ tells you the orientation: positive means the turn from the first vector to the second is anticlockwise.\n\nFor a polygon with vertices $(x_{1}, y_{1}), \\dots, (x_{n}, y_{n})$ listed in order around the boundary, the shoelace formula adds up triangles from the origin:\n\n$$\\text{Area} = \\frac{1}{2}\\left|\\sum_{i=1}^{n} (x_{i}y_{i+1} - x_{i+1}y_{i})\\right|, \\quad (x_{n+1}, y_{n+1}) = (x_{1}, y_{1}).$$\n\nIllustration: for $(0, 0), (4, 0), (5, 3), (1, 4)$ the terms are $0$, $12$, $17$, $0$, so the area is $\\frac{29}{2}$.\n\nThe dot product $u \\cdot v = |u||v|\\cos\\theta$ measures angles: $u \\cdot v = 0$ exactly when the vectors are perpendicular. The distance from $(x_{0}, y_{0})$ to the line $ax + by + c = 0$ is $\\frac{|ax_{0} + by_{0} + c|}{\\sqrt{a^{2} + b^{2}}}$; for example $(1, 2)$ is at distance $\\frac{|3 + 8 - 1|}{5} = 2$ from $3x + 4y - 1 = 0$.\n\nIn three dimensions the same idea gives volumes: a tetrahedron with one vertex at the origin and the others at the vectors $u, v, w$ has volume $\\frac{1}{6}\\left|\\det(u, v, w)\\right|$.\n\nCommon slip: in the shoelace formula the vertices must be listed in order around the polygon. Listing them in a crossing order gives a wrong answer.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the triangle with vertices $(0, 0)$, $(5, 1)$, $(2, 4)$.",
+     "answer": "9",
+     "hint": "Compute $\\frac{1}{2}|ad - bc|$ with $(a, b) = (5, 1)$ and $(c, d) = (2, 4)$.",
+     "explain": "$ad - bc = 5 \\cdot 4 - 1 \\cdot 2 = 18$, so the area is $9$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which pair of vectors is perpendicular?",
+     "choices": [
+      "$(1, 2)$ and $(2, 1)$",
+      "$(1, 2)$ and $(2, -1)$",
+      "$(1, 2)$ and $(-1, -2)$",
+      "$(1, 2)$ and $(1, 1)$"
+     ],
+     "answer": 1,
+     "explain": "The dot product of $(1, 2)$ and $(2, -1)$ is $2 - 2 = 0$. The other dot products are $4$, $-5$ and $3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The triangle toolkit",
+   "body": "Many Putnam geometry problems reduce to one triangle, and a handful of formulas then do everything. Write $a, b, c$ for the sides opposite angles $A, B, C$, $K$ for the area, $s = \\frac{a + b + c}{2}$ for the semiperimeter, $R$ for the circumradius and $r$ for the inradius.\n\n$$K = \\frac{1}{2}ab\\sin C, \\qquad \\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R, \\qquad c^{2} = a^{2} + b^{2} - 2ab\\cos C.$$\n\nHeron's formula gives the area from the sides alone:\n\n$$K = \\sqrt{s(s - a)(s - b)(s - c)}.$$\n\nTwo more follow at once. From $K = \\frac{1}{2}ab\\sin C$ and $\\sin C = \\frac{c}{2R}$ we get $R = \\frac{abc}{4K}$. Cutting the triangle into three pieces from the incentre, each of height $r$, gives $K = \\frac{1}{2}r(a + b + c) = rs$, so $r = \\frac{K}{s}$.\n\nIllustration, the famous $13$-$14$-$15$ triangle: $s = 21$, so $K = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = \\sqrt{7056} = 84$. Then $R = \\frac{13 \\cdot 14 \\cdot 15}{4 \\cdot 84} = \\frac{65}{8}$ and $r = \\frac{84}{21} = 4$.\n\nWhy these matter on the Putnam: they let you pass freely between sides, angles, area and the two special circles, so a condition stated in one language can be checked in another. A classic inequality, Euler's $R \\ge 2r$, and the identity $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$ live here too.\n\nHow to remember: law of sines links each side with its opposite angle; law of cosines is Pythagoras with a correction term $-2ab\\cos C$, which vanishes when $C$ is a right angle. Common slip: in $c^{2} = a^{2} + b^{2} - 2ab\\cos C$ the angle must be the one between sides $a$ and $b$, that is, opposite $c$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A triangle has sides $5$, $5$, $6$. Find its circumradius $R$ as a fraction.",
+     "answer": "25/8",
+     "hint": "First find $K$ with Heron or with the height to the base $6$.",
+     "explain": "The height to the base $6$ is $4$, so $K = 12$. Then $R = \\frac{5 \\cdot 5 \\cdot 6}{4 \\cdot 12} = \\frac{150}{48} = \\frac{25}{8}$.",
+     "accept": [
+      "3.125"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Inradius of the 13-14-15 triangle",
+     "prompt": "Find $r$ for the triangle with sides $13, 14, 15$ without Heron's formula.",
+     "steps": [
+      "Put the side $14$ on the $x$-axis from $(0, 0)$ to $(14, 0)$; the third vertex $(x, y)$ has $x^{2} + y^{2} = 169$ and $(x - 14)^{2} + y^{2} = 225$.",
+      "Subtracting: $-28x + 196 = 56$, so $x = 5$ and $y = 12$.",
+      "The height is $12$, so $K = \\frac{1}{2} \\cdot 14 \\cdot 12 = 84$.",
+      "$s = 21$, so $r = \\frac{84}{21} = 4$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Trigonometry as algebra",
+   "body": "On the Putnam, trigonometric identities are tools for algebra, not facts to memorise for their own sake. Three identities do most of the work.\n\nTriple angle. From $\\cos 3\\theta = \\cos(2\\theta + \\theta)$ and the double-angle formulas,\n\n$$\\cos 3\\theta = 4\\cos^{3}\\theta - 3\\cos\\theta.$$\n\nSo the cubic $4x^{3} - 3x = t$ (with $|t| \\le 1$) is solved by $x = \\cos\\theta$ where $\\cos 3\\theta = t$. For $t = \\frac{1}{2}$ the three roots are $\\cos 20^{\\circ}$, $\\cos 140^{\\circ}$ and $\\cos 260^{\\circ}$. This substitution solves cubics that look hopeless.\n\nProducts by doubling. Multiply $P = \\cos 20^{\\circ}\\cos 40^{\\circ}\\cos 80^{\\circ}$ by $\\sin 20^{\\circ}$ and use $2\\sin x\\cos x = \\sin 2x$ three times:\n\n$$8\\sin 20^{\\circ}\\, P = \\sin 160^{\\circ} = \\sin 20^{\\circ}, \\quad \\text{so } P = \\frac{1}{8}.$$\n\nTangent addition.\n\n$$\\tan(\\alpha + \\beta) = \\frac{\\tan\\alpha + \\tan\\beta}{1 - \\tan\\alpha\\tan\\beta}.$$\n\nWith $\\tan\\alpha = \\frac{1}{2}$ and $\\tan\\beta = \\frac{1}{3}$ the right side is $\\frac{5/6}{5/6} = 1$, so $\\arctan\\frac{1}{2} + \\arctan\\frac{1}{3} = \\frac{\\pi}{4}$. This is the engine behind telescoping sums of arctangents: $\\arctan(k+1) - \\arctan k = \\arctan\\frac{1}{1 + k(k+1)}$.\n\nWhy substitution works: when an expression contains $\\sqrt{1 - x^{2}}$ try $x = \\cos\\theta$ or $\\sin\\theta$; when it contains $1 + x^{2}$ or $\\frac{x + y}{1 - xy}$ try $x = \\tan\\theta$. The identity $1 + \\tan^{2}\\theta = \\sec^{2}\\theta$ removes the square root.\n\nCommon slip: arctangent values lie in $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$, so $\\arctan a + \\arctan b$ equals $\\arctan\\frac{a + b}{1 - ab}$ only when $ab < 1$; otherwise add or subtract $\\pi$. For example $\\arctan 2 + \\arctan 3 = \\frac{3\\pi}{4}$, not $\\arctan(-1) = -\\frac{\\pi}{4}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these equals $\\cos 3\\theta$ for every $\\theta$?",
+     "choices": [
+      "$3\\cos\\theta - 4\\cos^{3}\\theta$",
+      "$4\\cos^{3}\\theta - 3\\cos\\theta$",
+      "$3\\cos^{2}\\theta - 1$",
+      "$\\cos^{3}\\theta$"
+     ],
+     "answer": 1,
+     "explain": "Expanding $\\cos(2\\theta + \\theta)$ gives $4\\cos^{3}\\theta - 3\\cos\\theta$. Check at $\\theta = 0$: $4 - 3 = 1 = \\cos 0$; the first choice gives $-1$."
+    },
+    {
+     "type": "check",
+     "q": "Find the exact value of $\\cos\\frac{\\pi}{7}\\cos\\frac{2\\pi}{7}\\cos\\frac{4\\pi}{7}$ as a fraction.",
+     "answer": "-1/8",
+     "hint": "Multiply by $\\sin\\frac{\\pi}{7}$ and double three times.",
+     "explain": "$8\\sin\\frac{\\pi}{7} \\cdot P = \\sin\\frac{8\\pi}{7} = -\\sin\\frac{\\pi}{7}$, so $P = -\\frac{1}{8}$.",
+     "accept": [
+      "-0.125"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Extremal geometry: reflections, concavity and calculus",
+   "body": "Many problems ask for the shortest path or the largest area. Three tools cover most of them.\n\nReflection. To find the shortest path from $A$ to $B$ that touches a line, reflect $B$ in the line to $B'$. Any path $A \\to P \\to B$ with $P$ on the line has the same length as $A \\to P \\to B'$, and the straight segment $AB'$ is shortest. Illustration: from $A = (0, 3)$ to $B = (6, 5)$ touching the $x$-axis, reflect to $B' = (6, -5)$; the shortest length is $\\sqrt{36 + 64} = 10$.\n\nConcavity (Jensen). The function $\\sin$ is concave on $[0, \\pi]$, so for angles of a triangle\n\n$$\\sin A + \\sin B + \\sin C \\le 3\\sin\\frac{A + B + C}{3} = \\frac{3\\sqrt{3}}{2},$$\n\nwith equality for the equilateral triangle. Since a triangle inscribed in a circle of radius $R$ has area $K = 2R^{2}\\sin A\\sin B\\sin C$, the AM-GM inequality and this bound show the equilateral triangle has the largest area, $\\frac{3\\sqrt{3}}{4}R^{2}$.\n\nCalculus. When a shape depends on one parameter, write the quantity as a function and differentiate. A rectangle inscribed in the ellipse $\\frac{x^{2}}{a^{2}} + \\frac{y^{2}}{b^{2}} = 1$ with corner $(a\\cos t, b\\sin t)$ has area $4ab\\cos t\\sin t = 2ab\\sin 2t$, largest at $t = \\frac{\\pi}{4}$, giving $2ab$.\n\nHow to choose: a path that must touch lines or walls suggests reflection; a symmetric function of triangle angles suggests Jensen or AM-GM; one free parameter suggests calculus. Common slip: using Jensen on an interval where the function is not concave. For example $\\cos$ is concave only on $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$, so for an obtuse triangle you need a different argument.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the shortest length of a path from $(0, 3)$ to $(6, 5)$ that touches the $x$-axis.",
+     "answer": "10",
+     "hint": "Reflect $(6, 5)$ in the $x$-axis.",
+     "explain": "The reflected point is $(6, -5)$ and $\\sqrt{6^{2} + 8^{2}} = 10$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the largest possible area of a triangle inscribed in a circle of radius $1$?",
+     "choices": [
+      "$\\frac{1}{2}$",
+      "$1$",
+      "$\\frac{3\\sqrt{3}}{4}$",
+      "$\\frac{\\pi}{2}$"
+     ],
+     "answer": 2,
+     "explain": "The equilateral triangle wins, with area $\\frac{3\\sqrt{3}}{4} \\approx 1.299$. The choice $\\frac{\\pi}{2} \\approx 1.571$ is half the disc and is too big for a triangle."
+    }
+   ]
+  },
+  {
+   "heading": "6. Areas and volumes by integration",
+   "body": "Putnam problems often hide a calculus computation inside a geometric description. Keep three methods ready.\n\nSlicing (Cavalieri). The volume of a solid is the integral of its cross-sectional areas: $V = \\int A(x)\\,dx$. Two solids with equal cross-sections at every height have equal volumes. Rotating $y = f(x)$ for $a \\le x \\le b$ about the $x$-axis gives discs of area $\\pi f(x)^{2}$, so\n\n$$V = \\pi\\int_{a}^{b} f(x)^{2}\\,dx.$$\n\nIllustration: rotating $y = \\sqrt{x}$ for $0 \\le x \\le 4$ gives $V = \\pi\\int_{0}^{4} x\\,dx = 8\\pi$.\n\nPappus's theorem. If a plane region of area $A$ is rotated about an axis in its plane that does not cut it, the volume is $A$ times the distance travelled by its centroid: $V = 2\\pi d A$. A disc of radius $r$ whose centre is at distance $R$ from the axis sweeps a torus of volume $2\\pi R \\cdot \\pi r^{2} = 2\\pi^{2}Rr^{2}$.\n\nAreas between curves, especially circles. Two unit circles whose centres are $1$ apart overlap in a lens. Each half of the lens is a circular segment cut by a chord that subtends $\\frac{2\\pi}{3}$ at the centre, with area $\\frac{1}{2}\\left(\\frac{2\\pi}{3} - \\sin\\frac{2\\pi}{3}\\right)$. So the lens has area\n\n$$\\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2} \\approx 1.228.$$\n\nWhy slicing is so strong: it reduces a three-dimensional question to a one-variable integral, and symmetry often makes the integral easy. Common slip: in the disc method, squaring the radius is easy to forget. The disc at $x$ has area $\\pi f(x)^{2}$, not $\\pi f(x)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the volume, as a multiple of $\\pi$, of the solid formed by rotating $y = \\sqrt{x}$, $0 \\le x \\le 4$, about the $x$-axis. Type the multiplier only.",
+     "answer": "8",
+     "hint": "$V = \\pi\\int_{0}^{4} (\\sqrt{x})^{2}\\,dx$.",
+     "explain": "$\\int_{0}^{4} x\\,dx = 8$, so $V = 8\\pi$."
+    },
+    {
+     "type": "reveal",
+     "title": "Volume of a torus by Pappus",
+     "prompt": "A disc of radius $1$ has its centre at distance $3$ from a line in its plane. Find the volume swept out when it is rotated about the line.",
+     "steps": [
+      "The disc has area $A = \\pi \\cdot 1^{2} = \\pi$.",
+      "Its centroid is the centre, at distance $d = 3$ from the axis.",
+      "The centroid travels $2\\pi \\cdot 3 = 6\\pi$.",
+      "Pappus: $V = 6\\pi \\cdot \\pi = 6\\pi^{2} \\approx 59.2$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Lattice points and Pick's theorem",
+   "body": "A lattice point is a point with integer coordinates. Lattice polygons, whose vertices are lattice points, are a favourite Putnam setting because they connect geometry with number theory.\n\nPoints on a segment. The segment from $(0, 0)$ to $(p, q)$ with integers $p, q$ contains exactly $\\gcd(p, q) + 1$ lattice points, counting both ends. The reason: the points on it are $\\frac{k}{g}(p, q)$ for $k = 0, 1, \\dots, g$ where $g = \\gcd(p, q)$, and no others, because $\\frac{p}{g}$ and $\\frac{q}{g}$ share no factor.\n\nPick's theorem. For a simple lattice polygon with $I$ lattice points strictly inside and $B$ on the boundary,\n\n$$A = I + \\frac{B}{2} - 1.$$\n\nIllustration: the triangle $(0, 0), (6, 0), (0, 4)$ has area $12$. Its boundary has $6 + 4 + \\gcd(6, 4) = 12$ points (each edge contributes its gcd), so $I = 12 - 6 + 1 = 7$. Direct counting of points with $x, y \\ge 1$ and $2x + 3y < 12$ also gives $7$.\n\nA famous consequence: no equilateral triangle has all three vertices at lattice points. By Pick (or by the determinant formula) a lattice triangle has area equal to half an integer, a rational number. But an equilateral triangle of side $s$ has area $\\frac{\\sqrt{3}}{4}s^{2}$, and $s^{2}$ is an integer when the vertices are lattice points, so the area is irrational. Contradiction.\n\nCommon slip: Pick's theorem needs a polygon without holes and with lattice vertices. It fails for a polygon with a vertex at $\\left(\\frac{1}{2}, 0\\right)$, and it fails in three dimensions (there are lattice tetrahedra with no other lattice points but large volume).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A lattice polygon has $B = 10$ boundary points and $I = 6$ interior points. What is its area?",
+     "answer": "10",
+     "hint": "Use $A = I + \\frac{B}{2} - 1$.",
+     "explain": "$A = 6 + 5 - 1 = 10$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many lattice points lie on the segment from $(0, 0)$ to $(12, 18)$, including both endpoints?",
+     "choices": [
+      "$6$",
+      "$7$",
+      "$13$",
+      "$19$"
+     ],
+     "answer": 1,
+     "explain": "$\\gcd(12, 18) = 6$, so there are $6 + 1 = 7$ points: $(0, 0), (2, 3), \\dots, (12, 18)$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where this shows up. Geometry on the Putnam usually appears as an A1, B1 or A2 level problem: a question about a polygon, a curve or a solid that becomes routine once you choose coordinates, plus perhaps one harder problem mixing geometry with analysis or number theory (lattice points, areas as integrals, extremal configurations).\n\nA working routine.\n\nFirst, choose coordinates that use the symmetry: put a centre at the origin, a side on an axis, or a vertex at $(0, 0)$. A good choice can shorten the algebra by half.\n\nSecond, translate every condition into equations: distances into sums of squares, angles into dot products or slopes, areas into determinants.\n\nThird, if the problem asks for a maximum or minimum, identify the free parameters. One parameter: calculus. Symmetric in triangle angles: Jensen or AM-GM. A path touching lines: reflection.\n\nFourth, check special cases: a degenerate triangle, the equilateral triangle, the square. They often reveal the answer before you prove it, and they catch algebra mistakes.\n\nDifficulty guide. Problems like the examples labelled Foundation and Core here are early-problem level on the Putnam (A1 or B1). The Advanced examples are typical of A2 or B2. The Olympiad ones, such as showing no lattice equilateral triangle exists or maximising the area of a quadrilateral with given sides, are at the level where the idea, not the computation, is the whole problem.\n\nWrite-up advice: Putnam graders want a complete argument. When you use a coordinate computation, state your setup clearly, show the key equation, and explain why equality cases are attained when you claim a maximum.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Largest quadrilateral with sides 1, 2, 3, 4",
+     "prompt": "Find the largest area of a quadrilateral with sides $1, 2, 3, 4$ in that order.",
+     "steps": [
+      "Bretschneider's formula: $K^{2} = (s - a)(s - b)(s - c)(s - d) - abcd\\cos^{2}\\frac{B + D}{2}$, where $B, D$ are opposite angles.",
+      "The subtracted term is at least $0$ and equals $0$ when $B + D = \\pi$, that is, when the quadrilateral is cyclic.",
+      "Here $s = 5$, so the maximum is $\\sqrt{4 \\cdot 3 \\cdot 2 \\cdot 1} = \\sqrt{24}$.",
+      "So the largest area is $2\\sqrt{6} \\approx 4.90$, reached by the cyclic quadrilateral."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Listing polygon vertices in a crossing order in the shoelace formula, which gives a wrong area.",
+  "Writing arctan a + arctan b = arctan of (a+b)/(1-ab) when ab > 1, forgetting the extra pi.",
+  "Using the law of cosines with an angle that is not the one between the two given sides.",
+  "Applying Jensen's inequality on an interval where the function is not concave.",
+  "Forgetting to square the radius in the disc method for volumes.",
+  "Applying Pick's theorem to a polygon with non-lattice vertices or with holes."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the area of the quadrilateral with vertices $(0, 0)$, $(4, 0)$, $(5, 3)$, $(1, 4)$ in that order.",
+   "solution": "By the shoelace formula the terms $x_{i}y_{i+1} - x_{i+1}y_{i}$ are $0$, $12$, $17$, $0$. Their sum is $29$, so the area is $\\frac{29}{2} = 14.5$.",
+   "steps": [
+    "Check the vertices are in order around the boundary (they go anticlockwise).",
+    "First term: $0 \\cdot 0 - 4 \\cdot 0 = 0$.",
+    "Second: $4 \\cdot 3 - 5 \\cdot 0 = 12$. Third: $5 \\cdot 4 - 1 \\cdot 3 = 17$. Fourth: $1 \\cdot 0 - 0 \\cdot 4 = 0$.",
+    "Area $= \\frac{1}{2} \\cdot 29 = \\frac{29}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the distance from the point $(1, 2)$ to the line $3x + 4y - 1 = 0$.",
+   "solution": "$\\frac{|3 \\cdot 1 + 4 \\cdot 2 - 1|}{\\sqrt{9 + 16}} = \\frac{10}{5} = 2$.",
+   "steps": [
+    "Substitute the point into $3x + 4y - 1$: $3 + 8 - 1 = 10$.",
+    "The normal vector $(3, 4)$ has length $5$.",
+    "Divide: distance $= 2$.",
+    "Check: the foot of the perpendicular is $(1, 2) - \\frac{10}{25}(3, 4) = \\left(-\\frac{1}{5}, \\frac{2}{5}\\right)$, which satisfies $-\\frac{3}{5} + \\frac{8}{5} - 1 = 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $\\arctan\\frac{1}{2} + \\arctan\\frac{1}{3} = \\frac{\\pi}{4}$.",
+   "solution": "Let $\\alpha = \\arctan\\frac{1}{2}$ and $\\beta = \\arctan\\frac{1}{3}$. Then $\\tan(\\alpha + \\beta) = \\frac{1/2 + 1/3}{1 - 1/6} = 1$. Both angles lie in $\\left(0, \\frac{\\pi}{4}\\right)$, so $\\alpha + \\beta \\in \\left(0, \\frac{\\pi}{2}\\right)$, where the only angle with tangent $1$ is $\\frac{\\pi}{4}$.",
+   "steps": [
+    "Name the angles: $\\tan\\alpha = \\frac{1}{2}$, $\\tan\\beta = \\frac{1}{3}$.",
+    "Tangent addition: numerator $\\frac{5}{6}$, denominator $\\frac{5}{6}$.",
+    "So $\\tan(\\alpha + \\beta) = 1$.",
+    "The range check rules out $\\frac{5\\pi}{4}$, so the sum is $\\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For the triangle with sides $13, 14, 15$ find $K$, $R$ and $r$.",
+   "solution": "$s = 21$, $K = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = 84$, $R = \\frac{2730}{336} = \\frac{65}{8}$, $r = \\frac{84}{21} = 4$.",
+   "steps": [
+    "Semiperimeter: $s = \\frac{13 + 14 + 15}{2} = 21$.",
+    "Heron: $21 \\cdot 8 \\cdot 7 \\cdot 6 = 7056 = 84^{2}$.",
+    "$R = \\frac{abc}{4K} = \\frac{13 \\cdot 14 \\cdot 15}{336} = \\frac{65}{8}$.",
+    "$r = \\frac{K}{s} = 4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\cos 20^{\\circ}\\cos 40^{\\circ}\\cos 80^{\\circ} = \\frac{1}{8}$.",
+   "solution": "Multiply $P$ by $\\sin 20^{\\circ}$. Then $2\\sin 20^{\\circ}\\cos 20^{\\circ} = \\sin 40^{\\circ}$, $2\\sin 40^{\\circ}\\cos 40^{\\circ} = \\sin 80^{\\circ}$, $2\\sin 80^{\\circ}\\cos 80^{\\circ} = \\sin 160^{\\circ}$. So $8\\sin 20^{\\circ}P = \\sin 160^{\\circ} = \\sin 20^{\\circ}$ and $P = \\frac{1}{8}$.",
+   "steps": [
+    "The angles double each time, which suggests the double-angle formula.",
+    "Multiply by $8\\sin 20^{\\circ}$ and collapse pairs three times.",
+    "Use $\\sin(180^{\\circ} - x) = \\sin x$: $\\sin 160^{\\circ} = \\sin 20^{\\circ}$.",
+    "Divide by $8\\sin 20^{\\circ} \\ne 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A lattice triangle has vertices $(0, 0)$, $(6, 0)$, $(0, 4)$. How many lattice points are strictly inside it?",
+   "solution": "Area $12$, boundary points $6 + 4 + \\gcd(6, 4) = 12$. Pick: $12 = I + 6 - 1$, so $I = 7$.",
+   "steps": [
+    "Area $= \\frac{1}{2} \\cdot 6 \\cdot 4 = 12$.",
+    "Edge gcds: $\\gcd(6, 0) = 6$, $\\gcd(0, 4) = 4$, $\\gcd(6, 4) = 2$; total $B = 12$.",
+    "Pick: $I = A - \\frac{B}{2} + 1 = 7$.",
+    "Check by listing: $x = 1$ gives $y = 1, 2, 3$; $x = 2$ gives $1, 2$; $x = 3$ and $x = 4$ give $1$; total $7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $8x^{3} - 6x - 1 = 0$ exactly.",
+   "solution": "Divide by $2$: $4x^{3} - 3x = \\frac{1}{2}$. With $x = \\cos\\theta$ this is $\\cos 3\\theta = \\frac{1}{2}$, so $3\\theta = 60^{\\circ}, 300^{\\circ}, 420^{\\circ}$, giving the three distinct roots $\\cos 20^{\\circ}, \\cos 100^{\\circ}, \\cos 140^{\\circ}$.",
+   "steps": [
+    "Recognise $4x^{3} - 3x$ as the triple-angle expression.",
+    "Since all roots must lie in $[-1, 1]$ (the cubic changes sign at $x = -1, -\\frac{1}{2}, 0, 1$), $x = \\cos\\theta$ loses nothing.",
+    "$\\cos 3\\theta = \\frac{1}{2}$ gives $\\theta = 20^{\\circ}, 100^{\\circ}, 140^{\\circ}$ in $[0^{\\circ}, 180^{\\circ}]$.",
+    "These three cosines are different, so they are all the roots."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A tetrahedron has vertices $O = (0, 0, 0)$, $(1, 2, 0)$, $(0, 1, 3)$, $(2, 0, 1)$. Find its volume.",
+   "solution": "$\\det\\begin{pmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 3 \\\\ 2 & 0 & 1 \\end{pmatrix} = 1(1 - 0) - 2(0 - 6) + 0 = 13$, so the volume is $\\frac{13}{6}$.",
+   "steps": [
+    "Use the three edge vectors from $O$ as rows.",
+    "Expand along the first row: $1 \\cdot 1 - 2 \\cdot (0 - 6) + 0$.",
+    "The determinant is $13$.",
+    "Volume $= \\frac{1}{6}|13| = \\frac{13}{6}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the area common to two discs of radius $1$ whose centres are $1$ apart.",
+   "solution": "The circles meet at points forming equilateral triangles with the centres, so each chord subtends $\\frac{2\\pi}{3}$ at each centre. A segment with angle $\\theta$ has area $\\frac{1}{2}(\\theta - \\sin\\theta)$. The lens is two segments: $\\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2}$.",
+   "steps": [
+    "The intersection points are at distance $1$ from both centres, so the triangles are equilateral.",
+    "Central angle of each chord: $2 \\cdot 60^{\\circ} = 120^{\\circ} = \\frac{2\\pi}{3}$.",
+    "Segment area: $\\frac{1}{2}\\left(\\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2}\\right)$.",
+    "Double it: $\\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2} \\approx 1.228$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no equilateral triangle has all its vertices at lattice points of the plane.",
+   "solution": "Suppose it did, with side $s$. Then $s^{2}$ is a sum of two integer squares, so an integer. The area is $\\frac{\\sqrt{3}}{4}s^{2}$, irrational. But the determinant formula gives the area as $\\frac{1}{2}|ad - bc|$ with integers $a, b, c, d$, which is rational. Contradiction.",
+   "steps": [
+    "Translate so that one vertex is at the origin; the others are $(a, b)$ and $(c, d)$ with integer coordinates.",
+    "Area from the determinant: $\\frac{1}{2}|ad - bc|$, rational.",
+    "Area from the side: $s^{2} = a^{2} + b^{2}$ is a positive integer, so $\\frac{\\sqrt{3}}{4}s^{2}$ is irrational.",
+    "Rational cannot equal irrational, so no such triangle exists."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that in every triangle $\\cos A + \\cos B + \\cos C \\le \\frac{3}{2}$.",
+   "solution": "Use the identity $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$ and Euler's inequality $R \\ge 2r$. Then $\\frac{r}{R} \\le \\frac{1}{2}$ and the sum is at most $\\frac{3}{2}$, with equality for the equilateral triangle.",
+   "steps": [
+    "Jensen on $\\cos$ fails for obtuse triangles, so look for another route.",
+    "Identity: $\\cos A + \\cos B + \\cos C = 1 + \\frac{r}{R}$ (it can be checked from the laws of cosines and $K = rs = \\frac{abc}{4R}$).",
+    "Euler: the distance between circumcentre and incentre satisfies $OI^{2} = R(R - 2r) \\ge 0$, so $R \\ge 2r$.",
+    "Combine: $1 + \\frac{r}{R} \\le \\frac{3}{2}$; equality iff $O = I$, the equilateral case."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the area of the triangle with vertices $(1, 1)$, $(4, 2)$, $(2, 5)$.",
+   "a": "Subtract $(1, 1)$: vectors $(3, 1)$ and $(1, 4)$. Area $= \\frac{1}{2}|3 \\cdot 4 - 1 \\cdot 1| = \\frac{11}{2}$.",
+   "hint": "Move one vertex to the origin first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the distance from the origin to the line $x + 2y = 10$.",
+   "a": "$\\frac{|0 + 0 - 10|}{\\sqrt{1 + 4}} = \\frac{10}{\\sqrt{5}} = 2\\sqrt{5}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two sides of a triangle are $7$ and $8$ with an angle of $60^{\\circ}$ between them. Find the square of the third side.",
+   "a": "$c^{2} = 49 + 64 - 2 \\cdot 7 \\cdot 8 \\cdot \\frac{1}{2} = 57$.",
+   "hint": "Law of cosines with $\\cos 60^{\\circ} = \\frac{1}{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many lattice points lie on the circle $x^{2} + y^{2} = 25$?",
+   "a": "The solutions are $(\\pm 5, 0)$, $(0, \\pm 5)$, $(\\pm 3, \\pm 4)$ and $(\\pm 4, \\pm 3)$: $4 + 4 + 4 = 12$ points."
+  },
+  {
+   "level": "Core",
+   "q": "For the triangle with sides $5, 5, 6$ find the inradius.",
+   "a": "Area $12$ (height $4$ on base $6$), $s = 8$, so $r = \\frac{12}{8} = \\frac{3}{2}$.",
+   "hint": "$r = \\frac{K}{s}$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\arctan 2 + \\arctan 3 = \\frac{3\\pi}{4}$.",
+   "a": "$\\tan$ of the sum is $\\frac{5}{1 - 6} = -1$. Both angles lie in $\\left(\\frac{\\pi}{4}, \\frac{\\pi}{2}\\right)$, so the sum lies in $\\left(\\frac{\\pi}{2}, \\pi\\right)$, where the angle with tangent $-1$ is $\\frac{3\\pi}{4}$.",
+   "hint": "Watch the range: $ab > 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the largest area of a rectangle inscribed in the ellipse $\\frac{x^{2}}{9} + \\frac{y^{2}}{4} = 1$ with sides parallel to the axes.",
+   "a": "Corner $(3\\cos t, 2\\sin t)$ gives area $24\\cos t\\sin t = 12\\sin 2t \\le 12$, attained at $t = \\frac{\\pi}{4}$. In general the answer is $2ab = 12$."
+  },
+  {
+   "level": "Core",
+   "q": "An ant walks on the surface of a $1 \\times 1 \\times 2$ box from one corner to the opposite corner. Find the shortest walk.",
+   "a": "Unfold two faces into a plane rectangle. The two possible unfoldings give $\\sqrt{(1 + 1)^{2} + 2^{2}} = \\sqrt{8}$ and $\\sqrt{(1 + 2)^{2} + 1^{2}} = \\sqrt{10}$. The shortest is $2\\sqrt{2}$.",
+   "hint": "Unfold the box so the path becomes a straight segment."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\cos 36^{\\circ} = \\frac{1 + \\sqrt{5}}{4}$.",
+   "a": "Let $\\theta = 36^{\\circ}$, $c = \\cos\\theta$. Since $3\\theta = 180^{\\circ} - 2\\theta$, $\\cos 3\\theta = -\\cos 2\\theta$: $4c^{3} - 3c = -(2c^{2} - 1)$, so $4c^{3} + 2c^{2} - 3c - 1 = 0 = (c + 1)(4c^{2} - 2c - 1)$. As $c \\ne -1$ and $c > 0$, $c = \\frac{2 + \\sqrt{20}}{8} = \\frac{1 + \\sqrt{5}}{4}$.",
+   "hint": "Use $3 \\cdot 36^{\\circ} + 2 \\cdot 36^{\\circ} = 180^{\\circ}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7} = \\frac{\\sqrt{7}}{8}$.",
+   "a": "The product $\\prod_{k=1}^{6} \\sin\\frac{k\\pi}{7} = \\frac{7}{2^{6}}$ (a standard consequence of factoring $\\frac{z^{7} - 1}{z - 1}$ at $z = 1$). Since $\\sin\\frac{k\\pi}{7} = \\sin\\frac{(7 - k)\\pi}{7}$, the product is the square of the desired one, so the desired product is $\\sqrt{\\frac{7}{64}} = \\frac{\\sqrt{7}}{8}$ (it is positive).",
+   "hint": "Pair $k$ with $7 - k$ in the product of all six sines."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the volume of the torus obtained by rotating a disc of radius $2$ about a line at distance $5$ from its centre.",
+   "a": "Pappus: $V = 2\\pi \\cdot 5 \\cdot \\pi \\cdot 2^{2} = 40\\pi^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A lattice polygon has area $\\frac{15}{2}$ and $7$ boundary points. How many interior lattice points does it have?",
+   "a": "$I = A - \\frac{B}{2} + 1 = \\frac{15}{2} - \\frac{7}{2} + 1 = 5$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that the area of a lattice triangle is at least $\\frac{1}{2}$.",
+   "a": "The area is $\\frac{1}{2}|ad - bc|$ with integers $a, b, c, d$, and $ad - bc \\ne 0$ for a genuine triangle. So $|ad - bc| \\ge 1$ and the area is at least $\\frac{1}{2}$, attained by $(0, 0), (1, 0), (0, 1)$.",
+   "hint": "A nonzero integer has absolute value at least $1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\sum_{k=1}^{n} \\arctan\\frac{1}{k^{2} + k + 1} = \\arctan(n + 1) - \\frac{\\pi}{4}$.",
+   "a": "Since $\\tan(\\arctan(k + 1) - \\arctan k) = \\frac{1}{1 + k(k + 1)}$ and the difference lies in $\\left(0, \\frac{\\pi}{2}\\right)$, each term equals $\\arctan(k + 1) - \\arctan k$. The sum telescopes to $\\arctan(n + 1) - \\arctan 1$.",
+   "hint": "Write each term as a difference of two arctangents."
+  }
+ ]
+}

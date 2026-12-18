@@ -1,0 +1,382 @@
+{
+ "unit": "MPU17",
+ "title": "Real analysis VI: differential equations",
+ "estimatedMinutes": 165,
+ "goals": [
+  "Solve $y' = ky$ and explain why every solution is $Ce^{kx}$",
+  "Separate variables in equations like $y' = 2xy$ and $y' = y(1 - y)$",
+  "Solve $y' + p(x)y = q(x)$ with the integrating factor $e^{\\int p}$",
+  "Solve $ay'' + by' + cy = 0$ from the roots of $ar^{2} + br + c = 0$ in all three cases",
+  "Find a particular solution of $y'' + y = x$ or $y'' - y = e^{2x}$",
+  "Differentiate an integral or functional equation to get an ODE, and use the initial value it hides"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: derivatives and integrals (MPU15, MPU16), the exponential and logarithm, and complex numbers in the form $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$.\n\nA differential equation (ODE) is an equation linking an unknown function $y(x)$ to its derivatives. Its order is the highest derivative that appears. A solution is a function that makes the equation true for all $x$ in an interval. Usually there is a whole family of solutions, and extra data called initial conditions, such as $y(0) = 2$, pick out one member.\n\nThe model equation is $y' = ky$: the rate of change is proportional to the amount. It describes growth of money, populations and radioactive decay. Its solutions are $y = Ce^{kx}$. Why are there no others? If $y' = ky$, look at $g(x) = e^{-kx}y(x)$:\n\n$$g'(x) = e^{-kx}(y' - ky) = 0,$$\n\nso $g$ is a constant $C$ and $y = Ce^{kx}$. This \"multiply by $e^{-kx}$ and differentiate\" move from MPU15 is the seed of the whole unit.\n\nIllustration: $y' = 3y$ with $y(0) = 2$ gives $C = 2$ and $y = 2e^{3x}$, so $y(1) = 2e^{3} \\approx 40.2$.\n\nWhy the unit matters for Putnam: full ODE problems are uncommon, but ODE thinking is everywhere. Functional equations with a differentiability hypothesis, integral equations, and \"find all $f$ with $f' = \\dots$\" problems all reduce to the standard equations in this unit. Knowing them cold turns a hard-looking problem into a routine one.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $y' = -2y$ with $y(0) = 5$. What is $y(0.5)$, to $3$ decimal places?",
+     "answer": "1.839",
+     "hint": "$y = 5e^{-2x}$.",
+     "explain": "$y(0.5) = 5e^{-1} \\approx 1.839$.",
+     "accept": [
+      "5/e"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "2. Separable equations",
+   "body": "An equation is separable if it can be written $y' = g(x)h(y)$. Then put all the $y$ on one side and all the $x$ on the other:\n\n$$\\frac{dy}{h(y)} = g(x)\\,dx \\quad\\Longrightarrow\\quad \\int\\frac{dy}{h(y)} = \\int g(x)\\,dx + C.$$\n\nWhy it works: if $H$ is an antiderivative of $\\frac{1}{h}$, the chain rule gives $\\frac{d}{dx}H(y(x)) = \\frac{y'}{h(y)} = g(x)$, so $H(y)$ and $\\int g$ differ by a constant.\n\nExample: $y' = 2xy$, $y(0) = 1$. Separate: $\\frac{dy}{y} = 2x\\,dx$, so $\\ln|y| = x^{2} + C$ and $y = Ae^{x^{2}}$. The condition gives $A = 1$: $y = e^{x^{2}}$.\n\nExample: $y' = y^{2}$, $y(0) = 1$. Then $-\\frac{1}{y} = x + C$, $C = -1$, so $y = \\frac{1}{1 - x}$. This solution blows up at $x = 1$, although the equation looks harmless. Nonlinear equations can explode in finite time; linear ones cannot.\n\nExample: the logistic equation $y' = y(1 - y)$, a model of growth with limited resources. Partial fractions give $\\int\\left(\\frac{1}{y} + \\frac{1}{1 - y}\\right)dy = x + C$, so $\\ln\\frac{y}{1-y} = x + C$ and $y = \\frac{1}{1 + Be^{-x}}$. With $y(0) = \\frac{1}{2}$, $B = 1$.\n\nCommon slip: dividing by $h(y)$ loses the constant solutions where $h(y) = 0$. For $y' = y(1 - y)$, the functions $y = 0$ and $y = 1$ are solutions too. Always check them separately.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $y' = \\frac{x}{y}$ with $y(0) = 1$ (taking $y > 0$). What is $y(\\sqrt{3})$?",
+     "answer": "2",
+     "hint": "Separate: $y\\,dy = x\\,dx$.",
+     "explain": "$\\frac{y^{2}}{2} = \\frac{x^{2}}{2} + C$, $C = \\frac{1}{2}$, so $y = \\sqrt{1 + x^{2}}$ and $y(\\sqrt{3}) = \\sqrt{4} = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "For $y' = y^{2}$ with $y(0) = 1$, what happens as $x$ increases from $0$?",
+     "choices": [
+      "$y$ grows like $e^{x}$ forever",
+      "$y$ tends to $1$",
+      "$y \\to \\infty$ as $x \\to 1$",
+      "$y$ oscillates"
+     ],
+     "answer": 2,
+     "explain": "The solution is $y = \\frac{1}{1-x}$, which blows up at $x = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. First-order linear equations",
+   "body": "A first-order linear equation has the form\n\n$$y' + p(x)y = q(x).$$\n\nThe trick is the integrating factor $\\mu(x) = e^{\\int p(x)\\,dx}$. Multiply through by it. Since $\\mu' = p\\mu$, the left side becomes a perfect derivative:\n\n$$\\mu y' + \\mu p y = (\\mu y)' = \\mu q.$$\n\nIntegrate: $\\mu y = \\int\\mu q\\,dx + C$, then divide by $\\mu$.\n\nExample: $y' + y = x$, $y(0) = 0$. Here $p = 1$, $\\mu = e^{x}$, and $(e^{x}y)' = xe^{x}$. Integrating by parts, $e^{x}y = (x - 1)e^{x} + C$, so $y = x - 1 + Ce^{-x}$. The condition gives $C = 1$: $y = x - 1 + e^{-x}$.\n\nNotice the structure: the general solution is a particular solution ($x - 1$) plus the general solution of the homogeneous equation $y' + y = 0$ ($Ce^{-x}$). That pattern holds for every linear equation, of any order, and it is worth remembering as \"particular plus homogeneous\".\n\nExample: Newton's law of cooling, $T' = -k(T - 20)$. With $u = T - 20$ this is $u' = -ku$, so $T = 20 + (T_{0} - 20)e^{-kt}$. If tea cools from $90$ to $55$ degrees in $10$ minutes, the excess over room temperature halves every $10$ minutes ($70 \\to 35$), so after $20$ minutes it is $20 + 17.5 = 37.5$ degrees.\n\nExample with variable coefficient: $y' - \\frac{y}{x} = 1$ for $x > 0$. Then $\\mu = e^{-\\ln x} = \\frac{1}{x}$, $\\left(\\frac{y}{x}\\right)' = \\frac{1}{x}$, and $y = x\\ln x + Cx$.\n\nHow to remember it: the integrating factor is chosen to make the product rule run backwards.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solving y' + 2y = 4",
+     "prompt": "Solve $y' + 2y = 4$ with $y(0) = 0$.",
+     "steps": [
+      "Integrating factor $\\mu = e^{2x}$, so $(e^{2x}y)' = 4e^{2x}$.",
+      "Integrate: $e^{2x}y = 2e^{2x} + C$.",
+      "So $y = 2 + Ce^{-2x}$; $y(0) = 0$ gives $C = -2$.",
+      "Answer: $y = 2 - 2e^{-2x}$, which rises towards the equilibrium $y = 2$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Second-order linear equations with constant coefficients",
+   "body": "Now consider $ay'' + by' + cy = 0$ with constants $a \\ne 0$, $b$, $c$. Try $y = e^{rx}$. Then $y' = re^{rx}$, $y'' = r^{2}e^{rx}$, and the equation becomes\n\n$$(ar^{2} + br + c)e^{rx} = 0.$$\n\nSo $e^{rx}$ is a solution exactly when $r$ is a root of the characteristic equation $ar^{2} + br + c = 0$. The general solution is a combination of two independent solutions, with two constants fixed by two conditions such as $y(0)$ and $y'(0)$. Three cases:\n\nTwo distinct real roots $r_{1}, r_{2}$: $y = Ae^{r_{1}x} + Be^{r_{2}x}$. For $y'' - 3y' + 2y = 0$, the roots of $r^{2} - 3r + 2$ are $1$ and $2$, so $y = Ae^{x} + Be^{2x}$. With $y(0) = 0$, $y'(0) = 1$: $A + B = 0$, $A + 2B = 1$, so $y = e^{2x} - e^{x}$.\n\nA repeated root $r$: $y = (A + Bx)e^{rx}$. The extra factor $x$ supplies the missing second solution. For $y'' - 2y' + y = 0$, $(r - 1)^{2} = 0$ and $y = (A + Bx)e^{x}$.\n\nComplex roots $\\alpha \\pm i\\beta$: $y = e^{\\alpha x}(A\\cos\\beta x + B\\sin\\beta x)$. This comes from $e^{(\\alpha + i\\beta)x} = e^{\\alpha x}(\\cos\\beta x + i\\sin\\beta x)$, whose real and imaginary parts are both real solutions. For $y'' + 4y = 0$, $r = \\pm 2i$ and $y = A\\cos 2x + B\\sin 2x$: simple harmonic motion. For $y'' + 2y' + 5y = 0$, $r = -1 \\pm 2i$ and the motion is a decaying oscillation $e^{-x}(A\\cos 2x + B\\sin 2x)$.\n\nThe parallel with linear recurrences is exact: $a_{n+2} = 3a_{n+1} - 2a_{n}$ has solutions $A + B2^{n}$ from the same quadratic. Sequences use $r^{n}$; functions use $e^{rx}$.\n\nCommon slip: in the repeated-root case writing $Ae^{rx} + Be^{rx}$, which is really only one constant.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $y'' + 4y = 0$ with $y(0) = 1$, $y'(0) = 2$. What is $y\\left(\\frac{\\pi}{8}\\right)$? Give a decimal to $3$ places.",
+     "answer": "1.414",
+     "hint": "$y = A\\cos 2x + B\\sin 2x$; find $A$ and $B$.",
+     "explain": "$A = 1$, $2B = 2$ so $B = 1$. $y\\left(\\frac{\\pi}{8}\\right) = \\cos\\frac{\\pi}{4} + \\sin\\frac{\\pi}{4} = \\sqrt{2} \\approx 1.414$.",
+     "accept": [
+      "sqrt(2)",
+      "1.4142"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "The characteristic equation of $y'' - 4y' + 4y = 0$ has a repeated root. Which is the general solution?",
+     "choices": [
+      "$Ae^{2x} + Be^{-2x}$",
+      "$(A + Bx)e^{2x}$",
+      "$Ae^{2x}$",
+      "$A\\cos 2x + B\\sin 2x$"
+     ],
+     "answer": 1,
+     "explain": "$r^{2} - 4r + 4 = (r - 2)^{2}$, a double root $2$, so the second solution is $xe^{2x}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Inhomogeneous equations: undetermined coefficients",
+   "body": "For $ay'' + by' + cy = f(x)$, the general solution is again particular plus homogeneous: $y = y_{p} + y_{h}$, where $y_{h}$ comes from Section 4 and $y_{p}$ is any one solution.\n\nWhen $f$ is a polynomial, an exponential, a sine or cosine, or a product of these, guess $y_{p}$ of the same shape with unknown coefficients, substitute, and match.\n\nExample: $y'' + y = x$. Guess $y_{p} = ax + b$: then $y_{p}'' = 0$, so $ax + b = x$ and $y_{p} = x$. The general solution is $y = x + A\\cos x + B\\sin x$. With $y(0) = 0$, $y'(0) = 0$: $A = 0$ and $1 + B = 0$, so $y = x - \\sin x$.\n\nExample: $y'' - y = e^{2x}$. Guess $y_{p} = ce^{2x}$: $4c - c = 1$, so $c = \\frac{1}{3}$. General: $y = \\frac{1}{3}e^{2x} + Ae^{x} + Be^{-x}$.\n\nResonance: if your guess already solves the homogeneous equation, it cannot work, and you multiply it by $x$. For $y'' - y = e^{x}$, the guess $ce^{x}$ gives $0 = e^{x}$, impossible. Try $cxe^{x}$: its second derivative is $c(x + 2)e^{x}$, so $y'' - y = 2ce^{x}$ and $c = \\frac{1}{2}$. Physically, this is a swing pushed at its natural frequency: the response grows like $x$.\n\nWhy linearity matters: if $y_{1}$ solves the equation with right side $f_{1}$ and $y_{2}$ with $f_{2}$, then $y_{1} + y_{2}$ solves it with $f_{1} + f_{2}$. So split complicated right sides into simple pieces and handle each separately.\n\nCommon slip: applying the initial conditions to $y_{h}$ alone. They apply to the full solution $y_{p} + y_{h}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the constant $c$ such that $y = ce^{2x}$ solves $y'' - y = e^{2x}$. Give a fraction.",
+     "answer": "1/3",
+     "hint": "$y'' = 4ce^{2x}$.",
+     "explain": "$4c - c = 3c = 1$, so $c = \\frac{1}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. From functional and integral equations to ODEs",
+   "body": "This is where ODEs appear most often on the Putnam. The problem does not say \"solve this ODE\"; it hides one.\n\nIntegral equations. If $f$ is continuous and $f(x) = 1 + \\int_{0}^{x}f(t)\\,dt$, then the right side is differentiable, so $f$ is too, and differentiating gives $f' = f$. Setting $x = 0$ in the original equation gives the hidden initial condition $f(0) = 1$. So $f(x) = e^{x}$.\n\nA kernel like $(x - t)$ needs two differentiations. If $f(x) = x + \\int_{0}^{x}(x - t)f(t)\\,dt$, write the integral as $x\\int_{0}^{x}f - \\int_{0}^{x}tf$. Differentiating: $f'(x) = 1 + \\int_{0}^{x}f(t)\\,dt + xf(x) - xf(x) = 1 + \\int_{0}^{x}f$. Again: $f'' = f$. The original and first-derivative equations at $x = 0$ give $f(0) = 0$ and $f'(0) = 1$, so $f(x) = \\frac{e^{x} - e^{-x}}{2} = \\sinh x$.\n\nFunctional equations with a derivative. If $f$ is differentiable and $f(x + y) = f(x) + f(y) + 2xy$, then $f(0) = 0$ and\n\n$$f'(x) = \\lim_{h \\to 0}\\frac{f(x + h) - f(x)}{h} = \\lim_{h \\to 0}\\frac{f(h) + 2xh}{h} = f'(0) + 2x.$$\n\nSo $f(x) = x^{2} + f'(0)x$. The method: differentiate with respect to one variable, then set it to a convenient value.\n\nEquations with reflections. If $f'(x) = f(-x)$ for all $x$, differentiate again: $f''(x) = -f'(-x) = -f(x)$. So $f = A\\cos x + B\\sin x$, and substituting back, $-A\\sin x + B\\cos x = A\\cos x - B\\sin x$ forces $A = B$: $f(x) = A(\\cos x + \\sin x)$.\n\nCommon slip: forgetting the initial conditions hidden in the original equation. Differentiating loses information; you must recover it by evaluating the original equation (and its derivatives) at a special point.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Integral equation to ODE",
+     "prompt": "Find all continuous $f$ with $f(x) = 2 + 3\\int_{0}^{x}f(t)\\,dt$.",
+     "steps": [
+      "The right side is differentiable, so $f$ is, and $f'(x) = 3f(x)$.",
+      "Hence $f(x) = Ce^{3x}$.",
+      "Put $x = 0$ in the original equation: $f(0) = 2$, so $C = 2$.",
+      "Answer $f(x) = 2e^{3x}$; check: $2 + 3\\int_{0}^{x}2e^{3t}\\,dt = 2 + 2(e^{3x} - 1) = 2e^{3x}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Substitutions, uniqueness and inequalities",
+   "body": "Bernoulli equations $y' + p(x)y = q(x)y^{n}$ become linear under $u = y^{1-n}$. Example: $y' = y - y^{3}$ with $y(0) = \\frac{1}{2}$. Put $u = y^{-2}$; then $u' = -2y^{-3}y' = -2y^{-2} + 2 = -2u + 2$. That is linear: $u = 1 + Ce^{-2x}$, and $u(0) = 4$ gives $C = 3$. So\n\n$$y = \\frac{1}{\\sqrt{1 + 3e^{-2x}}},$$\n\nwhich rises from $\\frac{1}{2}$ towards the equilibrium $1$.\n\nHomogeneous equations $y' = F\\left(\\frac{y}{x}\\right)$ become separable under $v = \\frac{y}{x}$.\n\nUniqueness. For nice equations a solution is determined by its initial values. A clean contest proof uses energy: if $y'' + y = 0$ and $y(0) = y'(0) = 0$, then $E = y^{2} + (y')^{2}$ has $E' = 2yy' + 2y'y'' = 2y'(y + y'') = 0$. So $E$ is constant, equal to $E(0) = 0$, and $y \\equiv 0$. Applying this to the difference of two solutions shows the initial value problem has only one solution.\n\nDifferential inequalities (Gronwall's idea). If $f' \\le kf$, then $g = e^{-kx}f$ has $g' = e^{-kx}(f' - kf) \\le 0$, so $g$ decreases and $f(x) \\le f(0)e^{kx}$ for $x \\ge 0$. Example: if $f \\ge 0$, $f(0) = 0$ and $f' \\le 2f$, then $0 \\le f(x) \\le 0$, so $f \\equiv 0$ on $[0, \\infty)$.\n\nLong-run behaviour: for $y' = x - y$, every solution is $y = x - 1 + Ce^{-x}$, so all solutions approach the line $y = x - 1$ however they start. Questions like \"show $y(x) - x \\to -1$\" are answered by solving, or by studying $z = y - x + 1$, which satisfies $z' = -z$.\n\nHow to remember it: when an equation is not in a standard form, look for a substitution that makes it linear or separable.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which substitution turns $y' + y = y^{4}$ into a linear equation?",
+     "choices": [
+      "$u = y^{4}$",
+      "$u = y^{-3}$",
+      "$u = \\ln y$",
+      "$u = y'$"
+     ],
+     "answer": 1,
+     "explain": "Bernoulli with $n = 4$: use $u = y^{1-n} = y^{-3}$. Then $u' = -3y^{-4}y' = -3y^{-4}(y^{4} - y) = -3 + 3y^{-3}$, i.e. $u' - 3u = -3$, which is linear."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How differential equations appear on the Putnam.\n\nA1/B1 level: an integral or functional equation that turns into $f' = kf$ or $f'' = \\pm f$ after one or two differentiations. Time: 15 minutes. Score the full point by stating where differentiability comes from (the integral of a continuous function is differentiable) and by recovering every initial condition.\n\nA2 to A4 level: a second-order equation with a twist, for instance a functional equation involving $f(-x)$ or $f(1 - x)$, or a recurrence whose generating function satisfies an ODE. Also differential inequalities: show $f$ is bounded, positive, or eventually monotone, using integrating factors.\n\nA5/B5 level: qualitative questions with no closed form, such as \"do all solutions of this nonlinear equation stay bounded?\" Tools: energy functions that are constant or decreasing, comparison with a solvable equation, and the uniqueness theorem (two solution curves cannot cross).\n\nChecklist:\n1. $f$ appears with its own integral? Differentiate.\n2. Rate proportional to amount? $Ce^{kx}$.\n3. Separable? Separate, and check the constant solutions.\n4. Linear first order? Integrating factor.\n5. Constant coefficients? Characteristic equation; particular plus homogeneous.\n6. Need uniqueness or a bound? Energy function or $e^{-kx}$ factor.\n\nWrite-up tip: after finding a candidate $f$, substitute it back into the original problem. Differentiating can introduce extra solutions, and graders check that you verified.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $y'' - 3y' + 2y = 0$ with $y(0) = 0$, $y'(0) = 1$. What is $y(\\ln 2)$?",
+     "answer": "2",
+     "hint": "$y = e^{2x} - e^{x}$.",
+     "explain": "$y(\\ln 2) = e^{2\\ln 2} - e^{\\ln 2} = 4 - 2 = 2$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Losing the constant solutions (like $y = 0$) when dividing by $h(y)$ in a separable equation.",
+  "Writing $Ae^{rx} + Be^{rx}$ for a repeated root instead of $(A + Bx)e^{rx}$.",
+  "Applying the initial conditions to the homogeneous part only, instead of to the full solution $y_{p} + y_{h}$.",
+  "Forgetting to multiply the guess by $x$ when it already solves the homogeneous equation (resonance).",
+  "Turning an integral equation into an ODE and forgetting the initial condition hidden at $x = 0$.",
+  "Not substituting the final answer back into the original functional or integral equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Solve $y' = 3y$ with $y(0) = 2$, and find $y(1)$.",
+   "solution": "All solutions of $y' = 3y$ are $Ce^{3x}$ (since $(e^{-3x}y)' = 0$). The condition gives $C = 2$, so $y = 2e^{3x}$ and $y(1) = 2e^{3} \\approx 40.17$.",
+   "steps": [
+    "Recognise exponential growth with $k = 3$.",
+    "General solution $Ce^{3x}$.",
+    "$y(0) = C = 2$.",
+    "$y(1) = 2e^{3}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $y' = 2xy$ with $y(0) = 1$.",
+   "solution": "Separate: $\\frac{dy}{y} = 2x\\,dx$, so $\\ln|y| = x^{2} + C$ and $y = Ae^{x^{2}}$ (this also covers $y = 0$ with $A = 0$). The condition gives $A = 1$: $y = e^{x^{2}}$.",
+   "steps": [
+    "Separable: $g(x) = 2x$, $h(y) = y$.",
+    "Integrate both sides.",
+    "Exponentiate: $y = Ae^{x^{2}}$.",
+    "$A = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y' + y = x$ with $y(0) = 0$.",
+   "solution": "Integrating factor $e^{x}$: $(e^{x}y)' = xe^{x}$. Integrate by parts: $e^{x}y = (x - 1)e^{x} + C$. So $y = x - 1 + Ce^{-x}$, and $y(0) = -1 + C = 0$ gives $C = 1$: $y = x - 1 + e^{-x}$.",
+   "steps": [
+    "$p = 1$, so $\\mu = e^{x}$.",
+    "Left side becomes $(e^{x}y)'$.",
+    "$\\int xe^{x}\\,dx = (x - 1)e^{x}$.",
+    "Apply $y(0) = 0$: $C = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y'' - 3y' + 2y = 0$ with $y(0) = 0$, $y'(0) = 1$.",
+   "solution": "Characteristic equation $r^{2} - 3r + 2 = (r - 1)(r - 2) = 0$. So $y = Ae^{x} + Be^{2x}$. Conditions: $A + B = 0$ and $A + 2B = 1$, so $B = 1$, $A = -1$: $y = e^{2x} - e^{x}$.",
+   "steps": [
+    "Try $e^{rx}$: characteristic equation.",
+    "Roots $1$ and $2$.",
+    "General solution $Ae^{x} + Be^{2x}$.",
+    "Solve for $A$, $B$ from the conditions."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y'' + 4y = 0$ with $y(0) = 1$, $y'(0) = 2$.",
+   "solution": "Characteristic roots $\\pm 2i$, so $y = A\\cos 2x + B\\sin 2x$. Then $y(0) = A = 1$ and $y'(0) = 2B = 2$, so $B = 1$: $y = \\cos 2x + \\sin 2x = \\sqrt{2}\\sin\\left(2x + \\frac{\\pi}{4}\\right)$.",
+   "steps": [
+    "$r^{2} + 4 = 0$ gives $r = \\pm 2i$.",
+    "Real solutions $\\cos 2x$, $\\sin 2x$.",
+    "$A = 1$ from $y(0)$.",
+    "$B = 1$ from $y'(0)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve the logistic equation $y' = y(1 - y)$ with $y(0) = \\frac{1}{2}$.",
+   "solution": "Separate and use partial fractions: $\\int\\left(\\frac{1}{y} + \\frac{1}{1-y}\\right)dy = \\int dx$, so $\\ln\\frac{y}{1 - y} = x + C$. At $x = 0$, $\\frac{y}{1-y} = 1$, so $C = 0$. Then $\\frac{y}{1-y} = e^{x}$ and $y = \\frac{e^{x}}{1 + e^{x}} = \\frac{1}{1 + e^{-x}}$, which increases from $\\frac{1}{2}$ towards $1$.",
+   "steps": [
+    "Separate variables.",
+    "$\\frac{1}{y(1-y)} = \\frac{1}{y} + \\frac{1}{1-y}$.",
+    "Integrate: $\\ln\\frac{y}{1-y} = x + C$.",
+    "$C = 0$ and solve for $y$.",
+    "Constant solutions $0$ and $1$ exist too but do not match $y(0) = \\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $y'' - 2y' + y = 0$ with $y(0) = 1$, $y'(0) = 3$.",
+   "solution": "$r^{2} - 2r + 1 = (r - 1)^{2}$, a double root, so $y = (A + Bx)e^{x}$. Then $y(0) = A = 1$; $y' = (A + B + Bx)e^{x}$ gives $y'(0) = A + B = 3$, so $B = 2$: $y = (1 + 2x)e^{x}$.",
+   "steps": [
+    "Double root $r = 1$.",
+    "General solution $(A + Bx)e^{x}$.",
+    "$A = 1$.",
+    "$A + B = 3$ so $B = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $y'' + y = x$ with $y(0) = 0$, $y'(0) = 0$.",
+   "solution": "A particular solution is $y_{p} = x$ (try $ax + b$: $ax + b = x$). Homogeneous: $A\\cos x + B\\sin x$. So $y = x + A\\cos x + B\\sin x$. $y(0) = A = 0$; $y'(0) = 1 + B = 0$ gives $B = -1$. Answer $y = x - \\sin x$.",
+   "steps": [
+    "Guess a linear particular solution.",
+    "$y_{p} = x$.",
+    "Add the homogeneous solution.",
+    "Apply conditions to the full solution: $y = x - \\sin x$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all differentiable $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(x + y) = f(x) + f(y) + 2xy$ for all $x, y$ and $f'(0) = 1$.",
+   "solution": "$x = y = 0$ gives $f(0) = 0$. Then $\\frac{f(x + h) - f(x)}{h} = \\frac{f(h)}{h} + 2x = \\frac{f(h) - f(0)}{h} + 2x \\to f'(0) + 2x = 1 + 2x$. So $f'(x) = 1 + 2x$ and $f(x) = x^{2} + x + c$ with $c = f(0) = 0$. Check: $(x + y)^{2} + x + y = x^{2} + x + y^{2} + y + 2xy$. So $f(x) = x^{2} + x$.",
+   "steps": [
+    "Find $f(0) = 0$.",
+    "Write the difference quotient using the equation.",
+    "Get $f'(x) = 1 + 2x$.",
+    "Integrate and use $f(0) = 0$.",
+    "Verify."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all differentiable $f$ with $f'(x) = f(-x)$ for all $x$.",
+   "solution": "$f'$ equals a differentiable function, so $f$ is twice differentiable and $f''(x) = -f'(-x) = -f(-(-x)) = -f(x)$. Hence $f = A\\cos x + B\\sin x$. Substituting: $-A\\sin x + B\\cos x = A\\cos x - B\\sin x$ for all $x$, so $A = B$. Answer $f(x) = A(\\cos x + \\sin x)$.",
+   "steps": [
+    "Differentiate the equation.",
+    "Use the equation again to get $f'' = -f$.",
+    "General solution $A\\cos x + B\\sin x$.",
+    "Substitute back: $A = B$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Solve $y' = y - y^{3}$ with $y(0) = \\frac{1}{2}$.",
+   "solution": "Bernoulli with $n = 3$: put $u = y^{-2}$. Then $u' = -2y^{-3}y' = -2y^{-2} + 2 = -2u + 2$, a linear equation with solution $u = 1 + Ce^{-2x}$. Since $u(0) = 4$, $C = 3$. So $y = \\frac{1}{\\sqrt{1 + 3e^{-2x}}}$ (positive root, since $y(0) > 0$), which tends to $1$.",
+   "steps": [
+    "Recognise a Bernoulli equation.",
+    "Substitute $u = y^{1-n} = y^{-2}$.",
+    "Get $u' + 2u = 2$.",
+    "Solve: $u = 1 + 3e^{-2x}$.",
+    "Return to $y$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Solve $y' + 2y = 4$ with $y(0) = 0$.",
+   "a": "$(e^{2x}y)' = 4e^{2x}$, so $e^{2x}y = 2e^{2x} + C$ and $y = 2 + Ce^{-2x}$; $C = -2$. Answer $y = 2 - 2e^{-2x}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $y' = y^{2}$ with $y(0) = 1$. Where does the solution stop existing?",
+   "a": "$-\\frac{1}{y} = x + C$ with $C = -1$, so $y = \\frac{1}{1 - x}$, which blows up as $x \\to 1$.",
+   "hint": "Separate variables."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the general solution of $y'' + 2y' + 5y = 0$.",
+   "a": "$r^{2} + 2r + 5 = 0$ gives $r = -1 \\pm 2i$, so $y = e^{-x}(A\\cos 2x + B\\sin 2x)$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y'' - y = 0$ with $y(0) = 2$, $y'(0) = 0$.",
+   "a": "$y = Ae^{x} + Be^{-x}$, $A + B = 2$, $A - B = 0$, so $A = B = 1$: $y = e^{x} + e^{-x}$.",
+   "hint": "Roots $\\pm 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y'' - 4y' + 4y = 0$ with $y(0) = 1$ and $y(1) = 0$.",
+   "a": "$y = (A + Bx)e^{2x}$. $y(0) = A = 1$, $y(1) = (1 + B)e^{2} = 0$ gives $B = -1$. Answer $y = (1 - x)e^{2x}$.",
+   "hint": "Double root $2$."
+  },
+  {
+   "level": "Core",
+   "q": "Tea at $90$ degrees cools in a $20$-degree room according to $T' = -k(T - 20)$ and reaches $55$ degrees after $10$ minutes. What is its temperature after $20$ minutes?",
+   "a": "$T = 20 + 70e^{-kt}$. At $t = 10$: $70e^{-10k} = 35$, so $e^{-10k} = \\frac{1}{2}$. At $t = 20$: $20 + 70 \\cdot \\frac{1}{4} = 37.5$ degrees.",
+   "hint": "The excess over room temperature decays exponentially."
+  },
+  {
+   "level": "Core",
+   "q": "Find all continuous $f$ with $f(x) = 1 + \\int_{0}^{x}f(t)\\,dt$.",
+   "a": "Differentiate: $f' = f$, so $f = Ce^{x}$. At $x = 0$: $f(0) = 1$, so $f = e^{x}$. Check: $1 + (e^{x} - 1) = e^{x}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the general solution of $y'' - y = e^{x}$.",
+   "a": "$e^{x}$ solves the homogeneous equation, so try $cxe^{x}$: $(cxe^{x})'' = c(x + 2)e^{x}$, and $y'' - y = 2ce^{x}$, so $c = \\frac{1}{2}$. General: $y = \\frac{1}{2}xe^{x} + Ae^{x} + Be^{-x}$.",
+   "hint": "Resonance: multiply the guess by $x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all continuous $f$ with $f(x) = x + \\int_{0}^{x}(x - t)f(t)\\,dt$.",
+   "a": "Differentiate: $f'(x) = 1 + \\int_{0}^{x}f(t)\\,dt$; again: $f'' = f$. At $x = 0$: $f(0) = 0$, $f'(0) = 1$. So $f = Ae^{x} + Be^{-x}$ with $A + B = 0$, $A - B = 1$: $f(x) = \\frac{e^{x} - e^{-x}}{2}$.",
+   "hint": "Split the integral as $x\\int f - \\int tf$ before differentiating."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that every solution of $y' = x - y$ satisfies $y(x) - x \\to -1$ as $x \\to \\infty$.",
+   "a": "Linear: $(e^{x}y)' = xe^{x}$, so $y = x - 1 + Ce^{-x}$. Then $y - x = -1 + Ce^{-x} \\to -1$.",
+   "hint": "Solve it with an integrating factor."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all differentiable $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(x + y) = f(x)e^{y} + f(y)e^{x}$.",
+   "a": "Let $g(x) = e^{-x}f(x)$. Dividing the equation by $e^{x+y}$ gives $g(x + y) = g(x) + g(y)$. $g$ is differentiable, hence continuous, so $g(x) = cx$ (MPU14) and $f(x) = cxe^{x}$. Check: $c(x+y)e^{x+y} = cxe^{x}e^{y} + cye^{y}e^{x}$.",
+   "hint": "Divide by $e^{x+y}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if $y'' + y = 0$ and $y(0) = y'(0) = 0$, then $y \\equiv 0$. Deduce that the solution of $y'' + y = 0$ with given $y(0)$, $y'(0)$ is unique.",
+   "a": "$E = y^{2} + (y')^{2}$ has $E' = 2y'(y + y'') = 0$, so $E \\equiv E(0) = 0$, forcing $y \\equiv 0$. If $y_{1}, y_{2}$ are two solutions with the same initial data, their difference solves the equation with zero data, so it is $0$.",
+   "hint": "Use an energy function."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f$ be differentiable on $[0, \\infty)$ with $f \\ge 0$, $f(0) = 0$ and $f'(x) \\le 2f(x)$. Prove $f \\equiv 0$.",
+   "a": "$g(x) = e^{-2x}f(x)$ has $g' = e^{-2x}(f' - 2f) \\le 0$, so $g$ is non-increasing and $g(x) \\le g(0) = 0$. With $g \\ge 0$, $g \\equiv 0$, so $f \\equiv 0$.",
+   "hint": "Multiply by $e^{-2x}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all twice-differentiable $f$ with $f''(x) + f(x) = 0$, $f(0) = 0$ and $f\\left(\\frac{\\pi}{2}\\right) = 3$.",
+   "a": "$f = A\\cos x + B\\sin x$; $f(0) = A = 0$; $f\\left(\\frac{\\pi}{2}\\right) = B = 3$. So $f(x) = 3\\sin x$, and it is the only one.",
+   "hint": "Use the general solution and the two boundary values."
+  }
+ ]
+}

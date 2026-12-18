@@ -1,0 +1,392 @@
+{
+ "unit": "MPU11",
+ "title": "Linear algebra III: matrix tricks for contests",
+ "estimatedMinutes": 175,
+ "goals": [
+  "Use $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$ and $\\operatorname{tr}(A) = \\sum\\lambda_{i}$ to show, for example, that $AB - BA = I$ is impossible",
+  "Compute $A^{n}$ for a $2 \\times 2$ matrix from $A^{2} = (\\operatorname{tr}A)A - (\\det A)I$",
+  "Apply $\\det(I + uv^{T}) = 1 + v^{T}u$ and $\\det(I_{m} + AB) = \\det(I_{n} + BA)$",
+  "Find $\\det(xI + J)$, circulant, tridiagonal and gcd determinants",
+  "Decide whether a determinant is zero by reducing mod $2$ or mod $p$",
+  "Use nilpotent ($N^{k} = 0$), idempotent ($P^{2} = P$) and involutive ($A^{2} = I$) matrices"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need Linear algebra I and II: matrix multiplication, rank, determinants and their properties (multiplicative, change sign under a row swap, zero when rows are dependent), eigenvalues and eigenvectors, and the characteristic polynomial $\\det(xI - A)$.\n\nPutnam linear algebra problems rarely ask you to row-reduce a big matrix. Instead they reward a short list of tricks that turn a hard-looking question into a one-line argument. This unit collects them: the trace and its cyclic property, the Cayley-Hamilton theorem, rank-one matrices, structured determinants, parity arguments, and special kinds of matrices. Recognising which trick applies is most of the battle.\n\nQuick recap. For an $n \\times n$ matrix $A$ with eigenvalues $\\lambda_{1}, \\dots, \\lambda_{n}$ (counted with multiplicity, possibly complex):\n\n$$\\operatorname{tr}A = \\lambda_{1} + \\dots + \\lambda_{n}, \\qquad \\det A = \\lambda_{1}\\lambda_{2}\\cdots\\lambda_{n}.$$\n\nAnd $A^{k}$ has eigenvalues $\\lambda_{i}^{k}$, so $\\operatorname{tr}(A^{k}) = \\sum\\lambda_{i}^{k}$.\n\nIllustration: $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ has trace $4$ and determinant $3$, so its eigenvalues solve $\\lambda^{2} - 4\\lambda + 3 = 0$: they are $1$ and $3$. Then $\\operatorname{tr}(A^{3}) = 1 + 27 = 28$, which you can confirm by multiplying.\n\nHow the unit runs: trace (section 2), Cayley-Hamilton and powers (section 3), rank-one tricks (section 4), structured determinants (section 5), parity and mod $p$ (section 6), special matrices (section 7), and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The matrix $\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ has eigenvalues $1$ and $3$. What is the trace of its square?",
+     "answer": "10",
+     "hint": "$\\operatorname{tr}(A^{2}) = \\sum\\lambda_{i}^{2}$.",
+     "explain": "$1^{2} + 3^{2} = 10$. Directly, $A^{2} = \\begin{pmatrix} 5 & 4 \\\\ 4 & 5 \\end{pmatrix}$ with trace $10$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The trace",
+   "body": "The trace $\\operatorname{tr}A$ is the sum of the diagonal entries. It is linear, and it has one remarkable property:\n\n$$\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$$\n\nfor any $A$ of size $m \\times n$ and $B$ of size $n \\times m$, even though $AB$ and $BA$ may have different sizes. Why: both sides equal $\\sum_{i,j} a_{ij}b_{ji}$. It follows that the trace is unchanged by conjugation, $\\operatorname{tr}(P^{-1}AP) = \\operatorname{tr}(APP^{-1}) = \\operatorname{tr}A$, which is why it equals the sum of the eigenvalues.\n\nThe classic impossibility proof. There are no $n \\times n$ real (or complex) matrices with $AB - BA = I$. The left side has trace $\\operatorname{tr}(AB) - \\operatorname{tr}(BA) = 0$, the right side has trace $n$. One line.\n\nCyclic, not arbitrary. You may rotate a product, $\\operatorname{tr}(ABC) = \\operatorname{tr}(BCA) = \\operatorname{tr}(CAB)$, but not reorder it freely: $\\operatorname{tr}(ABC) \\ne \\operatorname{tr}(BAC)$ in general.\n\nTraces of powers detect eigenvalues. If $\\operatorname{tr}(A^{k}) = 0$ for all $k = 1, \\dots, n$, then all eigenvalues are $0$ (by Newton's identities the power sums determine the elementary symmetric functions), so $A$ is nilpotent. In the other direction, a nilpotent matrix has $\\operatorname{tr}(A^{k}) = 0$ for all $k \\ge 1$.\n\nPositivity. For a real matrix, $\\operatorname{tr}(A^{T}A) = \\sum_{i,j} a_{ij}^{2} \\ge 0$, with equality only for $A = 0$. This turns matrix equations into sums of squares. For example, a real symmetric matrix with $A^{2} = 0$ must be $0$, because $\\operatorname{tr}(A^{T}A) = \\operatorname{tr}(A^{2}) = 0$.\n\nCommon slip: writing $\\operatorname{tr}(AB) = \\operatorname{tr}A \\cdot \\operatorname{tr}B$. That is false: with $A = B = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$, $\\operatorname{tr}(AB) = 2$ but $\\operatorname{tr}A \\cdot \\operatorname{tr}B = 0$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For $n \\times n$ real matrices, which equation is always true?",
+     "choices": [
+      "$\\operatorname{tr}(AB) = \\operatorname{tr}A \\cdot \\operatorname{tr}B$",
+      "$\\operatorname{tr}(ABC) = \\operatorname{tr}(BAC)$",
+      "$\\operatorname{tr}(ABC) = \\operatorname{tr}(CAB)$",
+      "$\\operatorname{tr}(A + B) = \\operatorname{tr}A \\cdot \\operatorname{tr}B$"
+     ],
+     "answer": 2,
+     "explain": "Cyclic rotation preserves the trace: $\\operatorname{tr}(ABC) = \\operatorname{tr}(CAB)$. The others fail in general."
+    },
+    {
+     "type": "reveal",
+     "title": "No matrices with AB - BA = I",
+     "prompt": "Prove that there are no $3 \\times 3$ real matrices $A, B$ with $AB - BA = I$.",
+     "steps": [
+      "Take the trace of both sides.",
+      "Left: $\\operatorname{tr}(AB) - \\operatorname{tr}(BA)$.",
+      "By the cyclic property this is $0$.",
+      "Right: $\\operatorname{tr}(I) = 3 \\ne 0$. Contradiction, so no such matrices exist (over any field where $3 \\ne 0$)."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Cayley-Hamilton and matrix powers",
+   "body": "The Cayley-Hamilton theorem: every square matrix satisfies its own characteristic polynomial. For a $2 \\times 2$ matrix this reads\n\n$$A^{2} - (\\operatorname{tr}A)A + (\\det A)I = 0.$$\n\nSo $A^{2}$ is a combination of $A$ and $I$, and by induction so is every power: $A^{n} = a_{n}A + b_{n}I$.\n\nHow to find $a_{n}, b_{n}$ fast. If the eigenvalues $\\lambda, \\mu$ are distinct, apply the equation $A^{n} = a_{n}A + b_{n}I$ to eigenvectors: $\\lambda^{n} = a_{n}\\lambda + b_{n}$ and $\\mu^{n} = a_{n}\\mu + b_{n}$. Solve the two linear equations.\n\nIllustration: $C = \\begin{pmatrix} 3 & 1 \\\\ -2 & 0 \\end{pmatrix}$ has trace $3$ and determinant $2$, eigenvalues $1$ and $2$. Then $a_{n} + b_{n} = 1$ and $2a_{n} + b_{n} = 2^{n}$, so $a_{n} = 2^{n} - 1$ and $b_{n} = 2 - 2^{n}$. For $n = 6$: $C^{6} = 63C - 62I = \\begin{pmatrix} 127 & 63 \\\\ -126 & -62 \\end{pmatrix}$.\n\nLinear recurrences are matrix powers. The Fibonacci recurrence is encoded by\n\n$$\\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}^{n} = \\begin{pmatrix} F_{n+1} & F_{n} \\\\ F_{n} & F_{n-1} \\end{pmatrix}.$$\n\nTaking determinants gives Cassini's identity $F_{n+1}F_{n-1} - F_{n}^{2} = (-1)^{n}$ for free. Squaring the matrix gives doubling formulas such as $F_{2n} = F_{n}(F_{n+1} + F_{n-1})$.\n\nCayley-Hamilton also gives inverses as polynomials: from $A^{2} - tA + dI = 0$ with $d \\ne 0$, $A^{-1} = \\frac{1}{d}(tI - A)$, which is the familiar $2 \\times 2$ inverse formula.\n\nCommon slip: substituting a matrix into the characteristic polynomial entry by entry. $\\det(AI - A)$ is not how the theorem is proved or used; the statement is about the matrix polynomial $p(A) = A^{n} + c_{n-1}A^{n-1} + \\dots + c_{0}I$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$, find the top-left entry of $A^{5}$.",
+     "answer": "122",
+     "hint": "Eigenvalues $1$ and $3$; the top-left entry is $\\frac{3^{n} + 1}{2}$.",
+     "explain": "With eigenvectors $(1, 1)$ and $(1, -1)$, $A^{n} = \\frac{1}{2}\\begin{pmatrix} 3^{n} + 1 & 3^{n} - 1 \\\\ 3^{n} - 1 & 3^{n} + 1 \\end{pmatrix}$. For $n = 5$: $\\frac{244}{2} = 122$."
+    },
+    {
+     "type": "check",
+     "q": "Using the Fibonacci matrix, $\\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}^{10}$ has top-left entry $F_{11}$. What is it?",
+     "answer": "89",
+     "hint": "$F_{1} = F_{2} = 1$.",
+     "explain": "The Fibonacci numbers run $1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $F_{11} = 89$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Rank-one matrices and determinant lemmas",
+   "body": "A matrix of rank one has the form $uv^{T}$ for column vectors $u, v$: every row is a multiple of $v^{T}$. The all-ones matrix $J$ is $\\mathbf{1}\\mathbf{1}^{T}$, and the matrix with entries $ij$ is $uu^{T}$ with $u = (1, 2, \\dots, n)^{T}$.\n\nFacts about $uv^{T}$. Its trace is $v^{T}u$. Its square is $u(v^{T}u)v^{T} = (v^{T}u)\\,uv^{T}$. Its eigenvalues are $v^{T}u$ (once) and $0$ ($n - 1$ times). For $J$ that means eigenvalues $n$ and $0$.\n\nThe matrix determinant lemma:\n\n$$\\det(I + uv^{T}) = 1 + v^{T}u, \\qquad \\det(A + uv^{T}) = \\det A\\,(1 + v^{T}A^{-1}u).$$\n\nWhy: $I + uv^{T}$ has eigenvalues $1 + v^{T}u$ and $1$ ($n - 1$ times). Illustration: $u = (1, 2, 3)^{T}$, $v = (1, 1, 1)^{T}$ gives $\\det(I + uv^{T}) = 1 + 6 = 7$. And $\\det(xI + J) = x^{n-1}(x + n)$, so $\\det(J - I) = (-1)^{n-1}(n - 1)$ and $\\det(I + J) = n + 1$.\n\nSylvester's identity generalises this: for $A$ of size $m \\times n$ and $B$ of size $n \\times m$,\n\n$$\\det(I_{m} + AB) = \\det(I_{n} + BA).$$\n\nIt converts a big determinant into a small one. The proof compares two block factorisations of $\\begin{pmatrix} I_{m} & -A \\\\ B & I_{n} \\end{pmatrix}$.\n\nSherman-Morrison gives inverses of rank-one updates: $(I + uv^{T})^{-1} = I - \\frac{uv^{T}}{1 + v^{T}u}$ when $1 + v^{T}u \\ne 0$. So $(I + J)^{-1} = I - \\frac{1}{n + 1}J$.\n\nRank inequalities: $\\operatorname{rank}(A + B) \\le \\operatorname{rank}A + \\operatorname{rank}B$ and $\\operatorname{rank}(AB) \\le \\min(\\operatorname{rank}A, \\operatorname{rank}B)$. So a matrix with entries $i + j$, being the sum of two rank-one matrices, has rank at most $2$, and its determinant is $0$ for $n \\ge 3$.\n\nCommon slip: $\\det(A + B) = \\det A + \\det B$ is false. The lemmas above are the correct tools for a rank-one change.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\det(J - I)$ for the $4 \\times 4$ all-ones matrix $J$.",
+     "answer": "-3",
+     "hint": "$\\det(xI + J) = x^{n-1}(x + n)$ with $x = -1$.",
+     "explain": "$(-1)^{3}(-1 + 4) = -3$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the rank of the $5 \\times 5$ matrix with entries $a_{ij} = i + j$?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$3$",
+      "$5$"
+     ],
+     "answer": 1,
+     "explain": "It equals $u\\mathbf{1}^{T} + \\mathbf{1}u^{T}$ with $u = (1, \\dots, 5)^{T}$, a sum of two rank-one matrices; the first two rows are independent, so the rank is exactly $2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Determinants of structured matrices",
+   "body": "Many Putnam determinants have a pattern that a general method would miss. Keep these templates.\n\nVandermonde.\n\n$$\\det\\begin{pmatrix} 1 & x_{1} & x_{1}^{2} & \\cdots \\\\ \\vdots & & & \\\\ 1 & x_{n} & x_{n}^{2} & \\cdots \\end{pmatrix} = \\prod_{i < j}(x_{j} - x_{i}).$$\n\nIt is a polynomial that vanishes when two $x$'s coincide and has the right degree. For $x = 1, 2, 3$: $(2 - 1)(3 - 1)(3 - 2) = 2$.\n\nCirculant. A circulant matrix (each row is the previous one shifted right) has eigenvectors made of roots of unity, and its determinant is $\\prod_{k}(c_{0} + c_{1}\\omega^{k} + c_{2}\\omega^{2k} + \\cdots)$ with $\\omega = e^{2\\pi i/n}$. For $3 \\times 3$ with first row $a, b, c$ this is $a^{3} + b^{3} + c^{3} - 3abc$: with $1, 2, 3$ it gives $1 + 8 + 27 - 18 = 18$.\n\nTridiagonal. Expanding along the first row gives a recurrence. With $2$ on the diagonal and $-1$ beside it, $D_{n} = 2D_{n-1} - D_{n-2}$, $D_{1} = 2$, $D_{2} = 3$, so $D_{n} = n + 1$.\n\nTriangular factorisations. The matrix with entries $\\min(i, j)$ equals $LL^{T}$, where $L$ is the lower triangular matrix of ones; so its determinant is $1$. The gcd matrix with entries $\\gcd(i, j)$ factors through Gauss's identity $\\gcd(i, j) = \\sum_{d \\mid i, d \\mid j}\\varphi(d)$ as $LDL^{T}$ with $D = \\operatorname{diag}(\\varphi(1), \\dots, \\varphi(n))$, giving Smith's determinant\n\n$$\\det[\\gcd(i, j)]_{i,j=1}^{n} = \\varphi(1)\\varphi(2)\\cdots\\varphi(n).$$\n\nFor $n = 6$ this is $1 \\cdot 1 \\cdot 2 \\cdot 2 \\cdot 4 \\cdot 2 = 32$.\n\nRow operations first. Before expanding, subtract rows to create zeros: subtracting each row from the next often exposes a triangular or tridiagonal pattern.\n\nCommon slip: in the Vandermonde product, the order of subtraction matters for the sign. Use $x_{j} - x_{i}$ with $i < j$ when the rows are in the order $x_{1}, \\dots, x_{n}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the determinant of the circulant matrix with rows $(1, 2, 3)$, $(3, 1, 2)$, $(2, 3, 1)$.",
+     "answer": "18",
+     "hint": "Use $a^{3} + b^{3} + c^{3} - 3abc$.",
+     "explain": "$1 + 8 + 27 - 3 \\cdot 6 = 18$."
+    },
+    {
+     "type": "reveal",
+     "title": "The min matrix",
+     "prompt": "Show that the $n \\times n$ matrix $M$ with entries $\\min(i, j)$ has determinant $1$.",
+     "steps": [
+      "Let $L$ be lower triangular with all entries on and below the diagonal equal to $1$.",
+      "The $(i, j)$ entry of $LL^{T}$ is the number of $k$ with $k \\le i$ and $k \\le j$, which is $\\min(i, j)$.",
+      "So $M = LL^{T}$.",
+      "$\\det L = 1$ (triangular with ones on the diagonal), hence $\\det M = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Parity and reduction mod p",
+   "body": "To show a determinant of an integer matrix is nonzero, it is enough to show it is odd, or nonzero mod some prime $p$. The determinant is a polynomial in the entries with integer coefficients, so reducing every entry mod $p$ and then taking the determinant gives $\\det A \\bmod p$.\n\nThe classic. Let $A$ be $n \\times n$ with $n$ even, zeros on the diagonal and odd integers everywhere else. Mod $2$, $A$ becomes $J - I$, whose determinant is $(-1)^{n-1}(n - 1)$, an odd number when $n$ is even. So $\\det A$ is odd, in particular nonzero. A quick check with $n = 4$ and odd entries $1, 3, 5, \\dots, 23$ off the diagonal gives an odd determinant.\n\nMatrices over finite fields. Counting invertible matrices over $\\mathbb{F}_{p}$: the first row is any nonzero vector ($p^{n} - 1$ choices), the second any vector not a multiple of it ($p^{n} - p$), and so on. For $2 \\times 2$ matrices over $\\mathbb{F}_{2}$ that gives $3 \\cdot 2 = 6$, and over $\\mathbb{F}_{3}$ it gives $8 \\cdot 6 = 48$.\n\nInteger inverses. An integer matrix has an inverse with integer entries iff its determinant is $\\pm 1$: if $AB = I$ with integer $B$ then $\\det A \\det B = 1$ with both integers; conversely the adjugate formula $A^{-1} = \\frac{1}{\\det A}\\operatorname{adj}A$ has integer entries. For example $\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$.\n\nSign arguments. For a real square matrix, $A^{2} = -I$ forces $(\\det A)^{2} = (-1)^{n}$, so $n$ must be even. Similarly, the eigenvalues of a real matrix come in conjugate pairs, so an odd-sized real matrix always has a real eigenvalue.\n\nBounds. Hadamard's inequality bounds $|\\det A|$ by the product of the lengths of the rows. For $3 \\times 3$ matrices with entries $\\pm 1$ it gives $|\\det| \\le 3\\sqrt{3} \\approx 5.2$, and the true maximum is $4$; for $0, 1$ entries the maximum is $2$.\n\nCommon slip: a matrix can be invertible over $\\mathbb{R}$ but not mod $p$. $\\begin{pmatrix} 1 & 1 \\\\ 1 & 3 \\end{pmatrix}$ has determinant $2$, so it is invertible over $\\mathbb{Q}$ but singular mod $2$. The implication only goes one way: nonzero mod $p$ implies nonzero.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many invertible $2 \\times 2$ matrices are there over the field $\\mathbb{F}_{3}$?",
+     "answer": "48",
+     "hint": "First row nonzero; second row not a multiple of the first.",
+     "explain": "$(3^{2} - 1)(3^{2} - 3) = 8 \\cdot 6 = 48$."
+    },
+    {
+     "type": "mcq",
+     "q": "A real $n \\times n$ matrix satisfies $A^{2} = -I$. Which value of $n$ is possible?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$4$",
+      "$5$"
+     ],
+     "answer": 2,
+     "explain": "$(\\det A)^{2} = \\det(-I) = (-1)^{n}$ must be nonnegative, so $n$ is even. For $n = 4$ use two copies of $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ on the diagonal."
+    }
+   ]
+  },
+  {
+   "heading": "7. Nilpotent, idempotent and involutive matrices",
+   "body": "Three special kinds of matrices appear constantly.\n\nNilpotent: $N^{k} = 0$ for some $k$. All eigenvalues are $0$ (if $Nv = \\lambda v$ then $0 = N^{k}v = \\lambda^{k}v$), so $\\operatorname{tr}N = 0$ and $\\det N = 0$, and in fact $N^{n} = 0$ for an $n \\times n$ matrix. The geometric series gives an explicit inverse:\n\n$$(I - N)^{-1} = I + N + N^{2} + \\dots + N^{k-1}.$$\n\nOver $\\mathbb{F}_{2}$ there are exactly $4$ nilpotent $2 \\times 2$ matrices: $0$, $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, $\\begin{pmatrix} 0 & 0 \\\\ 1 & 0 \\end{pmatrix}$ and $\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$.\n\nIdempotent: $P^{2} = P$ (a projection). Eigenvalues are $0$ or $1$, $P$ is diagonalisable, and\n\n$$\\operatorname{tr}P = \\operatorname{rank}P.$$\n\nAlso $I - P$ is idempotent, and $\\mathbb{R}^{n}$ splits as the image of $P$ plus its kernel. Example: $P = \\begin{pmatrix} 1 & 1 \\\\ 0 & 0 \\end{pmatrix}$ has $P^{2} = P$, trace $1$ and rank $1$.\n\nInvolutive: $A^{2} = I$. Eigenvalues are $\\pm 1$ and (outside characteristic $2$) $A$ is diagonalisable, since $v = \\frac{1}{2}(v + Av) + \\frac{1}{2}(v - Av)$ splits any vector into eigenvectors. So $\\operatorname{tr}A$ is an integer with the same parity as $n$.\n\nA favourite manipulation. If $AB = A + B$, then $(A - I)(B - I) = AB - A - B + I = I$. For square matrices a one-sided inverse is two-sided, so $(B - I)(A - I) = I$ too, which expands to $BA = A + B$. Therefore $AB = BA$. The trick of adding $I$ to factor an expression appears in many problems.\n\nCommon slip: a matrix with all eigenvalues $0$ need not be the zero matrix. $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ is nilpotent but nonzero. Only for diagonalisable matrices do eigenvalues pin the matrix down.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An idempotent $5 \\times 5$ matrix has trace $3$. What is its rank?",
+     "answer": "3",
+     "hint": "For $P^{2} = P$, trace equals rank.",
+     "explain": "The eigenvalues are $0$ and $1$, and the number of $1$s is both the trace and the rank: $3$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where this shows up. Linear algebra appears on most Putnams, sometimes as an A1 or B1 problem (a determinant to evaluate, a short trace argument), and often as a deeper A4 to B6 problem where a matrix is hidden in a combinatorial or number theory question. Combinatorial problems about subsets with parity conditions, for example, become rank arguments over $\\mathbb{F}_{2}$.\n\nA checklist.\n\nFirst, an equation like $AB - BA = \\dots$ or a question about sums of eigenvalues: take traces.\n\nSecond, powers $A^{n}$ or a linear recurrence: Cayley-Hamilton and eigenvalues.\n\nThird, a matrix that is \"identity plus something simple\": look for a rank-one structure and use the determinant lemma or Sylvester's identity.\n\nFourth, a determinant with a visible pattern: Vandermonde, circulant, tridiagonal recurrence, or a factorisation $LL^{T}$ or $LDL^{T}$.\n\nFifth, an integer determinant to show nonzero: reduce mod $2$ or mod a prime.\n\nSixth, an equation such as $A^{2} = A$, $A^{k} = 0$ or $A^{2} = I$: think about eigenvalues and trace.\n\nSeventh, a polynomial identity in matrices: add or subtract $I$ to factor.\n\nDifficulty guide. The Foundation and Core examples are A1 or B1 level. The Advanced ones are typical A2 or B2. The Olympiad ones, such as the determinant of the gcd matrix or the parity of a zero-diagonal matrix, need one key idea and are typical of the middle of a Putnam paper.\n\nWrite-up advice: when you use a property such as \"one-sided inverse is two-sided\" or \"trace equals sum of eigenvalues\", say so. And remember to check the field: arguments with $\\frac{1}{2}$ or with traces like $\\operatorname{tr}I = n$ can fail in characteristic $2$ or $p$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Matrices with AB = A + B commute",
+     "prompt": "Let $A, B$ be $n \\times n$ matrices with $AB = A + B$. Prove that $AB = BA$.",
+     "steps": [
+      "Add $I$ to both sides and rearrange: $AB - A - B + I = I$.",
+      "Factor: $(A - I)(B - I) = I$.",
+      "So $B - I$ is the inverse of $A - I$, and a square matrix's inverse works on both sides: $(B - I)(A - I) = I$.",
+      "Expand: $BA - B - A + I = I$, so $BA = A + B = AB$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing $\\operatorname{tr}(AB) = \\operatorname{tr}A \\cdot \\operatorname{tr}B$, or reordering factors inside a trace instead of rotating them.",
+  "Assuming $\\det(A + B) = \\det A + \\det B$.",
+  "Concluding that a matrix with all eigenvalues zero is the zero matrix.",
+  "Getting the sign of a Vandermonde determinant wrong by subtracting in the wrong order.",
+  "Thinking a determinant that is zero mod $p$ must be zero; only nonzero mod $p$ gives a conclusion.",
+  "Using trace arguments such as $\\operatorname{tr}I = n \\ne 0$ in characteristic $p$ where $p \\mid n$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}^{10}$ and deduce Cassini's identity for $n = 10$.",
+   "solution": "The $n$-th power is $\\begin{pmatrix} F_{n+1} & F_{n} \\\\ F_{n} & F_{n-1} \\end{pmatrix}$, so the tenth power is $\\begin{pmatrix} 89 & 55 \\\\ 55 & 34 \\end{pmatrix}$. Its determinant is $(-1)^{10} = 1$: $89 \\cdot 34 - 55^{2} = 3026 - 3025 = 1$.",
+   "steps": [
+    "Prove the pattern by induction: multiplying by the matrix shifts the Fibonacci indices.",
+    "Read off $F_{11} = 89$, $F_{10} = 55$, $F_{9} = 34$.",
+    "Determinant of the base matrix is $-1$, so of the tenth power $(-1)^{10} = 1$.",
+    "Check: $3026 - 3025 = 1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\det(xI + J)$ where $J$ is the $n \\times n$ all-ones matrix, and evaluate it at $x = -1$ for $n = 4$.",
+   "solution": "$J$ has eigenvalues $n$ (eigenvector $\\mathbf{1}$) and $0$ with multiplicity $n - 1$. So $xI + J$ has eigenvalues $x + n$ and $x$ ($n - 1$ times), and $\\det(xI + J) = x^{n-1}(x + n)$. At $x = -1$, $n = 4$: $(-1)^{3} \\cdot 3 = -3$.",
+   "steps": [
+    "$J = \\mathbf{1}\\mathbf{1}^{T}$ has rank one, with trace $n$.",
+    "Eigenvalues of $J$: $n$ once, $0$ otherwise.",
+    "Adding $xI$ adds $x$ to each eigenvalue.",
+    "Multiply the eigenvalues: $x^{n-1}(x + n)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that there are no $n \\times n$ real matrices with $AB - BA = I$.",
+   "solution": "Taking traces, $\\operatorname{tr}(AB) - \\operatorname{tr}(BA) = 0$ while $\\operatorname{tr}I = n \\ge 1$. Contradiction.",
+   "steps": [
+    "Look for an invariant that kills commutators: the trace.",
+    "$\\operatorname{tr}(AB) = \\sum_{i,j} a_{ij}b_{ji} = \\operatorname{tr}(BA)$.",
+    "So the trace of the left side is $0$.",
+    "The trace of $I$ is $n \\ne 0$ over the reals."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find a formula for $C^{n}$ where $C = \\begin{pmatrix} 3 & 1 \\\\ -2 & 0 \\end{pmatrix}$, and compute $C^{6}$.",
+   "solution": "Trace $3$, determinant $2$, eigenvalues $1, 2$. Writing $C^{n} = a_{n}C + b_{n}I$ and evaluating at the eigenvalues: $a_{n} + b_{n} = 1$, $2a_{n} + b_{n} = 2^{n}$. So $a_{n} = 2^{n} - 1$, $b_{n} = 2 - 2^{n}$, and $C^{6} = 63C - 62I = \\begin{pmatrix} 127 & 63 \\\\ -126 & -62 \\end{pmatrix}$.",
+   "steps": [
+    "Characteristic polynomial: $\\lambda^{2} - 3\\lambda + 2 = (\\lambda - 1)(\\lambda - 2)$.",
+    "Cayley-Hamilton: every power is $a_{n}C + b_{n}I$.",
+    "Solve $\\lambda^{n} = a_{n}\\lambda + b_{n}$ at $\\lambda = 1, 2$.",
+    "For $n = 6$: $a = 63$, $b = -62$; compute $63C - 62I$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\det(I + uv^{T})$ for $u = (1, 2, 3)^{T}$ and $v = (1, 1, 1)^{T}$.",
+   "solution": "By the matrix determinant lemma, $\\det(I + uv^{T}) = 1 + v^{T}u = 1 + 1 + 2 + 3 = 7$.",
+   "steps": [
+    "$uv^{T}$ is rank one with every row a multiple of $(1, 1, 1)$.",
+    "Its nonzero eigenvalue is $v^{T}u = 6$.",
+    "So $I + uv^{T}$ has eigenvalues $7, 1, 1$.",
+    "Determinant $7$; direct expansion of $\\begin{pmatrix} 2 & 1 & 1 \\\\ 2 & 3 & 2 \\\\ 3 & 3 & 4 \\end{pmatrix}$ agrees."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the determinant of the $n \\times n$ tridiagonal matrix with $2$ on the diagonal and $-1$ just above and below it.",
+   "solution": "Expanding along the first row gives $D_{n} = 2D_{n-1} - D_{n-2}$ with $D_{1} = 2$, $D_{2} = 3$. The sequence is arithmetic: $D_{n} = n + 1$.",
+   "steps": [
+    "Expand along the first row: the $(1, 1)$ minor is $D_{n-1}$.",
+    "The $(1, 2)$ minor has first column $(-1, 0, \\dots)$, giving $-D_{n-2}$ after expansion, with the sign producing $-(-1)(-1)D_{n-2}$.",
+    "So $D_{n} = 2D_{n-1} - D_{n-2}$, that is, $D_{n} - D_{n-1} = D_{n-1} - D_{n-2}$.",
+    "Constant difference $1$ from $D_{1} = 2$: $D_{n} = n + 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $A$ be $4 \\times 4$ with zeros on the diagonal and odd integers elsewhere. Prove $\\det A \\ne 0$.",
+   "solution": "Mod $2$, $A \\equiv J - I$, and $\\det(J - I) = (-1)^{3}(4 - 1) = -3$, which is odd. Since $\\det A \\equiv \\det(J - I) \\pmod{2}$, $\\det A$ is odd and so nonzero.",
+   "steps": [
+    "The determinant is an integer polynomial in the entries, so it respects reduction mod $2$.",
+    "Mod $2$: diagonal entries $0$, others $1$, which is $J - I$.",
+    "$\\det(J - I) = (-1)^{n-1}(n - 1) = -3$ for $n = 4$.",
+    "An odd integer is not zero. The same works for every even $n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that the $n \\times n$ matrix $M$ with $M_{ij} = \\min(i, j)$ has determinant $1$, and find $M^{-1}$ for $n = 3$.",
+   "solution": "$M = LL^{T}$ with $L$ lower triangular of ones, so $\\det M = 1$. Then $M^{-1} = (L^{T})^{-1}L^{-1}$; $L^{-1}$ has $1$ on the diagonal and $-1$ just below. For $n = 3$ this gives $M^{-1} = \\begin{pmatrix} 2 & -1 & 0 \\\\ -1 & 2 & -1 \\\\ 0 & -1 & 1 \\end{pmatrix}$.",
+   "steps": [
+    "Count: $(LL^{T})_{ij} = \\#\\{k \\le \\min(i, j)\\}$.",
+    "$\\det L = 1$, so $\\det M = 1$.",
+    "$L^{-1}$ is the difference operator: $1$ on the diagonal, $-1$ below.",
+    "Multiply $(L^{-1})^{T}L^{-1}$ to get the tridiagonal inverse."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $A, B$ be $n \\times n$ with $AB = A + B$. Show that $AB = BA$.",
+   "solution": "$(A - I)(B - I) = AB - A - B + I = I$, so $A - I$ and $B - I$ are inverse to each other. Hence also $(B - I)(A - I) = I$, i.e. $BA - B - A + I = I$, so $BA = A + B = AB$.",
+   "steps": [
+    "Rewrite the condition as $AB - A - B = 0$.",
+    "Complete the product: add $I$ to both sides.",
+    "A one-sided inverse of a square matrix is two-sided.",
+    "Expand the reversed product."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $\\det[\\gcd(i, j)]_{i,j=1}^{n} = \\varphi(1)\\varphi(2)\\cdots\\varphi(n)$, and evaluate it for $n = 6$.",
+   "solution": "By Gauss's identity, $\\gcd(i, j) = \\sum_{d \\mid \\gcd(i, j)}\\varphi(d) = \\sum_{d} L_{id}\\varphi(d)L_{jd}$, where $L_{id} = 1$ if $d \\mid i$ and $0$ otherwise. So the gcd matrix is $LDL^{T}$ with $D = \\operatorname{diag}(\\varphi(1), \\dots, \\varphi(n))$. $L$ is lower triangular with ones on the diagonal, so the determinant is $\\prod\\varphi(k)$. For $n = 6$: $1 \\cdot 1 \\cdot 2 \\cdot 2 \\cdot 4 \\cdot 2 = 32$.",
+   "steps": [
+    "Use $\\sum_{d \\mid m}\\varphi(d) = m$ with $m = \\gcd(i, j)$.",
+    "Divisors of $\\gcd(i, j)$ are the common divisors of $i$ and $j$.",
+    "Write this as $(LDL^{T})_{ij}$ with the divisibility matrix $L$.",
+    "$\\det L = 1$, so the determinant is $\\det D = \\prod\\varphi(k)$; for $n = 6$, $32$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $N$ be a nilpotent $n \\times n$ matrix. Prove that $I + N$ is invertible and that $\\det(I + N) = 1$.",
+   "solution": "All eigenvalues of $N$ are $0$, so all eigenvalues of $I + N$ are $1$, and the determinant is their product, $1$. Explicitly, if $N^{k} = 0$ then $(I + N)(I - N + N^{2} - \\dots + (-1)^{k-1}N^{k-1}) = I + (-1)^{k-1}N^{k} = I$.",
+   "steps": [
+    "Eigenvalues of a nilpotent matrix: $Nv = \\lambda v$ gives $\\lambda^{k}v = 0$, so $\\lambda = 0$.",
+    "Shift: eigenvalues of $I + N$ are all $1$.",
+    "Determinant $= 1^{n} = 1 \\ne 0$.",
+    "The alternating geometric series gives the inverse explicitly."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\operatorname{tr}(A^{3})$ for $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$.",
+   "a": "Eigenvalues $1$ and $3$, so $1 + 27 = 28$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the determinant of the Vandermonde matrix with rows $(1, 1, 1)$, $(1, 2, 4)$, $(1, 3, 9)$.",
+   "a": "$(2 - 1)(3 - 1)(3 - 2) = 2$.",
+   "hint": "Use $\\prod_{i < j}(x_{j} - x_{i})$."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the rank of the $n \\times n$ matrix with entries $a_{ij} = ij$?",
+   "a": "It is $uu^{T}$ with $u = (1, \\dots, n)^{T}$, so rank $1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\det(I + J)$ for the $5 \\times 5$ all-ones matrix $J$.",
+   "a": "$\\det(xI + J) = x^{4}(x + 5)$ at $x = 1$: $6$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ has an inverse with integer entries, and find it.",
+   "a": "Its determinant is $1$, so $A^{-1} = \\operatorname{adj}A = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$.",
+   "hint": "Integer inverse iff determinant $\\pm 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $(I + J)^{-1}$ for the $n \\times n$ all-ones matrix $J$.",
+   "a": "Sherman-Morrison with $u = v = \\mathbf{1}$: $(I + J)^{-1} = I - \\frac{1}{n + 1}J$. Check: $(I + J)\\left(I - \\frac{J}{n+1}\\right) = I + J - \\frac{J + nJ}{n + 1} = I$, using $J^{2} = nJ$.",
+   "hint": "Use $J^{2} = nJ$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that every real $3 \\times 3$ matrix has a real eigenvalue.",
+   "a": "The characteristic polynomial is a real cubic, and a real polynomial of odd degree has a real root (it changes sign)."
+  },
+  {
+   "level": "Core",
+   "q": "How many invertible $2 \\times 2$ matrices are there over $\\mathbb{F}_{2}$?",
+   "a": "$(2^{2} - 1)(2^{2} - 2) = 3 \\cdot 2 = 6$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the determinant of the $n \\times n$ matrix with entries $a_{ij} = i + j$ for $n \\ge 3$.",
+   "a": "It is the sum of two rank-one matrices, so its rank is at most $2 < n$, and the determinant is $0$.",
+   "hint": "Bound the rank."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $P$ be a real $n \\times n$ matrix with $P^{2} = P$. Show that $\\operatorname{tr}P$ is an integer between $0$ and $n$.",
+   "a": "Eigenvalues satisfy $\\lambda^{2} = \\lambda$, so are $0$ or $1$; $P$ is diagonalisable (since $x^{2} - x$ has distinct roots), and $\\operatorname{tr}P$ counts the eigenvalues equal to $1$, which is $\\operatorname{rank}P \\in \\{0, \\dots, n\\}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that a real symmetric matrix $A$ with $A^{3} = 0$ is zero.",
+   "a": "Symmetric real matrices are diagonalisable with real eigenvalues; $\\lambda^{3} = 0$ forces every eigenvalue to be $0$, so $A = 0$. (Alternatively: $A^{4} = 0$ so $\\operatorname{tr}((A^{2})^{T}A^{2}) = 0$, giving $A^{2} = 0$, then $\\operatorname{tr}(A^{T}A) = 0$.)",
+   "hint": "Use diagonalisation or traces of squares."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use Sylvester's identity to compute $\\det(I_{3} + AB)$ where $A = (1, 2, 3)^{T}$ is $3 \\times 1$ and $B = (4, 5, 6)$ is $1 \\times 3$.",
+   "a": "$\\det(I_{3} + AB) = \\det(I_{1} + BA) = 1 + (4 + 10 + 18) = 33$.",
+   "hint": "Swap the order to get a $1 \\times 1$ determinant."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $A$ be a real $n \\times n$ matrix with $A^{2} = I$. Show that $\\operatorname{tr}A \\equiv n \\pmod{2}$.",
+   "a": "$A$ is diagonalisable with eigenvalues $\\pm 1$: say $p$ copies of $1$ and $q$ of $-1$, $p + q = n$. Then $\\operatorname{tr}A = p - q = n - 2q \\equiv n \\pmod{2}$.",
+   "hint": "Split vectors as $\\frac{v + Av}{2} + \\frac{v - Av}{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\det[\\gcd(i, j)]_{i,j=1}^{7}$.",
+   "a": "Smith's determinant: $\\varphi(1)\\cdots\\varphi(7) = 1 \\cdot 1 \\cdot 2 \\cdot 2 \\cdot 4 \\cdot 2 \\cdot 6 = 192$.",
+   "hint": "Factor the gcd matrix as $LDL^{T}$ with $D$ holding $\\varphi(k)$."
+  }
+ ]
+}

@@ -1,0 +1,386 @@
+{
+ "unit": "MPU02",
+ "title": "Elementary algebra II: induction, integer polynomials, functional equations",
+ "estimatedMinutes": 180,
+ "goals": [
+  "Prove statements for all $n$ by ordinary and strong induction, and know when to prove something stronger",
+  "Show that no integer polynomial has $P(2) = 3$ and $P(6) = 8$, using $a - b \\mid P(a) - P(b)$",
+  "Find rational roots and write integer-valued polynomials as $\\sum c_{k}\\binom{x}{k}$",
+  "Solve equations like $f(x) + 2f(1 - x) = x^{2}$ and $f(x)f(y) - f(xy) = x + y$",
+  "Show that continuous solutions of $f(x + y) = f(x) + f(y)$ are $f(x) = cx$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: MPU01 (polynomials, factor theorem, Vieta's formulas, identities), basic divisibility and congruences, and comfort with algebraic manipulation. Some calculus (continuity) appears in section 7.\n\nThis unit gathers three topics that appear constantly in the early Putnam problems (A1, A2, B1, B2), often mixed together:\n\nInduction. The workhorse for statements about all positive integers. The basic version is easy; the competition skill is knowing what to do when the obvious induction fails, usually by proving a stronger statement or by using strong induction.\n\nInteger polynomials. Polynomials whose coefficients are integers behave like integers. The single most useful fact is that $a - b$ divides $P(a) - P(b)$. Many \"impossible polynomial\" problems die in one line from it.\n\nFunctional equations. Find all functions satisfying some rule. The method is a toolbox: plug in clever values, swap variables, prove the function is one-to-one or onto, then pin it down. Always finish by checking that your answer really works.\n\nA promise about rigour. In the Putnam, a correct answer with an incomplete proof earns little. So in every example below we write the full argument, and we point out the gaps students typically leave, such as a missing base case, or a functional equation \"solved\" without checking the answer.\n\nHow to read this unit: one idea per section, with a small example inside, then larger examples at the end. Try each example yourself before reading the solution.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is true for every polynomial $P$ with integer coefficients and all integers $a \\ne b$?",
+     "choices": [
+      "$P(a) - P(b)$ divides $a - b$",
+      "$a - b$ divides $P(a) - P(b)$",
+      "$P(a) + P(b)$ is even",
+      "$P(a)P(b) \\ge 0$"
+     ],
+     "answer": 1,
+     "explain": "$a^{k} - b^{k} = (a - b)(a^{k-1} + \\dots + b^{k-1})$, so each term of $P(a) - P(b)$ is a multiple of $a - b$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Induction done right",
+   "body": "To prove a statement $S(n)$ for all integers $n \\ge n_{0}$:\n\n1. Base case: prove $S(n_{0})$.\n2. Inductive step: assume $S(k)$ for some $k \\ge n_{0}$ (the inductive hypothesis) and prove $S(k + 1)$.\n\nWhy it works: if some $S(n)$ failed, there would be a smallest failing $n$. It is not $n_{0}$ (base case), so $n - 1 \\ge n_{0}$ holds, and the step gives $S(n)$, a contradiction. Induction is the same thing as \"every non-empty set of positive integers has a least element\".\n\nExample: $1^{3} + 2^{3} + \\dots + n^{3} = \\left(\\frac{n(n + 1)}{2}\\right)^{2}$. Base: $1 = 1$. Step: assuming it for $k$, add $(k + 1)^{3}$:\n\n$$\\frac{k^{2}(k + 1)^{2}}{4} + (k + 1)^{3} = \\frac{(k + 1)^{2}(k^{2} + 4k + 4)}{4} = \\frac{(k + 1)^{2}(k + 2)^{2}}{4}$$\n\nwhich is the formula for $k + 1$.\n\nDivisibility example: $6 \\mid n^{3} + 5n$. Base $n = 1$: $6$. Step: $(k + 1)^{3} + 5(k + 1) = (k^{3} + 5k) + 3k(k + 1) + 6$. The first bracket is a multiple of $6$ by hypothesis; $k(k + 1)$ is even, so $3k(k + 1)$ is a multiple of $6$; and so is $6$.\n\nInequality example (Bernoulli): $(1 + x)^{n} \\ge 1 + nx$ for $x \\ge -1$. Step: $(1 + x)^{k + 1} \\ge (1 + kx)(1 + x) = 1 + (k + 1)x + kx^{2} \\ge 1 + (k + 1)x$. We used $1 + x \\ge 0$ to multiply the inequality, which is exactly why the condition $x \\ge -1$ is needed.\n\nCommon slips: skipping the base case (the step for \"$n = n + 1$\" can be proved, though it is false for every $n$); and in the step, using the statement for $k + 1$ instead of proving it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the formula, compute $1^{3} + 2^{3} + \\dots + 10^{3}$.",
+     "answer": "3025",
+     "hint": "$\\left(\\frac{10 \\cdot 11}{2}\\right)^{2}$.",
+     "explain": "$55^{2} = 3{,}025$."
+    },
+    {
+     "type": "reveal",
+     "title": "Where an induction step uses a hypothesis",
+     "prompt": "Prove $3^{n} \\ge 2n + 1$ for all integers $n \\ge 0$.",
+     "steps": [
+      "Base $n = 0$: $1 \\ge 1$.",
+      "Step: assume $3^{k} \\ge 2k + 1$. Then $3^{k + 1} = 3 \\cdot 3^{k} \\ge 3(2k + 1) = 6k + 3$.",
+      "We need $6k + 3 \\ge 2(k + 1) + 1 = 2k + 3$, true since $k \\ge 0$.",
+      "So $3^{k + 1} \\ge 2(k + 1) + 1$, completing the induction."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Stronger hypotheses and strong induction",
+   "body": "Sometimes the induction step fails, not because the statement is false, but because the hypothesis is too weak to carry forward. The surprising fix is to prove something stronger.\n\nExample. Show $\\sum_{k=1}^{n}\\frac{1}{k^{2}} < 2$ for all $n$. Direct induction fails: knowing the sum is below $2$ says nothing about adding one more positive term. Instead prove\n\n$$\\sum_{k=1}^{n}\\frac{1}{k^{2}} \\le 2 - \\frac{1}{n}$$\n\nBase $n = 1$: $1 \\le 1$. Step: assume it for $k$. Then the sum up to $k + 1$ is at most $2 - \\frac{1}{k} + \\frac{1}{(k + 1)^{2}}$, and this is at most $2 - \\frac{1}{k + 1}$ because $\\frac{1}{k} - \\frac{1}{k + 1} = \\frac{1}{k(k + 1)} > \\frac{1}{(k + 1)^{2}}$. The stronger statement carries its own momentum.\n\nStrong induction. Assume $S(m)$ for all $m$ with $n_{0} \\le m \\le k$, then prove $S(k + 1)$. It is not really stronger logically, but it is more convenient when $S(k + 1)$ depends on several earlier cases.\n\nExample: every integer $n \\ge 8$ is a sum of $3$s and $5$s. Base cases: $8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$. Step: for $k + 1 \\ge 11$, the number $k + 1 - 3 \\ge 8$ is already a sum of $3$s and $5$s; add one more $3$. We needed three base cases because the step reaches back three places.\n\nAnother: Fibonacci numbers $F_{1} = F_{2} = 1$, $F_{n+1} = F_{n} + F_{n-1}$ satisfy $F_{n} < 2^{n}$. The step uses two earlier cases: $F_{k+1} = F_{k} + F_{k-1} < 2^{k} + 2^{k-1} < 2^{k+1}$, so we need two base cases, $n = 1$ and $n = 2$.\n\nHow to decide: if the step needs the case just before, use ordinary induction. If it needs a case further back, use strong induction with enough base cases. If the step does not close, try strengthening the statement, often by replacing a constant bound with a bound that depends on $n$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the $3$s and $5$s proof, why were three base cases needed?",
+     "choices": [
+      "Because $3 + 5 = 8$",
+      "Because the step uses the case three below",
+      "Because $3$ is prime",
+      "They were not needed"
+     ],
+     "answer": 1,
+     "explain": "The step writes $k + 1 = (k - 2) + 3$, using the case three places back, so cases $8$, $9$ and $10$ must be checked directly."
+    },
+    {
+     "type": "check",
+     "q": "What is the largest integer that is NOT a sum of $3$s and $5$s (using non-negative counts)?",
+     "answer": "7",
+     "hint": "Check $1$ to $7$.",
+     "explain": "$7$ cannot be written ($7 - 5 = 2$, $7 - 3 = 4$, $7 - 6 = 1$), while every $n \\ge 8$ can."
+    }
+   ]
+  },
+  {
+   "heading": "4. Integer polynomials: the key divisibility",
+   "body": "Let $P$ have integer coefficients. For integers $a$ and $b$,\n\n$$a - b \\mid P(a) - P(b)$$\n\nProof: $P(a) - P(b) = \\sum c_{k}(a^{k} - b^{k})$, and each $a^{k} - b^{k} = (a - b)(a^{k-1} + a^{k-2}b + \\dots + b^{k-1})$ is a multiple of $a - b$.\n\nUse 1, impossibility. Is there an integer polynomial with $P(2) = 3$ and $P(6) = 8$? We would need $6 - 2 = 4$ to divide $8 - 3 = 5$. It does not, so no such polynomial exists. (With rational coefficients it is easy: $P(x) = \\frac{5x + 2}{4}$.)\n\nUse 2, parity. If $P(0)$ and $P(1)$ are both odd, then $P$ has no integer root. For any integer $n$, $n \\equiv 0$ or $1 \\pmod{2}$, so $P(n) \\equiv P(0)$ or $P(1) \\pmod{2}$, which is odd, never $0$. This is the same divisibility with $a - b$ a multiple of $2$.\n\nUse 3, fixing values. If $P(a) = P(b) = P(c) = 1$ for three distinct integers, write $P(x) - 1 = (x - a)(x - b)(x - c)Q(x)$, where $Q$ again has integer coefficients (divide by monic factors). If $P(n) = 0$ for an integer $n$, then $-1 = (n - a)(n - b)(n - c)Q(n)$, a product of integers. Each factor must be $\\pm 1$, but three distinct integers cannot all lie in $\\{1, -1\\}$. So $P$ has no integer root.\n\nCongruence form. The divisibility is the same as: if $a \\equiv b \\pmod{m}$ then $P(a) \\equiv P(b) \\pmod{m}$. So an integer polynomial respects every modulus, which is why it can be studied one modulus at a time.\n\nCommon slip: applying the divisibility to polynomials with rational coefficients, where it fails.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An integer polynomial has $P(1) = 5$. What is the remainder of $P(8)$ when divided by $7$?",
+     "answer": "5",
+     "hint": "$8 - 1 = 7$ divides $P(8) - P(1)$.",
+     "explain": "$P(8) \\equiv P(1) = 5 \\pmod{7}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Rational roots and integer-valued polynomials",
+   "body": "Rational root theorem. If $\\frac{p}{q}$ (in lowest terms) is a root of $c_{n}x^{n} + \\dots + c_{0}$ with integer coefficients, then $p \\mid c_{0}$ and $q \\mid c_{n}$. Proof: multiply $P\\left(\\frac{p}{q}\\right) = 0$ by $q^{n}$; every term except $c_{0}q^{n}$ is a multiple of $p$, so $p \\mid c_{0}q^{n}$, and since $\\gcd(p, q) = 1$, $p \\mid c_{0}$. Similarly $q \\mid c_{n}$.\n\nFor a monic polynomial ($c_{n} = 1$), every rational root is an integer dividing $c_{0}$. For $x^{3} - 4x^{2} + x + 6$, the candidates are $\\pm 1, \\pm 2, \\pm 3, \\pm 6$; testing gives roots $-1$, $2$ and $3$. A neat consequence: $\\sqrt{2}$ is irrational, since $x^{2} - 2$ has no integer root.\n\nInteger-valued polynomials. A polynomial can take integer values at every integer without having integer coefficients: $\\frac{x(x - 1)}{2}$ is always an integer because one of two consecutive integers is even. In general\n\n$$\\binom{x}{k} = \\frac{x(x - 1)\\cdots(x - k + 1)}{k!}$$\n\nis integer-valued (it counts subsets when $x \\ge 0$). Theorem: $P$ is integer-valued exactly when $P = \\sum c_{k}\\binom{x}{k}$ with integers $c_{k}$.\n\nFinite differences find the $c_{k}$. Let $\\Delta P(x) = P(x + 1) - P(x)$. Each difference lowers the degree by one, and $c_{k} = \\Delta^{k}P(0)$, like Taylor coefficients. Example: a cubic with $P(0), P(1), P(2), P(3) = 1, 2, 4, 8$. The differences are $1, 2, 4$, then $1, 2$, then $1$. So $c_{0} = c_{1} = c_{2} = c_{3} = 1$ and\n\n$$P(x) = 1 + x + \\binom{x}{2} + \\binom{x}{3}$$\n\nHence $P(4) = 1 + 4 + 6 + 4 = 15$, not $16$: a cubic cannot keep doubling.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Finding a value with differences",
+     "prompt": "A cubic has $P(0) = 1$, $P(1) = 2$, $P(2) = 4$, $P(3) = 8$. Find $P(4)$.",
+     "steps": [
+      "First differences: $1, 2, 4$. Second: $1, 2$. Third: $1$.",
+      "A cubic has constant third difference, so extend: third $1$, second $2 + 1 = 3$, first $4 + 3 = 7$.",
+      "So $P(4) = 8 + 7 = 15$.",
+      "Check with $1 + x + \\binom{x}{2} + \\binom{x}{3}$ at $x = 4$: $1 + 4 + 6 + 4 = 15$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Functional equations: substitution",
+   "body": "A functional equation asks for every function satisfying a rule. The basic moves:\n\nPlug in special values: $0$, $1$, $-1$, $x = y$, $y = 0$, $y = -x$. Each gives a fact, such as the value $f(0)$.\n\nSwap or transform variables to get a second equation, then solve the system. Example: find all $f$ with $f(x) + 2f(1 - x) = x^{2}$ for all real $x$. Replace $x$ by $1 - x$: $f(1 - x) + 2f(x) = (1 - x)^{2}$. Now we have two linear equations in the unknowns $f(x)$ and $f(1 - x)$. Doubling the second and subtracting the first gives $3f(x) = 2(1 - x)^{2} - x^{2}$, so\n\n$$f(x) = \\frac{x^{2} - 4x + 2}{3}$$\n\nCheck: $f(1 - x) = \\frac{x^{2} + 2x - 1}{3}$, and $f(x) + 2f(1 - x) = \\frac{3x^{2}}{3} = x^{2}$. Good.\n\nUse the value at $0$ to split cases. Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x)f(y) - f(xy) = x + y$. Put $x = y = 0$: $f(0)^{2} - f(0) = 0$, so $f(0) = 0$ or $1$. If $f(0) = 0$, put $y = 0$: $0 - 0 = x$ for all $x$, false. So $f(0) = 1$, and $y = 0$ gives $f(x) - 1 = x$. Hence $f(x) = x + 1$. Check: $(x + 1)(y + 1) - (xy + 1) = x + y$. It works.\n\nWhy we must check. The substitutions show that any solution must have a certain form, but not that this form satisfies the original equation for all $x$ and $y$. Skipping the check is the most common way to lose points on a correct answer.\n\nHow to remember it: plug in, collect facts, guess the answer from the facts, prove it is the only one, and verify.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $f(x) + 2f(1 - x) = x^{2}$ for all $x$, find $f(0)$ as a fraction.",
+     "answer": "2/3",
+     "hint": "Use $f(x) = \\frac{x^{2} - 4x + 2}{3}$, or solve the system at $x = 0$ and $x = 1$.",
+     "explain": "$f(0) = \\frac{2}{3}$. Directly: $f(0) + 2f(1) = 0$ and $f(1) + 2f(0) = 1$ give $f(0) = \\frac{2}{3}$.",
+     "accept": [
+      "0.6667"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For $f(x)f(y) - f(xy) = x + y$, which value of $f(0)$ survives?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$-1$",
+      "Both $0$ and $1$"
+     ],
+     "answer": 1,
+     "explain": "$f(0)^{2} = f(0)$ gives $0$ or $1$; $f(0) = 0$ leads to $0 = x$ for all $x$, a contradiction."
+    }
+   ]
+  },
+  {
+   "heading": "7. Cauchy's equation, injectivity and surjectivity",
+   "body": "Cauchy's equation $f(x + y) = f(x) + f(y)$ is the most important functional equation. From it alone:\n\n$x = y = 0$ gives $f(0) = 0$; $y = -x$ gives $f(-x) = -f(x)$; induction gives $f(nx) = nf(x)$ for positive integers $n$; then $f\\left(\\frac{m}{n}\\right) = \\frac{m}{n}f(1)$. So on the rationals, $f(q) = cq$ with $c = f(1)$.\n\nTo reach all real numbers you need some regularity: if $f$ is continuous (or monotonic, or bounded on an interval), then $f(x) = cx$ for every real $x$, because every real is a limit of rationals. Without such a condition there exist strange non-linear solutions, so a Putnam problem always supplies one, or lets you prove one.\n\nReducing to Cauchy. Many equations become Cauchy after a substitution. If $f$ is continuous and $f(x + y) = f(x) + f(y) + 2xy$, then $g(x) = f(x) - x^{2}$ satisfies $g(x + y) = g(x) + g(y)$, so $f(x) = x^{2} + cx$.\n\nInjective (one-to-one) means $f(a) = f(b)$ forces $a = b$. Surjective (onto) means every value is taken. If $f(f(x)) = x + 1$ or $f(f(x)) = x$, then $f$ is injective, because $f(a) = f(b)$ gives $f(f(a)) = f(f(b))$.\n\nExample: continuous $f$ with $f(x + f(y)) = f(x) + y$. Put $x = 0$: $f(f(y)) = f(0) + y$, so $f$ is a bijection. Put $y = 0$: $f(x + f(0)) = f(x)$, and injectivity gives $f(0) = 0$. So $f(f(y)) = y$. Now set $y = f(z)$: $f(x + z) = f(x) + f(z)$, Cauchy. With continuity, $f(x) = cx$, and $f(f(x)) = c^{2}x = x$ gives $c = \\pm 1$. Both $f(x) = x$ and $f(x) = -x$ check.\n\nCommon slip: concluding $f(x) = cx$ from Cauchy without any regularity condition.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f$ is additive ($f(x + y) = f(x) + f(y)$) with $f(1) = 3$. Find $f\\left(\\frac{5}{2}\\right)$ as a fraction.",
+     "answer": "15/2",
+     "hint": "On the rationals $f(q) = 3q$.",
+     "explain": "$f\\left(\\frac{5}{2}\\right) = 3 \\cdot \\frac{5}{2} = \\frac{15}{2}$.",
+     "accept": [
+      "7.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Putnam corner: polynomial functional equations",
+   "body": "When the unknown is a polynomial, compare degrees and leading coefficients, then look at what is left.\n\nExample: find all real polynomials with $P(x^{2}) = P(x)^{2}$. If $P$ has degree $n$ and leading coefficient $a$, comparing leading terms gives $a = a^{2}$, so $a = 1$ (or $P = 0$). Write $P = x^{n} + Q$ where $Q$ has degree $m < n$, and suppose $Q \\ne 0$. Then $P(x^{2}) = x^{2n} + Q(x^{2})$ and $P(x)^{2} = x^{2n} + 2x^{n}Q(x) + Q(x)^{2}$. So $Q(x^{2}) = 2x^{n}Q(x) + Q(x)^{2}$. The left side has degree $2m$, the right side degree $n + m > 2m$: impossible. So $Q = 0$ and the solutions are $P = 0$ and $P = x^{n}$ ($n \\ge 0$).\n\nExample: find all polynomials with $P(x + 1) - P(x) = 2x + 1$. The polynomial $x^{2}$ works. If $P$ is any solution, $Q = P - x^{2}$ satisfies $Q(x + 1) = Q(x)$, so $Q(n) = Q(0)$ for every positive integer $n$. Then $Q - Q(0)$ has infinitely many roots, so it is the zero polynomial: $P = x^{2} + c$.\n\nThe \"infinitely many roots\" principle used here is the polynomial version of a regularity condition: a non-zero polynomial of degree $d$ has at most $d$ roots, so agreeing at infinitely many points means agreeing everywhere.\n\nStrategy summary for Putnam algebra problems of this unit:\n\nStatement for all $n$: try induction; if the step fails, strengthen. Integer polynomial with given values: use $a - b \\mid P(a) - P(b)$, parity, or factor $P(x) - c$. Polynomial taking integer values: binomial basis and differences. Functional equation: special values, symmetry, injectivity, reduce to Cauchy, and check the answer.\n\nLevel: these ideas are the core of Putnam A1 and B1 algebra problems, and they appear inside harder problems too. Fluency here buys time for the difficult ones.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Factor out the known values",
+     "prompt": "$P$ has integer coefficients and $P(a) = P(b) = P(c) = 1$ for distinct integers $a$, $b$, $c$. Show $P$ has no integer root.",
+     "steps": [
+      "Write $P(x) - 1 = (x - a)(x - b)(x - c)Q(x)$ with $Q$ an integer polynomial.",
+      "If $P(n) = 0$, then $(n - a)(n - b)(n - c)Q(n) = -1$.",
+      "Every factor is an integer dividing $-1$, so each of $n - a$, $n - b$, $n - c$ is $1$ or $-1$.",
+      "But these three numbers are distinct, and only two values are available. Contradiction."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Omitting the base case, or checking too few base cases for a strong induction that reaches several steps back.",
+  "Trying to induct directly on a bound like $< 2$ that cannot carry forward, instead of strengthening it.",
+  "Using $a - b \\mid P(a) - P(b)$ for polynomials whose coefficients are not integers.",
+  "Assuming an integer-valued polynomial must have integer coefficients.",
+  "Concluding $f(x) = cx$ from Cauchy's equation without continuity, monotonicity or another regularity condition.",
+  "Finding a candidate solution of a functional equation and not checking it in the original equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove $1^{3} + 2^{3} + \\dots + n^{3} = \\left(\\frac{n(n + 1)}{2}\\right)^{2}$ for all $n \\ge 1$.",
+   "solution": "Key idea: ordinary induction. Base: $1 = 1$. Step: assuming the formula for $k$, adding $(k + 1)^{3}$ gives $\\frac{k^{2}(k + 1)^{2} + 4(k + 1)^{3}}{4} = \\frac{(k + 1)^{2}(k + 2)^{2}}{4}$, the formula for $k + 1$.",
+   "steps": [
+    "Base case $n = 1$.",
+    "Assume for $k$.",
+    "Add $(k + 1)^{3}$ and factor $(k + 1)^{2}$.",
+    "$k^{2} + 4k + 4 = (k + 2)^{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove $6 \\mid n^{3} + 5n$ for all $n \\ge 1$.",
+   "solution": "Key idea: induction on a divisibility. Base: $6 \\mid 6$. Step: $(k + 1)^{3} + 5(k + 1) = (k^{3} + 5k) + 3k(k + 1) + 6$. The first part is divisible by $6$ by hypothesis, $3k(k + 1)$ because $k(k + 1)$ is even, and $6$ obviously.",
+   "steps": [
+    "Base $n = 1$.",
+    "Expand $(k + 1)^{3} + 5(k + 1)$.",
+    "Split off $k^{3} + 5k$.",
+    "Remaining $3k(k + 1) + 6$ is a multiple of $6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $\\sum_{k=1}^{n}\\frac{1}{k^{2}} < 2$ for every $n$.",
+   "solution": "Key idea: strengthen the statement. Prove $\\sum_{k=1}^{n}\\frac{1}{k^{2}} \\le 2 - \\frac{1}{n}$. Base: $1 \\le 1$. Step: $2 - \\frac{1}{k} + \\frac{1}{(k + 1)^{2}} \\le 2 - \\frac{1}{k + 1}$ because $\\frac{1}{k} - \\frac{1}{k + 1} = \\frac{1}{k(k + 1)} \\ge \\frac{1}{(k + 1)^{2}}$. Then the sum is at most $2 - \\frac{1}{n} < 2$.",
+   "steps": [
+    "Direct induction fails.",
+    "Strengthen to $2 - \\frac{1}{n}$.",
+    "Base case.",
+    "Step uses $\\frac{1}{k(k + 1)} \\ge \\frac{1}{(k + 1)^{2}}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is there a polynomial with integer coefficients such that $P(2) = 3$ and $P(6) = 8$?",
+   "solution": "Key idea: $a - b \\mid P(a) - P(b)$. We would need $6 - 2 = 4$ to divide $8 - 3 = 5$, which is false. So no such polynomial exists.",
+   "steps": [
+    "Recall the divisibility.",
+    "$a - b = 4$.",
+    "$P(a) - P(b) = 5$.",
+    "$4 \\nmid 5$: impossible."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x) + 2f(1 - x) = x^{2}$.",
+   "solution": "Key idea: substitute $x \\to 1 - x$ and solve the linear system. The second equation is $f(1 - x) + 2f(x) = (1 - x)^{2}$. Then $3f(x) = 2(1 - x)^{2} - x^{2}$, so $f(x) = \\frac{x^{2} - 4x + 2}{3}$, which checks in the original equation.",
+   "steps": [
+    "Replace $x$ by $1 - x$.",
+    "Two equations in $f(x)$, $f(1 - x)$.",
+    "Eliminate $f(1 - x)$.",
+    "Check the answer."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every integer $n \\ge 8$ is a sum of $3$s and $5$s.",
+   "solution": "Key idea: strong induction with three base cases. $8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$. For $k + 1 \\ge 11$, $k - 2 \\ge 8$ is such a sum by hypothesis; add a $3$.",
+   "steps": [
+    "Check $8$, $9$, $10$.",
+    "Assume all cases from $8$ to $k$.",
+    "Write $k + 1 = (k - 2) + 3$.",
+    "Done."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ has integer coefficients and $P(0)$, $P(1)$ are both odd. Show $P$ has no integer root.",
+   "solution": "Key idea: parity. For any integer $n$, $n \\equiv 0$ or $1 \\pmod{2}$, so $P(n) \\equiv P(0)$ or $P(1) \\pmod{2}$, both odd. An odd number is never $0$.",
+   "steps": [
+    "Reduce modulo $2$.",
+    "$n \\equiv 0$ or $1$.",
+    "$P(n)$ has the parity of $P(0)$ or $P(1)$.",
+    "Odd, so non-zero."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cubic $P$ has $P(0) = 1$, $P(1) = 2$, $P(2) = 4$, $P(3) = 8$. Find $P(4)$.",
+   "solution": "Key idea: finite differences. The table of differences is $1, 2, 4$; $1, 2$; $1$. For a cubic the third difference is constant, so extend to get $P(4) = 15$. Equivalently $P = 1 + x + \\binom{x}{2} + \\binom{x}{3}$.",
+   "steps": [
+    "First differences $1, 2, 4$.",
+    "Second $1, 2$; third $1$.",
+    "Extend the table.",
+    "$P(4) = 15$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x)f(y) - f(xy) = x + y$.",
+   "solution": "Key idea: find $f(0)$ first. $x = y = 0$ gives $f(0) \\in \\{0, 1\\}$. $f(0) = 0$ with $y = 0$ gives $0 = x$, impossible. So $f(0) = 1$, and $y = 0$ gives $f(x) = x + 1$, which checks.",
+   "steps": [
+    "$x = y = 0$: $f(0)^{2} = f(0)$.",
+    "Rule out $f(0) = 0$.",
+    "$y = 0$: $f(x) = x + 1$.",
+    "Check."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all continuous $f: \\mathbb{R} \\to \\mathbb{R}$ with $f(x + f(y)) = f(x) + y$.",
+   "solution": "Key idea: injectivity, then Cauchy. $x = 0$ gives $f(f(y)) = f(0) + y$, so $f$ is bijective. $y = 0$ gives $f(x + f(0)) = f(x)$, so $f(0) = 0$ and $f(f(y)) = y$. With $y = f(z)$: $f(x + z) = f(x) + f(z)$. Continuity gives $f(x) = cx$, and $c^{2} = 1$. Both $f(x) = x$ and $f(x) = -x$ work.",
+   "steps": [
+    "$x = 0$: $f$ is a bijection.",
+    "$y = 0$ and injectivity: $f(0) = 0$.",
+    "Substitute $y = f(z)$: Cauchy.",
+    "Continuity: $f = cx$, $c = \\pm 1$.",
+    "Check both."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all real polynomials with $P(x^{2}) = P(x)^{2}$.",
+   "solution": "Key idea: compare degrees. Leading coefficient $a = a^{2}$ gives $a = 1$ unless $P = 0$. Writing $P = x^{n} + Q$ with $\\deg Q = m < n$ and $Q \\ne 0$ leads to $Q(x^{2}) = 2x^{n}Q + Q^{2}$, degrees $2m$ against $n + m$, a contradiction. So $P = 0$ or $P = x^{n}$.",
+   "steps": [
+    "Leading coefficient is $1$.",
+    "Write $P = x^{n} + Q$.",
+    "Compare $Q(x^{2})$ with $2x^{n}Q + Q^{2}$.",
+    "Degrees clash unless $Q = 0$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Prove $1 + 3 + 5 + \\dots + (2n - 1) = n^{2}$.",
+   "a": "Base $n = 1$: $1 = 1$. Step: $k^{2} + (2k + 1) = (k + 1)^{2}$.",
+   "hint": "The next odd number after $2k - 1$ is $2k + 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove $3^{n} \\ge 2n + 1$ for all $n \\ge 0$.",
+   "a": "Base $1 \\ge 1$. Step: $3^{k + 1} \\ge 3(2k + 1) = 6k + 3 \\ge 2k + 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is there an integer polynomial with $P(1) = 5$ and $P(4) = 10$?",
+   "a": "No: $4 - 1 = 3$ would have to divide $10 - 5 = 5$.",
+   "hint": "Use $a - b \\mid P(a) - P(b)$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove Bernoulli's inequality $(1 + x)^{n} \\ge 1 + nx$ for $x \\ge -1$ and integers $n \\ge 1$.",
+   "a": "Base: equality. Step: since $1 + x \\ge 0$, multiplying the hypothesis by it keeps the direction: $(1 + x)^{k + 1} \\ge (1 + kx)(1 + x) = 1 + (k + 1)x + kx^{2} \\ge 1 + (k + 1)x$.",
+   "hint": "Where do you need $x \\ge -1$?"
+  },
+  {
+   "level": "Core",
+   "q": "With $F_{1} = F_{2} = 1$ and $F_{n+1} = F_{n} + F_{n-1}$, prove $F_{n} < 2^{n}$.",
+   "a": "Strong induction with base cases $n = 1, 2$ ($1 < 2$, $1 < 4$). Step: $F_{k+1} = F_{k} + F_{k-1} < 2^{k} + 2^{k-1} < 2^{k+1}$.",
+   "hint": "The step uses two earlier cases."
+  },
+  {
+   "level": "Core",
+   "q": "Find all rational roots of $x^{3} - 4x^{2} + x + 6$.",
+   "a": "Monic, so rational roots are integers dividing $6$. Testing: $P(-1) = 0$, $P(2) = 0$, $P(3) = 0$. So the roots are $-1$, $2$, $3$, and $P = (x + 1)(x - 2)(x - 3)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all $f$ with $f(x) - xf(-x) = x$ for all real $x$.",
+   "a": "Replace $x$ by $-x$: $f(-x) + xf(x) = -x$. Substitute $f(-x) = -x - xf(x)$ into the first: $f(x) - x(-x - xf(x)) = x$, so $f(x)(1 + x^{2}) = x - x^{2}$ and $f(x) = \\frac{x - x^{2}}{1 + x^{2}}$. It checks.",
+   "hint": "Make a second equation with $x \\to -x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $\\frac{x(x - 1)(x - 2)}{6}$ is an integer for every integer $x$.",
+   "a": "It is $\\binom{x}{3}$. For $x \\ge 3$ it counts $3$-element subsets; for $x = 0, 1, 2$ it is $0$; for negative $x$, $\\binom{x}{3} = -\\binom{2 - x}{3}$ (check by expanding), again an integer. Alternatively, among three consecutive integers one is divisible by $3$ and one by $2$.",
+   "hint": "Three consecutive integers."
+  },
+  {
+   "level": "Advanced",
+   "q": "$a_{1} = 1$ and $a_{n+1} = 2a_{n} + 1$. Find and prove a formula for $a_{n}$.",
+   "a": "Small cases $1, 3, 7, 15$ suggest $a_{n} = 2^{n} - 1$. Base: $a_{1} = 1$. Step: $a_{k+1} = 2(2^{k} - 1) + 1 = 2^{k+1} - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f$ is additive and $f(1) = 3$. Prove $f(q) = 3q$ for every rational $q$.",
+   "a": "$f(0) = 0$ and $f(-x) = -f(x)$. By induction $f(nx) = nf(x)$. So $f(m) = 3m$ for integers, and $nf\\left(\\frac{m}{n}\\right) = f(m) = 3m$, giving $f\\left(\\frac{m}{n}\\right) = \\frac{3m}{n}$.",
+   "hint": "Show $f(nx) = nf(x)$ first."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P$ has integer coefficients and $P(a) = P(b) = P(c) = 1$ for distinct integers $a$, $b$, $c$. Show $P$ has no integer root.",
+   "a": "$P(x) - 1 = (x - a)(x - b)(x - c)Q(x)$ with integer $Q$. An integer root $n$ would give $(n - a)(n - b)(n - c)Q(n) = -1$, forcing three distinct integers into $\\{1, -1\\}$. Impossible."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all continuous $f$ with $f(x + y) = f(x) + f(y) + 2xy$.",
+   "a": "$g(x) = f(x) - x^{2}$ satisfies $g(x + y) = g(x) + g(y)$, since $(x + y)^{2} = x^{2} + y^{2} + 2xy$. Continuity gives $g = cx$, so $f(x) = x^{2} + cx$, which checks.",
+   "hint": "Subtract $x^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that every positive integer is a sum of distinct powers of $2$.",
+   "a": "Strong induction. $1 = 2^{0}$. For $n > 1$: if $n$ is even, $\\frac{n}{2}$ is such a sum and doubling each power keeps them distinct. If $n$ is odd, $n - 1$ is even and its representation uses only powers $2^{j}$ with $j \\ge 1$, so adding $2^{0}$ keeps them distinct.",
+   "hint": "Split by parity and use $\\frac{n}{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all polynomials with $P(x + 1) - P(x) = 2x + 1$ for all $x$.",
+   "a": "$x^{2}$ works. For any solution, $Q = P - x^{2}$ has $Q(x + 1) = Q(x)$, so $Q(n) = Q(0)$ for all positive integers $n$. Then $Q - Q(0)$ has infinitely many roots, so it is zero: $P = x^{2} + c$.",
+   "hint": "A non-zero polynomial has finitely many roots."
+  }
+ ]
+}

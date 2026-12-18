@@ -1,0 +1,422 @@
+{
+ "unit": "MCA15",
+ "title": "Infinity and limits at infinity",
+ "estimatedMinutes": 150,
+ "goals": [
+  "State and use the definition: $\\lim_{x \\to \\infty} f(x) = L$ means that for every $\\varepsilon > 0$ there is an $M$ with $|f(x) - L| < \\varepsilon$ whenever $x > M$",
+  "Evaluate limits at infinity of rational functions by dividing by the highest power of $x$",
+  "Remove the form $\\infty - \\infty$ with conjugates, and handle $x \\to -\\infty$ where $\\sqrt{x^{2}} = -x$",
+  "Use the growth ladder $\\ln x \\ll x^{a} \\ll b^{x} \\ll x!$ to settle limits at a glance",
+  "Find horizontal, vertical and slant asymptotes of a graph",
+  "Evaluate $1^{\\infty}$ limits such as $\\left(1 + \\frac{a}{x}\\right)^{x} \\to e^{a}$ by taking logarithms"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: limits and continuity at a finite point (MCA03), derivatives, and L'Hopital's rule (MCA08). You also need the laws of logarithms and exponentials, especially $e^{\\ln y} = y$.\n\nQuick recap: $\\lim_{x \\to a} f(x) = L$ says that $f(x)$ gets as close to $L$ as we like when $x$ is close enough to $a$. In this unit $x$ does not approach a number. Instead $x$ grows without bound: $1{,}000$, then $1{,}000{,}000$, then larger still. We ask what $f(x)$ does in the long run.\n\nThree things can happen. The values can settle down to a number (like $\\frac{1}{x} \\to 0$). They can grow without bound (like $x^{2} \\to \\infty$). Or they can keep wandering (like $\\sin x$, which swings between $-1$ and $1$ forever and has no limit).\n\nWhy this matters: improper integrals (MCA16) are limits at infinity of ordinary integrals. Sequences (MCA17) are functions of $n$ with $n \\to \\infty$. Taylor series (MCA18) are limits of partial sums. So nearly everything in the rest of the calculus course rests on the skills of this unit.\n\nThe symbol $\\infty$ is not a number. You cannot add, subtract or divide with it as if it were. Writing $\\lim f(x) = \\infty$ is just short for \"the values grow beyond every bound\". Most of the mistakes in this topic come from treating $\\infty$ as a number, for example by deciding that $\\infty - \\infty = 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is $\\lim_{x \\to \\infty} \\frac{1}{x}$? Type the number.",
+     "answer": "0",
+     "hint": "Try $x = 1{,}000$ and $x = 1{,}000{,}000$.",
+     "explain": "As $x$ grows, $\\frac{1}{x}$ gets as small as we like, so the limit is $0$."
+    }
+   ]
+  },
+  {
+   "heading": "2. What a limit at infinity means",
+   "body": "Definition. $\\lim_{x \\to \\infty} f(x) = L$ means: for every tolerance $\\varepsilon > 0$ there is a point $M$ such that $|f(x) - L| < \\varepsilon$ for every $x > M$.\n\nRead it as a game. Your opponent names a tolerance, say $\\varepsilon = 0.01$. You must answer with a point $M$ beyond which the graph stays inside the band from $L - 0.01$ to $L + 0.01$. If you can always answer, however small the tolerance, then the limit is $L$.\n\nExample. Show $\\lim_{x \\to \\infty} \\frac{2x + 1}{x} = 2$. Here $\\frac{2x + 1}{x} - 2 = \\frac{1}{x}$. For $x > 0$ this is below $\\varepsilon$ exactly when $x > \\frac{1}{\\varepsilon}$. So $M = \\frac{1}{\\varepsilon}$ works. For $\\varepsilon = 0.01$ we answer $M = 100$.\n\nThe basic building block is $\\frac{1}{x^{p}} \\to 0$ for every power $p > 0$. Every other result is built from it with the ordinary limit laws: limits of sums, products and quotients (with non-zero denominator) behave as you expect, as long as each separate limit is a finite number.\n\nGoing to infinity. $\\lim_{x \\to \\infty} f(x) = \\infty$ means: for every height $H$ there is an $M$ with $f(x) > H$ whenever $x > M$. For $f(x) = x^{2}$, given $H$, take $M = \\sqrt{H}$.\n\nLimits as $x \\to -\\infty$ are defined the same way with $x < M$ (here $M$ is very negative).\n\nCommon slip: a function can come closer and closer to $L$ and still cross the line $y = L$ infinitely often. For example $\\frac{\\sin x}{x} \\to 0$ while crossing the $x$-axis at every multiple of $\\pi$. Crossing does not stop a limit; staying inside every band eventually is all that counts.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $f(x) = \\frac{3x + 2}{x + 1}$, which tends to $3$, find the smallest $M$ so that $|f(x) - 3| < 0.01$ for all $x > M$.",
+     "answer": "99",
+     "hint": "Simplify $f(x) - 3$ first.",
+     "explain": "$f(x) - 3 = -\\frac{1}{x + 1}$, so we need $x + 1 > 100$, that is $x > 99$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which function has NO limit as $x \\to \\infty$?",
+     "choices": [
+      "$\\frac{\\sin x}{x}$",
+      "$\\sin x$",
+      "$e^{-x}$",
+      "$\\frac{x}{x + 1}$"
+     ],
+     "answer": 1,
+     "explain": "$\\sin x$ keeps swinging between $-1$ and $1$. The other three tend to $0$, $0$ and $1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Rational functions: divide by the dominant power",
+   "body": "For a ratio of polynomials, both top and bottom usually grow, giving the form $\\frac{\\infty}{\\infty}$, which tells us nothing yet. The fix: divide top and bottom by the highest power of $x$ in the denominator. Every term then becomes a constant or a multiple of some $\\frac{1}{x^{p}}$, which tends to $0$.\n\nExample:\n\n$$\\lim_{x \\to \\infty}\\frac{3x^{2} - 5x + 1}{2x^{2} + 7} = \\lim_{x \\to \\infty}\\frac{3 - \\frac{5}{x} + \\frac{1}{x^{2}}}{2 + \\frac{7}{x^{2}}} = \\frac{3}{2}$$\n\nWhy it works: for huge $x$, the term $3x^{2}$ swamps $-5x$. At $x = 1{,}000$ the top is $3{,}000{,}000 - 5{,}000 + 1$, so the small terms change it by less than one part in five hundred. Only the leading terms matter in the long run.\n\nThe three cases, with top degree $m$ and bottom degree $n$:\n\n1. $m < n$: the limit is $0$ (the bottom wins).\n2. $m = n$: the limit is the ratio of the leading coefficients.\n3. $m > n$: the limit is $\\infty$ or $-\\infty$, with the sign decided by the leading coefficients (and by whether $x \\to \\infty$ or $x \\to -\\infty$).\n\nWhen the limit is a number $L$, the line $y = L$ is a horizontal asymptote. So $y = \\frac{3}{2}$ is a horizontal asymptote of the example.\n\nSmall check: $\\frac{4x^{3} + x}{x^{4} - 2}$ has degree $3$ over degree $4$, so it tends to $0$. Dividing by $x^{4}$ gives $\\frac{\\frac{4}{x} + \\frac{1}{x^{3}}}{1 - \\frac{2}{x^{4}}} \\to \\frac{0}{1} = 0$.\n\nMemory aid: \"the biggest power in the room decides\".",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty}\\frac{5x^{3} - x}{2x^{3} + 4}$ as a fraction.",
+     "answer": "5/2",
+     "hint": "Equal degrees: compare leading coefficients.",
+     "explain": "Divide by $x^{3}$: $\\frac{5 - \\frac{1}{x^{2}}}{2 + \\frac{4}{x^{3}}} \\to \\frac{5}{2}$.",
+     "accept": [
+      "2.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$\\lim_{x \\to -\\infty}\\frac{x^{3} + 1}{x^{2} + 4}$ equals:",
+     "choices": [
+      "$\\infty$",
+      "$-\\infty$",
+      "$1$",
+      "$0$"
+     ],
+     "answer": 1,
+     "explain": "The top has the higher degree, so the size grows without bound. For very negative $x$ the top is negative and the bottom positive, so the limit is $-\\infty$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Roots, conjugates and the sign trap at minus infinity",
+   "body": "The form $\\infty - \\infty$ appears in limits like $\\sqrt{x^{2} + 3x} - x$. Both pieces grow, and the answer depends on how their difference behaves. It is not automatically $0$.\n\nThe conjugate trick. Multiply and divide by the conjugate $\\sqrt{x^{2} + 3x} + x$, using $(a - b)(a + b) = a^{2} - b^{2}$:\n\n$$\\sqrt{x^{2} + 3x} - x = \\frac{(x^{2} + 3x) - x^{2}}{\\sqrt{x^{2} + 3x} + x} = \\frac{3x}{\\sqrt{x^{2} + 3x} + x}$$\n\nNow divide top and bottom by $x$. For $x > 0$, $\\frac{\\sqrt{x^{2} + 3x}}{x} = \\sqrt{1 + \\frac{3}{x}}$, so the limit is $\\frac{3}{1 + 1} = \\frac{3}{2}$.\n\nA quick sanity check: at $x = 10{,}000$, $\\sqrt{100{,}030{,}000} \\approx 10{,}001.4999$, so the difference is about $1.4999$. Good.\n\nThe sign trap. The identity $\\sqrt{x^{2}} = x$ is true only for $x \\ge 0$. In general $\\sqrt{x^{2}} = |x|$, so for negative $x$ we have $\\sqrt{x^{2}} = -x$. Hence, as $x \\to -\\infty$,\n\n$$\\frac{\\sqrt{x^{2} + 3x}}{x} = \\frac{|x|\\sqrt{1 + \\frac{3}{x}}}{x} = -\\sqrt{1 + \\frac{3}{x}} \\to -1$$\n\nForgetting this minus sign is the most common error in the whole topic. Always ask: is $x$ positive or negative here?\n\nA shortcut for estimates: for large $x$, $\\sqrt{x^{2} + bx} \\approx x + \\frac{b}{2}$. This comes from $(x + \\frac{b}{2})^{2} = x^{2} + bx + \\frac{b^{2}}{4}$, which differs from $x^{2} + bx$ only by a constant. It lets you predict the answer before you prove it.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Conjugate at minus infinity",
+     "prompt": "Find $\\lim_{x \\to -\\infty}\\left(x + \\sqrt{x^{2} + 3x}\\right)$.",
+     "steps": [
+      "Multiply by the conjugate: $x + \\sqrt{x^{2} + 3x} = \\frac{x^{2} - (x^{2} + 3x)}{x - \\sqrt{x^{2} + 3x}} = \\frac{-3x}{x - \\sqrt{x^{2} + 3x}}$.",
+      "For $x < 0$, $\\sqrt{x^{2} + 3x} = |x|\\sqrt{1 + \\frac{3}{x}} = -x\\sqrt{1 + \\frac{3}{x}}$.",
+      "So the bottom is $x\\left(1 + \\sqrt{1 + \\frac{3}{x}}\\right)$ and the fraction is $\\frac{-3}{1 + \\sqrt{1 + \\frac{3}{x}}}$.",
+      "As $x \\to -\\infty$ this tends to $\\frac{-3}{2}$. The answer is $-\\frac{3}{2}$, not $+\\frac{3}{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt{4x^{2} + x} - 2x\\right)$ as a fraction.",
+     "answer": "1/4",
+     "hint": "Multiply by $\\sqrt{4x^{2} + x} + 2x$.",
+     "explain": "The difference becomes $\\frac{x}{\\sqrt{4x^{2} + x} + 2x} \\to \\frac{1}{2 + 2} = \\frac{1}{4}$.",
+     "accept": [
+      "0.25"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The growth ladder",
+   "body": "Many limits are settled by knowing which kind of function grows faster. For any powers $a > 0$, $p > 0$ and any base $b > 1$:\n\n$$\\ln x \\ll x^{a} \\ll b^{x} \\ll x! \\ll x^{x}$$\n\nHere $f \\ll g$ means $\\frac{f(x)}{g(x)} \\to 0$ as $x \\to \\infty$ (for the factorial, read $x$ as a whole number $n$).\n\nWhy logs lose to powers. By L'Hopital, $\\lim \\frac{\\ln x}{x^{a}} = \\lim \\frac{1/x}{a x^{a - 1}} = \\lim \\frac{1}{a x^{a}} = 0$. Even $(\\ln x)^{10}$ loses to $x^{0.01}$, though only for enormous $x$: the substitution $x = e^{t}$ turns $\\frac{(\\ln x)^{10}}{x^{0.01}}$ into $\\frac{t^{10}}{e^{0.01t}}$, a power against an exponential.\n\nWhy powers lose to exponentials. Apply L'Hopital to $\\frac{x^{k}}{e^{x}}$ $k$ times: the top becomes the constant $k!$ while the bottom stays $e^{x}$, so the ratio tends to $0$. For a base $b > 1$ write $b^{x} = e^{x\\ln b}$ and the same argument works.\n\nWhy exponentials lose to factorials. In $\\frac{b^{n}}{n!}$, once $n > 2b$ every new factor $\\frac{b}{n}$ is less than $\\frac{1}{2}$, so the ratio is at least halved at each step and tends to $0$.\n\nThe ladder is about the long run, not about small $x$. For example $x^{100}$ is far bigger than $1.01^{x}$ at $x = 1{,}000$, yet $\\frac{x^{100}}{1.01^{x}} \\to 0$. The exponential wins only after a very long time (near $x \\approx 117{,}000$ here), but it does win.\n\nHow to use it: in a sum, keep only the fastest-growing term; in a ratio, the faster one decides. $\\frac{e^{x} + x^{5}}{2e^{x} - \\ln x} \\to \\frac{1}{2}$ because the $e^{x}$ terms dominate both lines.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these grows fastest as $x \\to \\infty$?",
+     "choices": [
+      "$x^{50}$",
+      "$(\\ln x)^{100}$",
+      "$1.1^{x}$",
+      "$x^{3}\\ln x$"
+     ],
+     "answer": 2,
+     "explain": "Any exponential with base above $1$ beats every power and every power of a logarithm."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty}\\frac{e^{x} + x^{5}}{2e^{x} - \\ln x}$ as a fraction.",
+     "answer": "1/2",
+     "hint": "Divide top and bottom by $e^{x}$.",
+     "explain": "After dividing by $e^{x}$: $\\frac{1 + x^{5}e^{-x}}{2 - e^{-x}\\ln x} \\to \\frac{1 + 0}{2 - 0} = \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Infinite limits and asymptotes",
+   "body": "An asymptote is a line that the graph approaches far away. There are three kinds.\n\nHorizontal: $y = L$ when $f(x) \\to L$ as $x \\to \\infty$ or as $x \\to -\\infty$. A graph can have a different horizontal asymptote on each side. For example $\\arctan x \\to \\frac{\\pi}{2}$ on the right and $-\\frac{\\pi}{2}$ on the left.\n\nVertical: $x = a$ when $f(x) \\to \\pm\\infty$ as $x \\to a$ from one side. For a rational function in lowest terms, these are the zeros of the denominator. Check the sides separately: $\\frac{1}{x - 2} \\to \\infty$ as $x \\to 2^{+}$ and $\\to -\\infty$ as $x \\to 2^{-}$. Careful: $\\frac{x^{2} - 4}{x - 2}$ has no vertical asymptote at $2$, because the factor cancels and leaves a hole.\n\nSlant (oblique): $y = mx + c$ when $f(x) - (mx + c) \\to 0$. For a rational function whose top degree is exactly one more than the bottom, do the polynomial division. For example\n\n$$\\frac{2x^{2} + 3x - 1}{x + 2} = 2x - 1 + \\frac{1}{x + 2}$$\n\nThe last term tends to $0$, so $y = 2x - 1$ is a slant asymptote. For other functions use $m = \\lim \\frac{f(x)}{x}$ and then $c = \\lim (f(x) - mx)$.\n\nExample: $f(x) = \\sqrt{x^{2} + 4x}$. Then $\\frac{f(x)}{x} \\to 1$, and $f(x) - x \\to 2$ by the conjugate trick, so $y = x + 2$ is the asymptote on the right. On the left $\\frac{f(x)}{x} \\to -1$ and the asymptote is $y = -x - 2$.\n\nRemember: the remainder after division tells you on which side of the asymptote the graph lies. Since $\\frac{1}{x + 2} > 0$ for large $x$, the graph sits just above $y = 2x - 1$ on the right.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Slant asymptote by division",
+     "prompt": "Find the slant asymptote of $f(x) = \\frac{x^{2} + 1}{x - 1}$.",
+     "steps": [
+      "Divide: $x^{2} + 1 = (x - 1)(x + 1) + 2$.",
+      "So $f(x) = x + 1 + \\frac{2}{x - 1}$.",
+      "As $x \\to \\pm\\infty$, $\\frac{2}{x - 1} \\to 0$.",
+      "The slant asymptote is $y = x + 1$. There is also a vertical asymptote $x = 1$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "The graph of $\\frac{x^{3}}{x^{2} + 1}$ has a slant asymptote $y = mx + c$. What is $c$?",
+     "answer": "0",
+     "hint": "$x^{3} = x(x^{2} + 1) - x$.",
+     "explain": "$\\frac{x^{3}}{x^{2} + 1} = x - \\frac{x}{x^{2} + 1}$ and the last term tends to $0$, so the asymptote is $y = x$ and $c = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "7. The forms zero times infinity and 1 to the infinity",
+   "body": "Zero times infinity. In $x\\sin\\frac{1}{x}$ one factor grows and the other shrinks. Rewrite it as a quotient. With $t = \\frac{1}{x}$, as $x \\to \\infty$ we have $t \\to 0^{+}$, and $x\\sin\\frac{1}{x} = \\frac{\\sin t}{t} \\to 1$. The substitution $t = \\frac{1}{x}$ is the single most useful trick in this unit: it turns a limit at infinity into a limit at $0$, where Taylor-style facts like $\\sin t \\approx t$ and $e^{t} \\approx 1 + t$ are available.\n\nOne to the infinity. In $\\left(1 + \\frac{3}{x}\\right)^{x}$ the base tends to $1$ and the exponent to $\\infty$. A number slightly above $1$ raised to a huge power could give anything, so this form is indeterminate. The method: take logarithms.\n\n$$\\ln\\left(1 + \\frac{3}{x}\\right)^{x} = x\\ln\\left(1 + \\frac{3}{x}\\right) = \\frac{\\ln(1 + 3t)}{t}\\quad\\text{with } t = \\frac{1}{x}$$\n\nBy L'Hopital (or $\\ln(1 + u) \\approx u$) this tends to $3$. So the original limit is $e^{3}$. In general\n\n$$\\lim_{x \\to \\infty}\\left(1 + \\frac{a}{x}\\right)^{x} = e^{a}$$\n\nThis is the famous compound interest limit: splitting a yearly growth rate $a$ into more and more tiny steps gives growth $e^{a}$.\n\nThe same log method handles $\\infty^{0}$ and $0^{0}$. For example $x^{1/x}$: its log is $\\frac{\\ln x}{x} \\to 0$, so $x^{1/x} \\to e^{0} = 1$.\n\nCommon slip: saying $1^{\\infty} = 1$. The base is not exactly $1$; it is $1 + \\frac{3}{x}$, and the small excess, multiplied by the huge exponent, survives as the $3$ in $e^{3}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty}\\left(1 - \\frac{2}{x}\\right)^{x}$ to 4 decimal places (or as a power of e, like e^5).",
+     "answer": "0.1353",
+     "hint": "Use $\\left(1 + \\frac{a}{x}\\right)^{x} \\to e^{a}$ with $a = -2$.",
+     "explain": "Here $a = -2$, so the limit is $e^{-2} \\approx 0.1353$.",
+     "accept": [
+      "e^-2",
+      "e^(-2)",
+      "1/e^2"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Limits at infinity appear in the Putnam and in university competitions mainly as one step of a bigger problem: an estimate of a sum, the behaviour of a recursively defined function, or an asymptotic formula. The tools of this unit are the ones you will need.\n\nSqueeze. If $g(x) \\le f(x) \\le h(x)$ and $g, h$ both tend to $L$, so does $f$. Example: $x - 1 < \\lfloor x \\rfloor \\le x$, so dividing by $x > 0$ gives $1 - \\frac{1}{x} < \\frac{\\lfloor x \\rfloor}{x} \\le 1$, and $\\frac{\\lfloor x \\rfloor}{x} \\to 1$.\n\nDominant term inside a logarithm. $\\ln(e^{2x} + e^{x}) = 2x + \\ln(1 + e^{-x})$, so $\\frac{\\ln(e^{2x} + e^{x})}{x} \\to 2$. Factor out the biggest term, and the rest becomes a small correction.\n\nSecond-order terms. Sometimes the leading terms cancel and you need the next term. With $t = \\frac{1}{x}$, $\\sqrt[3]{x^{3} + x^{2}} = x(1 + t)^{1/3} \\approx x + \\frac{1}{3}$ and $\\sqrt{x^{2} + x} \\approx x + \\frac{1}{2}$, so their difference tends to $\\frac{1}{3} - \\frac{1}{2} = -\\frac{1}{6}$. The general fact $(1 + t)^{k} \\approx 1 + kt$ for small $t$ is the engine; MCA18 makes it exact with Taylor series.\n\nHow hard: a pure limit at infinity is usually a warm-up (Putnam A1 level at most). But the skill of seeing which term dominates and how big the error is underlies many harder problems, for instance comparing $n!$ with $n^{n}$ or estimating how fast a sequence converges.\n\nHabit: before computing, guess the answer with the dominant-term idea, then prove it. A guess that disagrees with your computation is the fastest way to catch a sign slip.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Second-order term",
+     "prompt": "Find $\\lim_{x \\to \\infty}x\\left[\\left(1 + \\frac{1}{x}\\right)^{x} - e\\right]$.",
+     "steps": [
+      "Put $t = \\frac{1}{x}$. Then $\\ln\\left(1 + t\\right)^{1/t} = \\frac{\\ln(1 + t)}{t} = 1 - \\frac{t}{2} + \\dots$ for small $t$.",
+      "So $\\left(1 + t\\right)^{1/t} = e^{1 - \\frac{t}{2} + \\dots} = e\\left(1 - \\frac{t}{2} + \\dots\\right)$.",
+      "Hence $\\left(1 + t\\right)^{1/t} - e \\approx -\\frac{e t}{2}$, and multiplying by $x = \\frac{1}{t}$ gives $-\\frac{e}{2}$.",
+      "The answer is $-\\frac{e}{2} \\approx -1.359$: the compound interest limit approaches $e$ from below, with error about $\\frac{e}{2x}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$\\lim_{x \\to \\infty}\\left(2^{x} + 3^{x}\\right)^{1/x}$ equals:",
+     "choices": [
+      "$5$",
+      "$2$",
+      "$3$",
+      "$1$"
+     ],
+     "answer": 2,
+     "explain": "Factor out the dominant term: $\\left(3^{x}\\left(1 + (2/3)^{x}\\right)\\right)^{1/x} = 3\\left(1 + (2/3)^{x}\\right)^{1/x} \\to 3 \\cdot 1 = 3$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating $\\infty$ as a number and concluding that $\\infty - \\infty = 0$ or $\\frac{\\infty}{\\infty} = 1$.",
+  "Writing $\\sqrt{x^{2}} = x$ when $x \\to -\\infty$; there $\\sqrt{x^{2}} = |x| = -x$.",
+  "Saying a $1^{\\infty}$ limit equals $1$ instead of taking logarithms.",
+  "Assuming a graph cannot cross its horizontal asymptote.",
+  "Judging growth by small values: $x^{100}$ beats $1.01^{x}$ for a long time, but the exponential still wins in the limit.",
+  "Calling every zero of the denominator a vertical asymptote, even when the factor cancels and leaves only a hole."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\frac{3x^{2} - 5x + 1}{2x^{2} + 7}$.",
+   "solution": "The degrees are equal, so the long-run behaviour is controlled by the leading terms $3x^{2}$ and $2x^{2}$. Dividing top and bottom by $x^{2}$ gives $\\frac{3 - \\frac{5}{x} + \\frac{1}{x^{2}}}{2 + \\frac{7}{x^{2}}}$, and every fraction with $x$ in its denominator tends to $0$. The limit is $\\frac{3}{2}$, so $y = \\frac{3}{2}$ is a horizontal asymptote.",
+   "steps": [
+    "Highest power in the denominator is $x^{2}$.",
+    "Divide every term by $x^{2}$.",
+    "Use $\\frac{1}{x^{p}} \\to 0$.",
+    "Limit $= \\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\frac{4x^{3} + x}{x^{4} - 2}$.",
+   "solution": "The denominator has the higher degree, so we expect $0$. Dividing by $x^{4}$ gives $\\frac{\\frac{4}{x} + \\frac{1}{x^{3}}}{1 - \\frac{2}{x^{4}}}$. The top tends to $0$ and the bottom to $1$, so the limit is $0$.",
+   "steps": [
+    "Degree $3$ on top, $4$ below.",
+    "Divide by $x^{4}$.",
+    "Top $\\to 0$, bottom $\\to 1$.",
+    "Limit $= 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show from the definition that $\\lim_{x \\to \\infty}\\frac{1}{x^{2}} = 0$, and find $M$ for $\\varepsilon = 0.0001$.",
+   "solution": "For $x > 0$ we need $\\frac{1}{x^{2}} < \\varepsilon$, which holds exactly when $x^{2} > \\frac{1}{\\varepsilon}$, that is $x > \\frac{1}{\\sqrt{\\varepsilon}}$. So $M = \\frac{1}{\\sqrt{\\varepsilon}}$ answers every tolerance. For $\\varepsilon = 0.0001$ this is $M = 100$.",
+   "steps": [
+    "Write the condition $\\frac{1}{x^{2}} < \\varepsilon$.",
+    "Solve: $x > \\frac{1}{\\sqrt{\\varepsilon}}$.",
+    "Take $M = \\frac{1}{\\sqrt{\\varepsilon}}$.",
+    "For $\\varepsilon = 0.0001$, $M = 100$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt{x^{2} + 3x} - x\\right)$.",
+   "solution": "This is $\\infty - \\infty$. Multiply and divide by the conjugate: the expression equals $\\frac{3x}{\\sqrt{x^{2} + 3x} + x}$. Divide top and bottom by $x$ (positive here): $\\frac{3}{\\sqrt{1 + \\frac{3}{x}} + 1} \\to \\frac{3}{2}$. Check: at $x = 10{,}000$ the value is about $1.4999$.",
+   "steps": [
+    "Recognise $\\infty - \\infty$.",
+    "Multiply by $\\frac{\\sqrt{x^{2} + 3x} + x}{\\sqrt{x^{2} + 3x} + x}$.",
+    "Top becomes $3x$.",
+    "Divide by $x$ and let $x \\to \\infty$: $\\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to -\\infty}\\frac{3x}{\\sqrt{x^{2} + 1}}$.",
+   "solution": "For $x < 0$, $\\sqrt{x^{2} + 1} = |x|\\sqrt{1 + \\frac{1}{x^{2}}} = -x\\sqrt{1 + \\frac{1}{x^{2}}}$. So the fraction is $\\frac{3x}{-x\\sqrt{1 + \\frac{1}{x^{2}}}} = \\frac{-3}{\\sqrt{1 + \\frac{1}{x^{2}}}} \\to -3$. Sense check: the top is negative and the bottom positive, so a negative answer is right.",
+   "steps": [
+    "Note $x < 0$, so $\\sqrt{x^{2}} = -x$.",
+    "Factor $|x|$ out of the root.",
+    "Cancel $x$, keeping the minus sign.",
+    "Limit $= -3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\left(1 + \\frac{3}{x}\\right)^{x}$.",
+   "solution": "This is $1^{\\infty}$. Let $y$ be the expression; then $\\ln y = x\\ln\\left(1 + \\frac{3}{x}\\right)$. With $t = \\frac{1}{x} \\to 0^{+}$ this is $\\frac{\\ln(1 + 3t)}{t}$, a $\\frac{0}{0}$ form. L'Hopital gives $\\frac{3/(1 + 3t)}{1} \\to 3$. So $\\ln y \\to 3$ and $y \\to e^{3} \\approx 20.09$.",
+   "steps": [
+    "Take logs: $\\ln y = x\\ln\\left(1 + \\frac{3}{x}\\right)$.",
+    "Substitute $t = \\frac{1}{x}$.",
+    "L'Hopital: $\\ln y \\to 3$.",
+    "Exponentiate: $e^{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the slant asymptote of $f(x) = \\frac{2x^{2} + 3x - 1}{x + 2}$ and say on which side of it the graph lies for large positive $x$.",
+   "solution": "Polynomial division gives $2x^{2} + 3x - 1 = (x + 2)(2x - 1) + 1$, so $f(x) = 2x - 1 + \\frac{1}{x + 2}$. The remainder term tends to $0$, so $y = 2x - 1$ is the slant asymptote. For large positive $x$ the remainder $\\frac{1}{x + 2}$ is positive, so the graph lies just above the line.",
+   "steps": [
+    "Divide: quotient $2x - 1$, remainder $1$.",
+    "$f(x) = 2x - 1 + \\frac{1}{x + 2}$.",
+    "Remainder $\\to 0$: asymptote $y = 2x - 1$.",
+    "Remainder $> 0$: graph above the line."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim_{x \\to \\infty}x\\left(\\frac{\\pi}{2} - \\arctan x\\right)$.",
+   "solution": "This is $\\infty \\cdot 0$. Rewrite as $\\frac{\\frac{\\pi}{2} - \\arctan x}{1/x}$, a $\\frac{0}{0}$ form. L'Hopital: the top differentiates to $-\\frac{1}{1 + x^{2}}$ and the bottom to $-\\frac{1}{x^{2}}$. The ratio is $\\frac{x^{2}}{1 + x^{2}} \\to 1$. So the limit is $1$; in words, $\\arctan x \\approx \\frac{\\pi}{2} - \\frac{1}{x}$ for large $x$.",
+   "steps": [
+    "Recognise $\\infty \\cdot 0$.",
+    "Write as a quotient over $\\frac{1}{x}$.",
+    "Differentiate top and bottom.",
+    "Ratio $\\frac{x^{2}}{1 + x^{2}} \\to 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\frac{\\ln\\left(e^{2x} + e^{x}\\right)}{x}$.",
+   "solution": "Factor the dominant term out of the logarithm: $e^{2x} + e^{x} = e^{2x}(1 + e^{-x})$, so $\\ln(e^{2x} + e^{x}) = 2x + \\ln(1 + e^{-x})$. Divide by $x$: $2 + \\frac{\\ln(1 + e^{-x})}{x}$. The second term tends to $\\frac{0}{\\infty} = 0$, so the limit is $2$.",
+   "steps": [
+    "Find the dominant term: $e^{2x}$.",
+    "Factor it out inside the log.",
+    "Split: $2x + \\ln(1 + e^{-x})$.",
+    "Divide by $x$: limit $2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt[3]{x^{3} + x^{2}} - \\sqrt{x^{2} + x}\\right)$.",
+   "solution": "Both terms are about $x$, so the leading parts cancel and we need second-order terms. Put $t = \\frac{1}{x}$. Then $\\sqrt[3]{x^{3} + x^{2}} = x(1 + t)^{1/3}$ and $\\sqrt{x^{2} + x} = x(1 + t)^{1/2}$. Their difference is $\\frac{(1 + t)^{1/3} - (1 + t)^{1/2}}{t}$, a $\\frac{0}{0}$ form whose limit is the derivative at $0$ of $(1 + t)^{1/3} - (1 + t)^{1/2}$, namely $\\frac{1}{3} - \\frac{1}{2} = -\\frac{1}{6}$.",
+   "steps": [
+    "Leading terms $x$ and $x$ cancel.",
+    "Substitute $t = \\frac{1}{x}$ and factor out $x = \\frac{1}{t}$.",
+    "Recognise a derivative at $t = 0$.",
+    "Answer $\\frac{1}{3} - \\frac{1}{2} = -\\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\left(\\frac{(1 + 1/x)^{x}}{e}\\right)^{x}$.",
+   "solution": "Take logs: $\\ln$ of the expression is $x\\left(x\\ln\\left(1 + \\frac{1}{x}\\right) - 1\\right)$. With $t = \\frac{1}{x}$, $\\ln(1 + t) = t - \\frac{t^{2}}{2} + \\frac{t^{3}}{3} - \\dots$, so $x\\ln(1 + \\frac{1}{x}) = 1 - \\frac{t}{2} + \\frac{t^{2}}{3} - \\dots$. Subtracting $1$ and multiplying by $x = \\frac{1}{t}$ gives $-\\frac{1}{2} + \\frac{t}{3} - \\dots \\to -\\frac{1}{2}$. So the limit is $e^{-1/2} = \\frac{1}{\\sqrt{e}} \\approx 0.6065$. It is not $1$: a base tending to $1$ with exponent $x$ is again a $1^{\\infty}$ form.",
+   "steps": [
+    "Recognise $1^{\\infty}$ and take logs.",
+    "Expand $\\ln(1 + t) = t - \\frac{t^{2}}{2} + \\dots$",
+    "Log of expression $\\to -\\frac{1}{2}$.",
+    "Answer $e^{-1/2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to \\infty}\\frac{7x - 2}{3x + 5}$.",
+   "a": "Divide by $x$: $\\frac{7 - \\frac{2}{x}}{3 + \\frac{5}{x}} \\to \\frac{7}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to \\infty}\\frac{x^{2} + 1}{x^{3} - x}$.",
+   "a": "Bottom degree is higher, so the limit is $0$. Dividing by $x^{3}$: $\\frac{\\frac{1}{x} + \\frac{1}{x^{3}}}{1 - \\frac{1}{x^{2}}} \\to 0$.",
+   "hint": "Compare degrees."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the horizontal and vertical asymptotes of $\\frac{2x + 1}{x - 3}$.",
+   "a": "As $x \\to \\pm\\infty$ the ratio tends to $2$, so $y = 2$. The denominator vanishes at $x = 3$ while the top is $7 \\ne 0$, so $x = 3$ is a vertical asymptote."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt{4x^{2} + x} - 2x\\right)$.",
+   "a": "Conjugate: $\\frac{x}{\\sqrt{4x^{2} + x} + 2x}$. Divide by $x$: $\\frac{1}{\\sqrt{4 + \\frac{1}{x}} + 2} \\to \\frac{1}{4}$.",
+   "hint": "Multiply by $\\sqrt{4x^{2} + x} + 2x$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt{x + \\sqrt{x}} - \\sqrt{x}\\right)$.",
+   "a": "Conjugate: $\\frac{\\sqrt{x}}{\\sqrt{x + \\sqrt{x}} + \\sqrt{x}}$. Divide by $\\sqrt{x}$: $\\frac{1}{\\sqrt{1 + \\frac{1}{\\sqrt{x}}} + 1} \\to \\frac{1}{2}$.",
+   "hint": "Divide by $\\sqrt{x}$ after using the conjugate."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to \\infty}\\left(1 + \\frac{1}{2x}\\right)^{x}$.",
+   "a": "Log: $x\\ln\\left(1 + \\frac{1}{2x}\\right) \\to \\frac{1}{2}$ (since $\\ln(1 + u) \\approx u$ with $u = \\frac{1}{2x}$). So the limit is $e^{1/2} = \\sqrt{e} \\approx 1.6487$.",
+   "hint": "Use $\\left(1 + \\frac{a}{x}\\right)^{x} \\to e^{a}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the slant asymptote of $\\frac{x^{2} + 1}{x - 1}$.",
+   "a": "$x^{2} + 1 = (x - 1)(x + 1) + 2$, so the function is $x + 1 + \\frac{2}{x - 1}$. The asymptote is $y = x + 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to \\infty}\\left(2^{x} + 5^{x}\\right)^{1/x}$.",
+   "a": "$\\left(5^{x}\\left(1 + (2/5)^{x}\\right)\\right)^{1/x} = 5\\left(1 + (2/5)^{x}\\right)^{1/x}$. The bracket tends to $1$ and so does its $\\frac{1}{x}$-th power, so the limit is $5$.",
+   "hint": "Factor out $5^{x}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim_{x \\to \\infty}\\frac{\\ln(1 + e^{3x})}{x}$ and $\\lim_{x \\to -\\infty}\\frac{\\ln(1 + e^{3x})}{x}$.",
+   "a": "For $x \\to \\infty$: $\\ln(1 + e^{3x}) = 3x + \\ln(1 + e^{-3x})$, so the ratio tends to $3$. For $x \\to -\\infty$: $e^{3x} \\to 0$, so the top tends to $\\ln 1 = 0$ while the bottom grows, giving $0$.",
+   "hint": "The dominant term differs on the two sides."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all asymptotes of $f(x) = \\sqrt{x^{2} + 4x}$.",
+   "a": "On the right, $\\frac{f}{x} \\to 1$ and $f - x = \\frac{4x}{\\sqrt{x^{2} + 4x} + x} \\to 2$: asymptote $y = x + 2$. On the left, $\\frac{f}{x} \\to -1$ and $f + x = \\frac{-4x}{\\sqrt{x^{2} + 4x} - x} \\to -2$: asymptote $y = -x - 2$. There are no vertical asymptotes because $f$ is continuous on its domain.",
+   "hint": "Do $x \\to \\infty$ and $x \\to -\\infty$ separately."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\lim_{x \\to \\infty}\\frac{x^{100}}{1.01^{x}} = 0$.",
+   "a": "Write $1.01^{x} = e^{cx}$ with $c = \\ln 1.01 > 0$. Applying L'Hopital $100$ times to $\\frac{x^{100}}{e^{cx}}$ turns the top into the constant $100!$ and the bottom into $c^{100}e^{cx} \\to \\infty$. So the ratio tends to $0$.",
+   "hint": "Rewrite the base as a power of $e$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\lim_{x \\to \\infty}x\\left[\\left(1 + \\frac{1}{x}\\right)^{x} - e\\right]$.",
+   "a": "With $t = \\frac{1}{x}$, $\\frac{\\ln(1 + t)}{t} = 1 - \\frac{t}{2} + O(t^{2})$, so $(1 + t)^{1/t} = e \\cdot e^{-t/2 + O(t^{2})} = e\\left(1 - \\frac{t}{2}\\right) + O(t^{2})$. Then $x[\\dots] = \\frac{1}{t}\\left(-\\frac{et}{2} + O(t^{2})\\right) \\to -\\frac{e}{2} \\approx -1.359$.",
+   "hint": "Expand $\\ln(1 + t)$ to second order."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f(x) = x - \\lfloor x \\rfloor$ (the fractional part). Does $\\lim_{x \\to \\infty}\\frac{x f(x)}{x + 1}$ exist? Explain.",
+   "a": "No. At whole numbers $f = 0$, so the expression is $0$; at $x = n + \\frac{1}{2}$ it is $\\frac{(n + \\frac{1}{2}) \\cdot \\frac{1}{2}}{n + \\frac{3}{2}} \\to \\frac{1}{2}$. Two different long-run values mean there is no single limit.",
+   "hint": "Test whole numbers and half-integers."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\lim_{x \\to \\infty}\\left(\\frac{x + 1}{x - 1}\\right)^{x}$.",
+   "a": "Log: $x\\ln\\frac{1 + t}{1 - t}$ with $t = \\frac{1}{x}$, which is $\\frac{\\ln(1 + t) - \\ln(1 - t)}{t} \\to 1 + 1 = 2$. So the limit is $e^{2} \\approx 7.389$.",
+   "hint": "Write the base as $\\frac{1 + t}{1 - t}$."
+  }
+ ]
+}

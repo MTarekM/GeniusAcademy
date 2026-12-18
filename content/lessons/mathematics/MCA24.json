@@ -1,0 +1,396 @@
+{
+ "unit": "MCA24",
+ "title": "Harder calculus problems",
+ "estimatedMinutes": 180,
+ "goals": [
+  "Use $\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = 1$ and $x \\to \\frac{1}{x}$ to pair up hard integrands",
+  "Evaluate $\\int_{0}^{1}\\frac{x^{a} - 1}{\\ln x}\\,dx$ by differentiating with respect to $a$",
+  "Show $n\\int_{0}^{1}x^{n}f(x)\\,dx \\to f(1)$ and use similar squeezes",
+  "Choose auxiliary functions like $e^{-x}f(x)$ so Rolle's theorem gives $f'(c) = f(c)$",
+  "Prove lower bounds such as $\\int_{0}^{1}f^{2} \\ge 4$ from two integral conditions"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: all of the calculus course so far, especially the problem day (MCA21), the reflection trick, Riemann sums, Taylor series, the mean value theorem and Rolle's theorem, and integration by parts.\n\nThis unit is harder in a particular way. The problems are not long; most solutions fit in five lines. They are hard because the first step is not obvious. Each section teaches one idea that has unlocked many competition problems, and shows it working several times so that you can recognise it next time.\n\nHow to use this unit. For every worked example, cover the solution, read only the problem, and give yourself five minutes. Try a small case, draw a graph, or ask which earlier idea might apply. Then read the key idea only, and try again before reading the full solution. Being stuck for a while is not failure; it is the exercise.\n\nA quick reminder of Rolle's theorem, which we use in section 5: if $g$ is continuous on $[a, b]$, differentiable inside, and $g(a) = g(b)$, then $g'(c) = 0$ for some $c$ strictly between $a$ and $b$. The mean value theorem is the tilted version: $g'(c) = \\frac{g(b) - g(a)}{b - a}$.\n\nLevel: the problems here are typical of the Putnam A1 to A3 and B1 to B3 range and of the harder problems in university competitions such as the IMC. They are a big step up from textbook exercises, so take your time.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Rolle's theorem needs which hypothesis on $g$ over $[a, b]$?",
+     "choices": [
+      "$g(a) = g(b) = 0$ only",
+      "$g$ continuous on $[a, b]$, differentiable inside, $g(a) = g(b)$",
+      "$g$ increasing",
+      "$g''$ exists"
+     ],
+     "answer": 1,
+     "explain": "Equal end values (not necessarily zero) plus continuity and differentiability guarantee a point with $g'(c) = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Pairing symmetries",
+   "body": "In MCA21 we used reflection $x \\to a + b - x$. Two more pairings are worth knowing.\n\nThe $x \\to -x$ pairing with $e^{x}$. Notice that\n\n$$\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = \\frac{1}{1 + e^{x}} + \\frac{e^{x}}{e^{x} + 1} = 1$$\n\nSo for any even function $g$, $\\int_{-a}^{a}\\frac{g(x)}{1 + e^{x}}\\,dx$ equals half of $\\int_{-a}^{a}g(x)\\,dx$. Proof: call it $I$; substitute $x \\to -x$ to get $I = \\int_{-a}^{a}\\frac{g(x)}{1 + e^{-x}}\\,dx$; add the two forms to get $2I = \\int_{-a}^{a}g(x)\\,dx$. For example\n\n$$\\int_{-1}^{1}\\frac{dx}{(1 + e^{x})(1 + x^{2})} = \\frac{1}{2}\\int_{-1}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$$\n\neven though $\\frac{1}{(1 + e^{x})(1 + x^{2})}$ has no elementary antiderivative.\n\nThe $x \\to \\frac{1}{x}$ pairing on $(0, \\infty)$. With $x = \\frac{1}{u}$, $\\frac{dx}{1 + x^{2}}$ becomes $\\frac{du}{1 + u^{2}}$ (check: $dx = -\\frac{du}{u^{2}}$ and $1 + x^{2} = \\frac{u^{2} + 1}{u^{2}}$; the minus sign flips the limits back). So for\n\n$$I = \\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{3})}$$\n\nthe substitution gives $I = \\int_{0}^{\\infty}\\frac{u^{3}\\,du}{(1 + u^{2})(1 + u^{3})}$. Adding: $2I = \\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$. The exponent $3$ played no role; any positive power gives the same answer.\n\nHow to spot these: the integrand contains a piece $h(x)$ and the substitution turns it into $1 - h(x)$ (or something that adds to a simple total).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{-2}^{2}\\frac{x^{2}}{1 + e^{x}}\\,dx$ as a fraction.",
+     "answer": "8/3",
+     "hint": "Half of $\\int_{-2}^{2}x^{2}\\,dx$.",
+     "explain": "$\\int_{-2}^{2}x^{2}\\,dx = \\frac{16}{3}$; half of it is $\\frac{8}{3}$.",
+     "accept": [
+      "2.6667"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "The reciprocal pairing",
+     "prompt": "Evaluate $\\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{3})}$.",
+     "steps": [
+      "Substitute $x = \\frac{1}{u}$: $\\frac{dx}{1 + x^{2}} \\to \\frac{du}{1 + u^{2}}$ and $\\frac{1}{1 + x^{3}} \\to \\frac{u^{3}}{u^{3} + 1}$.",
+      "So $I = \\int_{0}^{\\infty}\\frac{u^{3}}{(1 + u^{2})(1 + u^{3})}\\,du$.",
+      "Add the two forms: the numerators give $1 + u^{3}$, which cancels.",
+      "$2I = \\int_{0}^{\\infty}\\frac{du}{1 + u^{2}} = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Differentiating under the integral sign",
+   "body": "Some integrals become easy once you put a parameter inside and differentiate with respect to it. The rule (valid when everything is continuous and the integrals converge nicely) is\n\n$$\\frac{d}{da}\\int_{p}^{q}F(x, a)\\,dx = \\int_{p}^{q}\\frac{\\partial F}{\\partial a}(x, a)\\,dx$$\n\nExample 1. Let $I(a) = \\int_{0}^{1}\\frac{x^{a} - 1}{\\ln x}\\,dx$ for $a > -1$. The $\\ln x$ is the problem. But $\\frac{\\partial}{\\partial a}x^{a} = x^{a}\\ln x$, so differentiating kills it:\n\n$$I'(a) = \\int_{0}^{1}x^{a}\\,dx = \\frac{1}{a + 1}$$\n\nIntegrating, $I(a) = \\ln(a + 1) + C$. Since $I(0) = 0$, $C = 0$. So $I(2) = \\int_{0}^{1}\\frac{x^{2} - 1}{\\ln x}\\,dx = \\ln 3 \\approx 1.0986$.\n\nExample 2. $J = \\int_{0}^{\\infty}\\frac{e^{-x} - e^{-2x}}{x}\\,dx$. Put $J(b) = \\int_{0}^{\\infty}\\frac{e^{-x} - e^{-bx}}{x}\\,dx$. Then $J'(b) = \\int_{0}^{\\infty}e^{-bx}\\,dx = \\frac{1}{b}$, and $J(1) = 0$, so $J(b) = \\ln b$ and $J = \\ln 2$.\n\nExample 3, a harder one. $K(a) = \\int_{0}^{\\infty}e^{-ax}\\frac{\\sin x}{x}\\,dx$. Then $K'(a) = -\\int_{0}^{\\infty}e^{-ax}\\sin x\\,dx = -\\frac{1}{1 + a^{2}}$ (by parts twice). As $a \\to \\infty$, $K(a) \\to 0$, so $K(a) = \\frac{\\pi}{2} - \\arctan a$. At $a = 1$: $\\int_{0}^{\\infty}e^{-x}\\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{4}$.\n\nHow to choose the parameter: put it where differentiating will remove the awkward factor. A $\\ln x$ in the denominator suggests $x^{a}$; a $\\frac{1}{x}$ suggests $e^{-ax}$. Then find the constant from a value of the parameter where the integral is obviously known.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $I(a) = \\ln(a + 1)$, evaluate $\\int_{0}^{1}\\frac{x^{3} - x^{2}}{\\ln x}\\,dx$. Give 4 decimal places.",
+     "answer": "0.2877",
+     "hint": "It is $I(3) - I(2)$.",
+     "explain": "$\\ln 4 - \\ln 3 = \\ln\\frac{4}{3} \\approx 0.2877$.",
+     "accept": [
+      "ln(4/3)"
+     ],
+     "tol": 0.0005
+    },
+    {
+     "type": "mcq",
+     "q": "To evaluate $\\int_{0}^{\\infty}\\frac{e^{-x} - e^{-3x}}{x}\\,dx$ by the parameter method, the answer is:",
+     "choices": [
+      "$\\ln 2$",
+      "$\\ln 3$",
+      "$2$",
+      "$\\frac{2}{3}$"
+     ],
+     "answer": 1,
+     "explain": "$J(b) = \\int\\frac{e^{-x} - e^{-bx}}{x}\\,dx = \\ln b$, so $J(3) = \\ln 3$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Limits of integrals and sums",
+   "body": "A key lemma. If $f$ is continuous on $[0, 1]$, then\n\n$$\\lim_{n \\to \\infty}n\\int_{0}^{1}x^{n}f(x)\\,dx = f(1)$$\n\nWhy: the weight $(n + 1)x^{n}$ has total integral $1$ and, for large $n$, almost all of it sits very close to $x = 1$, where $f$ is nearly $f(1)$. So the integral is a weighted average of $f$ that concentrates at $1$. (The difference between $n$ and $n + 1$ does not matter in the limit.)\n\nA careful version for $f(x) = \\frac{1}{1 + x}$: integrate by parts with $u = \\frac{1}{1 + x}$, $dv = x^{n}\\,dx$:\n\n$$n\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx = \\frac{n}{n + 1}\\left(\\frac{1}{2} + \\int_{0}^{1}\\frac{x^{n + 1}}{(1 + x)^{2}}\\,dx\\right)$$\n\nThe last integral is at most $\\int_{0}^{1}x^{n + 1}\\,dx = \\frac{1}{n + 2} \\to 0$. So the limit is $\\frac{1}{2} = f(1)$. Numerically, $n = 1000$ gives $0.49975$.\n\nSqueezing. To show $\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx \\to 0$, simply bound $\\frac{1}{1 + x} \\le 1$, so the integral is at most $\\frac{1}{n + 1}$.\n\nRiemann sums with an extra twist. For $\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$, divide by $n^{2}$ inside: each term is $\\frac{1}{n} \\cdot \\frac{k/n}{1 + (k/n)^{2}}$. The limit is $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx = \\frac{\\ln 2}{2} \\approx 0.3466$.\n\nComparing a sum with an integral. Since $\\frac{1}{x}$ decreases, on $[k, k + 1]$ it lies between $\\frac{1}{k + 1}$ and $\\frac{1}{k}$. Integrating gives $\\frac{1}{k + 1} < \\ln\\left(1 + \\frac{1}{k}\\right) < \\frac{1}{k}$, and summing shows $1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$ differs from $\\ln n$ by less than $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$ to 4 decimal places.",
+     "answer": "0.3466",
+     "hint": "Riemann sum for $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx$.",
+     "explain": "$\\frac{1}{2}\\ln 2 \\approx 0.3466$.",
+     "accept": [
+      "ln(2)/2"
+     ],
+     "tol": 0.0005
+    },
+    {
+     "type": "reveal",
+     "title": "The concentration lemma in action",
+     "prompt": "Find $\\lim_{n \\to \\infty}n\\int_{0}^{1}x^{n}e^{x}\\,dx$.",
+     "steps": [
+      "Here $f(x) = e^{x}$ is continuous, so the lemma predicts $f(1) = e$.",
+      "Direct check by parts: $n\\int_{0}^{1}x^{n}e^{x}\\,dx = \\frac{n}{n + 1}\\left(e - \\int_{0}^{1}x^{n + 1}e^{x}\\,dx\\right)$.",
+      "The last integral is at most $e\\int_{0}^{1}x^{n + 1}\\,dx = \\frac{e}{n + 2} \\to 0$.",
+      "So the limit is $e \\approx 2.718$; for $n = 1000$ the value is about $2.713$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Rolle's theorem with auxiliary functions",
+   "body": "Many problems ask you to prove that there is a point $c$ where some expression in $f$ and $f'$ vanishes. The method: find a function $g$ whose derivative is (a non-zero factor times) that expression, check $g$ takes equal values at the ends, and apply Rolle.\n\nExample 1. $f$ is differentiable on $[0, 1]$ with $f(0) = f(1) = 0$. Show $f'(c) = f(c)$ for some $c \\in (0, 1)$.\n\nWe want $f' - f$. Recall from integrating factors (MCA22) that $\\left(e^{-x}f\\right)' = e^{-x}(f' - f)$. So take $g(x) = e^{-x}f(x)$. Then $g(0) = g(1) = 0$, Rolle gives $g'(c) = 0$, and since $e^{-c} \\ne 0$ we get $f'(c) = f(c)$.\n\nThe general recipe: to get $f' + p(x)f = 0$, use $g = e^{P(x)}f$ with $P' = p$. For $f'(c) + 2cf(c) = 0$, use $g = e^{x^{2}}f$.\n\nExample 2. $f$ is differentiable on $[0, 1]$ with $f(0) = 0$ and $f(1) = 1$. Show $f'(c) = 2c$ for some $c$. Here we want $f' - 2x = (f - x^{2})'$, so take $g = f - x^{2}$: $g(0) = 0$ and $g(1) = 0$. Rolle finishes it.\n\nExample 3, with a product. If $f(1) = 0$, show $f(c) + cf'(c) = 0$ for some $c \\in (0, 1)$. The expression is $(xf)'$, and $g = xf$ has $g(0) = 0 = g(1)$.\n\nHow to find $g$: write the target expression, then ask \"which product or quotient rule produces this?\" Integrating factors, $x^{k}f$, and $f - $(polynomial) cover most cases.\n\nCommon slip: forgetting to check that $g$ really has equal values at both ends, or using a $g$ whose derivative has a factor that could be zero.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "To show $f'(c) = 3f(c)$ for some $c$, given $f(0) = f(1) = 0$, which auxiliary function works?",
+     "choices": [
+      "$e^{3x}f(x)$",
+      "$e^{-3x}f(x)$",
+      "$x^{3}f(x)$",
+      "$f(x) - 3x$"
+     ],
+     "answer": 1,
+     "explain": "$\\left(e^{-3x}f\\right)' = e^{-3x}(f' - 3f)$, and $e^{-3x}f$ vanishes at both ends."
+    }
+   ]
+  },
+  {
+   "heading": "6. Integral inequalities",
+   "body": "Bound the integrand, then integrate. If $m \\le f(x) \\le M$ on $[a, b]$, then $m(b - a) \\le \\int_{a}^{b}f \\le M(b - a)$. For $\\int_{0}^{1}e^{x^{2}}\\,dx$, this gives $1 \\le I \\le e$. To improve the lower bound, use a sharper inequality: $e^{t} \\ge 1 + t$ gives $e^{x^{2}} \\ge 1 + x^{2}$, so $I \\ge \\frac{4}{3}$. (The true value is about $1.4627$.)\n\nThe square trick. For any real $t$, $\\int(f - tg)^{2} \\ge 0$. Expanding, $\\int f^{2} - 2t\\int fg + t^{2}\\int g^{2} \\ge 0$ for every $t$. A quadratic in $t$ that is never negative has discriminant at most $0$:\n\n$$\\left(\\int fg\\right)^{2} \\le \\int f^{2}\\int g^{2}$$\n\nThis is the Cauchy-Schwarz inequality for integrals. With $g = 1$ on $[0, 1]$ it says $\\left(\\int f\\right)^{2} \\le \\int f^{2}$: if $\\int_{0}^{1}f = 1$ then $\\int_{0}^{1}f^{2} \\ge 1$.\n\nA sharper version of the same trick. Suppose $\\int_{0}^{1}f = 1$ and $\\int_{0}^{1}xf = 1$. Guess the extreme function: a straight line $a + bx$ satisfying both conditions. Solving $a + \\frac{b}{2} = 1$ and $\\frac{a}{2} + \\frac{b}{3} = 1$ gives $6x - 2$. Now expand $\\int_{0}^{1}(f - (6x - 2))^{2} \\ge 0$:\n\n$$\\int f^{2} - 2\\left(6\\int xf - 2\\int f\\right) + \\int(6x - 2)^{2} \\ge 0$$\n\nThe middle bracket is $6 - 2 = 4$ and the last integral is $4$, so $\\int f^{2} \\ge 8 - 4 = 4$, with equality for $f = 6x - 2$.\n\nHow to remember it: \"the square of something real is never negative\" is behind almost every integral inequality in contests. The art is choosing what to square.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $e^{t} \\ge 1 + t$, what lower bound do you get for $\\int_{0}^{1}e^{x^{2}}\\,dx$? Give a fraction.",
+     "answer": "4/3",
+     "hint": "Integrate $1 + x^{2}$ from $0$ to $1$.",
+     "explain": "$\\int_{0}^{1}(1 + x^{2})\\,dx = 1 + \\frac{1}{3} = \\frac{4}{3}$.",
+     "accept": [
+      "1.3333"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Series through integrals, integrals through series",
+   "body": "Integrate a geometric series. From $\\frac{1}{1 - t} = \\sum_{n \\ge 0}t^{n}$, integrating from $0$ to $x$ gives\n\n$$-\\ln(1 - x) = \\sum_{n=1}^{\\infty}\\frac{x^{n}}{n}, \\quad |x| < 1$$\n\nAt $x = \\frac{1}{2}$: $\\sum\\frac{1}{n2^{n}} = \\ln 2$. At $x = \\frac{1}{3}$: $\\sum\\frac{1}{n3^{n}} = \\ln\\frac{3}{2}$. Similarly, integrating $\\frac{1}{1 + t^{2}} = \\sum(-1)^{n}t^{2n}$ gives the arctangent series, and at $x = 1$, $1 - \\frac{1}{3} + \\frac{1}{5} - \\dots = \\frac{\\pi}{4}$.\n\nExpand the integrand. Going the other way, write the integrand as a series and integrate term by term. For example\n\n$$\\int_{0}^{1}\\frac{\\ln(1 - x)}{x}\\,dx = -\\int_{0}^{1}\\sum_{n \\ge 1}\\frac{x^{n-1}}{n}\\,dx = -\\sum_{n \\ge 1}\\frac{1}{n^{2}} = -\\frac{\\pi^{2}}{6}$$\n\nusing the famous sum $\\sum\\frac{1}{n^{2}} = \\frac{\\pi^{2}}{6}$.\n\nA beautiful example. Write $x^{-x} = e^{-x\\ln x} = \\sum_{m \\ge 0}\\frac{(-x\\ln x)^{m}}{m!}$. Using $\\int_{0}^{1}x^{m}(\\ln x)^{m}\\,dx = \\frac{(-1)^{m}m!}{(m + 1)^{m + 1}}$ (by substituting $x = e^{-t}$), every term simplifies and\n\n$$\\int_{0}^{1}x^{-x}\\,dx = \\sum_{n=1}^{\\infty}\\frac{1}{n^{n}} = 1 + \\frac{1}{4} + \\frac{1}{27} + \\dots \\approx 1.2913$$\n\nTelescoping with partial fractions is the third tool: $\\frac{1}{n(n + 1)(n + 2)} = \\frac{1}{2}\\left(\\frac{1}{n(n + 1)} - \\frac{1}{(n + 1)(n + 2)}\\right)$, so the sum from $n = 1$ is $\\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{1}{4}$.\n\nWhen swapping sum and integral, you need a justification (all terms of one sign, or uniform convergence). In contest solutions, a sentence noting that the terms are positive is usually enough.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{n=1}^{\\infty}\\frac{1}{n(n + 1)(n + 2)}$ as a fraction.",
+     "answer": "1/4",
+     "hint": "Telescope $\\frac{1}{2}\\left(\\frac{1}{n(n + 1)} - \\frac{1}{(n + 1)(n + 2)}\\right)$.",
+     "explain": "Only the first piece survives: $\\frac{1}{2} \\cdot \\frac{1}{1 \\cdot 2} = \\frac{1}{4}$.",
+     "accept": [
+      "0.25"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: choosing the idea",
+   "body": "Here is a checklist to run through when a calculus problem resists.\n\nIs there a symmetry of the domain? Try $x \\to a + b - x$, $x \\to -x$ or $x \\to \\frac{1}{x}$, and add the two forms (sections 2 and MCA21).\n\nIs there an awkward factor that a parameter could remove? A $\\frac{1}{\\ln x}$ or $\\frac{1}{x}$ suggests differentiating under the integral sign (section 3).\n\nIs it a limit involving $n$? Look for $\\frac{k}{n}$ (Riemann sum), for a weight like $x^{n}$ that concentrates (section 4), or for a squeeze between two simpler bounds.\n\nDoes it ask for the existence of a point? Build an auxiliary function and use Rolle or the mean value theorem (section 5). If two different points are needed, apply the mean value theorem on two subintervals.\n\nIs it an inequality? Bound the integrand, or square something and expand (section 6). Guess the extreme case first; it tells you what to square.\n\nIs it a series? Recognise a Taylor series, differentiate or integrate a geometric series, or telescope (section 7).\n\nLevel and timing. In the Putnam, problems built on one of these ideas are typically the first two in each half. A strong student solves them in 15 to 30 minutes. Write the key idea in your first line; graders reward a clear plan, and a correct idea with a small slip often still earns most of the credit.\n\nFinal advice: after solving, ask what made the problem work. Could you change a number and still solve it? Making your own variant is the best way to own an idea.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two mean value theorems at once",
+     "prompt": "$f$ is differentiable on $[0, 2]$ with $f(0) = 0$, $f(1) = 2$, $f(2) = 2$. Show there are points $c_{1}$, $c_{2}$ with $f'(c_{1}) = 2$ and $f'(c_{2}) = 0$.",
+     "steps": [
+      "Apply the mean value theorem on $[0, 1]$: some $c_{1}$ has $f'(c_{1}) = \\frac{2 - 0}{1} = 2$.",
+      "Apply Rolle on $[1, 2]$, where $f(1) = f(2)$: some $c_{2}$ has $f'(c_{2}) = 0$.",
+      "The two intervals give two different points, as required.",
+      "Lesson: splitting the interval lets one theorem give several points."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting that $x \\to \\frac{1}{x}$ changes $dx$ to $-\\frac{du}{u^{2}}$ and flips the limits.",
+  "Differentiating under the integral sign and then forgetting to find the constant from a known value of the parameter.",
+  "Choosing an auxiliary function for Rolle without checking that it has equal values at the two ends.",
+  "Squeezing with a bound that does not tend to the claimed limit, such as $\\frac{1}{1 + x} \\le 1$ when you need the exact value $\\frac{1}{2}$.",
+  "Swapping a sum and an integral with no justification when terms change sign."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that $\\frac{4}{3} \\le \\int_{0}^{1}e^{x^{2}}\\,dx \\le e$.",
+   "solution": "Key idea: bound the integrand. On $[0, 1]$, $x^{2} \\le 1$, so $e^{x^{2}} \\le e$ and the integral is at most $e$. From $e^{t} \\ge 1 + t$ with $t = x^{2}$, $e^{x^{2}} \\ge 1 + x^{2}$, whose integral is $\\frac{4}{3}$. (True value about $1.4627$.)",
+   "steps": [
+    "Upper: $e^{x^{2}} \\le e$.",
+    "Lower: $e^{t} \\ge 1 + t$.",
+    "$\\int_{0}^{1}(1 + x^{2})\\,dx = \\frac{4}{3}$.",
+    "So $\\frac{4}{3} \\le I \\le e$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\sum_{n=1}^{\\infty}\\frac{1}{n2^{n}}$.",
+   "solution": "Key idea: integrate the geometric series. $\\sum_{n \\ge 1}\\frac{x^{n}}{n} = -\\ln(1 - x)$ for $|x| < 1$. At $x = \\frac{1}{2}$: $-\\ln\\frac{1}{2} = \\ln 2 \\approx 0.693$.",
+   "steps": [
+    "Start from $\\frac{1}{1 - t} = \\sum t^{n}$.",
+    "Integrate from $0$ to $x$.",
+    "$\\sum\\frac{x^{n}}{n} = -\\ln(1 - x)$.",
+    "Put $x = \\frac{1}{2}$: $\\ln 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{-1}^{1}\\frac{dx}{(1 + e^{x})(1 + x^{2})}$.",
+   "solution": "Key idea: pair $x$ with $-x$. Substituting $x \\to -x$ turns $\\frac{1}{1 + e^{x}}$ into $\\frac{1}{1 + e^{-x}}$ and leaves $\\frac{1}{1 + x^{2}}$ alone. The two weights add to $1$, so $2I = \\int_{-1}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Substitute $x \\to -x$.",
+    "$\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = 1$.",
+    "$2I = \\int_{-1}^{1}\\frac{dx}{1 + x^{2}}$.",
+    "$I = \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$.",
+   "solution": "Key idea: Riemann sum. Each term is $\\frac{1}{n} \\cdot \\frac{k/n}{1 + (k/n)^{2}}$, so the limit is $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx = \\frac{1}{2}\\ln 2 \\approx 0.3466$.",
+   "steps": [
+    "Divide top and bottom by $n^{2}$.",
+    "Identify $f(x) = \\frac{x}{1 + x^{2}}$.",
+    "$\\int_{0}^{1}f = \\frac{1}{2}\\ln(1 + x^{2})\\Big|_{0}^{1}$.",
+    "Answer $\\frac{\\ln 2}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$f$ is differentiable on $[0, 1]$ with $f(0) = f(1) = 0$. Prove that $f'(c) = f(c)$ for some $c \\in (0, 1)$.",
+   "solution": "Key idea: integrating-factor auxiliary function. Let $g(x) = e^{-x}f(x)$. Then $g(0) = g(1) = 0$, so by Rolle $g'(c) = e^{-c}(f'(c) - f(c)) = 0$ for some $c$. Since $e^{-c} > 0$, $f'(c) = f(c)$.",
+   "steps": [
+    "Target $f' - f$.",
+    "$\\left(e^{-x}f\\right)' = e^{-x}(f' - f)$.",
+    "$g$ vanishes at $0$ and $1$.",
+    "Rolle gives $c$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{1}\\frac{x^{2} - 1}{\\ln x}\\,dx$.",
+   "solution": "Key idea: differentiate under the integral sign. Let $I(a) = \\int_{0}^{1}\\frac{x^{a} - 1}{\\ln x}\\,dx$. Then $I'(a) = \\int_{0}^{1}x^{a}\\,dx = \\frac{1}{a + 1}$ and $I(0) = 0$, so $I(a) = \\ln(a + 1)$. The answer is $I(2) = \\ln 3 \\approx 1.0986$.",
+   "steps": [
+    "Introduce $I(a)$.",
+    "$\\partial_{a}x^{a} = x^{a}\\ln x$ cancels $\\ln x$.",
+    "$I'(a) = \\frac{1}{a + 1}$, $I(0) = 0$.",
+    "$I(2) = \\ln 3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{\\infty}\\frac{dx}{(1 + x^{2})(1 + x^{3})}$.",
+   "solution": "Key idea: the reciprocal pairing $x \\to \\frac{1}{x}$. It maps the integral to $\\int_{0}^{\\infty}\\frac{u^{3}\\,du}{(1 + u^{2})(1 + u^{3})}$. Adding the two forms, $2I = \\int_{0}^{\\infty}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Substitute $x = \\frac{1}{u}$.",
+    "$\\frac{dx}{1 + x^{2}}$ is unchanged.",
+    "$\\frac{1}{1 + x^{3}} \\to \\frac{u^{3}}{1 + u^{3}}$.",
+    "Add: $I = \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim_{n \\to \\infty}n\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx$.",
+   "solution": "Key idea: the weight $x^{n}$ concentrates at $1$. By parts, $n\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx = \\frac{n}{n + 1}\\left(\\frac{1}{2} + \\int_{0}^{1}\\frac{x^{n + 1}}{(1 + x)^{2}}\\,dx\\right)$, and the last integral is at most $\\frac{1}{n + 2}$. So the limit is $\\frac{1}{2}$.",
+   "steps": [
+    "Parts: $u = \\frac{1}{1 + x}$, $dv = x^{n}dx$.",
+    "Boundary term $\\frac{1}{2(n + 1)}$.",
+    "Remainder at most $\\frac{1}{(n + 1)(n + 2)}$.",
+    "Multiply by $n$: limit $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\int_{0}^{\\infty}e^{-x}\\frac{\\sin x}{x}\\,dx$.",
+   "solution": "Key idea: parameter $e^{-ax}$. Let $K(a) = \\int_{0}^{\\infty}e^{-ax}\\frac{\\sin x}{x}\\,dx$. Then $K'(a) = -\\int_{0}^{\\infty}e^{-ax}\\sin x\\,dx = -\\frac{1}{1 + a^{2}}$. Since $|K(a)| \\le \\int_{0}^{\\infty}e^{-ax}\\,dx = \\frac{1}{a} \\to 0$, we get $K(a) = \\frac{\\pi}{2} - \\arctan a$. So $K(1) = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Insert $e^{-ax}$.",
+    "Differentiate: $K'(a) = -\\frac{1}{1 + a^{2}}$.",
+    "$K(\\infty) = 0$ fixes the constant.",
+    "$K(1) = \\frac{\\pi}{2} - \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$f$ is continuous on $[0, 1]$ with $\\int_{0}^{1}f = 1$ and $\\int_{0}^{1}xf = 1$. Prove $\\int_{0}^{1}f^{2} \\ge 4$.",
+   "solution": "Key idea: square the difference from the extreme case. The line satisfying both conditions is $6x - 2$. Then $0 \\le \\int_{0}^{1}(f - 6x + 2)^{2} = \\int f^{2} - 2\\left(6\\int xf - 2\\int f\\right) + \\int(6x - 2)^{2} = \\int f^{2} - 8 + 4$. So $\\int f^{2} \\ge 4$, with equality for $f = 6x - 2$.",
+   "steps": [
+    "Guess the extremal $f = a + bx$.",
+    "Conditions give $a = -2$, $b = 6$.",
+    "Expand $\\int(f - (6x - 2))^{2} \\ge 0$.",
+    "Use the conditions and $\\int(6x - 2)^{2} = 4$.",
+    "$\\int f^{2} \\ge 4$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $\\int_{0}^{1}\\frac{\\ln(1 - x)}{x}\\,dx = -\\frac{\\pi^{2}}{6}$, given $\\sum\\frac{1}{n^{2}} = \\frac{\\pi^{2}}{6}$.",
+   "solution": "Key idea: expand and integrate term by term. $\\frac{\\ln(1 - x)}{x} = -\\sum_{n \\ge 1}\\frac{x^{n-1}}{n}$; all terms have the same sign, so we may integrate term by term: $-\\sum\\frac{1}{n} \\cdot \\frac{1}{n} = -\\frac{\\pi^{2}}{6} \\approx -1.645$.",
+   "steps": [
+    "$\\ln(1 - x) = -\\sum\\frac{x^{n}}{n}$.",
+    "Divide by $x$.",
+    "Integrate each term: $\\frac{1}{n^{2}}$.",
+    "Sum: $-\\frac{\\pi^{2}}{6}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{\\pi/2}\\frac{\\sqrt{\\sin x}}{\\sqrt{\\sin x} + \\sqrt{\\cos x}}\\,dx$.",
+   "a": "Key idea: reflection $x \\to \\frac{\\pi}{2} - x$ swaps sine and cosine. Adding the two forms gives $2I = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$.",
+   "hint": "Same trick as the cubes in MCA21."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\sum_{n=1}^{\\infty}\\frac{1}{n3^{n}}$.",
+   "a": "Key idea: $\\sum\\frac{x^{n}}{n} = -\\ln(1 - x)$. At $x = \\frac{1}{3}$ this is $-\\ln\\frac{2}{3} = \\ln\\frac{3}{2} \\approx 0.405$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\frac{1}{n + 1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$ for every positive integer $n$.",
+   "a": "Key idea: compare with an integral. $\\ln\\left(1 + \\frac{1}{n}\\right) = \\int_{n}^{n + 1}\\frac{dx}{x}$, and on $(n, n + 1)$ we have $\\frac{1}{n + 1} < \\frac{1}{x} < \\frac{1}{n}$. Integrating over an interval of length $1$ gives the result.",
+   "hint": "Write the logarithm as $\\int_{n}^{n+1}\\frac{dx}{x}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{1}{\\sqrt{n^{2} + kn}}$.",
+   "a": "Key idea: Riemann sum. Each term is $\\frac{1}{n} \\cdot \\frac{1}{\\sqrt{1 + k/n}}$, so the limit is $\\int_{0}^{1}\\frac{dx}{\\sqrt{1 + x}} = 2\\sqrt{2} - 2 \\approx 0.828$.",
+   "hint": "Pull $n$ out of the square root."
+  },
+  {
+   "level": "Core",
+   "q": "$f$ is differentiable on $[0, 1]$ with $f(0) = 0$ and $f(1) = 1$. Prove $f'(c) = 2c$ for some $c \\in (0, 1)$.",
+   "a": "Key idea: subtract a polynomial. $g(x) = f(x) - x^{2}$ has $g(0) = 0$ and $g(1) = 0$. Rolle gives $g'(c) = f'(c) - 2c = 0$.",
+   "hint": "Which function has derivative $f' - 2x$?"
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{n=1}^{\\infty}\\frac{1}{n(n + 1)(n + 2)}$.",
+   "a": "Key idea: telescoping. $\\frac{1}{n(n + 1)(n + 2)} = \\frac{1}{2}\\left(\\frac{1}{n(n + 1)} - \\frac{1}{(n + 1)(n + 2)}\\right)$; the sum is $\\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{1}{4}$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\pi}\\frac{x}{1 + \\sin x}\\,dx$.",
+   "a": "Key idea: reflection removes $x$, because $\\sin(\\pi - x) = \\sin x$. So $I = \\frac{\\pi}{2}\\int_{0}^{\\pi}\\frac{dx}{1 + \\sin x}$. Multiplying by $\\frac{1 - \\sin x}{1 - \\sin x}$ gives $\\int\\frac{1 - \\sin x}{\\cos^{2}x}\\,dx = \\tan x - \\sec x$; on $[0, \\pi]$ the integral equals $2$. So $I = \\pi$.",
+   "hint": "Use $f(\\pi - x) = f(x)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{x^{3} - x^{2}}{\\ln x}\\,dx$.",
+   "a": "Key idea: the parameter integral $I(a) = \\ln(a + 1)$. The answer is $I(3) - I(2) = \\ln 4 - \\ln 3 = \\ln\\frac{4}{3} \\approx 0.2877$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\infty}\\frac{e^{-x} - e^{-2x}}{x}\\,dx$.",
+   "a": "Key idea: $J(b) = \\int_{0}^{\\infty}\\frac{e^{-x} - e^{-bx}}{x}\\,dx$ has $J'(b) = \\frac{1}{b}$ and $J(1) = 0$, so $J(b) = \\ln b$ and the answer is $\\ln 2$.",
+   "hint": "Differentiate with respect to the $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim_{n \\to \\infty}n\\int_{0}^{1}x^{n}e^{x}\\,dx$.",
+   "a": "Key idea: concentration at $x = 1$. By parts, $n\\int_{0}^{1}x^{n}e^{x}\\,dx = \\frac{n}{n + 1}\\left(e - \\int_{0}^{1}x^{n + 1}e^{x}\\,dx\\right)$ and the last integral is at most $\\frac{e}{n + 2}$. The limit is $e$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f$ is differentiable on $[0, 1]$ with $f(0) = f(1) = 0$. Prove that $f'(c) + 2cf(c) = 0$ for some $c \\in (0, 1)$.",
+   "a": "Key idea: integrating factor $e^{x^{2}}$. $g = e^{x^{2}}f$ has $g(0) = g(1) = 0$ and $g' = e^{x^{2}}(f' + 2xf)$. Rolle and $e^{c^{2}} > 0$ finish it.",
+   "hint": "$\\left(e^{P}f\\right)' = e^{P}(f' + P'f)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\int_{0}^{1}x^{-x}\\,dx = \\sum_{n=1}^{\\infty}n^{-n}$, using $\\int_{0}^{1}x^{m}(\\ln x)^{m}\\,dx = \\frac{(-1)^{m}m!}{(m + 1)^{m + 1}}$.",
+   "a": "Key idea: expand the integrand. $x^{-x} = \\sum_{m \\ge 0}\\frac{(-1)^{m}x^{m}(\\ln x)^{m}}{m!}$. Each term $(-1)^{m}x^{m}(\\ln x)^{m} = (-x\\ln x)^{m}$ is non-negative on $(0, 1)$, so integrate term by term: $\\sum_{m}\\frac{(-1)^{m}}{m!} \\cdot \\frac{(-1)^{m}m!}{(m + 1)^{m + 1}} = \\sum_{m \\ge 0}\\frac{1}{(m + 1)^{m + 1}}$. Numerically about $1.2913$.",
+   "hint": "$x^{-x} = e^{-x\\ln x}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $a_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n} - \\ln n$ is decreasing and positive, so it has a limit.",
+   "a": "Key idea: compare sums with integrals. $a_{n} - a_{n + 1} = \\ln\\left(1 + \\frac{1}{n}\\right) - \\frac{1}{n + 1} > 0$ by the earlier exercise, so $a_{n}$ decreases. Also $\\ln n = \\sum_{k=1}^{n-1}\\ln\\left(1 + \\frac{1}{k}\\right) < \\sum_{k=1}^{n-1}\\frac{1}{k}$, so $a_{n} > \\frac{1}{n} > 0$. A decreasing sequence bounded below converges (to Euler's constant, about $0.5772$).",
+   "hint": "Use $\\frac{1}{n+1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$f$ is continuous on $[0, 1]$ and $\\int_{0}^{1}f = 2$. Prove $\\int_{0}^{1}f^{2} \\ge 4$ and find when equality holds.",
+   "a": "Key idea: square the difference from the constant $2$. $0 \\le \\int_{0}^{1}(f - 2)^{2} = \\int f^{2} - 4\\int f + 4 = \\int f^{2} - 4$. Equality holds exactly when $f \\equiv 2$ (a continuous non-negative function with integral $0$ is $0$).",
+   "hint": "The extreme case is a constant function."
+  }
+ ]
+}

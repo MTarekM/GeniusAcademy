@@ -1,0 +1,371 @@
+{
+ "unit": "MCA23",
+ "title": "Differential equations II",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Explain why $y = c_{1}y_{1} + c_{2}y_{2}$ solves $ay'' + by' + cy = 0$ when $y_{1}$ and $y_{2}$ do",
+  "Solve $ay'' + by' + cy = 0$ using the roots of $ar^{2} + br + c = 0$: distinct, repeated or complex",
+  "Guess particular solutions for right sides like $e^{kx}$, polynomials, $\\sin$ and $\\cos$, and fix a failed guess by multiplying by $x$",
+  "Classify a damped spring $my'' + cy' + ky = 0$ as under-, critically or over-damped",
+  "Solve $x^{2}y'' + bxy' + cy = 0$ with trial solutions $x^{r}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: first-order equations and integrating factors (MCA22), complex numbers and Euler's formula $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$ (MCA01 and the Taylor series of MCA18), and solving quadratic equations.\n\nQuick recap: $y' = ky$ has solutions $Ce^{kx}$. The exponential is special because differentiating it just multiplies by a constant. That fact is the engine of this whole lesson.\n\nWhat is new. A second-order equation involves $y''$. Newton's second law, force equals mass times acceleration, is a second-order equation, because acceleration is the second derivative of position. So every spring, pendulum and electrical circuit leads here.\n\nWe focus on linear equations with constant coefficients:\n\n$$ay'' + by' + cy = f(x)$$\n\nWhen $f = 0$ the equation is called homogeneous. There is a complete recipe for these, which is rare and precious in the world of differential equations. Then we add forcing terms $f(x)$, meet resonance (why soldiers break step on bridges), and finish with two tools for harder equations.\n\nHow it fits: in the Putnam, second-order equations usually hide inside functional equations, for example \"find all $f$ with $f'(x) = f(-x)$\". Differentiating once more turns that into $f'' = -f$, which you will solve in a line by the end of today.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the positive root of $r^{2} - 5r + 6 = 0$ that is larger.",
+     "answer": "3",
+     "hint": "Factor the quadratic.",
+     "explain": "$(r - 2)(r - 3) = 0$, so the roots are $2$ and $3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Linear equations and superposition",
+   "body": "Write $L[y] = ay'' + by' + cy$. This operator is linear: $L[c_{1}y_{1} + c_{2}y_{2}] = c_{1}L[y_{1}] + c_{2}L[y_{2}]$, because derivatives of sums are sums of derivatives and constants come out.\n\nConsequence 1, superposition. If $y_{1}$ and $y_{2}$ solve $L[y] = 0$, then so does every combination $c_{1}y_{1} + c_{2}y_{2}$. For example $y'' + y = 0$ is solved by $\\cos x$ and $\\sin x$, hence by $3\\cos x - 7\\sin x$.\n\nConsequence 2, two constants. A second-order equation needs two integrations' worth of information, so its general solution has two free constants and we need two conditions, usually $y(0)$ and $y'(0)$ (starting position and starting velocity). The general solution is $c_{1}y_{1} + c_{2}y_{2}$ as long as $y_{1}$ and $y_{2}$ are genuinely different, meaning neither is a constant multiple of the other. Such a pair is called a fundamental set.\n\nConsequence 3, the structure of forced equations. If $y_{p}$ is any one solution of $L[y] = f$, then every solution is\n\n$$y = y_{p} + c_{1}y_{1} + c_{2}y_{2}$$\n\nbecause the difference of two solutions of $L[y] = f$ solves $L[y] = 0$. So solving a forced equation means: find the homogeneous solution, find one particular solution, add.\n\nIllustration: $y'' + y = x$ has the obvious particular solution $y_{p} = x$ (since $y_{p}'' = 0$). So the general solution is $x + c_{1}\\cos x + c_{2}\\sin x$. With $y(0) = 0$, $y'(0) = 0$: $c_{1} = 0$ and $1 + c_{2} = 0$, so $y = x - \\sin x$.\n\nCommon slip: using only one constant, or applying the initial conditions to $y_{h}$ before adding $y_{p}$. Always add first, then fit the conditions.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$y_{1} = e^{x}$ and $y_{2} = e^{-x}$ solve $y'' - y = 0$. Which is NOT necessarily a solution?",
+     "choices": [
+      "$5e^{x}$",
+      "$e^{x} - e^{-x}$",
+      "$e^{x}e^{-x}$",
+      "$\\cosh x = \\frac{e^{x} + e^{-x}}{2}$"
+     ],
+     "answer": 2,
+     "explain": "Superposition allows sums and multiples, not products. $e^{x}e^{-x} = 1$, and $L[1] = -1 \\ne 0$."
+    },
+    {
+     "type": "check",
+     "q": "Solve $y'' + y = x$ with $y(0) = 0$, $y'(0) = 0$. Give $y(\\pi)$ to 4 decimal places.",
+     "answer": "3.1416",
+     "hint": "$y = x + c_{1}\\cos x + c_{2}\\sin x$.",
+     "explain": "$c_{1} = 0$, $c_{2} = -1$: $y = x - \\sin x$, so $y(\\pi) = \\pi \\approx 3.1416$.",
+     "accept": [
+      "pi"
+     ],
+     "tol": 0.0005
+    }
+   ]
+  },
+  {
+   "heading": "3. The characteristic equation: real roots",
+   "body": "Try $y = e^{rx}$ in $ay'' + by' + cy = 0$. Since $y' = re^{rx}$ and $y'' = r^{2}e^{rx}$, we get $(ar^{2} + br + c)e^{rx} = 0$. The exponential is never zero, so we need\n\n$$ar^{2} + br + c = 0$$\n\nThis is the characteristic equation. A differential equation has become a quadratic.\n\nCase 1: two distinct real roots $r_{1} \\ne r_{2}$. Then $y = c_{1}e^{r_{1}x} + c_{2}e^{r_{2}x}$.\n\nExample: $y'' - 5y' + 6y = 0$, $y(0) = 1$, $y'(0) = 0$. Roots $2$ and $3$, so $y = c_{1}e^{2x} + c_{2}e^{3x}$. The conditions give $c_{1} + c_{2} = 1$ and $2c_{1} + 3c_{2} = 0$, so $c_{1} = 3$, $c_{2} = -2$: $y = 3e^{2x} - 2e^{3x}$.\n\nCase 2: a repeated root $r$ (when $b^{2} = 4ac$). We get only one exponential, $e^{rx}$, but we need two. The second is $xe^{rx}$. Check for $y'' - 2ry' + r^{2}y = 0$: with $y = xe^{rx}$, $y' = (1 + rx)e^{rx}$ and $y'' = (2r + r^{2}x)e^{rx}$; then $2r + r^{2}x - 2r(1 + rx) + r^{2}x = 0$. It works.\n\nExample: $y'' + 4y' + 4y = 0$, $y(0) = 1$, $y'(0) = 0$. Repeated root $-2$, so $y = (c_{1} + c_{2}x)e^{-2x}$. Then $c_{1} = 1$ and $y'(0) = c_{2} - 2c_{1} = 0$ gives $c_{2} = 2$: $y = (1 + 2x)e^{-2x}$.\n\nWhy $x$ appears: imagine two roots $r$ and $r + \\varepsilon$ merging. The combination $\\frac{e^{(r + \\varepsilon)x} - e^{rx}}{\\varepsilon}$ is a solution, and as $\\varepsilon \\to 0$ it becomes the derivative of $e^{rx}$ with respect to $r$, which is $xe^{rx}$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Fitting two conditions",
+     "prompt": "Solve $y'' - y' - 2y = 0$ with $y(0) = 0$, $y'(0) = 3$.",
+     "steps": [
+      "Characteristic equation $r^{2} - r - 2 = 0$, roots $2$ and $-1$.",
+      "General solution $y = c_{1}e^{2x} + c_{2}e^{-x}$.",
+      "Conditions: $c_{1} + c_{2} = 0$ and $2c_{1} - c_{2} = 3$.",
+      "So $c_{1} = 1$, $c_{2} = -1$: $y = e^{2x} - e^{-x}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Complex roots and oscillation",
+   "body": "Case 3: complex roots $r = \\alpha \\pm i\\beta$ (when $b^{2} < 4ac$). The complex exponentials $e^{(\\alpha \\pm i\\beta)x}$ solve the equation, and by Euler's formula\n\n$$e^{(\\alpha + i\\beta)x} = e^{\\alpha x}(\\cos\\beta x + i\\sin\\beta x)$$\n\nAdding and subtracting the two conjugate solutions (superposition again) gives two real solutions, $e^{\\alpha x}\\cos\\beta x$ and $e^{\\alpha x}\\sin\\beta x$. So\n\n$$y = e^{\\alpha x}\\left(c_{1}\\cos\\beta x + c_{2}\\sin\\beta x\\right)$$\n\nThe real part $\\alpha$ controls growth or decay; the imaginary part $\\beta$ is the angular frequency of oscillation.\n\nSimple harmonic motion. $y'' + \\omega^{2}y = 0$ has roots $\\pm i\\omega$, so $y = c_{1}\\cos\\omega x + c_{2}\\sin\\omega x$. Any such combination is a single wave $R\\cos(\\omega x - \\phi)$ with amplitude $R = \\sqrt{c_{1}^{2} + c_{2}^{2}}$. For $y'' + 9y = 0$, $y(0) = 1$, $y'(0) = 6$: $c_{1} = 1$ and $3c_{2} = 6$, so $y = \\cos 3x + 2\\sin 3x$ with amplitude $\\sqrt{5}$ and period $\\frac{2\\pi}{3}$.\n\nDamped oscillation. $y'' + 2y' + 5y = 0$ has roots $-1 \\pm 2i$. With $y(0) = 0$, $y'(0) = 2$: $c_{1} = 0$, and $y'(0) = 2c_{2} = 2$, so $y = e^{-x}\\sin 2x$. It wiggles with frequency $2$ inside the shrinking envelope $\\pm e^{-x}$.\n\nSummary table of the three cases, worth memorising:\n\nDistinct real roots: $c_{1}e^{r_{1}x} + c_{2}e^{r_{2}x}$. Repeated root: $(c_{1} + c_{2}x)e^{rx}$. Complex roots $\\alpha \\pm i\\beta$: $e^{\\alpha x}(c_{1}\\cos\\beta x + c_{2}\\sin\\beta x)$.\n\nCommon slip: writing $\\cos(\\alpha + \\beta)x$ or forgetting the factor $e^{\\alpha x}$. The real part goes in the exponential, the imaginary part in the trig functions.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The general solution of $y'' + 6y' + 13y = 0$ is:",
+     "choices": [
+      "$c_{1}e^{-3x} + c_{2}e^{-2x}$",
+      "$e^{-3x}(c_{1}\\cos 2x + c_{2}\\sin 2x)$",
+      "$e^{2x}(c_{1}\\cos 3x + c_{2}\\sin 3x)$",
+      "$(c_{1} + c_{2}x)e^{-3x}$"
+     ],
+     "answer": 1,
+     "explain": "$r = \\frac{-6 \\pm \\sqrt{36 - 52}}{2} = -3 \\pm 2i$, so $\\alpha = -3$, $\\beta = 2$."
+    },
+    {
+     "type": "check",
+     "q": "For $y = \\cos 3x + 2\\sin 3x$, what is the amplitude squared?",
+     "answer": "5",
+     "hint": "$R^{2} = c_{1}^{2} + c_{2}^{2}$.",
+     "explain": "$1^{2} + 2^{2} = 5$, so $R = \\sqrt{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Forced equations: undetermined coefficients",
+   "body": "To solve $ay'' + by' + cy = f(x)$ we need one particular solution. When $f$ is an exponential, a polynomial, a sine or cosine, or a product of these, guess a function of the same type with unknown coefficients, substitute, and match.\n\nExponential right side. $y'' - y = e^{2x}$: guess $y_{p} = Ae^{2x}$. Then $4A - A = 1$, so $A = \\frac{1}{3}$.\n\nPolynomial right side. $y'' + y = x^{2}$: guess a full quadratic $Ax^{2} + Bx + C$. Then $2A + Ax^{2} + Bx + C = x^{2}$, so $A = 1$, $B = 0$, $C = -2$: $y_{p} = x^{2} - 2$.\n\nTrig right side. $y'' + 4y = \\sin x$: guess $A\\sin x + B\\cos x$ (include both, in general). Here $-A + 4A = 1$ gives $A = \\frac{1}{3}$ and $B = 0$.\n\nThe resonance rule. If your guess already solves the homogeneous equation, substituting gives $0 = f$, which is impossible. The fix: multiply the guess by $x$ (by $x^{2}$ if that still fails, as with a repeated root). For $y'' - 3y' + 2y = e^{x}$, the roots are $1$ and $2$, so $e^{x}$ is a homogeneous solution. Try $Axe^{x}$: $y' = A(1 + x)e^{x}$, $y'' = A(2 + x)e^{x}$, and the equation gives $A(2 + x - 3 - 3x + 2x)e^{x} = -Ae^{x}$. So $A = -1$ and $y_{p} = -xe^{x}$.\n\nHow to remember it: the guess copies the shape of $f$; check it against the homogeneous solutions first; if it clashes, multiply by $x$. Complete answer: $y = y_{h} + y_{p}$, then fit the conditions.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $A$ so that $y_{p} = Ae^{3x}$ solves $y'' - y' + y = 14e^{3x}$.",
+     "answer": "2",
+     "hint": "Substitute: $(9 - 3 + 1)A = 14$.",
+     "explain": "$7A = 14$, so $A = 2$."
+    },
+    {
+     "type": "reveal",
+     "title": "A resonance case",
+     "prompt": "Find a particular solution of $y'' + y = \\cos x$.",
+     "steps": [
+      "$\\cos x$ solves $y'' + y = 0$, so the simple guess fails. Try $y_{p} = x(A\\cos x + B\\sin x)$.",
+      "Computing, $y_{p}'' + y_{p} = -2A\\sin x + 2B\\cos x$.",
+      "Match with $\\cos x$: $B = \\frac{1}{2}$, $A = 0$.",
+      "So $y_{p} = \\frac{x}{2}\\sin x$: an oscillation whose size grows without bound. That is resonance."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Springs: damping and resonance",
+   "body": "A mass $m$ on a spring of stiffness $k$, with friction proportional to velocity (constant $c$), obeys Newton's law:\n\n$$my'' + cy' + ky = F(t)$$\n\nwhere $y$ is displacement from rest and $F$ is an outside force. With no outside force, the characteristic equation $mr^{2} + cr + k = 0$ decides the motion through its discriminant $c^{2} - 4mk$:\n\nUnderdamped, $c^{2} < 4mk$: complex roots, decaying oscillation (a car with worn shock absorbers keeps bouncing).\n\nCritically damped, $c^{2} = 4mk$: a repeated root, the fastest return to rest without overshooting much (good shock absorbers).\n\nOverdamped, $c^{2} > 4mk$: two negative real roots, slow sluggish return (a door closer in thick oil).\n\nExample: $m = 1$, $k = 4$. The critical damping is $c = 2\\sqrt{mk} = 4$. With $c = 2$ we get $r = -1 \\pm i\\sqrt{3}$, underdamped; with $c = 5$ we get $r = -1$ and $r = -4$, overdamped.\n\nResonance. With no damping, $y'' + \\omega_{0}^{2}y = \\cos\\omega t$ has a bounded particular solution $\\frac{\\cos\\omega t}{\\omega_{0}^{2} - \\omega^{2}}$ when $\\omega \\ne \\omega_{0}$. As the driving frequency $\\omega$ approaches the natural frequency $\\omega_{0}$, this blows up, and at $\\omega = \\omega_{0}$ the solution is $\\frac{t}{2\\omega_{0}}\\sin\\omega_{0}t$, growing linearly. Pushing a swing at its natural rhythm makes it go higher and higher for the same reason.\n\nSteady state. With damping, the homogeneous part decays, and only the particular solution survives in the long run. For $y'' + 3y' + 2y = 4$ starting from rest, $y = 2 - 4e^{-t} + 2e^{-2t} \\to 2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For $y'' + cy' + 9y = 0$, which value of $c$ gives critical damping?",
+     "choices": [
+      "$3$",
+      "$6$",
+      "$9$",
+      "$18$"
+     ],
+     "answer": 1,
+     "explain": "Critical damping needs $c^{2} = 4 \\cdot 1 \\cdot 9 = 36$, so $c = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Beyond constant coefficients",
+   "body": "Cauchy-Euler equations. In $x^{2}y'' + bxy' + cy = 0$ (for $x > 0$), each derivative is paired with a matching power of $x$. Exponentials do not fit, but powers do: try $y = x^{r}$. Then $x^{2}y'' = r(r - 1)x^{r}$ and $xy' = rx^{r}$, so\n\n$$r(r - 1) + br + c = 0$$\n\nExample: $x^{2}y'' - 2y = 0$ gives $r^{2} - r - 2 = 0$, $r = 2$ or $r = -1$: $y = c_{1}x^{2} + \\frac{c_{2}}{x}$. A repeated root $r$ gives $x^{r}$ and $x^{r}\\ln x$; for $x^{2}y'' - 3xy' + 4y = 0$, $r^{2} - 4r + 4 = 0$, so $y = x^{2}(c_{1} + c_{2}\\ln x)$. (The substitution $x = e^{t}$ turns any Cauchy-Euler equation into a constant-coefficient one, which explains why $\\ln x$ plays the role that $x$ played before.)\n\nVariation of parameters. When $f(x)$ is not of a guessable shape, such as $\\sec x$ or $\\ln x$, look for $y_{p} = u_{1}y_{1} + u_{2}y_{2}$ with functions $u_{1}$, $u_{2}$. For $y'' + y = f$ with $y_{1} = \\cos x$, $y_{2} = \\sin x$ the standard conditions give\n\n$$u_{1}' = -f\\sin x, \\quad u_{2}' = f\\cos x$$\n\nFor $f = \\sec x$ on $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$: $u_{1}' = -\\tan x$, so $u_{1} = \\ln\\cos x$; $u_{2}' = 1$, so $u_{2} = x$. Hence $y_{p} = \\cos x\\ln\\cos x + x\\sin x$.\n\nYou can check the variation formula by substituting, and you should: it is easy to slip a sign. For general $y'' + py' + qy = f$ the formulas are $u_{1}' = -\\frac{y_{2}f}{W}$ and $u_{2}' = \\frac{y_{1}f}{W}$ with the Wronskian $W = y_{1}y_{2}' - y_{1}'y_{2}$; for $\\cos x$ and $\\sin x$, $W = 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $x^{2}y'' + xy' - 9y = 0$, solutions are $x^{r}$. Give the positive value of $r$.",
+     "answer": "3",
+     "hint": "Indicial equation $r(r - 1) + r - 9 = 0$.",
+     "explain": "$r^{2} - 9 = 0$, so $r = \\pm 3$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: equations in disguise",
+   "body": "Putnam-style problems rarely say \"solve this differential equation\". Instead they hide one.\n\nMixed arguments. Find all differentiable $f$ with $f'(x) = f(-x)$. Differentiate: $f''(x) = -f'(-x) = -f(x)$. So $f = A\\cos x + B\\sin x$. But a solution of the second-order equation need not solve the original, so substitute back: $f'(x) = -A\\sin x + B\\cos x$ and $f(-x) = A\\cos x - B\\sin x$. Matching gives $B = A$. So $f(x) = A(\\cos x + \\sin x)$. Lesson: differentiating can add false solutions; always check.\n\nEnergy. If $y'' = -y$, multiply by $2y'$: $(y'^{2})' = -(y^{2})'$, so $y'^{2} + y^{2}$ is constant. This conserved quantity proves, without solving, that solutions stay bounded. The same trick handles non-linear equations like $y'' = -y^{3}$, for which $y'^{2} + \\frac{y^{4}}{2}$ is constant.\n\nComparison and uniqueness. Solutions of $y'' + y = 0$ with $y(0) = y'(0) = 0$ are identically zero (uniqueness). Many problems reduce to showing some combination satisfies such an equation with zero data, which proves it is zero everywhere.\n\nRecognising a cosh. A function with $f'' = f$, $f(0) = 1$, $f'(0) = 0$ is $\\cosh x = \\frac{e^{x} + e^{-x}}{2}$; with $f(0) = 0$, $f'(0) = 1$ it is $\\sinh x$. These appear whenever $f(x + y) + f(x - y) = 2f(x)f(y)$ style equations are differentiated.\n\nLevel: problems of this kind appear as Putnam A2 or B2. The work is short, but you must think of differentiating, then remember to check.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A functional equation becomes an ODE",
+     "prompt": "Find all twice-differentiable $f$ with $f'(x) = f(-x)$ and $f(0) = 2$.",
+     "steps": [
+      "Differentiate: $f''(x) = -f'(-x) = -f(x)$, so $f = A\\cos x + B\\sin x$.",
+      "Substitute back: $-A\\sin x + B\\cos x = A\\cos x - B\\sin x$ for all $x$, so $B = A$.",
+      "$f(0) = A = 2$.",
+      "Answer: $f(x) = 2(\\cos x + \\sin x)$. Check: $f'(x) = 2(\\cos x - \\sin x) = f(-x)$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Writing only one exponential when the characteristic equation has a repeated root, instead of $(c_{1} + c_{2}x)e^{rx}$.",
+  "Putting the imaginary part in the exponential or forgetting the $e^{\\alpha x}$ factor for complex roots.",
+  "Fitting the initial conditions to the homogeneous part before adding the particular solution.",
+  "Using a guess for $y_{p}$ that already solves the homogeneous equation, instead of multiplying by $x$.",
+  "Guessing only $A\\sin x$ for a $\\sin x$ forcing when a $y'$ term is present; in general you need $A\\sin x + B\\cos x$.",
+  "Differentiating a functional equation to get an ODE and forgetting to check the solutions in the original equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Solve $y'' - 5y' + 6y = 0$ with $y(0) = 1$, $y'(0) = 0$.",
+   "solution": "Key idea: characteristic equation. $r^{2} - 5r + 6 = 0$ gives $r = 2, 3$, so $y = c_{1}e^{2x} + c_{2}e^{3x}$. The conditions $c_{1} + c_{2} = 1$ and $2c_{1} + 3c_{2} = 0$ give $c_{1} = 3$, $c_{2} = -2$: $y = 3e^{2x} - 2e^{3x}$.",
+   "steps": [
+    "Roots $2$ and $3$.",
+    "$y = c_{1}e^{2x} + c_{2}e^{3x}$.",
+    "Two linear equations for $c_{1}$, $c_{2}$.",
+    "$y = 3e^{2x} - 2e^{3x}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the general solution of $y'' + 9y = 0$ and the solution with $y(0) = 1$, $y'(0) = 6$.",
+   "solution": "Key idea: roots $\\pm 3i$ give simple harmonic motion. $y = c_{1}\\cos 3x + c_{2}\\sin 3x$; $c_{1} = 1$ and $3c_{2} = 6$, so $y = \\cos 3x + 2\\sin 3x$, amplitude $\\sqrt{5}$, period $\\frac{2\\pi}{3}$.",
+   "steps": [
+    "$r^{2} + 9 = 0$: $r = \\pm 3i$.",
+    "$y = c_{1}\\cos 3x + c_{2}\\sin 3x$.",
+    "$c_{1} = 1$, $c_{2} = 2$.",
+    "Amplitude $\\sqrt{1 + 4} = \\sqrt{5}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y'' + 4y' + 4y = 0$ with $y(0) = 1$, $y'(0) = 0$.",
+   "solution": "Key idea: a repeated root needs the extra factor $x$. $r^{2} + 4r + 4 = (r + 2)^{2}$, so $y = (c_{1} + c_{2}x)e^{-2x}$. $y(0) = c_{1} = 1$; $y'(0) = c_{2} - 2c_{1} = 0$ gives $c_{2} = 2$. So $y = (1 + 2x)e^{-2x}$.",
+   "steps": [
+    "Repeated root $-2$.",
+    "$y = (c_{1} + c_{2}x)e^{-2x}$.",
+    "$c_{1} = 1$.",
+    "$c_{2} = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y'' + 2y' + 5y = 0$ with $y(0) = 0$, $y'(0) = 2$.",
+   "solution": "Key idea: complex roots give a decaying oscillation. $r = -1 \\pm 2i$, so $y = e^{-x}(c_{1}\\cos 2x + c_{2}\\sin 2x)$. $y(0) = c_{1} = 0$, then $y' = e^{-x}c_{2}(2\\cos 2x - \\sin 2x)$ gives $y'(0) = 2c_{2} = 2$. So $y = e^{-x}\\sin 2x$.",
+   "steps": [
+    "$r = -1 \\pm 2i$.",
+    "$y = e^{-x}(c_{1}\\cos 2x + c_{2}\\sin 2x)$.",
+    "$c_{1} = 0$.",
+    "$c_{2} = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the general solution of $y'' + y = x^{2}$.",
+   "solution": "Key idea: polynomial forcing, polynomial guess. Try $y_{p} = Ax^{2} + Bx + C$: $2A + Ax^{2} + Bx + C = x^{2}$ gives $A = 1$, $B = 0$, $C = -2$. So $y = x^{2} - 2 + c_{1}\\cos x + c_{2}\\sin x$.",
+   "steps": [
+    "$y_{h} = c_{1}\\cos x + c_{2}\\sin x$.",
+    "Guess a full quadratic.",
+    "Match coefficients.",
+    "$y = x^{2} - 2 + y_{h}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find a particular solution of $y'' - 3y' + 2y = e^{x}$.",
+   "solution": "Key idea: resonance rule. The roots are $1$ and $2$, so $e^{x}$ solves the homogeneous equation and the guess $Ae^{x}$ fails. Try $Axe^{x}$: $y' = A(1 + x)e^{x}$, $y'' = A(2 + x)e^{x}$. Substituting gives $-Ae^{x} = e^{x}$, so $A = -1$ and $y_{p} = -xe^{x}$.",
+   "steps": [
+    "Homogeneous roots $1$, $2$.",
+    "$e^{x}$ clashes: multiply by $x$.",
+    "Substitute $Axe^{x}$.",
+    "$A = -1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For $y'' + cy' + 4y = 0$, classify the motion for $c = 2$, $c = 4$ and $c = 5$.",
+   "solution": "Key idea: the discriminant $c^{2} - 16$. For $c = 2$: $r = -1 \\pm i\\sqrt{3}$, underdamped. For $c = 4$: $r = -2$ repeated, critically damped. For $c = 5$: $r = -1, -4$, overdamped.",
+   "steps": [
+    "Discriminant $c^{2} - 16$.",
+    "$c = 2$: negative, underdamped.",
+    "$c = 4$: zero, critical.",
+    "$c = 5$: positive, overdamped."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $x^{2}y'' - 2y = 0$ for $x > 0$.",
+   "solution": "Key idea: Cauchy-Euler, try $x^{r}$. $r(r - 1) - 2 = 0$ gives $r = 2$ or $r = -1$. So $y = c_{1}x^{2} + c_{2}x^{-1}$.",
+   "steps": [
+    "Try $y = x^{r}$.",
+    "$r^{2} - r - 2 = 0$.",
+    "$r = 2, -1$.",
+    "$y = c_{1}x^{2} + \\frac{c_{2}}{x}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find a particular solution of $y'' + y = \\sec x$ on $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$.",
+   "solution": "Key idea: variation of parameters. With $y_{1} = \\cos x$, $y_{2} = \\sin x$, $W = 1$: $u_{1}' = -\\sec x\\sin x = -\\tan x$, so $u_{1} = \\ln\\cos x$; $u_{2}' = \\sec x\\cos x = 1$, so $u_{2} = x$. Hence $y_{p} = \\cos x\\ln\\cos x + x\\sin x$.",
+   "steps": [
+    "$y_{1} = \\cos x$, $y_{2} = \\sin x$, $W = 1$.",
+    "$u_{1}' = -\\tan x$.",
+    "$u_{2}' = 1$.",
+    "$y_{p} = \\cos x\\ln\\cos x + x\\sin x$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all differentiable $f$ with $f'(x) = f(-x)$ for all $x$.",
+   "solution": "Key idea: differentiate to get an ODE, then check. $f$ is then twice differentiable and $f'' = -f'(-x) = -f(x)$, so $f = A\\cos x + B\\sin x$. Substituting back forces $B = A$. All solutions: $f(x) = A(\\cos x + \\sin x)$.",
+   "steps": [
+    "Differentiate the equation.",
+    "$f'' = -f$.",
+    "General form $A\\cos x + B\\sin x$.",
+    "Substitute back: $B = A$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Solve $y'' - y' - 2y = 0$ with $y(0) = 0$, $y'(0) = 3$.",
+   "a": "Roots $2$, $-1$: $y = c_{1}e^{2x} + c_{2}e^{-x}$; $c_{1} + c_{2} = 0$ and $2c_{1} - c_{2} = 3$ give $y = e^{2x} - e^{-x}$.",
+   "hint": "Characteristic equation $r^{2} - r - 2 = 0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the general solution of $y'' + 6y' + 13y = 0$.",
+   "a": "$r = -3 \\pm 2i$, so $y = e^{-3x}(c_{1}\\cos 2x + c_{2}\\sin 2x)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the general solution of $y'' - 4y = 0$.",
+   "a": "$r = \\pm 2$: $y = c_{1}e^{2x} + c_{2}e^{-2x}$, or equivalently $a\\cosh 2x + b\\sinh 2x$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the general solution of $y'' - y = e^{2x}$.",
+   "a": "$y_{h} = c_{1}e^{x} + c_{2}e^{-x}$. Guess $Ae^{2x}$: $4A - A = 1$, $A = \\frac{1}{3}$. So $y = \\frac{e^{2x}}{3} + c_{1}e^{x} + c_{2}e^{-x}$.",
+   "hint": "$e^{2x}$ is not a homogeneous solution, so no extra $x$ is needed."
+  },
+  {
+   "level": "Core",
+   "q": "Find a particular solution of $y'' + 4y = \\sin x$.",
+   "a": "Guess $A\\sin x + B\\cos x$: $3A\\sin x + 3B\\cos x = \\sin x$, so $y_{p} = \\frac{\\sin x}{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find a particular solution of $y'' + 2y' + y = x$.",
+   "a": "Guess $Ax + B$: $2A + Ax + B = x$, so $A = 1$, $B = -2$: $y_{p} = x - 2$.",
+   "hint": "Substitute a linear guess."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y'' - y = x$ with $y(0) = 0$, $y'(0) = 0$.",
+   "a": "$y_{p} = -x$, so $y = -x + c_{1}e^{x} + c_{2}e^{-x}$. The conditions give $c_{1} + c_{2} = 0$ and $c_{1} - c_{2} = 1$, so $c_{1} = \\frac{1}{2}$, $c_{2} = -\\frac{1}{2}$: $y = \\sinh x - x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find a particular solution of $y'' + y = \\cos x$.",
+   "a": "Resonance: try $x(A\\cos x + B\\sin x)$. This gives $-2A\\sin x + 2B\\cos x = \\cos x$, so $y_{p} = \\frac{x}{2}\\sin x$.",
+   "hint": "$\\cos x$ solves the homogeneous equation."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $x^{2}y'' - 3xy' + 4y = 0$ for $x > 0$.",
+   "a": "Indicial equation $r(r - 1) - 3r + 4 = r^{2} - 4r + 4 = 0$, repeated root $2$. So $y = x^{2}(c_{1} + c_{2}\\ln x)$.",
+   "hint": "Repeated root: include $\\ln x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A spring obeys $y'' + 3y' + 2y = 4$ with $y(0) = 0$, $y'(0) = 0$. Find $y(t)$ and its long-run value.",
+   "a": "$y_{p} = 2$; roots $-1$, $-2$. $y = 2 + c_{1}e^{-t} + c_{2}e^{-2t}$ with $c_{1} + c_{2} = -2$ and $-c_{1} - 2c_{2} = 0$: $c_{1} = -4$, $c_{2} = 2$. So $y = 2 - 4e^{-t} + 2e^{-2t} \\to 2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $y'' - 4y = 8$ with $y(0) = 0$, $y'(0) = 0$.",
+   "a": "$y_{p} = -2$, $y = -2 + c_{1}e^{2x} + c_{2}e^{-2x}$; $c_{1} + c_{2} = 2$ and $c_{1} = c_{2}$, so $c_{1} = c_{2} = 1$: $y = 2\\cosh 2x - 2$.",
+   "hint": "A constant forcing has a constant particular solution."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that every solution of $y'' + y^{3} = 0$ is bounded.",
+   "a": "Multiply by $2y'$: $(y'^{2})' + \\left(\\frac{y^{4}}{2}\\right)' = 0$, so $y'^{2} + \\frac{y^{4}}{2} = E$ is constant. Then $y^{4} \\le 2E$, so $|y| \\le (2E)^{1/4}$ for all $x$.",
+   "hint": "Find a conserved energy."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all twice-differentiable $f$ with $f'' = f$, $f(0) = 1$, $f'(0) = 0$, and show $f(x)^{2} - f'(x)^{2} = 1$.",
+   "a": "Roots $\\pm 1$: $f = c_{1}e^{x} + c_{2}e^{-x}$ with $c_{1} + c_{2} = 1$, $c_{1} - c_{2} = 0$, so $f = \\cosh x$. Then $(f^{2} - f'^{2})' = 2ff' - 2f'f'' = 2ff' - 2f'f = 0$, so $f^{2} - f'^{2}$ is constant, equal to its value $1$ at $0$.",
+   "hint": "Differentiate $f^{2} - f'^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f$ be twice differentiable with $f'' + f = 0$, $f(0) = 0$ and $f'(0) = 0$. Prove $f \\equiv 0$ without quoting a uniqueness theorem.",
+   "a": "Let $E = f^{2} + f'^{2}$. Then $E' = 2ff' + 2f'f'' = 2f'(f + f'') = 0$, so $E$ is constant, equal to $E(0) = 0$. A sum of squares that is $0$ forces $f = 0$ everywhere.",
+   "hint": "Use the energy $f^{2} + f'^{2}$."
+  }
+ ]
+}

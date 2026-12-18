@@ -1,0 +1,391 @@
+{
+ "unit": "MPU13",
+ "title": "Real analysis II: series",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Explain what $\\sum_{n=1}^{\\infty} a_{n} = S$ means in terms of partial sums $S_{N}$",
+  "Choose the right test (comparison, limit comparison, ratio, root, integral, alternating) for a given series",
+  "Evaluate telescoping sums such as $\\sum \\frac{1}{n(n+2)} = \\frac{3}{4}$",
+  "Derive $\\sum_{n \\ge 1} n x^{n} = \\frac{x}{(1-x)^{2}}$ and $\\sum_{n \\ge 1} \\frac{x^{n}}{n} = -\\ln(1-x)$ for $|x| < 1$",
+  "Know that an absolutely convergent series can be rearranged freely, and a conditionally convergent one cannot",
+  "Swap the order of a double sum to evaluate series like $\\sum_{n \\ge 2} (\\zeta(n) - 1)$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: limits of sequences from MPU12 (what $a_{n} \\to L$ means, the squeeze theorem, monotone bounded sequences converge), the geometric sum $1 + r + \\dots + r^{N} = \\frac{1 - r^{N+1}}{1 - r}$, and basic derivatives and integrals.\n\nAn infinite series $\\sum_{n=1}^{\\infty} a_{n}$ is not a sum you can ever finish. It is defined through its partial sums\n\n$$S_{N} = a_{1} + a_{2} + \\dots + a_{N}.$$\n\nWe say the series converges to $S$ if the sequence $S_{1}, S_{2}, S_{3}, \\dots$ converges to $S$. Otherwise it diverges. So every question about series is really a question about a sequence, and everything from MPU12 applies.\n\nThe model example is the geometric series. With $|r| < 1$ we have $r^{N+1} \\to 0$, so\n\n$$\\sum_{n=0}^{\\infty} r^{n} = \\frac{1}{1 - r}.$$\n\nFor instance $1 + \\frac{1}{2} + \\frac{1}{4} + \\dots = 2$, and $\\sum_{n \\ge 0} \\left(\\frac{2}{3}\\right)^{n} = 3$. If $|r| \\ge 1$ the terms do not shrink to $0$ and the series diverges.\n\nThat last remark is the first test you should always try, the divergence test: if $a_{n} \\not\\to 0$, the series diverges, because $a_{n} = S_{n} - S_{n-1}$ would tend to $S - S = 0$ if the sums converged. The converse is false, and this unit's most famous example shows why: the harmonic series $\\sum \\frac{1}{n}$ has terms tending to $0$ but still diverges.\n\nHow the unit fits: Putnam papers almost always contain one series problem, either \"does it converge?\" or \"find its exact value\". The tools below cover nearly all of them.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{n=1}^{\\infty} \\frac{3}{4^{n}}$.",
+     "answer": "1",
+     "hint": "Factor out the first term: it is a geometric series starting at $\\frac{3}{4}$ with ratio $\\frac{1}{4}$.",
+     "explain": "First term $\\frac{3}{4}$, ratio $\\frac{1}{4}$, so the sum is $\\frac{3/4}{1 - 1/4} = \\frac{3/4}{3/4} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Telescoping and partial fractions",
+   "body": "The cleanest way to find an exact sum is to make the partial sums collapse. If you can write $a_{n} = b_{n} - b_{n+1}$, then\n\n$$S_{N} = (b_{1} - b_{2}) + (b_{2} - b_{3}) + \\dots + (b_{N} - b_{N+1}) = b_{1} - b_{N+1}.$$\n\nEvery middle term cancels. If $b_{N} \\to 0$, the sum is just $b_{1}$.\n\nPartial fractions are the usual way to find $b_{n}$. Since $\\frac{1}{n(n+1)} = \\frac{1}{n} - \\frac{1}{n+1}$, we get $S_{N} = 1 - \\frac{1}{N+1} \\to 1$. So\n\n$$\\sum_{n=1}^{\\infty} \\frac{1}{n(n+1)} = 1.$$\n\nGaps larger than one work too, but more terms survive. For $\\frac{1}{n(n+2)} = \\frac{1}{2}\\left(\\frac{1}{n} - \\frac{1}{n+2}\\right)$, the cancellation leaves the first two positive terms and the last two negative ones:\n\n$$S_{N} = \\frac{1}{2}\\left(1 + \\frac{1}{2} - \\frac{1}{N+1} - \\frac{1}{N+2}\\right) \\to \\frac{3}{4}.$$\n\nTelescoping hides in other shapes. With factorials, $\\frac{n}{(n+1)!} = \\frac{1}{n!} - \\frac{1}{(n+1)!}$. With inverse tangents, the subtraction formula $\\tan(A - B) = \\frac{\\tan A - \\tan B}{1 + \\tan A \\tan B}$ turns $\\arctan\\frac{1}{2n^{2}}$ into $\\arctan(2n+1) - \\arctan(2n-1)$.\n\nHow to remember it: write out the first three and last three terms of $S_{N}$ on paper. You will see exactly which terms survive. Common slip: when the gap is $k$, exactly $k$ terms survive at each end, not one.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Sum of 1/(4n^2 - 1)",
+     "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{4n^{2} - 1}$.",
+     "steps": [
+      "Factor: $4n^{2} - 1 = (2n - 1)(2n + 1)$.",
+      "Partial fractions: $\\frac{1}{(2n-1)(2n+1)} = \\frac{1}{2}\\left(\\frac{1}{2n-1} - \\frac{1}{2n+1}\\right)$.",
+      "Partial sum: $S_{N} = \\frac{1}{2}\\left(1 - \\frac{1}{2N+1}\\right)$, since consecutive odd reciprocals cancel.",
+      "Let $N \\to \\infty$: the sum is $\\frac{1}{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{n}{(n+1)!}$.",
+     "answer": "1",
+     "hint": "Write $n = (n+1) - 1$.",
+     "explain": "$\\frac{n}{(n+1)!} = \\frac{n+1}{(n+1)!} - \\frac{1}{(n+1)!} = \\frac{1}{n!} - \\frac{1}{(n+1)!}$. The sum telescopes to $\\frac{1}{1!} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Comparison and the p-series",
+   "body": "Most series cannot be summed exactly, but we can still decide whether they converge. For series with positive terms the partial sums increase, so they converge exactly when they are bounded. That gives the comparison test:\n\nIf $0 \\le a_{n} \\le b_{n}$ and $\\sum b_{n}$ converges, then $\\sum a_{n}$ converges. If $\\sum a_{n}$ diverges, so does $\\sum b_{n}$.\n\nWe need a library of series to compare with. The key family is the p-series $\\sum \\frac{1}{n^{p}}$, which converges exactly when $p > 1$.\n\nWhy the harmonic series ($p = 1$) diverges: group the terms in blocks of doubling length,\n\n$$1 + \\frac{1}{2} + \\left(\\frac{1}{3} + \\frac{1}{4}\\right) + \\left(\\frac{1}{5} + \\dots + \\frac{1}{8}\\right) + \\dots$$\n\nEach bracket is at least $\\frac{1}{2}$ (the block from $2^{k}+1$ to $2^{k+1}$ has $2^{k}$ terms, each at least $\\frac{1}{2^{k+1}}$). Infinitely many halves add to infinity. It diverges very slowly: $H_{N} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{N}$ is about $\\ln N + 0.577$.\n\nWhy $p = 2$ converges: for $n \\ge 2$, $\\frac{1}{n^{2}} < \\frac{1}{n(n-1)} = \\frac{1}{n-1} - \\frac{1}{n}$, which telescopes, so $\\sum \\frac{1}{n^{2}} < 1 + 1 = 2$. (Its exact value is $\\frac{\\pi^{2}}{6}$, Euler's famous result.)\n\nThe integral test makes this general: for $f$ positive and decreasing, $\\sum f(n)$ and $\\int_{1}^{\\infty} f(x)\\,dx$ converge or diverge together, because the sum is trapped between two integrals. This also settles $\\sum \\frac{1}{n (\\ln n)^{p}}$: it converges exactly when $p > 1$, since $\\int \\frac{dx}{x (\\ln x)^{p}}$ becomes $\\int \\frac{du}{u^{p}}$ with $u = \\ln x$.\n\nLimit comparison is the practical version: if $a_{n}, b_{n} > 0$ and $\\frac{a_{n}}{b_{n}} \\to c$ with $0 < c < \\infty$, the two series behave the same way. So $\\sum \\frac{n + 1}{n^{3} + 2}$ converges, because its terms behave like $\\frac{1}{n^{2}}$. Rule of thumb: keep only the highest powers on top and bottom.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these series converges?",
+     "choices": [
+      "$\\sum \\frac{1}{\\sqrt{n}}$",
+      "$\\sum \\frac{n}{n^{2} + 1}$",
+      "$\\sum \\frac{1}{n^{1.01}}$",
+      "$\\sum \\frac{1}{n \\ln n}$ (from $n = 2$)"
+     ],
+     "answer": 2,
+     "explain": "Only $p = 1.01 > 1$ gives a convergent p-series. $\\frac{1}{\\sqrt{n}}$ has $p = \\frac{1}{2}$; $\\frac{n}{n^{2}+1}$ behaves like $\\frac{1}{n}$; and $\\sum \\frac{1}{n \\ln n}$ is the borderline case $p = 1$ of $\\sum \\frac{1}{n(\\ln n)^{p}}$, which diverges."
+    },
+    {
+     "type": "check",
+     "q": "Does $\\sum_{n \\ge 1} \\sin\\left(\\frac{1}{n^{2}}\\right)$ converge? Answer yes or no.",
+     "answer": "yes",
+     "hint": "For small $x > 0$, $\\sin x \\approx x$.",
+     "explain": "$\\frac{\\sin(1/n^{2})}{1/n^{2}} \\to 1$, so by limit comparison with $\\sum \\frac{1}{n^{2}}$ the series converges.",
+     "accept": [
+      "Yes",
+      "YES",
+      "converges"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Ratio and root tests",
+   "body": "When terms involve powers like $2^{n}$ or factorials, compare with a geometric series. The ratio test: suppose\n\n$$\\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_{n}}\\right| = \\rho.$$\n\nIf $\\rho < 1$ the series converges (absolutely); if $\\rho > 1$ it diverges; if $\\rho = 1$ the test says nothing.\n\nWhy it works: if $\\rho < 1$, pick $r$ with $\\rho < r < 1$. From some point on, each term is at most $r$ times the previous one, so the tail is below a geometric series with ratio $r$.\n\nExample: $a_{n} = \\frac{n}{2^{n}}$ gives $\\frac{a_{n+1}}{a_{n}} = \\frac{n+1}{2n} \\to \\frac{1}{2}$, so $\\sum \\frac{n}{2^{n}}$ converges. Another: $a_{n} = \\frac{2^{n} n!}{n^{n}}$. Then\n\n$$\\frac{a_{n+1}}{a_{n}} = \\frac{2 (n+1) n^{n}}{(n+1)^{n+1}} = \\frac{2}{(1 + 1/n)^{n}} \\to \\frac{2}{e} < 1,$$\n\nso it converges. Replace $2$ by $3$ and the limit becomes $\\frac{3}{e} > 1$: divergence. Remember $(1 + \\frac{1}{n})^{n} \\to e$; it appears constantly here.\n\nThe root test uses $\\lim |a_{n}|^{1/n}$ in the same way, with the same three cases. It is better when the whole term is an $n$th power, like $\\left(\\frac{n}{2n+1}\\right)^{n}$, whose $n$th root tends to $\\frac{1}{2}$.\n\nThe trap: $\\rho = 1$ for every p-series, convergent ($\\sum \\frac{1}{n^{2}}$) or not ($\\sum \\frac{1}{n}$). So the ratio test is useless for rational functions of $n$. Use comparison there.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For which series does the ratio test give no conclusion?",
+     "choices": [
+      "$\\sum \\frac{n^{3}}{3^{n}}$",
+      "$\\sum \\frac{n!}{10^{n}}$",
+      "$\\sum \\frac{1}{n^{2} + 5}$",
+      "$\\sum \\frac{5^{n}}{n!}$"
+     ],
+     "answer": 2,
+     "explain": "For a rational function of $n$ the ratio tends to $1$, so the test is silent (the series does converge, by comparison with $\\sum \\frac{1}{n^{2}}$). The others give limits $\\frac{1}{3}$, $\\infty$ and $0$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Alternating series and absolute convergence",
+   "body": "When terms change sign, cancellation can make a series converge even though the sizes of its terms do not add up to a finite number.\n\nLeibniz's alternating series test: if $b_{n}$ decreases to $0$, then $b_{1} - b_{2} + b_{3} - \\dots$ converges. Moreover the error after stopping at term $N$ is at most the next term $b_{N+1}$.\n\nWhy: the even partial sums $S_{2}, S_{4}, \\dots$ increase (each step adds $b_{2k+1} - b_{2k+2} \\ge 0$), the odd ones decrease, and the two stay within $b_{n}$ of each other. So they squeeze to a common limit.\n\nThe standard example is the alternating harmonic series\n\n$$1 - \\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} + \\dots = \\ln 2.$$\n\nThe value comes from integrating $\\frac{1}{1+x} = 1 - x + x^{2} - \\dots$ from $0$ to $1$.\n\nTwo kinds of convergence. A series is absolutely convergent if $\\sum |a_{n}|$ converges; absolute convergence implies convergence. It is conditionally convergent if it converges but $\\sum |a_{n}|$ does not. The alternating harmonic series is conditional, because $\\sum \\frac{1}{n}$ diverges. The series $\\sum \\frac{(-1)^{n+1}}{n^{2}}$ is absolute.\n\nWhy the difference matters: an absolutely convergent series can be reordered in any way and keeps its sum. A conditionally convergent one cannot. Riemann's rearrangement theorem says it can be reordered to converge to any number you like. For example, taking two positive terms then one negative,\n\n$$1 + \\frac{1}{3} - \\frac{1}{2} + \\frac{1}{5} + \\frac{1}{7} - \\frac{1}{4} + \\dots = \\frac{3}{2}\\ln 2,$$\n\nnot $\\ln 2$. Lesson: never reorder or regroup a conditionally convergent series without justification.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why the rearranged series gives (3/2) ln 2",
+     "prompt": "Show that taking two odd-reciprocal terms then one even-reciprocal term gives $\\frac{3}{2}\\ln 2$.",
+     "steps": [
+      "Write $A = 1 - \\frac{1}{2} + \\frac{1}{3} - \\dots = \\ln 2$.",
+      "Halve it term by term: $\\frac{1}{2}A = \\frac{1}{2} - \\frac{1}{4} + \\frac{1}{6} - \\dots$. Insert zeros: $0 + \\frac{1}{2} + 0 - \\frac{1}{4} + 0 + \\frac{1}{6} + 0 - \\frac{1}{8} + \\dots$.",
+      "Add to $A$ position by position (allowed: both series converge, and term-wise addition is fine). The $\\frac{1}{2}$ terms cancel and the $\\frac{1}{4}$ terms double.",
+      "The result is $1 + \\frac{1}{3} - \\frac{1}{2} + \\frac{1}{5} + \\frac{1}{7} - \\frac{1}{4} + \\dots = \\frac{3}{2}\\ln 2$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Using the alternating series bound, how many terms of $\\sum \\frac{(-1)^{n+1}}{n^{2}}$ are enough to be sure the error is below $\\frac{1}{100}$? (Smallest $N$ with $\\frac{1}{(N+1)^{2}} < \\frac{1}{100}$.)",
+     "answer": "10",
+     "hint": "You need $(N+1)^{2} > 100$.",
+     "explain": "The error after $N$ terms is at most $\\frac{1}{(N+1)^{2}}$. We need $N + 1 > 10$, so $N = 10$ is the smallest; with $N = 9$ the bound is exactly $\\frac{1}{100}$, not below it."
+    }
+   ]
+  },
+  {
+   "heading": "6. Power series: differentiate and integrate the geometric series",
+   "body": "A power series is $\\sum c_{n} x^{n}$. It converges for $|x| < R$ and diverges for $|x| > R$, where the radius $R$ is found by the ratio or root test. Inside the radius, you may differentiate and integrate term by term. That single fact turns the geometric series into a machine for exact sums.\n\nStart from $\\sum_{n \\ge 0} x^{n} = \\frac{1}{1-x}$ for $|x| < 1$.\n\nDifferentiate: $\\sum_{n \\ge 1} n x^{n-1} = \\frac{1}{(1-x)^{2}}$. Multiply by $x$:\n\n$$\\sum_{n \\ge 1} n x^{n} = \\frac{x}{(1-x)^{2}}.$$\n\nAt $x = \\frac{1}{2}$ this gives $\\sum \\frac{n}{2^{n}} = \\frac{1/2}{1/4} = 2$.\n\nDo it again (differentiate, multiply by $x$) to get $\\sum n^{2} x^{n} = \\frac{x(1+x)}{(1-x)^{3}}$, so $\\sum \\frac{n^{2}}{2^{n}} = \\frac{(1/2)(3/2)}{1/8} = 6$.\n\nIntegrate instead: $\\int_{0}^{x} \\frac{dt}{1-t} = -\\ln(1-x)$, so\n\n$$\\sum_{n \\ge 1} \\frac{x^{n}}{n} = -\\ln(1-x).$$\n\nAt $x = \\frac{1}{2}$: $\\sum \\frac{1}{n 2^{n}} = \\ln 2$.\n\nThe exponential series $e^{x} = \\sum \\frac{x^{n}}{n!}$ (radius infinite) works the same way: $\\sum \\frac{n}{n!} = \\sum \\frac{1}{(n-1)!} = e$, and $\\sum \\frac{n^{2}}{n!} = 2e$, using $n^{2} = n(n-1) + n$.\n\nHow to remember it: \"multiply by $n$\" means \"apply $x \\frac{d}{dx}$\". \"Divide by $n$\" means \"integrate and divide by $x$\". Common slip: forgetting the starting index after differentiating; the $n = 0$ term disappears.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{n=1}^{\\infty} \\frac{n}{3^{n}}$. Give a fraction.",
+     "answer": "3/4",
+     "hint": "Use $\\frac{x}{(1-x)^{2}}$ at $x = \\frac{1}{3}$.",
+     "explain": "$\\frac{1/3}{(2/3)^{2}} = \\frac{1/3}{4/9} = \\frac{3}{4}$.",
+     "accept": [
+      "0.75"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Double sums and swapping the order",
+   "body": "Many contest series become easy once you write each term as a sum itself and then add in the other direction. For non-negative terms this is always allowed (Tonelli's theorem): a double sum of non-negative terms has the same value, finite or infinite, in any order.\n\nModel example: $\\sum_{n \\ge 2} (\\zeta(n) - 1)$, where $\\zeta(n) = \\sum_{k \\ge 1} \\frac{1}{k^{n}}$. Write\n\n$$\\sum_{n \\ge 2} (\\zeta(n) - 1) = \\sum_{n \\ge 2} \\sum_{k \\ge 2} \\frac{1}{k^{n}} = \\sum_{k \\ge 2} \\sum_{n \\ge 2} \\frac{1}{k^{n}}.$$\n\nThe inner sum is geometric: $\\frac{1/k^{2}}{1 - 1/k} = \\frac{1}{k(k-1)}$. Then $\\sum_{k \\ge 2} \\frac{1}{k(k-1)}$ telescopes to $1$. A frightening series became two easy ones.\n\nA second pattern: sums with harmonic numbers. Since $H_{n} = \\sum_{k \\le n} \\frac{1}{k}$,\n\n$$\\sum_{n \\ge 1} H_{n} x^{n} = \\sum_{k \\ge 1} \\frac{1}{k} \\sum_{n \\ge k} x^{n} = \\frac{1}{1-x} \\sum_{k \\ge 1} \\frac{x^{k}}{k} = \\frac{-\\ln(1-x)}{1-x}.$$\n\nAt $x = \\frac{1}{2}$ this gives $\\sum \\frac{H_{n}}{2^{n}} = 2\\ln 2$.\n\nA third pattern is Abel summation, the discrete version of integration by parts: with $A_{n} = a_{1} + \\dots + a_{n}$, $\\sum_{n=1}^{N} a_{n} b_{n} = A_{N} b_{N} - \\sum_{n=1}^{N-1} A_{n}(b_{n+1} - b_{n})$. It proves, for example, that $\\sum \\frac{\\sin n}{n}$ converges, because the partial sums of $\\sin n$ stay bounded.\n\nCommon slip: swapping the order when terms have mixed signs and the double sum of absolute values is infinite. Check absolute convergence first.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Swapping order for sum of n/2^n",
+     "prompt": "Evaluate $\\sum_{n \\ge 1} \\frac{n}{2^{n}}$ without calculus, by writing $n$ as a sum of $n$ ones.",
+     "steps": [
+      "$\\sum_{n \\ge 1} \\frac{n}{2^{n}} = \\sum_{n \\ge 1} \\sum_{k=1}^{n} \\frac{1}{2^{n}}$.",
+      "Swap (all terms positive): $= \\sum_{k \\ge 1} \\sum_{n \\ge k} \\frac{1}{2^{n}}$.",
+      "The inner geometric sum is $\\frac{1/2^{k}}{1 - 1/2} = \\frac{1}{2^{k-1}}$.",
+      "Then $\\sum_{k \\ge 1} \\frac{1}{2^{k-1}} = 2$, matching the calculus answer."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How series show up on the Putnam, roughly by difficulty.\n\nA1/B1 level: an exact sum that telescopes once you find the right partial fraction or trigonometric identity, or a geometric or $\\sum n x^{n}$ computation in disguise. Typical time: 15 to 25 minutes. The skill is recognition: always compute $S_{1}, S_{2}, S_{3}$ numerically and guess the pattern of $S_{N}$.\n\nA2/B2 to A4/B4 level: series whose terms are themselves sums or integrals. The move is to swap the order of summation, or to replace $\\frac{1}{n}$ by $\\int_{0}^{1} x^{n-1}\\,dx$ and swap sum and integral. Example: $\\sum_{n \\ge 1} \\frac{(-1)^{n+1}}{n} = \\int_{0}^{1} \\frac{dx}{1+x} = \\ln 2$.\n\nA5/B5 and above: convergence questions with a twist, for example \"for which real $p$ does this series converge?\", where the answer needs both a comparison for convergence and a careful lower bound for divergence. Here the grading is strict: you must prove both directions.\n\nChecklist when you meet a series:\n1. Do the terms tend to $0$? If not, you are done.\n2. Positive terms? Try limit comparison with $\\frac{1}{n^{p}}$ or a geometric series.\n3. Factorials or exponentials? Ratio test.\n4. Signs alternate? Leibniz, then check absolute convergence.\n5. Asked for a value? Look for telescoping, a power series at a special point, or a double sum.\n\nWrite-up advice: graders want to see that every limit swap is justified. One sentence such as \"all terms are non-negative, so the order may be exchanged\" earns the point.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "You must evaluate $\\sum_{n \\ge 1} \\frac{1}{n(n+1)(n+2)}$. Which first step is most useful?",
+     "choices": [
+      "Ratio test",
+      "Partial fractions to make it telescope",
+      "Root test",
+      "Alternating series test"
+     ],
+     "answer": 1,
+     "explain": "The question asks for a value, so convergence tests do not help. $\\frac{1}{n(n+1)(n+2)} = \\frac{1}{2}\\left(\\frac{1}{n(n+1)} - \\frac{1}{(n+1)(n+2)}\\right)$ telescopes to $\\frac{1}{4}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Thinking $a_{n} \\to 0$ proves convergence; the harmonic series $\\sum \\frac{1}{n}$ is the counterexample.",
+  "Using the ratio test on $\\sum \\frac{1}{n^{2}}$ or $\\sum \\frac{1}{n}$, where the limit is $1$ and the test says nothing.",
+  "Reordering or regrouping a conditionally convergent series, which can change its sum.",
+  "Leaving only one surviving term at each end when the telescoping gap is $2$ or more.",
+  "Applying $\\sum x^{n} = \\frac{1}{1-x}$ or its derivatives outside $|x| < 1$.",
+  "Swapping a double sum with mixed signs without first checking that the sum of absolute values is finite."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{n(n+1)}$.",
+   "solution": "Since $\\frac{1}{n(n+1)} = \\frac{1}{n} - \\frac{1}{n+1}$, the partial sum is $S_{N} = 1 - \\frac{1}{N+1}$, which tends to $1$. So the series converges and its sum is $1$.",
+   "steps": [
+    "Partial fractions: $\\frac{1}{n(n+1)} = \\frac{1}{n} - \\frac{1}{n+1}$.",
+    "Write $S_{N} = (1 - \\frac{1}{2}) + (\\frac{1}{2} - \\frac{1}{3}) + \\dots + (\\frac{1}{N} - \\frac{1}{N+1})$.",
+    "All middle terms cancel: $S_{N} = 1 - \\frac{1}{N+1}$.",
+    "Limit: $1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\sum_{n=0}^{\\infty} \\left(-\\frac{1}{2}\\right)^{n}$.",
+   "solution": "This is geometric with ratio $r = -\\frac{1}{2}$ and $|r| < 1$, so the sum is $\\frac{1}{1 - (-1/2)} = \\frac{1}{3/2} = \\frac{2}{3}$. Check: $1 - \\frac{1}{2} + \\frac{1}{4} - \\frac{1}{8} \\approx 0.625$, already close to $0.667$.",
+   "steps": [
+    "Identify first term $1$ and ratio $-\\frac{1}{2}$.",
+    "Check $|r| < 1$, so the formula applies.",
+    "Sum $= \\frac{1}{1 - r} = \\frac{2}{3}$.",
+    "Partial sums $1, 0.5, 0.75, 0.625$ oscillate towards $0.667$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{n(n+2)}$.",
+   "solution": "$\\frac{1}{n(n+2)} = \\frac{1}{2}\\left(\\frac{1}{n} - \\frac{1}{n+2}\\right)$. In $S_{N}$ the terms $\\frac{1}{3}, \\dots, \\frac{1}{N}$ appear once with each sign and cancel, leaving $S_{N} = \\frac{1}{2}\\left(1 + \\frac{1}{2} - \\frac{1}{N+1} - \\frac{1}{N+2}\\right)$. The limit is $\\frac{1}{2} \\cdot \\frac{3}{2} = \\frac{3}{4}$.",
+   "steps": [
+    "Partial fractions with gap $2$.",
+    "Two positive terms survive at the start: $1$ and $\\frac{1}{2}$.",
+    "Two negative terms survive at the end and tend to $0$.",
+    "Sum $= \\frac{3}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Does $\\sum_{n \\ge 1} \\frac{n + 1}{n^{3} + 2}$ converge?",
+   "solution": "For large $n$ the term behaves like $\\frac{n}{n^{3}} = \\frac{1}{n^{2}}$. Precisely, $\\frac{(n+1)/(n^{3}+2)}{1/n^{2}} = \\frac{n^{3} + n^{2}}{n^{3} + 2} \\to 1$. Since $\\sum \\frac{1}{n^{2}}$ converges and the limit is a positive finite number, limit comparison shows the series converges.",
+   "steps": [
+    "Keep the leading powers: $\\frac{n}{n^{3}} = \\frac{1}{n^{2}}$.",
+    "Compute the ratio of the terms: it tends to $1$.",
+    "$\\sum \\frac{1}{n^{2}}$ converges ($p = 2 > 1$).",
+    "Limit comparison: converges."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{n}{2^{n}}$.",
+   "solution": "From $\\sum_{n \\ge 1} n x^{n} = \\frac{x}{(1-x)^{2}}$ for $|x| < 1$, put $x = \\frac{1}{2}$: $\\frac{1/2}{(1/2)^{2}} = 2$. Check: $\\frac{1}{2} + \\frac{2}{4} + \\frac{3}{8} + \\frac{4}{16} = 1.625$, and later terms add the rest.",
+   "steps": [
+    "Differentiate $\\sum x^{n} = \\frac{1}{1-x}$ to get $\\sum n x^{n-1} = \\frac{1}{(1-x)^{2}}$.",
+    "Multiply by $x$.",
+    "Substitute $x = \\frac{1}{2}$, inside the radius $1$.",
+    "Answer $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{n^{2}}{2^{n}}$.",
+   "solution": "Apply $x\\frac{d}{dx}$ to $\\frac{x}{(1-x)^{2}}$. The derivative is $\\frac{(1-x)^{2} + 2x(1-x)}{(1-x)^{4}} = \\frac{1+x}{(1-x)^{3}}$, so $\\sum n^{2} x^{n} = \\frac{x(1+x)}{(1-x)^{3}}$. At $x = \\frac{1}{2}$: $\\frac{(1/2)(3/2)}{1/8} = 6$.",
+   "steps": [
+    "Start from $\\sum n x^{n} = \\frac{x}{(1-x)^{2}}$.",
+    "Differentiate and simplify to $\\frac{1+x}{(1-x)^{3}}$.",
+    "Multiply by $x$: $\\sum n^{2} x^{n} = \\frac{x(1+x)}{(1-x)^{3}}$.",
+    "At $x = \\frac{1}{2}$ the value is $6$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{n \\cdot 2^{n}}$.",
+   "solution": "Integrating $\\sum_{n \\ge 0} t^{n} = \\frac{1}{1-t}$ from $0$ to $x$ (allowed for $|x| < 1$) gives $\\sum_{n \\ge 1} \\frac{x^{n}}{n} = -\\ln(1-x)$. At $x = \\frac{1}{2}$ the sum is $-\\ln\\frac{1}{2} = \\ln 2 \\approx 0.693$.",
+   "steps": [
+    "Dividing by $n$ suggests integrating the geometric series.",
+    "$\\int_{0}^{x} t^{n-1}\\,dt = \\frac{x^{n}}{n}$.",
+    "So $\\sum \\frac{x^{n}}{n} = -\\ln(1-x)$.",
+    "Put $x = \\frac{1}{2}$: $\\ln 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which real $p$ does $\\sum_{n \\ge 2} \\frac{1}{n (\\ln n)^{p}}$ converge?",
+   "solution": "The function $f(x) = \\frac{1}{x(\\ln x)^{p}}$ is positive and eventually decreasing, so the integral test applies. With $u = \\ln x$, $du = \\frac{dx}{x}$, the integral becomes $\\int_{\\ln 2}^{\\infty} \\frac{du}{u^{p}}$, which is finite exactly when $p > 1$. So the series converges if and only if $p > 1$. Even $p = 1$ diverges, just extremely slowly (like $\\ln \\ln N$).",
+   "steps": [
+    "Positive decreasing terms: use the integral test.",
+    "Substitute $u = \\ln x$.",
+    "Get the p-integral $\\int \\frac{du}{u^{p}}$.",
+    "Converges exactly when $p > 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\arctan\\frac{1}{2n^{2}}$.",
+   "solution": "By the subtraction formula, $\\tan(\\arctan(2n+1) - \\arctan(2n-1)) = \\frac{2}{1 + (4n^{2} - 1)} = \\frac{1}{2n^{2}}$, and the difference lies in $(0, \\frac{\\pi}{2})$, so $\\arctan\\frac{1}{2n^{2}} = \\arctan(2n+1) - \\arctan(2n-1)$. The partial sum telescopes to $\\arctan(2N+1) - \\arctan 1 \\to \\frac{\\pi}{2} - \\frac{\\pi}{4} = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Guess a telescoping form $\\arctan b_{n+1} - \\arctan b_{n}$.",
+    "Need $\\frac{b_{n+1} - b_{n}}{1 + b_{n}b_{n+1}} = \\frac{1}{2n^{2}}$; try $b = 2n \\pm 1$.",
+    "Check the angle range so no $\\pi$ is lost.",
+    "Telescope: $\\arctan(2N+1) - \\frac{\\pi}{4}$.",
+    "Limit $\\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\sum_{n=2}^{\\infty} (\\zeta(n) - 1)$, where $\\zeta(n) = \\sum_{k \\ge 1} k^{-n}$.",
+   "solution": "Write $\\zeta(n) - 1 = \\sum_{k \\ge 2} k^{-n}$. All terms are positive, so swap: $\\sum_{k \\ge 2} \\sum_{n \\ge 2} k^{-n} = \\sum_{k \\ge 2} \\frac{1}{k(k-1)}$, using the geometric sum $\\frac{k^{-2}}{1 - k^{-1}}$. This telescopes, $\\frac{1}{k-1} - \\frac{1}{k}$, to $1$.",
+   "steps": [
+    "Expand each $\\zeta(n) - 1$ as a sum over $k \\ge 2$.",
+    "Justify swapping: all terms positive.",
+    "Inner geometric sum over $n$: $\\frac{1}{k(k-1)}$.",
+    "Telescope over $k$: total $1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{H_{n}}{2^{n}}$, where $H_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$.",
+   "solution": "Swap: $\\sum_{n} \\frac{1}{2^{n}} \\sum_{k \\le n} \\frac{1}{k} = \\sum_{k} \\frac{1}{k} \\sum_{n \\ge k} \\frac{1}{2^{n}} = \\sum_{k} \\frac{1}{k} \\cdot \\frac{2}{2^{k}} = 2\\sum_{k} \\frac{1}{k 2^{k}} = 2\\ln 2$. All terms are positive, so the swap is valid.",
+   "steps": [
+    "Expand $H_{n}$ as a sum over $k \\le n$.",
+    "Swap the order (positive terms).",
+    "Inner sum $\\sum_{n \\ge k} 2^{-n} = 2^{1-k}$.",
+    "Use $\\sum \\frac{1}{k 2^{k}} = \\ln 2$.",
+    "Answer $2\\ln 2 \\approx 1.386$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\sum_{n=0}^{\\infty} \\frac{2^{n}}{5^{n}}$.",
+   "a": "Geometric with ratio $\\frac{2}{5}$: the sum is $\\frac{1}{1 - 2/5} = \\frac{5}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{4n^{2} - 1}$.",
+   "a": "$\\frac{1}{(2n-1)(2n+1)} = \\frac{1}{2}\\left(\\frac{1}{2n-1} - \\frac{1}{2n+1}\\right)$, so $S_{N} = \\frac{1}{2}\\left(1 - \\frac{1}{2N+1}\\right) \\to \\frac{1}{2}$.",
+   "hint": "Factor the denominator."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\sum \\frac{n}{2n + 1}$ diverges.",
+   "a": "The terms tend to $\\frac{1}{2} \\ne 0$, so the series diverges by the divergence test."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{2n+1}{n^{2}(n+1)^{2}}$.",
+   "a": "$\\frac{2n+1}{n^{2}(n+1)^{2}} = \\frac{1}{n^{2}} - \\frac{1}{(n+1)^{2}}$ because $(n+1)^{2} - n^{2} = 2n + 1$. The sum telescopes to $1$.",
+   "hint": "Compute $(n+1)^{2} - n^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Does $\\sum \\frac{1}{\\sqrt{n(n+1)}}$ converge?",
+   "a": "No. $\\sqrt{n(n+1)} < n + 1$, so the term exceeds $\\frac{1}{n+1}$, and $\\sum \\frac{1}{n+1}$ diverges. By comparison the series diverges.",
+   "hint": "Compare with a harmonic series."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{n+1}{n!}$.",
+   "a": "$\\sum \\frac{n}{n!} = \\sum_{n \\ge 1} \\frac{1}{(n-1)!} = e$ and $\\sum_{n \\ge 1} \\frac{1}{n!} = e - 1$. Total $2e - 1 \\approx 4.437$.",
+   "hint": "Split into two exponential series."
+  },
+  {
+   "level": "Core",
+   "q": "Find all real $c > 0$ for which $\\sum \\frac{c^{n} n!}{n^{n}}$ converges.",
+   "a": "Ratio: $\\frac{c}{(1 + 1/n)^{n}} \\to \\frac{c}{e}$. It converges for $c < e$ and diverges for $c > e$. At $c = e$ the terms do not tend to $0$ (Stirling gives $\\frac{e^{n} n!}{n^{n}} \\approx \\sqrt{2\\pi n} \\to \\infty$), so it diverges. Answer: $0 < c < e$.",
+   "hint": "Use $(1 + \\frac{1}{n})^{n} \\to e$; treat $c = e$ separately."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{n^{2}}{3^{n}}$.",
+   "a": "Use $\\sum n^{2} x^{n} = \\frac{x(1+x)}{(1-x)^{3}}$ at $x = \\frac{1}{3}$: $\\frac{(1/3)(4/3)}{8/27} = \\frac{4/9}{8/27} = \\frac{3}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{n(2n+1)}$.",
+   "a": "$\\frac{1}{n(2n+1)} = \\frac{1}{n} - \\frac{2}{2n+1} = 2\\left(\\frac{1}{2n} - \\frac{1}{2n+1}\\right)$. Summing, $\\sum_{n \\ge 1}\\left(\\frac{1}{2n} - \\frac{1}{2n+1}\\right) = -\\left(-\\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} + \\dots\\right) = 1 - \\ln 2$. So the answer is $2 - 2\\ln 2 \\approx 0.614$.",
+   "hint": "Relate to the alternating harmonic series."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{1}{(2n-1)(2n+1)(2n+3)}$.",
+   "a": "$\\frac{1}{(2n-1)(2n+1)(2n+3)} = \\frac{1}{4}\\left(\\frac{1}{(2n-1)(2n+1)} - \\frac{1}{(2n+1)(2n+3)}\\right)$, which telescopes to $\\frac{1}{4} \\cdot \\frac{1}{1 \\cdot 3} = \\frac{1}{12}$.",
+   "hint": "Split as a difference of two products of two factors."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1} n}{2^{n}}$.",
+   "a": "Use $\\sum n x^{n} = \\frac{x}{(1-x)^{2}}$ at $x = -\\frac{1}{2}$: $\\frac{-1/2}{9/4} = -\\frac{2}{9}$. Our series is the negative of that, so the answer is $\\frac{2}{9}$.",
+   "hint": "Put $x = -\\frac{1}{2}$ into the $\\sum n x^{n}$ formula."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\sum_{n \\ge 2} \\frac{1}{n^{2} - 1}$.",
+   "a": "$\\frac{1}{n^{2}-1} = \\frac{1}{2}\\left(\\frac{1}{n-1} - \\frac{1}{n+1}\\right)$. Gap $2$, so the surviving terms are $\\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}$.",
+   "hint": "Telescoping with gap 2."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\sum_{n \\ge 1} \\frac{\\sin n}{n}$ converges.",
+   "a": "Let $A_{n} = \\sin 1 + \\dots + \\sin n$. Multiplying by $2\\sin\\frac{1}{2}$ telescopes the sum to $\\cos\\frac{1}{2} - \\cos(n + \\frac{1}{2})$, so $|A_{n}| \\le \\frac{1}{\\sin(1/2)}$. Abel summation gives $\\sum_{n \\le N} \\frac{\\sin n}{n} = \\frac{A_{N}}{N} + \\sum_{n < N} A_{n}\\left(\\frac{1}{n} - \\frac{1}{n+1}\\right)$; the last series converges absolutely because $|A_{n}|$ is bounded and $\\sum \\left(\\frac{1}{n} - \\frac{1}{n+1}\\right)$ telescopes. So the series converges.",
+   "hint": "Bound the partial sums of $\\sin n$, then use Abel summation."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a_{n} > 0$ and suppose $\\sum a_{n}$ converges. Prove that $\\sum \\sqrt{a_{n} a_{n+1}}$ converges.",
+   "a": "By AM-GM, $\\sqrt{a_{n} a_{n+1}} \\le \\frac{a_{n} + a_{n+1}}{2}$. The series $\\sum \\frac{a_{n} + a_{n+1}}{2}$ converges (it is at most $\\sum a_{n}$). By comparison the original series converges.",
+   "hint": "AM-GM."
+  }
+ ]
+}

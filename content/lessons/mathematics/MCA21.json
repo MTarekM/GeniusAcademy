@@ -1,0 +1,416 @@
+{
+ "unit": "MCA21",
+ "title": "Calculus problem day",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Spot the form of a limit ($\\frac{0}{0}$, $1^{\\infty}$, $0 \\cdot \\infty$) and choose a method",
+  "Use the reflection trick $\\int_{a}^{b}f(x)\\,dx = \\int_{a}^{b}f(a + b - x)\\,dx$ on symmetric integrals",
+  "Sum $\\sum k x^{k}$ and $\\sum k^{2}x^{k}$ by differentiating $\\frac{1}{1 - x}$",
+  "Read high derivatives at $0$ straight off a Taylor series",
+  "Turn a limit of sums such as $\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$ into an integral"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: everything from MCA01 to MCA20. That means limits, derivatives and their applications, the integration techniques, improper integrals, sequences, Taylor series, parametric curves and polar coordinates. If a section below feels unfamiliar, go back to the unit it names before carrying on.\n\nA problem day is different from a normal lesson. In a normal lesson you know which tool to use, because the lesson is about that tool. In an exam, nobody tells you. So the most important skill today is recognition: looking at a problem for ten seconds and saying \"this is a reflection-symmetry integral\" or \"this is a Riemann sum in disguise\".\n\nUse this four-step routine on every problem:\n\n1. Classify. What kind of object is it: a limit, a derivative question, an integral, a series, a curve?\n2. Name the key idea. Write one phrase, such as \"Taylor to order 3\" or \"substitute $x \\to \\pi - x$\". If you cannot name one, try a small case or a picture.\n3. Calculate carefully, one line at a time.\n4. Check. Is the sign sensible? Does a rough numerical estimate agree? A positive integrand must give a positive answer; a probability cannot exceed $1$.\n\nEvery worked example and exercise below names its key idea. Read that phrase before the solution and ask yourself whether you would have found it. That habit is what turns a list of techniques into real problem-solving power.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "You meet $\\lim_{x \\to 0}\\frac{\\sin x - x}{x^{3}}$. Which method is quickest?",
+     "choices": [
+      "Plug in $x = 0$",
+      "Taylor series of $\\sin x$ to order $3$",
+      "Multiply by the conjugate",
+      "Partial fractions"
+     ],
+     "answer": 1,
+     "explain": "Plugging in gives $\\frac{0}{0}$. Writing $\\sin x = x - \\frac{x^{3}}{6} + \\dots$ gives the answer $-\\frac{1}{6}$ in one line; L'Hopital would need three rounds."
+    }
+   ]
+  },
+  {
+   "heading": "2. Limits: three tools",
+   "body": "There are three main tools for limits, and choosing well saves a lot of time.\n\nAlgebra first. Factor, cancel, multiply by a conjugate, or divide top and bottom by the highest power. This is best for rational functions and square roots.\n\nL'Hopital's rule. For a $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$ form, $\\lim\\frac{f}{g} = \\lim\\frac{f'}{g'}$ when the second limit exists. It is good when one or two rounds of differentiation finish the job.\n\nTaylor series. Near $0$, replace each function by the start of its series: $\\sin x = x - \\frac{x^{3}}{6} + \\dots$, $\\cos x = 1 - \\frac{x^{2}}{2} + \\dots$, $e^{x} = 1 + x + \\frac{x^{2}}{2} + \\dots$, $\\ln(1 + x) = x - \\frac{x^{2}}{2} + \\dots$. This is best when many terms cancel, because the series shows you exactly what survives. For example\n\n$$\\frac{\\sin x - x}{x^{3}} = \\frac{-\\frac{x^{3}}{6} + \\frac{x^{5}}{120} - \\dots}{x^{3}} \\to -\\frac{1}{6}$$\n\nExponent forms. For $1^{\\infty}$, $0^{0}$ or $\\infty^{0}$, take logarithms first. If $y = \\left(1 + \\frac{2}{x}\\right)^{x}$ then $\\ln y = x\\ln\\left(1 + \\frac{2}{x}\\right)$. Since $\\ln(1 + u) \\approx u$ for small $u$, this is about $x \\cdot \\frac{2}{x} = 2$, so $y \\to e^{2}$.\n\nCommon slip: writing $1^{\\infty} = 1$. The base tends to $1$ but the exponent grows, and the two effects compete. Always take logs.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to 0}\\frac{1 - \\cos x}{x^{2}}$ as a fraction.",
+     "answer": "1/2",
+     "hint": "Use $\\cos x = 1 - \\frac{x^{2}}{2} + \\dots$.",
+     "explain": "$1 - \\cos x = \\frac{x^{2}}{2} - \\frac{x^{4}}{24} + \\dots$, so the ratio tends to $\\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "A one-to-the-infinity limit",
+     "prompt": "Find $\\lim_{x \\to \\infty}\\left(1 + \\frac{1}{x^{2}}\\right)^{x}$.",
+     "steps": [
+      "Key idea: take logs. $\\ln y = x\\ln\\left(1 + \\frac{1}{x^{2}}\\right)$.",
+      "For large $x$, $\\ln\\left(1 + \\frac{1}{x^{2}}\\right) \\approx \\frac{1}{x^{2}}$.",
+      "So $\\ln y \\approx x \\cdot \\frac{1}{x^{2}} = \\frac{1}{x} \\to 0$.",
+      "Hence $y \\to e^{0} = 1$. Compare $\\left(1 + \\frac{1}{x}\\right)^{x} \\to e$: the exponent here is too small to win."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Derivative problems",
+   "body": "Derivative problems on a problem day usually come in three flavours.\n\nTangent lines. The tangent to $y = f(x)$ at $x = a$ is $y = f(a) + f'(a)(x - a)$. For $y = x\\ln x$ at $x = e$: $f(e) = e$ and $f'(x) = \\ln x + 1$, so $f'(e) = 2$ and the tangent is $y = e + 2(x - e) = 2x - e$.\n\nOptimisation. Find critical points where $f' = 0$, then compare with the endpoints or use the sign of $f'$. A classic surprise is $f(x) = x^{x}$ for $x > 0$. Write it as $e^{x\\ln x}$; then $f'(x) = x^{x}(\\ln x + 1)$, which is zero at $x = \\frac{1}{e}$. The derivative is negative before and positive after, so the minimum value is $e^{-1/e} \\approx 0.692$.\n\nInequalities from derivatives. To prove $g(x) \\ge h(x)$ for $x \\ge 0$, study $d(x) = g(x) - h(x)$: show $d(0) \\ge 0$ and $d'(x) \\ge 0$. For example $e^{x} \\ge 1 + x$: the difference $d = e^{x} - 1 - x$ has $d(0) = 0$ and $d' = e^{x} - 1$, which is negative for $x < 0$ and positive for $x > 0$. So $d$ has its minimum $0$ at $x = 0$, and the inequality holds for every real $x$.\n\nThe mean value theorem gives another kind of inequality: $f(b) - f(a) = f'(c)(b - a)$ for some $c$ between $a$ and $b$. Since $|\\cos c| \\le 1$, this gives $|\\sin b - \\sin a| \\le |b - a|$ at once.\n\nCommon slip: finding a critical point and announcing it as the maximum without checking. Always check the sign of $f'$ on each side, or the endpoints.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The function $f(x) = x e^{-x}$ on $[0, \\infty)$ has a largest value. Give it to 4 decimal places.",
+     "answer": "0.3679",
+     "hint": "$f'(x) = (1 - x)e^{-x}$.",
+     "explain": "$f' = 0$ at $x = 1$; $f'$ changes from positive to negative there, so the maximum is $f(1) = \\frac{1}{e} \\approx 0.3679$.",
+     "accept": [
+      "1/e"
+     ],
+     "tol": 0.0005
+    },
+    {
+     "type": "mcq",
+     "q": "Which is the tangent line to $y = x\\ln x$ at $x = e$?",
+     "choices": [
+      "$y = 2x - e$",
+      "$y = x$",
+      "$y = 2x + e$",
+      "$y = ex - e$"
+     ],
+     "answer": 0,
+     "explain": "$f(e) = e$, $f'(e) = \\ln e + 1 = 2$, so $y = e + 2(x - e) = 2x - e$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Integral problems: symmetry first",
+   "body": "Before you integrate, look for symmetry. It is often the whole problem.\n\nOdd functions. If $f(-x) = -f(x)$ then $\\int_{-a}^{a}f(x)\\,dx = 0$. So $\\int_{-2}^{2}\\left(x^{5} + x^{3}\\cos x + 3\\right)dx$ needs no work on the first two terms: the answer is $\\int_{-2}^{2}3\\,dx = 12$.\n\nReflection. Substituting $u = a + b - x$ swaps the ends of $[a, b]$, so\n\n$$\\int_{a}^{b}f(x)\\,dx = \\int_{a}^{b}f(a + b - x)\\,dx$$\n\nAdding the two versions can make a hard integrand simple. Take $I = \\int_{0}^{\\pi/2}\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$. Reflection ($x \\to \\frac{\\pi}{2} - x$) swaps sine and cosine, giving $I = \\int_{0}^{\\pi/2}\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding, $2I = \\int_{0}^{\\pi/2}1\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$. No antiderivative was ever found.\n\nA second use: removing an awkward factor $x$. If $f(\\pi - x) = f(x)$, then $\\int_{0}^{\\pi}x f(x)\\,dx = \\frac{\\pi}{2}\\int_{0}^{\\pi}f(x)\\,dx$. Reflect: $x$ becomes $\\pi - x$, so $I = \\int_{0}^{\\pi}(\\pi - x)f(x)\\,dx = \\pi\\int f - I$.\n\nReciprocal. On $(0, \\infty)$, substituting $x = \\frac{1}{u}$ maps the interval to itself. For $\\int_{0}^{\\infty}\\frac{\\ln x}{1 + x^{2}}\\,dx$ this turns the integral into minus itself, so it is $0$.\n\nHow to remember it: if the limits are symmetric ($-a$ to $a$, $0$ to $\\frac{\\pi}{2}$, $0$ to $\\pi$, $0$ to $\\infty$), try the matching substitution before anything else.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{-1}^{1}\\left(x^{7} - 4x^{3} + \\sin x + 5\\right)dx$.",
+     "answer": "10",
+     "hint": "Which terms are odd?",
+     "explain": "$x^{7}$, $4x^{3}$ and $\\sin x$ are odd and integrate to $0$ on $[-1, 1]$. What remains is $\\int_{-1}^{1}5\\,dx = 10$."
+    },
+    {
+     "type": "reveal",
+     "title": "Removing the factor x",
+     "prompt": "Evaluate $\\int_{0}^{\\pi}\\frac{x\\sin x}{3 + \\cos^{2}x}\\,dx$.",
+     "steps": [
+      "Key idea: reflection. $f(x) = \\frac{\\sin x}{3 + \\cos^{2}x}$ satisfies $f(\\pi - x) = f(x)$.",
+      "So $I = \\frac{\\pi}{2}\\int_{0}^{\\pi}\\frac{\\sin x}{3 + \\cos^{2}x}\\,dx$.",
+      "Let $u = \\cos x$, $du = -\\sin x\\,dx$: the integral becomes $\\int_{-1}^{1}\\frac{du}{3 + u^{2}} = \\frac{2}{\\sqrt{3}}\\arctan\\frac{1}{\\sqrt{3}} = \\frac{2}{\\sqrt{3}} \\cdot \\frac{\\pi}{6}$.",
+      "So $I = \\frac{\\pi}{2} \\cdot \\frac{\\pi}{3\\sqrt{3}} = \\frac{\\pi^{2}}{6\\sqrt{3}} \\approx 0.9497$. A numerical check agrees."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Improper integrals and summing series",
+   "body": "Improper integrals. Replace the bad end by a letter, integrate, and take a limit. Two families decide most convergence questions: $\\int_{1}^{\\infty}\\frac{dx}{x^{p}}$ converges exactly when $p > 1$, and $\\int_{0}^{1}\\frac{dx}{x^{p}}$ exactly when $p < 1$. Exponentials beat powers, so $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx$ always converges, and in fact equals $n!$ (integrate by parts $n$ times).\n\nA substitution can rescue a strange integrand. For $\\int_{e}^{\\infty}\\frac{dx}{x(\\ln x)^{2}}$, put $u = \\ln x$, $du = \\frac{dx}{x}$: it becomes $\\int_{1}^{\\infty}\\frac{du}{u^{2}} = 1$.\n\nSumming series by calculus. Start from the geometric series\n\n$$\\frac{1}{1 - x} = \\sum_{k=0}^{\\infty}x^{k}, \\quad |x| < 1$$\n\nDifferentiate both sides and multiply by $x$: $\\sum_{k=1}^{\\infty}k x^{k} = \\frac{x}{(1 - x)^{2}}$. At $x = \\frac{1}{2}$ this gives $\\sum\\frac{k}{2^{k}} = \\frac{1/2}{1/4} = 2$. Do it again and you get $\\sum k^{2}x^{k} = \\frac{x(1 + x)}{(1 - x)^{3}}$, so $\\sum\\frac{k^{2}}{2^{k}} = \\frac{(1/2)(3/2)}{1/8} = 6$.\n\nTelescoping is the other common trick: $\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k} - \\frac{1}{k + 2}\\right)$, so $\\sum_{k=1}^{\\infty}\\frac{1}{k(k + 2)} = \\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}$, because only the first two positive terms survive.\n\nCheck yourself: a sum of positive terms must be bigger than its first term. Here $\\frac{3}{4} > \\frac{1}{3}$, good.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sum_{k=1}^{\\infty}\\frac{k}{3^{k}}$ as a fraction.",
+     "answer": "3/4",
+     "hint": "Use $\\sum k x^{k} = \\frac{x}{(1 - x)^{2}}$ with $x = \\frac{1}{3}$.",
+     "explain": "$\\frac{1/3}{(2/3)^{2}} = \\frac{1/3}{4/9} = \\frac{3}{4}$.",
+     "accept": [
+      "0.75"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which improper integral diverges?",
+     "choices": [
+      "$\\int_{1}^{\\infty}\\frac{dx}{x^{2}}$",
+      "$\\int_{0}^{1}\\frac{dx}{\\sqrt{x}}$",
+      "$\\int_{1}^{\\infty}\\frac{dx}{\\sqrt{x}}$",
+      "$\\int_{0}^{\\infty}x e^{-x}\\,dx$"
+     ],
+     "answer": 2,
+     "explain": "$\\int_{1}^{\\infty}x^{-1/2}\\,dx$ has $p = \\frac{1}{2} \\le 1$ at infinity, so it diverges ($2\\sqrt{x} \\to \\infty$). The others equal $1$, $2$ and $1$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Taylor series as a calculating machine",
+   "body": "A Taylor series is a list of all the derivatives at a point: if $f(x) = \\sum a_{n}x^{n}$ then $f^{(n)}(0) = n!\\,a_{n}$. Turned around, this lets you find a high derivative without differentiating at all.\n\nExample: find the tenth derivative of $e^{-x^{2}}$ at $0$. Substitute $-x^{2}$ into $e^{u} = \\sum\\frac{u^{m}}{m!}$:\n\n$$e^{-x^{2}} = \\sum_{m=0}^{\\infty}\\frac{(-1)^{m}x^{2m}}{m!}$$\n\nThe $x^{10}$ term has $m = 5$, coefficient $\\frac{(-1)^{5}}{5!} = -\\frac{1}{120}$. So $f^{(10)}(0) = 10! \\cdot \\left(-\\frac{1}{120}\\right) = -30{,}240$. Differentiating ten times by hand would take pages.\n\nProducts and quotients. Multiply series like polynomials and keep only the powers you need. For $e^{x}\\sin x$:\n\n$$\\left(1 + x + \\frac{x^{2}}{2} + \\dots\\right)\\left(x - \\frac{x^{3}}{6} + \\dots\\right) = x + x^{2} + \\frac{x^{3}}{3} + \\dots$$\n\nbecause the $x^{3}$ coefficient is $\\frac{1}{2} - \\frac{1}{6} = \\frac{1}{3}$.\n\nDividing by $1 - x$ has a neat meaning: it replaces each coefficient by the running total of coefficients so far. So $\\frac{\\ln(1 + x)}{1 - x}$ has $x^{4}$ coefficient $1 - \\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} = \\frac{7}{12}$.\n\nCommon slip: forgetting the factorial. The coefficient $a_{n}$ is $\\frac{f^{(n)}(0)}{n!}$, not $f^{(n)}(0)$ itself.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the coefficient of $x^{3}$ in the Taylor series of $e^{x}\\sin x$ as a fraction.",
+     "answer": "1/3",
+     "hint": "Collect $x^{3}$ terms: $x^{2}$ from $e^{x}$ times $x$, and $1$ times $-\\frac{x^{3}}{6}$.",
+     "explain": "$\\frac{1}{2} \\cdot 1 + 1 \\cdot \\left(-\\frac{1}{6}\\right) = \\frac{1}{3}$.",
+     "accept": [
+      "0.3333"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "If $f(x) = \\sum_{n \\ge 0}a_{n}x^{n}$, then $f^{(5)}(0)$ equals:",
+     "choices": [
+      "$a_{5}$",
+      "$5a_{5}$",
+      "$120a_{5}$",
+      "$\\frac{a_{5}}{120}$"
+     ],
+     "answer": 2,
+     "explain": "$f^{(n)}(0) = n!\\,a_{n}$ and $5! = 120$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Curves: parametric and polar",
+   "body": "Parametric curves $x = x(t)$, $y = y(t)$. The slope is $\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$ and the arc length from $t = a$ to $t = b$ is\n\n$$L = \\int_{a}^{b}\\sqrt{x'(t)^{2} + y'(t)^{2}}\\,dt$$\n\nThe cycloid $x = t - \\sin t$, $y = 1 - \\cos t$ is traced by a point on a rolling wheel of radius $1$. Here $x'^{2} + y'^{2} = (1 - \\cos t)^{2} + \\sin^{2}t = 2 - 2\\cos t = 4\\sin^{2}\\frac{t}{2}$. On $0 \\le t \\le 2\\pi$, $\\sin\\frac{t}{2} \\ge 0$, so one arch has length $\\int_{0}^{2\\pi}2\\sin\\frac{t}{2}\\,dt = \\left[-4\\cos\\frac{t}{2}\\right]_{0}^{2\\pi} = 8$. Remarkably, the arch is exactly four times the wheel's diameter.\n\nPolar curves $r = f(\\theta)$. A thin sector of angle $d\\theta$ has area about $\\frac{1}{2}r^{2}\\,d\\theta$, so the area swept is\n\n$$A = \\frac{1}{2}\\int_{\\alpha}^{\\beta}r^{2}\\,d\\theta$$\n\nFor the cardioid $r = 1 + \\cos\\theta$, $A = \\frac{1}{2}\\int_{0}^{2\\pi}(1 + 2\\cos\\theta + \\cos^{2}\\theta)\\,d\\theta = \\frac{1}{2}(2\\pi + 0 + \\pi) = \\frac{3\\pi}{2}$.\n\nTwo traps. In arc length, the half-angle identity is the usual way to remove the square root; check the sign of $\\sin\\frac{t}{2}$ before dropping the absolute value. In polar area, find the right range of $\\theta$: one petal of $r = \\cos 2\\theta$ runs from $-\\frac{\\pi}{4}$ to $\\frac{\\pi}{4}$, where $r \\ge 0$, not over the whole circle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of one petal of the rose $r = \\cos 2\\theta$. Give your answer as a multiple of $\\pi$, like pi/8.",
+     "answer": "pi/8",
+     "hint": "The petal is traced for $-\\frac{\\pi}{4} \\le \\theta \\le \\frac{\\pi}{4}$.",
+     "explain": "$\\frac{1}{2}\\int_{-\\pi/4}^{\\pi/4}\\cos^{2}2\\theta\\,d\\theta = \\frac{1}{2} \\cdot \\frac{\\pi}{4} = \\frac{\\pi}{8}$.",
+     "accept": [
+      "0.3927",
+      "π/8"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: limits of sums",
+   "body": "A favourite contest move is to recognise a sum as a Riemann sum. The pattern is\n\n$$\\lim_{n \\to \\infty}\\frac{1}{n}\\sum_{k=1}^{n}f\\left(\\frac{k}{n}\\right) = \\int_{0}^{1}f(x)\\,dx$$\n\nThe skill is to pull out a factor $\\frac{1}{n}$ and see what is left as a function of $\\frac{k}{n}$. For\n\n$$S_{n} = \\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$$\n\ndivide top and bottom by $n^{2}$: each term is $\\frac{1}{n} \\cdot \\frac{1}{1 + (k/n)^{2}}$. So $S_{n} \\to \\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$. A quick computer check: $S_{1000} \\approx 0.78515$, close to $\\frac{\\pi}{4} \\approx 0.78540$.\n\nThe same idea handles products: take logarithms to turn a product into a sum. For example $\\frac{1}{n}\\ln\\frac{n!}{n^{n}} = \\frac{1}{n}\\sum\\ln\\frac{k}{n} \\to \\int_{0}^{1}\\ln x\\,dx = -1$, which shows that $\\frac{\\sqrt[n]{n!}}{n} \\to \\frac{1}{e}$.\n\nWhere this appears: Riemann-sum limits, reflection integrals and series sums are standard in the first few problems of the Putnam and of university competitions. They are short once the key idea is seen and impossible by brute force, which is exactly why they are set. When you face such a problem, ask: is there a $\\frac{k}{n}$ hiding here? Is there a symmetry of the interval? Is this a derivative of a geometric series?",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A logarithm hiding in a sum",
+     "prompt": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{1}{n + k}$.",
+     "steps": [
+      "Key idea: Riemann sum. Write each term as $\\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$.",
+      "So the sum is $\\frac{1}{n}\\sum f\\left(\\frac{k}{n}\\right)$ with $f(x) = \\frac{1}{1 + x}$.",
+      "The limit is $\\int_{0}^{1}\\frac{dx}{1 + x} = \\ln 2 \\approx 0.6931$.",
+      "Check: for $n = 100$ the sum is about $0.6907$, already close."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating $1^{\\infty}$ as $1$ instead of taking logarithms first.",
+  "Announcing a critical point as a maximum without checking the sign of $f'$ or the endpoints.",
+  "Integrating $\\sqrt{x'^{2} + y'^{2}}$ after dropping an absolute value from $|\\sin\\frac{t}{2}|$ on a range where it is negative.",
+  "Forgetting the $n!$ when reading $f^{(n)}(0)$ from a Taylor coefficient.",
+  "Using the whole circle $0 \\le \\theta \\le 2\\pi$ for one petal of a rose curve.",
+  "Applying L'Hopital's rule to a limit that is not of the form $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim_{x \\to 0}\\frac{e^{x} - 1 - x}{x^{2}}$.",
+   "solution": "Key idea: Taylor series. $e^{x} - 1 - x = \\frac{x^{2}}{2} + \\frac{x^{3}}{6} + \\dots$, so the ratio is $\\frac{1}{2} + \\frac{x}{6} + \\dots \\to \\frac{1}{2}$. Two rounds of L'Hopital give the same: $\\frac{e^{x} - 1}{2x} \\to \\frac{e^{x}}{2} \\to \\frac{1}{2}$.",
+   "steps": [
+    "Form $\\frac{0}{0}$.",
+    "Expand $e^{x} = 1 + x + \\frac{x^{2}}{2} + \\dots$",
+    "Numerator $\\frac{x^{2}}{2} + \\dots$",
+    "Limit $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the tangent line to $y = x\\ln x$ at $x = e$.",
+   "solution": "Key idea: point-slope form. $f(e) = e\\ln e = e$. $f'(x) = \\ln x + 1$ (product rule), so $f'(e) = 2$. Tangent: $y - e = 2(x - e)$, that is, $y = 2x - e$.",
+   "steps": [
+    "Point $(e, e)$.",
+    "$f'(x) = \\ln x + 1$.",
+    "Slope $2$.",
+    "$y = 2x - e$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the smallest value of $x^{x}$ for $x > 0$.",
+   "solution": "Key idea: write the power as an exponential. $x^{x} = e^{x\\ln x}$, so $\\frac{d}{dx}x^{x} = x^{x}(\\ln x + 1)$. This is zero only at $\\ln x = -1$, $x = \\frac{1}{e}$. For $x < \\frac{1}{e}$ the derivative is negative, after it positive, so this is the minimum: $\\left(\\frac{1}{e}\\right)^{1/e} = e^{-1/e} \\approx 0.6922$.",
+   "steps": [
+    "$x^{x} = e^{x\\ln x}$.",
+    "Derivative $x^{x}(\\ln x + 1)$.",
+    "Critical point $x = \\frac{1}{e}$.",
+    "Sign change negative to positive: minimum.",
+    "Value $e^{-1/e} \\approx 0.692$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{1}x e^{x}\\,dx$.",
+   "solution": "Key idea: integration by parts with $u = x$ (it gets simpler when differentiated) and $dv = e^{x}\\,dx$. Then $\\int x e^{x}\\,dx = x e^{x} - \\int e^{x}\\,dx = (x - 1)e^{x}$. From $0$ to $1$: $0 - (-1) = 1$.",
+   "steps": [
+    "$u = x$, $dv = e^{x}dx$.",
+    "Antiderivative $(x - 1)e^{x}$.",
+    "Evaluate: $0 - (-1)$.",
+    "Answer $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\sum_{k=1}^{\\infty}\\frac{k}{3^{k}}$.",
+   "solution": "Key idea: differentiate the geometric series. From $\\sum_{k \\ge 0}x^{k} = \\frac{1}{1 - x}$, differentiating and multiplying by $x$ gives $\\sum_{k \\ge 1}k x^{k} = \\frac{x}{(1 - x)^{2}}$ for $|x| < 1$. At $x = \\frac{1}{3}$: $\\frac{1/3}{4/9} = \\frac{3}{4}$.",
+   "steps": [
+    "Start from $\\frac{1}{1 - x}$.",
+    "Differentiate, multiply by $x$.",
+    "Substitute $x = \\frac{1}{3}$.",
+    "Answer $\\frac{3}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{\\pi/2}\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$.",
+   "solution": "Key idea: reflection $x \\to \\frac{\\pi}{2} - x$, which swaps $\\sin$ and $\\cos$. Call the integral $I$. The reflected form is $I = \\int_{0}^{\\pi/2}\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding the two forms gives $2I = \\int_{0}^{\\pi/2}1\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$. The same works for any power in place of $3$.",
+   "steps": [
+    "Reflect: $\\sin \\leftrightarrow \\cos$.",
+    "Add the two versions.",
+    "Integrand becomes $1$.",
+    "$I = \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the area enclosed by the cardioid $r = 1 + \\cos\\theta$.",
+   "solution": "Key idea: polar area $\\frac{1}{2}\\int r^{2}\\,d\\theta$. $A = \\frac{1}{2}\\int_{0}^{2\\pi}(1 + 2\\cos\\theta + \\cos^{2}\\theta)\\,d\\theta$. The middle term integrates to $0$ over a full turn and $\\int_{0}^{2\\pi}\\cos^{2}\\theta\\,d\\theta = \\pi$. So $A = \\frac{1}{2}(2\\pi + \\pi) = \\frac{3\\pi}{2} \\approx 4.712$.",
+   "steps": [
+    "$A = \\frac{1}{2}\\int_{0}^{2\\pi}r^{2}\\,d\\theta$.",
+    "Expand $(1 + \\cos\\theta)^{2}$.",
+    "Integrate term by term: $2\\pi$, $0$, $\\pi$.",
+    "$A = \\frac{3\\pi}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the length of one arch of the cycloid $x = t - \\sin t$, $y = 1 - \\cos t$, $0 \\le t \\le 2\\pi$.",
+   "solution": "Key idea: half-angle identity under the root. $x'^{2} + y'^{2} = (1 - \\cos t)^{2} + \\sin^{2}t = 2 - 2\\cos t = 4\\sin^{2}\\frac{t}{2}$. On $[0, 2\\pi]$, $\\sin\\frac{t}{2} \\ge 0$, so the speed is $2\\sin\\frac{t}{2}$ and $L = \\int_{0}^{2\\pi}2\\sin\\frac{t}{2}\\,dt = \\left[-4\\cos\\frac{t}{2}\\right]_{0}^{2\\pi} = 4 + 4 = 8$.",
+   "steps": [
+    "$x' = 1 - \\cos t$, $y' = \\sin t$.",
+    "Sum of squares $2 - 2\\cos t = 4\\sin^{2}\\frac{t}{2}$.",
+    "Speed $2\\sin\\frac{t}{2}$ (non-negative here).",
+    "Integrate: $L = 8$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$.",
+   "solution": "Key idea: Riemann sum. Divide top and bottom of each term by $n^{2}$: $\\frac{n}{n^{2} + k^{2}} = \\frac{1}{n} \\cdot \\frac{1}{1 + (k/n)^{2}}$. The sum is $\\frac{1}{n}\\sum_{k=1}^{n}f\\left(\\frac{k}{n}\\right)$ with $f(x) = \\frac{1}{1 + x^{2}}$, which tends to $\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\arctan 1 = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Pull out $\\frac{1}{n}$.",
+    "Recognise $f\\left(\\frac{k}{n}\\right)$ with $f(x) = \\frac{1}{1 + x^{2}}$.",
+    "Limit is $\\int_{0}^{1}f$.",
+    "Answer $\\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}\\frac{x\\sin x}{3 + \\cos^{2}x}\\,dx$.",
+   "solution": "Key idea: reflection removes the factor $x$. With $f(x) = \\frac{\\sin x}{3 + \\cos^{2}x}$ we have $f(\\pi - x) = f(x)$, so $I = \\int_{0}^{\\pi}(\\pi - x)f(x)\\,dx = \\pi\\int_{0}^{\\pi}f - I$, giving $I = \\frac{\\pi}{2}\\int_{0}^{\\pi}f(x)\\,dx$. With $u = \\cos x$ that integral is $\\int_{-1}^{1}\\frac{du}{3 + u^{2}} = \\frac{2}{\\sqrt{3}}\\arctan\\frac{1}{\\sqrt{3}} = \\frac{\\pi}{3\\sqrt{3}}$. So $I = \\frac{\\pi^{2}}{6\\sqrt{3}} \\approx 0.9497$.",
+   "steps": [
+    "Check $f(\\pi - x) = f(x)$.",
+    "$I = \\frac{\\pi}{2}\\int_{0}^{\\pi}f$.",
+    "Substitute $u = \\cos x$.",
+    "$\\int_{-1}^{1}\\frac{du}{3 + u^{2}} = \\frac{\\pi}{3\\sqrt{3}}$.",
+    "$I = \\frac{\\pi^{2}}{6\\sqrt{3}}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the tenth derivative of $e^{-x^{2}}$ at $x = 0$.",
+   "solution": "Key idea: read derivatives from the Taylor series. $e^{-x^{2}} = \\sum_{m \\ge 0}\\frac{(-1)^{m}x^{2m}}{m!}$. The $x^{10}$ coefficient ($m = 5$) is $-\\frac{1}{120}$. Since $a_{10} = \\frac{f^{(10)}(0)}{10!}$, $f^{(10)}(0) = -\\frac{3{,}628{,}800}{120} = -30{,}240$.",
+   "steps": [
+    "Substitute $u = -x^{2}$ in the series of $e^{u}$.",
+    "Coefficient of $x^{10}$: $-\\frac{1}{5!}$.",
+    "Multiply by $10!$.",
+    "Answer $-30{,}240$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to 0}\\frac{\\tan x - x}{x^{3}}$.",
+   "a": "Key idea: Taylor series. $\\tan x = x + \\frac{x^{3}}{3} + \\dots$, so the ratio tends to $\\frac{1}{3}$.",
+   "hint": "You need the $x^{3}$ term of $\\tan x$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to 0^{+}}x\\ln x$.",
+   "a": "Key idea: rewrite as $\\frac{\\infty}{\\infty}$. $x\\ln x = \\frac{\\ln x}{1/x}$; L'Hopital gives $\\frac{1/x}{-1/x^{2}} = -x \\to 0$. So the limit is $0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\arctan x + \\arctan\\frac{1}{x} = \\frac{\\pi}{2}$ for all $x > 0$.",
+   "a": "Key idea: a function with zero derivative is constant. The derivative is $\\frac{1}{1 + x^{2}} + \\frac{1}{1 + 1/x^{2}} \\cdot \\left(-\\frac{1}{x^{2}}\\right) = \\frac{1}{1 + x^{2}} - \\frac{1}{x^{2} + 1} = 0$. So the sum is constant on $(0, \\infty)$; at $x = 1$ it is $\\frac{\\pi}{4} + \\frac{\\pi}{4} = \\frac{\\pi}{2}$.",
+   "hint": "Differentiate and evaluate at one convenient point."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{-2}^{2}\\left(x^{5} + x^{3}\\cos x + 3\\right)dx$.",
+   "a": "Key idea: odd functions vanish on symmetric intervals. $x^{5}$ and $x^{3}\\cos x$ are odd, so they contribute $0$. The answer is $\\int_{-2}^{2}3\\,dx = 12$.",
+   "hint": "Check $f(-x)$ for each term."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\infty}x^{2}e^{-x}\\,dx$.",
+   "a": "Key idea: parts twice (or $\\int_{0}^{\\infty}x^{n}e^{-x}\\,dx = n!$). The antiderivative is $-(x^{2} + 2x + 2)e^{-x}$, which tends to $0$ at infinity and equals $-2$ at $0$. So the integral is $2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sum_{k=1}^{\\infty}\\frac{k^{2}}{2^{k}}$.",
+   "a": "Key idea: differentiate the geometric series twice. $\\sum k^{2}x^{k} = \\frac{x(1 + x)}{(1 - x)^{3}}$; at $x = \\frac{1}{2}$ this is $\\frac{(1/2)(3/2)}{1/8} = 6$.",
+   "hint": "Apply $x\\frac{d}{dx}$ to $\\frac{x}{(1 - x)^{2}}$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{e}^{\\infty}\\frac{dx}{x(\\ln x)^{2}}$.",
+   "a": "Key idea: substitution $u = \\ln x$. Then $du = \\frac{dx}{x}$ and the limits become $1$ to $\\infty$: $\\int_{1}^{\\infty}u^{-2}\\,du = 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\infty}\\frac{\\ln x}{1 + x^{2}}\\,dx$ (it converges).",
+   "a": "Key idea: the reciprocal substitution $x = \\frac{1}{u}$. Then $dx = -\\frac{du}{u^{2}}$, $\\ln x = -\\ln u$ and $1 + x^{2} = \\frac{u^{2} + 1}{u^{2}}$; the limits swap. The integral becomes $\\int_{0}^{\\infty}\\frac{-\\ln u}{1 + u^{2}}\\,du$, which is minus itself. So it equals $0$.",
+   "hint": "Try $x \\to \\frac{1}{x}$, which maps $(0, \\infty)$ to itself."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the area of one petal of $r = \\cos 2\\theta$.",
+   "a": "Key idea: polar area over the right range. The petal around $\\theta = 0$ has $r \\ge 0$ for $-\\frac{\\pi}{4} \\le \\theta \\le \\frac{\\pi}{4}$. $A = \\frac{1}{2}\\int_{-\\pi/4}^{\\pi/4}\\cos^{2}2\\theta\\,d\\theta = \\frac{1}{2} \\cdot \\frac{\\pi}{4} = \\frac{\\pi}{8}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{1}{n + k}$.",
+   "a": "Key idea: Riemann sum. Each term is $\\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$, so the limit is $\\int_{0}^{1}\\frac{dx}{1 + x} = \\ln 2$.",
+   "hint": "Factor out $\\frac{1}{n}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the coefficient of $x^{4}$ in the Taylor series of $\\frac{\\ln(1 + x)}{1 - x}$.",
+   "a": "Key idea: dividing by $1 - x$ takes running totals of coefficients. $\\ln(1 + x) = x - \\frac{x^{2}}{2} + \\frac{x^{3}}{3} - \\frac{x^{4}}{4} + \\dots$, so the $x^{4}$ coefficient is $1 - \\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} = \\frac{7}{12}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\ln(1 + x) > x - \\frac{x^{2}}{2}$ for every $x > 0$.",
+   "a": "Key idea: study the difference. Let $d(x) = \\ln(1 + x) - x + \\frac{x^{2}}{2}$. Then $d(0) = 0$ and $d'(x) = \\frac{1}{1 + x} - 1 + x = \\frac{x^{2}}{1 + x} > 0$ for $x > 0$. So $d$ is strictly increasing on $[0, \\infty)$ and $d(x) > d(0) = 0$ for $x > 0$.",
+   "hint": "Put everything over $1 + x$ in $d'$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{\\ln(1 + x)}{1 + x^{2}}\\,dx$.",
+   "a": "Key idea: $x = \\tan\\theta$, then reflection. The integral becomes $I = \\int_{0}^{\\pi/4}\\ln(1 + \\tan\\theta)\\,d\\theta$. Reflect $\\theta \\to \\frac{\\pi}{4} - \\theta$: $1 + \\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{2}{1 + \\tan\\theta}$. So $I = \\int_{0}^{\\pi/4}\\left(\\ln 2 - \\ln(1 + \\tan\\theta)\\right)d\\theta = \\frac{\\pi}{4}\\ln 2 - I$, giving $I = \\frac{\\pi}{8}\\ln 2 \\approx 0.2722$.",
+   "hint": "After $x = \\tan\\theta$, use $\\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{1 - \\tan\\theta}{1 + \\tan\\theta}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\lim_{n \\to \\infty}\\frac{\\sqrt[n]{n!}}{n} = \\frac{1}{e}$.",
+   "a": "Key idea: logarithm turns the product into a Riemann sum. $\\ln\\frac{\\sqrt[n]{n!}}{n} = \\frac{1}{n}\\sum_{k=1}^{n}\\ln\\frac{k}{n} \\to \\int_{0}^{1}\\ln x\\,dx = \\left[x\\ln x - x\\right]_{0}^{1} = -1$. (The integral is improper at $0$ but converges, and the sum is a valid approximation because $\\ln x$ is increasing.) So the limit is $e^{-1}$.",
+   "hint": "Write $\\frac{n!}{n^{n}} = \\prod\\frac{k}{n}$."
+  }
+ ]
+}

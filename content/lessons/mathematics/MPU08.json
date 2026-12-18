@@ -1,0 +1,391 @@
+{
+ "unit": "MPU08",
+ "title": "Abstract algebra: groups, rings and fields",
+ "estimatedMinutes": 175,
+ "goals": [
+  "Check the group axioms and prove simple facts such as the uniqueness of inverses and $(ab)^{-1} = b^{-1}a^{-1}$",
+  "State and prove Lagrange's theorem and deduce that the order of every element divides $|G|$",
+  "Compute the order and sign of a permutation from its cycles, and count colourings with Burnside's lemma",
+  "Count generators and homomorphisms of cyclic groups, such as $\\varphi(n)$ generators of $\\mathbb{Z}_{n}$",
+  "Decide when $\\mathbb{Z}_{n}$ is a field and find units, nilpotents and idempotents",
+  "Build $\\mathbb{F}_{4}$ and use $(a + b)^{p} = a^{p} + b^{p}$ in characteristic $p$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: modular arithmetic and Euler's theorem (Number theory I and II), the idea of a function and of composing functions, and some matrices for examples. No previous algebra course is assumed.\n\nAbstract algebra studies operations by their rules rather than by their particular numbers. Why should a Putnam contestant care? Because many problems that look like number theory, combinatorics or matrix algebra are secretly about a group or a ring, and once you see the structure, a general theorem does the work. Fermat's little theorem, for instance, is a one-line consequence of Lagrange's theorem about groups. Counting necklaces up to rotation is Burnside's lemma. And the strange-looking identity $(a + b)^{p} \\equiv a^{p} + b^{p} \\pmod{p}$ is the key to finite fields.\n\nThe Putnam asks abstract algebra questions directly too, typically of the form \"prove that a group or ring with property X must have property Y\". These reward a clean grasp of the definitions.\n\nQuick recap of an example we will reuse: the nonzero residues mod $7$ under multiplication. Every element has an inverse ($3 \\cdot 5 \\equiv 1$, $2 \\cdot 4 \\equiv 1$, $6 \\cdot 6 \\equiv 1$), multiplication is associative, and $1$ is the identity. That makes it a group with $6$ elements.\n\nHow the unit runs: groups (section 2), subgroups and Lagrange (section 3), cyclic groups and homomorphisms (section 4), permutations and Burnside (section 5), rings and fields (section 6), polynomials and finite fields (section 7), and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the multiplicative group of nonzero residues mod $7$, what is the inverse of $3$?",
+     "answer": "5",
+     "hint": "Find $x$ with $3x \\equiv 1 \\pmod{7}$.",
+     "explain": "$3 \\cdot 5 = 15 = 2 \\cdot 7 + 1$, so $3^{-1} = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Groups",
+   "body": "A group is a set $G$ with an operation (written $ab$) such that:\n\n$$\\text{(associative) } (ab)c = a(bc), \\quad \\text{(identity) } ea = ae = a, \\quad \\text{(inverses) } aa^{-1} = a^{-1}a = e.$$\n\nIf also $ab = ba$ for all $a, b$, the group is abelian (commutative).\n\nExamples to keep in mind. The integers mod $n$ under addition, $\\mathbb{Z}_{n}$, with $n$ elements. The units mod $n$ (residues coprime to $n$) under multiplication, $U(n)$, with $\\varphi(n)$ elements; $U(12) = \\{1, 5, 7, 11\\}$. The symmetric group $S_{n}$ of all permutations of $n$ objects under composition, with $n!$ elements; it is not abelian for $n \\ge 3$. The invertible $2 \\times 2$ real matrices under multiplication, also not abelian.\n\nNon-examples teach as much. The integers under multiplication fail: $2$ has no inverse. The integers under subtraction fail associativity: $(1 - 2) - 3 \\ne 1 - (2 - 3)$.\n\nFirst consequences of the axioms. The identity is unique: if $e$ and $e'$ are both identities then $e = ee' = e'$. Inverses are unique: if $b$ and $c$ are inverses of $a$ then $b = b(ac) = (ba)c = c$. And\n\n$$(ab)^{-1} = b^{-1}a^{-1},$$\n\nbecause $(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = e$. Like putting on socks and then shoes, you undo in reverse order.\n\nCancellation holds: $ab = ac$ implies $b = c$ (multiply on the left by $a^{-1}$). So in the operation table of a finite group, every row and every column is a permutation of the elements.\n\nCommon slip: assuming commutativity. In $S_{3}$, doing a swap and then a rotation is not the same as doing the rotation first.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these is a group?",
+     "choices": [
+      "The integers under multiplication",
+      "The integers under subtraction",
+      "The nonzero rationals under multiplication",
+      "The residues $0, 1, \\dots, 7$ mod $8$ under multiplication"
+     ],
+     "answer": 2,
+     "explain": "Nonzero rationals: associative, identity $1$, and $\\frac{a}{b}$ has inverse $\\frac{b}{a}$. Integers under multiplication lack inverses; subtraction is not associative; $0$ (and $2$) mod $8$ have no inverse."
+    },
+    {
+     "type": "check",
+     "q": "How many elements does $U(12)$, the group of units mod $12$, have?",
+     "answer": "4",
+     "hint": "Count residues coprime to $12$.",
+     "explain": "$U(12) = \\{1, 5, 7, 11\\}$, so $4$ elements, matching $\\varphi(12) = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Subgroups, cosets and Lagrange's theorem",
+   "body": "A subgroup $H$ of $G$ is a subset that is itself a group under the same operation: it contains $e$, and is closed under products and inverses. For a finite nonempty subset, closure under products alone is enough.\n\nCosets. For $a \\in G$ the left coset is $aH = \\{ah : h \\in H\\}$. Two facts: each coset has exactly $|H|$ elements (since $h \\mapsto ah$ is one-to-one by cancellation), and two cosets are either equal or disjoint (if $ah_{1} = bh_{2}$ then $aH = bH$). So the cosets cut $G$ into pieces of equal size.\n\nLagrange's theorem. If $G$ is finite and $H$ is a subgroup, then\n\n$$|H| \\text{ divides } |G|.$$\n\nCorollaries. The order of an element $a$ (the smallest $d \\ge 1$ with $a^{d} = e$) equals the size of the subgroup $\\{e, a, a^{2}, \\dots\\}$ it generates, so it divides $|G|$. Hence $a^{|G|} = e$ for every $a$. Applied to $U(n)$, which has $\\varphi(n)$ elements, this is exactly Euler's theorem $a^{\\varphi(n)} \\equiv 1 \\pmod{n}$. A group of prime order $p$ has no subgroups except the trivial one and itself, so any non-identity element generates it: the group is cyclic.\n\nIllustration: in a group of order $35$, every element has order $1, 5, 7$ or $35$. In $U(11)$, of order $10$, the element $2$ has order $10$ (it is a generator), while $3$ has order $5$ ($3^{5} = 243 \\equiv 1$).\n\nA pairing argument shows that every group of even order has an element of order $2$: pair each element with its inverse; $e$ is alone, so some other element must be its own inverse.\n\nCommon slip: the converse of Lagrange is false in general. The group $A_{4}$ of even permutations of $4$ objects has $12$ elements but no subgroup of order $6$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the order of $2$ in the group $U(11)$?",
+     "answer": "10",
+     "hint": "Compute powers of $2$ mod $11$; the order divides $10$.",
+     "explain": "$2^{2} = 4$, $2^{5} = 32 \\equiv 10 \\ne 1$, so the order is not $1, 2$ or $5$; it is $10$."
+    },
+    {
+     "type": "reveal",
+     "title": "Groups where every square is the identity",
+     "prompt": "Suppose $x^{2} = e$ for every $x$ in a group $G$. Prove that $G$ is abelian.",
+     "steps": [
+      "$x^{2} = e$ means $x = x^{-1}$ for every $x$.",
+      "Apply it to $ab$: $ab = (ab)^{-1}$.",
+      "$(ab)^{-1} = b^{-1}a^{-1} = ba$.",
+      "So $ab = ba$ for all $a, b$: the group is abelian. Example: $U(12)$, where $5^{2} = 7^{2} = 11^{2} = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Cyclic groups and homomorphisms",
+   "body": "A group is cyclic if some element $g$ generates it: every element is a power $g^{k}$. Every cyclic group of order $n$ looks exactly like $\\mathbb{Z}_{n}$ under addition, with $g^{k}$ matching $k$.\n\nGenerators. In $\\mathbb{Z}_{n}$ the element $k$ generates the whole group iff $\\gcd(k, n) = 1$, so there are $\\varphi(n)$ generators. More generally, $k$ has order $\\frac{n}{\\gcd(k, n)}$. For example $\\mathbb{Z}_{12}$ has generators $1, 5, 7, 11$, and the element $8$ has order $\\frac{12}{4} = 3$. Every subgroup of a cyclic group is cyclic, and there is exactly one subgroup of each order $d \\mid n$.\n\nHomomorphisms. A map $f: G \\to H$ with $f(ab) = f(a)f(b)$ is a homomorphism. It sends $e$ to $e$ and inverses to inverses. Its kernel $\\{a : f(a) = e\\}$ is a subgroup, and $f$ is one-to-one iff the kernel is trivial. An isomorphism is a one-to-one, onto homomorphism: the two groups are then the same group with different names.\n\nHomomorphisms out of a cyclic group are determined by where the generator goes. A homomorphism $\\mathbb{Z}_{m} \\to \\mathbb{Z}_{n}$ sends $1$ to some $x$ with $mx \\equiv 0 \\pmod{n}$, and there are exactly $\\gcd(m, n)$ such $x$. So there are $\\gcd(12, 18) = 6$ homomorphisms from $\\mathbb{Z}_{12}$ to $\\mathbb{Z}_{18}$.\n\nProducts. In $\\mathbb{Z}_{m} \\times \\mathbb{Z}_{n}$ the element $(a, b)$ has order $\\operatorname{lcm}$ of the orders of $a$ and $b$. The product is cyclic iff $\\gcd(m, n) = 1$; this is the Chinese remainder theorem in group language. So $\\mathbb{Z}_{2} \\times \\mathbb{Z}_{3} \\cong \\mathbb{Z}_{6}$, but $\\mathbb{Z}_{2} \\times \\mathbb{Z}_{2}$ is not cyclic: every non-identity element has order $2$. The group $U(12)$ is of this second kind, while $U(10) = \\{1, 3, 9, 7\\}$ is cyclic, generated by $3$.\n\nCommon slip: two groups with the same number of elements need not be isomorphic. $\\mathbb{Z}_{4}$ and $\\mathbb{Z}_{2} \\times \\mathbb{Z}_{2}$ both have $4$ elements, but only the first has an element of order $4$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many homomorphisms are there from $\\mathbb{Z}_{12}$ to $\\mathbb{Z}_{18}$?",
+     "answer": "6",
+     "hint": "The image $x$ of $1$ must satisfy $12x \\equiv 0 \\pmod{18}$.",
+     "explain": "$12x \\equiv 0 \\pmod{18}$ means $3 \\mid 2x$, so $x \\in \\{0, 3, 6, 9, 12, 15\\}$: $6 = \\gcd(12, 18)$ choices."
+    },
+    {
+     "type": "mcq",
+     "q": "Which group is cyclic?",
+     "choices": [
+      "$\\mathbb{Z}_{2} \\times \\mathbb{Z}_{2}$",
+      "$U(12)$",
+      "$\\mathbb{Z}_{4} \\times \\mathbb{Z}_{6}$",
+      "$\\mathbb{Z}_{5} \\times \\mathbb{Z}_{6}$"
+     ],
+     "answer": 3,
+     "explain": "$\\gcd(5, 6) = 1$, so $\\mathbb{Z}_{5} \\times \\mathbb{Z}_{6} \\cong \\mathbb{Z}_{30}$. The others have no element of order equal to the group size: $\\mathbb{Z}_{4} \\times \\mathbb{Z}_{6}$ has largest order $12 < 24$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Permutations and Burnside's lemma",
+   "body": "Every permutation splits into disjoint cycles. The permutation of $\\{1, \\dots, 5\\}$ sending $1 \\to 2 \\to 3 \\to 1$ and swapping $4, 5$ is written $(1\\,2\\,3)(4\\,5)$.\n\nOrder. Disjoint cycles commute, and a cycle of length $\\ell$ has order $\\ell$, so the order of a permutation is the lcm of its cycle lengths. $(1\\,2\\,3)(4\\,5)$ has order $\\operatorname{lcm}(3, 2) = 6$. The largest order of a permutation in $S_{7}$ is $12$, from cycle type $3 + 4$.\n\nSign. Every permutation is a product of transpositions (swaps), and the parity of the number of swaps is always the same. The sign is $+1$ for even and $-1$ for odd permutations; a cycle of length $\\ell$ has sign $(-1)^{\\ell - 1}$. The even permutations form the alternating group $A_{n}$, half of $S_{n}$: $A_{5}$ has $60$ elements.\n\nGroup actions. A group acts on a set when each group element moves the points around, compatibly with the group operation. The orbit-stabiliser theorem says $|G| = |\\text{orbit of } x| \\cdot |\\text{stabiliser of } x|$. For the rotations of a cube: a face can go to $6$ places and $4$ rotations fix it, so there are $24$ rotations.\n\nBurnside's lemma. The number of orbits equals the average number of fixed points:\n\n$$\\#\\text{orbits} = \\frac{1}{|G|}\\sum_{g \\in G}|\\operatorname{Fix}(g)|.$$\n\nIllustration: necklaces of $6$ beads in $2$ colours up to rotation. Rotation by $r$ steps fixes $2^{\\gcd(r, 6)}$ colourings. The sum is $64 + 2 + 4 + 8 + 4 + 2 = 84$, and $\\frac{84}{6} = 14$ necklaces.\n\nWhy Burnside works: count pairs $(g, x)$ with $gx = x$ in two ways; by orbit-stabiliser each orbit contributes exactly $|G|$ pairs.\n\nCommon slip: when computing the order of a permutation, the cycles must be disjoint. For overlapping cycles first multiply them out.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many necklaces of $4$ beads, each one of $3$ colours, are there up to rotation?",
+     "answer": "24",
+     "hint": "Rotation by $r$ fixes $3^{\\gcd(r, 4)}$ colourings.",
+     "explain": "$\\frac{1}{4}(81 + 3 + 9 + 3) = \\frac{96}{4} = 24$."
+    },
+    {
+     "type": "reveal",
+     "title": "Counting coloured cubes",
+     "prompt": "How many ways are there to colour the faces of a cube black or white, up to rotation?",
+     "steps": [
+      "The $24$ rotations: identity ($1$), quarter turns about face axes ($6$), half turns about face axes ($3$), turns about vertex axes ($8$), half turns about edge axes ($6$).",
+      "Fixed colourings: identity $2^{6} = 64$; quarter turn $2^{3} = 8$ (top, bottom, and the ring of four); face half turn $2^{4} = 16$; vertex turn $2^{2} = 4$; edge half turn $2^{3} = 8$.",
+      "Sum: $64 + 6 \\cdot 8 + 3 \\cdot 16 + 8 \\cdot 4 + 6 \\cdot 8 = 240$.",
+      "Divide by $24$: $10$ colourings."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Rings and fields",
+   "body": "A ring has two operations, addition and multiplication: it is an abelian group under addition, multiplication is associative, and the distributive laws $a(b + c) = ab + ac$, $(a + b)c = ac + bc$ hold. Usually there is a $1$. Examples: $\\mathbb{Z}$, $\\mathbb{Z}_{n}$, polynomials, and $n \\times n$ matrices (not commutative).\n\nUnits, zero divisors, nilpotents, idempotents. A unit has a multiplicative inverse. A zero divisor is a nonzero $a$ with $ab = 0$ for some nonzero $b$. A nilpotent element has $a^{k} = 0$ for some $k$. An idempotent has $a^{2} = a$. In $\\mathbb{Z}_{12}$: the units are $1, 5, 7, 11$; $6$ is nilpotent ($36 \\equiv 0$); the idempotents are $0, 1, 4, 9$. In general $\\mathbb{Z}_{n}$ has $2^{k}$ idempotents, where $k$ is the number of distinct prime factors of $n$ (by the CRT, choose $0$ or $1$ mod each prime power), and its nilpotents are the multiples of the product of the distinct primes.\n\nFields. A field is a commutative ring with $1 \\ne 0$ in which every nonzero element is a unit: $\\mathbb{Q}$, $\\mathbb{R}$, $\\mathbb{C}$, and\n\n$$\\mathbb{Z}_{n} \\text{ is a field} \\iff n \\text{ is prime.}$$\n\nIf $n = ab$ with $1 < a, b < n$, then $ab = 0$ in $\\mathbb{Z}_{n}$, so $a$ is a zero divisor and cannot be a unit. If $n = p$ is prime, Bezout gives inverses. We write $\\mathbb{F}_{p}$ for this field.\n\nAn integral domain is a commutative ring with no zero divisors. Every finite integral domain is a field: for $a \\ne 0$ the map $x \\mapsto ax$ is one-to-one (cancellation), hence onto, so some $x$ has $ax = 1$.\n\nCharacteristic. In a ring with $1$, the characteristic is the least $n$ with $1 + 1 + \\dots + 1 = 0$ ($n$ terms), or $0$ if there is none. A field has characteristic $0$ or a prime.\n\nCommon slip: cancelling in a ring with zero divisors. In $\\mathbb{Z}_{12}$, $4 \\cdot 3 = 4 \\cdot 6$ but $3 \\ne 6$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For which $n$ is $\\mathbb{Z}_{n}$ a field?",
+     "choices": [
+      "$n = 8$",
+      "$n = 9$",
+      "$n = 11$",
+      "$n = 12$"
+     ],
+     "answer": 2,
+     "explain": "$\\mathbb{Z}_{n}$ is a field exactly when $n$ is prime; only $11$ is prime. In the others, for example, $2 \\cdot 4 = 0$ in $\\mathbb{Z}_{8}$ and $3 \\cdot 3 = 0$ in $\\mathbb{Z}_{9}$."
+    },
+    {
+     "type": "check",
+     "q": "How many nilpotent elements does $\\mathbb{Z}_{72}$ have?",
+     "answer": "12",
+     "hint": "$72 = 2^{3} \\cdot 3^{2}$; nilpotents are multiples of $2 \\cdot 3$.",
+     "explain": "$a$ is nilpotent iff $6 \\mid a$, giving $0, 6, \\dots, 66$: $12$ elements."
+    }
+   ]
+  },
+  {
+   "heading": "7. Polynomials and finite fields",
+   "body": "Over a field $F$, polynomials behave like integers: there is division with remainder, a Euclidean algorithm, and unique factorisation into irreducible polynomials. A polynomial of degree $d$ has at most $d$ roots, which is why $x^{2} \\equiv 1 \\pmod{p}$ has only the roots $\\pm 1$.\n\nWhether a polynomial factors depends on the field. Over $\\mathbb{F}_{5}$, $x^{2} + 1 = (x - 2)(x - 3)$ since $2^{2} + 1 = 5 \\equiv 0$. Over $\\mathbb{F}_{3}$ it has no root ($0 + 1, 1 + 1, 4 + 1$ are $1, 2, 2$), and a quadratic with no root is irreducible.\n\nBuilding new fields. If $f$ is irreducible of degree $d$ over $\\mathbb{F}_{p}$, then the polynomials mod $f$ form a field with $p^{d}$ elements. Over $\\mathbb{F}_{2}$ the only irreducible quadratic is $x^{2} + x + 1$. Let $\\alpha$ be a root: then\n\n$$\\mathbb{F}_{4} = \\{0, 1, \\alpha, \\alpha + 1\\}, \\qquad \\alpha^{2} = \\alpha + 1.$$\n\nCheck that it is a field: $\\alpha(\\alpha + 1) = \\alpha^{2} + \\alpha = 2\\alpha + 1 = 1$, so $\\alpha$ and $\\alpha + 1$ are inverses. Note $\\mathbb{F}_{4}$ is not $\\mathbb{Z}_{4}$, which is not a field.\n\nThe Frobenius identity. In characteristic $p$,\n\n$$(a + b)^{p} = a^{p} + b^{p},$$\n\nbecause every middle binomial coefficient $\\binom{p}{k}$ with $0 < k < p$ is divisible by $p$. Applied repeatedly with $a = b = \\dots = 1$, it gives another proof of Fermat: $n^{p} = (1 + \\dots + 1)^{p} = 1 + \\dots + 1 = n$.\n\nFacts about finite fields: every finite field has $p^{d}$ elements for a prime $p$; its nonzero elements form a cyclic group (so primitive roots exist); and every element satisfies $x^{p^{d}} = x$. Over $\\mathbb{F}_{p}$, $x^{p} - x = \\prod_{a \\in \\mathbb{F}_{p}}(x - a)$.\n\nCommon slip: $(a + b)^{p} = a^{p} + b^{p}$ is false over $\\mathbb{Z}$ or $\\mathbb{R}$; it needs characteristic $p$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many monic irreducible quadratics $x^{2} + bx + c$ are there over $\\mathbb{F}_{3}$?",
+     "answer": "3",
+     "hint": "Count monic quadratics ($9$) minus those with a root.",
+     "explain": "Reducible monic quadratics are $(x - r)(x - s)$ with $\\{r, s\\}$ a multiset from $3$ elements: $6$ of them. So $9 - 6 = 3$ are irreducible: $x^{2} + 1$, $x^{2} + x + 2$, $x^{2} + 2x + 2$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where this shows up. Putnam algebra problems usually give a group or ring with an unusual property and ask you to prove a consequence: that it is abelian, that it is finite, that an equation has a solution. Others hide a group in a number theory or counting problem. These range from A2 to B5 level; the early ones fall to the axioms plus one trick.\n\nA toolkit.\n\nFirst, play with the axioms. Expand $(ab)^{2}$, $(a + b)^{2}$, $(a + a)^{2}$; substitute special elements like $e$, $1$, $-1$, $a^{-1}$. Many results follow from comparing two expansions.\n\nSecond, use orders and Lagrange. If $|G| = n$ then $a^{n} = e$. If $\\gcd(k, n) = 1$, the map $x \\mapsto x^{k}$ is one-to-one on a finite abelian group of order $n$.\n\nThird, use pairing. Pair $x$ with $x^{-1}$ (elements of order $2$), or with a partner under an involution. The product of all elements of a finite abelian group is the product of its elements of order $2$; this gives Wilson's theorem and its generalisation: the product of the units mod $n$ is $-1$ when $U(n)$ is cyclic (for example $n = 9$ or $10$) and $1$ otherwise among small $n$ such as $8, 12, 15$.\n\nFourth, count with group actions: Burnside for configurations up to symmetry, orbit-stabiliser for sizes.\n\nFifth, finite fields: Frobenius, and the fact that a polynomial of degree $d$ has at most $d$ roots.\n\nDifficulty guide. Foundation and Core examples below are A1 or B1 level once definitions are clear. The Advanced ones are typical A2 or B2. The Olympiad ones (Boolean rings are commutative, the product of all units) are mid-paper Putnam ideas.\n\nWrite-up advice: name each axiom as you use it, especially associativity and where you multiply on the left or right. In a non-commutative setting, a silent swap of factors is the most common lost point.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Boolean rings are commutative",
+     "prompt": "In a ring with $x^{2} = x$ for every $x$, prove that $2x = 0$ and $xy = yx$ for all $x, y$.",
+     "steps": [
+      "Apply the rule to $x + x$: $(x + x)^{2} = 4x^{2} = 4x$, and it must equal $x + x = 2x$. So $2x = 0$, that is $x = -x$.",
+      "Apply it to $x + y$: $(x + y)^{2} = x^{2} + xy + yx + y^{2} = x + xy + yx + y$.",
+      "This equals $x + y$, so $xy + yx = 0$.",
+      "Hence $xy = -yx = yx$, using $z = -z$ for $z = yx$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Assuming a group is abelian and swapping factors, for example writing $(ab)^{-1} = a^{-1}b^{-1}$.",
+  "Believing the converse of Lagrange's theorem: a divisor of $|G|$ need not be the order of a subgroup.",
+  "Computing the order of a permutation from overlapping cycles without first making them disjoint.",
+  "Thinking $\\mathbb{Z}_{4}$ is the field with four elements; it is not a field at all.",
+  "Cancelling a factor in a ring with zero divisors.",
+  "Using $(a + b)^{p} = a^{p} + b^{p}$ outside characteristic $p$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that $U(12) = \\{1, 5, 7, 11\\}$ is a group under multiplication mod $12$, and find the order of each element.",
+   "solution": "Products of numbers coprime to $12$ are coprime to $12$, so it is closed; associativity is inherited; $1$ is the identity; and $5^{2} = 25 \\equiv 1$, $7^{2} = 49 \\equiv 1$, $11^{2} = 121 \\equiv 1$, so each element is its own inverse. Orders: $1$ has order $1$, the others order $2$.",
+   "steps": [
+    "Closure: $\\gcd(ab, 12) = 1$ when $\\gcd(a, 12) = \\gcd(b, 12) = 1$.",
+    "Identity $1$; associativity from integer multiplication.",
+    "Squares: $25, 49, 121$ are all $1 \\bmod 12$.",
+    "So every element is self-inverse, and $U(12)$ is not cyclic."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the order of the permutation $(1\\,2\\,3)(4\\,5)$ in $S_{5}$, and its sign.",
+   "solution": "The cycles are disjoint with lengths $3$ and $2$, so the order is $\\operatorname{lcm}(3, 2) = 6$. The sign is $(-1)^{2} \\cdot (-1)^{1} = -1$: it is odd.",
+   "steps": [
+    "Check the cycles are disjoint: $\\{1, 2, 3\\}$ and $\\{4, 5\\}$.",
+    "Order of an $\\ell$-cycle is $\\ell$; disjoint cycles commute.",
+    "Order $= \\operatorname{lcm}(3, 2) = 6$.",
+    "Sign: a $3$-cycle is even, a transposition is odd, so the product is odd."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "List the generators of $\\mathbb{Z}_{12}$ and find the order of $8$.",
+   "solution": "$k$ generates iff $\\gcd(k, 12) = 1$: $1, 5, 7, 11$. The order of $8$ is $\\frac{12}{\\gcd(8, 12)} = 3$: indeed $8 + 8 + 8 = 24 \\equiv 0$.",
+   "steps": [
+    "Generators are the $k$ with $\\gcd(k, 12) = 1$.",
+    "There are $\\varphi(12) = 4$ of them.",
+    "Order of $k$ is $\\frac{n}{\\gcd(k, n)}$.",
+    "$\\gcd(8, 12) = 4$, order $3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Count necklaces of $6$ beads in $2$ colours up to rotation.",
+   "solution": "By Burnside, average the fixed colourings over the $6$ rotations. Rotation by $r$ fixes $2^{\\gcd(r, 6)}$ colourings: $64, 2, 4, 8, 4, 2$. The sum is $84$, so there are $14$ necklaces.",
+   "steps": [
+    "The group is the $6$ rotations.",
+    "Rotation by $r$ splits the beads into $\\gcd(r, 6)$ cycles, each of one colour.",
+    "Fixed counts: $2^{6}, 2^{1}, 2^{2}, 2^{3}, 2^{2}, 2^{1}$.",
+    "$\\frac{84}{6} = 14$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many homomorphisms are there from $\\mathbb{Z}_{12}$ to $\\mathbb{Z}_{18}$? Which of them are one-to-one?",
+   "solution": "A homomorphism is fixed by $x = f(1)$, which must satisfy $12x \\equiv 0 \\pmod{18}$: $x \\in \\{0, 3, 6, 9, 12, 15\\}$, so $6$ homomorphisms. None is one-to-one, since $12$ does not divide $18$ (an injective map would make $\\mathbb{Z}_{12}$ a subgroup of $\\mathbb{Z}_{18}$, contradicting Lagrange).",
+   "steps": [
+    "$f(k) = kx$, and $f(12) = f(0)$ forces $12x \\equiv 0$.",
+    "$18 \\mid 12x \\iff 3 \\mid 2x \\iff 3 \\mid x$.",
+    "Six values of $x$, equal to $\\gcd(12, 18)$.",
+    "Injectivity would need a subgroup of order $12$ in a group of order $18$; impossible."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the units, nilpotents and idempotents of $\\mathbb{Z}_{12}$.",
+   "solution": "Units: $1, 5, 7, 11$. Nilpotents: multiples of $6$, namely $0, 6$. Idempotents: $x^{2} \\equiv x$ gives $0, 1, 4, 9$ (check $16 \\equiv 4$, $81 \\equiv 9$).",
+   "steps": [
+    "Units are residues coprime to $12$.",
+    "$x$ nilpotent iff every prime factor of $12$ divides $x$, i.e. $6 \\mid x$.",
+    "Idempotents: $x(x - 1) \\equiv 0$; by the CRT choose $x \\equiv 0$ or $1$ mod $4$ and mod $3$.",
+    "The four choices give $0, 1, 4, 9$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every group of even order contains an element of order $2$.",
+   "solution": "Pair each element with its inverse. The pairs $\\{x, x^{-1}\\}$ with $x \\ne x^{-1}$ have two elements each. The rest are elements with $x = x^{-1}$, i.e. $x^{2} = e$. Their number is $|G|$ minus an even number, so even; it includes $e$, so there is at least one more, which has order $2$.",
+   "steps": [
+    "Consider the involution $x \\mapsto x^{-1}$.",
+    "Non-fixed elements come in pairs.",
+    "So the number of fixed points has the same parity as $|G|$, which is even.",
+    "$e$ is fixed, so another fixed point exists; it has order $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every finite integral domain is a field.",
+   "solution": "Let $a \\ne 0$. The map $x \\mapsto ax$ is one-to-one: $ax = ay$ gives $a(x - y) = 0$, so $x = y$ since there are no zero divisors. A one-to-one map of a finite set to itself is onto, so $ax = 1$ for some $x$.",
+   "steps": [
+    "Fix $a \\ne 0$ and define $m(x) = ax$.",
+    "No zero divisors makes $m$ injective.",
+    "Finite set: injective implies surjective.",
+    "So $1$ is hit: $a$ is a unit. Example: $\\mathbb{Z}_{p}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Construct the field with $4$ elements and write its multiplication of non-zero elements.",
+   "solution": "Over $\\mathbb{F}_{2}$, $x^{2} + x + 1$ has no root ($1$ at both $0$ and $1$), so it is irreducible. With $\\alpha^{2} = \\alpha + 1$, the elements are $0, 1, \\alpha, \\alpha + 1$, and $\\alpha \\cdot \\alpha = \\alpha + 1$, $\\alpha(\\alpha + 1) = 1$, $(\\alpha + 1)^{2} = \\alpha^{2} + 1 = \\alpha$. The nonzero elements form a cyclic group of order $3$ generated by $\\alpha$.",
+   "steps": [
+    "Find an irreducible quadratic over $\\mathbb{F}_{2}$: $x^{2} + x + 1$.",
+    "Adjoin a root $\\alpha$ and reduce using $\\alpha^{2} = \\alpha + 1$ and $2 = 0$.",
+    "Compute products: $\\alpha^{2} = \\alpha + 1$, $\\alpha^{3} = \\alpha^{2} + \\alpha = 1$.",
+    "Every nonzero element is a power of $\\alpha$, so each has an inverse."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a ring with $x^{2} = x$ for every $x$, prove that the ring is commutative.",
+   "solution": "From $(x + x)^{2} = x + x$ we get $4x = 2x$, so $2x = 0$. From $(x + y)^{2} = x + y$ we get $xy + yx = 0$, so $xy = -yx = yx$.",
+   "steps": [
+    "Square $x + x$: $x^{2} + x^{2} + x^{2} + x^{2} = 4x$.",
+    "Compare with $2x$: $2x = 0$ for all $x$.",
+    "Square $x + y$ and cancel $x$ and $y$: $xy + yx = 0$.",
+    "Since every element equals its negative, $xy = yx$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $G$ be a finite abelian group. Show that the product of all elements of $G$ equals the product of the elements of order $2$, and deduce that the product of the units mod $10$ is $-1$.",
+   "solution": "In the full product, each $x$ with $x \\ne x^{-1}$ cancels with $x^{-1}$ (we may reorder since $G$ is abelian). What remains is the product of elements with $x^{2} = e$; the identity contributes nothing. In $U(10) = \\{1, 3, 7, 9\\}$ the only element of order $2$ is $9 \\equiv -1$, so $1 \\cdot 3 \\cdot 7 \\cdot 9 \\equiv -1 \\pmod{10}$; indeed $189 = 19 \\cdot 10 - 1$.",
+   "steps": [
+    "Reorder the product, using commutativity.",
+    "Pair $x$ with $x^{-1}$; each pair multiplies to $e$.",
+    "Left over: self-inverse elements; their product is the answer.",
+    "$U(10)$ is cyclic of order $4$, with a single element of order $2$, namely $9$; Wilson's theorem is the case $U(p)$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Explain why the integers under multiplication do not form a group.",
+   "a": "$1$ is the only possible identity, but $2$ has no integer inverse, since $2x = 1$ has no integer solution."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the order of $3$ in $U(11)$.",
+   "a": "$3^{2} = 9$, $3^{5} = 243 = 22 \\cdot 11 + 1 \\equiv 1$. Since $3 \\ne 1$, the order is $5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many elements of order $2$ are there in $S_{4}$?",
+   "a": "Transpositions: $\\binom{4}{2} = 6$. Products of two disjoint transpositions: $3$. Total $9$.",
+   "hint": "An element of order $2$ is a product of disjoint transpositions."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\mathbb{Z}_{8}$ is not a field.",
+   "a": "$2 \\cdot 4 = 8 \\equiv 0$ with $2, 4 \\ne 0$, so $2$ is a zero divisor and has no inverse."
+  },
+  {
+   "level": "Core",
+   "q": "What are the possible orders of elements in a group of order $35$?",
+   "a": "By Lagrange they divide $35$: $1, 5, 7, 35$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the largest order of a permutation in $S_{7}$?",
+   "a": "Maximise $\\operatorname{lcm}$ of cycle lengths summing to at most $7$: $3 + 4$ gives $12$; $2 + 5$ gives $10$; $7$ gives $7$; $2 + 2 + 3$ gives $6$. The maximum is $12$.",
+   "hint": "Try all ways to split $7$ into cycle lengths."
+  },
+  {
+   "level": "Core",
+   "q": "How many even permutations of $5$ objects are there?",
+   "a": "Half of $5! = 120$: $60$. (Multiplying by a fixed transposition swaps even and odd permutations, so the two sets have equal size.)"
+  },
+  {
+   "level": "Core",
+   "q": "Factor $x^{2} + 1$ over $\\mathbb{F}_{5}$ and explain why it is irreducible over $\\mathbb{F}_{3}$.",
+   "a": "Over $\\mathbb{F}_{5}$: $2^{2} + 1 = 5 \\equiv 0$ and $3^{2} + 1 = 10 \\equiv 0$, so $x^{2} + 1 = (x - 2)(x - 3)$. Over $\\mathbb{F}_{3}$ its values at $0, 1, 2$ are $1, 2, 2$, so it has no root, and a quadratic without roots is irreducible.",
+   "hint": "Look for roots."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many necklaces with $5$ beads, each one of $3$ colours, are there up to rotation?",
+   "a": "Burnside: the identity fixes $3^{5} = 243$ colourings; each of the $4$ non-trivial rotations (of order $5$) fixes $3$. So $\\frac{243 + 4 \\cdot 3}{5} = 51$.",
+   "hint": "For prime $n$ every non-identity rotation is a single cycle."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that if $\\gcd(k, |G|) = 1$ for a finite abelian group $G$, then $x \\mapsto x^{k}$ is a bijection of $G$.",
+   "a": "It is a homomorphism since $G$ is abelian: $(xy)^{k} = x^{k}y^{k}$. If $x^{k} = e$, the order of $x$ divides both $k$ and $|G|$, hence is $1$, so $x = e$. A trivial kernel makes it injective, and a finite set makes it bijective.",
+   "hint": "Find the kernel."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many idempotents does $\\mathbb{Z}_{30}$ have?",
+   "a": "$30 = 2 \\cdot 3 \\cdot 5$; by the CRT an idempotent is $0$ or $1$ modulo each prime: $2^{3} = 8$ idempotents."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the order of $(2, 3)$ in $\\mathbb{Z}_{4} \\times \\mathbb{Z}_{6}$.",
+   "a": "$2$ has order $2$ in $\\mathbb{Z}_{4}$ and $3$ has order $2$ in $\\mathbb{Z}_{6}$, so the order is $\\operatorname{lcm}(2, 2) = 2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $G$ be a group in which $(ab)^{2} = a^{2}b^{2}$ for all $a, b$. Prove that $G$ is abelian.",
+   "a": "$(ab)^{2} = abab$ and $a^{2}b^{2} = aabb$. Cancel $a$ on the left and $b$ on the right: $ba = ab$.",
+   "hint": "Write out both sides and cancel."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the product of all units mod $9$ is $-1 \\pmod{9}$.",
+   "a": "$U(9) = \\{1, 2, 4, 5, 7, 8\\}$ is abelian, and its only element of order $2$ is $8 \\equiv -1$ (solutions of $x^{2} \\equiv 1 \\pmod{9}$ are $\\pm 1$). By the pairing argument the product is $-1$. Directly: $1 \\cdot 2 \\cdot 4 \\cdot 5 \\cdot 7 \\cdot 8 = 2240 = 249 \\cdot 9 - 1$.",
+   "hint": "Find the self-inverse elements."
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "unit": "MPU14",
+ "title": "Real analysis III: continuity and intermediate values",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Say precisely what it means for $f$ to be continuous at $a$, and recognise common discontinuities",
+  "Use the intermediate value theorem (IVT) to show an equation such as $x^{3} - x - 1 = 0$ has a root in a given interval",
+  "Build the right auxiliary function, such as $g(x) = f(x) - x$ or $g(x) = f(x + h) - f(x)$, before applying the IVT",
+  "Use the extreme value theorem to guarantee a maximum on a closed bounded interval $[a, b]$",
+  "Show that a continuous solution of $f(x + y) = f(x) + f(y)$ must be $f(x) = cx$",
+  "Prove that a continuous one-to-one function on an interval is strictly increasing or strictly decreasing"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: limits of sequences (MPU12), the idea of a function's graph, and the completeness of the real numbers, meaning that every non-empty set bounded above has a least upper bound (supremum).\n\nInformally, a function is continuous if you can draw its graph without lifting your pen. That picture is a good guide but a poor proof tool, so we make it precise. The function $f$ is continuous at $a$ if\n\n$$\\lim_{x \\to a} f(x) = f(a).$$\n\nIn epsilon-delta form: for every $\\varepsilon > 0$ there is a $\\delta > 0$ such that $|x - a| < \\delta$ implies $|f(x) - f(a)| < \\varepsilon$. In sequence form, which is often easier in contests: whenever $x_{n} \\to a$, we have $f(x_{n}) \\to f(a)$.\n\nPolynomials, $\\sin$, $\\cos$, $e^{x}$ and $\\ln x$ (for $x > 0$) are continuous. Sums, products, quotients (where the bottom is not $0$) and compositions of continuous functions are continuous. So almost every formula you write is continuous wherever it is defined.\n\nWhy the unit matters: on the Putnam, continuity is rarely the question itself. It is the hypothesis that makes an existence argument work. \"Prove there is a point where...\" almost always means \"find the right continuous function and apply the intermediate value theorem or the extreme value theorem\". This unit teaches you to spot and build those functions.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $f(x) = \\frac{x^{2} - 4}{x - 2}$ for $x \\ne 2$ and $f(2) = k$. Which $k$ makes $f$ continuous at $2$?",
+     "answer": "4",
+     "hint": "Factor the top.",
+     "explain": "For $x \\ne 2$, $f(x) = x + 2$, which tends to $4$ as $x \\to 2$. Continuity needs $f(2) = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Ways a function can fail to be continuous",
+   "body": "Seeing the failures makes the definition clearer. There are three main types.\n\nA removable discontinuity: the limit exists but differs from the value, or the value is missing. The example in Section 1 is of this kind; redefining one point repairs it.\n\nA jump: the left and right limits exist but differ. The sign function, equal to $-1$ for $x < 0$, $0$ at $0$ and $1$ for $x > 0$, jumps by $2$ at $0$. Take $x_{n} = \\frac{1}{n} \\to 0$: $f(x_{n}) = 1$ does not tend to $f(0) = 0$. The sequence test catches it.\n\nAn oscillating discontinuity: $f(x) = \\sin\\frac{1}{x}$ (with any value at $0$). Along $x_{n} = \\frac{1}{2\\pi n}$ the values are $0$; along $x_{n} = \\frac{1}{2\\pi n + \\pi/2}$ they are $1$. No single limit exists. In contrast, $x \\sin\\frac{1}{x}$ with value $0$ at $0$ is continuous, because $|x \\sin\\frac{1}{x}| \\le |x| \\to 0$. The squeeze theorem is your friend.\n\nThere are wilder examples. The Dirichlet function ($1$ on rationals, $0$ on irrationals) is discontinuous everywhere, since every interval contains both kinds of numbers. A cousin, $f(x) = x$ on rationals and $0$ on irrationals, is continuous only at $0$.\n\nPiecewise definitions are a frequent exam topic: to join $ax + 1$ (for $x \\le 1$) to $x^{2} + 3$ (for $x > 1$) continuously, the two formulas must agree at $x = 1$, so $a + 1 = 4$ and $a = 3$.\n\nHow to remember it: to prove continuity, bound $|f(x) - f(a)|$; to disprove it, find one sequence $x_{n} \\to a$ where $f(x_{n})$ misbehaves.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which function is continuous at $x = 0$ (each takes the value $0$ at $0$)?",
+     "choices": [
+      "$\\sin\\frac{1}{x}$",
+      "$x^{2}\\cos\\frac{1}{x}$",
+      "$\\frac{|x|}{x}$",
+      "$1$ on rationals, $0$ on irrationals"
+     ],
+     "answer": 1,
+     "explain": "$|x^{2}\\cos\\frac{1}{x}| \\le x^{2} \\to 0$, so by squeezing the limit is $0 = f(0)$. The others oscillate or jump."
+    },
+    {
+     "type": "check",
+     "q": "Find $a$ so that $f(x) = ax + 1$ for $x \\le 1$ and $f(x) = x^{2} + 3$ for $x > 1$ is continuous.",
+     "answer": "3",
+     "hint": "Make the two pieces agree at $x = 1$.",
+     "explain": "Left value $a + 1$, right limit $1 + 3 = 4$, so $a = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The intermediate value theorem",
+   "body": "The intermediate value theorem (IVT): if $f$ is continuous on $[a, b]$ and $y$ is any number between $f(a)$ and $f(b)$, then there is a $c$ in $[a, b]$ with $f(c) = y$.\n\nThe most used special case: if $f(a)$ and $f(b)$ have opposite signs, then $f$ has a zero between $a$ and $b$.\n\nWhy it is true: say $f(a) < 0 < f(b)$. Let $c$ be the supremum of the set of points $x$ in $[a, b]$ with $f(x) < 0$. If $f(c) < 0$, continuity keeps $f$ negative a little to the right of $c$, contradicting that $c$ is an upper bound. If $f(c) > 0$, continuity keeps $f$ positive on a small interval to the left of $c$, so a smaller upper bound exists, contradicting that $c$ is the least one. Hence $f(c) = 0$. Notice that completeness of the reals is essential: over the rationals, $x^{2} - 2$ goes from $-1$ to $2$ on $[1, 2]$ and never hits $0$.\n\nIllustration: $f(x) = x^{3} - x - 1$ has $f(1) = -1$ and $f(2) = 5$, so a root lies in $(1, 2)$.\n\nBisection turns the theorem into an algorithm. Test the midpoint, keep the half where the sign changes, and repeat. For $x^{3} - x - 1$: $f(1.5) = 0.875 > 0$, so the root is in $(1, 1.5)$; $f(1.25) \\approx -0.297 < 0$, so it is in $(1.25, 1.5)$; $f(1.375) \\approx 0.225 > 0$ gives $(1.25, 1.375)$; $f(1.3125) \\approx -0.052$ gives $(1.3125, 1.375)$. The true root is $1.3247\\ldots$. Each step halves the interval, so $n$ steps shrink $[1, 2]$ to length $2^{-n}$.\n\nA classical consequence: every polynomial of odd degree has a real root, because for large $|x|$ the leading term wins and the polynomial takes opposite signs at $x = -M$ and $x = M$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Locating a root of cos x = x",
+     "prompt": "Show that $\\cos x = x$ has a solution in $\\left[0, \\frac{\\pi}{2}\\right]$.",
+     "steps": [
+      "Move everything to one side: $g(x) = \\cos x - x$, which is continuous.",
+      "$g(0) = 1 > 0$.",
+      "$g\\left(\\frac{\\pi}{2}\\right) = 0 - \\frac{\\pi}{2} < 0$.",
+      "By the IVT, $g(c) = 0$ for some $c$ in between, so $\\cos c = c$. (Numerically $c \\approx 0.739$.)"
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Starting from $[1, 2]$, how many bisection steps are needed to make the interval shorter than $0.001$?",
+     "answer": "10",
+     "hint": "You need $2^{-n} < 0.001$.",
+     "explain": "$2^{9} = 512$ gives length $\\frac{1}{512} > 0.001$, and $2^{10} = 1{,}024$ gives $\\frac{1}{1024} < 0.001$. So $10$ steps."
+    }
+   ]
+  },
+  {
+   "heading": "4. IVT in disguise: fixed points, chords and antipodes",
+   "body": "The art is to choose the function. Three templates cover most problems.\n\nFixed points. If $f : [0, 1] \\to [0, 1]$ is continuous, then $f(c) = c$ for some $c$. Proof: $g(x) = f(x) - x$ has $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$, so $g$ has a zero. The key move is subtracting the thing you want to be equal.\n\nHorizontal chords. Suppose $f$ is continuous on $[0, 1]$ with $f(0) = f(1)$. Is there a horizontal chord of length $\\frac{1}{2}$, that is, an $x$ with $f(x + \\frac{1}{2}) = f(x)$? Let $g(x) = f(x + \\frac{1}{2}) - f(x)$ on $[0, \\frac{1}{2}]$. Then\n\n$$g(0) + g\\left(\\tfrac{1}{2}\\right) = f(1) - f(0) = 0,$$\n\nso $g(0)$ and $g(\\frac{1}{2})$ are opposite in sign (or one is $0$), and $g$ has a zero. The same trick with $g(x) = f(x + \\frac{1}{n}) - f(x)$ and the values $g(0), g(\\frac{1}{n}), \\dots, g(\\frac{n-1}{n})$, which add up to $0$, gives a chord of length $\\frac{1}{n}$ for every $n$. Surprisingly, lengths that are not of the form $\\frac{1}{n}$ (such as $\\frac{2}{5}$) can fail: this is the universal chord theorem of Paul Lévy.\n\nA real-life version: if you run $10$ km in exactly $50$ minutes, at some point you ran some $5$ km stretch in exactly $25$ minutes.\n\nAntipodal points. Temperature $T(\\theta)$ around a circle is continuous and $2\\pi$-periodic. With $g(\\theta) = T(\\theta) - T(\\theta + \\pi)$ we get $g(\\theta + \\pi) = -g(\\theta)$, so $g$ changes sign on $[0, \\pi]$, and some pair of opposite points has equal temperature.\n\nCommon slip: forgetting to check that the auxiliary function is defined and continuous on the whole interval you use.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$f$ is continuous on $[0, 2]$ and $f(0) = f(2)$. Which function should you study to show $f(x) = f(x + 1)$ for some $x$?",
+     "choices": [
+      "$f(x) - x$ on $[0, 2]$",
+      "$f(x + 1) - f(x)$ on $[0, 1]$",
+      "$f(x) f(x + 1)$ on $[0, 1]$",
+      "$f(2x)$ on $[0, 1]$"
+     ],
+     "answer": 1,
+     "explain": "$g(x) = f(x+1) - f(x)$ satisfies $g(0) + g(1) = f(2) - f(0) = 0$, so it has a zero on $[0, 1]$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The extreme value theorem",
+   "body": "The extreme value theorem (EVT): a continuous function on a closed bounded interval $[a, b]$ is bounded and attains a maximum and a minimum value.\n\nEach hypothesis matters. On the open interval $(0, 1)$, $f(x) = \\frac{1}{x}$ is continuous but unbounded, and $f(x) = x$ never reaches its supremum $1$. On $[0, \\infty)$, $f(x) = \\frac{x}{1 + x}$ approaches $1$ but never attains it. Without continuity, a jump can skip the top value.\n\nWhy it is true (sketch): if $f$ were unbounded, choose $x_{n}$ with $f(x_{n}) > n$. By Bolzano-Weierstrass, a subsequence converges to some $c$ in $[a, b]$, and continuity forces $f(x_{n_{k}}) \\to f(c)$, a finite number. Contradiction. A similar argument with $f(x_{n}) \\to \\sup f$ shows the supremum is reached.\n\nHow it is used in contests: existence of an extreme point is the first step of many proofs. For instance, to show a continuous $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(x) \\to 0$ as $x \\to \\pm\\infty$ and $f(0) = 1$ has a maximum, note that $f(x) < \\frac{1}{2}$ outside some interval $[-M, M]$. On $[-M, M]$ the EVT gives a maximum, which is at least $f(0) = 1$, so it beats all the values outside. This \"restrict to a compact interval\" step is standard.\n\nThe EVT also combines well with the IVT: a continuous function on $[a, b]$ takes every value between its minimum $m$ and maximum $M$, so its image is exactly the closed interval $[m, M]$. Example: a continuous $f$ on $[0, 1]$ with only rational values has image an interval containing no irrationals, so the image is a single point and $f$ is constant.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f(x) = x^{2} - 2x$ on $[0, 3]$. What is its maximum value?",
+     "answer": "3",
+     "hint": "Check the endpoints and the vertex at $x = 1$.",
+     "explain": "$f(0) = 0$, $f(1) = -1$, $f(3) = 9 - 6 = 3$. The maximum is $3$, at $x = 3$; the minimum is $-1$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Continuity in functional equations",
+   "body": "Functional equations over the reals can have bizarre solutions, but continuity tames them. The method: find $f$ on a dense set (like the rationals) using the equation, then extend by continuity, since two continuous functions that agree on a dense set agree everywhere.\n\nCauchy's equation $f(x + y) = f(x) + f(y)$. Put $x = y = 0$ to get $f(0) = 0$. Induction gives $f(nx) = n f(x)$ for positive integers $n$, and $y = -x$ gives $f(-x) = -f(x)$. With $c = f(1)$: $f(n) = cn$, then $n f\\left(\\frac{m}{n}\\right) = f(m) = cm$, so $f(q) = cq$ for every rational $q$. Finally any real $x$ is a limit of rationals $q_{k}$, so by continuity $f(x) = \\lim f(q_{k}) = \\lim c q_{k} = cx$.\n\n$$f(x + y) = f(x) + f(y) \\text{ and } f \\text{ continuous} \\implies f(x) = cx.$$\n\n(Without continuity, there are wild solutions built with a Hamel basis; their graphs are dense in the plane.)\n\nRepeated substitution is a second pattern. Suppose $f$ is continuous and $f(2x) = f(x)$ for all $x$. Then $f(x) = f\\left(\\frac{x}{2}\\right) = f\\left(\\frac{x}{4}\\right) = \\dots = f\\left(\\frac{x}{2^{n}}\\right) \\to f(0)$. So $f$ is constant. Similarly, $f(x) = f(x^{2})$ gives, for $x > 0$, $f(x) = f(x^{1/2^{n}}) \\to f(1)$, because $x^{1/2^{n}} \\to 1$; together with $f(-x) = f(x^{2}) = f(x)$ and continuity at $0$, $f$ is constant.\n\nRelated standard results: continuous solutions of $f(x + y) = f(x) f(y)$ are $0$ and $a^{x}$ with $a > 0$; of $f(xy) = f(x) + f(y)$ on $x > 0$ they are $c \\ln x$. Each reduces to Cauchy's equation by taking logarithms or exponentials.\n\nCommon slip: using continuity at the wrong point. In the $f(2x) = f(x)$ argument it is continuity at $0$ that does the work.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Continuous f with f(3x) = f(x)",
+     "prompt": "Find all continuous $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(3x) = f(x)$ for all $x$.",
+     "steps": [
+      "Replace $x$ by $\\frac{x}{3}$: $f(x) = f\\left(\\frac{x}{3}\\right)$.",
+      "Repeat: $f(x) = f\\left(\\frac{x}{3^{n}}\\right)$ for every $n$.",
+      "As $n \\to \\infty$, $\\frac{x}{3^{n}} \\to 0$, and continuity at $0$ gives $f(x) = f(0)$.",
+      "So only constant functions work, and every constant does."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Continuous injective functions are monotone",
+   "body": "A powerful structural fact: if $f$ is continuous and one-to-one on an interval, then $f$ is strictly monotone (strictly increasing or strictly decreasing).\n\nWhy: suppose not. Then there are three points $a < b < c$ where $f(b)$ is not between $f(a)$ and $f(c)$; say $f(b)$ is above both. Pick a value $y$ slightly below $f(b)$ but above both $f(a)$ and $f(c)$. By the IVT, $y$ is taken once in $(a, b)$ and once in $(b, c)$. Two different points with the same value contradicts injectivity.\n\nThis turns many functional problems into order arguments.\n\nExample: there is no continuous $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(f(x)) = -x$. Indeed, $f(a) = f(b)$ would give $-a = -b$, so $f$ is injective, hence strictly monotone. But then $f \\circ f$ is strictly increasing (increasing of increasing, or decreasing of decreasing), while $-x$ is decreasing. Contradiction.\n\nExample: if $f : [0, 1] \\to [0, 1]$ is continuous, $f(0) = 0$, $f(1) = 1$ and $f(f(x)) = x$, then $f(x) = x$. As before $f$ is injective, so monotone, and $f(0) < f(1)$ makes it increasing. If $f(x) > x$ for some $x$, applying the increasing $f$ gives $f(f(x)) > f(x) > x$, contradicting $f(f(x)) = x$. Similarly $f(x) < x$ is impossible.\n\nA related fact: a continuous function cannot take every value exactly twice, and a monotone function can only have jump discontinuities (at most countably many of them). Both appear as lemmas inside harder problems.\n\nHow to remember it: injective plus continuous means the graph never turns back.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "$f$ is continuous on $\\mathbb{R}$ and $f(f(x)) = x$ for all $x$. Which must be true?",
+     "choices": [
+      "$f(x) = x$ for all $x$",
+      "$f$ is strictly monotone",
+      "$f$ is strictly increasing",
+      "$f$ is a polynomial"
+     ],
+     "answer": 1,
+     "explain": "$f$ is injective (it has an inverse, itself), so it is strictly monotone. It need not be the identity: $f(x) = -x$ and $f(x) = 1 - x$ also work, and they are decreasing."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How continuity appears on the Putnam.\n\nA1/B1 level: an existence statement with an obvious auxiliary function. \"Show that the equation has a root in this interval\", \"show two points have equal values\". Write $g$, check two signs, cite the IVT. Time: 10 to 20 minutes. Lose no marks: state that $g$ is continuous on a closed interval.\n\nA2 to A4 level: the auxiliary function is hidden. Common ones are $g(x) = f(x) - x$ (fixed points), $g(x) = f(x + h) - f(x)$ (chords), $g(x) = f(x) - f(x + \\text{half period})$ (antipodes), $g(x) = \\frac{f(x)}{x}$ or $g(x) = e^{-x}f(x)$ (to compare growth), or summing $g$ over equally spaced points to force a sign change.\n\nA5/B5 level: structural results. Continuous plus injective gives monotone; continuous on a compact set gives max and min; continuous and agreeing on a dense set gives equality everywhere; the image of an interval is an interval. Problems combine several of these, often inside a functional equation.\n\nChecklist:\n1. Existence of a point? Look for a sign change (IVT) or an extreme value (EVT).\n2. Is the domain closed and bounded? If not, restrict to one first.\n3. Functional equation? Find $f$ on integers, rationals, then use continuity.\n4. Injective? Then monotone, and use order.\n\nWrite-up tip: a counterexample shows exactly why each hypothesis is needed, and graders like it when you note where you used each one.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$f(x) = x^{4} - 5x + 1$. Evaluate $f(0) + f(1) + f(2)$ (these signs show two positive roots).",
+     "answer": "5",
+     "hint": "Compute each: $f(0) = 1$, $f(1) = -3$, $f(2) = 7$.",
+     "explain": "$1 + (-3) + 7 = 5$. The sign pattern $+, -, +$ shows a root in $(0, 1)$ and another in $(1, 2)$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Applying the IVT to a function that is not continuous on the whole closed interval, such as $\\tan x$ across $\\frac{\\pi}{2}$.",
+  "Using the EVT on an open or unbounded interval, where a maximum may not exist.",
+  "Concluding that a function with no sign change has no root; the IVT only works in one direction.",
+  "Solving Cauchy's equation on the rationals and forgetting that continuity is what extends $f(x) = cx$ to all reals.",
+  "Assuming a continuous involution $f(f(x)) = x$ must be the identity; $f(x) = -x$ is a counterexample.",
+  "Forgetting that the IVT needs completeness: it fails for functions defined only on the rationals."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x^{3} - x - 1 = 0$ has a root between $1$ and $2$.",
+   "solution": "The polynomial $f(x) = x^{3} - x - 1$ is continuous. $f(1) = -1 < 0$ and $f(2) = 8 - 2 - 1 = 5 > 0$. By the IVT there is $c$ in $(1, 2)$ with $f(c) = 0$.",
+   "steps": [
+    "Polynomials are continuous everywhere.",
+    "$f(1) = -1$.",
+    "$f(2) = 5$.",
+    "Opposite signs, so the IVT gives a root in $(1, 2)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $e^{x} = 3 - x$ has a solution in $(0, 1)$.",
+   "solution": "Let $g(x) = e^{x} + x - 3$, continuous. $g(0) = 1 - 3 = -2 < 0$ and $g(1) = e - 2 \\approx 0.718 > 0$. By the IVT, $g(c) = 0$ for some $c$ in $(0, 1)$, which means $e^{c} = 3 - c$.",
+   "steps": [
+    "Rewrite as one function equal to $0$: $g(x) = e^{x} + x - 3$.",
+    "$g(0) = -2$.",
+    "$g(1) = e - 2 > 0$.",
+    "Apply the IVT."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use three bisection steps on $[1, 2]$ to locate the root of $x^{3} - x - 1$ in an interval of length $\\frac{1}{8}$.",
+   "solution": "$f(1.5) = 0.875 > 0$, so the root is in $(1, 1.5)$. $f(1.25) = -0.296875 < 0$, so it is in $(1.25, 1.5)$. $f(1.375) \\approx 0.2246 > 0$, so it is in $(1.25, 1.375)$, an interval of length $\\frac{1}{8}$. The true root is about $1.3247$.",
+   "steps": [
+    "Midpoint $1.5$: positive, keep left half.",
+    "Midpoint $1.25$: negative, keep right half.",
+    "Midpoint $1.375$: positive, keep left half.",
+    "Answer $(1.25, 1.375)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$f$ is continuous on $[0, 1]$ with $f(0) = f(1)$. Prove that $f(x) = f\\left(x + \\frac{1}{2}\\right)$ for some $x$ in $\\left[0, \\frac{1}{2}\\right]$.",
+   "solution": "Let $g(x) = f\\left(x + \\frac{1}{2}\\right) - f(x)$, continuous on $\\left[0, \\frac{1}{2}\\right]$. Then $g(0) + g\\left(\\frac{1}{2}\\right) = f\\left(\\frac{1}{2}\\right) - f(0) + f(1) - f\\left(\\frac{1}{2}\\right) = 0$. If $g(0) = 0$ we are done; otherwise $g(0)$ and $g\\left(\\frac{1}{2}\\right)$ have opposite signs and the IVT gives a zero.",
+   "steps": [
+    "Define the difference function $g$.",
+    "Add $g$ at the two endpoints: the sum telescopes to $0$.",
+    "So the two values have opposite signs or one is zero.",
+    "IVT finishes."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that every polynomial of odd degree has a real root.",
+   "solution": "Divide by the leading coefficient so $p(x) = x^{n} + a_{n-1}x^{n-1} + \\dots + a_{0}$ with $n$ odd. For $|x| \\ge M = 1 + |a_{n-1}| + \\dots + |a_{0}|$, the lower terms are smaller than $|x|^{n}$ in total, so $p(x)$ has the sign of $x^{n}$, which is the sign of $x$. Thus $p(-M) < 0 < p(M)$, and the IVT gives a root.",
+   "steps": [
+    "Make the polynomial monic.",
+    "For large $|x|$ the leading term dominates.",
+    "Since $n$ is odd, $x^{n}$ is negative for negative $x$ and positive for positive $x$.",
+    "Sign change, then IVT."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every continuous $f : [0, 1] \\to [0, 1]$ has a fixed point.",
+   "solution": "Let $g(x) = f(x) - x$. Since $0 \\le f \\le 1$, $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$. If either is $0$ we have a fixed point; otherwise the IVT gives $c$ with $g(c) = 0$, so $f(c) = c$.",
+   "steps": [
+    "Subtract what you want equal: $g(x) = f(x) - x$.",
+    "$g(0) \\ge 0$ because $f(0) \\ge 0$.",
+    "$g(1) \\le 0$ because $f(1) \\le 1$.",
+    "IVT gives $f(c) = c$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A runner covers $10$ km in exactly $50$ minutes, not necessarily at constant speed. Prove that some $5$ km stretch took exactly $25$ minutes.",
+   "solution": "Let $t(s)$ be the time when the runner has covered $s$ km; it is continuous and increasing, $t(0) = 0$, $t(10) = 50$. Put $g(s) = t(s + 5) - t(s) - 25$ on $[0, 5]$. Then $g(0) + g(5) = t(10) - t(0) - 50 = 0$, so $g$ has a zero $s_{0}$: the stretch from $s_{0}$ to $s_{0} + 5$ took $25$ minutes.",
+   "steps": [
+    "Model time as a continuous function of distance.",
+    "Compare each 5 km stretch with 25 minutes: $g(s) = t(s+5) - t(s) - 25$.",
+    "$g(0) + g(5) = 0$.",
+    "IVT gives the stretch."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that a continuous injective $f$ on an interval is strictly monotone.",
+   "solution": "Suppose not. Then there are $a < b < c$ with $f(b)$ not between $f(a)$ and $f(c)$; by symmetry say $f(b) > \\max(f(a), f(c))$. Choose $y$ with $\\max(f(a), f(c)) < y < f(b)$. The IVT on $[a, b]$ and on $[b, c]$ gives points $u$ in $(a, b)$ and $v$ in $(b, c)$ with $f(u) = f(v) = y$, contradicting injectivity.",
+   "steps": [
+    "Non-monotone means some middle value is a peak or a valley.",
+    "Take a level $y$ just below the peak.",
+    "IVT gives one crossing on each side.",
+    "Two crossings contradict injectivity."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all continuous $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(x + y) = f(x) + f(y)$.",
+   "solution": "Setting $x = y = 0$ gives $f(0) = 0$; induction gives $f(nx) = nf(x)$; $y = -x$ gives oddness. With $c = f(1)$, $f(m/n) = cm/n$ for all rationals. Every real $x$ is a limit of rationals $q_{k}$, and continuity gives $f(x) = \\lim c q_{k} = cx$. Conversely every $f(x) = cx$ works.",
+   "steps": [
+    "$f(0) = 0$ and $f(-x) = -f(x)$.",
+    "$f(n) = cn$ on integers.",
+    "$f(q) = cq$ on rationals.",
+    "Continuity extends to all reals: $f(x) = cx$.",
+    "Check that these work."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$f$ is continuous on $[0, 1]$ with $f(0) = f(1)$, and $n$ is a positive integer. Prove $f\\left(x + \\frac{1}{n}\\right) = f(x)$ for some $x$.",
+   "solution": "Let $g(x) = f\\left(x + \\frac{1}{n}\\right) - f(x)$ on $\\left[0, 1 - \\frac{1}{n}\\right]$. The values $g(0), g\\left(\\frac{1}{n}\\right), \\dots, g\\left(\\frac{n-1}{n}\\right)$ telescope: their sum is $f(1) - f(0) = 0$. So they cannot all be positive or all negative; either one is $0$ or two of them have opposite signs, and the IVT between those two points gives a zero of $g$.",
+   "steps": [
+    "Define the shift difference $g$.",
+    "Sample $g$ at the $n$ equally spaced points.",
+    "The samples sum to $0$.",
+    "Some sign change (or zero) exists; apply the IVT."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no continuous $f : \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(f(x)) = -x$ for all $x$.",
+   "solution": "If $f(a) = f(b)$ then $-a = f(f(a)) = f(f(b)) = -b$, so $f$ is injective and hence strictly monotone. Whether $f$ is increasing or decreasing, $f \\circ f$ is strictly increasing. But $x \\mapsto -x$ is strictly decreasing. Contradiction.",
+   "steps": [
+    "Show $f$ is injective.",
+    "Continuous and injective implies strictly monotone.",
+    "A monotone function composed with itself is increasing.",
+    "$-x$ is decreasing: contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{5} + x - 1 = 0$ has exactly one real root.",
+   "a": "$f(0) = -1 < 0$ and $f(1) = 1 > 0$, so a root exists in $(0, 1)$ by the IVT. Since $x^{5}$ and $x$ are both strictly increasing, $f$ is strictly increasing and has at most one root. (The root is about $0.755$.)",
+   "hint": "Existence by IVT, uniqueness by monotonicity."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $\\tan x = x$ has a solution in $\\left(\\pi, \\frac{3\\pi}{2}\\right)$.",
+   "a": "$h(x) = \\tan x - x$ is continuous on $\\left[\\pi, \\frac{3\\pi}{2}\\right)$. $h(\\pi) = -\\pi < 0$, and $h(x) \\to +\\infty$ as $x \\to \\frac{3\\pi}{2}$ from the left, so $h(b) > 0$ for some $b$ close to $\\frac{3\\pi}{2}$. The IVT on $[\\pi, b]$ gives a root."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $x^{4} - 5x + 1$ has at least two positive roots.",
+   "a": "$f(0) = 1$, $f(1) = -3$, $f(2) = 7$. Sign changes on $(0, 1)$ and $(1, 2)$ give two roots by the IVT.",
+   "hint": "Try $x = 0, 1, 2$."
+  },
+  {
+   "level": "Core",
+   "q": "$f$ is continuous on $[0, 2]$ with $f(0) = f(2)$. Show $f(x) = f(x + 1)$ for some $x$ in $[0, 1]$.",
+   "a": "$g(x) = f(x+1) - f(x)$ on $[0, 1]$ has $g(0) + g(1) = f(2) - f(0) = 0$, so it has a zero by the IVT."
+  },
+  {
+   "level": "Core",
+   "q": "Find all continuous $f : \\mathbb{R} \\to \\mathbb{R}$ with $f(2x) = f(x)$.",
+   "a": "$f(x) = f\\left(\\frac{x}{2^{n}}\\right) \\to f(0)$ by continuity at $0$, so $f$ is constant. Every constant works.",
+   "hint": "Iterate towards $0$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that at every moment two antipodal points on a circle have equal temperature, assuming temperature is continuous.",
+   "a": "Let $g(\\theta) = T(\\theta) - T(\\theta + \\pi)$. Then $g(\\theta + \\pi) = T(\\theta + \\pi) - T(\\theta) = -g(\\theta)$. So $g(0)$ and $g(\\pi)$ are negatives of each other, and the IVT on $[0, \\pi]$ gives a zero.",
+   "hint": "Compare $g(0)$ and $g(\\pi)$."
+  },
+  {
+   "level": "Core",
+   "q": "A continuous $f$ on $[0, 1]$ takes only rational values. Prove that $f$ is constant.",
+   "a": "If $f(a) \\ne f(b)$, the IVT says $f$ takes every value between them, including an irrational one. Contradiction. So $f$ is constant."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f : [0, 1] \\to [0, 1]$ is continuous with $f(0) = 0$, $f(1) = 1$ and $f(f(x)) = x$. Prove $f(x) = x$.",
+   "a": "$f$ is injective, hence strictly monotone, and increasing since $f(0) < f(1)$. If $f(x) > x$, then $x = f(f(x)) > f(x) > x$, impossible; if $f(x) < x$, then $x = f(f(x)) < f(x) < x$, impossible. So $f(x) = x$.",
+   "hint": "Show $f$ is increasing first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $f$ be continuous on $\\mathbb{R}$ with $\\lim_{x \\to \\pm\\infty} f(x) = 0$ and $f(0) = 1$. Prove that $f$ attains a maximum value.",
+   "a": "Choose $M$ with $|f(x)| < \\frac{1}{2}$ for $|x| > M$. On $[-M, M]$ the EVT gives a maximum value $m$, and $m \\ge f(0) = 1$. Every value outside is below $\\frac{1}{2} < m$. So $m$ is the maximum over all of $\\mathbb{R}$.",
+   "hint": "Restrict to a closed bounded interval."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all continuous $f : (0, \\infty) \\to \\mathbb{R}$ with $f(xy) = f(x) + f(y)$.",
+   "a": "Let $h(t) = f(e^{t})$. Then $h(s + t) = f(e^{s}e^{t}) = h(s) + h(t)$, and $h$ is continuous, so $h(t) = ct$. Hence $f(x) = c \\ln x$, and these all work.",
+   "hint": "Substitute $x = e^{t}$ to reach Cauchy's equation."
+  },
+  {
+   "level": "Advanced",
+   "q": "$f$ is continuous on $[0, 1]$ with $f(0) = 1$ and $f(1) = 0$. Show that $f(x) = x^{2}$ for some $x$ in $[0, 1]$.",
+   "a": "$g(x) = f(x) - x^{2}$ is continuous with $g(0) = 1 > 0$ and $g(1) = -1 < 0$, so the IVT gives a zero, where $f(x) = x^{2}$.",
+   "hint": "Subtract $x^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that there is no continuous $f : \\mathbb{R} \\to \\mathbb{R}$ such that $f(x)$ is rational exactly when $x$ is irrational.",
+   "a": "The image of $\\mathbb{R}$ is an interval (IVT). It is contained in $f(\\mathbb{Q}) \\cup \\mathbb{Q}$, which is countable, and a countable interval is a single point. So $f$ is a constant $c$. If $c$ is rational, then $f(1) = c$ is rational although $1$ is rational, a contradiction; if $c$ is irrational, then $f(\\sqrt{2}) = c$ is irrational although $\\sqrt{2}$ is irrational, again a contradiction.",
+   "hint": "How big can the image be?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f : [0, 1] \\to \\mathbb{R}$ be continuous with $f(0) = f(1)$. Show that $f\\left(x + \\frac{1}{3}\\right) = f(x)$ for some $x$ in $\\left[0, \\frac{2}{3}\\right]$.",
+   "a": "Let $g(x) = f\\left(x + \\frac{1}{3}\\right) - f(x)$. Then $g(0) + g\\left(\\frac{1}{3}\\right) + g\\left(\\frac{2}{3}\\right) = f(1) - f(0) = 0$. Not all three can have the same strict sign, so either one sample is $0$ or two samples have opposite signs, and the IVT between those two points gives the zero.",
+   "hint": "Sample at $0, \\frac{1}{3}, \\frac{2}{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that a continuous $f : [0, 1] \\to \\mathbb{R}$ cannot take every value in its image exactly twice.",
+   "a": "Suppose it does. $f$ is not constant, so its maximum $M$ (EVT) and minimum $m$ differ. $M$ is taken at exactly two points $a < b$; pick $c$ in $(a, b)$, so $f(c) < M$. Case 1: $a, b$ both interior. Take $y$ with $\\max(f(0), f(c), f(1)) < y < M$; the IVT on $[0, a]$, $[a, c]$, $[c, b]$, $[b, 1]$ gives four preimages of $y$. Case 2: exactly one of them is an endpoint, say $b = 1$. Take $y$ above $f(0)$ and $f(c)$ but below $M$: preimages in $(0, a)$, $(a, c)$, $(c, 1)$, three of them. Case 3: $a = 0$, $b = 1$. Then both points where $m$ is taken are interior, and Case 1 applied to the minimum gives four preimages. Every case contradicts exactly two.",
+   "hint": "Look at values just below the maximum."
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+{
+ "unit": "MPU06",
+ "title": "Number theory I",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Run the Euclidean algorithm and find integers $x, y$ with $ax + by = \\gcd(a, b)$",
+  "Prove and use $\\gcd(a^{m} - 1, a^{n} - 1) = a^{\\gcd(m, n)} - 1$",
+  "Compute $\\tau(n)$, $\\sigma(n)$, $\\varphi(n)$ from a factorisation and $v_{p}(n!)$ with Legendre's formula",
+  "Solve linear congruences $ax \\equiv b \\pmod{m}$ and compute large powers modulo $m$",
+  "Use $a^{p-1} \\equiv 1 \\pmod{p}$, $a^{\\varphi(m)} \\equiv 1 \\pmod{m}$ and $(p - 1)! \\equiv -1 \\pmod{p}$",
+  "Combine congruences with the Chinese remainder theorem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: prime numbers, divisibility, remainders, and comfort with algebra and proofs by induction or contradiction from the earlier Putnam units. Notation: $a \\mid b$ means $a$ divides $b$; $\\gcd(a, b)$ is the greatest common divisor; $a \\equiv b \\pmod{m}$ means $m \\mid a - b$.\n\nNumber theory appears on nearly every Putnam, often as an early problem that rewards clean modular arithmetic, and sometimes as a hard problem that combines it with algebra or combinatorics. This unit builds the core; Number theory II adds orders, quadratic residues, valuations and Diophantine equations.\n\nQuick recap. Division with remainder: for integers $a$ and $m > 0$ there are unique $q, r$ with $a = qm + r$ and $0 \\le r < m$. Every integer greater than $1$ is a product of primes. If a prime divides a product, it divides one of the factors.\n\nIllustration: $100 = 7 \\cdot 14 + 2$, so $100 \\equiv 2 \\pmod{7}$. And $2^{10} = 1024 = 11 \\cdot 93 + 1$, so $2^{10} \\equiv 1 \\pmod{11}$; we will see this is no accident (Fermat's little theorem).\n\nHow the unit runs: gcd and Bezout (section 2), unique factorisation and its counting formulas (section 3), congruences (section 4), the theorems of Fermat, Euler and Wilson (section 5), the Chinese remainder theorem (section 6), floor functions (section 7), and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $100$ is divided by $7$?",
+     "answer": "2",
+     "hint": "$7 \\cdot 14 = 98$.",
+     "explain": "$100 = 7 \\cdot 14 + 2$, so the remainder is $2$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Divisibility, the Euclidean algorithm and Bezout",
+   "body": "The key observation behind the Euclidean algorithm is that $\\gcd(a, b) = \\gcd(b, a - qb)$ for any integer $q$, because any common divisor of $a$ and $b$ divides $a - qb$, and conversely. Replacing $a$ by its remainder mod $b$ shrinks the numbers fast.\n\nIllustration: $\\gcd(252, 198)$. We have $252 = 1 \\cdot 198 + 54$, $198 = 3 \\cdot 54 + 36$, $54 = 1 \\cdot 36 + 18$, $36 = 2 \\cdot 18$. So the gcd is $18$.\n\nRunning the steps backwards gives Bezout's identity: there are integers $x, y$ with\n\n$$ax + by = \\gcd(a, b).$$\n\nHere $18 = 54 - 36 = 54 - (198 - 3 \\cdot 54) = 4 \\cdot 54 - 198 = 4(252 - 198) - 198 = 4 \\cdot 252 - 5 \\cdot 198$. Bezout's identity has a crucial consequence: if $\\gcd(a, b) = 1$ and $a \\mid bc$, then $a \\mid c$ (multiply $ax + by = 1$ by $c$).\n\nA Putnam favourite is the gcd of numbers of the form $a^{n} - 1$:\n\n$$\\gcd(a^{m} - 1, a^{n} - 1) = a^{\\gcd(m, n)} - 1.$$\n\nWhy: if $m = qn + r$ then $a^{m} - 1 = a^{r}(a^{qn} - 1) + (a^{r} - 1)$, and $a^{n} - 1$ divides $a^{qn} - 1$. So $\\gcd(a^{m} - 1, a^{n} - 1) = \\gcd(a^{n} - 1, a^{r} - 1)$: the exponents follow the Euclidean algorithm. For example $\\gcd(2^{12} - 1, 2^{18} - 1) = 2^{6} - 1 = 63$. Fibonacci numbers obey the same law, $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$.\n\nCommon slip: Bezout's coefficients are not unique. From one solution $(x, y)$ all others are $\\left(x + \\frac{b}{g}t, y - \\frac{a}{g}t\\right)$ with $g = \\gcd(a, b)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\gcd(2^{12} - 1, 2^{18} - 1)$.",
+     "answer": "63",
+     "hint": "Use $a^{\\gcd(m, n)} - 1$.",
+     "explain": "$\\gcd(12, 18) = 6$, so the gcd is $2^{6} - 1 = 63$. Check: $4095 = 63 \\cdot 65$ and $262143 = 63 \\cdot 4161$."
+    },
+    {
+     "type": "reveal",
+     "title": "A Euclidean gcd with a parameter",
+     "prompt": "Show that $\\gcd(n^{2} + 1, (n + 1)^{2} + 1)$ always divides $5$.",
+     "steps": [
+      "Let $d$ divide both $n^{2} + 1$ and $n^{2} + 2n + 2$. Then $d$ divides the difference $2n + 1$.",
+      "So $d$ divides $4(n^{2} + 1) - (2n + 1)(2n - 1) = 4n^{2} + 4 - 4n^{2} + 1 = 5$.",
+      "Hence $d \\mid 5$.",
+      "The value $5$ occurs: $n = 2$ gives $5$ and $10$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Primes and unique factorisation",
+   "body": "Every integer $n > 1$ can be written as $n = p_{1}^{a_{1}}p_{2}^{a_{2}}\\cdots p_{k}^{a_{k}}$ with distinct primes, and this is unique apart from order. Uniqueness comes from the prime property: if $p \\mid ab$ then $p \\mid a$ or $p \\mid b$, which follows from Bezout.\n\nFactorisation makes divisors easy to count. A divisor of $n$ chooses each exponent from $0$ to $a_{i}$, so\n\n$$\\tau(n) = (a_{1} + 1)\\cdots(a_{k} + 1), \\qquad \\sigma(n) = \\prod_{i} \\frac{p_{i}^{a_{i}+1} - 1}{p_{i} - 1},$$\n\nwhere $\\tau$ counts the divisors and $\\sigma$ adds them. For $360 = 2^{3} \\cdot 3^{2} \\cdot 5$: $\\tau = 4 \\cdot 3 \\cdot 2 = 24$ and $\\sigma = 15 \\cdot 13 \\cdot 6 = 1170$.\n\nPrime powers in factorials. The exponent of $p$ in $n!$ is Legendre's formula\n\n$$v_{p}(n!) = \\left\\lfloor\\frac{n}{p}\\right\\rfloor + \\left\\lfloor\\frac{n}{p^{2}}\\right\\rfloor + \\left\\lfloor\\frac{n}{p^{3}}\\right\\rfloor + \\cdots$$\n\nbecause $\\left\\lfloor\\frac{n}{p}\\right\\rfloor$ numbers up to $n$ are multiples of $p$, $\\left\\lfloor\\frac{n}{p^{2}}\\right\\rfloor$ of those contribute a second factor, and so on. So $v_{5}(100!) = 20 + 4 = 24$, and $100!$ ends in $24$ zeros (there are plenty of factors $2$).\n\nInfinitely many primes. If $p_{1}, \\dots, p_{k}$ were all the primes, then $p_{1}\\cdots p_{k} + 1$ would have a prime factor different from all of them. Variants of this argument show there are infinitely many primes $\\equiv 3 \\pmod{4}$: use $4p_{1}\\cdots p_{k} - 1$, which must have a prime factor $\\equiv 3 \\pmod{4}$.\n\nCommon slip: in Legendre's formula, forgetting the higher powers. $25$ contributes two factors of $5$, so $v_{5}(25!) = 5 + 1 = 6$, not $5$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many zeros does $100!$ end with?",
+     "answer": "24",
+     "hint": "Count factors of $5$ with Legendre's formula.",
+     "explain": "$\\left\\lfloor\\frac{100}{5}\\right\\rfloor + \\left\\lfloor\\frac{100}{25}\\right\\rfloor = 20 + 4 = 24$, and factors of $2$ are more plentiful."
+    },
+    {
+     "type": "mcq",
+     "q": "How many positive divisors does $720 = 2^{4} \\cdot 3^{2} \\cdot 5$ have?",
+     "choices": [
+      "$7$",
+      "$24$",
+      "$30$",
+      "$40$"
+     ],
+     "answer": 2,
+     "explain": "$\\tau = (4 + 1)(2 + 1)(1 + 1) = 30$. The choice $7$ adds the exponents, a common slip."
+    }
+   ]
+  },
+  {
+   "heading": "4. Congruences",
+   "body": "Congruences let you work with remainders as if they were numbers. If $a \\equiv b$ and $c \\equiv d \\pmod{m}$, then $a + c \\equiv b + d$, $a - c \\equiv b - d$ and $ac \\equiv bd \\pmod{m}$. So you can reduce at every step of a calculation.\n\nIllustration: last two digits of $7^{2026}$. Since $7^{2} = 49$ and $7^{4} = 2401 \\equiv 1 \\pmod{100}$, and $2026 = 4 \\cdot 506 + 2$, we get $7^{2026} \\equiv 7^{2} = 49 \\pmod{100}$.\n\nDivision is the delicate operation. You may cancel a factor $c$ from $ac \\equiv bc \\pmod{m}$ only when $\\gcd(c, m) = 1$. An inverse of $a$ mod $m$ is a number $a^{-1}$ with $a \\cdot a^{-1} \\equiv 1$; it exists exactly when $\\gcd(a, m) = 1$, and Bezout finds it. For example $7 \\cdot 15 = 105 \\equiv 1 \\pmod{26}$, so $7^{-1} \\equiv 15 \\pmod{26}$.\n\nLinear congruences. The congruence $ax \\equiv b \\pmod{m}$ has a solution iff $g = \\gcd(a, m)$ divides $b$, and then it has exactly $g$ solutions mod $m$. To solve $14x \\equiv 6 \\pmod{22}$: $g = 2$ divides $6$; divide through to get $7x \\equiv 3 \\pmod{11}$; since $7 \\cdot 8 = 56 \\equiv 1$, $x \\equiv 24 \\equiv 2 \\pmod{11}$. So $x \\equiv 2$ or $13 \\pmod{22}$.\n\nDigit tests come from congruences: $10 \\equiv 1 \\pmod{9}$ gives the digit-sum test for $9$, and $10 \\equiv -1 \\pmod{11}$ gives the alternating-sum test for $11$.\n\nCommon slip: cancelling a common factor without dividing the modulus. From $14x \\equiv 6 \\pmod{22}$ you may not conclude $7x \\equiv 3 \\pmod{22}$; the correct step is $7x \\equiv 3 \\pmod{11}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the inverse of $7$ modulo $26$, as a number from $0$ to $25$.",
+     "answer": "15",
+     "hint": "Try multiples of $26$ plus $1$: $27, 53, 79, 105$.",
+     "explain": "$105 = 7 \\cdot 15$ and $105 = 4 \\cdot 26 + 1$, so $7 \\cdot 15 \\equiv 1$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many solutions modulo $22$ does $14x \\equiv 6 \\pmod{22}$ have?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$2$",
+      "$14$"
+     ],
+     "answer": 2,
+     "explain": "$\\gcd(14, 22) = 2$ divides $6$, so there are exactly $2$ solutions: $x \\equiv 2$ and $x \\equiv 13$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Fermat, Euler and Wilson",
+   "body": "Fermat's little theorem. If $p$ is prime and $p \\nmid a$, then\n\n$$a^{p-1} \\equiv 1 \\pmod{p}.$$\n\nWhy: the numbers $a, 2a, \\dots, (p - 1)a$ are distinct and nonzero mod $p$ (if $ia \\equiv ja$ then $p \\mid (i - j)a$, so $i = j$). So they are $1, 2, \\dots, p - 1$ in some order. Multiplying all of them, $a^{p-1}(p - 1)! \\equiv (p - 1)!$, and we may cancel $(p - 1)!$.\n\nIllustration: $3^{100} \\bmod 7$. Since $3^{6} \\equiv 1$ and $100 = 6 \\cdot 16 + 4$, $3^{100} \\equiv 3^{4} = 81 \\equiv 4$.\n\nEuler's theorem generalises this to any modulus: if $\\gcd(a, m) = 1$ then $a^{\\varphi(m)} \\equiv 1 \\pmod{m}$, where $\\varphi(m)$ counts the numbers from $1$ to $m$ coprime to $m$. The same proof works using only the residues coprime to $m$. From the factorisation,\n\n$$\\varphi(n) = n\\prod_{p \\mid n}\\left(1 - \\frac{1}{p}\\right),$$\n\nso $\\varphi(360) = 360 \\cdot \\frac{1}{2} \\cdot \\frac{2}{3} \\cdot \\frac{4}{5} = 96$.\n\nWilson's theorem: $p$ is prime iff $(p - 1)! \\equiv -1 \\pmod{p}$. In $(p - 1)!$, each number pairs with its inverse; only $1$ and $p - 1$ are their own inverses (since $x^{2} \\equiv 1$ means $p \\mid (x - 1)(x + 1)$), so the product is $1 \\cdot (p - 1) \\equiv -1$. For example $10! = 3628800 \\equiv 10 \\equiv -1 \\pmod{11}$.\n\nA classic use: $n^{13} - n$ is divisible by $2730 = 2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 13$ for every $n$, because for each of these primes $p$, $p - 1$ divides $12$, so $n^{13} \\equiv n \\pmod{p}$ by Fermat.\n\nCommon slip: Fermat needs $p \\nmid a$ in the form $a^{p-1} \\equiv 1$. The form $a^{p} \\equiv a$ holds for every $a$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $3^{100} \\bmod 7$.",
+     "answer": "4",
+     "hint": "$3^{6} \\equiv 1 \\pmod{7}$.",
+     "explain": "$100 = 96 + 4$, so $3^{100} \\equiv 3^{4} = 81 = 77 + 4 \\equiv 4$."
+    },
+    {
+     "type": "reveal",
+     "title": "Fermat's 641",
+     "prompt": "Show that $641$ divides $2^{32} + 1$ without dividing.",
+     "steps": [
+      "Notice $641 = 5 \\cdot 2^{7} + 1$ and $641 = 5^{4} + 2^{4}$.",
+      "From the first: $5 \\cdot 2^{7} \\equiv -1$, so $5^{4} \\cdot 2^{28} \\equiv 1 \\pmod{641}$.",
+      "From the second: $2^{4} \\equiv -5^{4} \\pmod{641}$.",
+      "So $2^{32} = 2^{4} \\cdot 2^{28} \\equiv -5^{4} \\cdot 2^{28} \\equiv -1$, that is $641 \\mid 2^{32} + 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The Chinese remainder theorem",
+   "body": "If $m_{1}, \\dots, m_{k}$ are pairwise coprime, then the system $x \\equiv a_{i} \\pmod{m_{i}}$ has exactly one solution modulo $M = m_{1}\\cdots m_{k}$. In other words, knowing a number mod each $m_{i}$ is the same as knowing it mod $M$.\n\nWhy: the map from residues mod $M$ to tuples of residues is one-to-one, because if $x$ and $y$ agree mod every $m_{i}$, then each $m_{i}$ divides $x - y$, and being coprime, so does their product. Both sets have $M$ elements, so the map is also onto.\n\nHow to solve in practice: build the solution one congruence at a time. Illustration: $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$. Numbers $\\equiv 2 \\pmod{3}$ and $\\equiv 2 \\pmod{7}$ are $\\equiv 2 \\pmod{21}$: $2, 23, 44, \\dots$. The first that is $3 \\bmod 5$ is $23$. So $x \\equiv 23 \\pmod{105}$.\n\nThe CRT also explains why $\\varphi$ is multiplicative: for coprime $m, n$, a number is coprime to $mn$ exactly when its residues are coprime to $m$ and to $n$, so $\\varphi(mn) = \\varphi(m)\\varphi(n)$.\n\nIt is the standard tool for splitting a problem mod a composite number into problems mod prime powers. For example, to find $x^{2} \\equiv 1 \\pmod{15}$, solve mod $3$ ($x \\equiv \\pm 1$) and mod $5$ ($x \\equiv \\pm 1$) and combine: four solutions $1, 4, 11, 14$.\n\nIt also builds numbers with prescribed properties, such as $k$ consecutive integers each divisible by a square greater than $1$: choose distinct primes $p_{1}, \\dots, p_{k}$ and solve $x \\equiv -i \\pmod{p_{i}^{2}}$.\n\nCommon slip: the moduli must be pairwise coprime. The system $x \\equiv 1 \\pmod{4}$, $x \\equiv 2 \\pmod{6}$ has no solution, because the first says $x$ is odd and the second says it is even.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the smallest positive $x$ with $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$.",
+     "answer": "23",
+     "hint": "First combine the mod $3$ and mod $7$ conditions.",
+     "explain": "$x \\equiv 2 \\pmod{21}$ gives $2, 23, \\dots$, and $23 \\equiv 3 \\pmod{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Floors and counting",
+   "body": "The floor $\\lfloor x \\rfloor$ is the largest integer not exceeding $x$. Floors turn up whenever we count multiples: the number of multiples of $d$ in $1, \\dots, n$ is $\\left\\lfloor\\frac{n}{d}\\right\\rfloor$.\n\nDouble counting with floors. Count pairs $(d, k)$ with $dk \\le n$ in two ways. For each $d$ there are $\\left\\lfloor\\frac{n}{d}\\right\\rfloor$ values of $k$. For each number $m \\le n$ the pairs with $dk = m$ number $\\tau(m)$. So\n\n$$\\sum_{d=1}^{n}\\left\\lfloor\\frac{n}{d}\\right\\rfloor = \\sum_{m=1}^{n}\\tau(m).$$\n\nFor $n = 10$ both sides equal $27$. This shows the average number of divisors of numbers up to $n$ is about $\\ln n$.\n\nUseful identities. For real $x$ and integer $n$, $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$. Hermite's identity says $\\lfloor x \\rfloor + \\left\\lfloor x + \\frac{1}{2}\\right\\rfloor = \\lfloor 2x \\rfloor$, and more generally $\\sum_{k=0}^{n-1}\\left\\lfloor x + \\frac{k}{n}\\right\\rfloor = \\lfloor nx \\rfloor$. To prove such identities, check that both sides jump by the same amounts at the same places, or write $x = \\lfloor x \\rfloor + \\{x\\}$ and split into cases by the fractional part $\\{x\\}$.\n\nCounting coprime numbers by inclusion-exclusion gives the formula for $\\varphi$: among $1, \\dots, 1000$, there are $500$ multiples of $2$, $200$ of $5$ and $100$ of $10$, so $1000 - 500 - 200 + 100 = 400$ are coprime to $1000$, matching $\\varphi(1000) = 1000 \\cdot \\frac{1}{2} \\cdot \\frac{4}{5} = 400$.\n\nA lattice-point view: for coprime $p, q$, $\\sum_{k=1}^{q-1}\\left\\lfloor\\frac{kp}{q}\\right\\rfloor = \\frac{(p - 1)(q - 1)}{2}$, because the sum counts lattice points under a diagonal of a $q$ by $p$ rectangle, and by symmetry half of the interior points lie below it.\n\nCommon slip: $\\lfloor -x \\rfloor = -\\lfloor x \\rfloor$ is false for non-integers: $\\lfloor -2.5 \\rfloor = -3$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\lfloor -2.5 \\rfloor$?",
+     "choices": [
+      "$-2$",
+      "$-3$",
+      "$2$",
+      "$-2.5$"
+     ],
+     "answer": 1,
+     "explain": "The floor is the largest integer not exceeding $-2.5$, which is $-3$."
+    },
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{d=1}^{10}\\left\\lfloor\\frac{10}{d}\\right\\rfloor$.",
+     "answer": "27",
+     "hint": "$10 + 5 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1$.",
+     "explain": "The terms are $10, 5, 3, 2, 2, 1, 1, 1, 1, 1$, total $27$, which also equals $\\tau(1) + \\dots + \\tau(10)$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where this shows up. Putnam number theory problems often look like algebra: prove that some expression is always divisible by something, find all $n$ for which a quantity is an integer, or show that a sequence contains infinitely many primes or none. Early problems (A1, B1) usually fall to modular arithmetic and Fermat; later problems combine these tools with clever constructions or growth estimates.\n\nA checklist when you meet a number theory problem.\n\nFirst, test small cases and look at the numbers mod small primes. Patterns mod $2, 3, 4, 8$ resolve many questions.\n\nSecond, for divisibility of $a^{n} \\pm 1$ type expressions, think of the gcd law $\\gcd(a^{m} - 1, a^{n} - 1) = a^{\\gcd(m, n)} - 1$, Fermat, and the smallest prime factor of $n$.\n\nThird, for a composite modulus, split by the CRT into prime powers.\n\nFourth, for factorials and binomial coefficients, compute $p$-adic valuations with Legendre's formula.\n\nFifth, for \"find all\", get a necessary condition from a congruence, then show every candidate works.\n\nDifficulty guide. The Foundation and Core examples are A1 or B1 level. The Advanced ones are typical of A2 or B2. The Olympiad ones, such as showing $n \\mid 2^{n} - 1$ only for $n = 1$, or that harmonic numbers are never integers, use one sharp idea (the smallest prime factor, or the largest power of $2$) that you should add to your toolkit.\n\nWrite-up advice: when you reduce mod $m$, say so explicitly. When you cancel, check the factor is coprime to the modulus. And when you claim a list of solutions is complete, give the argument that rules out everything else.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The smallest prime factor trick",
+     "prompt": "Show that $n \\mid 2^{n} - 1$ holds only for $n = 1$.",
+     "steps": [
+      "Suppose $n > 1$ and let $p$ be the smallest prime factor of $n$; $p$ is odd since $2^{n} - 1$ is odd.",
+      "By Fermat $p \\mid 2^{p-1} - 1$, and $p \\mid 2^{n} - 1$.",
+      "So $p$ divides $\\gcd(2^{n} - 1, 2^{p-1} - 1) = 2^{\\gcd(n, p-1)} - 1$.",
+      "Every prime factor of $p - 1$ is smaller than $p$, so it does not divide $n$; hence $\\gcd(n, p - 1) = 1$ and $p \\mid 2^{1} - 1 = 1$, a contradiction."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Cancelling a factor from a congruence when it shares a factor with the modulus.",
+  "Forgetting higher powers $p^{2}, p^{3}, \\dots$ in Legendre's formula for $v_{p}(n!)$.",
+  "Using Fermat's theorem in the form $a^{p-1} \\equiv 1$ when $p$ divides $a$.",
+  "Applying the Chinese remainder theorem with moduli that are not coprime.",
+  "Adding exponents instead of multiplying $(a_{i} + 1)$ when counting divisors.",
+  "Assuming $\\lfloor -x \\rfloor = -\\lfloor x \\rfloor$ for non-integers."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\gcd(252, 198)$ and integers $x, y$ with $252x + 198y = \\gcd(252, 198)$.",
+   "solution": "Euclid: $252 = 198 + 54$, $198 = 3 \\cdot 54 + 36$, $54 = 36 + 18$, $36 = 2 \\cdot 18$. So the gcd is $18$. Back-substituting, $18 = 4 \\cdot 252 - 5 \\cdot 198$, so $x = 4$, $y = -5$.",
+   "steps": [
+    "Divide repeatedly: remainders $54, 36, 18, 0$.",
+    "The last nonzero remainder, $18$, is the gcd.",
+    "$18 = 54 - 36 = 54 - (198 - 3 \\cdot 54) = 4 \\cdot 54 - 198$.",
+    "$54 = 252 - 198$, so $18 = 4 \\cdot 252 - 5 \\cdot 198$. Check: $1008 - 990 = 18$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the last two digits of $7^{2026}$.",
+   "solution": "$7^{4} = 2401 \\equiv 1 \\pmod{100}$ and $2026 = 4 \\cdot 506 + 2$, so $7^{2026} \\equiv 49 \\pmod{100}$. The last two digits are $49$.",
+   "steps": [
+    "Look for a small power of $7$ that is $1 \\bmod 100$.",
+    "$7^{2} = 49$, $7^{4} = 49^{2} = 2401$.",
+    "So powers repeat with period $4$; $2026 \\equiv 2 \\pmod{4}$.",
+    "$7^{2026} \\equiv 7^{2} = 49$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the number and the sum of the positive divisors of $360$.",
+   "solution": "$360 = 2^{3} \\cdot 3^{2} \\cdot 5$, so $\\tau = 4 \\cdot 3 \\cdot 2 = 24$ and $\\sigma = (1 + 2 + 4 + 8)(1 + 3 + 9)(1 + 5) = 15 \\cdot 13 \\cdot 6 = 1170$.",
+   "steps": [
+    "Factor: $360 = 8 \\cdot 45 = 2^{3} \\cdot 3^{2} \\cdot 5$.",
+    "Each divisor picks exponents $0..3$, $0..2$, $0..1$: $4 \\cdot 3 \\cdot 2 = 24$.",
+    "The sum factors as a product of geometric sums.",
+    "$15 \\cdot 13 \\cdot 6 = 1170$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the largest power of $5$ dividing $100!$, and hence the number of trailing zeros.",
+   "solution": "$v_{5}(100!) = \\left\\lfloor\\frac{100}{5}\\right\\rfloor + \\left\\lfloor\\frac{100}{25}\\right\\rfloor = 24$; $v_{2}(100!) = 97$ is larger. So $100!$ ends in $24$ zeros.",
+   "steps": [
+    "Trailing zeros count factors $10 = 2 \\cdot 5$.",
+    "Multiples of $5$: $20$; of $25$: $4$; of $125$: $0$.",
+    "$v_{5} = 24$, and $v_{2} = 50 + 25 + 12 + 6 + 3 + 1 = 97$.",
+    "The limiting factor is $5$: $24$ zeros."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $14x \\equiv 6 \\pmod{22}$.",
+   "solution": "$\\gcd(14, 22) = 2$ divides $6$. Divide: $7x \\equiv 3 \\pmod{11}$. The inverse of $7$ mod $11$ is $8$, so $x \\equiv 24 \\equiv 2 \\pmod{11}$, that is, $x \\equiv 2$ or $13 \\pmod{22}$.",
+   "steps": [
+    "Check solvability: $2 \\mid 6$, so there are $2$ solutions mod $22$.",
+    "Divide everything, including the modulus, by $2$.",
+    "$7 \\cdot 8 = 56 = 55 + 1$, so $7^{-1} \\equiv 8 \\pmod{11}$.",
+    "$x \\equiv 3 \\cdot 8 = 24 \\equiv 2 \\pmod{11}$; lift to $2, 13 \\pmod{22}$. Check: $14 \\cdot 13 = 182 = 8 \\cdot 22 + 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all $x$ with $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$.",
+   "solution": "The first and third say $x \\equiv 2 \\pmod{21}$. Among $2, 23, 44, 65, 86$ the one that is $3 \\bmod 5$ is $23$. By the CRT the solution is $x \\equiv 23 \\pmod{105}$.",
+   "steps": [
+    "The moduli are pairwise coprime, so there is one solution mod $105$.",
+    "Combine mod $3$ and mod $7$: $x \\equiv 2 \\pmod{21}$.",
+    "Test $2, 23, \\dots$ mod $5$: $23 \\equiv 3$.",
+    "Answer $x \\equiv 23 \\pmod{105}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $\\gcd(a^{m} - 1, a^{n} - 1) = a^{\\gcd(m, n)} - 1$ for integers $a \\ge 2$, $m, n \\ge 1$, and compute $\\gcd(2^{12} - 1, 2^{18} - 1)$.",
+   "solution": "If $m = qn + r$, then $a^{m} - 1 = a^{r}(a^{qn} - 1) + (a^{r} - 1)$ and $a^{n} - 1 \\mid a^{qn} - 1$. So $\\gcd(a^{m} - 1, a^{n} - 1) = \\gcd(a^{n} - 1, a^{r} - 1)$. The exponents run through the Euclidean algorithm and end at $\\gcd(m, n)$ (with $a^{0} - 1 = 0$). Here $2^{6} - 1 = 63$.",
+   "steps": [
+    "Divide exponents: $m = qn + r$.",
+    "Use $x - 1 \\mid x^{q} - 1$ with $x = a^{n}$.",
+    "So the pair $(m, n)$ may be replaced by $(n, r)$ without changing the gcd.",
+    "Euclid ends at $(\\gcd(m, n), 0)$, giving $a^{\\gcd(m, n)} - 1$; for $12, 18$ this is $63$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $n^{13} - n$ is divisible by $2730$ for every integer $n$.",
+   "solution": "$2730 = 2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 13$. For each such prime $p$, $p - 1 \\in \\{1, 2, 4, 6, 12\\}$ divides $12$. By Fermat $n^{p} \\equiv n$, so $n^{13} = n \\cdot (n^{p-1})^{12/(p-1)} \\equiv n \\pmod{p}$ (trivially true if $p \\mid n$). The primes are distinct, so their product divides $n^{13} - n$.",
+   "steps": [
+    "Factor $2730$ into distinct primes.",
+    "Check $p - 1 \\mid 12$ for each.",
+    "If $p \\nmid n$, $n^{12} \\equiv 1 \\pmod{p}$; if $p \\mid n$ both sides are $0$.",
+    "Coprime divisors combine: $2730 \\mid n^{13} - n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $\\gcd(n^{2} + 1, (n + 1)^{2} + 1)$ is $1$ or $5$ for every integer $n$, and find when it is $5$.",
+   "solution": "Any common divisor $d$ divides the difference $2n + 1$ and then $4(n^{2} + 1) - (2n + 1)(2n - 1) = 5$. So the gcd divides $5$. It is $5$ iff $5 \\mid n^{2} + 1$ and $5 \\mid 2n + 1$, that is, iff $n \\equiv 2 \\pmod{5}$.",
+   "steps": [
+    "Subtract to get $d \\mid 2n + 1$.",
+    "Eliminate $n$: $4n^{2} + 4 - (4n^{2} - 1) = 5$.",
+    "So the gcd is $1$ or $5$.",
+    "$5 \\mid 2n + 1$ iff $n \\equiv 2 \\pmod{5}$, and then $n^{2} + 1 \\equiv 5 \\equiv 0$ too."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ with $n \\mid 2^{n} - 1$.",
+   "solution": "Only $n = 1$. If $n > 1$, let $p$ be its smallest prime factor (odd). Then $p \\mid 2^{n} - 1$ and $p \\mid 2^{p-1} - 1$, so $p \\mid 2^{\\gcd(n, p-1)} - 1$. All prime factors of $p - 1$ are less than $p$ and do not divide $n$, so $\\gcd(n, p - 1) = 1$ and $p \\mid 1$, impossible.",
+   "steps": [
+    "$n = 1$ works.",
+    "For $n > 1$ take the smallest prime $p \\mid n$; $p \\ne 2$ since $2^{n} - 1$ is odd.",
+    "Combine Fermat with the gcd law.",
+    "Minimality of $p$ forces $\\gcd(n, p - 1) = 1$, giving a contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $H_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$ is not an integer for $n \\ge 2$.",
+   "solution": "Let $2^{k}$ be the largest power of $2$ with $2^{k} \\le n$; then $k \\ge 1$ and no other $j \\le n$ is divisible by $2^{k}$. Multiply $H_{n}$ by $L = \\operatorname{lcm}(1, \\dots, n)$, which has $v_{2}(L) = k$. Every term $\\frac{L}{j}$ is even except $\\frac{L}{2^{k}}$, which is odd. So $L H_{n}$ is odd, while if $H_{n}$ were an integer, $LH_{n}$ would be even (as $L$ is even).",
+   "steps": [
+    "Find the unique $j \\le n$ with the highest power of $2$: $j = 2^{k}$.",
+    "$v_{2}(L) = k$, so $\\frac{L}{2^{k}}$ is odd.",
+    "For other $j$, $v_{2}(j) < k$, so $\\frac{L}{j}$ is even.",
+    "$LH_{n} = $ odd $+$ even terms is odd, but $L$ is even, so $H_{n}$ cannot be an integer."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Use the Euclidean algorithm to find $\\gcd(84, 120)$.",
+   "a": "$120 = 84 + 36$, $84 = 2 \\cdot 36 + 12$, $36 = 3 \\cdot 12$. So the gcd is $12$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\varphi(360)$.",
+   "a": "$360 \\cdot \\left(1 - \\frac{1}{2}\\right)\\left(1 - \\frac{1}{3}\\right)\\left(1 - \\frac{1}{5}\\right) = 96$.",
+   "hint": "$360 = 2^{3} \\cdot 3^{2} \\cdot 5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $10! \\bmod 11$.",
+   "a": "By Wilson's theorem $10! \\equiv -1 \\equiv 10 \\pmod{11}$. (Indeed $3628800 = 11 \\cdot 329890 + 10$.)"
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $2^{n} + 1$ is never divisible by $7$.",
+   "a": "Powers of $2$ mod $7$ cycle $2, 4, 1$, so $2^{n} + 1 \\bmod 7$ is $3, 5$ or $2$, never $0$.",
+   "hint": "List $2^{n} \\bmod 7$."
+  },
+  {
+   "level": "Core",
+   "q": "Find integers $x, y$ with $17x + 23y = 1$.",
+   "a": "Euclid: $23 = 17 + 6$, $17 = 2 \\cdot 6 + 5$, $6 = 5 + 1$. Back: $1 = 6 - 5 = 6 - (17 - 2 \\cdot 6) = 3 \\cdot 6 - 17 = 3(23 - 17) - 17 = 3 \\cdot 23 - 4 \\cdot 17$. So $x = -4$, $y = 3$.",
+   "hint": "Run the algorithm, then substitute backwards."
+  },
+  {
+   "level": "Core",
+   "q": "Find the exponent of $3$ in $30!$.",
+   "a": "$10 + 3 + 1 = 14$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the smallest positive $n$ that leaves remainder $1$ when divided by each of $2, 3, 4, 5, 6$ and is divisible by $7$.",
+   "a": "$n - 1$ is a multiple of $\\operatorname{lcm}(2, \\dots, 6) = 60$, so $n = 60t + 1$. Mod $7$: $60 \\equiv 4$, so $4t + 1 \\equiv 0$, $t \\equiv 5 \\pmod{7}$. So $n = 301$.",
+   "hint": "Combine the first five conditions into one."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $p^{2} - 1$ is divisible by $24$ for every prime $p > 3$.",
+   "a": "$p^{2} - 1 = (p - 1)(p + 1)$, a product of consecutive even numbers, one divisible by $4$, so $8 \\mid p^{2} - 1$. Also $3 \\nmid p$, so $3$ divides $p - 1$ or $p + 1$. Hence $24 \\mid p^{2} - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many positive divisors of $10^{6}$ are perfect squares?",
+   "a": "$10^{6} = 2^{6}5^{6}$. A square divisor has even exponents $0, 2, 4, 6$ for each prime: $4 \\cdot 4 = 16$.",
+   "hint": "Square means every exponent even."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sum_{d=1}^{n}\\left\\lfloor\\frac{n}{d}\\right\\rfloor = \\sum_{m=1}^{n}\\tau(m)$.",
+   "a": "Both sides count pairs $(d, k)$ of positive integers with $dk \\le n$: for fixed $d$ there are $\\left\\lfloor\\frac{n}{d}\\right\\rfloor$ choices of $k$; grouping by $m = dk$ gives $\\tau(m)$ pairs for each $m \\le n$.",
+   "hint": "Double count pairs with $dk \\le n$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that if $2^{n} - 1$ is prime then $n$ is prime.",
+   "a": "If $n = ab$ with $1 < a < n$, then $2^{a} - 1$ divides $2^{ab} - 1$ (as $x - 1 \\mid x^{b} - 1$ with $x = 2^{a}$), and $1 < 2^{a} - 1 < 2^{n} - 1$. So $2^{n} - 1$ is composite."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$ for Fibonacci numbers, and use it to find $\\gcd(F_{12}, F_{18})$.",
+   "a": "Using $F_{m+n} = F_{m}F_{n+1} + F_{m-1}F_{n}$ and $\\gcd(F_{n}, F_{n+1}) = 1$, one gets $\\gcd(F_{m+n}, F_{n}) = \\gcd(F_{m}, F_{n})$, so indices follow the Euclidean algorithm. Then $\\gcd(F_{12}, F_{18}) = F_{6} = 8$; indeed $\\gcd(144, 2584) = 8$.",
+   "hint": "Show $\\gcd(F_{m+n}, F_{n}) = \\gcd(F_{m}, F_{n})$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that there are infinitely many primes congruent to $3 \\bmod 4$.",
+   "a": "If $p_{1}, \\dots, p_{k}$ were all of them, $N = 4p_{1}\\cdots p_{k} - 1$ is $3 \\bmod 4$ and odd. A product of primes all $\\equiv 1 \\pmod{4}$ is $1 \\bmod 4$, so $N$ has a prime factor $q \\equiv 3 \\pmod{4}$. But $q \\ne p_{i}$, since $p_{i} \\mid N + 1$. Contradiction.",
+   "hint": "Consider $4p_{1}\\cdots p_{k} - 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if $2^{n} + 1$ is prime ($n \\ge 1$) then $n$ is a power of $2$.",
+   "a": "If $n$ has an odd factor $m > 1$, write $n = mk$. Then $x + 1 \\mid x^{m} + 1$ for odd $m$, with $x = 2^{k}$, so $2^{k} + 1$ is a factor with $1 < 2^{k} + 1 < 2^{n} + 1$. So $n$ has no odd factor greater than $1$.",
+   "hint": "$x + 1$ divides $x^{m} + 1$ when $m$ is odd."
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "unit": "MCA22",
+ "title": "Differential equations I",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Check that a function solves an equation such as $y' = 2y$ and use an initial condition to fix the constant",
+  "Approximate $y(1)$ for $y' = y$, $y(0) = 1$ with Euler's method and explain why it underestimates",
+  "Solve separable equations $\\frac{dy}{dx} = g(x)h(y)$ by separating and integrating",
+  "Solve $y' + p(x)y = q(x)$ with the integrating factor $e^{\\int p\\,dx}$",
+  "Set up and solve models for decay, Newton's cooling, logistic growth and mixing"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: derivatives and the chain rule (MCA04, MCA05), integration techniques (MCA11 to MCA13), and the exponential and logarithm (MCA01). Partial fractions from MCA13 appear in the logistic equation.\n\nQuick recap: if $y = e^{kx}$ then $y' = ke^{kx} = ky$. That one line is secretly a differential equation and its solution. And $\\int\\frac{dy}{y} = \\ln|y| + C$ is the integral you will use most today.\n\nWhat is new. So far a calculus problem gave you a function and asked for its derivative or integral. A differential equation turns this around: it tells you a rule the derivative must obey, and asks which functions obey it. For example, \"the rate at which a population grows is proportional to its size\" becomes $\\frac{dP}{dt} = kP$. Nature is full of rules like this, because physics and biology usually tell us how things change, not what they are.\n\nHow the lesson fits: this unit covers first-order equations (only $y'$ appears). MCA23 covers second-order equations such as springs and oscillations. In Putnam problems, differential equations show up in disguise: a functional equation or an integral equation that becomes $f' = f$ after one differentiation.\n\nYour plan for the lesson: meet the language, picture equations as slope fields, then learn the two big solution methods (separation and integrating factors), and finish with models.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $y = 5e^{3x}$, then $y' = ky$ for which number $k$?",
+     "answer": "3",
+     "hint": "Differentiate: the constant $5$ stays.",
+     "explain": "$y' = 15e^{3x} = 3 \\cdot 5e^{3x} = 3y$, so $k = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. What a differential equation is",
+   "body": "A differential equation (DE) is an equation involving an unknown function and its derivatives. Its order is the highest derivative that appears: $y' = x + y$ is first order; $y'' + y = 0$ is second order.\n\nA solution is a function that makes the equation true for every $x$ in an interval. To check a proposed solution, substitute it in. Is $y = x^{2} + 1$ a solution of $xy' = 2y - 2$? Here $y' = 2x$, so the left side is $2x^{2}$ and the right side is $2(x^{2} + 1) - 2 = 2x^{2}$. They agree, so yes.\n\nA first-order equation usually has a whole family of solutions with one free constant. For $y' = 2y$ the family is $y = Ce^{2x}$: every value of $C$ works. This is called the general solution. Each member of the family is a particular solution.\n\nTo pick out one member we add an initial condition, such as $y(0) = 3$. The equation together with the condition is an initial value problem (IVP). Here $3 = Ce^{0}$ gives $C = 3$, so $y = 3e^{2x}$.\n\nWhy one constant? Solving a first-order equation is like integrating once, and each integration brings one constant. A second-order equation will need two constants, and so two conditions.\n\nCommon slip: forgetting the constant during the solution and then being unable to satisfy the initial condition. Put $+C$ in at the moment you integrate, not at the end.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which function solves $y' = -\\frac{y}{x}$ for $x > 0$?",
+     "choices": [
+      "$y = x$",
+      "$y = \\frac{4}{x}$",
+      "$y = x^{2}$",
+      "$y = e^{-x}$"
+     ],
+     "answer": 1,
+     "explain": "For $y = \\frac{4}{x}$, $y' = -\\frac{4}{x^{2}} = -\\frac{1}{x} \\cdot \\frac{4}{x} = -\\frac{y}{x}$. The others fail when substituted."
+    },
+    {
+     "type": "check",
+     "q": "The general solution of $y' = 2y$ is $y = Ce^{2x}$. Find $C$ if $y(1) = e^{2}$.",
+     "answer": "1",
+     "hint": "Substitute $x = 1$.",
+     "explain": "$e^{2} = Ce^{2}$ gives $C = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Slope fields and Euler's method",
+   "body": "A first-order equation $y' = F(x, y)$ tells you the slope of the solution at every point of the plane. Draw a tiny line segment with that slope at many points and you get a slope field. Solutions are curves that follow the segments, like leaves floating along a stream.\n\nFor $y' = y$, the slope depends only on height: flat on the $x$-axis, steep far above or below. So solutions above the axis rise faster and faster, and $y = 0$ is itself a solution (an equilibrium). For $y' = x$, slopes depend only on $x$, and the solutions are the parabolas $y = \\frac{x^{2}}{2} + C$, all shifted copies of one another.\n\nEuler's method turns this picture into numbers. Start at $(x_{0}, y_{0})$, walk a small step $h$ along the current slope, and repeat:\n\n$$x_{n+1} = x_{n} + h, \\quad y_{n+1} = y_{n} + h\\,F(x_{n}, y_{n})$$\n\nTry $y' = y$, $y(0) = 1$ with $h = 0.5$. Step 1: slope $1$, so $y(0.5) \\approx 1 + 0.5 = 1.5$. Step 2: slope $1.5$, so $y(1) \\approx 1.5 + 0.75 = 2.25$. The true value is $e \\approx 2.718$. With $h = 0.25$ the estimate becomes $1.25^{4} \\approx 2.441$, better but still low. In general Euler with $n$ steps gives $\\left(1 + \\frac{1}{n}\\right)^{n}$, which tends to $e$ as $n \\to \\infty$.\n\nWhy does it underestimate here? The solution curves upward (it is convex), and a tangent line to a convex curve lies below it. Each step lands a little low, and the errors add up. Halving $h$ roughly halves the error.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Euler's method, three steps",
+     "prompt": "Use Euler's method with $h = 0.1$ to estimate $y(0.3)$ for $y' = x + y$, $y(0) = 1$.",
+     "steps": [
+      "Step 1: slope $F(0, 1) = 1$, so $y(0.1) \\approx 1 + 0.1 \\cdot 1 = 1.1$.",
+      "Step 2: slope $F(0.1, 1.1) = 1.2$, so $y(0.2) \\approx 1.1 + 0.12 = 1.22$.",
+      "Step 3: slope $F(0.2, 1.22) = 1.42$, so $y(0.3) \\approx 1.22 + 0.142 = 1.362$.",
+      "The exact solution (found in section 6) is $y = 2e^{x} - x - 1$, giving $y(0.3) \\approx 1.3997$. Euler is low again because the solution is convex."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Separable equations",
+   "body": "An equation is separable if the right side splits as a function of $x$ times a function of $y$:\n\n$$\\frac{dy}{dx} = g(x)\\,h(y)$$\n\nMethod: move all the $y$ terms to one side and all the $x$ terms to the other, then integrate both sides.\n\n$$\\int\\frac{dy}{h(y)} = \\int g(x)\\,dx$$\n\nWhy is this legal? If $y(x)$ is a solution, then $\\frac{y'(x)}{h(y(x))} = g(x)$. Integrating both sides in $x$ and using the substitution $u = y(x)$ on the left gives exactly the line above. So \"multiplying by $dx$\" is shorthand for a real substitution.\n\nExample 1: $y' = \\frac{x}{y}$, $y(0) = 2$. Separate: $y\\,dy = x\\,dx$. Integrate: $\\frac{y^{2}}{2} = \\frac{x^{2}}{2} + C$. The condition gives $2 = 0 + C$, so $y^{2} = x^{2} + 4$, and since $y(0) > 0$ we take $y = \\sqrt{x^{2} + 4}$.\n\nExample 2: $y' = xy$, $y(0) = 1$. Separate: $\\frac{dy}{y} = x\\,dx$, so $\\ln|y| = \\frac{x^{2}}{2} + C$ and $y = Ae^{x^{2}/2}$. The condition gives $A = 1$: $y = e^{x^{2}/2}$.\n\nExample 3, a surprise: $y' = y^{2}$, $y(0) = 1$. Separate: $-\\frac{1}{y} = x + C$, so $C = -1$ and $y = \\frac{1}{1 - x}$. This solution blows up at $x = 1$ even though the equation looks harmless. Non-linear equations can do that.\n\nCommon slip: dividing by $h(y)$ loses any constant solution where $h(y) = 0$. For $y' = xy$, the solution $y = 0$ was hidden; here it reappears as $A = 0$, but always check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $y' = 2x(1 + y^{2})$ with $y(0) = 0$, and give $y$ at $x = \\sqrt{\\pi}/2$.",
+     "answer": "1",
+     "hint": "Separate: $\\frac{dy}{1 + y^{2}} = 2x\\,dx$.",
+     "explain": "$\\arctan y = x^{2} + C$ and $C = 0$, so $y = \\tan(x^{2})$. At $x^{2} = \\frac{\\pi}{4}$, $y = \\tan\\frac{\\pi}{4} = 1$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these equations is NOT separable?",
+     "choices": [
+      "$y' = x^{2}y$",
+      "$y' = e^{x + y}$",
+      "$y' = x + y$",
+      "$y' = \\frac{\\sin x}{y}$"
+     ],
+     "answer": 2,
+     "explain": "$e^{x + y} = e^{x}e^{y}$ splits, but $x + y$ cannot be written as $g(x)h(y)$. It is linear instead (section 6)."
+    }
+   ]
+  },
+  {
+   "heading": "5. Growth, decay and cooling",
+   "body": "Exponential models. If a quantity changes at a rate proportional to its size, $\\frac{dy}{dt} = ky$, then $y = y_{0}e^{kt}$. With $k > 0$ it grows; with $k < 0$ it decays.\n\nHalf-life. For decay, the time $T$ to halve satisfies $e^{kT} = \\frac{1}{2}$, so $k = -\\frac{\\ln 2}{T}$ and\n\n$$y = y_{0}\\left(\\frac{1}{2}\\right)^{t/T}$$\n\nIf a substance has half-life $5$ years, the fraction left after $12$ years is $2^{-12/5} \\approx 0.189$, about $19$ percent. A rough check: $10$ years would leave a quarter, so a bit less than a quarter after $12$ years is right.\n\nNewton's law of cooling. An object cools at a rate proportional to the difference between its temperature $T$ and the room temperature $R$:\n\n$$\\frac{dT}{dt} = -k(T - R)$$\n\nSubstitute $u = T - R$: then $u' = -ku$, so $u = u_{0}e^{-kt}$. The temperature difference decays exponentially.\n\nExample: tea at $90$ degrees in a $20$ degree room is $60$ degrees after $5$ minutes. The difference goes from $70$ to $40$ in $5$ minutes, so $e^{-5k} = \\frac{4}{7}$. When is the tea at $40$ degrees, difference $20$? We need $70\\left(\\frac{4}{7}\\right)^{t/5} = 20$, so $t = 5\\,\\frac{\\ln(7/2)}{\\ln(7/4)} \\approx 11.2$ minutes.\n\nHow to remember it: every one of these models is \"rate proportional to distance from equilibrium\". Shift so the equilibrium is $0$, and you have plain exponential decay.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A sample decays with half-life $5$ years. What fraction is left after $12$ years? Give 3 decimal places.",
+     "answer": "0.189",
+     "hint": "Fraction $= 2^{-t/T}$.",
+     "explain": "$2^{-12/5} \\approx 0.1895$.",
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "6. Linear first-order equations",
+   "body": "A first-order linear equation has the form\n\n$$y' + p(x)\\,y = q(x)$$\n\nThe trick is to multiply by a cleverly chosen function $\\mu(x)$, the integrating factor, so that the left side becomes the derivative of a product. We want $\\mu y' + \\mu p y = (\\mu y)'$. By the product rule $(\\mu y)' = \\mu y' + \\mu' y$, so we need $\\mu' = p\\mu$, which is solved by\n\n$$\\mu(x) = e^{\\int p(x)\\,dx}$$\n\nThen the equation reads $(\\mu y)' = \\mu q$, and one integration finishes it: $\\mu y = \\int\\mu q\\,dx + C$.\n\nExample 1: $y' + y = x$, $y(0) = 0$. Here $p = 1$, so $\\mu = e^{x}$. Then $(e^{x}y)' = xe^{x}$. Integrating by parts, $e^{x}y = (x - 1)e^{x} + C$, so $y = x - 1 + Ce^{-x}$. The condition gives $0 = -1 + C$, so $y = x - 1 + e^{-x}$.\n\nExample 2: $xy' + y = x^{2}$, $y(1) = 1$. The left side is already $(xy)'$! So $xy = \\frac{x^{3}}{3} + C$, the condition gives $C = \\frac{2}{3}$, and $y = \\frac{x^{2}}{3} + \\frac{2}{3x}$. Always look for a ready-made product before computing $\\mu$.\n\nStructure of the answer: the general solution is always (one particular solution) plus $C$ times (a solution of $y' + py = 0$). In Example 1 these are $x - 1$ and $e^{-x}$. This pattern returns in MCA23.\n\nCommon slip: forgetting to put the equation in standard form first. For $xy' + 2y = x$ you must divide by $x$ to get $p = \\frac{2}{x}$, giving $\\mu = x^{2}$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Integrating factor step by step",
+     "prompt": "Solve $y' - y = e^{2x}$ with $y(0) = 0$.",
+     "steps": [
+      "Standard form already: $p = -1$, so $\\mu = e^{-x}$.",
+      "Multiply: $(e^{-x}y)' = e^{-x}e^{2x} = e^{x}$.",
+      "Integrate: $e^{-x}y = e^{x} + C$, so $y = e^{2x} + Ce^{x}$.",
+      "Condition: $0 = 1 + C$, so $y = e^{2x} - e^{x}$. Check: $y' - y = 2e^{2x} - e^{x} - e^{2x} + e^{x} = e^{2x}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "The integrating factor for $y' + \\frac{2}{x}y = 1$ ($x > 0$) is:",
+     "choices": [
+      "$e^{2x}$",
+      "$x^{2}$",
+      "$2\\ln x$",
+      "$\\frac{1}{x^{2}}$"
+     ],
+     "answer": 1,
+     "explain": "$\\mu = e^{\\int 2/x\\,dx} = e^{2\\ln x} = x^{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Logistic growth and mixing tanks",
+   "body": "Logistic growth. Real populations cannot grow exponentially forever. A better model slows growth as the population $P$ nears a carrying capacity $K$:\n\n$$\\frac{dP}{dt} = rP\\left(1 - \\frac{P}{K}\\right)$$\n\nIt is separable. Using partial fractions $\\frac{1}{P(1 - P/K)} = \\frac{1}{P} + \\frac{1}{K - P}$, one gets\n\n$$P(t) = \\frac{K}{1 + Ae^{-rt}}, \\quad A = \\frac{K - P_{0}}{P_{0}}$$\n\nWith $K = 100$, $r = 0.5$, $P_{0} = 10$: $A = 9$ and $P = \\frac{100}{1 + 9e^{-0.5t}}$. The population reaches half capacity when $9e^{-0.5t} = 1$, at $t = 2\\ln 9 \\approx 4.39$. This is also where growth is fastest, because $P(1 - P/K)$ is largest at $P = \\frac{K}{2}$. The graph is the famous S-shaped curve.\n\nMixing tanks. A tank holds $100$ litres of pure water. Brine with $2$ grams of salt per litre flows in at $5$ litres per minute, and the well-mixed liquid flows out at the same rate. Let $A(t)$ be the grams of salt. Then\n\n$$\\frac{dA}{dt} = (\\text{rate in}) - (\\text{rate out}) = 5 \\cdot 2 - 5 \\cdot \\frac{A}{100} = 10 - \\frac{A}{20}$$\n\nThis is linear (or separable after shifting). The equilibrium is $A = 200$, and $A = 200\\left(1 - e^{-t/20}\\right)$. After $20$ minutes there are $200(1 - e^{-1}) \\approx 126.4$ grams.\n\nCommon slip in mixing problems: using the inflow concentration for the outflow. What leaves has the tank's concentration $\\frac{A}{V}$, which changes with time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $P' = 0.5P\\left(1 - \\frac{P}{100}\\right)$, $P(0) = 10$, at what time is $P = 50$? Give 2 decimal places.",
+     "answer": "4.39",
+     "hint": "$P = \\frac{100}{1 + 9e^{-0.5t}}$.",
+     "explain": "$9e^{-0.5t} = 1$ gives $t = 2\\ln 9 \\approx 4.394$.",
+     "tol": 0.01
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: substitutions and integral equations",
+   "body": "Two substitutions turn awkward first-order equations into ones you can solve.\n\nHomogeneous equations, $y' = F\\left(\\frac{y}{x}\\right)$. Put $y = vx$, so $y' = v + xv'$. For $y' = \\frac{x + y}{x} = 1 + \\frac{y}{x}$ this gives $v + xv' = 1 + v$, so $v' = \\frac{1}{x}$, $v = \\ln x + C$ and $y = x\\ln x + Cx$.\n\nBernoulli equations, $y' + p y = q y^{n}$. Put $v = y^{1-n}$; the equation becomes linear in $v$. For $y' + y = y^{2}$, $v = \\frac{1}{y}$ gives $v' = -\\frac{y'}{y^{2}}$, and dividing the equation by $y^{2}$: $-v' + v = 1$. So $v = 1 + Ce^{x}$ and $y = \\frac{1}{1 + Ce^{x}}$.\n\nIntegral equations. Contest problems love an equation like\n\n$$f(x) = x + \\int_{0}^{x}f(t)\\,dt$$\n\nfor continuous $f$. The right side is differentiable (fundamental theorem), so $f$ is too, and differentiating gives $f' = 1 + f$. Setting $x = 0$ in the original gives the initial condition $f(0) = 0$. Solving: $f = e^{x} - 1$. Two lessons: differentiate to turn the integral into a DE, and read off the starting value by plugging in the lower limit.\n\nUniqueness. Behind all of this is a theorem: if $F$ and $\\frac{\\partial F}{\\partial y}$ are continuous, the IVP $y' = F(x, y)$, $y(x_{0}) = y_{0}$ has exactly one solution near $x_{0}$. That is why \"the\" solution makes sense. It can fail: $y' = 3y^{2/3}$, $y(0) = 0$ has both $y = 0$ and $y = x^{3}$.\n\nLevel: substitution DEs and integral equations appear in Putnam A1 to A3 or B1 to B3 problems, usually disguised as functional equations.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $f(1)$ if $f$ is continuous and $f(x) = x + \\int_{0}^{x}f(t)\\,dt$. Give 4 decimal places.",
+     "answer": "1.7183",
+     "hint": "Differentiate: $f' = 1 + f$, and $f(0) = 0$.",
+     "explain": "$f = e^{x} - 1$, so $f(1) = e - 1 \\approx 1.7183$.",
+     "accept": [
+      "e-1"
+     ],
+     "tol": 0.0005
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Adding the constant $C$ only at the very end, after dividing or exponentiating, so the initial condition cannot be met.",
+  "Losing constant solutions such as $y = 0$ when dividing by $h(y)$ in a separable equation.",
+  "Computing the integrating factor before putting the equation in the standard form $y' + p y = q$.",
+  "Using the inflow concentration instead of the tank's concentration $\\frac{A}{V}$ for the outflow in mixing problems.",
+  "Assuming every solution exists for all $x$; non-linear equations like $y' = y^{2}$ can blow up in finite time."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Check that $y = x^{2} + 1$ solves $xy' = 2y - 2$.",
+   "solution": "Key idea: substitute. $y' = 2x$, so $xy' = 2x^{2}$. And $2y - 2 = 2x^{2} + 2 - 2 = 2x^{2}$. Both sides agree for every $x$, so it is a solution.",
+   "steps": [
+    "Compute $y' = 2x$.",
+    "Left side $2x^{2}$.",
+    "Right side $2x^{2}$.",
+    "Equal for all $x$: a solution."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $y' = 2y$ with $y(0) = 3$.",
+   "solution": "Key idea: rate proportional to size gives an exponential. The general solution is $y = Ce^{2x}$; $y(0) = C = 3$. So $y = 3e^{2x}$.",
+   "steps": [
+    "Recognise $y' = ky$ with $k = 2$.",
+    "General solution $Ce^{2x}$.",
+    "Condition: $C = 3$.",
+    "$y = 3e^{2x}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Use Euler's method with $h = 0.5$ to estimate $y(1)$ for $y' = y$, $y(0) = 1$.",
+   "solution": "Key idea: follow the slope for one step at a time. $y(0.5) \\approx 1 + 0.5 \\cdot 1 = 1.5$; $y(1) \\approx 1.5 + 0.5 \\cdot 1.5 = 2.25$. The true value $e \\approx 2.718$ is larger because the solution is convex.",
+   "steps": [
+    "Slope at start $1$.",
+    "$y(0.5) \\approx 1.5$.",
+    "Slope there $1.5$.",
+    "$y(1) \\approx 2.25$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y' = \\frac{x}{y}$ with $y(0) = 2$.",
+   "solution": "Key idea: separate variables. $y\\,dy = x\\,dx$ gives $\\frac{y^{2}}{2} = \\frac{x^{2}}{2} + C$. With $x = 0$, $y = 2$: $C = 2$. So $y^{2} = x^{2} + 4$; choose the positive root because $y(0) > 0$: $y = \\sqrt{x^{2} + 4}$.",
+   "steps": [
+    "Separate: $y\\,dy = x\\,dx$.",
+    "Integrate both sides.",
+    "Fix $C = 2$.",
+    "$y = \\sqrt{x^{2} + 4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $y' + y = x$ with $y(0) = 0$.",
+   "solution": "Key idea: integrating factor $e^{x}$. $(e^{x}y)' = xe^{x}$, so $e^{x}y = (x - 1)e^{x} + C$ and $y = x - 1 + Ce^{-x}$. $y(0) = -1 + C = 0$ gives $C = 1$: $y = x - 1 + e^{-x}$.",
+   "steps": [
+    "$\\mu = e^{x}$.",
+    "$(e^{x}y)' = xe^{x}$.",
+    "Integrate by parts.",
+    "$y = x - 1 + Ce^{-x}$.",
+    "$C = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Tea at $90$ degrees cools to $60$ degrees in $5$ minutes in a $20$ degree room. When does it reach $40$ degrees?",
+   "solution": "Key idea: Newton's law, so the difference from room temperature decays exponentially. The difference goes $70 \\to 40$ in $5$ minutes: $e^{-5k} = \\frac{4}{7}$. We need difference $20$: $70\\left(\\frac{4}{7}\\right)^{t/5} = 20$, so $t = 5\\frac{\\ln(7/2)}{\\ln(7/4)} \\approx 11.2$ minutes.",
+   "steps": [
+    "Work with $u = T - 20$.",
+    "$u$: $70 \\to 40$ in $5$ min.",
+    "Solve $70\\left(\\frac{4}{7}\\right)^{t/5} = 20$.",
+    "$t \\approx 11.2$ min."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $xy' + y = x^{2}$ with $y(1) = 1$ for $x > 0$.",
+   "solution": "Key idea: spot a ready-made product. The left side is $(xy)'$. So $xy = \\frac{x^{3}}{3} + C$; at $x = 1$: $1 = \\frac{1}{3} + C$, $C = \\frac{2}{3}$. Hence $y = \\frac{x^{2}}{3} + \\frac{2}{3x}$.",
+   "steps": [
+    "Notice $(xy)' = xy' + y$.",
+    "Integrate: $xy = \\frac{x^{3}}{3} + C$.",
+    "$C = \\frac{2}{3}$.",
+    "$y = \\frac{x^{2}}{3} + \\frac{2}{3x}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A $100$-litre tank of pure water receives brine with $2$ g of salt per litre at $5$ L/min and drains at $5$ L/min. How much salt is in it after $20$ minutes?",
+   "solution": "Key idea: rate in minus rate out. $A' = 10 - \\frac{5A}{100} = 10 - \\frac{A}{20}$ with $A(0) = 0$. Shifting by the equilibrium $200$: $A = 200\\left(1 - e^{-t/20}\\right)$. At $t = 20$: $200(1 - e^{-1}) \\approx 126.4$ g.",
+   "steps": [
+    "In: $10$ g/min. Out: $\\frac{A}{100} \\cdot 5$.",
+    "$A' = 10 - \\frac{A}{20}$.",
+    "Equilibrium $200$; difference decays.",
+    "$A(20) \\approx 126.4$ g."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For $P' = 0.5P\\left(1 - \\frac{P}{100}\\right)$, $P(0) = 10$, find $P(t)$ and the time of fastest growth.",
+   "solution": "Key idea: logistic formula. $P = \\frac{K}{1 + Ae^{-rt}}$ with $K = 100$, $r = 0.5$, $A = \\frac{100 - 10}{10} = 9$. Growth $rP(1 - P/K)$ is largest at $P = 50$, when $9e^{-0.5t} = 1$: $t = 2\\ln 9 \\approx 4.39$.",
+   "steps": [
+    "Identify $K$, $r$, $P_{0}$.",
+    "$A = 9$.",
+    "Fastest growth at $P = \\frac{K}{2}$.",
+    "$t = 2\\ln 9$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all continuous $f$ with $f(x) = x + \\int_{0}^{x}f(t)\\,dt$ for all real $x$.",
+   "solution": "Key idea: differentiate an integral equation. The right side is differentiable, so $f' = 1 + f$, and $x = 0$ gives $f(0) = 0$. With $g = f + 1$: $g' = g$, $g(0) = 1$, so $g = e^{x}$ and $f = e^{x} - 1$. Check: $x + \\int_{0}^{x}(e^{t} - 1)\\,dt = x + e^{x} - 1 - x = e^{x} - 1$.",
+   "steps": [
+    "$f$ is differentiable (FTC).",
+    "Differentiate: $f' = 1 + f$.",
+    "Plug in $0$: $f(0) = 0$.",
+    "Solve: $f = e^{x} - 1$.",
+    "Check in the original."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Solve the Bernoulli equation $y' + y = y^{2}$ with $y(0) = \\frac{1}{2}$.",
+   "solution": "Key idea: $v = \\frac{1}{y}$ makes it linear. Dividing by $y^{2}$: $\\frac{y'}{y^{2}} + \\frac{1}{y} = 1$, that is, $-v' + v = 1$. So $v = 1 + Ce^{x}$. $v(0) = 2$ gives $C = 1$, so $y = \\frac{1}{1 + e^{x}}$.",
+   "steps": [
+    "Divide by $y^{2}$.",
+    "$v = \\frac{1}{y}$, $v' = -\\frac{y'}{y^{2}}$.",
+    "$v' - v = -1$: $v = 1 + Ce^{x}$.",
+    "$C = 1$: $y = \\frac{1}{1 + e^{x}}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Show that $y = \\sin x + \\cos x$ solves $y'' + y = 0$.",
+   "a": "$y' = \\cos x - \\sin x$ and $y'' = -\\sin x - \\cos x = -y$, so $y'' + y = 0$.",
+   "hint": "Differentiate twice."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $y' = -3y$ with $y(0) = 4$.",
+   "a": "Exponential decay: $y = 4e^{-3x}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A bacteria culture doubles every $3$ hours. By what factor does it grow in $10$ hours?",
+   "a": "$y = y_{0}2^{t/3}$, so the factor is $2^{10/3} \\approx 10.08$.",
+   "hint": "Write the growth with base $2$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y' = xy$ with $y(0) = 1$.",
+   "a": "Separate: $\\frac{dy}{y} = x\\,dx$, so $\\ln|y| = \\frac{x^{2}}{2} + C$ and $y = e^{x^{2}/2}$ after using $y(0) = 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y' = y^{2}$ with $y(0) = 1$. Where does the solution stop existing?",
+   "a": "Separate: $\\frac{dy}{y^{2}} = dx$, so $-\\frac{1}{y} = x + C$ with $C = -1$. Then $y = \\frac{1}{1 - x}$, which blows up as $x \\to 1^{-}$. The solution exists only for $x < 1$.",
+   "hint": "Integrate $y^{-2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y' + \\frac{2}{x}y = 1$ for $x > 0$.",
+   "a": "$\\mu = x^{2}$, so $(x^{2}y)' = x^{2}$ and $x^{2}y = \\frac{x^{3}}{3} + C$. Hence $y = \\frac{x}{3} + \\frac{C}{x^{2}}$.",
+   "hint": "$\\mu = e^{\\int 2/x\\,dx}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $y' - y = e^{2x}$, $y(0) = 0$.",
+   "a": "$\\mu = e^{-x}$: $(e^{-x}y)' = e^{x}$, so $y = e^{2x} + Ce^{x}$; the condition gives $C = -1$: $y = e^{2x} - e^{x}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $y' = x + y$ with $y(0) = 1$, then compare $y(0.3)$ with the Euler estimate $1.362$ from section 3.",
+   "a": "Linear: $y' - y = x$, $\\mu = e^{-x}$, $(e^{-x}y)' = xe^{-x}$, so $e^{-x}y = -(x + 1)e^{-x} + C$ and $y = Ce^{x} - x - 1$. $y(0) = C - 1 = 1$ gives $C = 2$: $y = 2e^{x} - x - 1$. Then $y(0.3) = 2e^{0.3} - 1.3 \\approx 1.3997$, about $0.038$ above Euler's value.",
+   "hint": "Rewrite as $y' - y = x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $y' = \\frac{x + y}{x}$ for $x > 0$.",
+   "a": "Homogeneous: $y = vx$ gives $v + xv' = 1 + v$, so $v' = \\frac{1}{x}$, $v = \\ln x + C$, and $y = x\\ln x + Cx$. (It is also linear: $y' - \\frac{y}{x} = 1$ with $\\mu = \\frac{1}{x}$.)",
+   "hint": "Try $y = vx$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A falling object obeys $v' = g - kv$ with $v(0) = 0$. Find $v(t)$ and its limit.",
+   "a": "Shift by the equilibrium $\\frac{g}{k}$: $u = v - \\frac{g}{k}$ satisfies $u' = -ku$, $u(0) = -\\frac{g}{k}$. So $v = \\frac{g}{k}\\left(1 - e^{-kt}\\right) \\to \\frac{g}{k}$, the terminal velocity.",
+   "hint": "Find the equilibrium first."
+  },
+  {
+   "level": "Advanced",
+   "q": "In the mixing tank of section 7, how long until the tank holds $100$ g of salt?",
+   "a": "$200\\left(1 - e^{-t/20}\\right) = 100$ gives $e^{-t/20} = \\frac{1}{2}$, $t = 20\\ln 2 \\approx 13.9$ minutes."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all differentiable $f$ with $f'(x) = f(x)$ for all $x$ and $f(0) = 1$, and prove there are no others.",
+   "a": "Let $g(x) = f(x)e^{-x}$. Then $g' = (f' - f)e^{-x} = 0$, so $g$ is constant, equal to $g(0) = 1$. Hence $f(x) = e^{x}$ and no other function works.",
+   "hint": "Show $f(x)e^{-x}$ has zero derivative."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $y' = 3y^{2/3}$, $y(0) = 0$ has at least two solutions, and explain why the uniqueness theorem does not apply.",
+   "a": "$y = 0$ works, and so does $y = x^{3}$, since $y' = 3x^{2} = 3(x^{3})^{2/3}$. The theorem needs $\\frac{\\partial F}{\\partial y} = 2y^{-1/3}$ to be continuous near $(0, 0)$, but it blows up at $y = 0$.",
+   "hint": "Try a power of $x$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all continuous $f$ on $\\mathbb{R}$ with $f(x) = 1 + 2\\int_{0}^{x}t f(t)\\,dt$.",
+   "a": "Differentiating: $f' = 2xf$, and $f(0) = 1$. Separating: $f = e^{x^{2}}$. Check: $1 + 2\\int_{0}^{x}te^{t^{2}}\\,dt = 1 + e^{x^{2}} - 1 = e^{x^{2}}$.",
+   "hint": "Differentiate, then plug in $x = 0$."
+  }
+ ]
+}
