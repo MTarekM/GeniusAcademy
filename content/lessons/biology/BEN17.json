@@ -1,0 +1,342 @@
+{
+ "unit": "BEN17",
+ "title": "The endocrine system: hormones, receptors, feedback loops and blood-glucose control",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Classify hormones by chemistry and mechanism",
+  "Trace the hypothalamus → pituitary → gland → target chain",
+  "Explain negative and positive feedback with examples",
+  "Model blood-glucose regulation and diabetes",
+  "Interpret EC50 and Hill coefficients"
+ ],
+ "sections": [
+  {
+   "heading": "1. Hormones and glands",
+   "body": "**Hormones** are chemical messengers made by **endocrine glands**, carried in the blood, and acting on **target cells** that have the right receptors. Compared with nerves, hormonal signals are slower, last longer and reach many organs at once.\n\nMain glands and hormones:\n\n| Gland | Hormones | Main effects |\n|---|---|---|\n| Hypothalamus | releasing hormones (TRH, CRH, GnRH), ADH, oxytocin | controls the pituitary |\n| Anterior pituitary | TSH, ACTH, FSH, LH, GH, prolactin | controls other glands, growth |\n| Thyroid | T₄, T₃ | metabolic rate |\n| Adrenal cortex | cortisol, aldosterone | stress, glucose, Na⁺ |\n| Adrenal medulla | adrenaline | fight or flight |\n| Pancreas (islets) | insulin (β cells), glucagon (α cells) | blood glucose |\n| Gonads | oestrogen, progesterone, testosterone | reproduction |"
+  },
+  {
+   "heading": "2. How hormones act on cells",
+   "body": "**Peptide and amine hormones** (insulin, glucagon, adrenaline, ADH) are water-soluble and cannot cross the membrane. They bind **surface receptors**, often linked to G proteins, which make a **second messenger** inside the cell such as cyclic AMP. One hormone molecule can lead to millions of product molecules (**amplification** through an enzyme cascade). Effects are fast (seconds to minutes).\n\n**Steroid and thyroid hormones** are lipid-soluble. They cross the membrane, bind a receptor inside the cell, and the hormone–receptor complex acts as a **transcription factor**, switching genes on or off. Effects are slower (hours) and longer lasting.\n\n**Dose–response.** The effect of a hormone rises with its concentration and levels off when the receptors are saturated. The concentration giving half the maximum effect is the **EC50**. Fewer or less responsive receptors shift the curve to the right.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Hormones act through receptors, and the response follows a dose–response curve: response = Emax·Hⁿ/(EC50ⁿ + Hⁿ). EC50 is the hormone level giving half the maximum response; the Hill coefficient n sets how switch-like the curve is. Receptor down-regulation (as with insulin resistance) moves EC50 to the right.",
+     "params": [
+      {
+       "id": "H",
+       "label": "hormone level",
+       "min": 0,
+       "max": 100,
+       "value": 20,
+       "step": 1,
+       "unit": "nM"
+      },
+      {
+       "id": "E",
+       "label": "EC50",
+       "min": 1,
+       "max": 60,
+       "value": 10,
+       "step": 1,
+       "unit": "nM"
+      },
+      {
+       "id": "n",
+       "label": "Hill coefficient n",
+       "min": 0.5,
+       "max": 4,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "plots": [
+      {
+       "title": "Dose–response curve",
+       "xmin": 0,
+       "xmax": 100,
+       "ymin": 0,
+       "ymax": 105,
+       "xlabel": "hormone level (nM)",
+       "ylabel": "response (% of maximum)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "100*x^n/(E^n+x^n)",
+         "label": "response"
+        },
+        {
+         "kind": "function",
+         "y": "50",
+         "dash": true,
+         "label": "half-maximum"
+        },
+        {
+         "kind": "marker",
+         "x": "H",
+         "y": "100*H^n/(E^n+H^n)",
+         "label": "your level"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "response",
+       "expr": "100*H^n/(E^n+H^n)",
+       "unit": "%",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With EC50 = 10 nM and Hill coefficient 1, what percentage of the maximum response does a hormone level of 30 nM give?",
+     "answer": 75,
+     "tol": 0.1,
+     "hint": "100 × 30/(10 + 30).",
+     "explain": "30/40 = 0.75, so 75%. Check it in the simulation."
+    }
+   ]
+  },
+  {
+   "heading": "3. The hypothalamus–pituitary axis and negative feedback",
+   "body": "The hypothalamus links the nervous system to the endocrine system. Take the thyroid:\n\n**hypothalamus** (TRH) → **anterior pituitary** (TSH) → **thyroid** (T₄, T₃) → raises metabolic rate in almost every cell.\n\nT₃ and T₄ also **inhibit** the hypothalamus and pituitary. If thyroid hormone rises, TRH and TSH fall, and thyroid output falls back. This is **negative feedback**: the output reduces its own cause, keeping the level near a set point.\n\n**Using feedback to diagnose.** In primary hypothyroidism the thyroid fails: T₄ is low, so feedback is removed and TSH is **high**. If instead the pituitary fails, both TSH and T₄ are low.\n\n**Positive feedback** pushes a process further until an end point: oxytocin during birth (contractions cause more oxytocin), and the LH surge before ovulation.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A patient has low T₄ and a very high TSH. Where is the problem most likely?",
+     "choices": [
+      "the thyroid gland",
+      "the anterior pituitary",
+      "the hypothalamus",
+      "the target cells"
+     ],
+     "answer": 0,
+     "explain": "The pituitary is working hard (high TSH) but the thyroid is not responding: primary hypothyroidism."
+    }
+   ]
+  },
+  {
+   "heading": "4. Blood-glucose control",
+   "body": "Blood glucose is held near 70–110 mg/dL (4–6 mmol/L) between meals.\n\n**After a meal** glucose rises → β cells in the islets of Langerhans secrete **insulin** →\n- muscle and fat cells insert GLUT4 transporters and take up glucose,\n- the liver stores glucose as **glycogen** and stops releasing it,\n- excess becomes fat.\n\n**When fasting** glucose falls → α cells secrete **glucagon** → the liver breaks down glycogen (glycogenolysis) and makes new glucose (gluconeogenesis).\n\nInsulin and glucagon are **antagonistic**: they pull in opposite directions, giving tight control. Adrenaline and cortisol also raise glucose during stress.\n\n**Diabetes mellitus:**\n- **Type 1:** autoimmune destruction of β cells, so little or no insulin. Usually starts young; treated with insulin.\n- **Type 2:** cells respond poorly to insulin (**insulin resistance**), later with failing secretion. Linked to obesity and inactivity; treated with diet, exercise and drugs such as metformin.\n\nIn both, glucose stays high after meals. Above the kidney's threshold glucose spills into the urine, pulling water with it (thirst and frequent urination).\n\n**The glucose tolerance test** measures glucose 2 hours after a 75 g drink: below 140 mg/dL is normal, 200 or above suggests diabetes.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Blood glucose after a meal, controlled by insulin (a simple teaching model). Glucose from the meal enters the blood; when glucose is above its baseline (90 mg/dL) the pancreas secretes insulin; insulin makes muscle, fat and liver take up glucose. Lower the insulin secretion to model type 1 diabetes, or lower the insulin sensitivity to model type 2 (insulin resistance).",
+     "params": [
+      {
+       "id": "M",
+       "label": "meal size (glucose load)",
+       "min": 0,
+       "max": 400,
+       "value": 250,
+       "step": 10,
+       "unit": "units"
+      },
+      {
+       "id": "k",
+       "label": "insulin secretion (pancreas)",
+       "min": 0,
+       "max": 0.4,
+       "value": 0.2,
+       "step": 0.01
+      },
+      {
+       "id": "S",
+       "label": "insulin sensitivity (tissues) ×10⁻⁴",
+       "min": 0.2,
+       "max": 8,
+       "value": 4,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "Ra",
+       "M*0.03*exp(-0.03*t)"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "G",
+        "init": 90
+       },
+       {
+        "id": "I",
+        "init": 0
+       }
+      ],
+      "rate": {
+       "G": "Ra-0.004*(G-90)-S*0.0001*I*G",
+       "I": "k*max(G-90,0)-0.1*I"
+      },
+      "dt": 0.05
+     },
+     "time": {
+      "max": 360,
+      "speed": 30,
+      "unit": "min"
+     },
+     "plots": [
+      {
+       "title": "Blood glucose and insulin after a meal",
+       "xmin": 0,
+       "xmax": 360,
+       "ymin": 0,
+       "ymax": 300,
+       "xlabel": "time after meal (min)",
+       "ylabel": "glucose (mg/dL), insulin (model units)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "G",
+         "label": "glucose"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "I",
+         "label": "insulin (above basal)"
+        },
+        {
+         "kind": "function",
+         "y": "140",
+         "dash": true,
+         "label": "140 mg/dL"
+        },
+        {
+         "kind": "function",
+         "y": "200",
+         "dash": true,
+         "label": "200 mg/dL"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "glucose now",
+       "expr": "G",
+       "unit": "mg/dL",
+       "digits": 0
+      },
+      {
+       "label": "insulin now",
+       "expr": "I",
+       "unit": "model units",
+       "digits": 1
+      },
+      {
+       "label": "glucose entering from gut",
+       "expr": "Ra",
+       "unit": "mg/dL per min",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In the simulation, lowering insulin secretion almost to zero (keeping sensitivity normal) models",
+     "choices": [
+      "type 1 diabetes",
+      "type 2 diabetes",
+      "hypoglycaemia",
+      "a glucagon-secreting tumour"
+     ],
+     "answer": 0,
+     "explain": "Type 1 is loss of insulin production."
+    },
+    {
+     "type": "check",
+     "q": "Convert a blood glucose of 180 mg/dL to mmol/L (glucose M = 180 g/mol).",
+     "answer": 10,
+     "tol": 0.05,
+     "hint": "180 mg/dL = 1800 mg/L = 1.8 g/L.",
+     "explain": "1.8 g/L ÷ 180 g/mol = 0.010 mol/L = 10 mmol/L."
+    }
+   ]
+  },
+  {
+   "heading": "5. Stress hormones",
+   "body": "**Fast response:** the sympathetic nerves make the adrenal medulla release **adrenaline**. Heart rate and output rise, airways widen, blood is shifted to muscles, the liver releases glucose.\n\n**Slow response:** hypothalamus (CRH) → pituitary (ACTH) → adrenal cortex (**cortisol**). Cortisol raises blood glucose (gluconeogenesis), breaks down protein and suppresses inflammation and immunity, with negative feedback on CRH and ACTH. Long-term high cortisol (Cushing's syndrome, or steroid drugs) causes high glucose, muscle wasting and weak immunity."
+  },
+  {
+   "heading": "6. Problem-solving checklist",
+   "body": "1. **What kind of hormone?** Water-soluble: surface receptor and second messenger. Lipid-soluble: intracellular receptor and genes.\n2. **Draw the axis** (hypothalamus → pituitary → gland → target) and add the feedback arrows.\n3. **Diagnosis questions:** a failing gland gives low hormone with high stimulating hormone; a failing pituitary gives both low.\n4. **Glucose questions:** decide whether the problem is secretion (type 1) or response (type 2).\n5. **Graphs:** EC50 shift right means lower sensitivity; a lower plateau means fewer working receptors or a weaker pathway."
+  }
+ ],
+ "traps": [
+  "Saying insulin 'turns glucose into glycogen' everywhere; muscle and fat mainly take glucose up, the liver stores it.",
+  "Confusing glucagon (hormone) with glycogen (storage polysaccharide).",
+  "Thinking high TSH means an overactive thyroid; usually it means an underactive one.",
+  "Calling type 2 diabetes 'no insulin'; at first insulin is often normal or high."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Why can adrenaline act within seconds while thyroxine takes hours?",
+   "solution": "Adrenaline uses surface receptors and second messengers that activate existing enzymes; thyroxine changes gene expression, which needs new proteins to be made.",
+   "steps": [
+    "Adrenaline: surface receptor → cAMP → enzyme cascade: fast.",
+    "Thyroxine: enters cell → nuclear receptor → transcription → translation: slow."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In the glucose simulation, compare the 2-hour glucose with normal settings and with insulin sensitivity 0.8 (×10⁻⁴).",
+   "solution": "Normal returns near baseline (about 90–95 mg/dL) by 2 hours; with low sensitivity the peak is higher and glucose stays raised longer.",
+   "steps": [
+    "Normal: peak about 150 mg/dL, back near 90 by 2 hours.",
+    "Insulin resistance: insulin rises more (the pancreas compensates) but each unit of insulin works less, so glucose peaks near 190 and falls slowly.",
+    "This is the early type 2 picture: high insulin and high glucose together."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A tumour secretes ACTH. Predict cortisol, CRH and the patient's blood glucose.",
+   "solution": "Cortisol high, CRH low (feedback), glucose high.",
+   "steps": [
+    "ACTH drives the adrenal cortex: cortisol rises.",
+    "High cortisol inhibits the hypothalamus: CRH falls (but the tumour ignores feedback).",
+    "Cortisol stimulates gluconeogenesis: blood glucose rises."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Which cells secrete insulin?",
+   "a": "β cells of the islets of Langerhans in the pancreas",
+   "hint": "α cells make glucagon."
+  },
+  {
+   "level": "Foundation",
+   "q": "Give one example of positive feedback in the body.",
+   "a": "Oxytocin during childbirth (or the LH surge, or blood clotting).",
+   "hint": "The process speeds itself up until it ends."
+  },
+  {
+   "level": "Core",
+   "q": "Why does a person with untreated diabetes produce a lot of urine?",
+   "a": "Glucose above the kidney's threshold stays in the filtrate and holds water there by osmosis.",
+   "hint": "Think of the transport maximum."
+  },
+  {
+   "level": "Core",
+   "q": "What happens to TSH if a person takes too much thyroxine medicine?",
+   "a": "TSH falls, because thyroxine inhibits the pituitary (negative feedback).",
+   "hint": "Feedback."
+  },
+  {
+   "level": "Advanced",
+   "q": "With a Hill coefficient of 4 and EC50 = 10 nM, what response does 20 nM give?",
+   "a": "100 × 16/17 ≈ 94%",
+   "hint": "2⁴ = 16."
+  }
+ ]
+}
