@@ -1,0 +1,378 @@
+{
+ "unit": "ISP32",
+ "title": "Shortest paths: Dijkstra, Bellman–Ford, Floyd–Warshall and 0-1 BFS",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Relax edges and rebuild paths with parent pointers",
+  "Implement Dijkstra with a binary heap in O((V + E) log V)",
+  "Use Bellman–Ford for negative edges and cycle detection",
+  "Use Floyd–Warshall for all pairs on small graphs",
+  "Use BFS and 0-1 BFS when weights are 0 or 1",
+  "Pick the right algorithm under contest limits"
+ ],
+ "sections": [
+  {
+   "heading": "1. Relaxation: the one idea behind everything",
+   "body": "Every shortest-path algorithm keeps a tentative distance $d[v]$ for each node (start: $d[s] = 0$, others $\\infty$) and repeats one operation, **relaxing** an edge $u \\to v$ of weight $w$:\n\n```\nif d[u] + w < d[v]:\n    d[v] = d[u] + w\n    parent[v] = u\n```\n\nRelaxation never makes a distance wrong: $d[v]$ is always the length of some real path, so it can only move down towards the true distance. The algorithms differ only in **which edges they relax, and in what order**.\n\nThe `parent` pointers form the **shortest-path tree**. To print the path to $t$, follow parents back from $t$ to $s$ and reverse.\n\nA useful fact: a shortest path's pieces are shortest paths too. If the best route $s \\to t$ passes through $v$, then its first part is a best route $s \\to v$."
+  },
+  {
+   "heading": "2. Unweighted graphs: BFS",
+   "body": "If every edge has weight 1, breadth-first search already finds shortest paths: it visits nodes in order of distance, layer by layer, in $O(V + E)$.\n\n**0-1 BFS.** If weights are only 0 or 1, use a double-ended queue: when relaxing along a 0-edge push the node to the **front**, along a 1-edge push it to the **back**. The deque stays sorted by distance, and the whole run is $O(V + E)$.\n\nClassic use: a grid where moving straight is free and turning costs 1, or a maze where breaking a wall costs 1."
+  },
+  {
+   "heading": "3. Dijkstra's algorithm",
+   "body": "For **non-negative** weights. Keep a priority queue of (distance, node). Repeatedly take the node $u$ with the smallest tentative distance; its distance is now **final**; relax all its outgoing edges.\n\n```\nd = [INF]*n; d[s] = 0\npq = [(0, s)]\nwhile pq:\n    du, u = heappop(pq)\n    if du > d[u]: continue      # stale entry, skip\n    for v, w in adj[u]:\n        if du + w < d[v]:\n            d[v] = du + w\n            heappush(pq, (d[v], v))\n```\n\n**Why the popped distance is final:** any other route to $u$ must leave the set of finished nodes through some queued node whose distance is already $\\ge d[u]$, and the remaining edges cannot make it shorter because no weight is negative.\n\n**Running time** with a binary heap: $O((V + E)\\log V)$. For $V = 10^5$ and $E = 2\\times10^5$ that is about $5\\times10^6$ heap steps: fast.\n\n**Worked example (the animation below).** From A: settle A (0), then C (2), then B (3, improved from 4 through C), then D (8 = 3 + 5), then E (10 = 8 + 2, better than 2 + 10 = 12), then F (13 = 10 + 3, better than 8 + 6 = 14).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "algo": "dijkstra",
+     "graph": {
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "edges": [
+       [
+        "A",
+        "B",
+        4
+       ],
+       [
+        "A",
+        "C",
+        2
+       ],
+       [
+        "B",
+        "C",
+        1
+       ],
+       [
+        "B",
+        "D",
+        5
+       ],
+       [
+        "C",
+        "D",
+        8
+       ],
+       [
+        "C",
+        "E",
+        10
+       ],
+       [
+        "D",
+        "E",
+        2
+       ],
+       [
+        "D",
+        "F",
+        6
+       ],
+       [
+        "E",
+        "F",
+        3
+       ]
+      ],
+      "start": "A"
+     },
+     "caption": "Dijkstra's algorithm from A. Each step takes the unfinished node with the smallest tentative distance, marks it final and relaxes its edges. Watch B improve from 4 to 3 through C, and F settle at 13 through E."
+    },
+    {
+     "type": "check",
+     "q": "In the Dijkstra example, if the edge C–E had weight 5 instead of 10, what would the distance from A to F be?",
+     "answer": 10,
+     "tol": 0,
+     "hint": "Now E can be reached as 2 + 5 = 7.",
+     "explain": "d(E) = min(7, 8 + 2) = 7, so d(F) = min(7 + 3, 8 + 6) = 10."
+    },
+    {
+     "type": "mcq",
+     "q": "Why does the code skip a popped entry when du > d[u]?",
+     "choices": [
+      "It is an old copy pushed before d[u] improved",
+      "It means a negative edge was found",
+      "It means u is not reachable",
+      "It is never needed; it only saves memory"
+     ],
+     "answer": 0,
+     "explain": "We push a new copy each time a distance improves (lazy deletion). Older copies have larger distances and must be ignored, or the run can become slow."
+    }
+   ]
+  },
+  {
+   "heading": "4. Negative edges: Bellman–Ford",
+   "body": "With negative weights Dijkstra can finalise a node too early. **Bellman–Ford** relaxes **every edge** in rounds:\n\n```\nd = [INF]*n; d[s] = 0\nfor round in range(n - 1):\n    for (u, v, w) in edges:\n        if d[u] != INF and d[u] + w < d[v]:\n            d[v] = d[u] + w\n```\n\nA shortest path without cycles has at most $V - 1$ edges, and after round $k$ every shortest path of $k$ edges is correct. So $V - 1$ rounds suffice: $O(VE)$.\n\n**Negative cycles.** If a cycle has negative total weight, you can loop round it forever and 'shortest' paths do not exist. Run **one more round**: if any edge can still be relaxed, a negative cycle is reachable from $s$. Uses: currency arbitrage (weights $-\\log(\\text{rate})$), systems of difference constraints.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "algo": "bellman-ford",
+     "graph": {
+      "labels": [
+       "s",
+       "t",
+       "x",
+       "y",
+       "z"
+      ],
+      "directed": true,
+      "edges": [
+       [
+        "s",
+        "t",
+        6
+       ],
+       [
+        "s",
+        "y",
+        7
+       ],
+       [
+        "t",
+        "x",
+        5
+       ],
+       [
+        "t",
+        "y",
+        8
+       ],
+       [
+        "t",
+        "z",
+        -4
+       ],
+       [
+        "x",
+        "t",
+        -2
+       ],
+       [
+        "y",
+        "x",
+        -3
+       ],
+       [
+        "y",
+        "z",
+        9
+       ],
+       [
+        "z",
+        "s",
+        2
+       ],
+       [
+        "z",
+        "x",
+        7
+       ]
+      ],
+      "start": "s"
+     },
+     "caption": "Bellman–Ford on a directed graph with negative edges (but no negative cycle). It relaxes every edge, round after round, at most V − 1 rounds. Final distances from s: t = 2, x = 4, y = 7, z = −2."
+    },
+    {
+     "type": "check",
+     "q": "In the Bellman–Ford example, what is the shortest distance from s to z?",
+     "answer": -2,
+     "tol": 0,
+     "hint": "Look for a path through y and x to t, then the −4 edge.",
+     "explain": "s → y (7) → x (−3, total 4) → t (−2, total 2) → z (−4, total −2)."
+    }
+   ]
+  },
+  {
+   "heading": "5. All pairs: Floyd–Warshall",
+   "body": "When you need the distance between **every** pair and $V \\le$ about 400, use Floyd–Warshall:\n\n```\n# dist[i][j] = edge weight, 0 on the diagonal, INF if no edge\nfor k in range(n):\n    for i in range(n):\n        for j in range(n):\n            if dist[i][k] + dist[k][j] < dist[i][j]:\n                dist[i][j] = dist[i][k] + dist[k][j]\n```\n\nThe loop over $k$ **must be outermost**. After step $k$, `dist[i][j]` is the best path that uses only nodes $0..k$ as intermediate stops (dynamic programming over the allowed set).\n\nIt handles negative edges; a negative value appearing on the diagonal `dist[i][i] < 0` means node $i$ lies on a negative cycle. Time $O(V^3)$, memory $O(V^2)$.\n\n**Worked example (animation below).** The final matrix (rows = from, columns = to) is\n\n| | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| 1 | 0 | 3 | 5 | 6 |\n| 2 | 5 | 0 | 2 | 3 |\n| 3 | 3 | 6 | 0 | 1 |\n| 4 | 2 | 5 | 7 | 0 |\n\nFor example $2 \\to 1$ is 5 by $2 \\to 3 \\to 4 \\to 1$ ($2 + 1 + 2$), better than the direct edge 8.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "algo": "floyd-warshall",
+     "graph": {
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "directed": true,
+      "edges": [
+       [
+        "1",
+        "2",
+        3
+       ],
+       [
+        "1",
+        "4",
+        7
+       ],
+       [
+        "2",
+        "1",
+        8
+       ],
+       [
+        "2",
+        "3",
+        2
+       ],
+       [
+        "3",
+        "1",
+        5
+       ],
+       [
+        "3",
+        "4",
+        1
+       ],
+       [
+        "4",
+        "1",
+        2
+       ]
+      ]
+     },
+     "caption": "Floyd–Warshall finds the shortest distance between every pair. For each intermediate node k in turn, it asks for every pair (i, j): is going through k shorter?"
+    },
+    {
+     "type": "check",
+     "q": "In the Floyd–Warshall example, what is the shortest distance from 4 to 3?",
+     "answer": 7,
+     "tol": 0,
+     "hint": "From 4 you must go to 1 first.",
+     "explain": "4 → 1 (2) → 2 (3) → 3 (2): total 7."
+    }
+   ]
+  },
+  {
+   "heading": "6. Choosing the algorithm",
+   "body": "| Situation | Algorithm | Time |\n|---|---|---|\n| all weights 1 | BFS | O(V + E) |\n| weights 0 or 1 | 0-1 BFS | O(V + E) |\n| weights ≥ 0, one source | Dijkstra (heap) | O((V + E) log V) |\n| negative weights, one source | Bellman–Ford (or SPFA) | O(VE) |\n| all pairs, V ≤ 400 | Floyd–Warshall | O(V³) |\n| DAG (no cycles) | relax in topological order | O(V + E) |\n\n**Contest tricks.**\n- **Multi-source:** push all sources with distance 0 at the start (nearest hospital to every town).\n- **State graphs:** if the problem has extra state (fuel left, number of discounts used, time mod k), make a node for each (place, state) pair and run Dijkstra on that bigger graph.\n- **Reverse graph:** distances *to* a target from everywhere = Dijkstra from the target on reversed edges.\n- **Use 64-bit integers:** path lengths can exceed $2^{31}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A road map has 200 000 junctions, 500 000 roads, positive lengths, and you need distances from the capital to every junction. Which algorithm?",
+     "choices": [
+      "Dijkstra with a heap",
+      "Floyd–Warshall",
+      "Bellman–Ford",
+      "BFS"
+     ],
+     "answer": 0,
+     "explain": "One source, non-negative weights, large graph: Dijkstra, about 10⁷ steps. Floyd–Warshall would need 8×10¹⁵."
+    },
+    {
+     "type": "reveal",
+     "title": "A state-graph problem",
+     "prompt": "You may use at most one coupon that makes one road free. Find the cheapest route from s to t.",
+     "steps": [
+      "Make two copies of every node: (v, 0) = coupon not used, (v, 1) = coupon used.",
+      "For each road u–v of cost w add edges (u,0)→(v,0) cost w, (u,1)→(v,1) cost w, and (u,0)→(v,1) cost 0 (use the coupon here).",
+      "Run Dijkstra from (s, 0); the answer is min(d(t,0), d(t,1)).",
+      "The graph doubles, so the time is still O((V + E) log V)."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Checklist and common bugs",
+   "body": "1. Initialise with a large INF (for example $4\\times10^{18}$ in 64-bit) and never add to INF.\n2. In Dijkstra skip stale queue entries; never run it with negative weights.\n3. In Bellman–Ford check `d[u] != INF` before relaxing.\n4. In Floyd–Warshall keep `k` outermost.\n5. For undirected graphs add both directions to the adjacency list.\n6. Rebuild the path from `parent`, then reverse it."
+  }
+ ],
+ "traps": [
+  "Running Dijkstra on a graph with negative edges.",
+  "Putting the k loop inside in Floyd–Warshall.",
+  "Overflowing 32-bit integers on long paths.",
+  "Forgetting to skip stale entries in a lazy Dijkstra, which can make it quadratic.",
+  "Adding only one direction for an undirected edge."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A grid maze with walls: find the fewest steps from S to E.",
+   "solution": "BFS from S, because every step costs 1.",
+   "steps": [
+    "Each free cell is a node; neighbours are the 4 adjacent free cells.",
+    "BFS visits cells in order of distance.",
+    "The first time E is reached, its distance is the answer. Time O(rows × columns)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Why does Dijkstra fail on the graph A→B 2, A→C 1, B→C −2 from A?",
+   "solution": "It finalises C at 1, but the true distance is 0 via B.",
+   "steps": [
+    "Pop A: d(B) = 2, d(C) = 1.",
+    "Pop C (smallest, 1): marked final.",
+    "Pop B (2): relax B→C gives 0 < 1, but C was already final, so the textbook algorithm never updates it.",
+    "Bellman–Ford gets 0."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Grid where moving to a neighbour costs 0 if it has the same colour and 1 otherwise. Fastest method?",
+   "solution": "0-1 BFS with a deque, O(cells).",
+   "steps": [
+    "Weights are 0 or 1.",
+    "Relax along a 0-edge: push the cell to the front of the deque.",
+    "Along a 1-edge: push to the back.",
+    "The deque pops cells in order of distance, like Dijkstra without a heap."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Detect whether exchanging currencies around some loop can make money, given exchange rates r(i, j).",
+   "solution": "Find a negative cycle with weights −log r(i, j), using Bellman–Ford or Floyd–Warshall.",
+   "steps": [
+    "A loop makes money if r₁ × r₂ × … > 1.",
+    "Taking logs: log r₁ + log r₂ + … > 0, so with weights w = −log r the cycle weight is negative.",
+    "Run Bellman–Ford from a virtual source joined to all currencies with weight 0; if round V still relaxes something, arbitrage exists."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What does it mean to relax an edge u→v?",
+   "a": "If d[u] + w < d[v], set d[v] = d[u] + w (and parent[v] = u).",
+   "hint": "Try to improve v through u."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the time complexity of Bellman–Ford?",
+   "a": "O(VE)",
+   "hint": "V − 1 rounds over all E edges."
+  },
+  {
+   "level": "Core",
+   "q": "Why are V − 1 rounds of Bellman–Ford enough without negative cycles?",
+   "a": "Every shortest path is simple and has at most V − 1 edges; round k fixes all paths with k edges.",
+   "hint": "Count edges on a path."
+  },
+  {
+   "level": "Core",
+   "q": "How do you find distances from every node to a fixed target t in a directed graph with one Dijkstra run?",
+   "a": "Reverse every edge and run Dijkstra from t.",
+   "hint": "Paths to t become paths from t."
+  },
+  {
+   "level": "Advanced",
+   "q": "Design an algorithm for the shortest path in a DAG with possibly negative weights.",
+   "a": "Topologically sort, then relax each node's outgoing edges in that order: O(V + E).",
+   "hint": "When you process a node, all its predecessors are already final."
+  }
+ ]
+}

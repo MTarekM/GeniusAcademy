@@ -1,0 +1,806 @@
+{
+ "unit": "RGP15",
+ "title": "Counting paths on grids: Pascal's triangle, checkpoints, blocked squares and Catalan numbers",
+ "estimatedMinutes": 70,
+ "goals": [
+  "Count paths as arrangements of R and U letters",
+  "Use the add-left-and-below rule",
+  "Multiply counts for paths through a checkpoint",
+  "Subtract to count paths avoiding a point",
+  "Run a DP with obstacles",
+  "Recognise Catalan numbers"
+ ],
+ "sections": [
+  {
+   "heading": "1. Paths are words",
+   "body": "A path on a grid that moves only **right (R)** or **up (U)** from $(0,0)$ to $(m,n)$ is just a word with $m$ R's and $n$ U's. For example, to $(4,3)$: RRURURU, UUURRRR, and so on.\n\nSo counting paths means counting such words: choose which $m$ of the $m+n$ places hold an R.\n\n$$\\#\\text{paths} = \\binom{m+n}{m} = \\frac{(m+n)!}{m!\\,n!}.$$\n\nTo $(4,3)$: $\\binom{7}{4} = \\frac{7\\cdot6\\cdot5}{3\\cdot2\\cdot1} = 35$.\n\nQuick way to compute $\\binom{N}{k}$: multiply $k$ numbers counting down from $N$, then divide by $k!$. $\\binom{8}{3} = \\frac{8\\cdot7\\cdot6}{6} = 56$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many right/up paths go from (0, 0) to (5, 2)?",
+     "answer": 21,
+     "tol": 0,
+     "hint": "C(7, 2).",
+     "explain": "C(7,2) = 7 × 6 / 2 = 21."
+    }
+   ]
+  },
+  {
+   "heading": "2. The add-left-and-below rule",
+   "body": "The last step into a point $(i,j)$ comes either from the left, $(i-1,j)$, or from below, $(i,j-1)$. So\n\n$$P(i,j) = P(i-1,j) + P(i,j-1),$$\n\nwith every point on the bottom and left edges equal to 1. Filling the grid row by row gives Pascal's triangle turned 45°, which is why the formula is a binomial coefficient.\n\nThis rule is more powerful than the formula: it still works when some points are **blocked** (give them 0) or when the grid has an odd shape. That is dynamic programming: solve small cases and build up.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Paths on a grid that move only right or up, from the bottom-left corner to the top-right corner. The number at each point is how many such paths reach it: each number is the sum of the number to its left and the number below it, so the grid is Pascal's triangle turned on its side. The red dot is a checkpoint (a, b): the readouts count the paths through it and the paths that avoid it.",
+     "params": [
+      {
+       "id": "m",
+       "label": "steps right m",
+       "min": 1,
+       "max": 6,
+       "value": 4,
+       "step": 1
+      },
+      {
+       "id": "n",
+       "label": "steps up n",
+       "min": 1,
+       "max": 6,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "a",
+       "label": "checkpoint a (right)",
+       "min": 0,
+       "max": 6,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "checkpoint b (up)",
+       "min": 0,
+       "max": 6,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "tot",
+       "floor(((m)>=1 ? ((m+n)-(m)+1)/1 : 1)*((m)>=2 ? ((m+n)-(m)+2)/2 : 1)*((m)>=3 ? ((m+n)-(m)+3)/3 : 1)*((m)>=4 ? ((m+n)-(m)+4)/4 : 1)*((m)>=5 ? ((m+n)-(m)+5)/5 : 1)*((m)>=6 ? ((m+n)-(m)+6)/6 : 1)+0.5)"
+      ],
+      [
+       "ok",
+       "a<=m && b<=n ? 1 : 0"
+      ],
+      [
+       "thr",
+       "ok ? floor(((a)>=1 ? ((a+b)-(a)+1)/1 : 1)*((a)>=2 ? ((a+b)-(a)+2)/2 : 1)*((a)>=3 ? ((a+b)-(a)+3)/3 : 1)*((a)>=4 ? ((a+b)-(a)+4)/4 : 1)*((a)>=5 ? ((a+b)-(a)+5)/5 : 1)*((a)>=6 ? ((a+b)-(a)+6)/6 : 1)+0.5)*floor(((m-a)>=1 ? ((m-a+n-b)-(m-a)+1)/1 : 1)*((m-a)>=2 ? ((m-a+n-b)-(m-a)+2)/2 : 1)*((m-a)>=3 ? ((m-a+n-b)-(m-a)+3)/3 : 1)*((m-a)>=4 ? ((m-a+n-b)-(m-a)+4)/4 : 1)*((m-a)>=5 ? ((m-a+n-b)-(m-a)+5)/5 : 1)*((m-a)>=6 ? ((m-a+n-b)-(m-a)+6)/6 : 1)+0.5) : 0"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.5,
+      "xmax": 6.8,
+      "ymin": -0.5,
+      "ymax": 6.8,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0",
+        "y2": "n",
+        "color": 0,
+        "show": "0<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "m",
+        "y2": "0",
+        "color": 0,
+        "show": "0<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "0",
+        "x2": "1",
+        "y2": "n",
+        "color": 0,
+        "show": "1<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "1",
+        "x2": "m",
+        "y2": "1",
+        "color": 0,
+        "show": "1<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "0",
+        "x2": "2",
+        "y2": "n",
+        "color": 0,
+        "show": "2<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2",
+        "x2": "m",
+        "y2": "2",
+        "color": 0,
+        "show": "2<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "0",
+        "x2": "3",
+        "y2": "n",
+        "color": 0,
+        "show": "3<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "3",
+        "x2": "m",
+        "y2": "3",
+        "color": 0,
+        "show": "3<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "0",
+        "x2": "4",
+        "y2": "n",
+        "color": 0,
+        "show": "4<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "4",
+        "x2": "m",
+        "y2": "4",
+        "color": 0,
+        "show": "4<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "0",
+        "x2": "5",
+        "y2": "n",
+        "color": 0,
+        "show": "5<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "5",
+        "x2": "m",
+        "y2": "5",
+        "color": 0,
+        "show": "5<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "6",
+        "y1": "0",
+        "x2": "6",
+        "y2": "n",
+        "color": 0,
+        "show": "6<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "6",
+        "x2": "m",
+        "y2": "6",
+        "color": 0,
+        "show": "6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "0<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "1.22",
+        "text": "{1:0}",
+        "show": "0<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "2.22",
+        "text": "{1:0}",
+        "show": "0<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "3.22",
+        "text": "{1:0}",
+        "show": "0<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "4.22",
+        "text": "{1:0}",
+        "show": "0<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "5.22",
+        "text": "{1:0}",
+        "show": "0<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "0.22",
+        "y": "6.22",
+        "text": "{1:0}",
+        "show": "0<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "1<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "1.22",
+        "text": "{2:0}",
+        "show": "1<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "2.22",
+        "text": "{3:0}",
+        "show": "1<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "3.22",
+        "text": "{4:0}",
+        "show": "1<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "4.22",
+        "text": "{5:0}",
+        "show": "1<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "5.22",
+        "text": "{6:0}",
+        "show": "1<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1.22",
+        "y": "6.22",
+        "text": "{7:0}",
+        "show": "1<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "2<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "1.22",
+        "text": "{3:0}",
+        "show": "2<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "2.22",
+        "text": "{6:0}",
+        "show": "2<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "3.22",
+        "text": "{10:0}",
+        "show": "2<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "4.22",
+        "text": "{15:0}",
+        "show": "2<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "5.22",
+        "text": "{21:0}",
+        "show": "2<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2.22",
+        "y": "6.22",
+        "text": "{28:0}",
+        "show": "2<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "3<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "1.22",
+        "text": "{4:0}",
+        "show": "3<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "2.22",
+        "text": "{10:0}",
+        "show": "3<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "3.22",
+        "text": "{20:0}",
+        "show": "3<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "4.22",
+        "text": "{35:0}",
+        "show": "3<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "5.22",
+        "text": "{56:0}",
+        "show": "3<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3.22",
+        "y": "6.22",
+        "text": "{84:0}",
+        "show": "3<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "4<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "1.22",
+        "text": "{5:0}",
+        "show": "4<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "2.22",
+        "text": "{15:0}",
+        "show": "4<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "3.22",
+        "text": "{35:0}",
+        "show": "4<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "4.22",
+        "text": "{70:0}",
+        "show": "4<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "5.22",
+        "text": "{126:0}",
+        "show": "4<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4.22",
+        "y": "6.22",
+        "text": "{210:0}",
+        "show": "4<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "5<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "1.22",
+        "text": "{6:0}",
+        "show": "5<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "2.22",
+        "text": "{21:0}",
+        "show": "5<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "3.22",
+        "text": "{56:0}",
+        "show": "5<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "4.22",
+        "text": "{126:0}",
+        "show": "5<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "5.22",
+        "text": "{252:0}",
+        "show": "5<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5.22",
+        "y": "6.22",
+        "text": "{462:0}",
+        "show": "5<=m && 6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "0.22",
+        "text": "{1:0}",
+        "show": "6<=m && 0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "1.22",
+        "text": "{7:0}",
+        "show": "6<=m && 1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "2.22",
+        "text": "{28:0}",
+        "show": "6<=m && 2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "3.22",
+        "text": "{84:0}",
+        "show": "6<=m && 3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "4.22",
+        "text": "{210:0}",
+        "show": "6<=m && 4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "5.22",
+        "text": "{462:0}",
+        "show": "6<=m && 5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6.22",
+        "y": "6.22",
+        "text": "{924:0}",
+        "show": "6<=m && 6<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "a",
+        "y": "b",
+        "r": "0.18",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.12",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "m",
+        "y": "n",
+        "r": "0.12",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "all paths C(m+n, m)",
+       "expr": "tot",
+       "digits": 0
+      },
+      {
+       "label": "paths through the checkpoint",
+       "expr": "thr",
+       "digits": 0
+      },
+      {
+       "label": "paths avoiding the checkpoint",
+       "expr": "tot-thr",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In the simulation with m = 4, n = 3, how many paths pass through the checkpoint (2, 1)?",
+     "answer": 18,
+     "tol": 0,
+     "hint": "Paths to the checkpoint times paths from it to the end.",
+     "explain": "C(3,2) × C(4,2) = 3 × 6 = 18."
+    }
+   ]
+  },
+  {
+   "heading": "3. Checkpoints and obstacles",
+   "body": "**Through a point.** A path through $(a,b)$ is a path from the start to $(a,b)$ followed by a path from $(a,b)$ to the end, and every pair works. Multiply:\n\n$$\\binom{a+b}{a}\\binom{(m-a)+(n-b)}{m-a}.$$\n\n**Avoiding a point.** Count all paths and subtract those through it. For $(4,3)$ avoiding $(2,1)$: $35 - 18 = 17$.\n\n**Avoiding two points** $X$ and $Y$: subtract paths through $X$, subtract paths through $Y$, then **add back** paths through both (inclusion–exclusion), because they were subtracted twice.\n\n**Many obstacles:** use the add-left-and-below table and put 0 on every blocked point. The trace below does this for a small grid.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Counting paths with a blocked point, by dynamic programming. The grid has corners (0,0) and (3,3); the point (1,1) is blocked. Each point's count is the count from the left plus the count from below, except that a blocked point gets 0.",
+     "code": [
+      "dp[0][0] = 1",
+      "for i in 0..3:",
+      "  for j in 0..3:",
+      "    if (i, j) is blocked: dp[i][j] = 0",
+      "    elif (i, j) != (0, 0): dp[i][j] = dp[i-1][j] + dp[i][j-1]",
+      "answer = dp[3][3]"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "column i=0": "1 . . ."
+       },
+       "note": "One way to stand at the start: do nothing."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "column i=0": "1 1 1 1"
+       },
+       "note": "Along the left edge only 'up' moves are possible, so every count is 1."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "column i=0": "1 1 1 1",
+        "column i=1": "1 0 . ."
+       },
+       "note": "(1,0) gets 1 from the left. (1,1) is blocked, so it gets 0."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "column i=0": "1 1 1 1",
+        "column i=1": "1 0 1 2"
+       },
+       "note": "(1,2) = (0,2) + (1,1) = 1 + 0 = 1, and (1,3) = 1 + 1 = 2."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "column i=0": "1 1 1 1",
+        "column i=1": "1 0 1 2",
+        "column i=2": "1 1 2 4"
+       },
+       "note": "(2,1) = (1,1) + (2,0) = 0 + 1 = 1. Each new number adds the one to its left and the one below."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "column i=0": "1 1 1 1",
+        "column i=1": "1 0 1 2",
+        "column i=2": "1 1 2 4",
+        "column i=3": "1 2 4 8"
+       },
+       "note": "Last column: 1, 2, 4, 8."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "answer": "8"
+       },
+       "out": "8",
+       "note": "Check: all paths C(6,3) = 20, paths through (1,1) = C(2,1) × C(4,2) = 2 × 6 = 12, and 20 − 12 = 8."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many right/up paths from (0,0) to (4,4) avoid the point (2,2)?",
+     "answer": 34,
+     "tol": 0,
+     "hint": "All paths C(8,4) minus paths through (2,2).",
+     "explain": "C(8,4) = 70; through (2,2): C(4,2) × C(4,2) = 36; so 70 − 36 = 34."
+    }
+   ]
+  },
+  {
+   "heading": "4. Staying below the diagonal: Catalan numbers",
+   "body": "How many paths from $(0,0)$ to $(n,n)$ never go **above** the diagonal $y = x$ (they may touch it)? These numbers are the **Catalan numbers**:\n\n$$C_n = \\frac{1}{n+1}\\binom{2n}{n}: \\quad 1, 1, 2, 5, 14, 42, 132, \\dots$$\n\n**Why (the reflection trick).** Count the bad paths, which touch the line $y = x + 1$. Reflect the part of a bad path **after** its first touch in that line. The path now ends at $(n-1, n+1)$ instead of $(n,n)$, and every path to $(n-1,n+1)$ arises exactly once. So\n\n$$\\text{bad} = \\binom{2n}{n-1}, \\qquad C_n = \\binom{2n}{n} - \\binom{2n}{n-1}.$$\n\nFor $n = 4$: $70 - 56 = 14$.\n\nCatalan numbers count many other things: ways to bracket a product, balanced strings of brackets, ways to cut a polygon into triangles. If a puzzle's answers run 1, 2, 5, 14, think Catalan.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many strings of 3 pairs of brackets are balanced, like (()()) and ()(())?",
+     "choices": [
+      "5",
+      "6",
+      "3",
+      "8"
+     ],
+     "answer": 0,
+     "explain": "Read '(' as R and ')' as U: a balanced string is a path that never goes above the diagonal, so the answer is C₃ = 5."
+    }
+   ]
+  },
+  {
+   "heading": "5. More dimensions and other moves",
+   "body": "**3D grids.** Moving in steps of $+x$, $+y$, $+z$ from $(0,0,0)$ to $(a,b,c)$ is a word with $a$, $b$, $c$ copies of three letters:\n\n$$\\frac{(a+b+c)!}{a!\\,b!\\,c!}.$$\n\nTo $(2,2,2)$: $720/8 = 90$.\n\n**Other moves.** If diagonal steps are also allowed, the formula changes but the add-up rule still works: $P(i,j) = P(i-1,j) + P(i,j-1) + P(i-1,j-1)$.\n\n**Counting letters in a word.** The same idea counts arrangements of MISSISSIPPI: $\\frac{11!}{1!\\,4!\\,4!\\,2!} = 34\\,650$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many shortest paths along the edges of a 2 × 2 × 2 cube of small cubes go from one corner to the opposite corner?",
+     "answer": 90,
+     "tol": 0,
+     "hint": "You need 2 steps in each of the three directions.",
+     "explain": "6!/(2! 2! 2!) = 720/8 = 90."
+    }
+   ]
+  },
+  {
+   "heading": "6. Method checklist",
+   "body": "1. **Is every path the same length?** Then it is a word-counting problem: use a binomial or multinomial coefficient.\n2. **Checkpoint?** Multiply the two halves.\n3. **Avoid points?** Subtract; with two or more, use inclusion–exclusion or a DP table.\n4. **Odd shapes or many obstacles?** Fill the table with the add-up rule.\n5. **A line you must not cross?** Reflection gives Catalan-type answers.\n6. **Check small cases by hand** (a 1 × 1 or 2 × 2 grid) before trusting a formula."
+  }
+ ],
+ "traps": [
+  "Counting squares instead of steps: a 3 × 3 board of squares has corners (0,0) and (3,3).",
+  "Adding the two halves of a checkpoint path instead of multiplying.",
+  "Forgetting to add back paths through both points when avoiding two points.",
+  "Using the Catalan formula when the path may touch but not cross, or the other way round, without checking a small case."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A city has 5 streets running north–south and 4 running east–west. How many shortest routes go from the south-west corner to the north-east corner?",
+   "solution": "35.",
+   "steps": [
+    "5 north–south streets give 4 blocks east; 4 east–west streets give 3 blocks north.",
+    "A route is a word with 4 E's and 3 N's.",
+    "C(7,3) = 35."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "From (0,0) to (4,3), how many paths avoid both (1,1) and (3,2)?",
+   "solution": "7.",
+   "steps": [
+    "All paths: C(7,3) = 35.",
+    "Through (1,1): C(2,1) × C(5,3) = 2 × 10 = 20.",
+    "Through (3,2): C(5,3) × C(2,1) = 10 × 2 = 20.",
+    "Through both: C(2,1) × C(3,1) × C(2,1) = 2 × 3 × 2 = 12.",
+    "Avoiding both: 35 − 20 − 20 + 12 = 7."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In an election A gets 4 votes and B gets 4. In how many orders of counting is A never behind B?",
+   "solution": "14.",
+   "steps": [
+    "Write A as R and B as U. 'A never behind' means the path never goes above the diagonal.",
+    "That is the Catalan number C₄ = C(8,4)/5 = 70/5 = 14."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many right/up paths go from (0,0) to (3,3)?",
+   "a": "20",
+   "hint": "C(6,3)."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write the first six Catalan numbers.",
+   "a": "1, 1, 2, 5, 14, 42",
+   "hint": "C(2n,n)/(n+1)."
+  },
+  {
+   "level": "Core",
+   "q": "How many paths from (0,0) to (5,5) pass through (2,3)?",
+   "a": "100",
+   "hint": "C(5,2) × C(5,3)."
+  },
+  {
+   "level": "Core",
+   "q": "How many arrangements of the letters of BANANA are there?",
+   "a": "60",
+   "hint": "6!/(3! 2! 1!)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why the number at (i, j) in the counting grid equals C(i+j, i).",
+   "a": "Both satisfy the same rule P(i,j) = P(i−1,j) + P(i,j−1) with 1s on the edges (Pascal's rule C(N,k) = C(N−1,k−1) + C(N−1,k)), so they are equal everywhere.",
+   "hint": "Compare with Pascal's rule."
+  }
+ ]
+}
