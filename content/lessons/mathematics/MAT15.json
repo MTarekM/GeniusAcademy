@@ -1,0 +1,375 @@
+{
+ "unit": "MAT15",
+ "title": "Möbius inversion and arithmetic functions",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Compute $d(n)$, $\\sigma(n)$ and $\\varphi(n)$ from $n = p_{1}^{a_{1}} \\cdots p_{k}^{a_{k}}$",
+  "Recognise multiplicative functions and use $f(mn) = f(m)f(n)$ for $\\gcd(m, n) = 1$",
+  "Work with the Dirichlet convolution $(f * g)(n) = \\sum_{d \\mid n} f(d) g\\left(\\frac{n}{d}\\right)$",
+  "Prove $\\sum_{d \\mid n}\\mu(d) = 0$ for $n > 1$ and use it as a counting filter",
+  "Apply Möbius inversion: if $g(n) = \\sum_{d \\mid n} f(d)$ then $f(n) = \\sum_{d \\mid n}\\mu(d)\\, g\\left(\\frac{n}{d}\\right)$",
+  "Count coprime pairs, square-free numbers and aperiodic strings"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: prime factorisation (every $n \\ge 2$ is a product of primes in exactly one way), $\\gcd$ and the fact that $\\gcd(m, n) = 1$ means $m$ and $n$ share no prime, the sum notation $\\sum_{d \\mid n}$ (\"sum over all positive divisors $d$ of $n$\"), and the principle of inclusion and exclusion.\n\nAn arithmetic function is just a function from the positive integers to numbers: $f(1), f(2), f(3), \\dots$. The stars of this unit are:\n- $d(n)$, the number of positive divisors of $n$ (also written $\\tau(n)$);\n- $\\sigma(n)$, the sum of the positive divisors of $n$;\n- $\\varphi(n)$, Euler's function: how many of $1, 2, \\dots, n$ are coprime to $n$;\n- $\\mu(n)$, the Möbius function, which we meet in Section 4.\n\nSmall table to warm up: the divisors of $12$ are $1, 2, 3, 4, 6, 12$, so $d(12) = 6$ and $\\sigma(12) = 28$. The numbers in $1..12$ coprime to $12$ are $1, 5, 7, 11$, so $\\varphi(12) = 4$.\n\nHow this unit fits: in the earlier number theory units you used these functions one at a time. Here we build an algebra of arithmetic functions in which divisor sums become products, and a single inversion formula undoes them. That turns many counting problems (\"how many pairs are coprime?\", \"how many strings are not repetitions of a shorter string?\") into routine calculations. The idea is inclusion and exclusion, organised so well that you never have to write the alternating signs by hand.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many positive divisors does $36$ have?",
+     "answer": "9",
+     "hint": "$36 = 2^{2} \\cdot 3^{2}$; a divisor is $2^{i}3^{j}$ with $0 \\le i, j \\le 2$.",
+     "explain": "$3 \\times 3 = 9$ choices: $1, 2, 3, 4, 6, 9, 12, 18, 36$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Multiplicative functions and the three formulas",
+   "body": "A function $f$ is multiplicative if $f(1) = 1$ and $f(mn) = f(m)f(n)$ whenever $\\gcd(m, n) = 1$. It is completely multiplicative if this holds for all $m, n$. Multiplicative functions are determined by their values at prime powers, so we only need a formula for $f(p^{a})$.\n\nWhy $d$ is multiplicative. If $\\gcd(m, n) = 1$, every divisor of $mn$ splits uniquely as (a divisor of $m$) times (a divisor of $n$), because the primes of $m$ and of $n$ are separate. So divisors of $mn$ correspond to pairs, and $d(mn) = d(m)d(n)$. The same pairing shows $\\sigma(mn) = \\sigma(m)\\sigma(n)$: the sum over pairs factors as a product of two sums.\n\nAt prime powers: the divisors of $p^{a}$ are $1, p, \\dots, p^{a}$, so $d(p^{a}) = a + 1$ and $\\sigma(p^{a}) = 1 + p + \\dots + p^{a} = \\frac{p^{a+1} - 1}{p - 1}$. Among $1, \\dots, p^{a}$ the numbers not coprime to $p^{a}$ are the $p^{a-1}$ multiples of $p$, so $\\varphi(p^{a}) = p^{a} - p^{a-1}$. Hence for $n = p_{1}^{a_{1}}\\cdots p_{k}^{a_{k}}$:\n\n$$d(n) = \\prod (a_{i} + 1), \\quad \\sigma(n) = \\prod \\frac{p_{i}^{a_{i}+1} - 1}{p_{i} - 1}, \\quad \\varphi(n) = n\\prod\\left(1 - \\frac{1}{p_{i}}\\right).$$\n\n(That $\\varphi$ is multiplicative follows from the Chinese remainder theorem, and again in Section 5 from Möbius inversion.)\n\nIllustration with $360 = 2^{3} \\cdot 3^{2} \\cdot 5$: $d = 4 \\cdot 3 \\cdot 2 = 24$, $\\sigma = 15 \\cdot 13 \\cdot 6 = 1170$, $\\varphi = 360 \\cdot \\frac{1}{2} \\cdot \\frac{2}{3} \\cdot \\frac{4}{5} = 96$.\n\nCommon slip: using $f(mn) = f(m)f(n)$ when $m, n$ share a factor. $d(4) = 3$, but $d(2)d(2) = 4$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\varphi(360)$.",
+     "answer": "96",
+     "hint": "$\\varphi(n) = n\\prod(1 - \\frac{1}{p})$ over the primes $2, 3, 5$.",
+     "explain": "$360 \\cdot \\frac{1}{2} \\cdot \\frac{2}{3} \\cdot \\frac{4}{5} = 96$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which function is multiplicative but NOT completely multiplicative?",
+     "choices": [
+      "$f(n) = n$",
+      "$f(n) = 1$",
+      "$d(n)$",
+      "$f(n) = n^{2}$"
+     ],
+     "answer": 2,
+     "explain": "$d$ is multiplicative, but $d(2 \\cdot 2) = 3 \\ne 4 = d(2)d(2)$. The powers of $n$ and the constant $1$ are completely multiplicative."
+    }
+   ]
+  },
+  {
+   "heading": "3. Dirichlet convolution",
+   "body": "Given arithmetic functions $f$ and $g$, define a new one, their Dirichlet convolution:\n\n$$(f * g)(n) = \\sum_{d \\mid n} f(d)\\, g\\left(\\frac{n}{d}\\right) = \\sum_{ab = n} f(a) g(b).$$\n\nThe second form (sum over ordered pairs with product $n$) shows that $f * g = g * f$, and with a little more care that $(f * g) * h = f * (g * h)$: both equal the sum of $f(a)g(b)h(c)$ over triples with $abc = n$.\n\nThree simple functions act as building blocks:\n- $\\varepsilon(n)$: equals $1$ if $n = 1$ and $0$ otherwise. It is the identity: $f * \\varepsilon = f$.\n- $\\mathbf{1}(n) = 1$ for all $n$.\n- $\\mathrm{id}(n) = n$.\n\nNow the familiar functions are convolutions:\n\n$$d = \\mathbf{1} * \\mathbf{1}, \\qquad \\sigma = \\mathrm{id} * \\mathbf{1}, \\qquad \\varphi * \\mathbf{1} = \\mathrm{id}.$$\n\nThe first two are just the definitions ($d(n) = \\sum_{d \\mid n} 1$, $\\sigma(n) = \\sum_{d \\mid n} d$). The third is Gauss's identity $\\sum_{d \\mid n}\\varphi(d) = n$. Proof: sort the numbers $1, \\dots, n$ by their gcd with $n$. Those with $\\gcd(k, n) = g$ are $k = g j$ with $\\gcd(j, \\frac{n}{g}) = 1$, and there are $\\varphi\\left(\\frac{n}{g}\\right)$ of them. Summing over all $g \\mid n$ counts every $k$ once. Check with $n = 12$: $\\varphi(1) + \\varphi(2) + \\varphi(3) + \\varphi(4) + \\varphi(6) + \\varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$.\n\nThe key structural fact: if $f$ and $g$ are multiplicative, so is $f * g$. This is why $d$ and $\\sigma$ are multiplicative without any extra work.\n\nHow to remember: convolution is \"multiplication of functions\" that matches how divisors combine. Common slip: writing $f(d)g(d)$ instead of $f(d)g\\left(\\frac{n}{d}\\right)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{d \\mid 36}\\varphi(d)$.",
+     "answer": "36",
+     "hint": "Use Gauss's identity rather than computing each term.",
+     "explain": "$\\varphi * \\mathbf{1} = \\mathrm{id}$, so the sum is $36$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The Möbius function",
+   "body": "Define $\\mu(1) = 1$, $\\mu(n) = 0$ if $n$ is divisible by the square of a prime, and $\\mu(n) = (-1)^{k}$ if $n$ is a product of $k$ distinct primes. So $\\mu(2) = \\mu(3) = -1$, $\\mu(4) = 0$, $\\mu(6) = 1$, $\\mu(30) = -1$, $\\mu(12) = 0$. The first twelve values are\n\n$$1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0.$$\n\n$\\mu$ is multiplicative (check at prime powers: $\\mu(p) = -1$, $\\mu(p^{a}) = 0$ for $a \\ge 2$).\n\nThe fundamental property:\n\n$$\\sum_{d \\mid n}\\mu(d) = \\begin{cases} 1 & n = 1 \\\\ 0 & n > 1 \\end{cases}, \\qquad \\text{that is,} \\quad \\mu * \\mathbf{1} = \\varepsilon.$$\n\nWhy. Let $n > 1$ have $k \\ge 1$ distinct prime factors. Divisors with a square factor contribute $0$, so only the $2^{k}$ products of distinct primes of $n$ matter. Choosing $j$ of the $k$ primes gives sign $(-1)^{j}$, and there are $\\binom{k}{j}$ ways. So the sum is $\\sum_{j}\\binom{k}{j}(-1)^{j} = (1 - 1)^{k} = 0$.\n\nExample $n = 30$: the divisors $1, 2, 3, 5, 6, 10, 15, 30$ have $\\mu$ values $1, -1, -1, -1, 1, 1, 1, -1$, summing to $0$.\n\nWhy this matters: $\\sum_{d \\mid m}\\mu(d)$ is a switch. It is $1$ exactly when $m = 1$. To count objects with $\\gcd = 1$, replace the condition \"$\\gcd = 1$\" by $\\sum_{d \\mid \\gcd}\\mu(d)$ and swap the order of summation. This is inclusion and exclusion in disguise: the terms with $\\mu(d) = -1$ remove multiples of one prime, the terms with $\\mu(d) = +1$ add back multiples of two primes, and so on.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\mu(2310)$? ($2310 = 2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11$.)",
+     "choices": [
+      "$-1$",
+      "$0$",
+      "$1$",
+      "$5$"
+     ],
+     "answer": 0,
+     "explain": "Five distinct primes, no square factor: $(-1)^{5} = -1$."
+    },
+    {
+     "type": "reveal",
+     "title": "$\\sum_{d \\mid n}\\mu(d)d$ in closed form",
+     "prompt": "Find $\\sum_{d \\mid n}\\mu(d)\\,d$ for $n = p_{1}^{a_{1}}\\cdots p_{k}^{a_{k}}$, and evaluate it for $n = 12$.",
+     "steps": [
+      "The function $d \\mapsto \\mu(d)d$ is multiplicative, so the divisor sum is multiplicative too.",
+      "At a prime power $p^{a}$ only $d = 1$ and $d = p$ survive: $1 - p$.",
+      "So the sum is $\\prod_{i}(1 - p_{i})$.",
+      "For $12 = 2^{2} \\cdot 3$: $(1 - 2)(1 - 3) = 2$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The Möbius inversion formula",
+   "body": "Suppose we know the divisor sums of an unknown function:\n\n$$g(n) = \\sum_{d \\mid n} f(d) \\quad \\text{for all } n.$$\n\nCan we recover $f$ from $g$? Yes:\n\n$$f(n) = \\sum_{d \\mid n}\\mu(d)\\, g\\left(\\frac{n}{d}\\right).$$\n\nProof in one line with convolution. The hypothesis says $g = f * \\mathbf{1}$. Convolve both sides with $\\mu$: $g * \\mu = f * (\\mathbf{1} * \\mu) = f * \\varepsilon = f$. The converse holds too: if $f = g * \\mu$ then $f * \\mathbf{1} = g$.\n\nWhy it is useful: sums over divisors often come out naturally in counting (\"group the objects by some divisor\"), and inversion then isolates the part we want.\n\nFirst application: a formula for $\\varphi$. Gauss's identity says $\\mathrm{id} = \\varphi * \\mathbf{1}$. Inverting:\n\n$$\\varphi(n) = \\sum_{d \\mid n}\\mu(d)\\frac{n}{d} = n\\sum_{d \\mid n}\\frac{\\mu(d)}{d} = n\\prod_{p \\mid n}\\left(1 - \\frac{1}{p}\\right).$$\n\nThe last step expands the product: choosing $-\\frac{1}{p}$ from some factors gives exactly the squarefree divisors with their signs. Check with $n = 12$: $12\\left(1 - \\frac{1}{2} - \\frac{1}{3} + \\frac{1}{6}\\right) = 12 - 6 - 4 + 2 = 4$.\n\nSecond application: $\\mu$ itself. Since $\\mu * \\mathbf{1} = \\varepsilon$, inversion says $\\mu = \\varepsilon * \\mu$, which is trivially true; but it also tells us that $\\mu$ is the unique function whose divisor sums give the switch $\\varepsilon$.\n\nHow to remember: \"sum over divisors\" is convolving with $\\mathbf{1}$, and $\\mu$ is its inverse. Common slip: putting $\\mu\\left(\\frac{n}{d}\\right)g(d)$ and $\\mu(d)g\\left(\\frac{n}{d}\\right)$ in the same formula with different meanings; both forms are correct, because the sum runs over all pairs $d \\cdot \\frac{n}{d} = n$, so pick one and stick to it.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Inverting $\\sum_{d \\mid n} f(d) = n^{2}$",
+     "prompt": "Find $f(n)$ if $\\sum_{d \\mid n} f(d) = n^{2}$ for every $n$, and compute $f(6)$.",
+     "steps": [
+      "Inversion: $f(n) = \\sum_{d \\mid n}\\mu(d)\\left(\\frac{n}{d}\\right)^{2}$.",
+      "This is multiplicative; at $p^{a}$ it equals $p^{2a} - p^{2a-2}$.",
+      "So $f(n) = n^{2}\\prod_{p \\mid n}\\left(1 - \\frac{1}{p^{2}}\\right)$.",
+      "$f(6) = 36 \\cdot \\frac{3}{4} \\cdot \\frac{8}{9} = 24$. Check: $f(1) + f(2) + f(3) + f(6) = 1 + 3 + 8 + 24 = 36$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Using $\\varphi(n) = \\sum_{d \\mid n}\\mu(d)\\frac{n}{d}$, how many of $1, \\dots, 1000$ are coprime to $1000$?",
+     "answer": "400",
+     "hint": "Only $d = 1, 2, 5, 10$ have $\\mu(d) \\ne 0$.",
+     "explain": "$1000 - 500 - 200 + 100 = 400$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting with the Möbius switch",
+   "body": "Coprime pairs. How many ordered pairs $(a, b)$ with $1 \\le a, b \\le N$ have $\\gcd(a, b) = 1$? Replace the condition by the switch:\n\n$$\\#\\{(a, b) : \\gcd(a, b) = 1\\} = \\sum_{a, b \\le N}\\ \\sum_{d \\mid \\gcd(a,b)}\\mu(d) = \\sum_{d=1}^{N}\\mu(d)\\left\\lfloor \\frac{N}{d}\\right\\rfloor^{2}.$$\n\nSwapping the sums: for a fixed $d$, the pairs with $d$ dividing both $a$ and $b$ number $\\lfloor \\frac{N}{d}\\rfloor^{2}$. For $N = 10$:\n\nthe nonzero terms are $d = 1, 2, 3, 5, 6, 7, 10$, giving\n\n$$100 - 25 - 9 - 4 + 1 - 1 + 1 = 63.$$ So $63$ of the $100$ pairs are coprime. As $N$ grows the proportion tends to $\\sum \\frac{\\mu(d)}{d^{2}} = \\frac{6}{\\pi^{2}} \\approx 0.608$; for $N = 100$ the exact count is $6087$.\n\nSquare-free numbers. $n$ is square-free when no prime square divides it. Let $q$ be the largest integer with $q^{2} \\mid n$; then $n$ is square-free exactly when $q = 1$. Since every square dividing $n$ divides $q^{2}$, the divisors $d$ with $d^{2} \\mid n$ are exactly the divisors of $q$, and the switch gives $\\sum_{d^{2} \\mid n}\\mu(d) = [q = 1]$. So the number of square-free $n \\le N$ is\n\n$$\\sum_{d \\le \\sqrt{N}}\\mu(d)\\left\\lfloor \\frac{N}{d^{2}}\\right\\rfloor.$$\n\nFor $N = 100$: $100 - 25 - 11 - 4 + 2 - 2 + 1 = 61$ (terms $d = 1, 2, 3, 5, 6, 7, 10$).\n\nThe recipe in general: (1) write the condition as \"something $= 1$\"; (2) insert $\\sum_{d \\mid \\text{something}}\\mu(d)$; (3) swap the order and count multiples of $d$, which is usually a floor.\n\nCommon slip: forgetting that $\\mu(d) = 0$ for non-square-free $d$, and so adding terms like $d = 4$ that should vanish.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many square-free integers lie in $1, 2, \\dots, 100$?",
+     "answer": "61",
+     "hint": "$\\sum_{d \\le 10}\\mu(d)\\lfloor \\frac{100}{d^{2}}\\rfloor$.",
+     "explain": "$100 - 25 - 11 - 4 + 2 - 2 + 1 = 61$ from $d = 1, 2, 3, 5, 6, 7, 10$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many ordered pairs $(a, b)$ with $1 \\le a, b \\le 10$ are coprime?",
+     "choices": [
+      "$61$",
+      "$63$",
+      "$64$",
+      "$67$"
+     ],
+     "answer": 1,
+     "explain": "$\\sum_{d}\\mu(d)\\lfloor\\frac{10}{d}\\rfloor^{2} = 100 - 25 - 9 - 4 + 1 - 1 + 1 = 63$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Primitive strings and gcd sums",
+   "body": "Primitive strings. A string of length $n$ over an alphabet with $k$ letters is periodic if it is a repetition of a shorter block (like $abab = (ab)^{2}$), and primitive otherwise. Every string of length $n$ is a primitive block of some length $d \\mid n$ repeated $\\frac{n}{d}$ times, in exactly one way (take the shortest repeating block). So if $P(d)$ counts primitive strings of length $d$,\n\n$$\\sum_{d \\mid n} P(d) = k^{n}, \\qquad\\text{so}\\qquad P(n) = \\sum_{d \\mid n}\\mu(d)\\, k^{n/d}.$$\n\nBinary, $n = 6$: $P(6) = 2^{6} - 2^{3} - 2^{2} + 2^{1} = 54$. Primitive strings fall into rotation classes of exactly $n$ strings each, so there are $\\frac{54}{6} = 9$ aperiodic binary necklaces of length $6$. The same formula divided by $n$ counts irreducible polynomials of degree $n$ over a field with $k$ elements (a fact from algebra you may meet later); for $k = 3$, $n = 4$ it gives $\\frac{81 - 9}{4} = 18$.\n\nGcd sums. Compute $G(n) = \\sum_{k=1}^{n}\\gcd(k, n)$. Group the $k$ by $g = \\gcd(k, n)$: as in Gauss's identity there are $\\varphi\\left(\\frac{n}{g}\\right)$ of them. So\n\n$$G(n) = \\sum_{g \\mid n} g\\,\\varphi\\left(\\frac{n}{g}\\right) = (\\mathrm{id} * \\varphi)(n),$$\n\na convolution of multiplicative functions, hence multiplicative. At $p^{a}$ it equals $(a + 1)p^{a} - a p^{a-1}$. For $n = 12$: $G(4) = 3 \\cdot 4 - 2 \\cdot 2 = 8$ and $G(3) = 2 \\cdot 3 - 1 = 5$, so $G(12) = 40$.\n\nHow to remember: \"group by the gcd\" turns a sum over $k$ into a sum over divisors, and then multiplicativity does the rest. Common slip: counting strings like $aaaaaa$ as primitive; they have period $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many binary strings of length $12$ are primitive (not a repetition of a shorter block)?",
+     "answer": "4020",
+     "hint": "$\\sum_{d \\mid 12}\\mu(d)2^{12/d}$; only $d = 1, 2, 3, 6$ contribute.",
+     "explain": "$2^{12} - 2^{6} - 2^{4} + 2^{2} = 4096 - 64 - 16 + 4 = 4020$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How these tools appear. Olympiads rarely say \"use Möbius inversion\". Instead you see: a functional condition over divisors (\"$\\sum_{d \\mid n} f(d) = \\dots$ for all $n$, find $f$\"); a count of coprime tuples or of fractions in lowest terms; a question about how many strings or colourings are not periodic; or an equation involving $d(n)$, $\\sigma(n)$ or $\\varphi(n)$.\n\nStandard moves:\n1. Factor $n$ and use multiplicativity to reduce to prime powers. For an equation like $\\varphi(n) = 12$, list the possible prime powers $p^{a}$ with $\\varphi(p^{a}) \\mid 12$, then combine. The solutions are $n = 13, 21, 26, 28, 36, 42$.\n2. Divisor-sum conditions: write them as convolutions and invert.\n3. Counting with gcd $= 1$: insert the Möbius switch and swap sums.\n4. Size estimates: $\\varphi(n) \\ge \\sqrt{n/2}$, $d(n) \\le 2\\sqrt{n}$ (pair each divisor $d < \\sqrt{n}$ with $\\frac{n}{d}$). These rule out large solutions.\n5. Perfect numbers: $\\sigma(n) = 2n$. Euler showed that even perfect numbers are exactly $2^{p-1}(2^{p} - 1)$ with $2^{p} - 1$ prime, a beautiful multiplicativity argument (see the exercises).\n\nA worked count. The fractions $\\frac{a}{n}$ with $1 \\le a \\le n$ in lowest terms number $\\varphi(n)$, and their numerators sum to $\\frac{n\\varphi(n)}{2}$ for $n \\ge 2$, because $a \\mapsto n - a$ pairs them up. For $n = 30$: $\\varphi(30) = 8$ and the sum is $120$.\n\nDifficulty guide: computing $d, \\sigma, \\varphi$ and simple inversions is national-olympiad level; coprime counting with floors and the structure of perfect numbers are typical medium shortlist ideas; hard problems mix these with size estimates and clever choice of $n$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solving $\\varphi(n) = 12$",
+     "prompt": "Find every $n$ with $\\varphi(n) = 12$.",
+     "steps": [
+      "Each prime power $p^{a}$ in $n$ has $\\varphi(p^{a}) = p^{a-1}(p - 1)$ dividing $12$; so $p - 1 \\mid 12$, giving $p \\in \\{2, 3, 5, 7, 13\\}$.",
+      "Possible factors: $2$ or $2^{2}$ or $2^{3}$ (values $1, 2, 4$), $3$ or $9$ (values $2, 6$), $5$ (value $4$), $7$ (value $6$), $13$ (value $12$).",
+      "Products of values equal to $12$ with distinct primes: $13$, $26$; $7 \\cdot 3 = 21$, $7 \\cdot 4 = 28$, $7 \\cdot 6 = 42$; $9 \\cdot 4 = 36$; $5 \\cdot 9$ gives $24$, too big; $5 \\cdot 3$ gives $8$.",
+      "So $n \\in \\{13, 21, 26, 28, 36, 42\\}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using $f(mn) = f(m)f(n)$ for a multiplicative $f$ when $\\gcd(m, n) > 1$; for example $d(4) \\ne d(2)^{2}$.",
+  "Forgetting that $\\mu(d) = 0$ whenever $d$ has a square factor, and adding terms such as $d = 4$ or $d = 12$.",
+  "Writing the convolution as $\\sum f(d)g(d)$ instead of $\\sum f(d)g\\left(\\frac{n}{d}\\right)$.",
+  "Inverting $g = f * \\mathbf{1}$ as $f = g * \\mathbf{1}$; the inverse of $\\mathbf{1}$ is $\\mu$, not $\\mathbf{1}$.",
+  "In string problems, counting constant strings like $aaaa$ as primitive; they have period $1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $d(360)$ and $\\sigma(360)$.",
+   "solution": "$360 = 2^{3} \\cdot 3^{2} \\cdot 5$. A divisor is $2^{i}3^{j}5^{k}$ with $0 \\le i \\le 3$, $0 \\le j \\le 2$, $0 \\le k \\le 1$, so $d(360) = 4 \\cdot 3 \\cdot 2 = 24$. Since $\\sigma$ is multiplicative, $\\sigma(360) = \\sigma(8)\\sigma(9)\\sigma(5) = 15 \\cdot 13 \\cdot 6 = 1170$.",
+   "steps": [
+    "Factor: $360 = 2^{3} \\cdot 3^{2} \\cdot 5$.",
+    "$d$: multiply exponents plus one: $4 \\cdot 3 \\cdot 2 = 24$.",
+    "$\\sigma(8) = 15$, $\\sigma(9) = 13$, $\\sigma(5) = 6$.",
+    "$\\sigma(360) = 1170$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "List $\\mu(n)$ for $n = 1, \\dots, 12$ and check $\\sum_{d \\mid 12}\\mu(d) = 0$.",
+   "solution": "Using the definition: $1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0$. The divisors of $12$ are $1, 2, 3, 4, 6, 12$ with $\\mu$ values $1, -1, -1, 0, 1, 0$, which sum to $0$.",
+   "steps": [
+    "Square-free with $k$ primes: $(-1)^{k}$; otherwise $0$.",
+    "$\\mu(4) = \\mu(8) = \\mu(9) = \\mu(12) = 0$.",
+    "$\\mu(6) = \\mu(10) = 1$; primes give $-1$.",
+    "Divisors of $12$: $1 - 1 - 1 + 0 + 1 + 0 = 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Verify $\\sum_{d \\mid 12}\\varphi(d) = 12$ and explain it by grouping.",
+   "solution": "$\\varphi$ of $1, 2, 3, 4, 6, 12$ is $1, 1, 2, 2, 2, 4$, total $12$. Grouping: the numbers $1..12$ with $\\gcd(k, 12) = g$ are $g$ times numbers coprime to $\\frac{12}{g}$, and there are $\\varphi\\left(\\frac{12}{g}\\right)$ of them. For example $\\gcd = 4$: $k = 4, 8$, and $\\varphi(3) = 2$.",
+   "steps": [
+    "Compute each $\\varphi(d)$.",
+    "Sum: $12$.",
+    "Group $1..12$ by their gcd with $12$.",
+    "Each group has size $\\varphi\\left(\\frac{12}{g}\\right)$, and the groups cover everything once."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $f$ if $\\sum_{d \\mid n} f(d) = d(n)$ for all $n$.",
+   "solution": "$d = \\mathbf{1} * \\mathbf{1}$, so the condition is $f * \\mathbf{1} = \\mathbf{1} * \\mathbf{1}$. Convolving with $\\mu$ gives $f = \\mathbf{1}$: $f(n) = 1$ for all $n$. Check $n = 6$: $f(1) + f(2) + f(3) + f(6) = 4 = d(6)$.",
+   "steps": [
+    "Rewrite: $f * \\mathbf{1} = d = \\mathbf{1} * \\mathbf{1}$.",
+    "Convolve with $\\mu$; use $\\mathbf{1} * \\mu = \\varepsilon$.",
+    "$f = \\mathbf{1}$.",
+    "Check with $n = 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many of $1, \\dots, 100$ are square-free?",
+   "solution": "The square-free count up to $N$ is $\\sum_{d \\le \\sqrt{N}}\\mu(d)\\lfloor\\frac{N}{d^{2}}\\rfloor$. Nonzero $\\mu(d)$ for $d \\le 10$: $d = 1, 2, 3, 5, 6, 7, 10$ with $\\lfloor\\frac{100}{d^{2}}\\rfloor = 100, 25, 11, 4, 2, 2, 1$ and signs $+, -, -, -, +, -, +$. Total $100 - 25 - 11 - 4 + 2 - 2 + 1 = 61$.",
+   "steps": [
+    "Use $\\sum_{d^{2} \\mid n}\\mu(d) = [n \\text{ square-free}]$.",
+    "Swap sums: multiples of $d^{2}$ up to $100$.",
+    "List $d \\le 10$ with $\\mu(d) \\ne 0$.",
+    "Total $61$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Count ordered pairs $(a, b)$, $1 \\le a, b \\le 10$, with $\\gcd(a, b) = 1$.",
+   "solution": "The count is $\\sum_{d=1}^{10}\\mu(d)\\lfloor\\frac{10}{d}\\rfloor^{2}$. Terms: $d = 1$: $100$; $d = 2$: $-25$; $d = 3$: $-9$; $d = 5$: $-4$; $d = 6$: $+1$; $d = 7$: $-1$; $d = 10$: $+1$; the rest vanish because $\\mu = 0$. Total $63$.",
+   "steps": [
+    "Insert the switch $\\sum_{d \\mid \\gcd(a, b)}\\mu(d)$.",
+    "For fixed $d$ there are $\\lfloor\\frac{10}{d}\\rfloor^{2}$ pairs of multiples.",
+    "Add with signs.",
+    "Answer $63$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Compute $\\sum_{k=1}^{100}\\gcd(k, 100)$.",
+   "solution": "The sum equals $\\sum_{g \\mid n} g\\,\\varphi\\left(\\frac{n}{g}\\right)$, a multiplicative function with value $(a+1)p^{a} - ap^{a-1}$ at $p^{a}$. For $4$: $3 \\cdot 4 - 2 \\cdot 2 = 8$. For $25$: $3 \\cdot 25 - 2 \\cdot 5 = 65$. So the sum is $8 \\cdot 65 = 520$.",
+   "steps": [
+    "Group $k$ by $g = \\gcd(k, 100)$: $\\varphi\\left(\\frac{100}{g}\\right)$ numbers each.",
+    "Sum is $(\\mathrm{id} * \\varphi)(100)$, multiplicative.",
+    "Prime powers: $G(4) = 8$, $G(25) = 65$.",
+    "Total $520$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many binary strings of length $6$ are primitive, and how many aperiodic necklaces does that give?",
+   "solution": "$P(6) = \\sum_{d \\mid 6}\\mu(d)2^{6/d} = 2^{6} - 2^{3} - 2^{2} + 2^{1} = 54$. A primitive string has $6$ distinct rotations, all primitive, so the $54$ strings form $9$ necklaces.",
+   "steps": [
+    "Every string is a primitive block repeated: $\\sum_{d \\mid n}P(d) = 2^{n}$.",
+    "Invert with $\\mu$.",
+    "Evaluate: $64 - 8 - 4 + 2 = 54$.",
+    "Divide by $6$ rotations: $9$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that an even perfect number ($\\sigma(n) = 2n$) has the form $2^{k-1}(2^{k} - 1)$ with $2^{k} - 1$ prime.",
+   "solution": "Write $n = 2^{k-1}m$ with $m$ odd and $k \\ge 2$. Multiplicativity gives $\\sigma(n) = (2^{k} - 1)\\sigma(m)$, and this equals $2n = 2^{k}m$. Since $2^{k} - 1$ is odd and divides $2^{k}m$, it divides $m$: $m = (2^{k} - 1)t$, and then $\\sigma(m) = 2^{k}t = m + t$. But $m$ and $t$ are distinct divisors of $m$ (as $k \\ge 2$), so $\\sigma(m) \\ge m + t$ with equality only if they are the only divisors. Hence $t = 1$ and $m$ is prime, so $m = 2^{k} - 1$ is prime.",
+   "steps": [
+    "Write $n = 2^{k-1}m$, $m$ odd.",
+    "$\\sigma(n) = (2^{k} - 1)\\sigma(m) = 2^{k}m$.",
+    "Deduce $m = (2^{k} - 1)t$ and $\\sigma(m) = m + t$.",
+    "Only two divisors, so $t = 1$ and $m$ is prime."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $n$ with $\\varphi(n) = 12$.",
+   "solution": "For each prime power $p^{a} \\parallel n$, $\\varphi(p^{a}) = p^{a-1}(p-1)$ divides $12$, so $p \\in \\{2, 3, 5, 7, 13\\}$ with values $\\varphi(2) = 1$, $\\varphi(4) = 2$, $\\varphi(8) = 4$, $\\varphi(3) = 2$, $\\varphi(9) = 6$, $\\varphi(5) = 4$, $\\varphi(7) = 6$, $\\varphi(13) = 12$. Choosing at most one power of each prime with product of values $12$: $13$, $2 \\cdot 13 = 26$, $3 \\cdot 7 = 21$, $2 \\cdot 3 \\cdot 7 = 42$, $4 \\cdot 7 = 28$, $4 \\cdot 9 = 36$. Other combinations give the wrong product (for example $9 \\cdot 2 \\cdot$ nothing else gives $6$; $5 \\cdot 9$ gives $24$; $8 \\cdot 3$ gives $8$). So $n \\in \\{13, 21, 26, 28, 36, 42\\}$.",
+   "steps": [
+    "Each prime power factor must have $\\varphi$ dividing $12$.",
+    "Candidates: $p - 1 \\mid 12$, so $p \\in \\{2, 3, 5, 7, 13\\}$.",
+    "Tabulate $\\varphi(p^{a})$ for the allowed powers.",
+    "Combine distinct primes to reach $12$ exactly: six solutions."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\sigma(28)$ and check that $28$ is perfect.",
+   "a": "$28 = 2^{2} \\cdot 7$, $\\sigma = 7 \\cdot 8 = 56 = 2 \\cdot 28$. So $28$ is perfect."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $\\mu(30)$, $\\mu(50)$ and $\\mu(105)$.",
+   "a": "$30 = 2 \\cdot 3 \\cdot 5$: $-1$. $50 = 2 \\cdot 5^{2}$: $0$. $105 = 3 \\cdot 5 \\cdot 7$: $-1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many divisors of $360$ are square-free?",
+   "a": "Square-free divisors are products of a subset of $\\{2, 3, 5\\}$: $2^{3} = 8$ of them.",
+   "hint": "Pick each prime at most once."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $d(n)$ is odd exactly when $n$ is a perfect square.",
+   "a": "$d(n) = \\prod(a_{i} + 1)$ is odd iff every $a_{i}$ is even iff $n$ is a square. (Alternatively, divisors pair as $d \\leftrightarrow \\frac{n}{d}$ except $d = \\sqrt{n}$.)",
+   "hint": "Use the product formula."
+  },
+  {
+   "level": "Core",
+   "q": "Find $f$ such that $\\sum_{d \\mid n} f(d) = \\sigma(n)$ for all $n$.",
+   "a": "$\\sigma = \\mathrm{id} * \\mathbf{1}$, so $f * \\mathbf{1} = \\mathrm{id} * \\mathbf{1}$ and inverting gives $f = \\mathrm{id}$: $f(n) = n$.",
+   "hint": "Write $\\sigma$ as a convolution."
+  },
+  {
+   "level": "Core",
+   "q": "How many of $1, \\dots, 1000$ are square-free?",
+   "a": "$\\sum_{d \\le 31}\\mu(d)\\lfloor\\frac{1000}{d^{2}}\\rfloor = 608$. The first terms are $1000 - 250 - 111 - 40 + 27 - 20 + 10 - 8 - 5 + 5 + 4 - 3 - 2 + 2 + 2 - 1 + 1 - 1 - 1 - 1$ for $d = 1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 26, 29, 30, 31$, and they add up to $608$.",
+   "hint": "Use the floor formula with $d \\le 31$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $\\sum_{d \\mid n}\\mu(d)^{2} = 2^{\\omega(n)}$, where $\\omega(n)$ is the number of distinct primes of $n$.",
+   "a": "$\\mu(d)^{2} = 1$ exactly for square-free $d$, and the square-free divisors of $n$ are the subsets of its $\\omega(n)$ primes."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that the sum of the numbers in $1..n$ coprime to $n$ equals $\\frac{n\\varphi(n)}{2}$ for $n \\ge 2$, and evaluate it for $n = 30$.",
+   "a": "$\\gcd(a, n) = \\gcd(n - a, n)$, so $a \\mapsto n - a$ pairs the coprime numbers, each pair summing to $n$ (no $a$ equals $n - a$, since $a = \\frac{n}{2}$ is not coprime to $n$ for $n > 2$; check $n = 2$ directly). Hence the sum is $\\frac{n}{2}\\varphi(n)$. For $30$: $15 \\cdot 8 = 120$.",
+   "hint": "Pair $a$ with $n - a$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Count primitive strings of length $6$ over a $5$-letter alphabet.",
+   "a": "$5^{6} - 5^{3} - 5^{2} + 5 = 15625 - 125 - 25 + 5 = 15480$.",
+   "hint": "$\\sum_{d \\mid 6}\\mu(d)5^{6/d}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that if $f$ is multiplicative then $\\sum_{d \\mid n}\\mu(d)f(d) = \\prod_{p \\mid n}(1 - f(p))$.",
+   "a": "$d \\mapsto \\mu(d)f(d)$ is multiplicative, so its divisor sum is too. At $p^{a}$ only $d = 1, p$ survive, giving $1 - f(p)$. Multiply over the primes of $n$.",
+   "hint": "Evaluate at a prime power first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sigma(n) \\le n\\, d(n)$ for all $n$, and that $\\sigma(n) \\ge n + 1$ for $n \\ge 2$, with equality exactly for primes.",
+   "a": "Each of the $d(n)$ divisors is at most $n$, so $\\sigma(n) \\le n\\,d(n)$. For $n \\ge 2$, $1$ and $n$ are distinct divisors, so $\\sigma(n) \\ge n + 1$, with equality exactly when $n$ is prime."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that the number of ordered triples $(a, b, c)$ in $\\{1, \\dots, N\\}^{3}$ with $\\gcd(a, b, c) = 1$ equals $\\sum_{d=1}^{N}\\mu(d)\\lfloor\\frac{N}{d}\\rfloor^{3}$, and evaluate it for $N = 30$.",
+   "a": "Insert $\\sum_{d \\mid \\gcd(a, b, c)}\\mu(d)$ and swap sums: for each $d$ there are $\\lfloor\\frac{N}{d}\\rfloor^{3}$ triples of multiples. For $N = 30$ the sum is $22495$ (direct computation confirms).",
+   "hint": "Same switch as for pairs."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $g(n) = \\sum_{k=1}^{n}\\gcd(k, n)$. Prove that $g$ is multiplicative, that $g(p) = 2p - 1$ for a prime $p$, and that $g(p^{2}) = 3p^{2} - 2p$.",
+   "a": "$g = \\mathrm{id} * \\varphi$ is a convolution of multiplicative functions. For $p$: $1 \\cdot \\varphi(p) + p \\cdot \\varphi(1) = p - 1 + p = 2p - 1$. For $p^{2}$: $\\varphi(p^{2}) + p\\varphi(p) + p^{2} = p^{2} - p + p^{2} - p + p^{2} = 3p^{2} - 2p$.",
+   "hint": "Group by the gcd."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $\\sum_{k=1}^{n}\\varphi(k)\\left\\lfloor\\frac{n}{k}\\right\\rfloor = \\frac{n(n+1)}{2}$.",
+   "a": "$\\lfloor\\frac{n}{k}\\rfloor$ counts the multiples $m \\le n$ of $k$. So the left side is $\\sum_{m=1}^{n}\\sum_{k \\mid m}\\varphi(k) = \\sum_{m=1}^{n} m = \\frac{n(n+1)}{2}$ by Gauss's identity.",
+   "hint": "Read the floor as a count of multiples and swap sums."
+  }
+ ]
+}

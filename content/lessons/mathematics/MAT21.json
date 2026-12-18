@@ -1,0 +1,382 @@
+{
+ "unit": "MAT21",
+ "title": "Irrationality and integer sequences in analysis",
+ "estimatedMinutes": 165,
+ "goals": [
+  "Prove that $\\sqrt{n}$ (for non-square $n$), $\\log_{2} 3$ and $\\sqrt{2} + \\sqrt{3}$ are irrational",
+  "Prove $e$ is irrational using $0 < q!\\left(e - \\sum_{k=0}^{q} \\frac{1}{k!}\\right) < 1$",
+  "Show that $(2 + \\sqrt{3})^{n} + (2 - \\sqrt{3})^{n}$ is an integer and deduce $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$",
+  "Prove that sequences like $a_{n+2} = \\frac{a_{n+1}^{2} + 2}{a_{n}}$ consist of integers",
+  "Use the pigeonhole principle to find $q$ with $q\\alpha$ close to an integer, and use density of $\\{n\\alpha\\}$",
+  "Recognise these patterns quickly in olympiad problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: fractions in lowest terms, unique factorisation into primes, the binomial theorem, geometric series $\\frac{1}{2} + \\frac{1}{4} + \\dots = 1$, the floor $\\lfloor x \\rfloor$ and fractional part $\\{x\\} = x - \\lfloor x \\rfloor$, and the series $e = \\sum_{k \\ge 0} \\frac{1}{k!} = 1 + 1 + \\frac{1}{2} + \\frac{1}{6} + \\dots$. The previous unit (MAT20) gave the rational root theorem and algebraic integers; we use them again.\n\nThis unit has one theme: integers are rigid. There is no integer strictly between $0$ and $1$. Almost every proof below ends by producing a number that must be an integer and showing it lies strictly between two consecutive integers. Irrationality proofs use this in the form \"if $\\alpha = \\frac{p}{q}$ then this expression would be an integer, but it is tiny and positive\". Integer-sequence problems use the opposite direction: a messy expression, such as $(2 + \\sqrt{3})^{5}$, is an integer minus a tiny positive number, so we know its floor exactly.\n\nWhy olympiads like this: the problems look like analysis (limits, real numbers, floors), but the solutions are number theory plus one clean estimate. Typical statements: \"prove that $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$ is odd\", \"prove every term of this recursive sequence is an integer\", \"prove some power of $2$ begins with the digits $2026$\". By the end you will have a short checklist for each.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is $\\{3.71\\} + \\lfloor -1.2 \\rfloor$? (Fractional part plus floor.)",
+     "answer": "-1.29",
+     "hint": "$\\lfloor -1.2 \\rfloor = -2$, not $-1$.",
+     "explain": "$\\{3.71\\} = 0.71$ and $\\lfloor -1.2 \\rfloor = -2$, so the sum is $-1.29$.",
+     "accept": [
+      "-1.29"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "2. Classic irrationality proofs",
+   "body": "A real number is rational if it equals $\\frac{p}{q}$ with integers $p$ and $q \\ne 0$; otherwise it is irrational. To prove irrationality we suppose $\\alpha = \\frac{p}{q}$ and reach a contradiction.\n\nSquare roots. Suppose $\\sqrt{3} = \\frac{p}{q}$ in lowest terms. Then $p^{2} = 3q^{2}$, so $3 \\mid p^{2}$ and, since $3$ is prime, $3 \\mid p$. Write $p = 3s$: $9s^{2} = 3q^{2}$, so $q^{2} = 3s^{2}$ and $3 \\mid q$. Both divisible by $3$ contradicts lowest terms. The same argument, or the statement \"the exponent of each prime in $p^{2}$ is even\", shows that $\\sqrt{n}$ is irrational whenever $n$ is not a perfect square: some prime has an odd exponent in $n$, hence in $nq^{2}$, but an even exponent in $p^{2}$.\n\nLogarithms. Suppose $\\log_{2} 3 = \\frac{p}{q}$ with $p, q > 0$ (it is positive). Then $2^{p} = 3^{q}$: the left side is even and the right side odd. Contradiction. Same idea for $\\log_{10} 2$: $10^{p} = 2^{q}$ would need a factor $5$ on the right.\n\nSums. Suppose $r = \\sqrt{2} + \\sqrt{3}$ is rational. Then $r^{2} = 5 + 2\\sqrt{6}$, so $\\sqrt{6} = \\frac{r^{2} - 5}{2}$ is rational, which is false since $6$ is not a square.\n\nIllustration of the pattern \"isolate a known irrational\": every proof above moves all the rational pieces to one side and leaves a single irrational piece alone.\n\nCommon slip: assuming that the sum or product of two irrationals is irrational. $\\sqrt{2} + (-\\sqrt{2}) = 0$ and $\\sqrt{2} \\cdot \\sqrt{8} = 4$ are rational. Always argue for the specific number.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For how many integers $n$ with $1 \\le n \\le 50$ is $\\sqrt{n}$ rational?",
+     "answer": "7",
+     "hint": "Only perfect squares.",
+     "explain": "$\\sqrt{n}$ is rational exactly when $n$ is a perfect square: $1, 4, 9, 16, 25, 36, 49$, so $7$ values."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these numbers is rational?",
+     "choices": [
+      "$\\sqrt{2} + \\sqrt{8}$",
+      "$\\sqrt{2} \\cdot \\sqrt{18}$",
+      "$\\log_{2} 6$",
+      "$\\sqrt{12}$"
+     ],
+     "answer": 1,
+     "explain": "$\\sqrt{2} \\cdot \\sqrt{18} = \\sqrt{36} = 6$. The others are $3\\sqrt{2}$, $1 + \\log_{2} 3$ and $2\\sqrt{3}$, all irrational."
+    }
+   ]
+  },
+  {
+   "heading": "3. Polynomials and trigonometric values",
+   "body": "Many irrationality questions reduce to \"does this polynomial have a rational root?\" The rational root theorem answers it: if $\\frac{p}{q}$ in lowest terms is a root of $c_{n}x^{n} + \\dots + c_{0}$ with integer coefficients, then $p \\mid c_{0}$ and $q \\mid c_{n}$. For a monic polynomial, any rational root is an integer dividing $c_{0}$, so only a handful of candidates need testing.\n\nExample: $\\cos 20^{\\circ}$. The triple-angle formula $\\cos 3\\theta = 4\\cos^{3}\\theta - 3\\cos\\theta$ with $\\theta = 20^{\\circ}$ gives $4c^{3} - 3c = \\frac{1}{2}$. Put $x = 2c$:\n\n$$x^{3} - 3x - 1 = 0.$$\n\nThis is monic, so a rational root would be $\\pm 1$. But $1 - 3 - 1 = -3$ and $-1 + 3 - 1 = 1$. So $2\\cos 20^{\\circ}$, and hence $\\cos 20^{\\circ}$, is irrational.\n\nA second method spreads irrationality along a chain. Suppose $\\cos 1^{\\circ}$ were rational. The identity\n\n$$\\cos(n + 1)\\theta = 2\\cos\\theta\\cos n\\theta - \\cos(n - 1)\\theta$$\n\nshows by induction that every $\\cos n^{\\circ}$ would be rational. But $\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$ is irrational. So $\\cos 1^{\\circ}$ is irrational. The same chain with $\\cos 2\\theta = 1 - 2\\sin^{2}\\theta$ shows $\\sin 1^{\\circ}$ is irrational.\n\nWhy the chain works: rational numbers are closed under $+, -, \\times$, and the identity only uses those operations. Memory aid: one rational link would make the whole chain rational, so find one link you know is irrational.\n\nCommon slip: using the rational root theorem on a polynomial with a non-integer coefficient. Clear denominators first.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which integers are the only possible rational roots of $x^{3} - 3x - 1$?",
+     "choices": [
+      "$\\pm 1$",
+      "$\\pm 1, \\pm 3$",
+      "$\\pm \\frac{1}{3}$",
+      "$0$ only"
+     ],
+     "answer": 0,
+     "explain": "The polynomial is monic, so a rational root is an integer dividing the constant term $-1$: only $\\pm 1$."
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $x^{3} - 3x - 1$ at $x = -1$.",
+     "answer": "1",
+     "hint": "$(-1)^{3} = -1$.",
+     "explain": "$-1 + 3 - 1 = 1 \\ne 0$, so $-1$ is not a root."
+    }
+   ]
+  },
+  {
+   "heading": "4. Why e is irrational",
+   "body": "The number $e = \\sum_{k \\ge 0} \\frac{1}{k!}$ is irrational. The proof is a model for many others.\n\nSuppose $e = \\frac{p}{q}$ with positive integers $p, q$. Multiply the difference between $e$ and its partial sum up to $k = q$ by $q!$:\n\n$$X = q!\\left(e - \\sum_{k=0}^{q} \\frac{1}{k!}\\right).$$\n\nStep 1: $X$ is an integer. Indeed $q!\\,e = p\\,(q - 1)!$ is an integer, and each $\\frac{q!}{k!}$ with $k \\le q$ is an integer.\n\nStep 2: $X$ is strictly between $0$ and $1$. We have\n\n$$X = \\frac{1}{q + 1} + \\frac{1}{(q + 1)(q + 2)} + \\dots < \\frac{1}{q + 1} + \\frac{1}{(q + 1)^{2}} + \\dots = \\frac{1}{q} \\le 1,$$\n\nand $X > 0$ because every term is positive. An integer strictly between $0$ and $1$ does not exist, so $e$ is irrational.\n\nWhy it works: the series for $e$ converges so fast that after multiplying by $q!$ the tail is still smaller than $1$. A series whose tail shrinks too slowly (like $\\sum \\frac{1}{k^{2}}$) cannot be handled this way.\n\nSmall illustration: with $q = 7$, the partial sum $\\sum_{k=0}^{7} \\frac{1}{k!} = 2.718254\\dots$ and $e = 2.718282\\dots$; the difference is about $2.8 \\times 10^{-5}$, and multiplying by $7! = 5040$ gives about $0.139$, which is indeed between $0$ and $\\frac{1}{7}$.\n\nMemory aid: \"multiply by $q!$, the head becomes an integer, the tail becomes a small positive number.\" Common slip: writing the bound as $\\frac{1}{q + 1} + \\frac{1}{(q + 1)^{2}} + \\dots = \\frac{1}{q + 1}$; the geometric series sums to $\\frac{1}{q}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\frac{1}{q + 1} + \\frac{1}{(q + 1)^{2}} + \\frac{1}{(q + 1)^{3}} + \\dots$ when $q = 4$. Give a fraction.",
+     "answer": "1/4",
+     "hint": "Geometric series with first term and ratio $\\frac{1}{5}$.",
+     "explain": "$\\frac{\\frac{1}{5}}{1 - \\frac{1}{5}} = \\frac{1}{4} = \\frac{1}{q}$.",
+     "accept": [
+      "0.25"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Conjugates make integers",
+   "body": "Look at $\\alpha = 2 + \\sqrt{3}$ and its conjugate $\\beta = 2 - \\sqrt{3}$. They are the roots of $x^{2} - 4x + 1 = 0$. In the binomial expansion of $\\alpha^{n} + \\beta^{n}$ the odd powers of $\\sqrt{3}$ cancel, so\n\n$$s_{n} = (2 + \\sqrt{3})^{n} + (2 - \\sqrt{3})^{n}$$\n\nis an integer. Even better, because $\\alpha$ and $\\beta$ satisfy $x^{2} = 4x - 1$, the sequence obeys $s_{n+2} = 4s_{n+1} - s_{n}$, with $s_{0} = 2$ and $s_{1} = 4$. So $s_{n} = 2, 4, 14, 52, 194, 724, \\dots$, all even.\n\nNow the floor. Since $0 < 2 - \\sqrt{3} < 1$, we have $0 < \\beta^{n} < 1$, so\n\n$$\\alpha^{n} = s_{n} - \\beta^{n} \\quad \\Rightarrow \\quad \\lfloor \\alpha^{n} \\rfloor = s_{n} - 1.$$\n\nSo $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$ is odd for every $n \\ge 1$; for example $(2 + \\sqrt{3})^{3} \\approx 51.98$ and $s_{3} - 1 = 51$. Also $\\{\\alpha^{n}\\} = 1 - \\beta^{n} \\to 1$: powers of $2 + \\sqrt{3}$ get extremely close to integers from below.\n\nThe recipe for any $a + \\sqrt{b}$ with conjugate of absolute value less than $1$:\n1. Find the quadratic $x^{2} - 2ax + (a^{2} - b)$ and its recurrence.\n2. The sum of $n$-th powers is an integer.\n3. Decide the sign of the conjugate power (a negative conjugate alternates), and read off the floor.\n\nFor $1 + \\sqrt{2}$ the conjugate $1 - \\sqrt{2} \\approx -0.414$ is negative, so for odd $n$ the floor is $s_{n}$ itself and for even $n$ it is $s_{n} - 1$. Common slip: always subtracting $1$ without checking the sign of the conjugate.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The floor of a sixth power",
+     "prompt": "Find $\\lfloor (\\sqrt{2} + \\sqrt{3})^{6} \\rfloor$.",
+     "steps": [
+      "$(\\sqrt{2} + \\sqrt{3})^{2} = 5 + 2\\sqrt{6}$, so we need $\\lfloor (5 + 2\\sqrt{6})^{3} \\rfloor$.",
+      "Conjugate $5 - 2\\sqrt{6} \\approx 0.101$, between $0$ and $1$.",
+      "$(5 + 2\\sqrt{6})^{3} = 485 + 198\\sqrt{6}$ and the conjugate cube is $485 - 198\\sqrt{6}$; their sum is $970$.",
+      "So $(\\sqrt{2} + \\sqrt{3})^{6} = 970 - (\\text{a number in } (0, 1))$, and the floor is $969$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $(1 + \\sqrt{2})^{4} + (1 - \\sqrt{2})^{4}$.",
+     "answer": "34",
+     "hint": "$s_{n+2} = 2s_{n+1} + s_{n}$ with $s_{0} = 2$, $s_{1} = 2$.",
+     "explain": "$s = 2, 2, 6, 14, 34$. Directly: $(1 + \\sqrt{2})^{2} = 3 + 2\\sqrt{2}$ and $(3 + 2\\sqrt{2})^{2} = 17 + 12\\sqrt{2}$; adding the conjugate gives $34$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Recurrences that secretly produce integers",
+   "body": "Consider $a_{1} = a_{2} = 1$ and\n\n$$a_{n+2} = \\frac{a_{n+1}^{2} + 2}{a_{n}}.$$\n\nDivision appears, so it is not obvious that the terms stay integers. Computing: $3, 11, 41, 153, \\dots$. They do. Why?\n\nStep 1, an invariant. The rule says $a_{n+2}a_{n} - a_{n+1}^{2} = 2$ for every $n$. Write the same equation one step later: $a_{n+3}a_{n+1} - a_{n+2}^{2} = 2$.\n\nStep 2, subtract. $a_{n+3}a_{n+1} - a_{n+2}^{2} = a_{n+2}a_{n} - a_{n+1}^{2}$, which rearranges to\n\n$$a_{n+1}(a_{n+3} + a_{n+1}) = a_{n+2}(a_{n+2} + a_{n}).$$\n\nSo $\\frac{a_{n+3} + a_{n+1}}{a_{n+2}} = \\frac{a_{n+2} + a_{n}}{a_{n+1}}$: this ratio never changes.\n\nStep 3, evaluate the ratio at the start: $\\frac{a_{3} + a_{1}}{a_{2}} = \\frac{3 + 1}{1} = 4$.\n\nStep 4, conclude. Hence $a_{n+2} = 4a_{n+1} - a_{n}$, a linear recurrence with integer coefficients, and induction gives integers. (We also need all $a_{n} > 0$ so that dividing is allowed; the original rule shows positivity by induction.)\n\nCheck: $4 \\cdot 11 - 3 = 41$ and $\\frac{11^{2} + 2}{3} = \\frac{123}{3} = 41$. Both rules agree.\n\nWhy it is natural: the linear recurrence $a_{n+2} = 4a_{n+1} - a_{n}$ is the one from Section 5, with roots $2 \\pm \\sqrt{3}$. Quadratic rules like this are often linear recurrences in disguise, and the constant ($2$ here) is the value of the \"determinant\" $a_{n+2}a_{n} - a_{n+1}^{2}$. Common slip: forgetting to prove the ratio's starting value from the given initial terms.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find the hidden linear rule",
+     "prompt": "Let $b_{1} = 1$, $b_{2} = 2$, $b_{n+1} = \\frac{b_{n}^{2} + 1}{b_{n-1}}$. Show every $b_{n}$ is an integer.",
+     "steps": [
+      "Invariant: $b_{n+1}b_{n-1} - b_{n}^{2} = 1$ for all $n \\ge 2$.",
+      "Subtracting consecutive invariants gives $\\frac{b_{n+1} + b_{n-1}}{b_{n}}$ constant.",
+      "$b_{3} = \\frac{4 + 1}{1} = 5$, so the constant is $\\frac{5 + 1}{2} = 3$.",
+      "So $b_{n+1} = 3b_{n} - b_{n-1}$: $1, 2, 5, 13, 34, 89, \\dots$, all integers."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With $a_{1} = a_{2} = 1$ and $a_{n+2} = 4a_{n+1} - a_{n}$, find $a_{6}$.",
+     "answer": "153",
+     "hint": "$a_{3} = 3$, $a_{4} = 11$, $a_{5} = 41$.",
+     "explain": "$a_{6} = 4 \\cdot 41 - 11 = 153$, and indeed $\\frac{41^{2} + 2}{11} = \\frac{1683}{11} = 153$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Approximation and density",
+   "body": "Irrational numbers can be approximated well by fractions. Dirichlet's theorem: for any real $\\alpha$ and integer $N \\ge 1$ there is an integer $q$ with $1 \\le q \\le N$ such that $q\\alpha$ is within $\\frac{1}{N}$ of an integer.\n\nProof by pigeonhole: split $[0, 1)$ into $N$ boxes of width $\\frac{1}{N}$. The $N + 1$ fractional parts $\\{0 \\cdot \\alpha\\}, \\{1 \\cdot \\alpha\\}, \\dots, \\{N\\alpha\\}$ fall into $N$ boxes, so two of them, $\\{i\\alpha\\}$ and $\\{j\\alpha\\}$ with $i < j$, share a box. Then $q = j - i$ has $q\\alpha$ within $\\frac{1}{N}$ of an integer.\n\nIllustration with $\\alpha = \\sqrt{2}$, $N = 10$: $5\\sqrt{2} \\approx 7.071$ is within $0.071 < 0.1$ of $7$. This is why $\\frac{7}{5}$ is a good approximation of $\\sqrt{2}$.\n\nDensity. If $\\alpha$ is irrational, the fractional parts $\\{n\\alpha\\}$ are all different and come arbitrarily close to every point of $[0, 1]$. Reason: Dirichlet gives $q$ with $\\{q\\alpha\\}$ equal to a tiny $\\delta > 0$ or $1 - \\delta$; then the multiples $q, 2q, 3q, \\dots$ walk around $[0, 1)$ with steps of size $\\delta$, hitting every interval longer than $\\delta$.\n\nClassic application: some power of $2$ begins with $7$. The number $2^{n}$ starts with digit $7$ exactly when $\\{n\\log_{10} 2\\} \\in [\\log_{10} 7, \\log_{10} 8) \\approx [0.845, 0.903)$. Since $\\log_{10} 2$ is irrational, density guarantees such $n$; the first is $n = 46$, because $46\\log_{10} 2 \\approx 13.847$.\n\nCommon slip: using density for a rational $\\alpha$; if $\\alpha = \\frac{a}{b}$, the fractional parts take only $b$ values.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Why is $\\{n\\log_{10} 2\\}$ dense in $[0, 1]$?",
+     "choices": [
+      "Because $\\log_{10} 2 < 1$",
+      "Because $\\log_{10} 2$ is irrational",
+      "Because $2$ is prime",
+      "Because $10$ is even"
+     ],
+     "answer": 1,
+     "explain": "Density holds for every irrational multiplier and fails for every rational one; $\\log_{10} 2$ is irrational since $10^{p} = 2^{q}$ is impossible."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How these ideas appear in competitions, from easier to harder:\n\n1. National level: \"prove that $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$ is odd\" or \"find the last digit of $\\lfloor (\\sqrt{2} + \\sqrt{3})^{2026} \\rfloor$\". Tool: conjugates and a linear recurrence, then work modulo $2$ or $10$.\n2. National to shortlist level: \"prove all terms of this rational recurrence are integers\". Tool: an invariant determinant, subtract consecutive copies, get a linear recurrence. Sometimes the ratio alternates between two constants, as in the Somos-type sequence $a_{n+1}a_{n-2} = 1 + a_{n}a_{n-1}$.\n3. Shortlist level: \"prove there is a power of $2$ beginning with $2026$\" or \"a multiple of $\\sqrt{2}$ within $10^{-6}$ of an integer\". Tool: irrationality plus pigeonhole and density. (The first power of $2$ beginning with $2026$ is $2^{589}$.)\n4. Harder: divisibility of floors, such as $2^{n} \\mid \\lfloor (3 + \\sqrt{5})^{n} \\rfloor + 1$. Tool: the recurrence for $s_{n} = (3 + \\sqrt{5})^{n} + (3 - \\sqrt{5})^{n}$ is $s_{n+2} = 6s_{n+1} - 4s_{n}$; writing $s_{n} = 2^{n}t_{n}$ gives $t_{n+2} = 3t_{n+1} - t_{n}$ with integer $t_{n}$.\n\nA checklist when you see a power of a quadratic irrational: name the conjugate, check its size and sign, write the integer recurrence, and only then think about floors, parity or digits. When you see \"prove irrational\", decide which rigid fact you will break: parity, unique factorisation, the rational root theorem, or \"no integer in $(0, 1)$\".\n\nDifficulty: none of these needs calculus. What they need is the habit of looking for the hidden integer.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Divisibility of a floor",
+     "prompt": "Show that $2^{n}$ divides $\\lfloor (3 + \\sqrt{5})^{n} \\rfloor + 1$.",
+     "steps": [
+      "$0 < 3 - \\sqrt{5} < 1$, so $\\lfloor (3 + \\sqrt{5})^{n} \\rfloor + 1 = s_{n}$ where $s_{n} = (3 + \\sqrt{5})^{n} + (3 - \\sqrt{5})^{n}$.",
+      "$3 \\pm \\sqrt{5}$ are roots of $x^{2} - 6x + 4$, so $s_{n+2} = 6s_{n+1} - 4s_{n}$, $s_{0} = 2$, $s_{1} = 6$.",
+      "Put $s_{n} = 2^{n}t_{n}$: then $t_{n+2} = 3t_{n+1} - t_{n}$ with $t_{0} = 2$, $t_{1} = 3$.",
+      "So $t_{n}$ are integers ($2, 3, 7, 18, 47, \\dots$) and $2^{n} \\mid s_{n}$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Assuming a sum or product of two irrational numbers must be irrational.",
+  "Applying the rational root theorem before clearing fractional coefficients.",
+  "Subtracting $1$ to get the floor without checking that the conjugate power is positive.",
+  "Summing the tail bound $\\frac{1}{q + 1} + \\frac{1}{(q + 1)^{2}} + \\dots$ as $\\frac{1}{q + 1}$ instead of $\\frac{1}{q}$.",
+  "Turning a rational recurrence into a linear one without checking the constant ratio on the actual initial terms.",
+  "Using density of $\\{n\\alpha\\}$ when $\\alpha$ is rational."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $\\sqrt{3}$ is irrational.",
+   "solution": "If $\\sqrt{3} = \\frac{p}{q}$ in lowest terms, then $p^{2} = 3q^{2}$, so $3 \\mid p$. Writing $p = 3s$ gives $q^{2} = 3s^{2}$, so $3 \\mid q$, contradicting lowest terms.",
+   "steps": [
+    "Assume $\\sqrt{3} = \\frac{p}{q}$ with $\\gcd(p, q) = 1$.",
+    "Square: $p^{2} = 3q^{2}$.",
+    "$3$ prime and $3 \\mid p^{2}$ give $3 \\mid p$.",
+    "Then $3 \\mid q$ too: contradiction."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $\\log_{2} 3$ is irrational.",
+   "solution": "$\\log_{2} 3 > 0$. If it equals $\\frac{p}{q}$ with positive integers, then $2^{p} = 3^{q}$. The left side is even, the right side odd: impossible.",
+   "steps": [
+    "Note $\\log_{2} 3 > 0$ so we may take $p, q > 0$.",
+    "$2^{\\frac{p}{q}} = 3$ means $2^{p} = 3^{q}$.",
+    "Even $\\ne$ odd.",
+    "So no such fraction exists."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $\\cos 1^{\\circ}$ is irrational.",
+   "solution": "If $c = \\cos 1^{\\circ}$ were rational, then $\\cos 2^{\\circ} = 2c^{2} - 1$ is rational, and $\\cos(n + 1)^{\\circ} = 2c\\cos n^{\\circ} - \\cos(n - 1)^{\\circ}$ shows by induction that all $\\cos n^{\\circ}$ are rational. But $\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$ is irrational.",
+   "steps": [
+    "Assume $c$ rational.",
+    "The identity uses only $+, -, \\times$, which keep rationality.",
+    "Induction: every $\\cos n^{\\circ}$ is rational.",
+    "$\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$ contradicts this."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$ is odd for every positive integer $n$.",
+   "solution": "$s_{n} = (2 + \\sqrt{3})^{n} + (2 - \\sqrt{3})^{n}$ satisfies $s_{n+2} = 4s_{n+1} - s_{n}$ with $s_{0} = 2$, $s_{1} = 4$, so every $s_{n}$ is an even integer. As $0 < (2 - \\sqrt{3})^{n} < 1$, $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor = s_{n} - 1$, which is odd.",
+   "steps": [
+    "Conjugates are roots of $x^{2} - 4x + 1$.",
+    "Recurrence $s_{n+2} = 4s_{n+1} - s_{n}$ keeps evenness from $s_{0} = 2$, $s_{1} = 4$.",
+    "$0 < 2 - \\sqrt{3} < 1$.",
+    "Floor $= s_{n} - 1$, odd."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lfloor (\\sqrt{2} + \\sqrt{3})^{6} \\rfloor$.",
+   "solution": "$(\\sqrt{2} + \\sqrt{3})^{6} = (5 + 2\\sqrt{6})^{3} = 485 + 198\\sqrt{6}$. Adding the conjugate $(5 - 2\\sqrt{6})^{3} = 485 - 198\\sqrt{6} \\in (0, 1)$ gives $970$. So the floor is $969$.",
+   "steps": [
+    "Square first: $5 + 2\\sqrt{6}$.",
+    "Cube: $125 + 3 \\cdot 25 \\cdot 2\\sqrt{6} + 3 \\cdot 5 \\cdot 24 + 48\\sqrt{6} = 485 + 198\\sqrt{6}$.",
+    "Conjugate cube is tiny and positive.",
+    "Floor $= 970 - 1 = 969$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $e$ is irrational.",
+   "solution": "If $e = \\frac{p}{q}$, then $X = q!\\left(e - \\sum_{k=0}^{q} \\frac{1}{k!}\\right)$ is an integer. But $X = \\frac{1}{q + 1} + \\frac{1}{(q + 1)(q + 2)} + \\dots$ is positive and less than $\\frac{1}{q} \\le 1$. No integer lies in $(0, 1)$.",
+   "steps": [
+    "Assume $e = \\frac{p}{q}$.",
+    "$q!\\,e$ and each $\\frac{q!}{k!}$ ($k \\le q$) are integers, so $X$ is an integer.",
+    "$X$ is a sum of positive terms.",
+    "Compare with a geometric series: $X < \\frac{1}{q}$.",
+    "Contradiction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a_{1} = a_{2} = 1$ and $a_{n+2} = \\frac{a_{n+1}^{2} + 2}{a_{n}}$. Prove every $a_{n}$ is a positive integer.",
+   "solution": "From $a_{n+2}a_{n} - a_{n+1}^{2} = 2$ and the next copy, subtraction gives $\\frac{a_{n+3} + a_{n+1}}{a_{n+2}} = \\frac{a_{n+2} + a_{n}}{a_{n+1}}$. The first value is $\\frac{3 + 1}{1} = 4$, so $a_{n+2} = 4a_{n+1} - a_{n}$, which produces integers; positivity follows from the original rule.",
+   "steps": [
+    "Invariant: $a_{n+2}a_{n} - a_{n+1}^{2} = 2$.",
+    "Subtract consecutive copies.",
+    "Ratio is constant; compute it as $4$.",
+    "Linear recurrence with integer coefficients.",
+    "Terms: $1, 1, 3, 11, 41, 153, \\dots$"
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that some power of $2$ begins with the digit $7$, and find the smallest.",
+   "solution": "$2^{n}$ starts with $7$ iff $7 \\cdot 10^{k} \\le 2^{n} < 8 \\cdot 10^{k}$ for some $k$, i.e. $\\{n\\log_{10} 2\\} \\in [\\log_{10} 7, \\log_{10} 8) \\approx [0.8451, 0.9031)$. Since $\\log_{10} 2$ is irrational, $\\{n\\log_{10} 2\\}$ is dense, so such $n$ exists. Checking, $n = 46$ is the first: $46\\log_{10} 2 \\approx 13.8474$, so $2^{46} \\approx 7.04 \\times 10^{13}$.",
+   "steps": [
+    "Translate the leading digit into a condition on $\\{n\\log_{10} 2\\}$.",
+    "$\\log_{10} 2$ is irrational.",
+    "Density gives some $n$ in the window.",
+    "Search: the first is $n = 46$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for every positive integer $n$ there is an integer $m$ with $(\\sqrt{2} - 1)^{n} = \\sqrt{m} - \\sqrt{m - 1}$.",
+   "solution": "Write $(\\sqrt{2} - 1)^{n} = A - B$ and $(\\sqrt{2} + 1)^{n} = A + B$, where one of $A, B$ is an integer and the other an integer multiple of $\\sqrt{2}$ (by the binomial theorem). Multiplying, $A^{2} - B^{2} = ((\\sqrt{2} + 1)(\\sqrt{2} - 1))^{n} = 1$. Both $A^{2}$ and $B^{2}$ are integers, so with $m = A^{2}$ we get $B^{2} = m - 1$, and since $A, B > 0$, $(\\sqrt{2} - 1)^{n} = \\sqrt{m} - \\sqrt{m - 1}$. For example $n = 3$: $5\\sqrt{2} - 7 = \\sqrt{50} - \\sqrt{49}$.",
+   "steps": [
+    "Split the binomial expansion of $(\\sqrt{2} + 1)^{n}$ into $A + B$.",
+    "Then $(\\sqrt{2} - 1)^{n} = \\pm(A - B)$; since it is positive and $A, B > 0$, it equals $A - B$ after naming $A > B$.",
+    "$A^{2} - B^{2} = 1$.",
+    "$A^{2}, B^{2}$ are integers.",
+    "Set $m = A^{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $2^{n}$ divides $\\lfloor (3 + \\sqrt{5})^{n} \\rfloor + 1$ for every $n \\ge 1$.",
+   "solution": "Let $s_{n} = (3 + \\sqrt{5})^{n} + (3 - \\sqrt{5})^{n}$. Since $0 < 3 - \\sqrt{5} < 1$, $\\lfloor (3 + \\sqrt{5})^{n} \\rfloor + 1 = s_{n}$. The roots of $x^{2} - 6x + 4$ give $s_{n+2} = 6s_{n+1} - 4s_{n}$ with $s_{0} = 2$, $s_{1} = 6$. With $s_{n} = 2^{n}t_{n}$ this becomes $t_{n+2} = 3t_{n+1} - t_{n}$, $t_{0} = 2$, $t_{1} = 3$, so every $t_{n}$ is an integer and $2^{n} \\mid s_{n}$.",
+   "steps": [
+    "Conjugate in $(0, 1)$: floor $+ 1 = s_{n}$.",
+    "Recurrence $s_{n+2} = 6s_{n+1} - 4s_{n}$.",
+    "Substitute $s_{n} = 2^{n}t_{n}$ and divide by $2^{n+2}$.",
+    "$t_{n+2} = 3t_{n+1} - t_{n}$: integers $2, 3, 7, 18, 47, \\dots$",
+    "Hence $2^{n} \\mid s_{n}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Prove that $\\sqrt{5}$ is irrational.",
+   "a": "If $\\sqrt{5} = \\frac{p}{q}$ in lowest terms, $p^{2} = 5q^{2}$, so $5 \\mid p$; write $p = 5s$ to get $q^{2} = 5s^{2}$, so $5 \\mid q$. Contradiction."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove that $\\log_{3} 7$ is irrational.",
+   "a": "It is positive; if it equals $\\frac{p}{q}$ with $p, q > 0$, then $3^{p} = 7^{q}$, contradicting unique factorisation (the left side has no factor $7$).",
+   "hint": "Raise $3$ to both sides."
+  },
+  {
+   "level": "Foundation",
+   "q": "Give two irrational numbers whose sum and product are both rational.",
+   "a": "$\\sqrt{2}$ and $-\\sqrt{2}$: sum $0$, product $-2$. (Also $1 + \\sqrt{2}$ and $1 - \\sqrt{2}$: sum $2$, product $-1$.)"
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $\\sqrt{2} + \\sqrt{5}$ is irrational.",
+   "a": "If $r = \\sqrt{2} + \\sqrt{5}$ were rational, then $r^{2} = 7 + 2\\sqrt{10}$ and $\\sqrt{10} = \\frac{r^{2} - 7}{2}$ would be rational. But $10$ is not a perfect square.",
+   "hint": "Square and isolate the remaining root."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lfloor (2 + \\sqrt{3})^{5} \\rfloor$.",
+   "a": "$s_{n} = 2, 4, 14, 52, 194, 724$ from $s_{n+2} = 4s_{n+1} - s_{n}$. So $(2 + \\sqrt{3})^{5} = 724 - (2 - \\sqrt{3})^{5}$ and the floor is $723$, odd as predicted.",
+   "hint": "Use the recurrence for $s_{n}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lfloor (1 + \\sqrt{2})^{10} \\rfloor$.",
+   "a": "$s_{n} = (1 + \\sqrt{2})^{n} + (1 - \\sqrt{2})^{n}$ satisfies $s_{n+2} = 2s_{n+1} + s_{n}$, $s_{0} = s_{1} = 2$: $2, 2, 6, 14, 34, 82, 198, 478, 1154, 2786, 6726$. Since $10$ is even, $(1 - \\sqrt{2})^{10} \\approx 0.00015$ is positive and less than $1$, so the floor is $6725$.",
+   "hint": "Check the sign of the conjugate power."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $\\cos 20^{\\circ}$ is irrational.",
+   "a": "$\\cos 60^{\\circ} = 4c^{3} - 3c$ with $c = \\cos 20^{\\circ}$, so $x = 2c$ satisfies $x^{3} - 3x - 1 = 0$. The only rational candidates are $\\pm 1$, giving $-3$ and $1$, not $0$. So $2c$, and hence $c$, is irrational.",
+   "hint": "Use the triple-angle formula."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sin 1^{\\circ}$ is irrational.",
+   "a": "If $s = \\sin 1^{\\circ}$ were rational, then $\\cos 2^{\\circ} = 1 - 2s^{2}$ would be rational, and the chain $\\cos(n + 1)\\theta = 2\\cos\\theta\\cos n\\theta - \\cos(n - 1)\\theta$ with $\\theta = 2^{\\circ}$ would make every $\\cos 2k^{\\circ}$ rational, including $\\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$. Contradiction.",
+   "hint": "Go from $\\sin 1^{\\circ}$ to $\\cos 2^{\\circ}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $b_{1} = 1$, $b_{2} = 2$ and $b_{n+1} = \\frac{b_{n}^{2} + 1}{b_{n-1}}$. Prove all terms are integers and find $b_{7}$.",
+   "a": "The invariant $b_{n+1}b_{n-1} - b_{n}^{2} = 1$ gives a constant ratio $\\frac{b_{n+1} + b_{n-1}}{b_{n}} = \\frac{5 + 1}{2} = 3$, so $b_{n+1} = 3b_{n} - b_{n-1}$. Terms: $1, 2, 5, 13, 34, 89, 233$. So $b_{7} = 233$.",
+   "hint": "Subtract two consecutive copies of the invariant."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find a positive integer $q \\le 12$ such that $q\\sqrt{2}$ is within $0.03$ of an integer, and explain why Dirichlet's theorem guarantees one with $q \\le 12$ within $\\frac{1}{12}$.",
+   "a": "$12\\sqrt{2} \\approx 16.9706$ is within $0.0294$ of $17$. Dirichlet with $N = 12$: the $13$ fractional parts $\\{k\\sqrt{2}\\}$, $0 \\le k \\le 12$, lie in $12$ boxes of width $\\frac{1}{12}$, so two share a box and their difference $q$ has $q\\sqrt{2}$ within $\\frac{1}{12}$ of an integer.",
+   "hint": "Tabulate $q\\sqrt{2}$ for $q = 1, \\dots, 12$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a_{1} = a_{2} = a_{3} = 1$ and $a_{n+1}a_{n-2} = 1 + a_{n}a_{n-1}$. Prove all terms are integers.",
+   "a": "The rule gives $a_{n+1}a_{n-2} - a_{n}a_{n-1} = 1$ for $n \\ge 3$. Subtracting consecutive copies: $a_{n+1}a_{n-2} - a_{n}a_{n-1} = a_{n+2}a_{n-1} - a_{n+1}a_{n}$, so $a_{n+1}(a_{n-2} + a_{n}) = a_{n-1}(a_{n+2} + a_{n})$, i.e. $r_{n+1} = r_{n-1}$ where $r_{k} = \\frac{a_{k+1} + a_{k-1}}{a_{k}}$. So $r_{k}$ depends only on the parity of $k$: $r_{2} = \\frac{1 + 1}{1} = 2$ and $r_{3} = \\frac{2 + 1}{1} = 3$ (using $a_{4} = 2$). Thus $a_{k+1} = 2a_{k} - a_{k-1}$ for even $k$ and $a_{k+1} = 3a_{k} - a_{k-1}$ for odd $k$, integer rules. Terms: $1, 1, 1, 2, 3, 7, 11, 26, 41, 97, \\dots$",
+   "hint": "The constant ratio now alternates between two values."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that some power of $2$ begins with the digits $2026$.",
+   "a": "$2^{n}$ begins with $2026$ iff $\\{n\\log_{10} 2\\} \\in [\\log_{10} 2.026, \\log_{10} 2.027)$, an interval of positive length. As $\\log_{10} 2$ is irrational ($10^{p} = 2^{q}$ is impossible), the fractional parts $\\{n\\log_{10} 2\\}$ are dense in $[0, 1]$ and enter this interval. (A computer finds the first such $n$ is $589$.)",
+   "hint": "Take logarithms base $10$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\{(5 + 2\\sqrt{6})^{n}\\} \\to 1$ as $n \\to \\infty$.",
+   "a": "$5 \\pm 2\\sqrt{6}$ are roots of $x^{2} - 10x + 1$, so $s_{n} = (5 + 2\\sqrt{6})^{n} + (5 - 2\\sqrt{6})^{n}$ is an integer. Since $0 < 5 - 2\\sqrt{6} \\approx 0.101 < 1$, $(5 + 2\\sqrt{6})^{n} = s_{n} - (5 - 2\\sqrt{6})^{n}$ has fractional part $1 - (5 - 2\\sqrt{6})^{n}$, which tends to $1$."
+  }
+ ]
+}

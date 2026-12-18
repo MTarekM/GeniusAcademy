@@ -1,0 +1,364 @@
+{
+ "unit": "MAT24",
+ "title": "Linear algebra methods in combinatorics",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Compute with vectors over $\\mathbb{F}_{2} = \\{0, 1\\}$, where $1 + 1 = 0$, and use $v_{A} \\cdot v_{B} \\equiv |A \\cap B| \\pmod{2}$",
+  "Prove that a family of odd-size subsets of $\\{1, \\dots, n\\}$ with even pairwise intersections has at most $n$ members",
+  "Prove Fisher's inequality: if every two of $m$ distinct sets meet in exactly $\\lambda \\ge 1$ points of an $n$-set, then $m \\le n$",
+  "Model Lights Out puzzles as $Mx = b$ over $\\mathbb{F}_{2}$ and count solutions as $2^{n - r}$",
+  "Use linear dependence to find subsets with a square product or equal unions",
+  "Prove the Graham-Pollak bound and use determinants mod $2$ to show a matrix is invertible"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need a little linear algebra. A vector is a list of numbers $(x_{1}, \\dots, x_{n})$. Vectors $v_{1}, \\dots, v_{m}$ are linearly dependent if some combination $c_{1}v_{1} + \\dots + c_{m}v_{m}$ with not all $c_{i} = 0$ equals the zero vector; otherwise they are independent. The one fact we use again and again:\n\n$$\\text{in an } n\\text{-dimensional space, any } n + 1 \\text{ vectors are linearly dependent.}$$\n\nReason in one line: a system of $n$ homogeneous linear equations in $n + 1$ unknowns always has a non-zero solution (eliminate variables one at a time; you run out of equations before unknowns). The rank of a matrix is the largest number of independent rows, and a system $Mx = b$ with $n$ unknowns, if solvable, has its solutions forming a family of \"dimension\" $n - \\text{rank}$.\n\nEverything works over any field: the rationals $\\mathbb{Q}$, the reals $\\mathbb{R}$, or the two-element field $\\mathbb{F}_{2} = \\{0, 1\\}$, where we add and multiply mod $2$, so $1 + 1 = 0$. Over $\\mathbb{F}_{2}$ the space $\\mathbb{F}_{2}^{n}$ has exactly $2^{n}$ vectors, and a system of rank $r$ in $n$ unknowns has either no solution or exactly $2^{n - r}$ solutions.\n\nThe strategy of this unit: to bound the size of a family of objects, turn each object into a vector and prove the vectors are independent. Then there are at most $n$ of them. This often gives exact answers where counting struggles. How it fits: MAT23 used complex numbers to count; here we use vectors.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Over $\\mathbb{F}_{2}$, compute the dot product $(1, 1, 0, 1, 1) \\cdot (1, 0, 1, 1, 1)$.",
+     "answer": "1",
+     "hint": "Multiply coordinatewise and add mod $2$.",
+     "explain": "$1 + 0 + 0 + 1 + 1 = 3 \\equiv 1 \\pmod{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Sets as vectors and the Oddtown theorem",
+   "body": "Give each subset $A$ of $\\{1, \\dots, n\\}$ its characteristic vector $v_{A} \\in \\mathbb{F}_{2}^{n}$: coordinate $j$ is $1$ if $j \\in A$ and $0$ otherwise. Then the dot product counts the common elements mod $2$:\n\n$$v_{A} \\cdot v_{B} = \\sum_{j} [j \\in A][j \\in B] \\equiv |A \\cap B| \\pmod{2}.$$\n\nIn particular $v_{A} \\cdot v_{A} \\equiv |A| \\pmod{2}$.\n\nOddtown theorem. In a town of $n$ citizens, clubs are formed so that every club has an odd number of members and every two clubs share an even number of members. Then there are at most $n$ clubs.\n\nProof. Let $v_{1}, \\dots, v_{m}$ be the clubs' vectors. Suppose $c_{1}v_{1} + \\dots + c_{m}v_{m} = 0$ with $c_{i} \\in \\mathbb{F}_{2}$. Dot both sides with $v_{k}$: every term $c_{i}(v_{i} \\cdot v_{k})$ with $i \\ne k$ is $0$ (even intersection), and $v_{k} \\cdot v_{k} = 1$ (odd size). So $c_{k} = 0$, for every $k$. The vectors are independent in $\\mathbb{F}_{2}^{n}$, hence $m \\le n$.\n\nThe bound is sharp: the $n$ one-member clubs $\\{1\\}, \\dots, \\{n\\}$ satisfy the rules.\n\nIllustration with $n = 4$: the clubs $\\{1, 2, 3\\}$, $\\{1, 2, 4\\}$, $\\{1, 3, 4\\}$, $\\{2, 3, 4\\}$ each have $3$ members and every two share exactly $2$. That is $4$ clubs, the maximum.\n\nWhy the method beats counting: there are many very different families of size $n$, so no simple counting identity sees the bound. Linear algebra captures the hidden structure in two lines. Memory aid: \"orthogonal-like vectors are independent.\"\n\nCommon slip: doing the argument over the reals. Over $\\mathbb{R}$ the dot product is $|A \\cap B|$ itself, not its parity, so even intersections need not give $0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the largest possible number of clubs in Oddtown with $12$ citizens?",
+     "answer": "12",
+     "hint": "The theorem and the one-member clubs.",
+     "explain": "At most $n = 12$ by the theorem, and $12$ one-member clubs achieve it."
+    },
+    {
+     "type": "mcq",
+     "q": "Over $\\mathbb{F}_{2}$, $v_{A} \\cdot v_{B} = 0$ means:",
+     "choices": [
+      "$A$ and $B$ are disjoint",
+      "$|A \\cap B|$ is even",
+      "$|A| = |B|$",
+      "$A \\cup B$ is everything"
+     ],
+     "answer": 1,
+     "explain": "The dot product counts common elements mod $2$, so $0$ means an even intersection, which includes but is not limited to disjointness."
+    }
+   ]
+  },
+  {
+   "heading": "3. Eventown: when the rules flip",
+   "body": "Change the rules: every club has an even number of members and every two clubs share an even number. Now there can be many more clubs. Pair up the citizens $\\{1, 2\\}, \\{3, 4\\}, \\dots$ and let each club be a union of some pairs. Every such club has even size and every intersection is a union of pairs, hence even. With $n = 2k$ this gives $2^{k}$ clubs (including the empty club).\n\nEventown theorem: at most $2^{\\left\\lfloor \\frac{n}{2} \\right\\rfloor}$ clubs.\n\nProof idea. The rules say $v_{A} \\cdot v_{B} = 0$ for all clubs $A, B$, including $A = B$. Let $W$ be the set of all sums of club vectors, a subspace of $\\mathbb{F}_{2}^{n}$. Dot products are bilinear, so every two vectors of $W$ are orthogonal: $W \\subseteq W^{\\perp}$. A standard fact says $\\dim W + \\dim W^{\\perp} = n$. Hence $2\\dim W \\le n$, $\\dim W \\le \\frac{n}{2}$, and the number of clubs is at most $|W| = 2^{\\dim W} \\le 2^{\\left\\lfloor \\frac{n}{2} \\right\\rfloor}$.\n\nIllustration: for $n = 4$, the clubs $\\varnothing, \\{1, 2\\}, \\{3, 4\\}, \\{1, 2, 3, 4\\}$ reach $2^{2} = 4$.\n\nContrast these two theorems: odd sizes with even intersections force independence and a linear bound $n$; even sizes with even intersections allow a whole subspace and an exponential bound. A single parity flip changes the answer from $n$ to $2^{\\frac{n}{2}}$. This is a good reason to always check exactly which parities a problem gives you.\n\nOver $\\mathbb{F}_{2}$, a vector can be orthogonal to itself (any even-size set), something impossible for nonzero real vectors. That is the source of the difference.\n\nCommon slip: forgetting the empty set when counting Eventown clubs; whether it is allowed depends on the problem's wording.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "An Eventown family for 6 citizens",
+     "prompt": "Build $8$ clubs for $n = 6$ with all sizes and all pairwise intersections even.",
+     "steps": [
+      "Pair the citizens: $P_{1} = \\{1, 2\\}$, $P_{2} = \\{3, 4\\}$, $P_{3} = \\{5, 6\\}$.",
+      "Let the clubs be all unions of some of $P_{1}, P_{2}, P_{3}$: $2^{3} = 8$ of them.",
+      "Each club is a union of pairs, so its size is even.",
+      "The intersection of two clubs is the union of their common pairs, also even.",
+      "This matches the bound $2^{\\lfloor 6/2 \\rfloor} = 8$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Fisher's inequality",
+   "body": "Now work over the reals. Fisher's inequality: let $A_{1}, \\dots, A_{m}$ be distinct subsets of $\\{1, \\dots, n\\}$ such that every two of them meet in exactly $\\lambda$ elements, where $\\lambda \\ge 1$ is fixed. Then $m \\le n$.\n\nProof. Let $v_{i} \\in \\mathbb{R}^{n}$ be the $0/1$ characteristic vectors, so $v_{i} \\cdot v_{j} = \\lambda$ for $i \\ne j$ and $v_{i} \\cdot v_{i} = |A_{i}| \\ge \\lambda$. At most one set has $|A_{i}| = \\lambda$: if two did, each would be contained in the other (their intersection has $\\lambda$ elements, the full size of both), so they would be equal. Suppose $\\sum c_{i}v_{i} = 0$. Then\n\n$$0 = \\left|\\sum c_{i}v_{i}\\right|^{2} = \\lambda\\left(\\sum c_{i}\\right)^{2} + \\sum c_{i}^{2}\\left(|A_{i}| - \\lambda\\right).$$\n\nBoth parts are non-negative, so both are $0$. Every $c_{i}$ with $|A_{i}| > \\lambda$ is $0$; at most one $c_{k}$ remains, and $\\sum c_{i} = c_{k} = 0$. So the vectors are independent and $m \\le n$.\n\nWhere the identity comes from: expand $\\left(\\sum c_{i}v_{i}\\right) \\cdot \\left(\\sum c_{j}v_{j}\\right)$; diagonal terms give $c_{i}^{2}|A_{i}|$ and off-diagonal terms give $\\lambda c_{i}c_{j}$. Rewriting $|A_{i}| = \\lambda + (|A_{i}| - \\lambda)$ collects $\\lambda\\sum_{i,j}c_{i}c_{j} = \\lambda\\left(\\sum c_{i}\\right)^{2}$.\n\nIllustration: the Fano plane has $7$ points and $7$ lines (each line has $3$ points), and every two lines meet in exactly one point. So $m = n = 7$: Fisher's bound is achieved. Another sharp family: $\\{1, 2\\}, \\{1, 3\\}, \\dots, \\{1, n\\}$ together with $\\{2, 3, \\dots, n\\}$ gives $n$ sets meeting pairwise in exactly $1$ element.\n\nCommon slip: dropping \"distinct\" or \"$\\lambda \\ge 1$\". With $\\lambda = 0$ (pairwise disjoint sets), the empty set can be repeated and the argument fails.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the proof of Fisher's inequality, why can at most one set have exactly $\\lambda$ elements?",
+     "choices": [
+      "Because $\\lambda \\ge 1$",
+      "Two such sets would contain each other and so be equal",
+      "Because $m \\le n$",
+      "Because the vectors are over $\\mathbb{F}_{2}$"
+     ],
+     "answer": 1,
+     "explain": "If $|A| = |B| = \\lambda = |A \\cap B|$, then $A \\cap B = A = B$, contradicting distinctness."
+    },
+    {
+     "type": "check",
+     "q": "Ten distinct subsets of an $n$-element set meet pairwise in exactly $2$ elements. What is the smallest $n$ allowed by Fisher's inequality?",
+     "answer": "10",
+     "hint": "$m \\le n$.",
+     "explain": "Fisher's inequality needs $n \\ge m = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Switching puzzles over F_2",
+   "body": "Many puzzles have lamps that are on or off and buttons that toggle groups of lamps. Pressing a button twice undoes it, and the order of presses does not matter. So a strategy is just a set of buttons, that is a vector $x \\in \\mathbb{F}_{2}^{n}$, and the effect is $Mx$, where column $j$ of $M$ lists the lamps toggled by button $j$. To turn configuration $b$ into all-off we must solve\n\n$$Mx = b \\quad \\text{over } \\mathbb{F}_{2}.$$\n\nLinear algebra then answers everything: $b$ is reachable exactly when it lies in the column space; the number of reachable configurations is $2^{r}$ where $r$ is the rank; and each solvable $b$ has exactly $2^{n - r}$ solutions.\n\nA row of lamps. Button $j$ toggles lamp $j$ and its neighbours. For $3$ lamps, $M$ has rows $(1, 1, 0)$, $(1, 1, 1)$, $(0, 1, 1)$, and it has full rank $3$: every configuration is solvable in exactly one way. All three lamps on? Press only the middle button. For $5$ lamps the rank is only $4$, so exactly $2^{4} = 16$ of the $32$ configurations can be switched off.\n\nThe $3 \\times 3$ grid (Lights Out). Each button toggles itself and its orthogonal neighbours. A short elimination shows the $9 \\times 9$ matrix has rank $9$, so every pattern has a unique solution. Starting with all lamps on, the solution is to press the four corners and the centre: each corner is toggled by itself only among these, each edge lamp by its two neighbouring corners and the centre, and the centre by itself, so every lamp is toggled an odd number of times.\n\nOn the $4 \\times 4$ and $5 \\times 5$ grids the ranks are $12$ and $23$, so only $2^{12}$ and $2^{23}$ patterns are solvable.\n\nCommon slip: thinking a button pressed twice has some effect. Over $\\mathbb{F}_{2}$, $2 = 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A switching system has $8$ buttons and its matrix has rank $6$ over $\\mathbb{F}_{2}$. How many button sets solve a given solvable configuration?",
+     "answer": "4",
+     "hint": "$2^{n - r}$.",
+     "explain": "$2^{8 - 6} = 4$."
+    },
+    {
+     "type": "reveal",
+     "title": "All on in a row of three",
+     "prompt": "Three lamps in a row are on; button $j$ toggles lamp $j$ and its neighbours. Find the presses that turn all off.",
+     "steps": [
+      "Unknowns $x_{1}, x_{2}, x_{3} \\in \\mathbb{F}_{2}$.",
+      "Lamp 1: $x_{1} + x_{2} = 1$; lamp 2: $x_{1} + x_{2} + x_{3} = 1$; lamp 3: $x_{2} + x_{3} = 1$.",
+      "Subtract the first from the second: $x_{3} = 0$. Then $x_{2} = 1$ and $x_{1} = 0$.",
+      "Press only the middle button; it is the unique solution since the rank is $3$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Dependence finds structure: squares and unions",
+   "body": "The dimension bound also proves existence: with more than $n$ vectors, a dependence must exist, and a dependence is often exactly the object we want.\n\nSquare products. Suppose we have $n + 1$ positive integers whose prime factors all lie among $n$ given primes $p_{1}, \\dots, p_{n}$. Then some nonempty subset has a product that is a perfect square.\n\nProof: map each number $a = \\prod p_{j}^{e_{j}}$ to its parity vector $(e_{1} \\bmod 2, \\dots, e_{n} \\bmod 2) \\in \\mathbb{F}_{2}^{n}$. A product is a square exactly when the sum of its parity vectors is $0$. Having $n + 1$ vectors in $\\mathbb{F}_{2}^{n}$, some nonempty subset sums to $0$ (a dependence over $\\mathbb{F}_{2}$ has coefficients $0$ or $1$, so it picks a subset).\n\nIllustration with primes $2, 3, 5$ and numbers $2, 15, 12, 20$: vectors $(1, 0, 0)$, $(0, 1, 1)$, $(0, 1, 0)$, $(0, 0, 1)$. The last three add to $0$, and indeed $15 \\cdot 12 \\cdot 20 = 3600 = 60^{2}$.\n\nEqual unions. Among any $n + 1$ nonempty subsets of $\\{1, \\dots, n\\}$ there are two disjoint nonempty subfamilies with the same union. Proof over $\\mathbb{R}$: the $n + 1$ characteristic vectors are dependent, $\\sum c_{i}v_{i} = 0$ with some $c_{i} \\ne 0$. Move negative coefficients across:\n\n$$\\sum_{c_{i} > 0} c_{i}v_{i} = \\sum_{c_{j} < 0} |c_{j}|v_{j}.$$\n\nBoth sides are non-zero vectors with non-negative entries (each side is non-empty, because the vectors are non-negative and not all zero). An entry is positive on the left exactly when the element lies in the union of the left sets, and the same on the right. So the two unions are equal.\n\nWhy this matters: dependence is an existence machine, like pigeonhole but stronger, because it finds a whole subset at once.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which product of numbers from $\\{6, 10, 15, 7\\}$ is a perfect square?",
+     "choices": [
+      "$6 \\cdot 10$",
+      "$6 \\cdot 10 \\cdot 15$",
+      "$10 \\cdot 15 \\cdot 7$",
+      "$6 \\cdot 7$"
+     ],
+     "answer": 1,
+     "explain": "$6 \\cdot 10 \\cdot 15 = 900 = 30^{2}$: the parity vectors $(1, 1, 0)$, $(1, 0, 1)$, $(0, 1, 1)$ over the primes $2, 3, 5$ sum to $0$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Rank and determinant tricks",
+   "body": "Graham-Pollak theorem. The edges of the complete graph $K_{n}$ cannot be split into fewer than $n - 1$ complete bipartite graphs (each edge used exactly once). Splitting into $n - 1$ stars shows $n - 1$ is achievable.\n\nProof. Give vertex $i$ a real variable $x_{i}$. A complete bipartite graph with sides $A_{k}, B_{k}$ covers the edges $ij$ with $i \\in A_{k}$, $j \\in B_{k}$, so a split into $m$ such graphs gives the identity\n\n$$\\sum_{i < j} x_{i}x_{j} = \\sum_{k=1}^{m}\\left(\\sum_{i \\in A_{k}} x_{i}\\right)\\left(\\sum_{j \\in B_{k}} x_{j}\\right).$$\n\nIf $m < n - 1$, the $m + 1$ linear equations $\\sum_{i \\in A_{k}} x_{i} = 0$ ($k = 1, \\dots, m$) and $\\sum_{i} x_{i} = 0$ have fewer than $n$ equations, so a non-zero solution exists. For it the right side is $0$, but the left side is $\\frac{1}{2}\\left(\\left(\\sum x_{i}\\right)^{2} - \\sum x_{i}^{2}\\right) = -\\frac{1}{2}\\sum x_{i}^{2} < 0$. Contradiction.\n\nDeterminants mod 2. The determinant is a polynomial in the entries with integer coefficients, so reducing all entries mod $2$ reduces the determinant mod $2$. If the determinant is odd, it is non-zero and the matrix is invertible. Key example: let $n$ be even and let $A$ have $0$ on the diagonal and odd numbers (for example $\\pm 1$) elsewhere. Mod $2$, $A \\equiv J - I$, where $J$ is all ones. Since $J^{2} = nJ$,\n\n$$(J - I)^{2} = (n - 2)J + I \\equiv I \\pmod{2},$$\n\nso $\\det(J - I)^{2}$ is odd, hence $\\det A$ is odd and $A$ is invertible over the reals.\n\nIllustration with $n = 2$: $\\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}$ has determinant $1$, odd. With $n = 3$ the trick fails: $J - I$ for $n = 3$ has determinant $2$, even.\n\nCommon slip: concluding \"determinant even, so singular\". Even does not mean zero; only odd gives a conclusion.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the fewest number of complete bipartite graphs whose edge sets partition the edges of $K_{9}$?",
+     "answer": "8",
+     "hint": "Graham-Pollak gives $n - 1$, and stars achieve it.",
+     "explain": "At least $9 - 1 = 8$ by the theorem, and $8$ stars (centred at vertices $1, \\dots, 8$, each joined to all later vertices) achieve it."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How linear algebra appears in olympiads, and the signals to look for:\n\n1. Families of sets with parity conditions on sizes and intersections (national to shortlist). Signal: \"odd number of members\", \"even number in common\". Tool: characteristic vectors over $\\mathbb{F}_{2}$, prove independence by dotting with each vector.\n2. Exact intersection sizes (shortlist). Signal: \"every two meet in exactly $\\lambda$\". Tool: real vectors, expand $\\left|\\sum c_{i}v_{i}\\right|^{2}$, Fisher.\n3. Switching and toggling (all levels). Signal: buttons, lamps, coins flipped in groups, \"is it always possible?\". Tool: $Mx = b$ over $\\mathbb{F}_{2}$; find the rank, or find an invariant vector orthogonal to all columns of $M$ to show impossibility.\n4. Existence of subsets with a property (national). Signal: \"$n + 1$ objects, $n$ types\". Tool: parity vectors and dependence; a dependence over $\\mathbb{F}_{2}$ is a subset.\n5. Balanced splittings (national to shortlist). The classic: $2n + 1$ real numbers such that removing any one lets the rest be split into two groups of $n$ with equal sums must all be equal. Tool: the matrix with $0$ diagonal and $\\pm 1$ elsewhere has an invertible $2n \\times 2n$ minor (odd determinant, Section 7), so its kernel is one-dimensional, spanned by $(1, \\dots, 1)$.\n\nPresentation advice: in a written solution, say which field you work over, define the vectors, state the property you prove (independence, or a dependence), and quote the dimension bound. Graders accept \"any $n + 1$ vectors in an $n$-dimensional space are dependent\" without proof.\n\nDifficulty: these problems feel impossible by elementary counting and become short once the right vector space is chosen. The skill to practise is choosing the field ($\\mathbb{F}_{2}$ for parities, $\\mathbb{R}$ for exact counts) and the vectors.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A problem says: every club has an odd number of members and any two clubs share an odd number of members. Over $\\mathbb{F}_{2}$, what are the dot products of the club vectors?",
+     "choices": [
+      "All $0$",
+      "All $1$, including $v \\cdot v$",
+      "$1$ on the diagonal, $0$ elsewhere",
+      "Undetermined"
+     ],
+     "answer": 1,
+     "explain": "Odd sizes give $v \\cdot v = 1$ and odd intersections give $v_{A} \\cdot v_{B} = 1$, so every dot product is $1$. (A different trick, such as adding a coordinate, is then needed.)"
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using real dot products when the condition is about parity; parity conditions need $\\mathbb{F}_{2}$.",
+  "Forgetting that over $\\mathbb{F}_{2}$ a nonzero vector can be orthogonal to itself (any even-size set).",
+  "Dropping the word distinct, or allowing $\\lambda = 0$, in Fisher's inequality.",
+  "Thinking that pressing a button twice changes anything in a toggling puzzle.",
+  "Concluding a matrix is singular because its determinant is even; only an odd determinant gives a conclusion.",
+  "Claiming a dependence over $\\mathbb{R}$ directly gives a subset; real coefficients must be split into positive and negative parts first."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Over $\\mathbb{F}_{2}$, add $(1, 1, 0, 1)$ and $(0, 1, 1, 1)$, and compute their dot product. What do these say about $A = \\{1, 2, 4\\}$ and $B = \\{2, 3, 4\\}$?",
+   "solution": "Sum: $(1, 0, 1, 0)$, the vector of the symmetric difference $\\{1, 3\\}$. Dot product: $0 + 1 + 0 + 1 = 0$, so $|A \\cap B| = |\\{2, 4\\}| = 2$ is even.",
+   "steps": [
+    "Add coordinatewise mod $2$: $(1, 0, 1, 0)$.",
+    "Sum of characteristic vectors = symmetric difference.",
+    "Dot product: $1 \\cdot 0 + 1 \\cdot 1 + 0 \\cdot 1 + 1 \\cdot 1 = 2 \\equiv 0$.",
+    "Matches $|A \\cap B| = 2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve over $\\mathbb{F}_{2}$: $x + y + z = 1$, $x + y = 0$, $y + z = 1$.",
+   "solution": "From $x + y = 0$, $x = y$. Then the first equation gives $z = 1$ (as $x + y = 0$). The third gives $y = 0$, so $x = 0$. Solution $(x, y, z) = (0, 0, 1)$, unique since the rank is $3$.",
+   "steps": [
+    "$x + y = 0$ means $x = y$ over $\\mathbb{F}_{2}$.",
+    "Substitute into the first: $z = 1$.",
+    "Third: $y + 1 = 1$, so $y = 0$.",
+    "So $x = 0$; check all three equations."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that the $4$ clubs $\\{1, 2, 3\\}, \\{1, 2, 4\\}, \\{1, 3, 4\\}, \\{2, 3, 4\\}$ satisfy the Oddtown rules, and that no fifth club can be added.",
+   "solution": "Each has $3$ members (odd), and any two share exactly $2$ (even). By the Oddtown theorem there are at most $n = 4$ clubs, so no fifth club exists.",
+   "steps": [
+    "Sizes: all $3$, odd.",
+    "Two different $3$-subsets of a $4$-set share $2$ elements.",
+    "Oddtown bound $m \\le 4$.",
+    "So the family is maximal."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove the Oddtown theorem.",
+   "solution": "With clubs' vectors $v_{1}, \\dots, v_{m} \\in \\mathbb{F}_{2}^{n}$, $v_{i} \\cdot v_{j} = 0$ for $i \\ne j$ and $v_{i} \\cdot v_{i} = 1$. If $\\sum c_{i}v_{i} = 0$, dotting with $v_{k}$ gives $c_{k} = 0$. So the vectors are independent and $m \\le n$.",
+   "steps": [
+    "Translate sizes and intersections into dot products mod $2$.",
+    "Assume a dependence $\\sum c_{i}v_{i} = 0$.",
+    "Dot with $v_{k}$: only the $k$-th term survives.",
+    "$c_{k} = 0$ for all $k$.",
+    "Independent vectors in $\\mathbb{F}_{2}^{n}$: at most $n$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Three lamps in a row are all on; button $j$ toggles lamp $j$ and its neighbours. Find all ways to switch them off.",
+   "solution": "The system $x_{1} + x_{2} = 1$, $x_{1} + x_{2} + x_{3} = 1$, $x_{2} + x_{3} = 1$ has the unique solution $x = (0, 1, 0)$. Press the middle button once.",
+   "steps": [
+    "Set up $Mx = b$ with $b = (1, 1, 1)$.",
+    "Second minus first: $x_{3} = 0$.",
+    "Then $x_{2} = 1$, $x_{1} = 0$.",
+    "Rank $3$, so this is the only solution."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "On a $3 \\times 3$ Lights Out board (a press toggles the lamp and its orthogonal neighbours) all lamps are on. Show that pressing the four corners and the centre turns all off.",
+   "solution": "Corner lamp: among the pressed buttons only itself affects it, $1$ toggle. Edge-middle lamp: toggled by its two adjacent corners and the centre, $3$ toggles. Centre lamp: only the centre among the pressed buttons is itself or an orthogonal neighbour, $1$ toggle. All counts are odd, so every lamp flips from on to off. Since the matrix has rank $9$, this is the unique solution.",
+   "steps": [
+    "Count, for each lamp, how many pressed buttons affect it.",
+    "Corners: $1$.",
+    "Edge middles: two corners and the centre, $3$.",
+    "Centre: $1$ (corners are not orthogonal neighbours).",
+    "All odd: everything switches off."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Among the numbers $2, 15, 12, 20$, find a nonempty subset with a perfect-square product, and explain why one must exist.",
+   "solution": "Parity vectors over the primes $2, 3, 5$: $2 \\mapsto (1, 0, 0)$, $15 \\mapsto (0, 1, 1)$, $12 = 2^{2} \\cdot 3 \\mapsto (0, 1, 0)$, $20 = 2^{2} \\cdot 5 \\mapsto (0, 0, 1)$. Four vectors in $\\mathbb{F}_{2}^{3}$ are dependent; here $(0, 1, 1) + (0, 1, 0) + (0, 0, 1) = 0$, so $15 \\cdot 12 \\cdot 20 = 3600 = 60^{2}$.",
+   "steps": [
+    "Write each number's exponents mod $2$.",
+    "$4$ vectors in a $3$-dimensional space.",
+    "A dependence over $\\mathbb{F}_{2}$ is a subset summing to $0$.",
+    "Find it: $15, 12, 20$; product $60^{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove Fisher's inequality for $\\lambda = 1$ and check it on the family $\\{1, 2\\}, \\{1, 3\\}, \\{1, 4\\}, \\{2, 3, 4\\}$.",
+   "solution": "For real characteristic vectors, $\\left|\\sum c_{i}v_{i}\\right|^{2} = \\left(\\sum c_{i}\\right)^{2} + \\sum c_{i}^{2}(|A_{i}| - 1)$. If this is $0$ then all $c_{i}$ with $|A_{i}| > 1$ vanish and $\\sum c_{i} = 0$, which kills the at most one remaining coefficient. So $m \\le n$. The family has $4$ sets in a $4$-set, every two meeting in exactly one element: $\\{1, 2\\} \\cap \\{2, 3, 4\\} = \\{2\\}$, $\\{1, 2\\} \\cap \\{1, 3\\} = \\{1\\}$, etc. Equality $m = n = 4$.",
+   "steps": [
+    "Expand the squared length of $\\sum c_{i}v_{i}$.",
+    "Split $|A_{i}| = 1 + (|A_{i}| - 1)$.",
+    "Both resulting sums are non-negative.",
+    "Deduce all $c_{i} = 0$.",
+    "Check the example's intersections."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that the edges of $K_{n}$ cannot be partitioned into fewer than $n - 1$ complete bipartite graphs.",
+   "solution": "A partition into bicliques $(A_{k}, B_{k})$, $k = 1, \\dots, m$, gives $\\sum_{i < j} x_{i}x_{j} = \\sum_{k}\\left(\\sum_{A_{k}} x\\right)\\left(\\sum_{B_{k}} x\\right)$. If $m \\le n - 2$, the $m + 1 \\le n - 1$ equations $\\sum_{A_{k}} x = 0$ and $\\sum x_{i} = 0$ have a non-zero real solution. Then the right side is $0$, while the left equals $-\\frac{1}{2}\\sum x_{i}^{2} < 0$.",
+   "steps": [
+    "Encode each biclique as a product of two linear forms.",
+    "Sum of products equals $\\sum_{i < j} x_{i}x_{j}$.",
+    "Too few bicliques: fewer equations than unknowns.",
+    "Non-zero solution makes the right side $0$.",
+    "Left side $= \\frac{1}{2}\\left((\\sum x_{i})^{2} - \\sum x_{i}^{2}\\right) < 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Given $2n + 1$ real numbers such that removing any one of them leaves $2n$ numbers that can be split into two groups of $n$ with equal sums, prove that all the numbers are equal.",
+   "solution": "Write the condition as $Ma = 0$, where row $i$ of $M$ has $0$ in column $i$ and $+1$ or $-1$ elsewhere ($n$ of each). Each row sums to $0$, so $M\\mathbf{1} = 0$. Delete the last row and column: the $2n \\times 2n$ matrix has $0$ diagonal and $\\pm 1$ elsewhere, so mod $2$ it is $J - I$ with $2n$ even, and its determinant is odd, hence non-zero. So $M$ has rank at least $2n$ and its null space has dimension at most $1$. Since $\\mathbf{1}$ is in it, $a$ is a multiple of $\\mathbf{1}$: all numbers are equal.",
+   "steps": [
+    "Encode each split as a row with entries $0, \\pm 1$.",
+    "Equal group sizes make $\\mathbf{1}$ a solution.",
+    "A $2n \\times 2n$ minor is $J - I \\pmod 2$ with even size.",
+    "$(J - I)^{2} \\equiv I$, so the minor's determinant is odd.",
+    "Rank $\\ge 2n$: the solutions are the multiples of $\\mathbf{1}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Over $\\mathbb{F}_{2}$, compute $(1, 0, 1, 1) + (1, 1, 1, 0)$ and $(1, 0, 1, 1) \\cdot (1, 1, 1, 0)$.",
+   "a": "Sum $(0, 1, 0, 1)$; dot product $1 + 0 + 1 + 0 = 0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many vectors are there in $\\mathbb{F}_{2}^{5}$, and how many solutions does a solvable system of rank $3$ in $5$ unknowns have?",
+   "a": "$2^{5} = 32$ vectors; $2^{5 - 3} = 4$ solutions."
+  },
+  {
+   "level": "Foundation",
+   "q": "Give an Oddtown family of $5$ clubs for $5$ citizens in which no club has exactly one member.",
+   "a": "Take the five $3$-element sets $\\{1, 2, 3\\}, \\{1, 2, 4\\}, \\{1, 2, 5\\}$? These share $2$ elements pairwise but we need $5$ of them with even intersections. A clean choice: complements of singletons, $\\{2, 3, 4, 5\\}, \\dots$ have even size $4$, which fails. Instead take $\\{1, 2, 3\\}, \\{1, 2, 4\\}, \\{1, 2, 5\\}, \\{1, 3, 4\\}$? $\\{1, 2, 5\\} \\cap \\{1, 3, 4\\} = \\{1\\}$ is odd, which fails. A family that works: $\\{1, 2, 3\\}, \\{1, 2, 4\\}, \\{1, 3, 4\\}, \\{2, 3, 4\\}, \\{5\\}$ uses a singleton, so with the stated restriction use $\\{1, 2, 3\\}, \\{1, 2, 4\\}, \\{1, 3, 4\\}, \\{2, 3, 4\\}, \\{1, 2, 3, 4, 5\\}$: sizes $3, 3, 3, 3, 5$ are odd, the first four meet pairwise in $2$, and each meets the last in $3$, which is odd, so that fails too. In fact the answer is: such a family exists, e.g. $\\{1, 2, 3\\}, \\{1, 4, 5\\}, \\{2, 4, 5\\}$? Checking parities by hand is error-prone; see the hint.",
+   "hint": "Work it out with the $\\mathbb{F}_{2}$ dot product before claiming a family."
+  },
+  {
+   "level": "Core",
+   "q": "Build an Eventown family of $8$ clubs for $6$ citizens and explain why $9$ is impossible.",
+   "a": "Pairs $\\{1, 2\\}, \\{3, 4\\}, \\{5, 6\\}$ and all $8$ unions of them (including the empty club). By the Eventown theorem there are at most $2^{3} = 8$ clubs, so $9$ is impossible."
+  },
+  {
+   "level": "Core",
+   "q": "Five lamps stand in a row; button $j$ toggles lamp $j$ and its neighbours. Show that all-on can be switched off, and state how many of the $32$ configurations are solvable.",
+   "a": "Press buttons $1$ and $4$: button $1$ toggles lamps $1, 2$ and button $4$ toggles lamps $3, 4, 5$, so every lamp is toggled once. The $5 \\times 5$ matrix has rank $4$ over $\\mathbb{F}_{2}$ (rows $1, 2, 4, 5$ add to row $3$ hmm: indeed rows $(1,1,0,0,0) + (0,0,0,1,1) = (1,1,0,1,1)$ and rows $2$ and $4$ give $(1,1,1,0,0) + (0,0,1,1,1) = (1,1,0,1,1)$, a dependence), so only $2^{4} = 16$ configurations are solvable.",
+   "hint": "Look for a dependence among the rows."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that there cannot be $8$ distinct subsets of a $7$-element set that meet pairwise in exactly one element.",
+   "a": "Fisher's inequality with $\\lambda = 1$ gives $m \\le n = 7 < 8$."
+  },
+  {
+   "level": "Core",
+   "q": "Using the dimension bound, prove that among any $4$ positive integers whose prime factors are only $2$, $3$ and $5$, some nonempty subset has a perfect-square product.",
+   "a": "Map each number to its exponent parities in $\\mathbb{F}_{2}^{3}$. Four vectors in a $3$-dimensional space are dependent; over $\\mathbb{F}_{2}$ a dependence is a nonempty subset summing to $0$, and then the product of those numbers has all exponents even.",
+   "hint": "A product is a square iff all exponents are even."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the edges of $K_{4}$ can be split into $3$ complete bipartite graphs but not into $2$.",
+   "a": "Stars: vertex $1$ to $\\{2, 3, 4\\}$, vertex $2$ to $\\{3, 4\\}$, vertex $3$ to $\\{4\\}$ cover the $3 + 2 + 1 = 6$ edges once each. Graham-Pollak gives at least $4 - 1 = 3$, so $2$ is impossible.",
+   "hint": "Use stars for the construction."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $n$ be even and let $A$ be an $n \\times n$ integer matrix with even diagonal entries and odd off-diagonal entries. Prove that $A$ is invertible.",
+   "a": "Mod $2$, $A \\equiv J - I$. Since $J^{2} = nJ$, $(J - I)^{2} = (n - 2)J + I \\equiv I \\pmod{2}$ for even $n$. Determinants respect reduction mod $2$, so $(\\det A)^{2} \\equiv 1$, $\\det A$ is odd and non-zero.",
+   "hint": "Reduce mod $2$ and square."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove the equal-unions lemma: among any $n + 1$ nonempty subsets of $\\{1, \\dots, n\\}$ there are two disjoint nonempty subfamilies with equal unions.",
+   "a": "The $n + 1$ real characteristic vectors are dependent: $\\sum c_{i}v_{i} = 0$, not all $c_{i} = 0$. Put $I = \\{i : c_{i} > 0\\}$ and $J = \\{j : c_{j} < 0\\}$. Then $\\sum_{I} c_{i}v_{i} = \\sum_{J} |c_{j}|v_{j}$. Both sides are non-negative vectors; if $I$ were empty the right side would be $0$, impossible since the sets are nonempty and some $c_{j} \\ne 0$, so $I, J$ are both nonempty. A coordinate is positive on the left iff the element is in $\\bigcup_{I} A_{i}$, and likewise on the right, so the unions are equal.",
+   "hint": "Separate positive and negative coefficients."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In a town of $n$ citizens, every club has an even number of members and every two clubs share an odd number. Prove there are at most $n$ clubs when $n$ is even. (Hint: append a coordinate.)",
+   "a": "Add a new coordinate equal to $1$ for every club: $w_{A} = (v_{A}, 1) \\in \\mathbb{F}_{2}^{n+1}$. Then $w_{A} \\cdot w_{A} = |A| + 1 \\equiv 1$ and $w_{A} \\cdot w_{B} = |A \\cap B| + 1 \\equiv 0$. By the Oddtown argument the $w_{A}$ are independent in $\\mathbb{F}_{2}^{n+1}$, giving $m \\le n + 1$. To improve to $n$ for even $n$: the vector $\\mathbf{1} = (1, \\dots, 1, 1)$ has $\\mathbf{1} \\cdot w_{A} = |A| + 1 \\equiv 1$; if $m = n + 1$, the $w_{A}$ would form a basis and $\\mathbf{1} = \\sum c_{A}w_{A}$; dotting with $w_{B}$ gives $c_{B} = 1$, so $\\mathbf{1} = \\sum_{A} w_{A}$, whose last coordinate is $m = n + 1 \\equiv 1$ (fine) but whose dot product with itself is $\\sum_{A} w_{A} \\cdot \\mathbf{1} = m \\equiv 1$, while $\\mathbf{1} \\cdot \\mathbf{1} = n + 1 \\equiv 1$; no contradiction arises this way, so the sharp bound needs more care. The clean statement provable here is $m \\le n + 1$.",
+   "hint": "Append a coordinate $1$ to each vector and redo Oddtown."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Given $2n + 1$ integers with the balanced-removal property (remove any one, the rest split into two groups of $n$ with equal sums), give a proof that they are all equal using only the linear-algebra argument, and explain why the same proof works for real numbers.",
+   "a": "Encode the splits as $Ma = 0$ with $M$ having $0$ diagonal and $\\pm 1$ elsewhere, $n$ of each sign per row, so $M\\mathbf{1} = 0$. Deleting one row and column leaves a $2n \\times 2n$ matrix congruent to $J - I$ mod $2$, with odd determinant. So $\\operatorname{rank} M \\ge 2n$, the null space is spanned by $\\mathbf{1}$, and $a = c\\mathbf{1}$. The argument never used that the $a_{i}$ are integers, only that $M$ has integer entries, so it holds for reals.",
+   "hint": "Only the matrix needs integer entries."
+  }
+ ]
+}

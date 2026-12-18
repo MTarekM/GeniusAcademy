@@ -1,0 +1,390 @@
+{
+ "unit": "MCA08",
+ "title": "More derivative applications",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Decide where a graph is concave up or down from the sign of $f''$",
+  "Find inflection points and check that the concavity really changes",
+  "Sketch a graph such as $y = \\frac{x}{x^{2} + 1}$ using a full checklist",
+  "Evaluate limits like $\\lim_{x \\to 0}\\frac{\\sin x - x}{x^{3}}$ and $\\lim_{x \\to \\infty}\\left(1 + \\frac{2}{x}\\right)^{x}$ with L'Hopital's rule",
+  "Run Newton's method $x_{n+1} = x_{n} - \\frac{f(x_{n})}{f'(x_{n})}$ and judge how fast it converges",
+  "Prove inequalities with tangent lines and Jensen's inequality for convex functions"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the first and second derivative tests from the optimisation unit, the meaning of the sign of $f'$, limits including one-sided limits and limits at infinity, and the derivatives of the standard functions.\n\nIn the last two units the first derivative did most of the work: it told us the slope, where the function rises and falls, and where the extreme values are. This unit adds three more tools built from derivatives.\n\nFirst, the second derivative describes how a graph bends. Together with $f'$ it lets you sketch an accurate graph by hand, which is still one of the best ways to understand a function and to guess the answer to a problem before proving it.\n\nSecond, L'Hopital's rule uses derivatives to evaluate limits of the forms $\\frac{0}{0}$ and $\\frac{\\infty}{\\infty}$, which appear everywhere from Taylor series to the comparison of growth rates.\n\nThird, Newton's method uses tangent lines to solve equations that have no formula for their roots.\n\nFinally, convexity (bending upward) turns out to be a powerful inequality tool, behind Jensen's inequality and the tangent-line trick that olympiad solvers use. Related rates, the other classic application, has its own unit next.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $f''(x)$ for $f(x) = x^{3} - 3x^{2} + 1$ and evaluate $f''(2)$.",
+     "answer": "6",
+     "hint": "$f'(x) = 3x^{2} - 6x$.",
+     "explain": "$f''(x) = 6x - 6$, so $f''(2) = 6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Concavity and the second derivative",
+   "body": "A function is concave up (or convex) on an interval if its graph bends upward, like a cup: the slope increases as you move right. It is concave down if it bends downward, like a cap: the slope decreases. Since the slope is $f'$, and $f''$ tells us whether $f'$ increases or decreases:\n\n$$f'' > 0 \\implies \\text{concave up}; \\qquad f'' < 0 \\implies \\text{concave down}$$\n\nThree equivalent pictures of concave up, all useful: the slope increases; the graph lies above each of its tangent lines; the graph lies below each of its chords (the segment joining two points of the graph). For concave down, reverse all three.\n\nIllustration: $f(x) = x^{3} - 3x^{2} + 1$ has $f''(x) = 6x - 6$, negative for $x < 1$ and positive for $x > 1$. So the graph is a cap on the left of $x = 1$ and a cup on the right.\n\nWhy it matters. Concavity explains the error in linear approximation (section 4 of the unit on the meaning of the derivative): for a concave-up function the tangent line lies below the graph, so tangent estimates are too small; for concave-down functions they are too big. It also explains the second derivative test: at a critical point inside a cup you are at the bottom.\n\nConcavity is independent of increasing and decreasing. All four combinations occur: $e^{x}$ increases and is concave up; $\\ln x$ increases and is concave down; $e^{-x}$ decreases and is concave up; $-x^{2}$ for $x > 0$ decreases and is concave down.\n\nCommon slip: calling a function concave up because it is increasing. Increasing is about $f'$; concavity is about $f''$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which function is increasing and concave down on $(0, \\infty)$?",
+     "choices": [
+      "$x^{2}$",
+      "$\\sqrt{x}$",
+      "$e^{-x}$",
+      "$\\frac{1}{x}$"
+     ],
+     "answer": 1,
+     "explain": "$\\sqrt{x}$ has $f' = \\frac{1}{2}x^{-1/2} > 0$ and $f'' = -\\frac{1}{4}x^{-3/2} < 0$. $x^{2}$ is concave up, while $e^{-x}$ and $\\frac{1}{x}$ are decreasing."
+    },
+    {
+     "type": "check",
+     "q": "On which side of $x = 1$ is $f(x) = x^{3} - 3x^{2} + 1$ concave up? Type left or right.",
+     "answer": "right",
+     "hint": "$f''(x) = 6x - 6$.",
+     "explain": "$f''(x) > 0$ exactly when $x > 1$, so the graph is concave up to the right of $x = 1$.",
+     "accept": [
+      "Right",
+      "x>1",
+      "x > 1"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Inflection points",
+   "body": "An inflection point is a point of the graph where the concavity changes, from cup to cap or from cap to cup. There the tangent line crosses the graph, instead of staying on one side.\n\nFinding them works like finding extrema, one level up: candidates are the points where $f''(x) = 0$ or $f''$ does not exist, and a candidate is an inflection point only if $f''$ changes sign there.\n\nIllustration: $f(x) = xe^{-x}$. Then $f'(x) = (1 - x)e^{-x}$ and $f''(x) = (x - 2)e^{-x}$. Since $e^{-x} > 0$, the sign of $f''$ is the sign of $x - 2$: concave down for $x < 2$, concave up for $x > 2$. So $(2, 2e^{-2}) \\approx (2, 0.271)$ is an inflection point.\n\nThe warning is the same as for critical points. $f''(c) = 0$ does not guarantee an inflection point: $f(x) = x^{4}$ has $f''(0) = 0$, but $f''(x) = 12x^{2} \\ge 0$ on both sides, so the graph is a cup throughout and there is no inflection at $0$.\n\nMeaning in applications: at an inflection point the slope $f'$ is at a local maximum or minimum. If $f(t)$ counts the number of people who have heard a rumour, the inflection point is the moment the rumour spreads fastest; after it, spreading continues but slows down. In the logistic growth curve, this happens exactly when half the population has heard it.\n\nCommon slip: reporting only the $x$-value. An inflection point is a point of the graph, so give $(c, f(c))$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the $x$-coordinate of the inflection point of $f(x) = xe^{-x}$.",
+     "answer": "2",
+     "hint": "$f''(x) = (x - 2)e^{-x}$.",
+     "explain": "$f''$ changes sign from negative to positive at $x = 2$, so the inflection point is $(2, 2e^{-2})$."
+    },
+    {
+     "type": "mcq",
+     "q": "$f''(0) = 0$. Which function has NO inflection point at $x = 0$?",
+     "choices": [
+      "$x^{3}$",
+      "$x^{4}$",
+      "$\\sin x$",
+      "$x^{5}$"
+     ],
+     "answer": 1,
+     "explain": "$x^{4}$ has $f''(x) = 12x^{2}$, which does not change sign. The other three have $f''$ changing sign at $0$ ($6x$, $-\\sin x$, $20x^{3}$)."
+    }
+   ]
+  },
+  {
+   "heading": "4. Curve sketching",
+   "body": "Here is a checklist that turns derivatives into an accurate picture.\n\n1. Domain, and symmetry (even, odd, periodic).\n2. Intercepts: $f(0)$, and the solutions of $f(x) = 0$ if they are easy.\n3. Asymptotes. Vertical: where $f \\to \\pm\\infty$, usually zeros of a denominator. Horizontal: $\\lim_{x \\to \\pm\\infty} f(x)$. Slant: for a rational function whose top has degree one more than the bottom, divide to get $f(x) = mx + c + (\\text{something} \\to 0)$.\n4. First derivative: critical points, where $f$ rises and falls, local extrema.\n5. Second derivative: concavity and inflection points.\n6. Plot the key points and join them, respecting all the information above.\n\nIllustration: $f(x) = \\frac{x}{x^{2} + 1}$. Domain $\\mathbb{R}$; odd, so symmetric under a half-turn about the origin. Only intercept $(0, 0)$. Horizontal asymptote $y = 0$ at both ends, since the bottom grows faster. Then\n\n$$f'(x) = \\frac{1 - x^{2}}{(x^{2} + 1)^{2}}, \\qquad f''(x) = \\frac{2x(x^{2} - 3)}{(x^{2} + 1)^{3}}$$\n\nSo $f$ decreases, increases on $(-1, 1)$, then decreases: a minimum $\\left(-1, -\\frac{1}{2}\\right)$ and a maximum $\\left(1, \\frac{1}{2}\\right)$. $f''$ changes sign at $0$ and $\\pm\\sqrt{3}$: three inflection points, at $(0, 0)$ and $\\left(\\pm\\sqrt{3}, \\pm\\frac{\\sqrt{3}}{4}\\right)$. The picture: a smooth S-shaped wave rising through the origin, peaking at height $\\frac{1}{2}$, then sinking back towards the $x$-axis.\n\nA slant asymptote example: $g(x) = \\frac{x^{2}}{x - 1} = x + 1 + \\frac{1}{x - 1}$. Vertical asymptote $x = 1$, slant asymptote $y = x + 1$, and $g'(x) = \\frac{x(x - 2)}{(x - 1)^{2}}$ gives a local maximum $(0, 0)$ and a local minimum $(2, 4)$.\n\nCommon slip: drawing a graph that crosses a vertical asymptote, or forgetting that a graph may cross a horizontal asymptote (here $y = 0$ is crossed at the origin).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Sketch with a slant asymptote",
+     "prompt": "Sketch $g(x) = \\frac{x^{2}}{x - 1}$.",
+     "steps": [
+      "Domain: $x \\ne 1$. Intercept $(0, 0)$.",
+      "Divide: $g(x) = x + 1 + \\frac{1}{x - 1}$, so the line $y = x + 1$ is a slant asymptote and $x = 1$ is vertical.",
+      "$g'(x) = \\frac{x(x - 2)}{(x - 1)^{2}}$: increasing for $x < 0$, decreasing on $(0, 1)$ and $(1, 2)$, increasing for $x > 2$.",
+      "Local maximum $(0, 0)$, local minimum $(2, 4)$.",
+      "$g''(x) = \\frac{2}{(x - 1)^{3}}$: concave down for $x < 1$, concave up for $x > 1$, no inflection point (the change happens at the asymptote)."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "For $f(x) = \\frac{x}{x^{2} + 1}$, what is the largest value of $f$? Give a decimal.",
+     "answer": "0.5",
+     "hint": "The maximum is at $x = 1$.",
+     "explain": "$f(1) = \\frac{1}{2}$, and since $f \\to 0$ at both ends this local maximum is the global maximum.",
+     "accept": [
+      "1/2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. L'Hopital's rule",
+   "body": "Some limits arrive in a form that gives no information by itself, such as $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$. L'Hopital's rule says: if $f(x)$ and $g(x)$ both tend to $0$, or both tend to $\\pm\\infty$, as $x \\to a$ (where $a$ may also be $\\pm\\infty$), and $\\lim\\frac{f'(x)}{g'(x)}$ exists, then\n\n$$\\lim_{x \\to a}\\frac{f(x)}{g(x)} = \\lim_{x \\to a}\\frac{f'(x)}{g'(x)}$$\n\nNote: you differentiate top and bottom separately, not the quotient.\n\nWhy it is believable: near $a$, both functions are close to their tangent lines, $f(x) \\approx f'(a)(x - a)$ and $g(x) \\approx g'(a)(x - a)$ when $f(a) = g(a) = 0$, and the factors $(x - a)$ cancel. (The full proof uses a version of the Mean Value Theorem.)\n\nIllustration: $\\lim_{x \\to 0}\\frac{\\sin x - x}{x^{3}}$ is $\\frac{0}{0}$. Apply the rule: $\\frac{\\cos x - 1}{3x^{2}}$, still $\\frac{0}{0}$. Again: $\\frac{-\\sin x}{6x}$, still $\\frac{0}{0}$. Again: $\\frac{-\\cos x}{6} \\to -\\frac{1}{6}$. So the limit is $-\\frac{1}{6}$. Check numerically: at $x = 0.01$ the quotient is about $-0.16667$.\n\nOther forms reduce to these. $0 \\cdot \\infty$: rewrite as a quotient, for example $x\\ln x = \\frac{\\ln x}{1/x}$, which is $\\frac{-\\infty}{\\infty}$ as $x \\to 0^{+}$, and the rule gives $\\frac{1/x}{-1/x^{2}} = -x \\to 0$. Powers like $1^{\\infty}$, $0^{0}$ and $\\infty^{0}$: take logarithms first. For $\\left(1 + \\frac{2}{x}\\right)^{x}$ as $x \\to \\infty$, the log is $x\\ln\\left(1 + \\frac{2}{x}\\right) \\to 2$, so the limit is $e^{2}$.\n\nGrowth rates: repeated use shows $\\frac{x^{n}}{e^{x}} \\to 0$ and $\\frac{\\ln x}{x^{p}} \\to 0$ for any power $p > 0$. Exponentials beat powers, and powers beat logarithms.\n\nTwo misuses. Applying the rule when the form is not indeterminate: $\\lim_{x \\to 0}\\frac{x + 1}{x + 2} = \\frac{1}{2}$, but differentiating gives $1$, which is wrong. And concluding that no limit exists when $\\frac{f'}{g'}$ has none: $\\frac{x + \\sin x}{x} \\to 1$ as $x \\to \\infty$, though $\\frac{1 + \\cos x}{1}$ oscillates.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\lim_{x \\to 0}\\frac{e^{x} - 1 - x}{x^{2}}$. Give a decimal.",
+     "answer": "0.5",
+     "hint": "Apply the rule twice.",
+     "explain": "First: $\\frac{e^{x} - 1}{2x}$, still $\\frac{0}{0}$. Second: $\\frac{e^{x}}{2} \\to \\frac{1}{2}$.",
+     "accept": [
+      "1/2"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\lim_{x \\to 0^{+}} x^{x}$?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$e$",
+      "It does not exist"
+     ],
+     "answer": 1,
+     "explain": "$\\ln(x^{x}) = x\\ln x \\to 0$ as $x \\to 0^{+}$ (shown in the section), so $x^{x} \\to e^{0} = 1$."
+    },
+    {
+     "type": "reveal",
+     "title": "A 1 to the infinity limit",
+     "prompt": "Find $\\lim_{x \\to \\infty}\\left(1 + \\frac{2}{x}\\right)^{x}$.",
+     "steps": [
+      "The form is $1^{\\infty}$, which is indeterminate. Let $y = \\left(1 + \\frac{2}{x}\\right)^{x}$ and take logs: $\\ln y = x\\ln\\left(1 + \\frac{2}{x}\\right)$.",
+      "Rewrite as a quotient: $\\ln y = \\frac{\\ln(1 + 2/x)}{1/x}$, a $\\frac{0}{0}$ form.",
+      "Differentiate top and bottom: $\\frac{\\frac{-2/x^{2}}{1 + 2/x}}{-1/x^{2}} = \\frac{2}{1 + 2/x} \\to 2$.",
+      "So $\\ln y \\to 2$ and $y \\to e^{2} \\approx 7.389$.",
+      "Check: at $x = 1000$, $1.002^{1000} \\approx 7.374$, approaching $e^{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Newton's method",
+   "body": "Most equations, such as $x^{3} + x - 1 = 0$ or $\\cos x = x$, have no neat formula for their roots. Newton's method finds them numerically, very fast.\n\nIdea: start with a guess $x_{0}$. The tangent line at $x_{0}$ is a good stand-in for the curve, and finding where a line crosses the axis is easy. That crossing is the next guess:\n\n$$x_{n+1} = x_{n} - \\frac{f(x_{n})}{f'(x_{n})}$$\n\nDerivation: the tangent at $x_{n}$ is $y = f(x_{n}) + f'(x_{n})(x - x_{n})$; setting $y = 0$ and solving for $x$ gives the formula.\n\nIllustration: $\\sqrt{2}$ is a root of $f(x) = x^{2} - 2$, and the formula becomes $x_{n+1} = x_{n} - \\frac{x_{n}^{2} - 2}{2x_{n}} = \\frac{1}{2}\\left(x_{n} + \\frac{2}{x_{n}}\\right)$. From $x_{0} = 1$: $x_{1} = 1.5$, $x_{2} \\approx 1.416667$, $x_{3} \\approx 1.414216$. The true value is $1.41421356\\ldots$, so after three steps we have $6$ correct digits.\n\nThat speed is typical. Near a simple root, the number of correct digits roughly doubles at each step (quadratic convergence). The reason is that the error of the tangent approximation is proportional to the square of the distance.\n\nAnother: $f(x) = x^{3} + x - 1$ with $x_{0} = 1$: $x_{1} = 0.75$, $x_{2} \\approx 0.686047$, $x_{3} \\approx 0.682340$, approaching the root $0.682328$.\n\nWhen it goes wrong: if $f'(x_{n}) = 0$ the tangent is horizontal and the method breaks; if the start is far from the root, the guesses can jump around or head to a different root. A good habit is to locate the root roughly first (a sign change of $f$) and start near it.\n\nCommon slip: using $x_{n} + \\frac{f}{f'}$. The minus sign matters: check that the first step moves towards the root.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Apply one step of Newton's method to $f(x) = x^{2} - 10$ from $x_{0} = 3$. Give $x_{1}$ to 4 decimal places.",
+     "answer": "3.1667",
+     "hint": "$x_{1} = 3 - \\frac{9 - 10}{6}$.",
+     "explain": "$x_{1} = 3 + \\frac{1}{6} \\approx 3.1667$, close to $\\sqrt{10} \\approx 3.1623$.",
+     "accept": [
+      "19/6"
+     ],
+     "tol": 0.0001
+    }
+   ]
+  },
+  {
+   "heading": "7. Convexity as a tool",
+   "body": "Concave-up functions (convex functions) have two properties that make them an inequality machine.\n\nTangent-line inequality. A convex function lies above every tangent line:\n\n$$f(x) \\ge f(a) + f'(a)(x - a)$$\n\nWith $f(x) = e^{x}$ and $a = 0$ this is $e^{x} \\ge 1 + x$; with $a = 1$ it is $e^{x} \\ge ex$. With the concave function $\\ln x$ the inequality reverses: $\\ln x \\le x - 1$. Each comes from one picture.\n\nJensen's inequality. A convex function lies below its chords, and averaging gives: for convex $f$ and any points $x_{1}, \\dots, x_{n}$,\n\n$$f\\left(\\frac{x_{1} + \\cdots + x_{n}}{n}\\right) \\le \\frac{f(x_{1}) + \\cdots + f(x_{n})}{n}$$\n\nwith the inequality reversed for concave $f$. Illustration: $\\sin x$ is concave on $[0, \\pi]$, so for the angles of a triangle, $\\frac{\\sin A + \\sin B + \\sin C}{3} \\le \\sin\\frac{A + B + C}{3} = \\sin\\frac{\\pi}{3}$. Hence $\\sin A + \\sin B + \\sin C \\le \\frac{3\\sqrt{3}}{2} \\approx 2.598$, with equality for the equilateral triangle. And since $\\ln$ is concave, $\\ln\\frac{a + b}{2} \\ge \\frac{\\ln a + \\ln b}{2} = \\ln\\sqrt{ab}$, which is the AM-GM inequality.\n\nCounting roots. A convex function crosses a line at most twice (a line can cut a cup in at most two points). For $h(x) = e^{x} - 3x$, which is convex, $h'(x) = e^{x} - 3$ vanishes at $\\ln 3$, where $h(\\ln 3) = 3 - 3\\ln 3 \\approx -0.296 < 0$; since $h \\to \\infty$ at both ends, $e^{x} = 3x$ has exactly two real solutions.\n\nContest corner. L'Hopital-type limits and curve sketching appear throughout the Putnam (often as the easy first step of a harder problem), and Newton's method appears in numerical analysis questions. Convexity is the big one: Jensen's inequality and the tangent-line trick solve a large family of olympiad inequalities, from national olympiads up to IMO level, and Putnam problems about the number of solutions of an equation are usually solved by the root-counting argument above.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For which $k$ does $e^{x} = kx$ have exactly two real solutions?",
+     "choices": [
+      "$0 < k < e$",
+      "$k = e$",
+      "$k > e$",
+      "$k < 0$"
+     ],
+     "answer": 2,
+     "explain": "The line $y = kx$ touches the convex curve $y = e^{x}$ when $k = e$ (at $x = 1$). Steeper lines with $k > e$ cut it twice; $0 \\le k < e$ gives no solution and $k < 0$ gives exactly one."
+    },
+    {
+     "type": "check",
+     "q": "Using Jensen's inequality, what is the largest possible value of $\\sin A + \\sin B + \\sin C$ for a triangle? Give a decimal to 3 places.",
+     "answer": "2.598",
+     "hint": "Equality for the equilateral triangle.",
+     "explain": "The maximum is $3\\sin\\frac{\\pi}{3} = \\frac{3\\sqrt{3}}{2} \\approx 2.598$.",
+     "accept": [
+      "3sqrt(3)/2"
+     ],
+     "tol": 0.001
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating every zero of $f''$ as an inflection point; $x^{4}$ has $f''(0) = 0$ but no inflection.",
+  "Applying L'Hopital's rule to a limit that is not of the form $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$.",
+  "Differentiating the quotient $\\frac{f}{g}$ with the quotient rule instead of differentiating top and bottom separately in L'Hopital's rule.",
+  "Concluding that a limit fails to exist because the ratio of derivatives has no limit.",
+  "Writing Newton's step with a plus sign, or starting it where $f'(x_{0}) = 0$.",
+  "Confusing increasing with concave up; one is about $f'$, the other about $f''$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the intervals of concavity and the inflection point of $f(x) = x^{3} - 3x^{2} + 1$.",
+   "solution": "$f''(x) = 6x - 6$ is negative for $x < 1$ and positive for $x > 1$. So $f$ is concave down on $(-\\infty, 1)$ and concave up on $(1, \\infty)$, and the concavity changes at $x = 1$: the inflection point is $(1, f(1)) = (1, -1)$.",
+   "steps": [
+    "Differentiate twice: $f''(x) = 6x - 6$.",
+    "Solve $f'' = 0$: $x = 1$.",
+    "Check the sign change.",
+    "Give the point: $(1, -1)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\lim_{x \\to 0}\\frac{1 - \\cos x}{x^{2}}$.",
+   "solution": "The form is $\\frac{0}{0}$. L'Hopital: $\\frac{\\sin x}{2x}$, still $\\frac{0}{0}$. Again: $\\frac{\\cos x}{2} \\to \\frac{1}{2}$.",
+   "steps": [
+    "Check the form: $\\frac{0}{0}$.",
+    "Differentiate top and bottom: $\\frac{\\sin x}{2x}$.",
+    "Still $\\frac{0}{0}$: apply again.",
+    "Limit $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the inflection point of $f(x) = xe^{-x}$ and interpret it.",
+   "solution": "$f''(x) = (x - 2)e^{-x}$ changes sign from negative to positive at $x = 2$. The inflection point is $(2, 2e^{-2}) \\approx (2, 0.271)$. There the slope $f'(x) = (1 - x)e^{-x}$ is at its most negative value: after the peak at $x = 1$, the curve falls fastest at $x = 2$.",
+   "steps": [
+    "Differentiate twice with the product rule.",
+    "Factor out $e^{-x} > 0$.",
+    "Sign change at $x = 2$.",
+    "Interpret: steepest descent there."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\lim_{x \\to 0^{+}} x\\ln x$.",
+   "solution": "This is $0 \\cdot (-\\infty)$. Rewrite as $\\frac{\\ln x}{1/x}$, a $\\frac{-\\infty}{\\infty}$ form. L'Hopital: $\\frac{1/x}{-1/x^{2}} = -x \\to 0$. So the limit is $0$: the factor $x$ wins against the slowly growing $\\ln x$.",
+   "steps": [
+    "Identify the form $0 \\cdot \\infty$.",
+    "Turn it into a quotient.",
+    "Differentiate top and bottom.",
+    "Simplify to $-x$, limit $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use Newton's method from $x_{0} = 1$ to approximate the root of $x^{3} + x - 1 = 0$.",
+   "solution": "$f'(x) = 3x^{2} + 1$. $x_{1} = 1 - \\frac{1}{4} = 0.75$. $x_{2} = 0.75 - \\frac{0.171875}{2.6875} \\approx 0.686047$. $x_{3} \\approx 0.682340$. The root is $0.682328$ to six places, so the error shrank from about $0.07$ to $0.004$ to $0.00001$.",
+   "steps": [
+    "Write $x_{n+1} = x_{n} - \\frac{x_{n}^{3} + x_{n} - 1}{3x_{n}^{2} + 1}$.",
+    "From $1$: $f = 1$, $f' = 4$, so $x_{1} = 0.75$.",
+    "Repeat to get $0.686047$, then $0.682340$.",
+    "Watch the digits double."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Sketch $f(x) = \\frac{x}{x^{2} + 1}$, listing extrema, inflection points and asymptotes.",
+   "solution": "Odd function, intercept $(0, 0)$, horizontal asymptote $y = 0$. $f'(x) = \\frac{1 - x^{2}}{(x^{2} + 1)^{2}}$: minimum $\\left(-1, -\\frac{1}{2}\\right)$, maximum $\\left(1, \\frac{1}{2}\\right)$. $f''(x) = \\frac{2x(x^{2} - 3)}{(x^{2} + 1)^{3}}$: inflection points at $x = 0$ and $x = \\pm\\sqrt{3}$, i.e. $(0, 0)$ and $\\left(\\pm\\sqrt{3}, \\pm\\frac{\\sqrt{3}}{4}\\right)$.",
+   "steps": [
+    "Symmetry and intercept.",
+    "Asymptote: $f \\to 0$ at both ends.",
+    "Sign of $f'$: extrema at $\\pm 1$.",
+    "Sign of $f''$: changes at $0, \\pm\\sqrt{3}$.",
+    "Join the points into an S-shaped wave."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\lim_{x \\to 0}\\frac{\\sin x - x}{x^{3}}$.",
+   "solution": "Three applications of L'Hopital's rule, each time checking the form is still $\\frac{0}{0}$: $\\frac{\\cos x - 1}{3x^{2}}$, then $\\frac{-\\sin x}{6x}$, then $\\frac{-\\cos x}{6} \\to -\\frac{1}{6}$.",
+   "steps": [
+    "Form $\\frac{0}{0}$.",
+    "First derivatives: $\\frac{\\cos x - 1}{3x^{2}}$.",
+    "Second: $\\frac{-\\sin x}{6x}$.",
+    "Third: $\\frac{-\\cos x}{6}$, limit $-\\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $e^{x} = 3x$ has exactly two real solutions.",
+   "solution": "Let $h(x) = e^{x} - 3x$. $h''(x) = e^{x} > 0$, so $h$ is convex and has at most two zeros. $h'(x) = e^{x} - 3 = 0$ at $x = \\ln 3$, the global minimum, where $h(\\ln 3) = 3 - 3\\ln 3 \\approx -0.296 < 0$. Since $h(0) = 1 > 0$ and $h(2) = e^{2} - 6 \\approx 1.39 > 0$, there is one zero in $(0, \\ln 3)$ and one in $(\\ln 3, 2)$.",
+   "steps": [
+    "Form the difference $h$.",
+    "Convex, so at most two zeros.",
+    "Minimum value is negative.",
+    "Positive values on each side give exactly two zeros."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that in any triangle $\\sin A + \\sin B + \\sin C \\le \\frac{3\\sqrt{3}}{2}$.",
+   "solution": "On $[0, \\pi]$, $(\\sin x)'' = -\\sin x \\le 0$, so sine is concave there. Jensen's inequality for a concave function gives $\\frac{\\sin A + \\sin B + \\sin C}{3} \\le \\sin\\frac{A + B + C}{3} = \\sin\\frac{\\pi}{3} = \\frac{\\sqrt{3}}{2}$. Multiply by $3$. Equality holds when $A = B = C$.",
+   "steps": [
+    "Check concavity on the right interval.",
+    "Use $A + B + C = \\pi$.",
+    "Apply Jensen (reversed for concave).",
+    "Multiply by $3$; equality at the equilateral triangle."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For which real $k$ does $e^{x} = kx$ have exactly one real solution?",
+   "solution": "For $k < 0$, $e^{x} - kx$ is strictly increasing (derivative $e^{x} - k > 0$) and goes from $-\\infty$ to $\\infty$, so exactly one solution. For $k = 0$ there is none. For $k > 0$, solutions need $x > 0$ and $k = \\frac{e^{x}}{x}$; the function $\\frac{e^{x}}{x}$ on $(0, \\infty)$ has derivative $\\frac{e^{x}(x - 1)}{x^{2}}$, so its minimum is $e$ at $x = 1$, and it tends to $\\infty$ at both ends. So $k = e$ gives one solution, $0 < k < e$ none, $k > e$ two. Answer: $k < 0$ or $k = e$.",
+   "steps": [
+    "Split by the sign of $k$.",
+    "$k < 0$: strictly increasing difference, one root.",
+    "$k > 0$: rewrite as $k = \\frac{e^{x}}{x}$ with $x > 0$.",
+    "Minimise $\\frac{e^{x}}{x}$: minimum $e$ at $x = 1$.",
+    "Count intersections of a horizontal line with that graph."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Where is $f(x) = x^{4} - 6x^{2}$ concave up?",
+   "a": "$f''(x) = 12x^{2} - 12 = 12(x - 1)(x + 1)$, positive for $x < -1$ and $x > 1$. Concave up on $(-\\infty, -1)$ and $(1, \\infty)$.",
+   "hint": "Factor $f''$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\lim_{x \\to 0}\\frac{e^{2x} - 1}{\\sin x}$.",
+   "a": "$\\frac{0}{0}$; L'Hopital gives $\\frac{2e^{2x}}{\\cos x} \\to 2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Write Newton's formula for $\\sqrt{10}$ and do one step from $3$.",
+   "a": "$x_{n+1} = \\frac{1}{2}\\left(x_{n} + \\frac{10}{x_{n}}\\right)$. From $3$: $\\frac{1}{2}\\left(3 + \\frac{10}{3}\\right) = \\frac{19}{6} \\approx 3.1667$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\lim_{x \\to 0}\\frac{\\tan x - x}{x^{3}}$.",
+   "a": "It is $\\frac{0}{0}$. One application gives $\\frac{\\sec^{2}x - 1}{3x^{2}} = \\frac{\\tan^{2}x}{3x^{2}}$, and since $\\frac{\\tan x}{x} \\to 1$ this tends to $\\frac{1}{3}$.",
+   "hint": "After one step use $\\sec^{2}x - 1 = \\tan^{2}x$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\lim_{x \\to \\infty}\\frac{x^{2}}{e^{x}}$.",
+   "a": "$\\frac{\\infty}{\\infty}$ twice: $\\frac{2x}{e^{x}}$, then $\\frac{2}{e^{x}} \\to 0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the inflection points of $f(x) = \\frac{1}{1 + x^{2}}$.",
+   "a": "$f''(x) = \\frac{6x^{2} - 2}{(1 + x^{2})^{3}}$, which changes sign at $x = \\pm\\frac{1}{\\sqrt{3}}$. Points $\\left(\\pm\\frac{1}{\\sqrt{3}}, \\frac{3}{4}\\right)$.",
+   "hint": "Differentiate $-2x(1 + x^{2})^{-2}$ again."
+  },
+  {
+   "level": "Core",
+   "q": "Find the asymptotes and local extrema of $g(x) = \\frac{x^{2}}{x - 1}$.",
+   "a": "Vertical $x = 1$, slant $y = x + 1$. $g'(x) = \\frac{x(x - 2)}{(x - 1)^{2}}$: local maximum $(0, 0)$, local minimum $(2, 4)$.",
+   "hint": "Divide $x^{2}$ by $x - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why L'Hopital's rule fails to evaluate $\\lim_{x \\to \\infty}\\frac{x + \\sin x}{x}$, and find the limit.",
+   "a": "The ratio of derivatives $1 + \\cos x$ has no limit, so the rule gives no answer (it does not say the limit fails to exist). Directly: $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, since $|\\sin x| \\le 1$.",
+   "hint": "Divide by $x$ directly."
+  },
+  {
+   "level": "Advanced",
+   "q": "Use Newton's method with $x_{0} = 1$ to solve $\\cos x = x$ to four decimal places.",
+   "a": "$f(x) = \\cos x - x$, $f'(x) = -\\sin x - 1$. $x_{1} \\approx 0.7504$, $x_{2} \\approx 0.7391$, $x_{3} \\approx 0.7391$. Root $0.7391$.",
+   "hint": "Apply Newton to $\\cos x - x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\lim_{x \\to \\infty} x^{1/x}$.",
+   "a": "$\\ln x^{1/x} = \\frac{\\ln x}{x} \\to 0$ by L'Hopital ($\\frac{1/x}{1}$), so the limit is $e^{0} = 1$.",
+   "hint": "Take logs."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\sqrt{ab} \\le \\frac{a + b}{2}$ for positive $a, b$ using concavity of $\\ln$.",
+   "a": "$\\ln$ is concave ($(\\ln x)'' = -\\frac{1}{x^{2}} < 0$), so by Jensen $\\ln\\frac{a + b}{2} \\ge \\frac{\\ln a + \\ln b}{2} = \\ln\\sqrt{ab}$. Since $\\ln$ is increasing, $\\frac{a + b}{2} \\ge \\sqrt{ab}$.",
+   "hint": "Jensen with two points."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $x^{3} - 3x + 1 = 0$ has three real roots and give one to three decimal places using Newton's method from $x_{0} = 0$.",
+   "a": "$f'(x) = 3x^{2} - 3$: local max $f(-1) = 3 > 0$, local min $f(1) = -1 < 0$, and $f \\to \\mp\\infty$ at the ends, so there are three roots. From $0$: $x_{1} = 0 - \\frac{1}{-3} = \\frac{1}{3}$, $x_{2} = \\frac{1}{3} - \\frac{1/27}{-8/3} \\approx 0.3472$, $x_{3} \\approx 0.3473$. Root $\\approx 0.347$.",
+   "hint": "Check the signs of the local max and min."
+  }
+ ]
+}

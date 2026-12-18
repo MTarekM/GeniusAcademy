@@ -1,0 +1,398 @@
+{
+ "unit": "MCA13",
+ "title": "Integration III",
+ "estimatedMinutes": 180,
+ "goals": [
+  "Evaluate $\\int\\frac{dx}{(x - p)^{2} + q^{2}} = \\frac{1}{q}\\arctan\\frac{x - p}{q} + C$ after completing the square",
+  "Split a rational function into partial fractions, including repeated and quadratic factors",
+  "Choose $x = a\\sin\\theta$, $a\\tan\\theta$ or $a\\sec\\theta$ for $\\sqrt{a^{2} - x^{2}}$, $\\sqrt{a^{2} + x^{2}}$, $\\sqrt{x^{2} - a^{2}}$",
+  "Use $t = \\tan\\frac{x}{2}$ with $\\sin x = \\frac{2t}{1 + t^{2}}$, $\\cos x = \\frac{1 - t^{2}}{1 + t^{2}}$, $dx = \\frac{2\\,dt}{1 + t^{2}}$",
+  "Use $\\int_{a}^{b}f(x)\\,dx = \\int_{a}^{b}f(a + b - x)\\,dx$ to evaluate integrals with no elementary antiderivative in sight",
+  "Run a checklist to decide which technique fits an integral"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: substitution (MCA11), integration by parts and trig integrals including $\\int\\sec x\\,dx$ and $\\int\\sec^{3}x\\,dx$ (MCA12), polynomial long division, and the facts $\\int\\frac{dx}{1 + x^{2}} = \\arctan x + C$ and $\\int\\frac{dx}{\\sqrt{1 - x^{2}}} = \\arcsin x + C$.\n\nQuick recap: substitution undoes the chain rule and parts undoes the product rule. Both reshape an integral into one we recognise. This unit adds tools for two big families that neither handles on its own.\n\nFamily 1, rational functions: quotients of polynomials such as $\\frac{3x + 1}{x^{2} - 1}$. There is a complete algorithm for these: every rational function can be integrated, and the answer only ever uses polynomials, rational functions, logarithms and arctangents. The algorithm is partial fractions.\n\nFamily 2, square roots of quadratics such as $\\sqrt{4 - x^{2}}$. These turn into trig integrals after the right substitution, because the Pythagorean identities make the square root disappear.\n\nFinally there are integrals with no friendly antiderivative at all, such as $\\int_{0}^{\\pi/2}\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$. Here the trick is to use symmetry of the interval instead of finding an antiderivative. These are the integrals that appear in contests.\n\nHow it fits: with this unit your toolkit is complete for a first course. Next comes applying integrals to areas, volumes and lengths (MCA14).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1}\\frac{dx}{1 + x^{2}}$ as a multiple of $\\pi$. Give the fraction multiplying $\\pi$.",
+     "answer": "1/4",
+     "hint": "$\\arctan 1 = \\frac{\\pi}{4}$.",
+     "explain": "$\\arctan 1 - \\arctan 0 = \\frac{\\pi}{4}$.",
+     "accept": [
+      "0.25"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Quadratics in the denominator: completing the square",
+   "body": "The integral $\\int\\frac{dx}{x^{2} + q^{2}}$ is a stretched version of $\\int\\frac{dx}{1 + x^{2}}$. With $x = qu$ it becomes $\\frac{1}{q}\\int\\frac{du}{1 + u^{2}}$, so\n\n$$\\int\\frac{dx}{x^{2} + q^{2}} = \\frac{1}{q}\\arctan\\frac{x}{q} + C$$\n\nIf the quadratic is not of that form, complete the square. For $x^{2} + 2x + 5$ we write $(x + 1)^{2} + 4$, and then shift: $\\int\\frac{dx}{(x + 1)^{2} + 4} = \\frac{1}{2}\\arctan\\frac{x + 1}{2} + C$. On $[-1, 1]$ this gives $\\frac{1}{2}(\\arctan 1 - \\arctan 0) = \\frac{\\pi}{8}$.\n\nWhen there is an $x$ in the numerator, first split off a multiple of the derivative of the denominator. For $\\int\\frac{2x + 3}{x^{2} + 2x + 2}\\,dx$, the denominator has derivative $2x + 2$, so write $2x + 3 = (2x + 2) + 1$:\n\n$$\\int\\frac{2x + 2}{x^{2} + 2x + 2}\\,dx + \\int\\frac{dx}{(x + 1)^{2} + 1} = \\ln(x^{2} + 2x + 2) + \\arctan(x + 1) + C$$\n\nThe first piece is a logarithm (substitution $w$ = denominator), the second an arctangent. On $[0, 1]$ this gives $\\ln\\frac{5}{2} + \\arctan 2 - \\frac{\\pi}{4} \\approx 1.238$.\n\nWhy this always works: any linear numerator can be written as (constant) times (derivative of the denominator) plus (constant). So any $\\frac{\\text{linear}}{\\text{quadratic}}$ splits into a log part and an arctan part, as long as the quadratic has no real roots. If it does have real roots, it factors, and partial fractions (next section) give logarithms instead.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{2}^{4}\\frac{dx}{x^{2} - 4x + 8}$ as a multiple of $\\pi$. Give the fraction multiplying $\\pi$.",
+     "answer": "1/8",
+     "hint": "$x^{2} - 4x + 8 = (x - 2)^{2} + 4$.",
+     "explain": "$\\frac{1}{2}\\left[\\arctan\\frac{x - 2}{2}\\right]_{2}^{4} = \\frac{1}{2} \\cdot \\frac{\\pi}{4} = \\frac{\\pi}{8}$.",
+     "accept": [
+      "0.125"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Partial fractions: distinct linear factors",
+   "body": "Adding fractions is easy: $\\frac{2}{x - 1} + \\frac{1}{x + 1} = \\frac{3x + 1}{(x - 1)(x + 1)}$. Partial fractions runs this backwards: given the single fraction, recover the simple pieces, each of which integrates to a logarithm.\n\nThe rule for distinct linear factors: if the denominator is $(x - a_{1})(x - a_{2})\\cdots(x - a_{n})$ with different $a_{i}$, and the numerator has lower degree, then\n\n$$\\frac{P(x)}{(x - a_{1})\\cdots(x - a_{n})} = \\frac{A_{1}}{x - a_{1}} + \\cdots + \\frac{A_{n}}{x - a_{n}}$$\n\nfor some constants $A_{i}$. The fastest way to find them is the cover-up rule: $A_{k}$ is the value of the fraction at $x = a_{k}$ after covering up (deleting) the factor $(x - a_{k})$.\n\nExample: $\\frac{3x + 1}{(x - 1)(x + 1)}$. For $A_{1}$, cover $(x - 1)$ and put $x = 1$: $\\frac{3 + 1}{1 + 1} = 2$. For $A_{2}$, cover $(x + 1)$ and put $x = -1$: $\\frac{-3 + 1}{-1 - 1} = 1$. So\n\n$$\\int_{2}^{3}\\frac{3x + 1}{x^{2} - 1}\\,dx = \\Big[2\\ln|x - 1| + \\ln|x + 1|\\Big]_{2}^{3} = 2\\ln 2 + \\ln\\frac{4}{3} = \\ln\\frac{16}{3} \\approx 1.674$$\n\nWhy the cover-up rule works: multiply both sides of the decomposition by $(x - a_{k})$. Every term on the right except $A_{k}$ still has a factor $(x - a_{k})$, so at $x = a_{k}$ they vanish and only $A_{k}$ survives.\n\nA useful special case: $\\frac{1}{x^{2} - a^{2}} = \\frac{1}{2a}\\left(\\frac{1}{x - a} - \\frac{1}{x + a}\\right)$, so $\\int\\frac{dx}{x^{2} - a^{2}} = \\frac{1}{2a}\\ln\\left|\\frac{x - a}{x + a}\\right| + C$. Compare with $x^{2} + a^{2}$, which gave an arctangent: one sign changes the answer from an angle to a logarithm.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{1}^{10}\\frac{dx}{x(x + 1)}$ to 3 decimal places.",
+     "answer": "0.598",
+     "hint": "$\\frac{1}{x(x + 1)} = \\frac{1}{x} - \\frac{1}{x + 1}$.",
+     "explain": "$\\left[\\ln\\frac{x}{x + 1}\\right]_{1}^{10} = \\ln\\frac{10}{11} - \\ln\\frac{1}{2} = \\ln\\frac{20}{11} \\approx 0.598$.",
+     "accept": [
+      "ln(20/11)"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "Using the cover-up rule, the coefficient of $\\frac{1}{x - 2}$ in $\\frac{x + 4}{(x - 2)(x + 1)}$ is:",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$-1$",
+      "$\\frac{4}{3}$"
+     ],
+     "answer": 1,
+     "explain": "Cover $(x - 2)$ and put $x = 2$: $\\frac{2 + 4}{2 + 1} = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Partial fractions: the full algorithm",
+   "body": "Three complications can occur, and each has a fixed recipe.\n\nComplication 1, the numerator's degree is not lower. Divide first. For example $\\frac{x^{3}}{x^{2} - 1} = x + \\frac{x}{x^{2} - 1}$, because $x^{3} = x(x^{2} - 1) + x$. Then $\\int_{2}^{3}\\frac{x^{3}}{x^{2} - 1}\\,dx = \\left[\\frac{x^{2}}{2} + \\frac{1}{2}\\ln(x^{2} - 1)\\right]_{2}^{3} = \\frac{5}{2} + \\frac{1}{2}\\ln\\frac{8}{3}$. Skipping the division is the most common error in this topic.\n\nComplication 2, repeated factors. A factor $(x - a)^{k}$ needs $k$ terms: $\\frac{B_{1}}{x - a} + \\frac{B_{2}}{(x - a)^{2}} + \\cdots + \\frac{B_{k}}{(x - a)^{k}}$. For $\\frac{x + 1}{x^{2}(x - 1)} = \\frac{A}{x} + \\frac{B}{x^{2}} + \\frac{C}{x - 1}$, cover-up still gives the top power of each factor: $B = \\frac{0 + 1}{0 - 1} = -1$ and $C = \\frac{1 + 1}{1} = 2$. For $A$, compare behaviour for large $x$: the left side is about $\\frac{1}{x^{2}}$, so the $\\frac{1}{x}$ terms on the right must cancel: $A + C = 0$, $A = -2$.\n\nComplication 3, irreducible quadratic factors (no real roots). A factor $x^{2} + px + q$ needs a term $\\frac{Mx + N}{x^{2} + px + q}$, which section 2 integrates as log plus arctan. For $\\frac{1}{x(x^{2} + 1)} = \\frac{A}{x} + \\frac{Mx + N}{x^{2} + 1}$: cover-up gives $A = 1$; then $1 = (x^{2} + 1) + (Mx + N)x$ forces $M = -1$, $N = 0$. So $\\frac{1}{x(x^{2} + 1)} = \\frac{1}{x} - \\frac{x}{x^{2} + 1}$ and the antiderivative is $\\ln|x| - \\frac{1}{2}\\ln(x^{2} + 1)$.\n\nTwo quick ways to find the remaining constants: substitute convenient values of $x$, or compare coefficients of equal powers. Always finish by checking one value: put $x = 2$ (say) into both sides.\n\nThe theorem behind all this: every real polynomial factors into linear and irreducible quadratic pieces, and every proper rational function splits into the pieces above. So every rational function has an antiderivative made of rational functions, logs and arctangents.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A repeated factor",
+     "prompt": "Evaluate $\\int_{2}^{3}\\frac{x + 1}{x^{2}(x - 1)}\\,dx$.",
+     "steps": [
+      "Decomposition: $\\frac{x + 1}{x^{2}(x - 1)} = -\\frac{2}{x} - \\frac{1}{x^{2}} + \\frac{2}{x - 1}$.",
+      "Check at $x = 2$: left $\\frac{3}{4}$; right $-1 - \\frac{1}{4} + 2 = \\frac{3}{4}$.",
+      "Antiderivative: $-2\\ln x + \\frac{1}{x} + 2\\ln(x - 1)$.",
+      "Evaluate: $-2\\ln\\frac{3}{2} + \\left(\\frac{1}{3} - \\frac{1}{2}\\right) + 2\\ln 2 = 2\\ln\\frac{4}{3} - \\frac{1}{6} \\approx 0.409$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "The correct form of the partial fraction decomposition of $\\frac{5x^{2} + 1}{(x - 1)^{2}(x^{2} + 4)}$ is:",
+     "choices": [
+      "$\\frac{A}{x - 1} + \\frac{B}{x^{2} + 4}$",
+      "$\\frac{A}{(x - 1)^{2}} + \\frac{Bx + C}{x^{2} + 4}$",
+      "$\\frac{A}{x - 1} + \\frac{B}{(x - 1)^{2}} + \\frac{Cx + D}{x^{2} + 4}$",
+      "$\\frac{A}{x - 1} + \\frac{B}{x - 1} + \\frac{C}{x^{2} + 4}$"
+     ],
+     "answer": 2,
+     "explain": "The repeated linear factor needs two terms, and the irreducible quadratic needs a linear numerator. Four unknowns match the degree $4$ of the denominator."
+    }
+   ]
+  },
+  {
+   "heading": "5. Trigonometric substitution",
+   "body": "A square root of a quadratic can be removed by a substitution that turns the quadratic into a perfect square, using a Pythagorean identity:\n\nFor $\\sqrt{a^{2} - x^{2}}$, put $x = a\\sin\\theta$: then $a^{2} - a^{2}\\sin^{2}\\theta = a^{2}\\cos^{2}\\theta$.\n\nFor $\\sqrt{a^{2} + x^{2}}$, put $x = a\\tan\\theta$: then $a^{2} + a^{2}\\tan^{2}\\theta = a^{2}\\sec^{2}\\theta$.\n\nFor $\\sqrt{x^{2} - a^{2}}$, put $x = a\\sec\\theta$: then $a^{2}\\sec^{2}\\theta - a^{2} = a^{2}\\tan^{2}\\theta$.\n\nA picture helps: draw a right triangle with an angle $\\theta$ and label two sides so that the third side is the square root. Then you can read off every trig ratio of $\\theta$ in terms of $x$ when you convert back.\n\nExample: the area of a circle. The quarter circle of radius $2$ is under $y = \\sqrt{4 - x^{2}}$ for $0 \\le x \\le 2$. Put $x = 2\\sin\\theta$, $dx = 2\\cos\\theta\\,d\\theta$, with $\\theta$ from $0$ to $\\frac{\\pi}{2}$:\n\n$$\\int_{0}^{2}\\sqrt{4 - x^{2}}\\,dx = \\int_{0}^{\\pi/2}2\\cos\\theta \\cdot 2\\cos\\theta\\,d\\theta = 4 \\cdot \\frac{\\pi}{4} = \\pi$$\n\nSo the full circle has area $4\\pi = \\pi r^{2}$ with $r = 2$, as it should. This is a genuine proof of the area formula from the definition of the integral.\n\nAnother: $\\int_{0}^{1}\\frac{dx}{(1 + x^{2})^{2}}$. With $x = \\tan\\theta$, $dx = \\sec^{2}\\theta\\,d\\theta$ and $(1 + x^{2})^{2} = \\sec^{4}\\theta$, it becomes $\\int_{0}^{\\pi/4}\\cos^{2}\\theta\\,d\\theta = \\frac{\\pi}{8} + \\frac{1}{4}$.\n\nIn definite integrals, change the limits to $\\theta$-limits and you never need to convert back. The substitution is valid because on the chosen range of $\\theta$ the function is one-to-one, and the square root is positive ($\\cos\\theta \\ge 0$ on $\\left[0, \\frac{\\pi}{2}\\right]$), so $\\sqrt{\\cos^{2}\\theta} = \\cos\\theta$ without an absolute value problem.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1}x^{2}\\sqrt{1 - x^{2}}\\,dx$ as a multiple of $\\pi$. Give the fraction multiplying $\\pi$.",
+     "answer": "1/16",
+     "hint": "$x = \\sin\\theta$ gives $\\int_{0}^{\\pi/2}\\sin^{2}\\theta\\cos^{2}\\theta\\,d\\theta$.",
+     "explain": "$\\sin^{2}\\theta\\cos^{2}\\theta = \\frac{1}{8}(1 - \\cos 4\\theta)$, which integrates to $\\frac{1}{8} \\cdot \\frac{\\pi}{2} = \\frac{\\pi}{16}$ on $\\left[0, \\frac{\\pi}{2}\\right]$.",
+     "accept": [
+      "0.0625"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The half-angle substitution t = tan(x/2)",
+   "body": "Any rational function of $\\sin x$ and $\\cos x$ (built from them with $+, -, \\times, \\div$) can be turned into a rational function of a new variable $t$, which partial fractions can then finish. The substitution is $t = \\tan\\frac{x}{2}$. Using the double-angle formulas and $1 + \\tan^{2} = \\sec^{2}$,\n\n$$\\sin x = \\frac{2t}{1 + t^{2}}, \\qquad \\cos x = \\frac{1 - t^{2}}{1 + t^{2}}, \\qquad dx = \\frac{2\\,dt}{1 + t^{2}}$$\n\nWhere do these come from? $\\sin x = 2\\sin\\frac{x}{2}\\cos\\frac{x}{2} = 2\\tan\\frac{x}{2}\\cos^{2}\\frac{x}{2} = \\frac{2t}{\\sec^{2}\\frac{x}{2}} = \\frac{2t}{1 + t^{2}}$. Similarly for cosine. And from $x = 2\\arctan t$, $dx = \\frac{2\\,dt}{1 + t^{2}}$.\n\nExample: $\\int_{0}^{\\pi/2}\\frac{dx}{2 + \\cos x}$. The limits become $t = 0$ and $t = \\tan\\frac{\\pi}{4} = 1$. The denominator is $2 + \\frac{1 - t^{2}}{1 + t^{2}} = \\frac{3 + t^{2}}{1 + t^{2}}$, so\n\n$$\\int_{0}^{1}\\frac{1 + t^{2}}{3 + t^{2}} \\cdot \\frac{2\\,dt}{1 + t^{2}} = \\int_{0}^{1}\\frac{2\\,dt}{t^{2} + 3} = \\frac{2}{\\sqrt{3}}\\arctan\\frac{1}{\\sqrt{3}} = \\frac{2}{\\sqrt{3}} \\cdot \\frac{\\pi}{6} = \\frac{\\pi}{3\\sqrt{3}}$$\n\nThe factors $1 + t^{2}$ cancelling is typical and is why the method is pleasant.\n\nThis substitution is a guaranteed method, a last resort. It always works, but it can produce messy algebra. Before using it, try the faster ideas: an odd power to save (MCA12), a substitution $w = \\sin x$ or $w = \\cos x$, or a known identity. A typical slip is forgetting that $t = \\tan\\frac{x}{2}$ only covers $-\\pi < x < \\pi$; for wider intervals split the integral or use symmetry first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $t = \\tan\\frac{x}{2}$, evaluate $\\int_{0}^{\\pi/2}\\frac{dx}{1 + \\sin x}$.",
+     "answer": "1",
+     "hint": "$1 + \\sin x = \\frac{(1 + t)^{2}}{1 + t^{2}}$.",
+     "explain": "The integral becomes $\\int_{0}^{1}\\frac{2\\,dt}{(1 + t)^{2}} = \\left[-\\frac{2}{1 + t}\\right]_{0}^{1} = -1 + 2 = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Symmetry: odd functions and the reflection trick",
+   "body": "Some integrals are easy to evaluate even though their antiderivatives are horrible. The trick is to compare the integral with a reflected copy of itself.\n\nOdd functions: if $f(-x) = -f(x)$, then $\\int_{-a}^{a}f(x)\\,dx = 0$, since the area on the left cancels the area on the right. So $\\int_{-1}^{1}(x^{3}\\cos x + x^{2})\\,dx = 0 + \\frac{2}{3} = \\frac{2}{3}$, since $x^{3}\\cos x$ is odd.\n\nPairing: if $f(x) + f(-x)$ is simple, then $\\int_{-a}^{a}f(x)\\,dx = \\int_{0}^{a}\\big(f(x) + f(-x)\\big)\\,dx$. For $f(x) = \\frac{1}{e^{x} + 1}$, $f(x) + f(-x) = \\frac{1}{e^{x} + 1} + \\frac{e^{x}}{1 + e^{x}} = 1$, so $\\int_{-1}^{1}\\frac{dx}{e^{x} + 1} = 1$.\n\nThe reflection rule: the substitution $u = a + b - x$ swaps the ends of $[a, b]$, so\n\n$$\\int_{a}^{b}f(x)\\,dx = \\int_{a}^{b}f(a + b - x)\\,dx$$\n\nTake $I = \\int_{0}^{\\pi/2}\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$. Reflecting $x \\mapsto \\frac{\\pi}{2} - x$ swaps sine and cosine, so $I = \\int_{0}^{\\pi/2}\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding the two forms, the integrand becomes $1$: $2I = \\frac{\\pi}{2}$, $I = \\frac{\\pi}{4}$. The exponent $3$ played no role; any power gives $\\frac{\\pi}{4}$.\n\nA harder one: $I = \\int_{0}^{\\pi}\\frac{x\\sin x}{1 + \\sin^{2}x}\\,dx$. Reflect $x \\mapsto \\pi - x$; $\\sin$ is unchanged, so $I = \\int_{0}^{\\pi}\\frac{(\\pi - x)\\sin x}{1 + \\sin^{2}x}\\,dx$. Adding, $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{1 + \\sin^{2}x}\\,dx$, and the awkward factor $x$ is gone. Now write $1 + \\sin^{2}x = 2 - \\cos^{2}x$ and put $w = \\cos x$: $\\int_{-1}^{1}\\frac{dw}{2 - w^{2}} = \\sqrt{2}\\ln(1 + \\sqrt{2})$ by partial fractions. So $I = \\frac{\\pi}{\\sqrt{2}}\\ln(1 + \\sqrt{2}) \\approx 1.958$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{-1}^{1}\\frac{x^{2}}{1 + e^{x}}\\,dx$ as a fraction.",
+     "answer": "1/3",
+     "hint": "Pair $x$ with $-x$: $\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = 1$.",
+     "explain": "So the integral equals $\\int_{0}^{1}x^{2}\\,dx = \\frac{1}{3}$.",
+     "accept": [
+      "0.3333"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "The reflection trick with a logarithm",
+     "prompt": "Evaluate $\\int_{0}^{\\pi/4}\\ln(1 + \\tan\\theta)\\,d\\theta$.",
+     "steps": [
+      "Reflect $\\theta \\mapsto \\frac{\\pi}{4} - \\theta$: $\\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{1 - \\tan\\theta}{1 + \\tan\\theta}$.",
+      "So $1 + \\tan\\left(\\frac{\\pi}{4} - \\theta\\right) = \\frac{2}{1 + \\tan\\theta}$.",
+      "Then $I = \\int_{0}^{\\pi/4}\\big(\\ln 2 - \\ln(1 + \\tan\\theta)\\big)\\,d\\theta = \\frac{\\pi}{4}\\ln 2 - I$.",
+      "So $2I = \\frac{\\pi}{4}\\ln 2$ and $I = \\frac{\\pi\\ln 2}{8} \\approx 0.272$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$\\int_{0}^{\\pi/2}\\frac{dx}{1 + \\tan^{5}x}$ equals:",
+     "choices": [
+      "$\\frac{\\pi}{2}$",
+      "$\\frac{\\pi}{4}$",
+      "$\\frac{\\pi}{5}$",
+      "$1$"
+     ],
+     "answer": 1,
+     "explain": "Reflection turns $\\frac{1}{1 + \\tan^{5}x}$ into $\\frac{\\tan^{5}x}{\\tan^{5}x + 1}$; the two add to $1$, so $2I = \\frac{\\pi}{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Strategy and contest corner",
+   "body": "Facing an unfamiliar integral, run a checklist in this order.\n\n1. Simplify: expand, cancel, use an identity, split a fraction.\n2. Look for an obvious substitution: is the derivative of some inner part sitting outside?\n3. Classify: rational function (divide, then partial fractions), product of unlike functions (parts), powers of trig (odd power or half-angle), square root of a quadratic (complete the square, then trig substitution), rational in $\\sin$ and $\\cos$ ($t = \\tan\\frac{x}{2}$ as last resort).\n4. For a definite integral, before all this, check symmetry: odd function, pairing, reflection.\n5. Check the answer by differentiating, or numerically by estimating the area.\n\nContest favourites built from these tools:\n\nPolynomial bounds for $\\pi$. By long division, $\\frac{x^{2}(1 - x)^{4}}{1 + x^{2}} = x^{4} - 4x^{3} + 5x^{2} - 4 + \\frac{4}{1 + x^{2}}$, so\n\n$$\\int_{0}^{1}\\frac{x^{2}(1 - x)^{4}}{1 + x^{2}}\\,dx = \\frac{1}{5} - 1 + \\frac{5}{3} - 4 + \\pi = \\pi - \\frac{47}{15}$$\n\nThe integrand is positive on $(0, 1)$, so $\\pi > \\frac{47}{15} \\approx 3.133$: a one-line proof of a lower bound. Different powers of $x$ and $1 - x$ give other bounds; the best-known choice (Putnam 1968 A1) gives the upper bound $\\pi < \\frac{22}{7}$ in exactly this way.\n\nSums that become integrals. A limit such as $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$ is a Riemann sum $\\frac{1}{n}\\sum\\frac{1}{1 + (k/n)^{2}}$, equal to $\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$. Spotting the $\\frac{1}{n}$ and the $\\frac{k}{n}$ is the whole skill.\n\nThe reflection trick is the single most useful contest idea in this unit. A famous Putnam problem (2005 A5) is solved by it after a trig substitution. Difficulty: partial fractions and trig substitution are routine (Core to Advanced); symmetry integrals range from Advanced to Putnam A-level.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$ to 3 decimal places.",
+     "answer": "0.785",
+     "hint": "Factor $n^{2}$ out of the denominator to see $\\frac{1}{n}\\sum f\\left(\\frac{k}{n}\\right)$.",
+     "explain": "It is the Riemann sum of $\\frac{1}{1 + x^{2}}$ on $[0, 1]$, so the limit is $\\frac{\\pi}{4} \\approx 0.785$.",
+     "accept": [
+      "pi/4"
+     ],
+     "tol": 0.002
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Starting partial fractions without first dividing when the numerator's degree is not lower than the denominator's.",
+  "Giving a repeated factor $(x - a)^{2}$ only one term instead of both $\\frac{A}{x - a}$ and $\\frac{B}{(x - a)^{2}}$.",
+  "Putting a constant instead of $Mx + N$ over an irreducible quadratic factor.",
+  "Forgetting to change the limits after a trig substitution, or converting back with the wrong triangle.",
+  "Confusing $\\int\\frac{dx}{x^{2} + a^{2}}$ (an arctangent) with $\\int\\frac{dx}{x^{2} - a^{2}}$ (a logarithm).",
+  "Using $t = \\tan\\frac{x}{2}$ across $x = \\pi$, where $t$ is undefined."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{-1}^{1}\\frac{dx}{x^{2} + 2x + 5}$.",
+   "solution": "Complete the square: $x^{2} + 2x + 5 = (x + 1)^{2} + 4$. Then $\\int\\frac{dx}{(x + 1)^{2} + 4} = \\frac{1}{2}\\arctan\\frac{x + 1}{2}$. At $x = 1$: $\\frac{1}{2}\\arctan 1 = \\frac{\\pi}{8}$; at $x = -1$: $0$. Answer $\\frac{\\pi}{8} \\approx 0.393$.",
+   "steps": [
+    "Complete the square: $(x + 1)^{2} + 4$.",
+    "Use $\\int\\frac{du}{u^{2} + q^{2}} = \\frac{1}{q}\\arctan\\frac{u}{q}$ with $q = 2$.",
+    "Evaluate: $\\frac{1}{2}\\left(\\frac{\\pi}{4} - 0\\right) = \\frac{\\pi}{8}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{2}^{3}\\frac{3x + 1}{x^{2} - 1}\\,dx$.",
+   "solution": "Factor $x^{2} - 1 = (x - 1)(x + 1)$. Cover-up: coefficient of $\\frac{1}{x - 1}$ is $\\frac{4}{2} = 2$, of $\\frac{1}{x + 1}$ is $\\frac{-2}{-2} = 1$. The antiderivative is $2\\ln|x - 1| + \\ln|x + 1|$, and the value is $(2\\ln 2 + \\ln 4) - (0 + \\ln 3) = \\ln\\frac{16}{3} \\approx 1.674$.",
+   "steps": [
+    "Factor the denominator.",
+    "Cover-up: $A = 2$, $B = 1$.",
+    "Integrate: $2\\ln|x - 1| + \\ln|x + 1|$.",
+    "Evaluate: $\\ln\\frac{16}{3}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{3}^{4}\\frac{dx}{x^{2} - 4}$.",
+   "solution": "$\\frac{1}{x^{2} - 4} = \\frac{1}{4}\\left(\\frac{1}{x - 2} - \\frac{1}{x + 2}\\right)$, so the antiderivative is $\\frac{1}{4}\\ln\\left|\\frac{x - 2}{x + 2}\\right|$. Value: $\\frac{1}{4}\\left(\\ln\\frac{2}{6} - \\ln\\frac{1}{5}\\right) = \\frac{1}{4}\\ln\\frac{5}{3} \\approx 0.128$.",
+   "steps": [
+    "Difference of squares: $(x - 2)(x + 2)$.",
+    "Cover-up gives $\\pm\\frac{1}{4}$.",
+    "Antiderivative $\\frac{1}{4}\\ln\\left|\\frac{x - 2}{x + 2}\\right|$.",
+    "Value $\\frac{1}{4}\\ln\\frac{5}{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{1}\\frac{2x + 3}{x^{2} + 2x + 2}\\,dx$.",
+   "solution": "Split the numerator as $(2x + 2) + 1$. The first part gives $\\ln(x^{2} + 2x + 2)$ and the second $\\arctan(x + 1)$. On $[0, 1]$: $\\ln 5 - \\ln 2 + \\arctan 2 - \\arctan 1 = \\ln\\frac{5}{2} + \\arctan 2 - \\frac{\\pi}{4} \\approx 1.238$.",
+   "steps": [
+    "Derivative of the denominator: $2x + 2$.",
+    "Write $2x + 3 = (2x + 2) + 1$.",
+    "Log part $\\ln(x^{2} + 2x + 2)$; arctan part $\\arctan(x + 1)$.",
+    "Value $\\ln\\frac{5}{2} + \\arctan 2 - \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{1}^{\\sqrt{3}}\\frac{dx}{x(x^{2} + 1)}$.",
+   "solution": "$\\frac{1}{x(x^{2} + 1)} = \\frac{1}{x} - \\frac{x}{x^{2} + 1}$, so the antiderivative is $\\ln x - \\frac{1}{2}\\ln(x^{2} + 1)$. Value: $\\left(\\frac{1}{2}\\ln 3 - \\frac{1}{2}\\ln 4\\right) - \\left(0 - \\frac{1}{2}\\ln 2\\right) = \\frac{1}{2}\\ln\\frac{3}{2} \\approx 0.203$.",
+   "steps": [
+    "Form: $\\frac{A}{x} + \\frac{Mx + N}{x^{2} + 1}$.",
+    "Cover-up $A = 1$; matching gives $M = -1$, $N = 0$.",
+    "Antiderivative $\\ln x - \\frac{1}{2}\\ln(x^{2} + 1)$.",
+    "Value $\\frac{1}{2}\\ln\\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\int_{0}^{2}\\sqrt{4 - x^{2}}\\,dx = \\pi$.",
+   "solution": "With $x = 2\\sin\\theta$, $dx = 2\\cos\\theta\\,d\\theta$ and $\\sqrt{4 - x^{2}} = 2\\cos\\theta$ for $0 \\le \\theta \\le \\frac{\\pi}{2}$. The integral becomes $4\\int_{0}^{\\pi/2}\\cos^{2}\\theta\\,d\\theta = 4 \\cdot \\frac{\\pi}{4} = \\pi$, the area of a quarter of a circle of radius $2$.",
+   "steps": [
+    "Substitute $x = 2\\sin\\theta$; limits $0$ and $\\frac{\\pi}{2}$.",
+    "$\\sqrt{4 - 4\\sin^{2}\\theta} = 2\\cos\\theta$.",
+    "Integral $4\\int_{0}^{\\pi/2}\\cos^{2}\\theta\\,d\\theta$.",
+    "Half-angle gives $\\frac{\\pi}{4}$, so the answer is $\\pi$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{1}\\sqrt{1 + x^{2}}\\,dx$.",
+   "solution": "With $x = \\tan\\theta$, $dx = \\sec^{2}\\theta\\,d\\theta$ and $\\sqrt{1 + x^{2}} = \\sec\\theta$, the integral is $\\int_{0}^{\\pi/4}\\sec^{3}\\theta\\,d\\theta = \\frac{1}{2}\\big(\\sec\\theta\\tan\\theta + \\ln|\\sec\\theta + \\tan\\theta|\\big)\\Big|_{0}^{\\pi/4} = \\frac{1}{2}\\big(\\sqrt{2} + \\ln(1 + \\sqrt{2})\\big) \\approx 1.148$.",
+   "steps": [
+    "Substitute $x = \\tan\\theta$; limits $0$ to $\\frac{\\pi}{4}$.",
+    "Integrand becomes $\\sec\\theta \\cdot \\sec^{2}\\theta = \\sec^{3}\\theta$.",
+    "Use $\\int\\sec^{3}$ from MCA12.",
+    "Value $\\frac{1}{2}\\big(\\sqrt{2} + \\ln(1 + \\sqrt{2})\\big)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{2}^{2\\sqrt{3}}\\frac{dx}{x^{2}\\sqrt{x^{2} + 4}}$.",
+   "solution": "Put $x = 2\\tan\\theta$: $dx = 2\\sec^{2}\\theta\\,d\\theta$, $\\sqrt{x^{2} + 4} = 2\\sec\\theta$. The integrand becomes $\\frac{2\\sec^{2}\\theta}{4\\tan^{2}\\theta \\cdot 2\\sec\\theta} = \\frac{1}{4}\\frac{\\cos\\theta}{\\sin^{2}\\theta}$, whose antiderivative is $-\\frac{1}{4\\sin\\theta}$. The limits are $\\theta = \\frac{\\pi}{4}$ and $\\frac{\\pi}{3}$, giving $\\frac{1}{4}\\left(\\sqrt{2} - \\frac{2}{\\sqrt{3}}\\right) \\approx 0.0649$.",
+   "steps": [
+    "$x = 2\\tan\\theta$; $\\theta$ from $\\frac{\\pi}{4}$ to $\\frac{\\pi}{3}$.",
+    "Simplify to $\\frac{1}{4}\\frac{\\cos\\theta}{\\sin^{2}\\theta}$.",
+    "Substitute $w = \\sin\\theta$: antiderivative $-\\frac{1}{4\\sin\\theta}$.",
+    "Value $\\frac{1}{4}\\left(\\sqrt{2} - \\frac{2}{\\sqrt{3}}\\right)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{\\pi/2}\\frac{dx}{2 + \\cos x}$.",
+   "solution": "With $t = \\tan\\frac{x}{2}$, the integral becomes $\\int_{0}^{1}\\frac{2\\,dt}{3 + t^{2}} = \\frac{2}{\\sqrt{3}}\\arctan\\frac{t}{\\sqrt{3}}\\Big|_{0}^{1} = \\frac{2}{\\sqrt{3}} \\cdot \\frac{\\pi}{6} = \\frac{\\pi}{3\\sqrt{3}} \\approx 0.605$.",
+   "steps": [
+    "$t = \\tan\\frac{x}{2}$; limits $0$ and $1$.",
+    "$2 + \\cos x = \\frac{3 + t^{2}}{1 + t^{2}}$.",
+    "Integral $\\int_{0}^{1}\\frac{2\\,dt}{t^{2} + 3}$.",
+    "Value $\\frac{\\pi}{3\\sqrt{3}}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}\\frac{x\\sin x}{1 + \\sin^{2}x}\\,dx$.",
+   "solution": "Reflect $x \\mapsto \\pi - x$ and add: $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{2 - \\cos^{2}x}\\,dx$. With $w = \\cos x$ this is $\\pi\\int_{-1}^{1}\\frac{dw}{2 - w^{2}}$. Partial fractions: $\\frac{1}{2 - w^{2}} = \\frac{1}{2\\sqrt{2}}\\left(\\frac{1}{\\sqrt{2} - w} + \\frac{1}{\\sqrt{2} + w}\\right)$, so $\\int_{-1}^{1}\\frac{dw}{2 - w^{2}} = \\frac{1}{\\sqrt{2}}\\ln\\frac{\\sqrt{2} + 1}{\\sqrt{2} - 1} = \\sqrt{2}\\ln(1 + \\sqrt{2})$. Hence $I = \\frac{\\pi}{\\sqrt{2}}\\ln(1 + \\sqrt{2}) \\approx 1.958$.",
+   "steps": [
+    "Reflection: $I = \\int_{0}^{\\pi}\\frac{(\\pi - x)\\sin x}{1 + \\sin^{2}x}\\,dx$.",
+    "Add: $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{2 - \\cos^{2}x}\\,dx$.",
+    "Substitute $w = \\cos x$: $\\int_{-1}^{1}\\frac{dw}{2 - w^{2}}$.",
+    "Partial fractions give $\\sqrt{2}\\ln(1 + \\sqrt{2})$.",
+    "$I = \\frac{\\pi}{\\sqrt{2}}\\ln(1 + \\sqrt{2})$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove $\\pi > \\frac{47}{15}$ by evaluating $\\int_{0}^{1}\\frac{x^{2}(1 - x)^{4}}{1 + x^{2}}\\,dx$.",
+   "solution": "Expand $x^{2}(1 - x)^{4} = x^{6} - 4x^{5} + 6x^{4} - 4x^{3} + x^{2}$ and divide by $1 + x^{2}$: the quotient is $x^{4} - 4x^{3} + 5x^{2} - 4$ and the remainder is $4$. Integrating on $[0, 1]$: $\\frac{1}{5} - 1 + \\frac{5}{3} - 4 + 4 \\cdot \\frac{\\pi}{4} = \\pi - \\frac{47}{15}$. The integrand is positive for $0 < x < 1$, so $\\pi > \\frac{47}{15}$. (Numerically the integral is about $0.0083$.)",
+   "steps": [
+    "Expand $x^{2}(1 - x)^{4} = x^{6} - 4x^{5} + 6x^{4} - 4x^{3} + x^{2}$.",
+    "Divide by $1 + x^{2}$: quotient $x^{4} - 4x^{3} + 5x^{2} - 4$, remainder $4$.",
+    "Integrate each term: $\\frac{1}{5} - 1 + \\frac{5}{3} - 4 + \\pi$.",
+    "Total $\\pi - \\frac{47}{15} > 0$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{2}\\frac{dx}{x^{2} + 4}$.",
+   "a": "$\\frac{1}{2}\\arctan\\frac{x}{2}\\Big|_{0}^{2} = \\frac{1}{2} \\cdot \\frac{\\pi}{4} = \\frac{\\pi}{8}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{3/2}\\frac{dx}{\\sqrt{9 - x^{2}}}$.",
+   "a": "$\\arcsin\\frac{x}{3}\\Big|_{0}^{3/2} = \\arcsin\\frac{1}{2} = \\frac{\\pi}{6}$.",
+   "hint": "$\\int\\frac{dx}{\\sqrt{a^{2} - x^{2}}} = \\arcsin\\frac{x}{a}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Decompose $\\frac{x + 4}{(x - 2)(x + 1)}$ into partial fractions.",
+   "a": "Cover-up: at $x = 2$, $\\frac{6}{3} = 2$; at $x = -1$, $\\frac{3}{-3} = -1$. So $\\frac{2}{x - 2} - \\frac{1}{x + 1}$. Check at $x = 0$: left $-2$, right $-1 - 1 = -2$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{2}^{3}\\frac{x^{3}}{x^{2} - 1}\\,dx$.",
+   "a": "Divide: $x + \\frac{x}{x^{2} - 1}$. Antiderivative $\\frac{x^{2}}{2} + \\frac{1}{2}\\ln(x^{2} - 1)$. Value $\\frac{9 - 4}{2} + \\frac{1}{2}\\ln\\frac{8}{3} = \\frac{5}{2} + \\frac{1}{2}\\ln\\frac{8}{3} \\approx 2.990$.",
+   "hint": "Divide first."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{dx}{(1 + x^{2})^{2}}$.",
+   "a": "$x = \\tan\\theta$ gives $\\int_{0}^{\\pi/4}\\cos^{2}\\theta\\,d\\theta = \\left[\\frac{\\theta}{2} + \\frac{\\sin 2\\theta}{4}\\right]_{0}^{\\pi/4} = \\frac{\\pi}{8} + \\frac{1}{4} \\approx 0.643$.",
+   "hint": "$1 + \\tan^{2}\\theta = \\sec^{2}\\theta$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{3}\\frac{dx}{(x^{2} + 9)^{3/2}}$.",
+   "a": "$x = 3\\tan\\theta$: integrand becomes $\\frac{3\\sec^{2}\\theta}{27\\sec^{3}\\theta} = \\frac{\\cos\\theta}{9}$. Limits $0$ to $\\frac{\\pi}{4}$. Value $\\frac{1}{9}\\sin\\frac{\\pi}{4} = \\frac{\\sqrt{2}}{18} \\approx 0.0786$.",
+   "hint": "Use $x = 3\\tan\\theta$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{1}^{2}\\frac{\\sqrt{x^{2} - 1}}{x}\\,dx$.",
+   "a": "$x = \\sec\\theta$, $dx = \\sec\\theta\\tan\\theta\\,d\\theta$, $\\sqrt{x^{2} - 1} = \\tan\\theta$. Integrand becomes $\\tan^{2}\\theta = \\sec^{2}\\theta - 1$, limits $0$ to $\\frac{\\pi}{3}$. Value $\\tan\\frac{\\pi}{3} - \\frac{\\pi}{3} = \\sqrt{3} - \\frac{\\pi}{3} \\approx 0.685$.",
+   "hint": "Use $x = \\sec\\theta$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\pi/2}\\frac{dx}{1 + \\sin x}$ in two ways: by $t = \\tan\\frac{x}{2}$, and by multiplying top and bottom by $1 - \\sin x$.",
+   "a": "Way 1: $\\int_{0}^{1}\\frac{2\\,dt}{(1 + t)^{2}} = 1$. Way 2: $\\frac{1 - \\sin x}{\\cos^{2}x} = \\sec^{2}x - \\sec x\\tan x$, antiderivative $\\tan x - \\sec x = \\frac{\\sin x - 1}{\\cos x}$, which tends to $0$ as $x \\to \\frac{\\pi}{2}$ and is $-1$ at $0$; value $0 - (-1) = 1$. Both give $1$.",
+   "hint": "In way 2, take a limit at $\\frac{\\pi}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\pi/3}\\sec x\\,dx$.",
+   "a": "$\\ln|\\sec x + \\tan x|\\Big|_{0}^{\\pi/3} = \\ln(2 + \\sqrt{3}) - \\ln 1 = \\ln(2 + \\sqrt{3}) \\approx 1.317$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\pi/2}\\frac{\\sqrt{\\sin x}}{\\sqrt{\\sin x} + \\sqrt{\\cos x}}\\,dx$.",
+   "a": "Reflect $x \\mapsto \\frac{\\pi}{2} - x$ to swap sine and cosine; adding the two forms gives integrand $1$, so $2I = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4}$.",
+   "hint": "Reflection trick."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\int_{0}^{1}\\frac{dx}{x^{3} + 1}$.",
+   "a": "$x^{3} + 1 = (x + 1)(x^{2} - x + 1)$. Partial fractions: $\\frac{1}{3}\\cdot\\frac{1}{x + 1} - \\frac{1}{3}\\cdot\\frac{x - 2}{x^{2} - x + 1}$. Write $x - 2 = \\frac{1}{2}(2x - 1) - \\frac{3}{2}$. The pieces integrate to $\\frac{1}{3}\\ln 2$, $-\\frac{1}{6}\\ln(x^{2} - x + 1)\\Big|_{0}^{1} = 0$, and $\\frac{1}{2}\\int_{0}^{1}\\frac{dx}{(x - \\frac{1}{2})^{2} + \\frac{3}{4}} = \\frac{1}{2} \\cdot \\frac{2}{\\sqrt{3}}\\left(\\frac{\\pi}{6} + \\frac{\\pi}{6}\\right) = \\frac{\\pi}{3\\sqrt{3}}$. Total $\\frac{\\ln 2}{3} + \\frac{\\pi}{3\\sqrt{3}} \\approx 0.836$.",
+   "hint": "Cover-up gives $\\frac{1}{3}$ for $\\frac{1}{x + 1}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$.",
+   "a": "It equals $\\frac{1}{n}\\sum\\frac{k/n}{1 + (k/n)^{2}}$, a Riemann sum for $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx = \\frac{1}{2}\\ln 2 \\approx 0.347$.",
+   "hint": "Divide top and bottom by $n^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\int_{-\\pi/2}^{\\pi/2}\\frac{\\cos x}{1 + e^{x}}\\,dx$.",
+   "a": "Pair $x$ with $-x$: $\\frac{\\cos x}{1 + e^{x}} + \\frac{\\cos x}{1 + e^{-x}} = \\cos x$. So the integral is $\\int_{0}^{\\pi/2}\\cos x\\,dx = 1$.",
+   "hint": "$\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = 1$."
+  }
+ ]
+}

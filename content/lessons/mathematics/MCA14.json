@@ -1,0 +1,383 @@
+{
+ "unit": "MCA14",
+ "title": "Applications of the integral",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Write the area between curves as $\\int_{a}^{b}(\\text{top} - \\text{bottom})\\,dx$ or $\\int_{c}^{d}(\\text{right} - \\text{left})\\,dy$",
+  "Find volumes with $V = \\int A(x)\\,dx$, including discs $\\pi\\int f^{2}\\,dx$ and washers",
+  "Find volumes of revolution about a vertical axis with shells $2\\pi\\int x f(x)\\,dx$",
+  "Compute arc length $\\int_{a}^{b}\\sqrt{1 + f'(x)^{2}}\\,dx$ and surface area $2\\pi\\int f\\sqrt{1 + f'^{2}}\\,dx$",
+  "Compute the average value $\\frac{1}{b - a}\\int_{a}^{b}f(x)\\,dx$, work, mass and centroids",
+  "Use Pappus's theorem and Cavalieri's principle to shortcut volume problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the definite integral as a limit of sums and the fundamental theorem (MCA10), and the integration techniques of MCA11 to MCA13. Also the area of a circle and the idea of a function's graph.\n\nQuick recap: $\\int_{a}^{b}f(x)\\,dx$ is the limit of sums $\\sum f(x_{i})\\,\\Delta x$ over thin strips. That is not just a way to compute area. It is a way to compute any quantity that can be cut into many thin pieces, each of which is approximately (something) times (a small width).\n\nThis unit uses one idea over and over, the slicing principle:\n\n1. Cut the object into thin slices of width $dx$ (or $dy$).\n2. Approximate one slice by a simple shape whose size you know: a rectangle, a disc, a thin cylindrical shell, a short straight segment.\n3. Write the size of that slice as (formula in $x$) times $dx$.\n4. Add up the slices: integrate.\n\nEvery formula below (area between curves, discs, washers, shells, arc length, work, mass) is this principle with a different slice. So instead of memorising eight formulas, learn to ask: what does one thin slice look like, and how big is it?\n\nHow it fits: this is where integration pays off in geometry and physics. The same ideas lead to probability (densities), improper integrals over infinite regions (MCA16) and differential equations (MCA22).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1}(x - x^{2})\\,dx$ as a fraction.",
+     "answer": "1/6",
+     "hint": "$\\frac{1}{2} - \\frac{1}{3}$.",
+     "explain": "$\\left[\\frac{x^{2}}{2} - \\frac{x^{3}}{3}\\right]_{0}^{1} = \\frac{1}{6}$.",
+     "accept": [
+      "0.1667"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Area between curves",
+   "body": "If $f(x) \\ge g(x)$ on $[a, b]$, a thin vertical strip at position $x$ has height $f(x) - g(x)$ and width $dx$, so\n\n$$\\text{Area} = \\int_{a}^{b}\\big(f(x) - g(x)\\big)\\,dx$$\n\nThis works whether the curves are above or below the $x$-axis, because only the difference matters.\n\nExample: the region between the parabola $y = 4 - x^{2}$ and the line $y = x + 2$. First find where they meet: $4 - x^{2} = x + 2$ gives $x^{2} + x - 2 = 0$, so $x = -2$ or $x = 1$. Test a point in between, say $x = 0$: the parabola gives $4$, the line $2$, so the parabola is on top. Then\n\n$$\\text{Area} = \\int_{-2}^{1}(2 - x - x^{2})\\,dx = \\left[2x - \\frac{x^{2}}{2} - \\frac{x^{3}}{3}\\right]_{-2}^{1} = \\frac{7}{6} - \\left(-\\frac{10}{3}\\right) = \\frac{9}{2}$$\n\nSometimes horizontal strips are easier. For the region between $x = y^{2}$ and $x = y + 2$, the curves meet where $y^{2} = y + 2$, at $y = -1$ and $y = 2$. With horizontal strips of length (right minus left), the area is $\\int_{-1}^{2}(y + 2 - y^{2})\\,dy = \\frac{9}{2}$. With vertical strips we would need two integrals, because the lower boundary changes at $x = 1$.\n\nIf the curves cross inside the interval, split it at the crossing points and always subtract the lower from the upper, or integrate $|f - g|$. For example, $y = x^{3} - x$ and the $x$-axis enclose two pieces on $[-1, 0]$ and $[0, 1]$, each of area $\\frac{1}{4}$; the total is $\\frac{1}{2}$, while $\\int_{-1}^{1}(x^{3} - x)\\,dx = 0$ wrongly suggests no area at all.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area enclosed by $y = x^{2}$ and $y = 2x$. Give a fraction.",
+     "answer": "4/3",
+     "hint": "They meet at $x = 0$ and $x = 2$; the line is on top.",
+     "explain": "$\\int_{0}^{2}(2x - x^{2})\\,dx = 4 - \\frac{8}{3} = \\frac{4}{3}$.",
+     "accept": [
+      "1.3333"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "The area between $y = \\sin x$ and $y = \\cos x$ from $x = \\frac{\\pi}{4}$ to $x = \\frac{5\\pi}{4}$ is:",
+     "choices": [
+      "$0$",
+      "$2$",
+      "$2\\sqrt{2}$",
+      "$\\sqrt{2}$"
+     ],
+     "answer": 2,
+     "explain": "Sine is on top there. $\\int(\\sin x - \\cos x)\\,dx = \\big[-\\cos x - \\sin x\\big]$, giving $\\sqrt{2} - (-\\sqrt{2}) = 2\\sqrt{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Volumes by slicing",
+   "body": "Slice a solid perpendicular to an axis. If the slice at position $x$ has area $A(x)$, it is a thin slab of volume about $A(x)\\,dx$, so\n\n$$V = \\int_{a}^{b}A(x)\\,dx$$\n\nExample 1, a pyramid. A pyramid with square base of side $s$ and height $h$: place the apex at $x = 0$ and the base at $x = h$. At distance $x$ from the apex the cross-section is a square of side $\\frac{s x}{h}$ (similar triangles). So $V = \\int_{0}^{h}\\frac{s^{2}x^{2}}{h^{2}}\\,dx = \\frac{s^{2}h}{3}$. The famous one third comes from $\\int_{0}^{h}x^{2}\\,dx = \\frac{h^{3}}{3}$.\n\nExample 2, a solid with known cross-sections. The base of a solid is the disc $x^{2} + y^{2} \\le 1$, and every cross-section perpendicular to the $x$-axis is a square standing on the disc. At position $x$ the square's side is the chord $2\\sqrt{1 - x^{2}}$, so $A(x) = 4(1 - x^{2})$ and\n\n$$V = \\int_{-1}^{1}4(1 - x^{2})\\,dx = \\frac{16}{3}$$\n\nCavalieri's principle follows at once: if two solids have equal cross-sectional areas at every height, they have equal volumes. A slanted stack of coins has the same volume as a straight one. This is a powerful contest shortcut, because it lets you replace an awkward solid with a simple one.\n\nHow to set up: draw the solid, draw one slice, find its shape, express its area in terms of the position of the slice. The integration is usually easy; the geometry is the work.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A solid has as base the region under $y = \\sqrt{x}$ for $0 \\le x \\le 4$; cross-sections perpendicular to the $x$-axis are squares. Find its volume.",
+     "answer": "8",
+     "hint": "The square's side is $\\sqrt{x}$, so its area is $x$.",
+     "explain": "$\\int_{0}^{4}x\\,dx = 8$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Solids of revolution: discs and washers",
+   "body": "Rotate the region under $y = f(x)$, $a \\le x \\le b$, about the $x$-axis. Each vertical slice sweeps out a thin disc of radius $f(x)$, so $A(x) = \\pi f(x)^{2}$ and\n\n$$V = \\pi\\int_{a}^{b}f(x)^{2}\\,dx$$\n\nExample: rotating the semicircle $y = \\sqrt{r^{2} - x^{2}}$ gives a sphere, and $V = \\pi\\int_{-r}^{r}(r^{2} - x^{2})\\,dx = \\pi\\left(2r^{3} - \\frac{2r^{3}}{3}\\right) = \\frac{4}{3}\\pi r^{3}$. This is a proof of the sphere formula.\n\nIf the region lies between an outer curve $R(x)$ and an inner curve $r(x)$, each slice is a washer (a disc with a hole), with area $\\pi\\big(R^{2} - r^{2}\\big)$:\n\n$$V = \\pi\\int_{a}^{b}\\big(R(x)^{2} - r(x)^{2}\\big)\\,dx$$\n\nFor the region between $y = x$ and $y = x^{2}$ on $[0, 1]$ rotated about the $x$-axis, the outer radius is $x$ and the inner is $x^{2}$, so $V = \\pi\\int_{0}^{1}(x^{2} - x^{4})\\,dx = \\pi\\left(\\frac{1}{3} - \\frac{1}{5}\\right) = \\frac{2\\pi}{15}$.\n\nThe classic slip: writing $\\pi\\int(R - r)^{2}\\,dx$. The hole is a disc of radius $r$ removed from a disc of radius $R$, so we subtract areas, $\\pi R^{2} - \\pi r^{2}$, not square the difference. For $R = 2$ and $r = 1$ the washer area is $3\\pi$, but $(R - r)^{2}\\pi = \\pi$.\n\nFor rotation about another horizontal line, say $y = -1$, measure radii from that line: $R = f(x) + 1$, and so on.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Rotate the region under $y = e^{x}$ for $0 \\le x \\le 1$ about the $x$-axis. Give the volume to 3 decimal places.",
+     "answer": "10.036",
+     "hint": "$\\pi\\int_{0}^{1}e^{2x}\\,dx$.",
+     "explain": "$\\pi \\cdot \\frac{e^{2} - 1}{2} \\approx 10.036$.",
+     "tol": 0.01
+    },
+    {
+     "type": "mcq",
+     "q": "The washer formula for rotating the region between outer radius $R(x)$ and inner radius $r(x)$ about the $x$-axis is:",
+     "choices": [
+      "$\\pi\\int(R - r)^{2}\\,dx$",
+      "$\\pi\\int(R^{2} - r^{2})\\,dx$",
+      "$2\\pi\\int(R - r)\\,dx$",
+      "$\\pi\\int R^{2}\\,dx - r^{2}$"
+     ],
+     "answer": 1,
+     "explain": "Each slice is a disc of area $\\pi R^{2}$ with a hole of area $\\pi r^{2}$ removed."
+    }
+   ]
+  },
+  {
+   "heading": "5. Cylindrical shells",
+   "body": "Discs need slices perpendicular to the axis of rotation. Sometimes it is easier to slice parallel to the axis. Rotate the region under $y = f(x)$, $a \\le x \\le b$ (with $a \\ge 0$) about the $y$-axis. A thin vertical strip at distance $x$ from the axis, of height $f(x)$ and width $dx$, sweeps out a thin cylindrical shell, like a tin can with no lid. Cut it open and flatten it: it is nearly a rectangular sheet of length $2\\pi x$ (the circumference), height $f(x)$ and thickness $dx$. So\n\n$$V = 2\\pi\\int_{a}^{b}x\\,f(x)\\,dx$$\n\nMemory aid: (circumference) times (height) times (thickness), that is $2\\pi \\cdot \\text{radius} \\cdot \\text{height} \\cdot dx$.\n\nExample: rotate the region between $y = x$ and $y = x^{2}$, $0 \\le x \\le 1$, about the $y$-axis. The strip height is $x - x^{2}$, so\n\n$$V = 2\\pi\\int_{0}^{1}x(x - x^{2})\\,dx = 2\\pi\\left(\\frac{1}{3} - \\frac{1}{4}\\right) = \\frac{\\pi}{6}$$\n\nWith washers we would need to solve for $x$ in terms of $y$ and use horizontal slices: outer radius $\\sqrt{y}$, inner radius $y$, giving $\\pi\\int_{0}^{1}(y - y^{2})\\,dy = \\frac{\\pi}{6}$. Same answer, which is a good check.\n\nShells shine when solving for $x$ is hard. Rotate the region under $y = \\sin x$, $0 \\le x \\le \\pi$, about the $y$-axis. Washers would need $\\arcsin$ on two branches; shells give $2\\pi\\int_{0}^{\\pi}x\\sin x\\,dx = 2\\pi \\cdot \\pi = 2\\pi^{2}$, using integration by parts from MCA12.\n\nChoosing between methods: slices perpendicular to the axis give discs or washers; slices parallel to the axis give shells. Pick whichever makes the strip's length easy to write.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Shells for a parabola",
+     "prompt": "Rotate the region under $y = x^{2}$, $0 \\le x \\le 2$, about the $y$-axis. Find the volume.",
+     "steps": [
+      "A strip at $x$ has height $x^{2}$, radius $x$ and thickness $dx$.",
+      "Shell volume about $2\\pi x \\cdot x^{2}\\,dx$.",
+      "$V = 2\\pi\\int_{0}^{2}x^{3}\\,dx = 2\\pi \\cdot \\frac{16}{4} = 8\\pi$.",
+      "Check with washers in $y$: for $0 \\le y \\le 4$ outer radius $2$, inner $\\sqrt{y}$: $\\pi\\int_{0}^{4}(4 - y)\\,dy = \\pi(16 - 8) = 8\\pi$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Arc length and surface area",
+   "body": "To find the length of the curve $y = f(x)$ from $x = a$ to $x = b$, cut it into tiny pieces. Over a step $dx$ the curve rises about $f'(x)\\,dx$, so by Pythagoras the piece has length $\\sqrt{dx^{2} + (f'(x)\\,dx)^{2}} = \\sqrt{1 + f'(x)^{2}}\\,dx$. Hence\n\n$$L = \\int_{a}^{b}\\sqrt{1 + f'(x)^{2}}\\,dx$$\n\nThe square root makes most arc lengths impossible to compute exactly, so textbook and contest curves are chosen so that $1 + f'^{2}$ is a perfect square, or the integral is one we know.\n\nExample: $y = \\frac{2}{3}x^{3/2}$ on $[0, 3]$. Then $f' = \\sqrt{x}$, $1 + f'^{2} = 1 + x$, and $L = \\int_{0}^{3}\\sqrt{1 + x}\\,dx = \\frac{2}{3}(8 - 1) = \\frac{14}{3}$.\n\nExample: $y = \\ln(\\cos x)$ on $\\left[0, \\frac{\\pi}{4}\\right]$. Then $f' = -\\tan x$ and $1 + \\tan^{2}x = \\sec^{2}x$, so $L = \\int_{0}^{\\pi/4}\\sec x\\,dx = \\ln(1 + \\sqrt{2})$.\n\nExample: $y = \\frac{e^{x} + e^{-x}}{2}$ (a hanging chain) on $[0, \\ln 2]$. Here $1 + f'^{2} = \\left(\\frac{e^{x} + e^{-x}}{2}\\right)^{2}$, a perfect square, so $L = \\left[\\frac{e^{x} - e^{-x}}{2}\\right]_{0}^{\\ln 2} = \\frac{2 - \\frac{1}{2}}{2} = \\frac{3}{4}$.\n\nSurface area. Rotating the curve about the $x$-axis, each tiny piece of length $\\sqrt{1 + f'^{2}}\\,dx$ sweeps a thin band of radius $f(x)$, of area about $2\\pi f(x)\\sqrt{1 + f'^{2}}\\,dx$:\n\n$$S = 2\\pi\\int_{a}^{b}f(x)\\sqrt{1 + f'(x)^{2}}\\,dx$$\n\nFor a sphere, $f = \\sqrt{r^{2} - x^{2}}$ and $f\\sqrt{1 + f'^{2}} = r$ exactly, so $S = 2\\pi\\int_{-r}^{r}r\\,dx = 4\\pi r^{2}$. A surprising consequence (known to Archimedes): slices of a sphere of equal thickness have equal surface area.\n\nCommon slip: using $dx$ instead of the slanted length $\\sqrt{1 + f'^{2}}\\,dx$ for surface area. That gives the wrong answer even for a cone.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the arc length of $y = \\frac{2}{3}x^{3/2}$ from $x = 0$ to $x = 8$.",
+     "answer": "52/3",
+     "hint": "$1 + f'^{2} = 1 + x$.",
+     "explain": "$\\int_{0}^{8}\\sqrt{1 + x}\\,dx = \\frac{2}{3}(27 - 1) = \\frac{52}{3}$.",
+     "accept": [
+      "17.333"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Average value, work, mass and centre of mass",
+   "body": "Average value. The average of $f$ on $[a, b]$ is\n\n$$\\bar{f} = \\frac{1}{b - a}\\int_{a}^{b}f(x)\\,dx$$\n\nIt is the height of the rectangle on $[a, b]$ with the same area as the region under $f$. The average of $\\sin x$ on $[0, \\pi]$ is $\\frac{2}{\\pi} \\approx 0.64$. For a continuous $f$ the value $\\bar{f}$ is actually reached at some point (the mean value theorem for integrals).\n\nWork. A constant force $F$ moving through distance $d$ does work $Fd$. For a varying force, cut the motion into small steps: $W = \\int_{a}^{b}F(x)\\,dx$. A spring with constant $k = 50$ newtons per metre needs force $50x$ to hold it stretched by $x$; stretching it $0.2$ m takes $\\int_{0}^{0.2}50x\\,dx = 1$ joule. When pumping a liquid, slice the liquid instead: each thin layer is lifted its own distance. For a full cylindrical tank of radius $1$ m and height $2$ m, the layer at height $y$ has weight $1000 \\times 9.8 \\times \\pi\\,dy$ newtons and rises $2 - y$ metres to the top, so $W = 9800\\pi\\int_{0}^{2}(2 - y)\\,dy = 19{,}600\\pi \\approx 61{,}600$ joules.\n\nMass and centre of mass. A rod on $[0, 2]$ with density $\\rho(x) = 1 + x$ (kg per metre) has mass $\\int_{0}^{2}(1 + x)\\,dx = 4$ kg and balance point\n\n$$\\bar{x} = \\frac{\\int x\\rho(x)\\,dx}{\\int\\rho(x)\\,dx} = \\frac{2 + \\frac{8}{3}}{4} = \\frac{7}{6}$$\n\nto the right of the middle, because the right end is heavier. For a flat region of constant density under $y = f(x)$, the centroid is $\\bar{x} = \\frac{1}{A}\\int x f\\,dx$ and $\\bar{y} = \\frac{1}{A}\\int\\frac{1}{2}f^{2}\\,dx$. For the region under $y = x^{2}$ on $[0, 1]$: $A = \\frac{1}{3}$, $\\bar{x} = \\frac{3}{4}$, $\\bar{y} = \\frac{3}{10}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the average value of $\\frac{1}{1 + x^{2}}$ on $[0, 1]$ to 3 decimal places.",
+     "answer": "0.785",
+     "hint": "The interval has length $1$, so the average is the integral.",
+     "explain": "$\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4} \\approx 0.785$.",
+     "accept": [
+      "pi/4"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "The average value of $x^{2}$ on $[0, 3]$ is:",
+     "choices": [
+      "$9$",
+      "$4.5$",
+      "$3$",
+      "$1.5$"
+     ],
+     "answer": 2,
+     "explain": "$\\frac{1}{3}\\int_{0}^{3}x^{2}\\,dx = \\frac{1}{3} \\cdot 9 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: Pappus, Cavalieri and surprising volumes",
+   "body": "Pappus's theorem. When a flat region of area $A$ is rotated about an axis that does not cut it, the volume of the solid is\n\n$$V = 2\\pi\\bar{r}\\,A$$\n\nwhere $\\bar{r}$ is the distance from the centroid to the axis. In words: area times the distance travelled by the centroid. A torus made by rotating a disc of radius $1$ whose centre is $3$ from the axis has volume $2\\pi \\cdot 3 \\cdot \\pi = 6\\pi^{2}$, with no integration at all. Why it works: the shell formula $2\\pi\\int x f(x)\\,dx$ is $2\\pi$ times $\\int x f\\,dx = \\bar{x}A$.\n\nCheck on the region under $y = x^{2}$, $0 \\le x \\le 1$, rotated about the $y$-axis: $\\bar{x} = \\frac{3}{4}$ and $A = \\frac{1}{3}$ give $V = 2\\pi \\cdot \\frac{3}{4} \\cdot \\frac{1}{3} = \\frac{\\pi}{2}$, and shells give $2\\pi\\int_{0}^{1}x^{3}\\,dx = \\frac{\\pi}{2}$.\n\nTwo cylinders. Two solid cylinders of radius $r$ whose axes cross at right angles share a common region. Slice it parallel to both axes: each slice is a square of side $2\\sqrt{r^{2} - z^{2}}$, so $V = \\int_{-r}^{r}4(r^{2} - z^{2})\\,dz = \\frac{16r^{3}}{3}$. Archimedes and Zu Chongzhi knew this without calculus, using Cavalieri-style comparisons with a sphere.\n\nThe napkin ring. Drill a cylindrical hole straight through the centre of a sphere so that the remaining ring has height $h$. Slicing at height $z$ gives a washer with outer radius squared $R^{2} - z^{2}$ and inner radius squared $R^{2} - \\frac{h^{2}}{4}$, so its area is $\\pi\\left(\\frac{h^{2}}{4} - z^{2}\\right)$, independent of $R$. The volume is $\\int_{-h/2}^{h/2}\\pi\\left(\\frac{h^{2}}{4} - z^{2}\\right)dz = \\frac{\\pi h^{3}}{6}$: a ring cut from an orange and one cut from the Earth have the same volume if they have the same height.\n\nDifficulty: setting up volumes is Core to Advanced; recognising when Pappus or Cavalieri removes the integral is what contest problems test.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Volume of a torus by Pappus, checked by shells",
+     "prompt": "Rotate the disc $(x - 3)^{2} + y^{2} \\le 1$ about the $y$-axis.",
+     "steps": [
+      "Pappus: area $\\pi$, centroid at distance $3$, so $V = 2\\pi \\cdot 3 \\cdot \\pi = 6\\pi^{2}$.",
+      "Shells: a strip at $x$ has height $2\\sqrt{1 - (x - 3)^{2}}$, so $V = 2\\pi\\int_{2}^{4}x \\cdot 2\\sqrt{1 - (x - 3)^{2}}\\,dx$.",
+      "Write $x = 3 + (x - 3)$; the part with $(x - 3)$ is odd about $x = 3$ and integrates to $0$.",
+      "What remains is $2\\pi \\cdot 3 \\cdot \\int_{2}^{4}2\\sqrt{1 - (x - 3)^{2}}\\,dx = 6\\pi \\cdot \\pi = 6\\pi^{2}$ (the last integral is the disc's area)."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Integrating $f - g$ across a crossing point instead of splitting the interval, so areas cancel.",
+  "Using $\\pi(R - r)^{2}$ instead of $\\pi(R^{2} - r^{2})$ for a washer.",
+  "Measuring radii from the $x$-axis when rotating about another line such as $y = -1$ or $x = 2$.",
+  "Using $dx$ instead of the slanted length $\\sqrt{1 + f'(x)^{2}}\\,dx$ in a surface area.",
+  "Forgetting to divide by $b - a$ when computing an average value.",
+  "In pumping problems, using one lifting distance for all the liquid instead of slicing into layers."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the area between $y = x$ and $y = x^{2}$.",
+   "solution": "They meet where $x = x^{2}$, at $x = 0$ and $x = 1$. At $x = \\frac{1}{2}$ the line gives $\\frac{1}{2}$ and the parabola $\\frac{1}{4}$, so the line is on top. Area $= \\int_{0}^{1}(x - x^{2})\\,dx = \\frac{1}{2} - \\frac{1}{3} = \\frac{1}{6}$.",
+   "steps": [
+    "Intersections: $x = 0$, $x = 1$.",
+    "Top curve: $y = x$ (test $x = \\frac{1}{2}$).",
+    "Integrate $x - x^{2}$ on $[0, 1]$.",
+    "Area $\\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the volume of the solid made by rotating the region under $y = \\sqrt{x}$, $0 \\le x \\le 4$, about the $x$-axis.",
+   "solution": "Discs of radius $\\sqrt{x}$: $V = \\pi\\int_{0}^{4}(\\sqrt{x})^{2}\\,dx = \\pi\\int_{0}^{4}x\\,dx = 8\\pi \\approx 25.1$.",
+   "steps": [
+    "Slice perpendicular to the axis: discs.",
+    "Radius $\\sqrt{x}$, area $\\pi x$.",
+    "$V = \\pi\\int_{0}^{4}x\\,dx = 8\\pi$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the average value of $\\sin x$ on $[0, \\pi]$.",
+   "solution": "$\\bar{f} = \\frac{1}{\\pi}\\int_{0}^{\\pi}\\sin x\\,dx = \\frac{1}{\\pi}\\big[-\\cos x\\big]_{0}^{\\pi} = \\frac{2}{\\pi} \\approx 0.637$. It is less than the maximum $1$ and more than half of it, which is reasonable for an arch.",
+   "steps": [
+    "Formula: $\\frac{1}{b - a}\\int_{a}^{b}f$.",
+    "$\\int_{0}^{\\pi}\\sin x\\,dx = 2$.",
+    "Average $\\frac{2}{\\pi}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area between $y = 4 - x^{2}$ and $y = x + 2$.",
+   "solution": "Intersections at $x = -2$ and $x = 1$; the parabola is on top. Area $= \\int_{-2}^{1}(2 - x - x^{2})\\,dx = \\left[2x - \\frac{x^{2}}{2} - \\frac{x^{3}}{3}\\right]_{-2}^{1} = \\frac{7}{6} + \\frac{10}{3} = \\frac{9}{2}$.",
+   "steps": [
+    "Solve $4 - x^{2} = x + 2$: $x = -2, 1$.",
+    "Top: parabola (test $x = 0$).",
+    "Integrand $2 - x - x^{2}$.",
+    "Area $\\frac{9}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the area between $x = y^{2}$ and $y = x - 2$.",
+   "solution": "Use horizontal strips. The line is $x = y + 2$, the parabola $x = y^{2}$; they meet at $y = -1$ and $y = 2$, and the line is to the right (test $y = 0$: $2 > 0$). Area $= \\int_{-1}^{2}(y + 2 - y^{2})\\,dy = \\left[\\frac{y^{2}}{2} + 2y - \\frac{y^{3}}{3}\\right]_{-1}^{2} = \\frac{10}{3} + \\frac{7}{6} = \\frac{9}{2}$.",
+   "steps": [
+    "Write both curves as $x$ in terms of $y$.",
+    "Intersections: $y^{2} = y + 2$, $y = -1, 2$.",
+    "Right minus left: $y + 2 - y^{2}$.",
+    "Area $\\frac{9}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Rotate the region between $y = x$ and $y = x^{2}$ ($0 \\le x \\le 1$) about the $x$-axis, then about the $y$-axis. Find both volumes.",
+   "solution": "About the $x$-axis, washers with $R = x$, $r = x^{2}$: $\\pi\\int_{0}^{1}(x^{2} - x^{4})\\,dx = \\frac{2\\pi}{15}$. About the $y$-axis, shells with radius $x$ and height $x - x^{2}$: $2\\pi\\int_{0}^{1}(x^{2} - x^{3})\\,dx = \\frac{\\pi}{6}$. The volumes differ, because the region is farther from the $y$-axis on average than from the $x$-axis.",
+   "steps": [
+    "$x$-axis: washers, $R = x$, $r = x^{2}$.",
+    "$V_{1} = \\pi\\left(\\frac{1}{3} - \\frac{1}{5}\\right) = \\frac{2\\pi}{15}$.",
+    "$y$-axis: shells, radius $x$, height $x - x^{2}$.",
+    "$V_{2} = 2\\pi\\left(\\frac{1}{3} - \\frac{1}{4}\\right) = \\frac{\\pi}{6}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The base of a solid is the disc $x^{2} + y^{2} \\le 1$; cross-sections perpendicular to the $x$-axis are squares. Find the volume.",
+   "solution": "The chord at position $x$ has length $2\\sqrt{1 - x^{2}}$, so the square has area $4(1 - x^{2})$. $V = \\int_{-1}^{1}4(1 - x^{2})\\,dx = 4\\left(2 - \\frac{2}{3}\\right) = \\frac{16}{3}$.",
+   "steps": [
+    "Slice perpendicular to the $x$-axis.",
+    "Side of the square: chord $2\\sqrt{1 - x^{2}}$.",
+    "Area $4(1 - x^{2})$.",
+    "$V = \\frac{16}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the arc length of $y = \\ln(\\cos x)$ from $0$ to $\\frac{\\pi}{4}$.",
+   "solution": "$f'(x) = -\\tan x$, so $\\sqrt{1 + f'^{2}} = \\sec x$ (positive on this interval). $L = \\int_{0}^{\\pi/4}\\sec x\\,dx = \\ln|\\sec x + \\tan x|\\Big|_{0}^{\\pi/4} = \\ln(\\sqrt{2} + 1) \\approx 0.881$.",
+   "steps": [
+    "Derivative $-\\tan x$.",
+    "$1 + \\tan^{2}x = \\sec^{2}x$.",
+    "$L = \\int_{0}^{\\pi/4}\\sec x\\,dx$.",
+    "$L = \\ln(1 + \\sqrt{2})$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cylindrical tank of radius $1$ m and height $2$ m is full of water (density $1000$ kg per cubic metre, $g = 9.8$). How much work does it take to pump all the water out over the top?",
+   "solution": "A layer at height $y$ with thickness $dy$ has volume $\\pi\\,dy$, weight $9800\\pi\\,dy$ newtons, and must rise $2 - y$ metres. So $W = 9800\\pi\\int_{0}^{2}(2 - y)\\,dy = 9800\\pi \\times 2 = 19{,}600\\pi \\approx 61{,}575$ joules. Sanity check: the centre of mass of the water is at height $1$, so the work equals total weight times $1$ metre lift: $9800 \\times 2\\pi \\times 1$, the same.",
+   "steps": [
+    "Slice the water into horizontal layers.",
+    "Layer weight $1000 \\times 9.8 \\times \\pi\\,dy$.",
+    "Lift distance $2 - y$.",
+    "$W = 9800\\pi\\int_{0}^{2}(2 - y)\\,dy = 19{,}600\\pi$ J."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A cylindrical hole is drilled through the centre of a sphere, leaving a ring of height $6$ cm. Find the ring's volume, and explain why the sphere's radius is not needed.",
+   "solution": "Let the sphere have radius $R$. At height $z$ (with $|z| \\le 3$) the ring's cross-section is a washer with outer radius squared $R^{2} - z^{2}$ and inner radius squared $R^{2} - 9$ (the hole's radius, fixed by where the hole meets the sphere at $z = \\pm 3$). Its area is $\\pi(9 - z^{2})$, with $R$ cancelling. So $V = \\int_{-3}^{3}\\pi(9 - z^{2})\\,dz = \\pi(54 - 18) = 36\\pi \\approx 113.1$ cubic cm, which equals $\\frac{\\pi h^{3}}{6}$ with $h = 6$.",
+   "steps": [
+    "Slice perpendicular to the hole's axis.",
+    "Outer radius squared $R^{2} - z^{2}$; inner radius squared $R^{2} - 9$.",
+    "Washer area $\\pi(9 - z^{2})$: no $R$.",
+    "$V = \\pi\\int_{-3}^{3}(9 - z^{2})\\,dz = 36\\pi$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Use Pappus's theorem to find the centroid height $\\bar{y}$ of a half-disc of radius $r$ (flat side on the $x$-axis).",
+   "solution": "Rotating the half-disc about the $x$-axis gives a sphere of volume $\\frac{4}{3}\\pi r^{3}$. Pappus says $V = 2\\pi\\bar{y}A$ with $A = \\frac{\\pi r^{2}}{2}$. So $\\frac{4}{3}\\pi r^{3} = 2\\pi\\bar{y} \\cdot \\frac{\\pi r^{2}}{2}$, giving $\\bar{y} = \\frac{4r}{3\\pi} \\approx 0.424r$. Check by the centroid formula: $\\frac{1}{A}\\int_{-r}^{r}\\frac{1}{2}(r^{2} - x^{2})\\,dx = \\frac{2}{\\pi r^{2}} \\cdot \\frac{2r^{3}}{3} = \\frac{4r}{3\\pi}$.",
+   "steps": [
+    "Rotating the half-disc gives a sphere.",
+    "Pappus: $\\frac{4}{3}\\pi r^{3} = 2\\pi\\bar{y} \\cdot \\frac{\\pi r^{2}}{2}$.",
+    "Solve: $\\bar{y} = \\frac{4r}{3\\pi}$.",
+    "Check with $\\bar{y} = \\frac{1}{A}\\int\\frac{1}{2}f^{2}\\,dx$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the total area between $y = x^{3} - x$ and the $x$-axis for $-1 \\le x \\le 1$.",
+   "a": "$x^{3} - x$ is positive on $(-1, 0)$ and negative on $(0, 1)$. Each piece has area $\\int_{0}^{1}(x - x^{3})\\,dx = \\frac{1}{4}$, so the total is $\\frac{1}{2}$.",
+   "hint": "Split at $x = 0$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use discs to derive the volume of a cone of radius $r$ and height $h$.",
+   "a": "Rotate $y = \\frac{r}{h}x$ on $[0, h]$ about the $x$-axis: $\\pi\\int_{0}^{h}\\frac{r^{2}x^{2}}{h^{2}}\\,dx = \\frac{\\pi r^{2}h}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "A spring has constant $k = 50$ N/m. How much work stretches it from its natural length by $0.2$ m? By a further $0.2$ m?",
+   "a": "$\\int_{0}^{0.2}50x\\,dx = 25 \\times 0.04 = 1$ J. Further: $\\int_{0.2}^{0.4}50x\\,dx = 25(0.16 - 0.04) = 3$ J. The second stretch costs three times as much.",
+   "hint": "$W = \\int F\\,dx$ with $F = kx$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the volume when the region under $y = \\sin x$, $0 \\le x \\le \\pi$, is rotated about the $y$-axis.",
+   "a": "Shells: $2\\pi\\int_{0}^{\\pi}x\\sin x\\,dx = 2\\pi\\big[-x\\cos x + \\sin x\\big]_{0}^{\\pi} = 2\\pi \\cdot \\pi = 2\\pi^{2} \\approx 19.74$.",
+   "hint": "Parts with $u = x$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the volume when the same region (under $\\sin x$ on $[0, \\pi]$) is rotated about the $x$-axis.",
+   "a": "Discs: $\\pi\\int_{0}^{\\pi}\\sin^{2}x\\,dx = \\pi \\cdot \\frac{\\pi}{2} = \\frac{\\pi^{2}}{2} \\approx 4.93$.",
+   "hint": "Use the half-angle identity."
+  },
+  {
+   "level": "Core",
+   "q": "Find the arc length of $y = \\frac{e^{x} + e^{-x}}{2}$ from $x = 0$ to $x = \\ln 2$.",
+   "a": "$f' = \\frac{e^{x} - e^{-x}}{2}$ and $1 + f'^{2} = \\left(\\frac{e^{x} + e^{-x}}{2}\\right)^{2}$. So $L = \\left[\\frac{e^{x} - e^{-x}}{2}\\right]_{0}^{\\ln 2} = \\frac{2 - 0.5}{2} = \\frac{3}{4}$.",
+   "hint": "$1 + f'^{2}$ is a perfect square."
+  },
+  {
+   "level": "Core",
+   "q": "A rod on $[0, 2]$ has density $1 + x$. Find its mass and centre of mass.",
+   "a": "Mass $\\int_{0}^{2}(1 + x)\\,dx = 4$. Moment $\\int_{0}^{2}x(1 + x)\\,dx = 2 + \\frac{8}{3} = \\frac{14}{3}$. Centre $\\frac{14/3}{4} = \\frac{7}{6}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the surface area when $y = x^{3}$, $0 \\le x \\le 1$, is rotated about the $x$-axis.",
+   "a": "$S = 2\\pi\\int_{0}^{1}x^{3}\\sqrt{1 + 9x^{4}}\\,dx$. With $w = 1 + 9x^{4}$, $dw = 36x^{3}dx$: $S = \\frac{2\\pi}{36}\\int_{1}^{10}\\sqrt{w}\\,dw = \\frac{\\pi}{18} \\cdot \\frac{2}{3}(10\\sqrt{10} - 1) = \\frac{\\pi}{27}(10\\sqrt{10} - 1) \\approx 3.563$.",
+   "hint": "The substitution $w = 1 + 9x^{4}$ fits exactly."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the surface area of a sphere of radius $r$ is $4\\pi r^{2}$.",
+   "a": "With $f = \\sqrt{r^{2} - x^{2}}$, $f' = -\\frac{x}{f}$, so $f\\sqrt{1 + f'^{2}} = \\sqrt{f^{2} + x^{2}} = r$. Then $S = 2\\pi\\int_{-r}^{r}r\\,dx = 4\\pi r^{2}$.",
+   "hint": "Simplify $f\\sqrt{1 + f'^{2}}$ before integrating."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the centroid of the region under $y = x^{2}$ for $0 \\le x \\le 1$.",
+   "a": "$A = \\frac{1}{3}$. $\\bar{x} = 3\\int_{0}^{1}x^{3}\\,dx = \\frac{3}{4}$. $\\bar{y} = 3\\int_{0}^{1}\\frac{x^{4}}{2}\\,dx = \\frac{3}{10}$. Centroid $\\left(\\frac{3}{4}, \\frac{3}{10}\\right)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Two solid cylinders of radius $r$ have axes along the $x$-axis and the $y$-axis. Find the volume of their common part.",
+   "a": "Slice at height $z$: the first cylinder gives $|y| \\le \\sqrt{r^{2} - z^{2}}$, the second $|x| \\le \\sqrt{r^{2} - z^{2}}$, so the slice is a square of area $4(r^{2} - z^{2})$. $V = \\int_{-r}^{r}4(r^{2} - z^{2})\\,dz = \\frac{16r^{3}}{3}$.",
+   "hint": "Horizontal slices are squares."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Using Pappus, find the volume of the solid formed by rotating the triangle with vertices $(1, 0)$, $(3, 0)$, $(1, 2)$ about the $y$-axis. Check with shells.",
+   "a": "Area $\\frac{1}{2} \\times 2 \\times 2 = 2$; centroid $x$-coordinate $\\frac{1 + 3 + 1}{3} = \\frac{5}{3}$. Pappus: $V = 2\\pi \\cdot \\frac{5}{3} \\cdot 2 = \\frac{20\\pi}{3}$. Shells: height at $x$ is $3 - x$, so $2\\pi\\int_{1}^{3}x(3 - x)\\,dx = 2\\pi\\left(12 - \\frac{26}{3}\\right) = \\frac{20\\pi}{3}$.",
+   "hint": "The centroid of a triangle is the average of its vertices."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that slicing a sphere of radius $r$ by two parallel planes a distance $h$ apart (both cutting the sphere) gives a band of surface area $2\\pi rh$, whatever the position of the planes.",
+   "a": "From the sphere computation, the band between $x = a$ and $x = a + h$ has area $2\\pi\\int_{a}^{a+h}r\\,dx = 2\\pi rh$, because the integrand $f\\sqrt{1 + f'^{2}}$ equals the constant $r$.",
+   "hint": "Reuse the fact $f\\sqrt{1 + f'^{2}} = r$."
+  }
+ ]
+}
