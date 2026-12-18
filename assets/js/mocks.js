@@ -50,6 +50,9 @@
   const filled = a => Array.isArray(a) ? a.some(x => normOut(x) !== "") : a != null && String(a).trim() !== "";
   const testHits = (p, a) => p.tests.map((t, i) => Array.isArray(a) && normOut(a[i]) !== "" && normOut(a[i]) === normOut(t.answer));
   const testTotal = p => p.tests.reduce((t, x) => t + x.points, 0);
+  // True/false items: several statements about one stem, answered T or F each.
+  const tfHits = (p, a) => p.items.map((_, i) => Array.isArray(a) && (a[i] === "T" || a[i] === "F") && a[i] === p.answer[i]);
+  const r2 = x => Math.round(x * 100) / 100;
   const normInt = v => { const t = String(v ?? "").trim(); return /^\d{1,3}$/.test(t) ? String(+t) : null; };
   // Chess answers: a first move typed as SAN ("Qh7", "qh7", "Nxf7+") or UCI ("h5h7"), read on the site's rules engine.
   const readMove = (p, a) => {
@@ -61,6 +64,7 @@
   const acceptUci = p => (p.accept || [p.answer]).map(x => { const m = window.GAChessRules && new window.GAChessRules.Game(p.fen).find(x); return m ? m.uci : null; }).filter(Boolean);
   const verdict = (p, a) => {
     if (p.type === "proof") return "self";
+    if (p.type === "tf") { if (!filled(a)) return "blank"; const k = tfHits(p, a).filter(Boolean).length; return k === p.items.length ? "correct" : k ? "partial" : "wrong"; }
     if (p.type === "output") { if (!filled(a)) return "blank"; const h = testHits(p, a); return h.every(Boolean) ? "correct" : h.some(Boolean) ? "partial" : "wrong"; }
     if (a == null || String(a).trim() === "") return "blank";
     if (p.type === "mc") return a === p.answer ? "correct" : "wrong";
@@ -73,6 +77,7 @@
   const pointsFor = (paper, p, v, mark, a) => {
     const s = paper.scoring;
     if (s.mode === "rubric") return mark ?? 0;
+    if (p.type === "tf") { const k = tfHits(p, a).filter(Boolean).length, sc = s.tf_scale; return r2((sc ? sc[k] ?? 0 : k / p.items.length) * s.correct * (p.points ?? 1)); }
     if (p.type === "output") return testHits(p, a).reduce((t, h, i) => t + (h ? p.tests[i].points : 0), 0);
     const w = p.points ?? 1;
     return v === "correct" ? s.correct * w : v === "blank" ? (s.blank || 0) * w : (s.wrong || 0) * w;
@@ -82,6 +87,7 @@
     const nums = sessionsOf(paper)[att.session].problems;
     let score = 0; const per = {};
     for (const n of nums) { const p = problem(paper, n), v = verdict(p, att.answers[n]); const pts = pointsFor(paper, p, v, att.marks && att.marks[n], att.answers[n]); per[n] = { v, pts }; score += pts; }
+    score = r2(score);
     return { score, max: maxFor(paper, nums), per, nums };
   };
   // For papers sat over several days, the contest total is the latest marked attempt of each day added up.
@@ -194,6 +200,7 @@
     const answerUI = p => {
       const a = att.answers[p.n];
       if (p.type === "mc") return '<div class="mk-mc" role="radiogroup" aria-label="Answer to problem ' + p.n + '">' + LETTERS.slice(0, p.choices.length).map(L => '<button type="button" class="mk-opt' + (a === L ? " on" : "") + '" data-n="' + p.n + '" data-l="' + L + '" aria-pressed="' + (a === L) + '">' + L + "</button>").join("") + '<span class="muted small">Tap again to leave it blank.</span></div>';
+      if (p.type === "tf") return '<div class="mk-tfs">' + p.items.map((it, i) => '<div class="mk-tf"><span class="mk-tfl">' + LETTERS[i] + '</span><div class="mk-tfs-t">' + rich(it) + '</div><div class="mk-tfb" role="radiogroup" aria-label="Statement ' + LETTERS[i] + '">' + ["T", "F"].map(v => '<button type="button" class="mk-opt mk-tfo' + (Array.isArray(a) && a[i] === v ? " on" : "") + '" data-n="' + p.n + '" data-i="' + i + '" data-v="' + v + '" aria-pressed="' + (Array.isArray(a) && a[i] === v) + '">' + (v === "T" ? "True" : "False") + "</button>").join("") + "</div></div>").join("") + '<p class="muted small">Mark each statement True or False. Tap again to leave it blank.</p></div>';
       if (p.type === "proof") return '<label class="mk-lab">' + esc(paper.scoring.notes_label || "Your working and proof notes (only you see these; mark them after the time is up)") + '<textarea class="mk-notes" rows="6" data-n="' + p.n + '">' + esc(a || "") + "</textarea></label>";
       if (p.type === "move") return '<label class="mk-lab">Your first move, for example Qh7 or Nxf7 (or tap a piece, then its square) <input class="mk-int mk-move" data-n="' + p.n + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(a || "") + '"></label><p class="muted small mk-mvnote" id="mk-mv' + p.n + '"></p>';
       if (p.type === "output") return '<div class="mk-tests"><p class="muted small">Run your program on each test and type what it prints. Each correct output earns that test\'s points.</p>' + p.tests.map((t, i) => '<div class="mk-test"><div class="mk-test-h"><b>Test ' + (i + 1) + '</b><span class="muted small">' + t.points + " points" + (t.note ? " · " + esc(t.note) : "") + '</span><button type="button" class="btn small quiet mk-copy" data-n="' + p.n + '" data-t="' + i + '">Copy input</button></div><pre class="mk-in no-tex">' + esc(t.input) + '</pre><label class="mk-lab mk-outlab">Your output <input class="mk-out" data-n="' + p.n + '" data-t="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc((Array.isArray(a) && a[i]) || "") + '"></label></div>').join("") + "</div>";
@@ -207,7 +214,12 @@
       '<div class="mk-end"><button class="btn" id="mk-finish2">Finish and mark</button> <button class="btn quiet" id="mk-quit">Abandon without a score</button></div></div></section>';
     const save = () => write(ACTIVE, att);
     const dots = () => { let k = 0; for (const n of nums) { const done = filled(att.answers[n]); if (done) k++; const d = $("#mk-dot" + n, root); if (d) d.classList.toggle("on", done); } $("#mk-count", root).textContent = k + "/" + nums.length + " answered"; };
-    root.querySelectorAll(".mk-opt").forEach(b => b.onclick = () => {
+    root.querySelectorAll(".mk-tfo").forEach(b => b.onclick = () => {
+      const n = +b.dataset.n, i = +b.dataset.i, v = b.dataset.v, arr = Array.isArray(att.answers[n]) ? att.answers[n] : [];
+      arr[i] = arr[i] === v ? null : v; att.answers[n] = arr; save();
+      root.querySelectorAll('.mk-tfo[data-n="' + n + '"][data-i="' + i + '"]').forEach(x => { const on = x.dataset.v === arr[i]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); dots();
+    });
+    root.querySelectorAll(".mk-opt:not(.mk-tfo)").forEach(b => b.onclick = () => {
       const n = +b.dataset.n, L = b.dataset.l; att.answers[n] = att.answers[n] === L ? null : L; save();
       root.querySelectorAll('.mk-opt[data-n="' + n + '"]').forEach(x => { const on = x.dataset.l === att.answers[n]; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); dots();
     });
@@ -262,6 +274,9 @@
     const correctAns = p => p.type === "mc" ? "(" + p.answer + ") " + p.choices[LETTERS.indexOf(p.answer)] : String(p.answer);
     const testTable = (p, a) => { const h = testHits(p, a); return '<div class="table-wrap"><table class="mk-ttab"><thead><tr><th>Test</th><th>Your output</th><th>Correct output</th><th>Points</th></tr></thead><tbody>' +
       p.tests.map((t, i) => '<tr class="' + (h[i] ? "ok" : "no") + '"><td>' + (i + 1) + "</td><td>" + esc((Array.isArray(a) && normOut(a[i])) || "blank") + "</td><td>" + esc(t.answer) + "</td><td>" + (h[i] ? t.points : 0) + " / " + t.points + "</td></tr>").join("") + "</tbody></table></div>"; };
+    const tfName = x => x === "T" ? "True" : x === "F" ? "False" : "blank";
+    const tfTable = (p, a, pts) => { const h = tfHits(p, a); return '<div class="table-wrap"><table class="mk-ttab"><thead><tr><th></th><th>Statement</th><th>Yours</th><th>Correct</th></tr></thead><tbody>' +
+      p.items.map((it, i) => '<tr class="' + (h[i] ? "ok" : "no") + '"><td>' + LETTERS[i] + "</td><td>" + rich(it) + "</td><td>" + tfName(Array.isArray(a) ? a[i] : null) + "</td><td>" + tfName(p.answer[i]) + "</td></tr>").join("") + '</tbody></table></div><p class="muted small">' + h.filter(Boolean).length + " of " + p.items.length + " right: " + pts + " / " + paper.scoring.correct * (p.points ?? 1) + " points.</p>"; };
     const rubricUI = p => {
       const got = (rec.marks || {})[p.n];
       return '<div class="mk-rubric"><div class="kicker">Mark yourself against the official-style scheme</div><p class="muted small">' + esc(paper.scoring.rubric_hint || "Tick each step your written proof really contains. Be strict: a claim without proof earns nothing.") + " Points are capped at " + paper.scoring.max_per_problem + ".</p>" +
@@ -279,6 +294,7 @@
         return '<article class="mk-prob mk-' + v + '"><header><span class="mk-n">' + lab(p) + "</span>" + tag + (p.topic ? '<span class="tag">' + esc(p.topic) + "</span>" : "") + "</header>" + statement(p) +
           (p.type === "proof" ? (a ? '<div class="mk-yours"><div class="kicker">Your notes</div><pre class="mk-pre">' + esc(a) + "</pre></div>" : "") + solution(p, false) + rubricUI(p)
             : p.type === "output" ? testTable(p, a) + solution(p, v !== "correct")
+            : p.type === "tf" ? tfTable(p, a, sc.per[n].pts) + solution(p, v !== "correct")
             : '<p class="mk-cmp"><span><b>Your answer:</b> ' + esc(yourAns(p, a)) + "</span><span><b>Correct answer:</b> " + esc(correctAns(p)) + "</span></p>" + solution(p, v !== "correct")) + "</article>";
       }).join("") +
       '<div class="mk-end"><a class="btn" href="#/mocks/' + esc(paper.id) + '" id="mk-back">Back to this mock</a> <a class="btn quiet" href="#/mocks">All mocks</a></div></div></section>';
