@@ -1,0 +1,388 @@
+{
+ "unit": "BKD16",
+ "title": "The kidney: nephron, filtration, reabsorption, clearance and water balance",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Trace a drop of plasma through the nephron",
+  "Calculate net filtration pressure and GFR",
+  "Use the glucose titration curve and Tm",
+  "Compute clearance C = UV/P and filtration fraction",
+  "Explain how the loop of Henle and ADH concentrate urine",
+  "Predict the effect of aldosterone, RAAS and ANP"
+ ],
+ "sections": [
+  {
+   "heading": "1. What the kidneys do",
+   "body": "Two fist-sized kidneys receive about **20% of the cardiac output** (about 1.1 L of blood per minute). They:\n\n- remove waste (urea, creatinine, uric acid, drugs),\n- control the volume and salt content of body fluids, and so blood pressure,\n- keep blood pH near 7.4 by excreting H⁺ and making HCO₃⁻,\n- make hormones: **erythropoietin** (red cell production), **renin**, and active vitamin D.\n\nThe working unit is the **nephron** (about a million per kidney):\n\n1. **Glomerulus** inside **Bowman's capsule**: a ball of capillaries that filters plasma.\n2. **Proximal convoluted tubule (PCT)**: reabsorbs most of the filtrate.\n3. **Loop of Henle**: descending and ascending limbs that build a salt gradient in the medulla.\n4. **Distal convoluted tubule (DCT)**: fine-tunes salt, K⁺ and H⁺.\n5. **Collecting duct**: final water reabsorption under ADH control.\n\nBlood flows afferent arteriole → glomerulus → **efferent** arteriole → peritubular capillaries and vasa recta. Having two arterioles in series lets the kidney adjust the filtration pressure precisely."
+  },
+  {
+   "heading": "2. Glomerular filtration",
+   "body": "The filtration barrier (fenestrated endothelium, basement membrane, podocytes) lets water and small solutes through but holds back cells and most proteins.\n\nFiltration is driven by **Starling forces**:\n\n$$\\text{NFP} = P_{GC} - P_{BS} - \\pi_{GC}$$\n\n- $P_{GC}$: hydrostatic pressure in the glomerular capillary, about 55 mmHg (pushes fluid out);\n- $P_{BS}$: pressure in Bowman's space, about 15 mmHg (pushes back);\n- $\\pi_{GC}$: oncotic pressure of plasma proteins, about 30 mmHg (pulls water back).\n\nHere NFP $= 55 - 15 - 30 = 10$ mmHg. The **glomerular filtration rate** is\n\n$$\\text{GFR} = K_f \\times \\text{NFP},$$\n\nabout **125 mL/min**, or 180 L per day. Since we make only about 1.5 L of urine a day, over 99% of the filtrate is reabsorbed.\n\n**Control.** Constricting the **efferent** arteriole raises $P_{GC}$ and GFR; constricting the **afferent** arteriole lowers both. Autoregulation keeps GFR steady between mean arterial pressures of about 80 and 180 mmHg.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In a patient, P_GC = 50 mmHg, P_BS = 18 mmHg and π_GC = 28 mmHg. What is the net filtration pressure in mmHg?",
+     "answer": 4,
+     "tol": 0,
+     "hint": "Subtract both opposing pressures.",
+     "explain": "50 − 18 − 28 = 4 mmHg, much lower than normal, so GFR falls (for example with a blocked ureter raising P_BS)."
+    }
+   ]
+  },
+  {
+   "heading": "3. Reabsorption, secretion and Tm",
+   "body": "**The PCT** reabsorbs about 65% of the filtered water and Na⁺, and normally **all** the glucose and amino acids. Na⁺ is pumped out of the cell by the basolateral Na⁺/K⁺-ATPase; this keeps Na⁺ low inside the cell so that Na⁺ flows in from the lumen, dragging glucose with it through **SGLT** co-transporters (secondary active transport). Water follows by osmosis.\n\n**Secretion** moves substances from blood into the tubule: H⁺, K⁺, many drugs (penicillin) and PAH.\n\n**Transport maximum.** Carriers can be saturated. For glucose:\n\n- filtered load = GFR × plasma concentration;\n- reabsorbed = the smaller of the filtered load and **Tm** (about 375 mg/min);\n- excreted = whatever exceeds Tm.\n\nWith GFR = 125 mL/min the ideal threshold is $375/1.25 = 300$ mg/dL. In real kidneys glucose starts to appear at about 180–200 mg/dL because nephrons differ (the curve is rounded: **splay**).\n\nSGLT2 inhibitor drugs (gliflozins) deliberately block this reabsorption to lower blood glucose in diabetes.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "How the kidney handles glucose. Filtered load = GFR × plasma glucose. The proximal tubule reabsorbs glucose with carriers that saturate at the transport maximum Tm. Below the threshold all filtered glucose is reabsorbed and none appears in urine; above it the excess spills into the urine (glucosuria), as in uncontrolled diabetes.",
+     "params": [
+      {
+       "id": "Pg",
+       "label": "plasma glucose",
+       "min": 0,
+       "max": 800,
+       "value": 100,
+       "step": 10,
+       "unit": "mg/dL"
+      },
+      {
+       "id": "G",
+       "label": "GFR",
+       "min": 30,
+       "max": 180,
+       "value": 125,
+       "step": 5,
+       "unit": "mL/min"
+      },
+      {
+       "id": "Tm",
+       "label": "transport maximum Tm",
+       "min": 100,
+       "max": 500,
+       "value": 375,
+       "step": 5,
+       "unit": "mg/min"
+      }
+     ],
+     "defs": [
+      [
+       "fl",
+       "G*Pg/100"
+      ],
+      [
+       "re",
+       "min(fl,Tm)"
+      ],
+      [
+       "ex",
+       "max(fl-Tm,0)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Glucose titration curve",
+       "xmin": 0,
+       "xmax": 800,
+       "ymin": 0,
+       "ymax": 1000,
+       "xlabel": "plasma glucose (mg/dL)",
+       "ylabel": "mg/min",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "G*x/100",
+         "label": "filtered"
+        },
+        {
+         "kind": "function",
+         "y": "min(G*x/100,Tm)",
+         "label": "reabsorbed"
+        },
+        {
+         "kind": "function",
+         "y": "max(G*x/100-Tm,0)",
+         "label": "excreted"
+        },
+        {
+         "kind": "marker",
+         "x": "Pg",
+         "y": "ex",
+         "label": "your excretion"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "filtered load",
+       "expr": "fl",
+       "unit": "mg/min",
+       "digits": 0
+      },
+      {
+       "label": "reabsorbed",
+       "expr": "re",
+       "unit": "mg/min",
+       "digits": 0
+      },
+      {
+       "label": "excreted in urine",
+       "expr": "ex",
+       "unit": "mg/min",
+       "digits": 0
+      },
+      {
+       "label": "threshold plasma glucose 100·Tm/GFR",
+       "expr": "100*Tm/G",
+       "unit": "mg/dL",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "GFR is 125 mL/min, Tm for glucose is 375 mg/min and plasma glucose is 400 mg/dL. How much glucose is excreted, in mg/min?",
+     "answer": 125,
+     "tol": 0.5,
+     "hint": "Filtered load = 1.25 dL/min × 400 mg/dL.",
+     "explain": "Filtered 500 mg/min, reabsorbed 375, excreted 125 mg/min."
+    }
+   ]
+  },
+  {
+   "heading": "4. Clearance",
+   "body": "The **clearance** of a substance is the volume of plasma completely cleared of it per minute:\n\n$$C = \\frac{U \\times V}{P},$$\n\nwhere $U$ is its urine concentration, $V$ the urine flow rate and $P$ its plasma concentration.\n\n- **Inulin** is filtered but neither reabsorbed nor secreted, so its clearance **equals GFR**. In practice doctors use **creatinine**, made steadily by muscle, to estimate GFR (eGFR).\n- **PAH** is filtered and almost completely secreted, so its clearance estimates the **renal plasma flow** (about 625 mL/min).\n- **Filtration fraction** = GFR/RPF ≈ 125/625 = 0.2.\n- If a substance's clearance is **less** than GFR, it is net reabsorbed (glucose: clearance 0). If **more**, it is net secreted.\n\nThe same idea sets drug doses. For a drug removed by the kidneys, the concentration falls as $C = C_0 e^{-(CL/V_d)t}$ and the half-life is $t_{1/2} = 0.693\\,V_d/CL$. In kidney failure CL falls, the half-life grows and doses must be cut.\n\n**Worked example.** Urine inulin 100 mg/mL, urine flow 1.5 mL/min, plasma inulin 1.2 mg/mL: GFR $= 100 \\times 1.5/1.2 = 125$ mL/min.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Clearance in action. A drug is given as one dose into the blood and is removed only by the kidneys. Clearance CL is the volume of plasma cleared of drug per hour; Vd is the volume the drug spreads into. The concentration falls exponentially with rate CL/Vd, so the half-life is 0.693·Vd/CL. Lower the clearance (kidney failure) and watch the drug linger.",
+     "params": [
+      {
+       "id": "Dose",
+       "label": "dose",
+       "min": 100,
+       "max": 1000,
+       "value": 420,
+       "step": 10,
+       "unit": "mg"
+      },
+      {
+       "id": "V",
+       "label": "volume of distribution Vd",
+       "min": 5,
+       "max": 100,
+       "value": 42,
+       "step": 1,
+       "unit": "L"
+      },
+      {
+       "id": "CL",
+       "label": "renal clearance CL",
+       "min": 0.5,
+       "max": 12,
+       "value": 6,
+       "step": 0.5,
+       "unit": "L/h"
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "C",
+        "init": "Dose/V"
+       }
+      ],
+      "rate": {
+       "C": "-CL*C/V"
+      },
+      "dt": 0.01
+     },
+     "time": {
+      "max": 48,
+      "speed": 4,
+      "unit": "h"
+     },
+     "plots": [
+      {
+       "title": "Plasma concentration after one dose",
+       "xmin": 0,
+       "xmax": 48,
+       "ymin": 0,
+       "ymax": 25,
+       "xlabel": "t (h)",
+       "ylabel": "C (mg/L)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "C",
+         "label": "simulated"
+        },
+        {
+         "kind": "function",
+         "y": "Dose/V*exp(-CL*x/V)",
+         "dash": true,
+         "label": "C₀e^(−CL·t/Vd)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "concentration now",
+       "expr": "C",
+       "unit": "mg/L",
+       "digits": 2
+      },
+      {
+       "label": "starting concentration Dose/Vd",
+       "expr": "Dose/V",
+       "unit": "mg/L",
+       "digits": 2
+      },
+      {
+       "label": "half-life 0.693·Vd/CL",
+       "expr": "0.693*V/CL",
+       "unit": "h",
+       "digits": 2
+      },
+      {
+       "label": "excretion rate CL × C",
+       "expr": "CL*C",
+       "unit": "mg/h",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Urine creatinine is 140 mg/dL, plasma creatinine 1.0 mg/dL and urine flow 1.0 mL/min. Estimate the GFR in mL/min.",
+     "answer": 140,
+     "tol": 0.5,
+     "hint": "C = UV/P; the dL units cancel.",
+     "explain": "140 × 1.0/1.0 = 140 mL/min."
+    },
+    {
+     "type": "check",
+     "q": "A drug has Vd = 42 L and renal clearance 6 L/h. What is its half-life in hours?",
+     "answer": 4.85,
+     "tol": 0.03,
+     "hint": "t½ = 0.693 Vd/CL.",
+     "explain": "0.693 × 42/6 ≈ 4.85 h. Check it in the simulation."
+    }
+   ]
+  },
+  {
+   "heading": "5. Concentrating urine: the loop of Henle and ADH",
+   "body": "Mammals can make urine **more concentrated than blood** (up to about 1200 mOsm/L, against 300 in plasma). The loop of Henle does it by the **countercurrent multiplier**:\n\n- The **thick ascending limb** pumps Na⁺, K⁺ and Cl⁻ out into the medulla (NKCC2 transporter) but is **impermeable to water**. This makes the medulla salty and the tubular fluid dilute.\n- The **descending limb** is permeable to water but not salt, so water leaves into the salty medulla and the fluid inside becomes concentrated.\n- Because the two limbs run side by side with flow in opposite directions, a small difference at each level is multiplied into a large gradient from cortex (300) to the tip of the medulla (1200 mOsm/L). Urea recycling adds to it.\n- The **vasa recta** also run in a hairpin, so blood leaves without washing the gradient away.\n\nThe **collecting duct** then passes through this salty medulla. Its water permeability is controlled by **ADH** (vasopressin) from the posterior pituitary:\n\n- dehydrated → plasma osmolality rises → osmoreceptors in the hypothalamus → more ADH → aquaporin-2 channels inserted → water reabsorbed → small volume of concentrated urine;\n- over-hydrated → less ADH → dilute urine.\n\nAnimals from deserts (such as the kangaroo rat) have very long loops of Henle and can make urine of over 5000 mOsm/L.\n\nLoop diuretics (furosemide) block NKCC2, destroy the gradient and cause a large urine flow.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which part of the nephron is impermeable to water but pumps out salt?",
+     "choices": [
+      "the thick ascending limb of the loop of Henle",
+      "the descending limb of the loop of Henle",
+      "the proximal convoluted tubule",
+      "the collecting duct with high ADH"
+     ],
+     "answer": 0,
+     "explain": "This separation of salt and water transport is what builds the medullary gradient."
+    }
+   ]
+  },
+  {
+   "heading": "6. Hormones for salt and blood pressure",
+   "body": "- **Renin–angiotensin–aldosterone system (RAAS).** Low blood pressure or low Na⁺ at the macula densa → kidney releases **renin** → angiotensinogen → angiotensin I → (ACE, mainly in the lungs) → **angiotensin II**. Angiotensin II constricts arterioles, stimulates thirst and ADH, and makes the adrenal cortex release **aldosterone**.\n- **Aldosterone** acts on the DCT and collecting duct: more Na⁺ reabsorbed (water follows), more K⁺ secreted. Blood volume and pressure rise.\n- **ANP** (atrial natriuretic peptide) is released when the atria are stretched by high blood volume; it does the opposite, increasing Na⁺ and water excretion.\n- **ADH** controls water alone (section 5).\n\nACE inhibitor drugs lower blood pressure by blocking the conversion of angiotensin I to angiotensin II."
+  },
+  {
+   "heading": "7. Problem-solving checklist",
+   "body": "1. **Filtration:** NFP = P_GC − P_BS − π_GC; GFR = Kf × NFP.\n2. **Filtered load** = GFR × plasma concentration; compare with Tm.\n3. **Clearance** = UV/P; compare with GFR to decide net reabsorption or secretion.\n4. **Units:** mg/dL × mL/min needs ÷100 to give mg/min.\n5. **Water problems:** think osmolality → ADH → aquaporins.\n6. **Salt and pressure problems:** think RAAS and aldosterone (up) against ANP (down)."
+  }
+ ],
+ "traps": [
+  "Mixing up afferent and efferent arterioles when predicting GFR changes.",
+  "Forgetting the ÷100 when multiplying mg/dL by mL/min.",
+  "Thinking ADH changes salt reabsorption; it controls water channels.",
+  "Saying glucose is secreted in diabetes; it is filtered and not fully reabsorbed.",
+  "Using clearance of a secreted substance (PAH) as GFR."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Put in order the path of filtrate: collecting duct, PCT, Bowman's capsule, DCT, loop of Henle.",
+   "solution": "Bowman's capsule → PCT → loop of Henle → DCT → collecting duct.",
+   "steps": [
+    "Plasma is filtered into Bowman's capsule.",
+    "Most reabsorption happens in the PCT.",
+    "The loop builds the medullary gradient.",
+    "The DCT fine-tunes salts; the collecting duct sets the final water content."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In the glucose simulation, set GFR to 90 mL/min with Tm 375 mg/min. What is the new threshold, and why might a person with reduced GFR show less glucosuria?",
+   "solution": "About 417 mg/dL; less glucose is filtered at each plasma level, so Tm is reached later.",
+   "steps": [
+    "Threshold = 100 × Tm/GFR = 37 500/90 ≈ 417 mg/dL.",
+    "Filtered load is proportional to GFR.",
+    "With a smaller filtered load, carriers saturate only at higher plasma glucose."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "RPF is 650 mL/min and GFR 130 mL/min. What is the filtration fraction, and what happens to it if the efferent arteriole constricts?",
+   "solution": "0.2; it rises.",
+   "steps": [
+    "FF = 130/650 = 0.2.",
+    "Efferent constriction raises glomerular pressure, so GFR rises.",
+    "Renal plasma flow falls a little, so the fraction filtered rises."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A patient's clearance of substance X is 300 mL/min while GFR is 120 mL/min. What does this tell you?",
+   "solution": "X is secreted by the tubules in addition to being filtered.",
+   "steps": [
+    "Filtration alone could clear at most GFR = 120 mL/min of plasma (if none were reabsorbed).",
+    "A clearance of 300 mL/min means extra X is added to the urine by secretion.",
+    "The maximum possible clearance is the renal plasma flow (about 625 mL/min), reached by PAH."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Name the hormone that inserts aquaporins into the collecting duct.",
+   "a": "ADH (antidiuretic hormone, vasopressin)",
+   "hint": "Made in the hypothalamus, released from the posterior pituitary."
+  },
+  {
+   "level": "Foundation",
+   "q": "About what fraction of the cardiac output goes to the kidneys?",
+   "a": "About 20%",
+   "hint": "One fifth."
+  },
+  {
+   "level": "Core",
+   "q": "Plasma inulin 2 mg/mL, urine inulin 160 mg/mL, urine flow 1.5 mL/min. Find GFR.",
+   "a": "120 mL/min",
+   "hint": "UV/P."
+  },
+  {
+   "level": "Core",
+   "q": "What happens to K⁺ in the blood when aldosterone is high?",
+   "a": "It falls, because aldosterone increases K⁺ secretion into the urine.",
+   "hint": "Na⁺ in, K⁺ out."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why do loop diuretics cause a larger urine flow than drugs acting on the collecting duct?",
+   "a": "They block NKCC2 in the thick ascending limb, which both stops a large amount of salt reabsorption and destroys the medullary gradient needed to concentrate urine.",
+   "hint": "Think of the countercurrent multiplier."
+  }
+ ]
+}
