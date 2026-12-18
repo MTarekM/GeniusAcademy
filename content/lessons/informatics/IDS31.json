@@ -1,0 +1,611 @@
+{
+ "unit": "IDS31",
+ "title": "Union–find and minimum spanning trees: Kruskal, Prim and their proofs",
+ "estimatedMinutes": 85,
+ "goals": [
+  "Write a correct and fast union–find",
+  "Answer connectivity queries online as edges are added",
+  "Run Kruskal's and Prim's algorithms by hand and in code",
+  "Prove both with the cut property",
+  "Recognise MST problems in disguise"
+ ],
+ "sections": [
+  {
+   "heading": "1. Union–find (disjoint sets)",
+   "body": "We often need to keep track of groups that merge: friends of friends, connected pieces of a network, pixels of the same colour. **Union–find** supports two operations:\n\n- **find(x):** which group is $x$ in? (returns a representative, the **root**)\n- **union(a, b):** merge the groups of $a$ and $b$.\n\nStore each group as a tree: `parent[x]` points towards the root, and a root points to itself.\n\nTwo tricks make it fast:\n1. **Union by size:** hang the smaller tree under the larger root. A tree of depth $d$ then has at least $2^d$ elements, so depth stays at most $\\log_2 n$.\n2. **Path compression:** after a find, point every visited node straight at the root.\n\nTogether, a sequence of $m$ operations costs $O(m\\,\\alpha(n))$, where $\\alpha$ is the inverse Ackermann function, at most 4 for any $n$ you will ever meet. In practice: constant time.\n\n```python\nparent = list(range(n)); size = [1] * n\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]   # path halving, no recursion\n        x = parent[x]\n    return x\n```\n\nThe loop version avoids recursion-depth limits in Python and C++.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Union–find with union by size and path compression on 6 elements, 0 to 5. Watch the parent array: trees stay shallow, and finds flatten them further.",
+     "code": [
+      "def find(x):",
+      "  if parent[x] != x: parent[x] = find(parent[x])",
+      "  return parent[x]",
+      "def union(a, b):",
+      "  a, b = find(a), find(b)",
+      "  if a == b: return False",
+      "  if size[a] < size[b]: a, b = b, a",
+      "  parent[b] = a; size[a] += size[b]",
+      "  return True"
+     ],
+     "steps": [
+      {
+       "line": 3,
+       "vars": {
+        "parent": "[0,1,2,3,4,5]",
+        "call": "union(0,1)"
+       },
+       "note": "Every element starts as its own root, size 1."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "parent": "[0,0,2,3,4,5]",
+        "size[0]": 2
+       },
+       "note": "Equal sizes: 1 goes under 0."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "parent": "[0,0,2,2,4,5]",
+        "call": "union(2,3)",
+        "size[2]": 2
+       },
+       "note": "3 goes under 2."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "call": "union(1,3)",
+        "a": 0,
+        "b": 2
+       },
+       "note": "find(1) = 0 and find(3) = 2: different roots."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "parent": "[0,0,0,2,4,5]",
+        "size[0]": 4
+       },
+       "note": "Equal sizes again, so root 2 goes under root 0."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "call": "find(3)",
+        "path": "3 → 2 → 0"
+       },
+       "note": "The recursion reaches the root 0."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "parent": "[0,0,0,0,4,5]"
+       },
+       "out": "0",
+       "note": "Path compression: 3 now points straight at 0."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "parent": "[0,0,0,0,4,4]",
+        "call": "union(4,5)",
+        "size[4]": 2
+       },
+       "note": "5 goes under 4."
+      },
+      {
+       "line": 6,
+       "vars": {
+        "call": "union(5,0)",
+        "a": 0,
+        "b": 4
+       },
+       "note": "Root 4 has size 2, root 0 has size 4: swap so the smaller tree goes under the larger."
+      },
+      {
+       "line": 7,
+       "vars": {
+        "parent": "[0,0,0,0,0,4]",
+        "size[0]": 6
+       },
+       "note": "All six in one set; the deepest element, 5, is only two steps from the root."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "call": "find(5)",
+        "parent": "[0,0,0,0,0,0]"
+       },
+       "out": "0",
+       "note": "After compression every element points at the root."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Minimum spanning trees",
+   "body": "A **spanning tree** of a connected graph uses $n - 1$ edges to connect all $n$ vertices with no cycle. A **minimum spanning tree (MST)** has the smallest total weight: the cheapest way to connect towns by roads, computers by cables.\n\n**Kruskal's algorithm:**\n1. Sort the edges by weight.\n2. Go through them in order. Keep an edge if its ends are in **different** components (check with find), and union them; otherwise skip it.\n3. Stop after $n - 1$ edges.\n\nTime: $O(m \\log m)$ for sorting; the union–find part is nearly linear.\n\nIn the simulation: C–F (1), A–D (2), B–E (3), A–B (4) are kept; B–D (5) is skipped because B and D are already joined through A; B–C (6) is kept and finishes the tree. Total weight $1 + 2 + 3 + 4 + 6 = 16$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Kruskal's algorithm on a small road network. The edges are tried from lightest to heaviest. Green edges join two different components and are kept; red edges would close a cycle and are skipped. Move the step slider.",
+     "params": [
+      {
+       "id": "k",
+       "label": "step (edges tried)",
+       "min": 0,
+       "max": 9,
+       "value": 0,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "W",
+       "(k>=1?1:0)+(k>=2?2:0)+(k>=3?3:0)+(k>=4?4:0)+(k>=6?6:0)"
+      ],
+      [
+       "NE",
+       "(k>=1?1:0)+(k>=2?1:0)+(k>=3?1:0)+(k>=4?1:0)+(k>=6?1:0)"
+      ],
+      [
+       "A",
+       "0"
+      ],
+      [
+       "B",
+       "0"
+      ],
+      [
+       "C",
+       "0"
+      ],
+      [
+       "D",
+       "0"
+      ],
+      [
+       "E",
+       "0"
+      ],
+      [
+       "F",
+       "0"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 9,
+      "ymin": 0,
+      "ymax": 6.3,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "4",
+        "x2": "8",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "4",
+        "x2": "2",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "5",
+        "y2": "2",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "4",
+        "x2": "4",
+        "y2": "5",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "2",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "7",
+        "y2": "4",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "4",
+        "x2": "5",
+        "y2": "2",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "1",
+        "x2": "5",
+        "y2": "2",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "2",
+        "x2": "8",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "4",
+        "x2": "8",
+        "y2": "1",
+        "color": 2,
+        "show": "k>=1"
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "4",
+        "x2": "2",
+        "y2": "1",
+        "color": 2,
+        "show": "k>=2"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "5",
+        "y2": "2",
+        "color": 2,
+        "show": "k>=3"
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "4",
+        "x2": "4",
+        "y2": "5",
+        "color": 2,
+        "show": "k>=4"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "2",
+        "y2": "1",
+        "color": 3,
+        "show": "k>=5"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "5",
+        "x2": "7",
+        "y2": "4",
+        "color": 2,
+        "show": "k>=6"
+       },
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "4",
+        "x2": "5",
+        "y2": "2",
+        "color": 3,
+        "show": "k>=7"
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "1",
+        "x2": "5",
+        "y2": "2",
+        "color": 3,
+        "show": "k>=8"
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "2",
+        "x2": "8",
+        "y2": "1",
+        "color": 3,
+        "show": "k>=9"
+       },
+       {
+        "shape": "text",
+        "x": "7.75",
+        "y": "2.75",
+        "text": "1"
+       },
+       {
+        "shape": "text",
+        "x": "1.75",
+        "y": "2.75",
+        "text": "2"
+       },
+       {
+        "shape": "text",
+        "x": "4.75",
+        "y": "3.75",
+        "text": "3"
+       },
+       {
+        "shape": "text",
+        "x": "2.75",
+        "y": "4.75",
+        "text": "4"
+       },
+       {
+        "shape": "text",
+        "x": "3.25",
+        "y": "3.25",
+        "text": "5"
+       },
+       {
+        "shape": "text",
+        "x": "5.75",
+        "y": "4.75",
+        "text": "6"
+       },
+       {
+        "shape": "text",
+        "x": "6.25",
+        "y": "3.25",
+        "text": "7"
+       },
+       {
+        "shape": "text",
+        "x": "3.75",
+        "y": "1.75",
+        "text": "8"
+       },
+       {
+        "shape": "text",
+        "x": "6.75",
+        "y": "1.75",
+        "text": "9"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "4",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "3.25",
+        "text": "A"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "5",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "4.25",
+        "text": "B"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "4",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "3.25",
+        "text": "C"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "1",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "0.25",
+        "text": "D"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "2",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "1.25",
+        "text": "E"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "1",
+        "r": "0.35",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "0.25",
+        "text": "F"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "5.8",
+        "text": "step {k:0}: tree weight {W:0}"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "edges in the tree",
+       "expr": "NE",
+       "digits": 0
+      },
+      {
+       "label": "total weight",
+       "expr": "W",
+       "digits": 0
+      },
+      {
+       "label": "last edge tried",
+       "expr": "k",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In the simulation's graph, how many edges does Kruskal's algorithm examine before the tree is complete?",
+     "answer": 6,
+     "tol": 0,
+     "hint": "Count until the fifth kept edge.",
+     "explain": "Edges 1 to 6 are examined; the sixth (B–C) is the fifth kept edge, completing the tree on 6 vertices."
+    }
+   ]
+  },
+  {
+   "heading": "3. Why greedy is right: the cut property",
+   "body": "**Cut property.** Split the vertices into two non-empty sets $S$ and $V \\setminus S$. The lightest edge crossing between them belongs to some MST (to every MST if weights are distinct).\n\n**Proof (exchange argument).** Let $e$ be the lightest crossing edge and $T$ an MST without $e$. Adding $e$ to $T$ makes a cycle. The cycle crosses the cut once along $e$, so it must cross back along some other edge $f$. Removing $f$ gives another spanning tree $T' = T + e - f$ with weight $w(T) + w(e) - w(f) \\le w(T)$. So $T'$ is also an MST, and it contains $e$.\n\n**Kruskal is correct:** when it keeps edge $e = (u, v)$, take $S$ = the component of $u$. No lighter edge crosses this cut (lighter edges were all processed and none of them joined $S$ to the rest), so $e$ is the lightest crossing edge.\n\n**Cycle property.** The heaviest edge on any cycle is in no MST (if weights are distinct). That is why Kruskal may safely skip B–D: it is the heaviest edge on the cycle A–B–D."
+  },
+  {
+   "heading": "4. Prim's algorithm",
+   "body": "**Prim** grows one tree from a start vertex. Repeatedly add the lightest edge leaving the tree (the cut property with $S$ = the tree so far).\n\n- With a binary heap: $O(m \\log n)$, like Dijkstra but the key is the edge weight, not the distance.\n- With an adjacency matrix and no heap: $O(n^2)$, best for **dense** graphs (for example all pairs of points in the plane, $m \\approx n^2/2$).\n\nOn the simulation's graph starting from A: A–D (2), A–B (4), B–E (3), B–C (6), C–F (1). Same tree, same weight 16, different order.\n\n**Which to use?** Kruskal for an edge list, especially when you need components along the way. Prim with an $O(n^2)$ loop for complete graphs given by coordinates."
+  },
+  {
+   "heading": "5. Contest patterns",
+   "body": "- **Minimax path (bottleneck).** The path between two vertices that minimises the **largest** edge weight runs along the MST. Queries \"can I go from $u$ to $v$ using only edges of weight at most $w$?\" become union–find with edges added in sorted order.\n- **Offline queries.** Sort queries by their limit $w$, add edges up to $w$ with union, answer each query with find. This turns many hard online problems into one sweep.\n- **Clustering.** To split points into $k$ groups with the largest possible minimum distance between groups, run Kruskal and stop when $k$ components remain.\n- **Second-best MST.** Try adding each non-tree edge and removing the heaviest edge on the tree path it closes (use binary lifting from the LCA lesson).\n- **Union–find with extra data.** Keep a size, a minimum, or a parity bit per root (for example to check whether a graph stays bipartite as edges arrive).\n- **Counting components** as edges are added: start at $n$ and subtract 1 for every successful union."
+  },
+  {
+   "heading": "6. Implementation checklist",
+   "body": "1. Use **0-based** or **1-based** labels consistently; size the arrays for the largest label.\n2. Use the **iterative** find in Python, or raise the recursion limit carefully.\n3. Sort edges as tuples `(w, u, v)` so the weight comes first.\n4. Check that the graph is **connected**: if fewer than $n - 1$ edges were kept, there is no spanning tree, only a spanning forest.\n5. Totals can overflow 32-bit integers: use 64-bit in C++ and Java.\n6. Test on a tiny graph where you can see the answer, such as the one in the simulation."
+  }
+ ],
+ "traps": [
+  "Union without find: linking a non-root makes a broken tree.",
+  "Forgetting to stop or to check connectivity, and printing a forest's weight as an MST.",
+  "Using Prim's start vertex as if it changes the MST weight; it never does.",
+  "Recursion depth errors from recursive find on large inputs.",
+  "Assuming the MST is unique when equal weights exist."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Start with 5 separate elements. After union(1,2), union(3,4), union(2,3), how many groups remain?",
+   "solution": "2 groups: {1,2,3,4} and {5}.",
+   "steps": [
+    "Each successful union reduces the number of groups by 1.",
+    "5 − 3 = 2.",
+    "All three unions join different groups, so all succeed."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Run Prim from F on the simulation's graph. In what order are vertices added?",
+   "solution": "F, C, B, E, A, D.",
+   "steps": [
+    "From F: lightest leaving edge C–F (1): add C.",
+    "From {F, C}: B–C (6), C–E (7), E–F (9): add B by 6.",
+    "From {F, C, B}: B–E (3): add E.",
+    "Then A–B (4): add A. Then A–D (2): add D. Total 1 + 6 + 3 + 4 + 2 = 16."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Why does Kruskal reject C–E (7)?",
+   "solution": "C and E are already connected through C–B–E.",
+   "steps": [
+    "Before edge 7, the kept edges include B–E (3) and B–C (6).",
+    "So C and E are in the same component: find(C) = find(E).",
+    "Adding C–E would close the cycle C–B–E–C, and it is the heaviest edge on that cycle."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that a graph with distinct edge weights has exactly one MST.",
+   "solution": "Suppose two MSTs T₁ ≠ T₂ and take the lightest edge e in exactly one of them; this leads to a contradiction.",
+   "steps": [
+    "Say e is in T₁ but not T₂, and e is the lightest edge in the symmetric difference.",
+    "Add e to T₂: this makes a cycle, which contains an edge f not in T₁ (else T₁ would contain the cycle).",
+    "f is in the symmetric difference and f ≠ e, so w(f) > w(e) by the choice of e and distinct weights.",
+    "T₂ + e − f is a spanning tree lighter than T₂: contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many edges does a spanning tree on 50 vertices have?",
+   "a": "49",
+   "hint": "n − 1."
+  },
+  {
+   "level": "Foundation",
+   "q": "What does union by size guarantee about the depth of every tree?",
+   "a": "At most log₂ n",
+   "hint": "Depth grows only when a tree at least doubles."
+  },
+  {
+   "level": "Core",
+   "q": "A graph has 10⁵ vertices and 2 × 10⁵ edges. Which MST algorithm and what complexity?",
+   "a": "Kruskal with union–find: O(m log m) for sorting, about 4 × 10⁶ operations.",
+   "hint": "Sparse graph."
+  },
+  {
+   "level": "Core",
+   "q": "How can union–find detect that adding edge (u, v) to an undirected graph creates a cycle?",
+   "a": "If find(u) == find(v) before the union, the edge closes a cycle.",
+   "hint": "Same component."
+  },
+  {
+   "level": "Advanced",
+   "q": "Queries ask whether u and v are connected using only edges of weight ≤ w. How do you answer 10⁵ of them fast?",
+   "a": "Offline: sort edges and queries by weight, sweep, union edges with weight ≤ current w, answer each query with find.",
+   "hint": "Sort both lists."
+  }
+ ]
+}
