@@ -1,0 +1,411 @@
+{
+ "unit": "MCA12",
+ "title": "Integration II",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Use $\\int u\\,dv = uv - \\int v\\,du$ and explain why it follows from the product rule",
+  "Choose $u$ with the LIATE guide and recognise when to use parts with $dv = dx$",
+  "Evaluate integrals like $\\int x^{2}e^{x}\\,dx$ and $\\int e^{x}\\sin x\\,dx$",
+  "Derive and use $\\int_{0}^{\\pi/2}\\sin^{n}x\\,dx = \\frac{n-1}{n}\\int_{0}^{\\pi/2}\\sin^{n-2}x\\,dx$",
+  "Integrate $\\sin^{m}x\\cos^{n}x$ for odd and even powers",
+  "Integrate $\\tan^{2}x$, $\\sec x$, $\\sec^{3}x$ and $\\sec^{4}x$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the antiderivative table and the substitution rule from Integration I (MCA11), the fundamental theorem (MCA10), the product rule, and the identities $\\sin^{2}x + \\cos^{2}x = 1$, $1 + \\tan^{2}x = \\sec^{2}x$ and $\\cos 2x = 1 - 2\\sin^{2}x = 2\\cos^{2}x - 1$.\n\nQuick recap: substitution undoes the chain rule. When an integrand looks like $f(g(x))\\,g'(x)$, we set $u = g(x)$ and the integral becomes $\\int f(u)\\,du$. For example, $\\int 2x\\cos(x^{2})\\,dx = \\sin(x^{2}) + C$.\n\nBut many simple-looking integrals have no such structure. What is $\\int x e^{x}\\,dx$? There is no inner function whose derivative is sitting outside. The integrand is a product of two unrelated functions, and the rule that handles products is the product rule. Integration by parts is the product rule run backwards, just as substitution is the chain rule run backwards.\n\nThe second half of the unit deals with powers of trig functions, such as $\\int \\sin^{3}x\\,dx$ or $\\int \\sec^{4}x\\,dx$. These need identities to reshape the integrand until substitution or parts applies.\n\nHow it fits: after this unit and Integration III (trig substitution and partial fractions, MCA13) you will be able to integrate almost every function met in a first course. Contest integrals then become a matter of choosing the right tool and spotting a symmetry.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using substitution from Integration I, evaluate $\\int_{0}^{1} 2x e^{x^{2}}\\,dx$. Give a decimal to 3 places.",
+     "answer": "1.718",
+     "hint": "Let $u = x^{2}$.",
+     "explain": "It becomes $\\int_{0}^{1} e^{u}\\,du = e - 1 \\approx 1.718$.",
+     "accept": [
+      "e-1"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "2. Integration by parts",
+   "body": "Start from the product rule for two functions $u(x)$ and $v(x)$:\n\n$$\\frac{d}{dx}(uv) = u'v + uv'$$\n\nIntegrate both sides: $uv = \\int u'v\\,dx + \\int uv'\\,dx$. Rearranging, and writing $du = u'\\,dx$ and $dv = v'\\,dx$,\n\n$$\\int u\\,dv = uv - \\int v\\,du$$\n\nThe formula trades one integral for another. It helps when the new integral $\\int v\\,du$ is easier than the old one. So the whole skill is choosing which factor is $u$ (it will be differentiated) and which is $dv$ (it will be integrated).\n\nExample: $\\int x e^{x}\\,dx$. Take $u = x$, so $du = dx$, and $dv = e^{x}dx$, so $v = e^{x}$. Then\n\n$$\\int x e^{x}\\,dx = xe^{x} - \\int e^{x}\\,dx = xe^{x} - e^{x} + C = (x - 1)e^{x} + C$$\n\nCheck by differentiating: $\\frac{d}{dx}\\big((x - 1)e^{x}\\big) = e^{x} + (x - 1)e^{x} = xe^{x}$. Always check this way; it takes ten seconds.\n\nWhy this choice? Differentiating $x$ makes it simpler (it becomes $1$), while integrating $e^{x}$ does not make it worse. With the opposite choice, $u = e^{x}$ and $dv = x\\,dx$, the new integral is $\\int \\frac{x^{2}}{2}e^{x}\\,dx$, which is harder. The guide LIATE lists good choices for $u$ in order: Logarithms, Inverse trig, Algebraic (powers of $x$), Trig, Exponentials. Pick as $u$ the factor that comes first in this list.\n\nFor definite integrals the $uv$ part is evaluated at the limits: $\\int_{a}^{b} u\\,dv = \\big[uv\\big]_{a}^{b} - \\int_{a}^{b} v\\,du$. For instance $\\int_{0}^{1} xe^{x}\\,dx = \\big[(x - 1)e^{x}\\big]_{0}^{1} = 0 - (-1) = 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\pi/2} x\\cos x\\,dx$. Give a decimal to 3 places.",
+     "answer": "0.571",
+     "hint": "$u = x$, $dv = \\cos x\\,dx$.",
+     "explain": "Antiderivative $x\\sin x + \\cos x$. Value $\\left(\\frac{\\pi}{2} + 0\\right) - (0 + 1) = \\frac{\\pi}{2} - 1 \\approx 0.571$.",
+     "accept": [
+      "pi/2-1"
+     ],
+     "tol": 0.002
+    },
+    {
+     "type": "mcq",
+     "q": "For $\\int x^{2}\\ln x\\,dx$, the best choice of $u$ is:",
+     "choices": [
+      "$u = x^{2}$",
+      "$u = \\ln x$",
+      "$u = x^{2}\\ln x$",
+      "either; both work equally well"
+     ],
+     "answer": 1,
+     "explain": "LIATE puts logarithms first. Differentiating $\\ln x$ gives $\\frac{1}{x}$, which cancels against a power of $x$; we cannot easily integrate $\\ln x$ alone inside a product."
+    }
+   ]
+  },
+  {
+   "heading": "3. Repeated parts and the tabular method",
+   "body": "Sometimes one round of parts gives a simpler integral that still needs parts. With $\\int x^{2}e^{x}\\,dx$, take $u = x^{2}$, $dv = e^{x}dx$:\n\n$$\\int x^{2}e^{x}\\,dx = x^{2}e^{x} - \\int 2xe^{x}\\,dx$$\n\nThe power dropped from $2$ to $1$. Using the previous result, $\\int 2xe^{x}\\,dx = 2(x - 1)e^{x}$, so the answer is $(x^{2} - 2x + 2)e^{x} + C$.\n\nWhen $u$ is a polynomial, every round lowers its degree by one, and after $n$ rounds it becomes a constant. The tabular method organises this. Make two columns: in the left, $u$ and its successive derivatives until you reach $0$; in the right, $dv$ and its successive antiderivatives. Then multiply diagonally (left row $k$ with right row $k + 1$) and attach signs $+, -, +, -, \\dots$\n\nFor $\\int x^{3}\\sin x\\,dx$: the left column is $x^{3}, 3x^{2}, 6x, 6, 0$ and the right column is $\\sin x, -\\cos x, -\\sin x, \\cos x, \\sin x$. The diagonal products with alternating signs give\n\n$$-x^{3}\\cos x + 3x^{2}\\sin x + 6x\\cos x - 6\\sin x + C$$\n\nWhy the signs alternate: each round of parts puts a minus sign in front of the remaining integral, and the minus signs pile up.\n\nThe tabular method is only bookkeeping, not a new idea, but it prevents the usual sign errors. It works whenever one factor differentiates to zero (a polynomial) and the other is easy to integrate again and again ($e^{ax}$, $\\sin ax$, $\\cos ax$).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Tabular method for $\\int x^{2}\\cos x\\,dx$",
+     "prompt": "Evaluate $\\int_{0}^{\\pi/2} x^{2}\\cos x\\,dx$.",
+     "steps": [
+      "Left column (differentiate): $x^{2}, 2x, 2, 0$. Right column (integrate): $\\cos x, \\sin x, -\\cos x, -\\sin x$.",
+      "Diagonals with signs $+, -, +$: $x^{2}\\sin x + 2x\\cos x - 2\\sin x$.",
+      "Check by differentiating: $2x\\sin x + x^{2}\\cos x + 2\\cos x - 2x\\sin x - 2\\cos x = x^{2}\\cos x$.",
+      "Evaluate: at $\\frac{\\pi}{2}$ it is $\\frac{\\pi^{2}}{4} + 0 - 2$; at $0$ it is $0$. Answer $\\frac{\\pi^{2}}{4} - 2 \\approx 0.467$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{1} x^{2}e^{x}\\,dx$. Give a decimal to 3 places.",
+     "answer": "0.718",
+     "hint": "Antiderivative $(x^{2} - 2x + 2)e^{x}$.",
+     "explain": "$(1 - 2 + 2)e - 2 = e - 2 \\approx 0.718$.",
+     "accept": [
+      "e-2"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "4. Two clever uses: dv = dx, and solving for the integral",
+   "body": "Trick 1: let $dv = dx$. Some integrands are a single function that we can differentiate but not integrate directly, like $\\ln x$ or $\\arctan x$. Treat it as a product with $1$. For $\\int \\ln x\\,dx$ take $u = \\ln x$ and $dv = dx$, so $du = \\frac{dx}{x}$ and $v = x$:\n\n$$\\int \\ln x\\,dx = x\\ln x - \\int x \\cdot \\frac{1}{x}\\,dx = x\\ln x - x + C$$\n\nIn the same way, $\\int \\arctan x\\,dx = x\\arctan x - \\int \\frac{x}{1 + x^{2}}\\,dx = x\\arctan x - \\frac{1}{2}\\ln(1 + x^{2}) + C$. The second step is a substitution $w = 1 + x^{2}$.\n\nTrick 2: solve for the integral. With $\\int e^{x}\\sin x\\,dx$, neither factor ever becomes simpler: differentiating or integrating either one just cycles. Call the integral $I$. Parts with $u = \\sin x$, $dv = e^{x}dx$ gives $I = e^{x}\\sin x - \\int e^{x}\\cos x\\,dx$. Parts again with $u = \\cos x$ gives $\\int e^{x}\\cos x\\,dx = e^{x}\\cos x + \\int e^{x}\\sin x\\,dx = e^{x}\\cos x + I$. So\n\n$$I = e^{x}\\sin x - e^{x}\\cos x - I \\quad\\Rightarrow\\quad I = \\frac{e^{x}(\\sin x - \\cos x)}{2} + C$$\n\nThe integral came back, but with a minus sign, so we could move it to the left and divide by $2$. The key is to keep the same type of choice in both rounds (both times $u$ is the trig function). Switching choices in the second round just undoes the first round and gives $I = I$, which is true but useless.\n\nIf the integral comes back with coefficient $+1$ (so you get $I = \\text{stuff} + I$), the trick fails and you need another method.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{1}^{e}\\ln x\\,dx$.",
+     "answer": "1",
+     "hint": "Antiderivative $x\\ln x - x$.",
+     "explain": "$(e - e) - (0 - 1) = 1$."
+    },
+    {
+     "type": "mcq",
+     "q": "In the cyclic method for $\\int e^{x}\\cos x\\,dx$, you used $u = \\cos x$ in the first round. In the second round you should take:",
+     "choices": [
+      "$u = e^{x}$",
+      "$u = \\sin x$",
+      "$u = 1$",
+      "either choice works"
+     ],
+     "answer": 1,
+     "explain": "Keep the trig function as $u$ both times. Taking $u = e^{x}$ in round two reverses round one and returns $I = I$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Reduction formulas",
+   "body": "A reduction formula links an integral with a parameter $n$ to the same integral with a smaller $n$. Parts is the usual way to find one.\n\nLet $I_{n} = \\int_{0}^{\\pi/2}\\sin^{n}x\\,dx$. Write $\\sin^{n}x = \\sin^{n-1}x \\cdot \\sin x$ and take $u = \\sin^{n-1}x$, $dv = \\sin x\\,dx$. Then $du = (n - 1)\\sin^{n-2}x\\cos x\\,dx$ and $v = -\\cos x$. The boundary term $\\big[-\\sin^{n-1}x\\cos x\\big]_{0}^{\\pi/2}$ is $0$ for $n \\ge 2$, so\n\n$$I_{n} = (n - 1)\\int_{0}^{\\pi/2}\\sin^{n-2}x\\cos^{2}x\\,dx = (n - 1)(I_{n-2} - I_{n})$$\n\nusing $\\cos^{2}x = 1 - \\sin^{2}x$. Solving for $I_{n}$:\n\n$$I_{n} = \\frac{n - 1}{n}I_{n-2}$$\n\nwith $I_{0} = \\frac{\\pi}{2}$ and $I_{1} = 1$. So $I_{2} = \\frac{1}{2} \\cdot \\frac{\\pi}{2} = \\frac{\\pi}{4}$, $I_{4} = \\frac{3}{4} \\cdot \\frac{\\pi}{4} = \\frac{3\\pi}{16}$, $I_{3} = \\frac{2}{3}$, $I_{5} = \\frac{4}{5} \\cdot \\frac{2}{3} = \\frac{8}{15}$. These are the Wallis integrals. The odd ones are rational numbers; the even ones are rational multiples of $\\pi$. The same values hold for $\\cos^{n}x$ on the same interval, by the symmetry $x \\mapsto \\frac{\\pi}{2} - x$.\n\nAnother example: $J_{n} = \\int_{0}^{1}x^{n}e^{x}\\,dx$. Parts with $u = x^{n}$ gives $J_{n} = e - nJ_{n-1}$, with $J_{0} = e - 1$. So $J_{1} = 1$, $J_{2} = e - 2$, $J_{3} = e - 3(e - 2) = 6 - 2e$.\n\nA reduction formula turns a hard family of integrals into a short recursion, and recursions are exactly what olympiad students are good at.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the reduction formula, find $\\int_{0}^{\\pi/2}\\sin^{6}x\\,dx$ as a multiple of $\\pi$. Give the fraction multiplying $\\pi$.",
+     "answer": "5/32",
+     "hint": "$I_{6} = \\frac{5}{6} \\cdot \\frac{3}{4} \\cdot \\frac{1}{2} \\cdot \\frac{\\pi}{2}$.",
+     "explain": "$\\frac{5}{6} \\times \\frac{3}{4} \\times \\frac{1}{2} \\times \\frac{1}{2} = \\frac{15}{96} = \\frac{5}{32}$, so $I_{6} = \\frac{5\\pi}{32}$.",
+     "accept": [
+      "0.15625"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Powers of sine and cosine",
+   "body": "For $\\int \\sin^{m}x\\cos^{n}x\\,dx$ the plan depends on whether the powers are odd or even.\n\nIf one power is odd, save one factor of it and convert the rest. For $\\int \\sin^{3}x\\,dx$, write $\\sin^{3}x = \\sin^{2}x\\sin x = (1 - \\cos^{2}x)\\sin x$. With $w = \\cos x$, $dw = -\\sin x\\,dx$, the integral becomes $-\\int(1 - w^{2})\\,dw = -w + \\frac{w^{3}}{3}$, so\n\n$$\\int \\sin^{3}x\\,dx = -\\cos x + \\frac{\\cos^{3}x}{3} + C$$\n\nThen $\\int_{0}^{\\pi}\\sin^{3}x\\,dx = \\left(1 - \\frac{1}{3}\\right) - \\left(-1 + \\frac{1}{3}\\right) = \\frac{4}{3}$. For $\\int \\sin^{2}x\\cos^{3}x\\,dx$ the cosine power is odd: write $\\cos^{3}x = (1 - \\sin^{2}x)\\cos x$ and set $w = \\sin x$, giving $\\frac{\\sin^{3}x}{3} - \\frac{\\sin^{5}x}{5} + C$.\n\nWhy it works: the saved factor is exactly $dw$ (up to sign), and the even power that remains can be written in terms of $w$ with $\\sin^{2} + \\cos^{2} = 1$.\n\nIf both powers are even, use the half-angle identities\n\n$$\\sin^{2}x = \\frac{1 - \\cos 2x}{2}, \\qquad \\cos^{2}x = \\frac{1 + \\cos 2x}{2}$$\n\nto lower the powers. For example $\\int \\sin^{2}x\\,dx = \\frac{x}{2} - \\frac{\\sin 2x}{4} + C$, so $\\int_{0}^{\\pi}\\sin^{2}x\\,dx = \\frac{\\pi}{2}$. A memory aid: over a full period, $\\sin^{2}$ and $\\cos^{2}$ have the same average, and they add to $1$, so each averages $\\frac{1}{2}$.\n\nFor $\\sin^{2}x\\cos^{2}x$ it is faster to use $\\sin x\\cos x = \\frac{1}{2}\\sin 2x$: the integrand is $\\frac{1}{4}\\sin^{2}2x = \\frac{1 - \\cos 4x}{8}$, so $\\int_{0}^{2\\pi}\\sin^{2}x\\cos^{2}x\\,dx = \\frac{\\pi}{4}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\pi/2}\\sin^{2}x\\cos^{3}x\\,dx$ as a fraction.",
+     "answer": "2/15",
+     "hint": "Set $w = \\sin x$ after writing $\\cos^{3}x = (1 - \\sin^{2}x)\\cos x$.",
+     "explain": "$\\left[\\frac{w^{3}}{3} - \\frac{w^{5}}{5}\\right]_{0}^{1} = \\frac{1}{3} - \\frac{1}{5} = \\frac{2}{15}$.",
+     "accept": [
+      "0.1333"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "An even power",
+     "prompt": "Evaluate $\\int_{0}^{\\pi}\\sin^{4}x\\,dx$.",
+     "steps": [
+      "$\\sin^{4}x = \\left(\\frac{1 - \\cos 2x}{2}\\right)^{2} = \\frac{1 - 2\\cos 2x + \\cos^{2}2x}{4}$.",
+      "Lower again: $\\cos^{2}2x = \\frac{1 + \\cos 4x}{2}$, so $\\sin^{4}x = \\frac{3}{8} - \\frac{1}{2}\\cos 2x + \\frac{1}{8}\\cos 4x$.",
+      "Over $[0, \\pi]$ the cosine terms integrate to $0$ (whole periods).",
+      "So the answer is $\\frac{3}{8}\\pi = \\frac{3\\pi}{8}$. Check with Wallis: $2I_{4} = 2 \\times \\frac{3\\pi}{16} = \\frac{3\\pi}{8}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Tangent, secant and products of different angles",
+   "body": "The basic facts: $\\frac{d}{dx}\\tan x = \\sec^{2}x$ and $\\frac{d}{dx}\\sec x = \\sec x\\tan x$. From these,\n\n$$\\int \\tan x\\,dx = -\\ln|\\cos x| + C, \\qquad \\int \\sec x\\,dx = \\ln|\\sec x + \\tan x| + C$$\n\nThe first is a substitution $w = \\cos x$. The second is a famous trick: multiply top and bottom by $\\sec x + \\tan x$; the numerator becomes $\\sec^{2}x + \\sec x\\tan x$, which is the derivative of the denominator.\n\nPowers. Use $\\tan^{2}x = \\sec^{2}x - 1$: so $\\int \\tan^{2}x\\,dx = \\tan x - x + C$ and $\\int_{0}^{\\pi/4}\\tan^{2}x\\,dx = 1 - \\frac{\\pi}{4}$. An even power of $\\sec$: save $\\sec^{2}x$ and convert the rest to $\\tan$. For $\\int \\sec^{4}x\\,dx = \\int(1 + \\tan^{2}x)\\sec^{2}x\\,dx$, set $w = \\tan x$ to get $\\tan x + \\frac{\\tan^{3}x}{3} + C$. An odd power of $\\sec$, like $\\sec^{3}x$, needs parts with the cyclic trick: $u = \\sec x$, $dv = \\sec^{2}x\\,dx$ gives $\\int \\sec^{3}x\\,dx = \\sec x\\tan x - \\int \\sec x\\tan^{2}x\\,dx = \\sec x\\tan x - \\int \\sec^{3}x\\,dx + \\int \\sec x\\,dx$, hence\n\n$$\\int \\sec^{3}x\\,dx = \\frac{1}{2}\\left(\\sec x\\tan x + \\ln|\\sec x + \\tan x|\\right) + C$$\n\nThis one appears again in Integration III (arc length of a parabola, trig substitution).\n\nProducts of different angles use the product-to-sum formulas, for example $\\sin A\\cos B = \\frac{1}{2}\\big(\\sin(A + B) + \\sin(A - B)\\big)$. So $\\int_{0}^{\\pi}\\sin 3x\\cos 2x\\,dx = \\frac{1}{2}\\int_{0}^{\\pi}(\\sin 5x + \\sin x)\\,dx = \\frac{1}{2}\\left(\\frac{2}{5} + 2\\right) = \\frac{6}{5}$. And for whole numbers $m \\ne n$, $\\int_{0}^{\\pi}\\sin mx\\sin nx\\,dx = 0$. This orthogonality is the foundation of Fourier series.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{0}^{\\pi/4}\\sec^{4}x\\,dx$ as a fraction.",
+     "answer": "4/3",
+     "hint": "Antiderivative $\\tan x + \\frac{\\tan^{3}x}{3}$.",
+     "explain": "At $\\frac{\\pi}{4}$: $1 + \\frac{1}{3} = \\frac{4}{3}$; at $0$: $0$.",
+     "accept": [
+      "1.3333"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For whole numbers $m \\ne n$, $\\int_{0}^{\\pi}\\sin mx\\sin nx\\,dx$ equals:",
+     "choices": [
+      "$\\frac{\\pi}{2}$",
+      "$0$",
+      "$\\pi$",
+      "it depends on $m$ and $n$"
+     ],
+     "answer": 1,
+     "explain": "Product-to-sum gives $\\frac{1}{2}\\big(\\cos(m - n)x - \\cos(m + n)x\\big)$, and each cosine of a nonzero whole multiple integrates to $0$ over $[0, \\pi]$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Parts is behind many famous contest integrals. Three patterns to recognise.\n\nPattern 1, the $e^{x}(f + f')$ form. Since $\\frac{d}{dx}\\big(e^{x}f(x)\\big) = e^{x}\\big(f(x) + f'(x)\\big)$, any integrand of that shape integrates at sight. For instance $\\int e^{x}\\frac{x + 1}{(x + 2)^{2}}\\,dx = \\frac{e^{x}}{x + 2} + C$, because $\\frac{x + 1}{(x + 2)^{2}} = \\frac{1}{x + 2} - \\frac{1}{(x + 2)^{2}}$, which is $f + f'$ with $f = \\frac{1}{x + 2}$. The skill is splitting the fraction to reveal $f$ and $f'$.\n\nPattern 2, the beta integral. For whole numbers $m, n \\ge 0$, repeated parts shows\n\n$$\\int_{0}^{1}x^{m}(1 - x)^{n}\\,dx = \\frac{m!\\,n!}{(m + n + 1)!}$$\n\nFor example $\\int_{0}^{1}x^{2}(1 - x)^{3}\\,dx = \\frac{2! \\cdot 3!}{6!} = \\frac{12}{720} = \\frac{1}{60}$. Each round of parts moves one power from $(1 - x)$ to $x$ and multiplies by $\\frac{n}{m + 1}$; the boundary terms vanish because of the factors $x$ and $1 - x$.\n\nPattern 3, small integrals prove big facts. Since $0 \\le x^{n}e^{x} \\le e\\,x^{n}$ on $[0, 1]$, we get $0 < J_{n} < \\frac{e}{n + 1}$, so $J_{n} \\to 0$. But $J_{n} = a_{n} + b_{n}e$ with whole numbers $a_{n}, b_{n}$ (from the recursion $J_{n} = e - nJ_{n-1}$). A whole-number combination of $1$ and $e$ that gets arbitrarily small yet stays nonzero is the seed of a proof that $e$ is irrational, and the same idea with $\\int_{0}^{1}x^{n}(1 - x)^{n}\\ldots$ gives irrationality proofs for $\\pi^{2}$ and others.\n\nDifficulty: integration by parts is a Putnam A1 to A3 level tool. Expect it combined with a symmetry, a recursion, or an inequality.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The beta integral for $m = 1, n = 2$",
+     "prompt": "Show $\\int_{0}^{1}x(1 - x)^{2}\\,dx = \\frac{1!\\,2!}{4!}$.",
+     "steps": [
+      "Parts with $u = (1 - x)^{2}$, $dv = x\\,dx$: $v = \\frac{x^{2}}{2}$, $du = -2(1 - x)\\,dx$.",
+      "Boundary term $\\left[\\frac{x^{2}}{2}(1 - x)^{2}\\right]_{0}^{1} = 0$, so the integral is $\\int_{0}^{1}x^{2}(1 - x)\\,dx$.",
+      "That is $\\frac{1}{3} - \\frac{1}{4} = \\frac{1}{12}$.",
+      "And $\\frac{1! \\cdot 2!}{4!} = \\frac{2}{24} = \\frac{1}{12}$. They agree."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Choosing $u$ and $dv$ the wrong way round, so the new integral is harder (for example $u = e^{x}$, $dv = x\\,dx$).",
+  "Losing a minus sign in repeated parts; the tabular method with alternating signs prevents this.",
+  "In the cyclic trick, switching the type of choice in the second round, which only gives $I = I$.",
+  "Forgetting to evaluate the boundary term $\\big[uv\\big]_{a}^{b}$ in a definite integral by parts.",
+  "Using a half-angle identity when a power is odd; saving one factor and substituting is much faster.",
+  "Writing $\\int \\tan^{2}x\\,dx = \\frac{\\tan^{3}x}{3}$, as if $\\tan x$ were the variable; use $\\tan^{2}x = \\sec^{2}x - 1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int x\\cos x\\,dx$.",
+   "solution": "Take $u = x$ and $dv = \\cos x\\,dx$, so $du = dx$ and $v = \\sin x$. Then $\\int x\\cos x\\,dx = x\\sin x - \\int\\sin x\\,dx = x\\sin x + \\cos x + C$. Check: the derivative is $\\sin x + x\\cos x - \\sin x = x\\cos x$.",
+   "steps": [
+    "LIATE: $x$ (algebraic) before $\\cos x$ (trig), so $u = x$.",
+    "$du = dx$, $v = \\sin x$.",
+    "$x\\sin x - \\int\\sin x\\,dx$.",
+    "$= x\\sin x + \\cos x + C$; check by differentiating."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int \\ln x\\,dx$ and evaluate $\\int_{1}^{e}\\ln x\\,dx$.",
+   "solution": "Take $u = \\ln x$, $dv = dx$: $\\int\\ln x\\,dx = x\\ln x - \\int 1\\,dx = x\\ln x - x + C$. On $[1, e]$: $(e - e) - (0 - 1) = 1$.",
+   "steps": [
+    "Treat $\\ln x$ as $\\ln x \\cdot 1$.",
+    "$u = \\ln x$, $du = \\frac{dx}{x}$, $v = x$.",
+    "$x\\ln x - \\int 1\\,dx = x\\ln x - x$.",
+    "Definite value $1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}\\sin^{2}x\\,dx$.",
+   "solution": "By the half-angle identity, $\\sin^{2}x = \\frac{1 - \\cos 2x}{2}$, so the antiderivative is $\\frac{x}{2} - \\frac{\\sin 2x}{4}$. At $\\pi$ this is $\\frac{\\pi}{2}$ and at $0$ it is $0$, so the integral is $\\frac{\\pi}{2}$: half the length of the interval, as the average value $\\frac{1}{2}$ predicts.",
+   "steps": [
+    "Half-angle: $\\sin^{2}x = \\frac{1 - \\cos 2x}{2}$.",
+    "Integrate: $\\frac{x}{2} - \\frac{\\sin 2x}{4}$.",
+    "Evaluate: $\\frac{\\pi}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\int x^{2}e^{x}\\,dx$ and evaluate it on $[0, 1]$.",
+   "solution": "Two rounds of parts (or the table $x^{2}, 2x, 2, 0$ against $e^{x}, e^{x}, e^{x}, e^{x}$ with signs $+, -, +$) give $(x^{2} - 2x + 2)e^{x} + C$. On $[0, 1]$: $(1)e - 2 = e - 2 \\approx 0.718$.",
+   "steps": [
+    "Round 1: $u = x^{2}$, giving $x^{2}e^{x} - \\int 2xe^{x}\\,dx$.",
+    "Round 2: $\\int 2xe^{x}\\,dx = 2(x - 1)e^{x}$.",
+    "Combine: $(x^{2} - 2x + 2)e^{x}$.",
+    "Evaluate: $e - 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\int \\arctan x\\,dx$ and evaluate it on $[0, 1]$.",
+   "solution": "$u = \\arctan x$, $dv = dx$: $\\int\\arctan x\\,dx = x\\arctan x - \\int\\frac{x}{1 + x^{2}}\\,dx = x\\arctan x - \\frac{1}{2}\\ln(1 + x^{2}) + C$. On $[0, 1]$: $\\frac{\\pi}{4} - \\frac{1}{2}\\ln 2 \\approx 0.439$.",
+   "steps": [
+    "$u = \\arctan x$, $du = \\frac{dx}{1 + x^{2}}$, $v = x$.",
+    "New integral $\\int\\frac{x}{1 + x^{2}}\\,dx$: substitute $w = 1 + x^{2}$.",
+    "Result $\\frac{1}{2}\\ln(1 + x^{2})$.",
+    "Value $\\frac{\\pi}{4} - \\frac{\\ln 2}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}\\sin^{3}x\\,dx$.",
+   "solution": "Odd power: $\\sin^{3}x = (1 - \\cos^{2}x)\\sin x$; with $w = \\cos x$ the antiderivative is $-\\cos x + \\frac{\\cos^{3}x}{3}$. At $\\pi$: $1 - \\frac{1}{3} = \\frac{2}{3}$; at $0$: $-1 + \\frac{1}{3} = -\\frac{2}{3}$. Difference $\\frac{4}{3}$.",
+   "steps": [
+    "Save one $\\sin x$: $(1 - \\cos^{2}x)\\sin x$.",
+    "$w = \\cos x$, $dw = -\\sin x\\,dx$.",
+    "Antiderivative $-\\cos x + \\frac{\\cos^{3}x}{3}$.",
+    "Value $\\frac{2}{3} - \\left(-\\frac{2}{3}\\right) = \\frac{4}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}e^{x}\\sin x\\,dx$.",
+   "solution": "By the cyclic trick, $\\int e^{x}\\sin x\\,dx = \\frac{e^{x}(\\sin x - \\cos x)}{2}$. At $\\pi$: $\\frac{e^{\\pi}(0 + 1)}{2}$; at $0$: $\\frac{1 \\cdot (0 - 1)}{2} = -\\frac{1}{2}$. So the integral is $\\frac{e^{\\pi} + 1}{2} \\approx 12.07$.",
+   "steps": [
+    "Call it $I$; parts twice with $u$ = trig both times.",
+    "Get $I = e^{x}\\sin x - e^{x}\\cos x - I$.",
+    "$I = \\frac{e^{x}(\\sin x - \\cos x)}{2}$.",
+    "Evaluate: $\\frac{e^{\\pi} + 1}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\int \\sec^{3}x\\,dx$ and evaluate it on $\\left[0, \\frac{\\pi}{4}\\right]$.",
+   "solution": "Parts with $u = \\sec x$, $dv = \\sec^{2}x\\,dx$ and $\\tan^{2}x = \\sec^{2}x - 1$ give $\\int\\sec^{3}x\\,dx = \\frac{1}{2}\\big(\\sec x\\tan x + \\ln|\\sec x + \\tan x|\\big) + C$. At $\\frac{\\pi}{4}$: $\\frac{1}{2}\\big(\\sqrt{2} + \\ln(1 + \\sqrt{2})\\big) \\approx 1.148$; at $0$: $0$.",
+   "steps": [
+    "$u = \\sec x$, $du = \\sec x\\tan x\\,dx$, $v = \\tan x$.",
+    "$I = \\sec x\\tan x - \\int\\sec x\\tan^{2}x\\,dx$.",
+    "$\\tan^{2}x = \\sec^{2}x - 1$ gives $I = \\sec x\\tan x - I + \\int\\sec x\\,dx$.",
+    "$I = \\frac{1}{2}(\\sec x\\tan x + \\ln|\\sec x + \\tan x|)$.",
+    "Value $\\frac{1}{2}\\big(\\sqrt{2} + \\ln(1 + \\sqrt{2})\\big)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Use the reduction formula to find $\\int_{0}^{\\pi/2}\\cos^{5}x\\,dx$ and $\\int_{0}^{\\pi/2}\\sin^{4}x\\,dx$.",
+   "solution": "$I_{5} = \\frac{4}{5} \\cdot \\frac{2}{3} \\cdot I_{1} = \\frac{8}{15}$ and $I_{4} = \\frac{3}{4} \\cdot \\frac{1}{2} \\cdot \\frac{\\pi}{2} = \\frac{3\\pi}{16}$. Cosine gives the same values as sine on $\\left[0, \\frac{\\pi}{2}\\right]$, because $x \\mapsto \\frac{\\pi}{2} - x$ swaps them.",
+   "steps": [
+    "$I_{n} = \\frac{n - 1}{n}I_{n-2}$, $I_{0} = \\frac{\\pi}{2}$, $I_{1} = 1$.",
+    "$I_{5} = \\frac{4}{5}\\cdot\\frac{2}{3} = \\frac{8}{15}$.",
+    "$I_{4} = \\frac{3}{4}\\cdot\\frac{1}{2}\\cdot\\frac{\\pi}{2} = \\frac{3\\pi}{16}$.",
+    "Cosine version equal by symmetry."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\int e^{x}\\frac{x + 1}{(x + 2)^{2}}\\,dx$.",
+   "solution": "Write $\\frac{x + 1}{(x + 2)^{2}} = \\frac{(x + 2) - 1}{(x + 2)^{2}} = \\frac{1}{x + 2} - \\frac{1}{(x + 2)^{2}}$. With $f(x) = \\frac{1}{x + 2}$, $f'(x) = -\\frac{1}{(x + 2)^{2}}$, so the integrand is $e^{x}(f + f')$ and the answer is $\\frac{e^{x}}{x + 2} + C$. Check: $\\frac{d}{dx}\\frac{e^{x}}{x + 2} = \\frac{e^{x}(x + 2) - e^{x}}{(x + 2)^{2}} = \\frac{e^{x}(x + 1)}{(x + 2)^{2}}$.",
+   "steps": [
+    "Recall $\\frac{d}{dx}\\big(e^{x}f\\big) = e^{x}(f + f')$.",
+    "Split: $\\frac{x + 1}{(x + 2)^{2}} = \\frac{1}{x + 2} - \\frac{1}{(x + 2)^{2}}$.",
+    "Recognise $f = \\frac{1}{x + 2}$.",
+    "Answer $\\frac{e^{x}}{x + 2} + C$; check by the quotient rule."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $J_{n} = \\int_{0}^{1}x^{n}e^{x}\\,dx$. Find $J_{3}$ and show $0 < J_{n} < \\frac{e}{n + 1}$.",
+   "solution": "Parts gives $J_{n} = e - nJ_{n-1}$ with $J_{0} = e - 1$, so $J_{1} = 1$, $J_{2} = e - 2$, $J_{3} = e - 3(e - 2) = 6 - 2e \\approx 0.563$. On $[0, 1]$, $0 \\le x^{n}e^{x} \\le e\\,x^{n}$, with strict inequality on most of the interval, so $0 < J_{n} < e\\int_{0}^{1}x^{n}\\,dx = \\frac{e}{n + 1}$.",
+   "steps": [
+    "Parts: $u = x^{n}$, $dv = e^{x}dx$ gives $J_{n} = e - nJ_{n-1}$.",
+    "$J_{0} = e - 1$, $J_{1} = 1$, $J_{2} = e - 2$.",
+    "$J_{3} = 6 - 2e$.",
+    "Bound: $e^{x} \\le e$ on $[0, 1]$, so $J_{n} < \\frac{e}{n + 1}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\int x\\sin x\\,dx$ and evaluate it on $[0, \\pi]$.",
+   "a": "$u = x$, $dv = \\sin x\\,dx$: $-x\\cos x + \\sin x + C$. On $[0, \\pi]$: $(\\pi + 0) - 0 = \\pi$.",
+   "hint": "$u = x$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\int x\\ln x\\,dx$.",
+   "a": "$u = \\ln x$, $dv = x\\,dx$: $\\frac{x^{2}}{2}\\ln x - \\int\\frac{x}{2}\\,dx = \\frac{x^{2}}{2}\\ln x - \\frac{x^{2}}{4} + C$.",
+   "hint": "LIATE: logarithm first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{\\pi/4}\\tan^{2}x\\,dx$.",
+   "a": "$\\tan^{2}x = \\sec^{2}x - 1$, so the integral is $\\big[\\tan x - x\\big]_{0}^{\\pi/4} = 1 - \\frac{\\pi}{4} \\approx 0.215$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int x^{2}\\ln x\\,dx$ and evaluate it on $[1, e]$.",
+   "a": "$u = \\ln x$, $dv = x^{2}dx$: $\\frac{x^{3}}{3}\\ln x - \\frac{x^{3}}{9} + C$. On $[1, e]$: $\\frac{e^{3}}{3} - \\frac{e^{3}}{9} + \\frac{1}{9} = \\frac{2e^{3} + 1}{9} \\approx 4.575$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int x^{3}\\sin x\\,dx$ by the tabular method.",
+   "a": "Columns $x^{3}, 3x^{2}, 6x, 6, 0$ and $\\sin x, -\\cos x, -\\sin x, \\cos x, \\sin x$ with signs $+, -, +, -$: $-x^{3}\\cos x + 3x^{2}\\sin x + 6x\\cos x - 6\\sin x + C$.",
+   "hint": "Four diagonal products."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{1}^{e}(\\ln x)^{2}\\,dx$.",
+   "a": "$u = (\\ln x)^{2}$, $dv = dx$: $x(\\ln x)^{2} - 2\\int\\ln x\\,dx = x(\\ln x)^{2} - 2x\\ln x + 2x$. On $[1, e]$: $(e - 2e + 2e) - 2 = e - 2 \\approx 0.718$.",
+   "hint": "One round of parts reduces to $\\int\\ln x\\,dx$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\pi/2}\\sin^{5}x\\,dx$ by saving one factor.",
+   "a": "$\\sin^{5}x = (1 - \\cos^{2}x)^{2}\\sin x$; with $w = \\cos x$ the integral is $\\int_{0}^{1}(1 - w^{2})^{2}\\,dw = 1 - \\frac{2}{3} + \\frac{1}{5} = \\frac{8}{15}$.",
+   "hint": "Note the limits flip and the minus sign from $dw$ flips them back."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\int e^{2x}\\cos x\\,dx$.",
+   "a": "Cyclic trick with $u$ = trig both times. Round 1, $u = \\cos x$, $dv = e^{2x}dx$ gives $I = \\frac{e^{2x}\\cos x}{2} + \\frac{1}{2}\\int e^{2x}\\sin x\\,dx$, and again $\\int e^{2x}\\sin x\\,dx = \\frac{e^{2x}\\sin x}{2} - \\frac{1}{2}I$. So $I = \\frac{e^{2x}\\cos x}{2} + \\frac{e^{2x}\\sin x}{4} - \\frac{I}{4}$, hence $I = \\frac{e^{2x}(2\\cos x + \\sin x)}{5} + C$.",
+   "hint": "Collect $I$ on one side: $\\frac{5}{4}I = \\dots$"
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\pi}\\sin 3x\\cos 2x\\,dx$.",
+   "a": "$\\sin 3x\\cos 2x = \\frac{1}{2}(\\sin 5x + \\sin x)$. $\\int_{0}^{\\pi}\\sin 5x\\,dx = \\frac{2}{5}$ and $\\int_{0}^{\\pi}\\sin x\\,dx = 2$, so the answer is $\\frac{1}{2}\\left(\\frac{2}{5} + 2\\right) = \\frac{6}{5}$.",
+   "hint": "Product-to-sum."
+  },
+  {
+   "level": "Advanced",
+   "q": "Evaluate $\\int_{0}^{\\pi/4}x\\sec^{2}x\\,dx$.",
+   "a": "$u = x$, $dv = \\sec^{2}x\\,dx$: $x\\tan x - \\int\\tan x\\,dx = x\\tan x + \\ln|\\cos x|$. On $\\left[0, \\frac{\\pi}{4}\\right]$: $\\frac{\\pi}{4} + \\ln\\frac{\\sqrt{2}}{2} = \\frac{\\pi}{4} - \\frac{\\ln 2}{2} \\approx 0.439$.",
+   "hint": "$\\int\\tan x\\,dx = -\\ln|\\cos x|$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Evaluate $\\int_{0}^{1}x^{2}(1 - x)^{3}\\,dx$ without expanding.",
+   "a": "By the beta formula, $\\frac{2! \\cdot 3!}{6!} = \\frac{12}{720} = \\frac{1}{60}$. (Expanding confirms: $\\frac{1}{3} - \\frac{3}{4} + \\frac{3}{5} - \\frac{1}{6} = \\frac{1}{60}$.)",
+   "hint": "$\\int_{0}^{1}x^{m}(1 - x)^{n}\\,dx = \\frac{m!\\,n!}{(m + n + 1)!}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\int \\cos(\\ln x)\\,dx$.",
+   "a": "Call it $I$. Parts with $u = \\cos(\\ln x)$, $dv = dx$: $I = x\\cos(\\ln x) + \\int\\sin(\\ln x)\\,dx$. Again, $\\int\\sin(\\ln x)\\,dx = x\\sin(\\ln x) - I$. So $2I = x\\cos(\\ln x) + x\\sin(\\ln x)$ and $I = \\frac{x}{2}\\big(\\cos(\\ln x) + \\sin(\\ln x)\\big) + C$.",
+   "hint": "Take $dv = dx$ both times; the integral comes back."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\int_{0}^{\\pi/2}\\sin^{n}x\\,dx$ decreases as $n$ grows, and use this with Wallis to show $\\frac{I_{5}}{I_{4}} = \\frac{128}{45\\pi}$ lies between $\\frac{5}{6}$ and $1$.",
+   "a": "On $\\left[0, \\frac{\\pi}{2}\\right]$, $0 \\le \\sin x \\le 1$, so $\\sin^{n+1}x \\le \\sin^{n}x$ and $I_{n+1} \\le I_{n}$. Then $I_{6} \\le I_{5} \\le I_{4}$, so $\\frac{I_{6}}{I_{4}} = \\frac{5}{6} \\le \\frac{I_{5}}{I_{4}} \\le 1$. With $I_{5} = \\frac{8}{15}$ and $I_{4} = \\frac{3\\pi}{16}$, $\\frac{I_{5}}{I_{4}} = \\frac{128}{45\\pi} \\approx 0.905$, indeed between. (Pushing this to large $n$ gives the Wallis product for $\\pi$.)",
+   "hint": "Powers of a number in $[0, 1]$ shrink."
+  }
+ ]
+}

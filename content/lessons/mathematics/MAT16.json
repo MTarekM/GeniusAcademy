@@ -1,0 +1,368 @@
+{
+ "unit": "MAT16",
+ "title": "Digit sums",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Prove and use $S(n) \\equiv n \\pmod{9}$, where $S(n)$ is the sum of the decimal digits of $n$",
+  "Show that a $k$-digit number has $S(n) \\le 9k$ and use this to find $S(S(S(N)))$ for a huge $N$",
+  "Use the carry rule $S(a + b) = S(a) + S(b) - 9c$",
+  "Count the integers in a range with a given digit sum",
+  "Compute the exponent of a prime in $n!$ with $v_{p}(n!) = \\frac{n - s_{p}(n)}{p - 1}$",
+  "Solve equations such as $n + S(n) = 2026$ by a congruence plus a size bound"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: place value ($n = a_{k-1}10^{k-1} + \\dots + a_{1}10 + a_{0}$ with digits $0 \\le a_{i} \\le 9$), congruences, the floor function, and logarithms base $10$ for counting digits: a positive integer $n$ has $\\lfloor \\log_{10} n \\rfloor + 1$ digits.\n\nNotation: $S(n)$ is the sum of the decimal digits of $n$. So $S(2026) = 2 + 0 + 2 + 6 = 10$ and $S(999) = 27$. In base $b$ we write $s_{b}(n)$ for the sum of the base-$b$ digits; for example $100 = 1100100_{2}$, so $s_{2}(100) = 3$.\n\nThe digit sum is a strange function. It jumps around wildly ($S(999) = 27$ but $S(1000) = 1$), yet two facts keep it under control:\n- It remembers $n$ modulo $9$ exactly.\n- It is tiny compared with $n$: at most $9$ times the number of digits, roughly $9\\log_{10} n$.\n\nAlmost every olympiad digit-sum problem is solved by combining these two facts, sometimes with a third tool, the carry rule, which says exactly how much the digit sum drops when you add two numbers.\n\nHow this unit fits: you already know divisibility tests for $3$ and $9$. Here we turn that test into a working tool, add the size bound, learn to count carries, and connect carries in base $p$ with the power of $p$ dividing factorials and binomial coefficients, a link that appears in many number theory problems.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many digits does $2^{100}$ have? Use $\\log_{10} 2 \\approx 0.30103$.",
+     "answer": "31",
+     "hint": "Digits $= \\lfloor 100\\log_{10}2 \\rfloor + 1$.",
+     "explain": "$100 \\times 0.30103 = 30.103$, so there are $30 + 1 = 31$ digits."
+    }
+   ]
+  },
+  {
+   "heading": "2. The digit sum remembers n modulo 9",
+   "body": "Since $10 \\equiv 1 \\pmod{9}$, every power $10^{i} \\equiv 1 \\pmod{9}$. So\n\n$$n = \\sum a_{i}10^{i} \\equiv \\sum a_{i} = S(n) \\pmod{9}.$$\n\nThis is the reason behind the divisibility tests: $9 \\mid n \\iff 9 \\mid S(n)$, and the same for $3$. It also gives the digital root: keep taking digit sums until one digit remains; the result is $n \\bmod 9$, except that it is $9$ (not $0$) when $9 \\mid n$ and $n > 0$. Example: $S(987654) = 39$, $S(39) = 12$, $S(12) = 3$, and indeed $987654 \\equiv 3 \\pmod 9$.\n\nA useful consequence: $n - S(n)$ is always divisible by $9$. For example $2026 - 10 = 2016 = 9 \\cdot 224$.\n\nMod 11. Since $10 \\equiv -1 \\pmod{11}$, $n \\equiv a_{0} - a_{1} + a_{2} - \\dots \\pmod{11}$, the alternating digit sum. Example: $918082$: $2 - 8 + 0 - 8 + 1 - 9 = -22$, so $11 \\mid 918082$.\n\nOther bases. In base $b$, $b \\equiv 1 \\pmod{b - 1}$, so $s_{b}(n) \\equiv n \\pmod{b - 1}$. In base $2$ this says only that $s_{2}(n) \\equiv n \\pmod 1$, which is empty, but in base $p$ it is very useful (Section 7).\n\nCommon slip: treating $S$ as additive. $S(a + b) \\equiv S(a) + S(b) \\pmod{9}$ is always true, but $S(a + b) = S(a) + S(b)$ fails whenever there is a carry: $S(5 + 5) = 1$, not $10$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the digital root of $2^{10} = 1024$?",
+     "choices": [
+      "$1$",
+      "$4$",
+      "$7$",
+      "$9$"
+     ],
+     "answer": 2,
+     "explain": "$S(1024) = 7$, and indeed $2^{10} \\equiv 7 \\pmod{9}$ because $2^{6} \\equiv 1$ and $2^{4} = 16 \\equiv 7$."
+    },
+    {
+     "type": "check",
+     "q": "Find the remainder of $123456789$ when divided by $9$.",
+     "answer": "0",
+     "hint": "Add the digits.",
+     "explain": "$S = 45$, a multiple of $9$, so the remainder is $0$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The digit sum is small: iterated sums",
+   "body": "A number with $k$ digits has $S(n) \\le 9k$, with equality only for $99\\dots9$. Since $k = \\lfloor \\log_{10} n \\rfloor + 1$, the digit sum is at most about $9\\log_{10} n$: astronomically smaller than $n$.\n\nApplying $S$ repeatedly therefore shrinks any number very fast, while the value mod $9$ never changes. That combination lets us compute iterated digit sums of numbers far too large to write down.\n\nWorked plan for $N = 2^{2026}$:\n1. Count digits: $2026 \\log_{10} 2 \\approx 609.9$, so $N$ has $610$ digits and $S(N) \\le 9 \\cdot 610 = 5490$.\n2. Among numbers up to $5490$, the largest digit sum is $S(4999) = 31$. So $S(S(N)) \\le 31$.\n3. Among numbers up to $31$, the largest digit sum is $S(29) = 11$. So $S(S(S(N))) \\le 11$.\n4. Mod $9$: $2^{6} = 64 \\equiv 1$, and $2026 = 6 \\cdot 337 + 4$, so $N \\equiv 2^{4} = 16 \\equiv 7$.\n5. A positive number at most $11$ and $\\equiv 7 \\pmod 9$ must be $7$.\n\nSo $S(S(S(2^{2026}))) = 7$. (A computer confirms: $S(N) = 2572$, $S(2572) = 16$, $S(16) = 7$.)\n\nThe key point in steps 2 and 3: do not just use $9 \\times$ (number of digits) again; find the largest digit sum among numbers up to your bound. That extra care is what makes the final window narrow enough.\n\nCommon slip: if the final window contains two numbers with the right residue (for example both $1$ and $10$), the argument fails and you need a sharper bound. Always check the window before concluding.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "$S(S(S(2^{2026})))$",
+     "prompt": "Compute $S(S(S(2^{2026})))$ without a computer.",
+     "steps": [
+      "$2^{2026}$ has $\\lfloor 2026 \\times 0.30103 \\rfloor + 1 = 610$ digits, so $S \\le 5490$.",
+      "Up to $5490$ the largest digit sum is $S(4999) = 31$; so the second sum is at most $31$.",
+      "Up to $31$ the largest digit sum is $S(29) = 11$; so the third sum is at most $11$.",
+      "$2^{2026} \\equiv 2^{4} \\equiv 7 \\pmod 9$, and the only value in $1..11$ that is $7 \\bmod 9$ is $7$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Carries",
+   "body": "When you add $a + b$ in column form, each carry turns a column total of $10$ or more into a digit and passes $1$ to the next column. A carry removes $10$ from one column and adds $1$ to the next, so it lowers the total digit sum by exactly $9$. Hence\n\n$$S(a + b) = S(a) + S(b) - 9c,$$\n\nwhere $c$ is the number of carries. Example: $58 + 67 = 125$. $S(58) + S(67) = 13 + 13 = 26$, and there are two carries, so $S(125) = 26 - 18 = 8$. Correct.\n\nConsequences:\n- $S(a + b) \\le S(a) + S(b)$, with equality exactly when there are no carries.\n- Adding $1$: if $n$ ends in exactly $t$ nines, then $S(n + 1) = S(n) + 1 - 9t$. So $S(n + 1) = S(n)$ is impossible: it would need $9t = 1$.\n- Doubling: $n + n$ has a carry out of each digit that is $5$ or more (an incoming carry adds only $1$ to an even number, so it never creates a new carry). So $S(2n) = 2S(n) - 9 \\cdot \\#\\{\\text{digits} \\ge 5\\}$. Example: $S(4567) = 22$; digits $\\ge 5$ are $5, 6, 7$; so $S(9134) = 44 - 27 = 17$. Correct.\n\nThe same counting works for multiplication by a one-digit number, but carries there can be larger than $1$, so the clean formula is for addition.\n\nWhy it matters: questions like \"for which $n$ is $S(n) = S(2n)$?\" become \"$S(n) = 9 \\times$ (number of digits at least $5$)\". And problems about $S(n)$ and $S(n + 1)$ are controlled by the trailing nines.\n\nHow to remember: every carry costs exactly $9$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$n$ has digit sum $40$ and ends in exactly three nines. What is $S(n + 1)$?",
+     "answer": "14",
+     "hint": "$S(n + 1) = S(n) + 1 - 9t$.",
+     "explain": "$40 + 1 - 27 = 14$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which value of $S(n + 1) - S(n)$ is impossible?",
+     "choices": [
+      "$1$",
+      "$-8$",
+      "$0$",
+      "$-17$"
+     ],
+     "answer": 2,
+     "explain": "The difference is $1 - 9t$ for $t \\ge 0$: $1, -8, -17, \\dots$. It is never $0$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Inequalities and multiples of nines",
+   "body": "From the carry rule, $S$ is subadditive: $S(a + b) \\le S(a) + S(b)$. Writing $ab$ as a sum of copies of $a$ shifted by place value, one gets the product bound\n\n$$S(ab) \\le S(a)\\,S(b).$$\n\n(Each digit $d$ of $b$ contributes $d$ shifted copies of $a$; shifting does not change the digit sum, and adding never increases it.) Example: $S(12 \\cdot 13) = S(156) = 12 \\le 3 \\cdot 4$.\n\nAlso $S(10^{k}n) = S(n)$: appending zeros changes nothing. This lets us build numbers with prescribed digit sums freely.\n\nA beautiful fact: for $1 \\le n \\le 10^{k}$,\n\n$$S\\big(n(10^{k} - 1)\\big) = 9k.$$\n\nWhy: for $1 \\le n \\le 10^{k} - 1$ write $n(10^{k} - 1) = (n - 1)10^{k} + (10^{k} - n)$. The top part has digits of $n - 1$; the bottom $k$ digits are $10^{k} - n$, whose digits are $9 - $ (digits of $n - 1$) in each place. So the total is $S(n - 1) + 9k - S(n - 1) = 9k$. (The case $n = 10^{k}$ just appends zeros.) Example: $999 \\cdot 123 = 122877$, digit sum $27$.\n\nMinimum digit sums of multiples. Every positive multiple of $9$ has digit sum a positive multiple of $9$, hence at least $9$. But for $99$ the minimum is $18$, not $9$: a multiple of $99$ is divisible by $11$ too, and one can show the digit sum must be at least $18$ (the number $99$ itself shows it can be $18$).\n\nCommon slip: assuming $S(ab) = S(a)S(b)$. Carries break it: $S(5 \\cdot 5) = 7 \\ne 25$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $S(9999 \\times 4567)$ without multiplying.",
+     "answer": "36",
+     "hint": "Use $S(n(10^{k} - 1)) = 9k$ with $k = 4$.",
+     "explain": "$4567 \\le 10^{4}$, so the digit sum is $9 \\cdot 4 = 36$. (The product is $45665433$.)"
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting by digit sum",
+   "body": "How many integers from $0$ to $999$ have digit sum $10$? Write such a number as three digits $a, b, c$ (leading zeros allowed) with $a + b + c = 10$ and $0 \\le a, b, c \\le 9$.\n\nWithout the upper limit, stars and bars gives $\\binom{10 + 2}{2} = 66$ solutions. Now remove those where some digit is at least $10$: if $a \\ge 10$, put $a = 10 + a'$, so $a' + b + c = 0$, which has $1$ solution. Similarly for $b$ and $c$. No two digits can both be $\\ge 10$. So the answer is $66 - 3 = 63$.\n\nThe general method is inclusion and exclusion on the digits that overflow. For digit sum $15$ with three digits: $\\binom{17}{2} - 3\\binom{7}{2} = 136 - 63 = 73$.\n\nSymmetry: replacing each digit $d$ by $9 - d$ maps digit sum $s$ to $27 - s$ for three-digit strings, so the counts for $s$ and $27 - s$ agree. The most common digit sums are $13$ and $14$.\n\nTotal of all digit sums. Over $0, 1, \\dots, 10^{k} - 1$ (as $k$-digit strings), each position runs through every digit $0..9$ equally often, $10^{k-1}$ times. So each position contributes $45 \\cdot 10^{k-1}$, and\n\n$$\\sum_{n=1}^{10^{k}-1} S(n) = 45k \\cdot 10^{k-1}.$$\n\nFor $k = 3$: $\\sum_{n=1}^{999} S(n) = 13{,}500$.\n\nCommon slip: forgetting the upper limit $9$ on each digit. Stars and bars alone would count \"digits\" like $10$ and overcount.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Numbers below $1000$ with digit sum $10$",
+     "prompt": "Count the integers $0 \\le n \\le 999$ with $S(n) = 10$.",
+     "steps": [
+      "Write $n$ as digits $a, b, c$ with $a + b + c = 10$, each between $0$ and $9$.",
+      "Without upper limits: $\\binom{12}{2} = 66$.",
+      "Subtract solutions with a digit $\\ge 10$: one for each of the three digits ($10, 0, 0$ and its rearrangements).",
+      "Answer $66 - 3 = 63$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Other bases and Legendre's formula",
+   "body": "The exponent of a prime $p$ in $n!$ is given by Legendre's formula:\n\n$$v_{p}(n!) = \\left\\lfloor\\frac{n}{p}\\right\\rfloor + \\left\\lfloor\\frac{n}{p^{2}}\\right\\rfloor + \\left\\lfloor\\frac{n}{p^{3}}\\right\\rfloor + \\dots$$\n\n(count the multiples of $p$, then add one more for each multiple of $p^{2}$, and so on). There is a neat closed form using base-$p$ digit sums:\n\n$$v_{p}(n!) = \\frac{n - s_{p}(n)}{p - 1}.$$\n\nWhy: if $n = \\sum a_{i}p^{i}$, then $\\lfloor \\frac{n}{p^{j}} \\rfloor = \\sum_{i \\ge j} a_{i}p^{i-j}$. Summing over $j \\ge 1$, each digit $a_{i}$ is multiplied by $p^{i-1} + \\dots + 1 = \\frac{p^{i} - 1}{p - 1}$. So the sum is $\\frac{\\sum a_{i}p^{i} - \\sum a_{i}}{p - 1}$.\n\nExample: $100 = 1100100_{2}$ has $s_{2}(100) = 3$, so $v_{2}(100!) = 100 - 3 = 97$. In base $5$, $100 = 400_{5}$, so $v_{5}(100!) = \\frac{100 - 4}{4} = 24$: that is why $100!$ ends in $24$ zeros.\n\nKummer's theorem. Combining the formula for $\\binom{a+b}{a} = \\frac{(a+b)!}{a!\\,b!}$ with the carry rule in base $p$:\n\n$$v_{p}\\binom{a+b}{a} = \\frac{s_{p}(a) + s_{p}(b) - s_{p}(a+b)}{p - 1} = \\text{number of carries when adding } a + b \\text{ in base } p.$$\n\nFor instance $\\binom{2n}{n}$ is odd exactly when adding $n + n$ in binary has no carries, which happens only for $n = 0$. So $\\binom{2n}{n}$ is even for every $n \\ge 1$.\n\nCommon slip: using decimal digit sums in Legendre's formula; the base must be $p$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many zeros does $100!$ end with?",
+     "choices": [
+      "$20$",
+      "$24$",
+      "$25$",
+      "$97$"
+     ],
+     "answer": 1,
+     "explain": "The zeros are limited by the factor $5$: $v_{5}(100!) = 20 + 4 = 24$, or $\\frac{100 - s_{5}(100)}{4} = \\frac{96}{4}$."
+    },
+    {
+     "type": "check",
+     "q": "Compute $v_{3}(1000!)$.",
+     "answer": "498",
+     "hint": "$\\lfloor\\frac{1000}{3}\\rfloor + \\lfloor\\frac{1000}{9}\\rfloor + \\dots$",
+     "explain": "$333 + 111 + 37 + 12 + 4 + 1 = 498$. Check: $1000 = 1101001_{3}$, digit sum $4$, and $\\frac{1000 - 4}{2} = 498$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: digit-sum equations",
+   "body": "The standard attack on an equation involving $S(n)$:\n1. Congruence: replace every $S(\\cdot)$ by its argument mod $9$ to restrict $n$ mod $9$ (or mod $3$).\n2. Size: use $S(n) \\le 9k$ to show $n$ is close to some value or below some bound.\n3. Finish by checking the few remaining candidates, or by a carry argument.\n\nExample: solve $n + S(n) = 2026$. Size: $n < 2026$, so $S(n) \\le S(1999) = 28$ and $n \\ge 1998$. Congruence: $n + S(n) \\equiv 2n \\pmod 9$ and $2026 \\equiv 1$, so $2n \\equiv 1$, $n \\equiv 5 \\pmod 9$. In $[1998, 2025]$ the candidates are $2003, 2012, 2021$, with $n + S(n) = 2008, 2017, 2026$. So $n = 2021$ is the only solution.\n\nSometimes the congruence alone kills the equation: $n + S(n) + S(S(n)) \\equiv 3n \\pmod 9$ is always $0, 3$ or $6 \\bmod 9$, while $2026 \\equiv 1$, so $n + S(n) + S(S(n)) = 2026$ has no solution at all.\n\nWhere it appears: digit-sum equations and iterated sums are classic in national olympiads and in IMO history (IMO 1975 Problem 4 is the most famous iterated-digit-sum problem); carry counting and Kummer's theorem appear in harder number theory, for example in the parity of binomial coefficients and of Catalan numbers.\n\nDifficulty guide: mod-$9$ plus size bounds is standard national-olympiad technique; problems that need the carry rule for $S(kn)$, or base-$p$ digit sums, reach shortlist level.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "$n = 11\\,S(n)$",
+     "prompt": "Find all positive integers $n$ with $n = 11\\,S(n)$.",
+     "steps": [
+      "If $n$ has $k$ digits then $10^{k-1} \\le n \\le 99k$, which forces $k \\le 3$.",
+      "Mod $9$: $n \\equiv 11n \\pmod 9$, so $10n \\equiv 0$, i.e. $9 \\mid n$, so $9 \\mid S(n)$.",
+      "So $S(n) \\in \\{9, 18, 27\\}$ and $n \\in \\{99, 198, 297\\}$.",
+      "Check: $S(99) = 18$ fails, $S(198) = 18$ works, $S(297) = 18$ fails. Only $n = 198$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating $S$ as additive: $S(a + b) = S(a) + S(b) - 9c$, so equality fails whenever there is a carry.",
+  "In iterated sums, reusing the crude bound $9 \\times$ (digits) instead of the largest digit sum below the bound, leaving a window too wide to conclude.",
+  "Forgetting that the digital root of a positive multiple of $9$ is $9$, not $0$.",
+  "Using decimal digit sums in Legendre's formula $v_{p}(n!) = \\frac{n - s_{p}(n)}{p - 1}$, which needs base-$p$ digits.",
+  "Counting by digit sum with stars and bars but forgetting that each digit is at most $9$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Without dividing, find $987654 \\bmod 9$ and the digital root of $987654$.",
+   "solution": "$S(987654) = 39$, $S(39) = 12$, $S(12) = 3$. Since the digit sum keeps the residue mod $9$, $987654 \\equiv 3 \\pmod 9$ and the digital root is $3$.",
+   "steps": [
+    "Add the digits: $9 + 8 + 7 + 6 + 5 + 4 = 39$.",
+    "Repeat: $3 + 9 = 12$, then $1 + 2 = 3$.",
+    "$S(n) \\equiv n \\pmod 9$ at every step.",
+    "Answer: remainder $3$, digital root $3$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Check that $918082$ is divisible by $11$ using the alternating sum.",
+   "solution": "From the units digit: $2 - 8 + 0 - 8 + 1 - 9 = -22$, which is divisible by $11$. Since $10 \\equiv -1 \\pmod{11}$, the number is congruent to this alternating sum, so $11 \\mid 918082$. (Indeed $918082 = 11 \\cdot 83462$.)",
+   "steps": [
+    "$10 \\equiv -1 \\pmod{11}$, so $10^{i} \\equiv (-1)^{i}$.",
+    "Alternate signs starting from the units digit.",
+    "Sum: $-22$.",
+    "Divisible by $11$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $n - S(n)$ is divisible by $9$ for every $n$, and find the smallest $n$ with $n - S(n) = 9 \\cdot 100$.",
+   "solution": "$n - S(n) = \\sum a_{i}(10^{i} - 1)$ and each $10^{i} - 1 = 99\\dots9$ is a multiple of $9$. We need $n - S(n) = 900$. Note $n - S(n)$ depends only on the digits above the units digit: it equals $\\sum_{i \\ge 1} a_{i}(10^{i} - 1)$. For $n$ in $[900, 999]$ with hundreds digit $9$ and tens digit $t$: $9 \\cdot 99 + 9t = 891 + 9t = 900$ gives $t = 1$. So $n = 910$ to $919$ all work, and the smallest is $910$.",
+   "steps": [
+    "Write $n - S(n) = \\sum a_{i}(10^{i} - 1)$.",
+    "Each $10^{i} - 1$ is a multiple of $9$.",
+    "The units digit does not affect $n - S(n)$.",
+    "Solve $99a_{2} + 9a_{1} = 900$: $a_{2} = 9$, $a_{1} = 1$; smallest $n = 910$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that no positive integer satisfies $n + S(n) + S(S(n)) = 2026$.",
+   "solution": "Each of $n$, $S(n)$, $S(S(n))$ is congruent to $n$ modulo $9$, so the left side is $\\equiv 3n \\pmod 9$, which is $0$, $3$ or $6$ modulo $9$. But $2026 = 9 \\cdot 225 + 1 \\equiv 1 \\pmod 9$. Contradiction.",
+   "steps": [
+    "Reduce every term mod $9$: all are $\\equiv n$.",
+    "Left side $\\equiv 3n$, a multiple of $3$.",
+    "$2026 \\equiv 1 \\pmod 9$, not a multiple of $3$.",
+    "No solution."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $S(58 + 67)$ using the carry rule and check.",
+   "solution": "$S(58) + S(67) = 13 + 13 = 26$. Column addition: $8 + 7 = 15$ (carry), $5 + 6 + 1 = 12$ (carry): two carries. So $S(125) = 26 - 2 \\cdot 9 = 8$, and directly $1 + 2 + 5 = 8$.",
+   "steps": [
+    "Add digit sums: $26$.",
+    "Count carries: $2$.",
+    "Subtract $9$ per carry: $26 - 18 = 8$.",
+    "Check with $125$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $S(S(S(2^{2026})))$.",
+   "solution": "$2^{2026}$ has $610$ digits, so its digit sum is at most $5490$. Numbers up to $5490$ have digit sum at most $31$ (attained by $4999$), and numbers up to $31$ have digit sum at most $11$ (attained by $29$). Since $2^{6} \\equiv 1 \\pmod 9$ and $2026 \\equiv 4 \\pmod 6$, $2^{2026} \\equiv 16 \\equiv 7 \\pmod 9$. The only number in $1..11$ congruent to $7$ is $7$.",
+   "steps": [
+    "Digits: $610$; first bound $5490$.",
+    "Second bound $31$, third bound $11$.",
+    "Residue: $2^{2026} \\equiv 7 \\pmod 9$.",
+    "Answer $7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many integers from $0$ to $999$ have digit sum $15$?",
+   "solution": "Solutions of $a + b + c = 15$ in nonnegative integers: $\\binom{17}{2} = 136$. Remove those with some digit $\\ge 10$: setting $a = 10 + a'$ gives $a' + b + c = 5$, with $\\binom{7}{2} = 21$ solutions; three choices of the big digit; two big digits are impossible since $20 > 15$. Answer $136 - 63 = 73$.",
+   "steps": [
+    "Unrestricted count: $\\binom{17}{2} = 136$.",
+    "One overflowing digit: $\\binom{7}{2} = 21$ each, times $3$.",
+    "No double overflow.",
+    "$136 - 63 = 73$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $\\binom{2n}{n}$ is even for every $n \\ge 1$, using digit sums in base $2$.",
+   "solution": "By Legendre, $v_{2}\\binom{2n}{n} = v_{2}((2n)!) - 2v_{2}(n!) = (2n - s_{2}(2n)) - 2(n - s_{2}(n)) = 2s_{2}(n) - s_{2}(2n)$. Doubling shifts binary digits, so $s_{2}(2n) = s_{2}(n)$. Hence $v_{2}\\binom{2n}{n} = s_{2}(n) \\ge 1$ for $n \\ge 1$.",
+   "steps": [
+    "Use $v_{2}(m!) = m - s_{2}(m)$.",
+    "Subtract: $v_{2}\\binom{2n}{n} = 2s_{2}(n) - s_{2}(2n)$.",
+    "$s_{2}(2n) = s_{2}(n)$ (append a zero).",
+    "So the exponent is $s_{2}(n) \\ge 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ with $n = S(n)\\,(S(n) + 1)$.",
+   "solution": "Let $s = S(n)$. Mod $9$: $n \\equiv s$, so $s(s + 1) \\equiv s$, i.e. $s^{2} \\equiv 0 \\pmod 9$, so $3 \\mid s$. Size: a $k$-digit $n$ satisfies $10^{k-1} \\le n \\le 9k(9k + 1)$; for $k = 5$, $10^{4} > 45 \\cdot 46 = 2070$, and larger $k$ is worse, so $k \\le 4$ and $s \\le 36$. Check $s = 3, 6, \\dots, 36$: $n = s(s+1)$ is $12, 42, 90, 156, 240, 342, 462, 600, 756, 930, 1122, 1332$ with digit sums $3, 6, 9, 12, 6, 9, 12, 6, 18, 12, 6, 9$. Matches occur for $s = 3, 6, 9, 12$. So $n \\in \\{12, 42, 90, 156\\}$.",
+   "steps": [
+    "Mod $9$: $s^{2} \\equiv 0$, so $3 \\mid s$.",
+    "Size: $n$ has at most $4$ digits, so $s \\le 36$.",
+    "Test the twelve values $s = 3, 6, \\dots, 36$.",
+    "Solutions $12, 42, 90, 156$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the smallest $n$ such that both $S(n)$ and $S(n + 1)$ are divisible by $7$.",
+   "solution": "If $n$ ends in exactly $t$ nines, $S(n + 1) = S(n) + 1 - 9t$. Both divisible by $7$ needs $1 - 9t \\equiv 0 \\pmod 7$, i.e. $2t \\equiv 1$, so $t \\equiv 4 \\pmod 7$: at least four trailing nines. Then $n = \\overline{\\dots d9999}$ with $d \\ne 9$, and $S(n) = S(\\text{rest}) + 36$ must be a multiple of $7$: the smallest is $42$, needing the rest to have digit sum $6$; the smallest such prefix is the single digit $6$. So $n = 69999$: $S(n) = 42$, $S(70000) = 7$.",
+   "steps": [
+    "Carry rule: $S(n + 1) - S(n) = 1 - 9t$.",
+    "Need $7 \\mid 1 - 9t$: $t \\equiv 4 \\pmod 7$, so $t \\ge 4$.",
+    "Make $S(n) = 36 + S(\\text{prefix})$ a multiple of $7$ with the smallest prefix.",
+    "Prefix $6$: $n = 69999$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the digital root of $3^{10} = 59049$ and confirm with $3^{10} \\bmod 9$.",
+   "a": "$S(59049) = 27$, $S(27) = 9$, so the digital root is $9$. Indeed $9 \\mid 3^{10}$, and a positive multiple of $9$ has digital root $9$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $123456$ divisible by $3$? By $9$? By $11$?",
+   "a": "$S = 21$: divisible by $3$, not by $9$. Alternating sum from the right: $6 - 5 + 4 - 3 + 2 - 1 = 3$, not divisible by $11$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the smallest positive integer with digit sum $30$.",
+   "a": "Use as few digits as possible ($30 = 9 \\cdot 3 + 3$ needs $4$ digits) and put the small digit first: $3999$.",
+   "hint": "Fill with nines from the right."
+  },
+  {
+   "level": "Core",
+   "q": "Find the smallest positive integer with digit sum $2026$.",
+   "a": "$2026 = 9 \\cdot 225 + 1$, so at least $226$ digits are needed, and the smallest arrangement is the digit $1$ followed by $225$ nines.",
+   "hint": "Same idea as for $30$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $n + S(n) = 2026$.",
+   "a": "Since $n < 2026$, $S(n) \\le 28$, so $n \\ge 1998$. Mod $9$: $2n \\equiv 1$, so $n \\equiv 5 \\pmod 9$; candidates $2003, 2012, 2021$. Only $2021 + 5 = 2026$ works.",
+   "hint": "Size bound first, then mod $9$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\sum_{n=1}^{9999} S(n)$.",
+   "a": "Each of the $4$ positions takes every digit $0..9$ exactly $1000$ times among $0000..9999$, contributing $45 \\cdot 1000$. Total $4 \\cdot 45000 = 180000$.",
+   "hint": "Count by position."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $S(n + 1) \\ne S(n)$ for every $n$.",
+   "a": "$S(n + 1) = S(n) + 1 - 9t$ where $t$ is the number of trailing nines; $1 - 9t \\ne 0$ for integer $t$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $v_{2}(100!)$ and $v_{5}(100!)$ using base-$p$ digit sums.",
+   "a": "$100 = 1100100_{2}$, $s_{2} = 3$, so $v_{2} = 97$. $100 = 400_{5}$, $s_{5} = 4$, so $v_{5} = \\frac{96}{4} = 24$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $S(2n) = 2S(n) - 9m$, where $m$ is the number of digits of $n$ that are at least $5$, and find $S(2 \\cdot 4567)$.",
+   "a": "In $n + n$, column $i$ gets $2a_{i}$ plus an incoming carry of at most $1$. Since $2a_{i}$ is even, $2a_{i} + 1 \\ge 10$ iff $2a_{i} \\ge 10$ iff $a_{i} \\ge 5$. So the carries are exactly at the digits $\\ge 5$, and the carry rule gives the formula. For $4567$: $44 - 27 = 17$.",
+   "hint": "An incoming carry cannot push an even column total from $8$ to $10$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $n + S(n) + S(S(n)) = 2040$.",
+   "a": "Mod $9$: $3n \\equiv 2040 \\equiv 6$, so $n \\equiv 2 \\pmod 3$. Size: $n < 2040$ gives $S(n) \\le 28$ and $S(S(n)) \\le 10$, so $n \\ge 2002$. Testing $n \\equiv 2 \\pmod 3$ in $[2002, 2039]$ gives exactly $n = 2024$ ($2024 + 8 + 8$), $2027$ ($2027 + 11 + 2$) and $2030$ ($2030 + 5 + 5$).",
+   "hint": "Congruence mod $9$, then a size window."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that every positive multiple of $99$ has digit sum at least $18$.",
+   "a": "Let $m$ be a positive multiple of $99$. Since $9 \\mid m$, $S(m)$ is a positive multiple of $9$, so it suffices to rule out $S(m) = 9$. Let $E$ and $O$ be the sums of the digits in even and odd positions. Then $E + O = S(m)$ and $11 \\mid E - O$ (the test for $11$). If $E + O = 9$ then $|E - O| \\le 9$, so $E - O = 0$, giving $2E = 9$, impossible. Hence $S(m) \\ge 18$, and $m = 99$ shows $18$ is attained.",
+   "hint": "Use the tests for $9$ and $11$ together."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $S(n) = S(3n)$ forces $9 \\mid n$. (Hint: think mod $9$.)",
+   "a": "$S(3n) \\equiv 3n$ and $S(n) \\equiv n \\pmod 9$, so $3n \\equiv n$, $2n \\equiv 0$, $n \\equiv 0 \\pmod 9$.",
+   "hint": "Reduce both sides mod $9$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for $1 \\le n \\le 10^{k}$, $S\\big(n(10^{k} - 1)\\big) = 9k$, and use it to find $S(999 \\cdot 123)$.",
+   "a": "For $n \\le 10^{k} - 1$: $n(10^{k} - 1) = (n - 1)10^{k} + (10^{k} - n)$, and $10^{k} - n = (10^{k} - 1) - (n - 1)$ has, digit by digit, $9 - $ (digits of $n - 1$) with no borrowing. So the digit sum is $S(n - 1) + 9k - S(n - 1) = 9k$. For $n = 10^{k}$ we get $10^{k}(10^{k} - 1)$, digit sum $9k$. So $S(999 \\cdot 123) = 27$.",
+   "hint": "Split the product into a top part and a bottom part of $k$ digits."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the smallest positive multiple of $25$ whose digit sum is $25$.",
+   "a": "A multiple of $25$ ends in $00, 25, 50$ or $75$. With ending $75$ the rest needs digit sum $13$, smallest prefix $49$: $4975$. Endings $00$ and $50$ need prefixes with digit sum $25$ or $20$ (at least three digits, giving at least $5$ digits). Ending $25$ needs prefix sum $18$: $99$, giving $9925 > 4975$. So the answer is $4975$.",
+   "hint": "Split by the last two digits."
+  }
+ ]
+}

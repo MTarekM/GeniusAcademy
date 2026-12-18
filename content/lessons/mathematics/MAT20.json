@@ -1,0 +1,372 @@
+{
+ "unit": "MAT20",
+ "title": "A first look at algebraic number theory",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Multiply, divide with remainder and find greatest common divisors in $\\mathbb{Z}[i] = \\{a + bi : a, b \\in \\mathbb{Z}\\}$ using the norm $N(a + bi) = a^{2} + b^{2}$",
+  "Classify Gaussian primes and explain why a prime $p \\equiv 1 \\pmod{4}$ is a sum of two squares",
+  "Count the integer solutions of $x^{2} + y^{2} = n$ from the factorisation of $n$",
+  "Find minimal polynomials and use the fact that a rational algebraic integer is an ordinary integer",
+  "Factor in $\\mathbb{Z}[\\omega]$ and $\\mathbb{Z}[\\sqrt{-2}]$, and show that $\\mathbb{Z}[\\sqrt{-5}]$ lacks unique factorisation",
+  "Solve equations like $x^{2} + 1 = y^{3}$ by the coprime-factors-are-cubes argument"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: complex numbers $a + bi$ with $i^{2} = -1$, the conjugate $\\overline{a + bi} = a - bi$, divisibility and primes in the integers, the Euclidean algorithm, and the fact that an odd square is $1 \\bmod 4$ and $1 \\bmod 8$.\n\nThe big idea of this unit is simple to say: sometimes a problem about ordinary integers becomes easy when we move into a larger number system. A famous example is the equation $x^{2} + y^{2} = n$. Over the integers, $x^{2} + y^{2}$ does not factor. But with $i$ it does:\n\n$$x^{2} + y^{2} = (x + yi)(x - yi).$$\n\nSo \"write $n$ as a sum of two squares\" becomes \"split $n$ into two conjugate factors\". To make this useful we need arithmetic in the new system to behave like ordinary arithmetic: division with remainder, greatest common divisors and, above all, unique factorisation into primes.\n\nThat is what algebraic number theory studies: number systems built from roots of polynomials, such as $i$, $\\sqrt{2}$, $\\sqrt{-5}$ or $\\omega = \\frac{-1 + \\sqrt{-3}}{2}$. We will meet three of them in detail and one that misbehaves. Along the way we will see that \"algebraic integers\" give a clean tool for proving numbers irrational.\n\nHow the lesson fits: it builds on the unit about primes and residues (MAT19) and prepares the irrationality and integer-sequence ideas of MAT21. Keep a pencil ready; every claim comes with a small computation you should repeat.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Expand $(2 + 3i)(2 - 3i)$. What integer do you get?",
+     "answer": "13",
+     "hint": "Use $(x + yi)(x - yi) = x^{2} + y^{2}$.",
+     "explain": "$(2 + 3i)(2 - 3i) = 4 - 9i^{2} = 4 + 9 = 13$. So $13 = 2^{2} + 3^{2}$ splits into conjugate factors."
+    }
+   ]
+  },
+  {
+   "heading": "2. Gaussian integers and the norm",
+   "body": "The Gaussian integers are the complex numbers whose real and imaginary parts are both integers:\n\n$$\\mathbb{Z}[i] = \\{a + bi : a, b \\in \\mathbb{Z}\\}.$$\n\nThey form a square grid of points in the complex plane. Adding, subtracting and multiplying two of them gives another one, so we can talk about divisibility: $\\alpha$ divides $\\beta$ if $\\beta = \\alpha\\gamma$ for some Gaussian integer $\\gamma$.\n\nThe key tool is the norm, the squared distance from $0$:\n\n$$N(a + bi) = (a + bi)(a - bi) = a^{2} + b^{2}.$$\n\nThe norm is a non-negative integer, it is $0$ only for $0$, and it is multiplicative: $N(\\alpha\\beta) = N(\\alpha)N(\\beta)$. Why? Because $N(\\alpha) = \\alpha\\overline{\\alpha}$ and conjugation respects products, so $N(\\alpha\\beta) = \\alpha\\beta\\overline{\\alpha}\\,\\overline{\\beta} = N(\\alpha)N(\\beta)$.\n\nSmall illustration: $(3 + 2i)(1 - 4i) = 3 - 12i + 2i - 8i^{2} = 11 - 10i$. Norms: $N(3 + 2i) = 13$, $N(1 - 4i) = 17$ and $N(11 - 10i) = 121 + 100 = 221 = 13 \\cdot 17$. It matches.\n\nMultiplicativity turns questions about Gaussian integers into questions about ordinary integers. If $\\alpha \\mid \\beta$ then $N(\\alpha) \\mid N(\\beta)$. The units, the elements that divide $1$, must have norm $1$, so they are exactly $1, -1, i, -i$. Two Gaussian integers that differ by a unit factor are called associates; like $3$ and $-3$ in $\\mathbb{Z}$, we treat them as \"the same up to sign\".\n\nMemory aid: norm = distance squared, and it turns products into products. Common slip: thinking $N(\\alpha + \\beta) = N(\\alpha) + N(\\beta)$; the norm is not additive.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $N(5 - 12i)$.",
+     "answer": "169",
+     "hint": "$N(a + bi) = a^{2} + b^{2}$.",
+     "explain": "$25 + 144 = 169 = 13^{2}$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these Gaussian integers is a unit?",
+     "choices": [
+      "$1 + i$",
+      "$-i$",
+      "$2$",
+      "$1 - i$"
+     ],
+     "answer": 1,
+     "explain": "Units have norm $1$. $N(-i) = 1$, while $N(1 + i) = N(1 - i) = 2$ and $N(2) = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Division with remainder and unique factorisation",
+   "body": "In the integers, unique factorisation comes from division with remainder: for $a$ and $b \\ne 0$ there are $q, r$ with $a = bq + r$ and $|r| < |b|$. The same works in $\\mathbb{Z}[i]$ with the norm as the size.\n\nDivision algorithm. Given $\\alpha$ and $\\beta \\ne 0$, compute the exact complex quotient $\\frac{\\alpha}{\\beta}$ and round each of its two coordinates to the nearest integer; call the result $\\kappa$. Each coordinate is off by at most $\\frac{1}{2}$, so $\\left|\\frac{\\alpha}{\\beta} - \\kappa\\right|^{2} \\le \\frac{1}{4} + \\frac{1}{4} = \\frac{1}{2}$. Multiply by $N(\\beta)$: the remainder $\\rho = \\alpha - \\beta\\kappa$ satisfies\n\n$$N(\\rho) \\le \\tfrac{1}{2} N(\\beta) < N(\\beta).$$\n\nIllustration: divide $7 + 5i$ by $2 + i$. Exactly, $\\frac{7 + 5i}{2 + i} = \\frac{(7 + 5i)(2 - i)}{5} = \\frac{19 + 3i}{5} = 3.8 + 0.6i$. Round to $\\kappa = 4 + i$. Then $\\rho = 7 + 5i - (2 + i)(4 + i) = 7 + 5i - (7 + 6i) = -i$, with $N(\\rho) = 1 < 5$.\n\nBecause the remainder always shrinks, the Euclidean algorithm works and ends at a greatest common divisor. From there the whole chain of ordinary number theory goes through: Bezout's identity, then \"if a prime divides a product it divides a factor\", then unique factorisation. In $\\mathbb{Z}[i]$ every nonzero non-unit is a product of Gaussian primes, uniquely up to order and units.\n\nWhy should you care? Unique factorisation is what lets us say \"if $\\alpha\\beta$ is a cube and $\\alpha$, $\\beta$ are coprime, then each is a unit times a cube\". That one sentence solves many contest equations.\n\nCommon slip: forgetting that the quotient is found by multiplying top and bottom by the conjugate of the divisor, not of the dividend.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Euclid in the Gaussian integers",
+     "prompt": "Find a greatest common divisor of $11 + 3i$ and $1 + 8i$.",
+     "steps": [
+      "$\\frac{11 + 3i}{1 + 8i} = \\frac{(11 + 3i)(1 - 8i)}{65} = \\frac{35 - 85i}{65} \\approx 0.54 - 1.31i$, so $\\kappa = 1 - i$.",
+      "Remainder: $11 + 3i - (1 + 8i)(1 - i) = 11 + 3i - (9 + 7i) = 2 - 4i$, norm $20 < 65$.",
+      "$\\frac{1 + 8i}{2 - 4i} = \\frac{-30 + 20i}{20} = -1.5 + i$; take $\\kappa = -2 + i$.",
+      "Remainder: $1 + 8i - (2 - 4i)(-2 + i) = 1 + 8i - 10i = 1 - 2i$, norm $5$.",
+      "$\\frac{2 - 4i}{1 - 2i} = 2$ exactly, so the last nonzero remainder is $1 - 2i$: the gcd, up to units."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "When dividing $\\alpha$ by $\\beta$ in $\\mathbb{Z}[i]$ by rounding, the remainder $\\rho$ always satisfies:",
+     "choices": [
+      "$N(\\rho) = 0$",
+      "$N(\\rho) \\le \\frac{1}{2}N(\\beta)$",
+      "$N(\\rho) \\le \\frac{1}{4}N(\\beta)$",
+      "$N(\\rho) < N(\\alpha) - N(\\beta)$"
+     ],
+     "answer": 1,
+     "explain": "Each coordinate of the rounding error is at most $\\frac{1}{2}$, so the squared error is at most $\\frac{1}{2}$, and $N(\\rho) \\le \\frac{1}{2}N(\\beta)$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Gaussian primes and sums of two squares",
+   "body": "Which Gaussian integers are prime? Take any Gaussian prime $\\pi$. Since $\\pi$ divides $N(\\pi) = \\pi\\overline{\\pi}$, which is a product of ordinary primes, $\\pi$ divides some ordinary prime $p$. So we find all Gaussian primes by factoring each ordinary prime $p$:\n\n1. $p = 2$: $2 = -i(1 + i)^{2}$. The prime $1 + i$ (norm $2$) appears squared, up to a unit.\n2. $p \\equiv 3 \\pmod{4}$: $p$ stays prime. If $p = \\alpha\\beta$ with neither a unit, then $N(\\alpha) = p$, so $p = a^{2} + b^{2}$; but squares are $0$ or $1 \\bmod 4$, so a sum of two squares is never $3 \\bmod 4$.\n3. $p \\equiv 1 \\pmod{4}$: $p$ splits as $p = (a + bi)(a - bi) = a^{2} + b^{2}$, a product of two non-associate primes.\n\nWhy does case 3 split? Since $-1$ is a quadratic residue mod such $p$, there is an integer $n$ with $p \\mid n^{2} + 1 = (n + i)(n - i)$. But $p$ divides neither factor, because $\\frac{n}{p} \\pm \\frac{1}{p}i$ is not a Gaussian integer. A prime dividing a product must divide a factor, so $p$ is not a Gaussian prime. Hence $p = \\alpha\\beta$ with $N(\\alpha) = N(\\beta) = p$, and $N(\\alpha) = p$ says $p = a^{2} + b^{2}$. This is Fermat's two-squares theorem.\n\nCounting. Write $n = 2^{e}\\prod p_{j}^{a_{j}}\\prod q_{k}^{b_{k}}$ with $p_{j} \\equiv 1$ and $q_{k} \\equiv 3 \\pmod{4}$. Then $n$ is a sum of two squares exactly when every $b_{k}$ is even, and the number of ordered integer pairs $(x, y)$ with $x^{2} + y^{2} = n$ is\n\n$$r_{2}(n) = 4\\prod_{j}(a_{j} + 1),$$\n\nor $0$ if some $b_{k}$ is odd. The $4$ counts the units; each prime $p_{j}^{a_{j}}$ can be shared between the two conjugate factors in $a_{j} + 1$ ways. Equivalently, $r_{2}(n) = 4(d_{1}(n) - d_{3}(n))$, where $d_{1}$ and $d_{3}$ count divisors that are $1$ and $3 \\bmod 4$.\n\nIllustration: $65 = 5 \\cdot 13$ gives $r_{2}(65) = 4 \\cdot 2 \\cdot 2 = 16$, matching $65 = 1^{2} + 8^{2} = 4^{2} + 7^{2}$ with all signs and orders ($2$ unordered pairs $\\times 8$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ordered integer pairs $(x, y)$ satisfy $x^{2} + y^{2} = 25$?",
+     "answer": "12",
+     "hint": "$25 = 5^{2}$ with $5 \\equiv 1 \\pmod{4}$: $4(2 + 1)$.",
+     "explain": "$r_{2}(25) = 4 \\cdot 3 = 12$: the pairs are $(\\pm 5, 0)$, $(0, \\pm 5)$, $(\\pm 3, \\pm 4)$, $(\\pm 4, \\pm 3)$."
+    },
+    {
+     "type": "reveal",
+     "title": "Factor 65 into Gaussian primes",
+     "prompt": "Split $65$ completely in $\\mathbb{Z}[i]$ and read off its two-square representations.",
+     "steps": [
+      "$65 = 5 \\cdot 13$, both $1 \\bmod 4$, so both split.",
+      "$5 = (2 + i)(2 - i)$ and $13 = (3 + 2i)(3 - 2i)$.",
+      "Choose one factor of each conjugate pair: $(2 + i)(3 + 2i) = 4 + 7i$ and $(2 + i)(3 - 2i) = 8 - i$.",
+      "So $65 = 4^{2} + 7^{2} = 8^{2} + 1^{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Algebraic integers",
+   "body": "A complex number $\\alpha$ is algebraic if it is a root of a nonzero polynomial with integer coefficients. It is an algebraic integer if it is a root of a monic one, that is, with leading coefficient $1$. Examples: $\\sqrt{2}$ (root of $x^{2} - 2$), $i$ (root of $x^{2} + 1$), the golden ratio $\\frac{1 + \\sqrt{5}}{2}$ (root of $x^{2} - x - 1$). But $\\frac{1}{2}$ is algebraic and not an algebraic integer.\n\nThe minimal polynomial of $\\alpha$ is the monic polynomial of least degree with rational coefficients having $\\alpha$ as a root. A useful fact (Gauss's lemma) says: $\\alpha$ is an algebraic integer exactly when its minimal polynomial has integer coefficients. So to test $\\frac{1 + \\sqrt{3}}{2}$, compute $(x - \\frac{1}{2})^{2} = \\frac{3}{4}$, that is $x^{2} - x - \\frac{1}{2} = 0$. Not integral, so it is not an algebraic integer.\n\nThe central fact for contests:\n\n$$\\text{a rational number that is an algebraic integer is an ordinary integer.}$$\n\nProof: if $\\frac{p}{q}$ in lowest terms is a root of $x^{n} + c_{n-1}x^{n-1} + \\dots + c_{0}$, multiply by $q^{n}$: $p^{n} = -q(c_{n-1}p^{n-1} + \\dots + c_{0}q^{n-1})$, so $q \\mid p^{n}$, forcing $q = 1$. This is the rational root theorem in disguise.\n\nIt is also true (harder; proved with matrices or symmetric polynomials) that sums and products of algebraic integers are algebraic integers.\n\nIrrationality machine: to show $\\sqrt{2} + \\sqrt{3}$ is irrational, square twice. $x^{2} = 5 + 2\\sqrt{6}$, so $(x^{2} - 5)^{2} = 24$, so $x^{4} - 10x^{2} + 1 = 0$. A rational root would be an integer dividing $1$, but $\\pm 1$ give $1 - 10 + 1 \\ne 0$. Hence irrational.\n\nCommon slip: concluding \"not an integer, so irrational\" without first checking the number is an algebraic integer.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$\\sqrt{2} + \\sqrt{3}$ is a root of $x^{4} + ax^{2} + b$ with integers $a, b$. Enter $a + b$.",
+     "answer": "-9",
+     "hint": "Square $x = \\sqrt{2} + \\sqrt{3}$, isolate the root, square again.",
+     "explain": "$x^{2} = 5 + 2\\sqrt{6}$, so $(x^{2} - 5)^{2} = 24$, giving $x^{4} - 10x^{2} + 1 = 0$. So $a + b = -10 + 1 = -9$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is NOT an algebraic integer?",
+     "choices": [
+      "$\\sqrt{7}$",
+      "$\\frac{1 + \\sqrt{5}}{2}$",
+      "$\\frac{1 + \\sqrt{3}}{2}$",
+      "$1 + \\sqrt[3]{2}$"
+     ],
+     "answer": 2,
+     "explain": "$\\frac{1 + \\sqrt{3}}{2}$ has minimal polynomial $x^{2} - x - \\frac{1}{2}$, which is not integral. The others are roots of $x^{2} - 7$, $x^{2} - x - 1$ and $x^{3} - 3x^{2} + 3x - 3$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Other rings: Eisenstein integers and a failure",
+   "body": "Let $\\omega = \\frac{-1 + \\sqrt{-3}}{2}$, a cube root of unity: $\\omega^{2} + \\omega + 1 = 0$. The Eisenstein integers $\\mathbb{Z}[\\omega] = \\{a + b\\omega\\}$ form a triangular grid. Their norm is\n\n$$N(a + b\\omega) = (a + b\\omega)(a + b\\overline{\\omega}) = a^{2} - ab + b^{2}.$$\n\nDivision with remainder works here too (every point of the plane is within distance less than $1$ of a grid point), so $\\mathbb{Z}[\\omega]$ has unique factorisation. Its six units are $\\pm 1, \\pm\\omega, \\pm\\omega^{2}$. Mirroring Gaussian primes: $3 = -\\omega^{2}(1 - \\omega)^{2}$ ramifies, primes $p \\equiv 2 \\pmod{3}$ stay prime, and primes $p \\equiv 1 \\pmod{3}$ split, so they can be written as $a^{2} - ab + b^{2}$. Illustration: $7 = 3^{2} - 3 \\cdot 1 + 1^{2}$. Replacing $b$ by $-b$ also gives the form $a^{2} + ab + b^{2}$, which appears in problems about $60^{\\circ}$ triangles.\n\nAnother good ring is $\\mathbb{Z}[\\sqrt{-2}]$ with norm $a^{2} + 2b^{2}$; it also has division with remainder, since the rounding error is at most $\\frac{1}{4} + \\frac{2}{4} < 1$.\n\nNow the warning. In $\\mathbb{Z}[\\sqrt{-5}]$, with norm $a^{2} + 5b^{2}$,\n\n$$6 = 2 \\cdot 3 = (1 + \\sqrt{-5})(1 - \\sqrt{-5}).$$\n\nNone of these four factors can be split further. For example, a proper factor of $2$ would have norm $2$, but $a^{2} + 5b^{2} = 2$ has no solutions; similarly nothing has norm $3$. And $2$ is not an associate of $1 \\pm \\sqrt{-5}$, because their norms are $4$ and $6$. So $6$ has two genuinely different factorisations into irreducibles. Division with remainder fails here: the rounding error can be as large as $\\frac{1}{4} + \\frac{5}{4} > 1$.\n\nLesson: before you argue \"coprime factors of a cube are cubes\" in a ring, make sure the ring has unique factorisation. Kummer's discovery of this failure led to the theory of ideals.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the norm of $1 + \\sqrt{-5}$ in $\\mathbb{Z}[\\sqrt{-5}]$.",
+     "answer": "6",
+     "hint": "$N(a + b\\sqrt{-5}) = a^{2} + 5b^{2}$.",
+     "explain": "$1 + 5 = 6$. Since no element has norm $2$ or $3$, $1 + \\sqrt{-5}$ cannot be split."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: factoring equations in a bigger ring",
+   "body": "Olympiad problems rarely say \"Gaussian integers\", but the method is standard for equations of the form (square) + (small constant) = (power). The recipe:\n\n1. Factor the left side in a ring with unique factorisation, such as $x^{2} + 1 = (x + i)(x - i)$ or $x^{2} + 2 = (x + \\sqrt{-2})(x - \\sqrt{-2})$.\n2. Show the two factors are coprime: a common prime factor divides their difference, which is a small number like $2i$, so only one or two primes need checking, usually ruled out by parity.\n3. Conclude each factor is a unit times a $k$-th power. If all units are themselves $k$-th powers (true for cubes in $\\mathbb{Z}[i]$: $1 = 1^{3}$, $-1 = (-1)^{3}$, $i = (-i)^{3}$, $-i = i^{3}$), drop the unit.\n4. Expand $(a + bi)^{k}$ and compare real and imaginary parts. The imaginary part usually factors with $b$ in front, forcing $b = \\pm 1$.\n\nWorked case: $x^{2} + 1 = y^{3}$. If $x$ is odd, $x^{2} + 1 \\equiv 2 \\pmod{4}$, so $y$ is even and $8 \\mid y^{3}$: impossible. So $x$ is even. A common prime of $x + i$ and $x - i$ divides $2i$, so it would be $1 + i$, of norm $2$; but $N(x + i) = x^{2} + 1$ is odd. Coprime, hence $x + i = (a + bi)^{3} = (a^{3} - 3ab^{2}) + (3a^{2}b - b^{3})i$. Imaginary parts: $b(3a^{2} - b^{2}) = 1$, so $b = \\pm 1$; $b = 1$ needs $3a^{2} = 2$, impossible; $b = -1$ needs $a = 0$. Then $x = 0$, $y = 1$: the only solution.\n\nDifficulty: national olympiad level when the ring is given as a hint, ISL level when you must think of it yourself. The same idea parametrises Pythagorean triples: $(m + ni)^{2} = (m^{2} - n^{2}) + 2mni$. Algebraic integers also answer \"which rational multiples of $\\pi$ have rational cosine\": only $0, \\pm\\frac{1}{2}, \\pm 1$ occur, a fact worth memorising.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Cubes from conjugate factors",
+     "prompt": "Find a solution of $x^{2} + y^{2} = z^{3}$ in positive integers with $\\gcd(x, y) = 1$.",
+     "steps": [
+      "We want $x + yi$ to be a cube, so that its norm $x^{2} + y^{2}$ is a cube of a norm.",
+      "Try $(2 + i)^{3}$: $(2 + i)^{2} = 3 + 4i$, then $(3 + 4i)(2 + i) = 2 + 11i$.",
+      "Norms: $N(2 + 11i) = 4 + 121 = 125 = 5^{3} = N(2 + i)^{3}$.",
+      "So $(x, y, z) = (2, 11, 5)$ works, and $\\gcd(2, 11) = 1$. Every $a + bi$ gives another solution."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating the norm as additive: $N(\\alpha + \\beta)$ is not $N(\\alpha) + N(\\beta)$.",
+  "Forgetting the four units $\\pm 1, \\pm i$ when concluding that a factor is a cube or a square.",
+  "Claiming that $5$ is a Gaussian prime because it is an ordinary prime; primes $1 \\bmod 4$ split.",
+  "Using the coprime-factors-are-powers argument in a ring such as $\\mathbb{Z}[\\sqrt{-5}]$ that lacks unique factorisation.",
+  "Concluding a number is irrational because it is not an integer, without first checking that it is an algebraic integer.",
+  "Counting only positive unordered pairs when the question asks for all ordered integer pairs $(x, y)$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $(3 + 2i)(1 - 4i)$ and check that the norm is multiplicative.",
+   "solution": "$(3 + 2i)(1 - 4i) = 3 - 12i + 2i - 8i^{2} = 11 - 10i$. Norms: $13 \\cdot 17 = 221$ and $11^{2} + 10^{2} = 221$, as predicted.",
+   "steps": [
+    "Expand term by term: $3 - 12i + 2i - 8i^{2}$.",
+    "Use $i^{2} = -1$: $11 - 10i$.",
+    "$N(3 + 2i) = 13$, $N(1 - 4i) = 17$.",
+    "$N(11 - 10i) = 121 + 100 = 221 = 13 \\cdot 17$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Divide $7 + 5i$ by $2 + i$ with remainder in $\\mathbb{Z}[i]$.",
+   "solution": "$\\frac{7 + 5i}{2 + i} = \\frac{(7 + 5i)(2 - i)}{5} = 3.8 + 0.6i$, rounding to $\\kappa = 4 + i$. Remainder $7 + 5i - (2 + i)(4 + i) = -i$, of norm $1 < 5$. So $7 + 5i = (2 + i)(4 + i) - i$.",
+   "steps": [
+    "Multiply top and bottom by $2 - i$: $\\frac{19 + 3i}{5}$.",
+    "Round each coordinate: $3.8 \\to 4$, $0.6 \\to 1$.",
+    "$(2 + i)(4 + i) = 7 + 6i$.",
+    "Remainder $-i$, norm $1 < N(2 + i) = 5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is $7$ a Gaussian prime? Is $13$?",
+   "solution": "If $7 = \\alpha\\beta$ with non-units, then $N(\\alpha) = 7$, i.e. $a^{2} + b^{2} = 7$, impossible since $7 \\equiv 3 \\pmod{4}$. So $7$ is a Gaussian prime. But $13 = 2^{2} + 3^{2} = (2 + 3i)(2 - 3i)$, so $13$ is not.",
+   "steps": [
+    "A factorisation of $7$ gives $N(\\alpha)N(\\beta) = 49$ with neither norm $1$.",
+    "So $N(\\alpha) = 7 = a^{2} + b^{2}$.",
+    "Squares are $0, 1 \\bmod 4$, so a sum of two is never $3 \\bmod 4$.",
+    "$13 = (2 + 3i)(2 - 3i)$ splits."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find a greatest common divisor of $11 + 3i$ and $1 + 8i$.",
+   "solution": "Euclid: $11 + 3i = (1 + 8i)(1 - i) + (2 - 4i)$; then $1 + 8i = (2 - 4i)(-2 + i) + (1 - 2i)$; then $2 - 4i = 2(1 - 2i)$. The gcd is $1 - 2i$, up to units (for example $i(1 - 2i) = 2 + i$). Check: its norm $5$ divides both norms $130$ and $65$.",
+   "steps": [
+    "First quotient $\\approx 0.54 - 1.31i$ rounds to $1 - i$; remainder $2 - 4i$.",
+    "Second quotient $-1.5 + i$; take $-2 + i$; remainder $1 - 2i$.",
+    "Third division is exact.",
+    "Answer $1 - 2i \\sim 2 + i$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write $65$ as a sum of two squares in every way, using Gaussian primes.",
+   "solution": "$65 = (2 + i)(2 - i)(3 + 2i)(3 - 2i)$. Taking one factor from each conjugate pair gives $(2 + i)(3 + 2i) = 4 + 7i$ and $(2 + i)(3 - 2i) = 8 - i$. So $65 = 4^{2} + 7^{2} = 1^{2} + 8^{2}$, and no other unordered positive representation exists.",
+   "steps": [
+    "Factor $5$ and $13$ in $\\mathbb{Z}[i]$.",
+    "$x + yi$ must take one of each conjugate pair (up to a unit).",
+    "Two essentially different choices.",
+    "They give $4 + 7i$ and $8 - i$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many ordered integer pairs satisfy $x^{2} + y^{2} = 325$?",
+   "solution": "$325 = 5^{2} \\cdot 13$, all primes $1 \\bmod 4$, so $r_{2}(325) = 4(2 + 1)(1 + 1) = 24$. Indeed $325 = 1^{2} + 18^{2} = 6^{2} + 17^{2} = 10^{2} + 15^{2}$, three unordered positive pairs, each giving $8$ ordered signed pairs.",
+   "steps": [
+    "Factor: $325 = 5^{2} \\cdot 13$.",
+    "No primes $3 \\bmod 4$, so solutions exist.",
+    "$r_{2} = 4 \\cdot 3 \\cdot 2 = 24$.",
+    "Cross-check with the three representations $\\times 8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $6$ has two different factorisations into irreducibles in $\\mathbb{Z}[\\sqrt{-5}]$.",
+   "solution": "$6 = 2 \\cdot 3 = (1 + \\sqrt{-5})(1 - \\sqrt{-5})$. Norms are $4, 9, 6, 6$. A proper factor of any of them would have norm $2$ or $3$, but $a^{2} + 5b^{2}$ never equals $2$ or $3$. So all four are irreducible, and $2$ is not an associate of $1 \\pm \\sqrt{-5}$ (different norms). Unique factorisation fails.",
+   "steps": [
+    "Check the second product: $1 - (-5) = 6$.",
+    "Norms: $N(2) = 4$, $N(3) = 9$, $N(1 \\pm \\sqrt{-5}) = 6$.",
+    "No element has norm $2$ or $3$.",
+    "So all are irreducible and the factorisations differ."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $\\cos\\frac{2\\pi}{7}$ is irrational.",
+   "solution": "Let $c_{n} = 2\\cos n\\theta$ with $\\theta = \\frac{2\\pi}{7}$. From $\\cos(n + 1)\\theta + \\cos(n - 1)\\theta = 2\\cos\\theta\\cos n\\theta$ we get $c_{n+1} = c_{1}c_{n} - c_{n-1}$, with $c_{0} = 2$. So $c_{7}$ is a monic integer polynomial in $c_{1}$, and $c_{7} = 2$. Hence $c_{1} = 2\\cos\\theta$ is an algebraic integer. If it were rational it would be an integer in $[-2, 2]$, making $\\cos\\theta \\in \\{0, \\pm\\frac{1}{2}, \\pm 1\\}$, but $\\cos\\frac{2\\pi}{7} \\approx 0.623$. So it is irrational.",
+   "steps": [
+    "Recurrence $c_{n+1} = c_{1}c_{n} - c_{n-1}$ keeps integer coefficients and leading coefficient $1$.",
+    "$c_{7} = 2\\cos 2\\pi = 2$ gives a monic equation for $c_{1}$.",
+    "So $2\\cos\\theta$ is an algebraic integer.",
+    "Rational would force an integer in $[-2, 2]$.",
+    "$2\\cos\\frac{2\\pi}{7} \\approx 1.247$ is not an integer."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all integers $x, y$ with $x^{2} + 1 = y^{3}$.",
+   "solution": "Parity forces $x$ even (odd $x$ gives $x^{2} + 1 \\equiv 2 \\pmod{4}$ while $y$ even would need $8 \\mid y^{3}$). Then $x + i$ and $x - i$ are coprime, since a common prime divides $2i$ and would be $1 + i$, yet $x^{2} + 1$ is odd. Every unit is a cube, so $x + i = (a + bi)^{3}$. Comparing imaginary parts, $b(3a^{2} - b^{2}) = 1$, so $b = -1$, $a = 0$, giving $x = 0$, $y = 1$.",
+   "steps": [
+    "Rule out odd $x$ by working mod $4$ and mod $8$.",
+    "Common factors of $x \\pm i$ divide $2i = -i(1 + i)^{2}$.",
+    "$1 + i$ is excluded because the norm $x^{2} + 1$ is odd.",
+    "Unique factorisation: $x + i = $ unit $\\times$ cube $=$ cube.",
+    "$b(3a^{2} - b^{2}) = 1$ forces $b = -1$, $a = 0$, so $x = 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Using Gaussian integers, prove that a prime $p \\equiv 1 \\pmod{4}$ is a sum of two squares.",
+   "solution": "Since $p \\equiv 1 \\pmod{4}$, $-1$ is a quadratic residue, so $p \\mid n^{2} + 1 = (n + i)(n - i)$ for some $n$. As $p$ divides neither factor, $p$ is not a Gaussian prime: $p = \\alpha\\beta$ with $N(\\alpha), N(\\beta) > 1$. From $N(\\alpha)N(\\beta) = p^{2}$ we get $N(\\alpha) = p$, i.e. $p = a^{2} + b^{2}$ where $\\alpha = a + bi$.",
+   "steps": [
+    "Euler's criterion: $(-1)^{\\frac{p-1}{2}} = 1$, so some $n^{2} \\equiv -1$.",
+    "$p \\mid (n + i)(n - i)$.",
+    "$p \\nmid n \\pm i$ since $\\frac{1}{p}$ is not an integer.",
+    "So $p$ is reducible: $p = \\alpha\\beta$.",
+    "$N(\\alpha) = p = a^{2} + b^{2}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all integer solutions of $x^{2} + 2 = y^{3}$.",
+   "solution": "If $x$ is even, $x^{2} + 2 \\equiv 2$ or $6 \\pmod{8}$, but then $y$ is even and $8 \\mid y^{3}$: contradiction. So $x$ is odd. In the unique-factorisation ring $\\mathbb{Z}[\\sqrt{-2}]$, a common factor of $x \\pm \\sqrt{-2}$ divides $2\\sqrt{-2}$, a power of $\\sqrt{-2}$ up to sign, but $N(x + \\sqrt{-2}) = x^{2} + 2$ is odd. So $x + \\sqrt{-2} = (a + b\\sqrt{-2})^{3}$ (units $\\pm 1$ are cubes). The $\\sqrt{-2}$ part gives $b(3a^{2} - 2b^{2}) = 1$, so $b = 1$, $a = \\pm 1$, and $x = a^{3} - 6ab^{2} = \\mp 5$. Solutions: $(x, y) = (\\pm 5, 3)$.",
+   "steps": [
+    "Mod $8$ forces $x$ odd.",
+    "$x \\pm \\sqrt{-2}$ are coprime because the norm is odd.",
+    "Expand $(a + b\\sqrt{-2})^{3} = (a^{3} - 6ab^{2}) + (3a^{2}b - 2b^{3})\\sqrt{-2}$.",
+    "$b(3a^{2} - 2b^{2}) = 1$: $b = 1$, $a^{2} = 1$.",
+    "$x = \\pm 5$, $y = 3$; check $27 = 25 + 2$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $(2 + 3i)(4 - i)$ and verify that the norms multiply.",
+   "a": "$(2 + 3i)(4 - i) = 8 - 2i + 12i - 3i^{2} = 11 + 10i$. Norms: $13 \\cdot 17 = 221 = 11^{2} + 10^{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find all Gaussian integers of norm $1$ and all of norm $2$.",
+   "a": "Norm $1$: $a^{2} + b^{2} = 1$ gives $\\pm 1, \\pm i$. Norm $2$: $a, b = \\pm 1$, giving $\\pm 1 \\pm i$, the four associates of $1 + i$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Divide $10 + 3i$ by $3 - i$ with remainder.",
+   "a": "$\\frac{10 + 3i}{3 - i} = \\frac{(10 + 3i)(3 + i)}{10} = 2.7 + 1.9i$, so $\\kappa = 3 + 2i$. Remainder $10 + 3i - (3 - i)(3 + 2i) = 10 + 3i - (11 + 3i) = -1$, norm $1 < 10$.",
+   "hint": "Multiply numerator and denominator by $3 + i$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $2 = -i(1 + i)^{2}$ and factor $3 + i$ into Gaussian primes.",
+   "a": "$(1 + i)^{2} = 2i$, and $-i \\cdot 2i = 2$. For $3 + i$: $N = 10 = 2 \\cdot 5$, so it is a prime of norm $2$ times a prime of norm $5$. Indeed $(1 + i)(2 - i) = 2 - i + 2i + 1 = 3 + i$.",
+   "hint": "Look at the norm first."
+  },
+  {
+   "level": "Core",
+   "q": "Find all ordered integer pairs with $x^{2} + y^{2} = 85$.",
+   "a": "$85 = 5 \\cdot 17$, so $r_{2}(85) = 4 \\cdot 2 \\cdot 2 = 16$. The positive representations are $85 = 2^{2} + 9^{2} = 6^{2} + 7^{2}$; with orders and signs, $2 \\times 8 = 16$ pairs."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $21$ is not a sum of two squares, even though $21 \\equiv 1 \\pmod{4}$.",
+   "a": "$21 = 3 \\cdot 7$ contains the primes $3$ and $7$, both $3 \\bmod 4$, to the first (odd) power. Such a prime stays prime in $\\mathbb{Z}[i]$ and must divide $x + yi$ and $x - yi$ equally often, so it appears to an even power in $x^{2} + y^{2}$. Directly: squares up to $21$ are $0, 1, 4, 9, 16$, and no two sum to $21$.",
+   "hint": "Look at primes $3 \\bmod 4$."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points lie on the circle $x^{2} + y^{2} = 1000$?",
+   "a": "$1000 = 2^{3} \\cdot 5^{3}$. Powers of $2$ do not change the count, and $5^{3}$ contributes a factor $3 + 1 = 4$. So $r_{2}(1000) = 4 \\cdot 4 = 16$. For example $1000 = 10^{2} + 30^{2} = 18^{2} + 26^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $1 + \\sqrt[3]{2}$ is irrational using its minimal polynomial.",
+   "a": "$x - 1 = \\sqrt[3]{2}$, so $(x - 1)^{3} = 2$, i.e. $x^{3} - 3x^{2} + 3x - 3 = 0$. A rational root must be an integer dividing $3$. Testing: $x = 1$ gives $-2$, $x = -1$ gives $-10$, $x = 3$ gives $6$, $x = -3$ gives $-66$. None is $0$, so the root is irrational.",
+   "hint": "Cube $x - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Decide whether $\\frac{1}{2} + \\sqrt{2}$ is an algebraic integer.",
+   "a": "$(x - \\frac{1}{2})^{2} = 2$ gives $x^{2} - x - \\frac{7}{4} = 0$. This is the minimal polynomial (the number is irrational, so degree $2$), and its coefficients are not all integers. So it is not an algebraic integer.",
+   "hint": "Find the minimal polynomial and look at its coefficients."
+  },
+  {
+   "level": "Advanced",
+   "q": "In $\\mathbb{Z}[\\sqrt{-5}]$, show that $9 = 3 \\cdot 3 = (2 + \\sqrt{-5})(2 - \\sqrt{-5})$ are two factorisations into irreducibles.",
+   "a": "$(2 + \\sqrt{-5})(2 - \\sqrt{-5}) = 4 + 5 = 9$. Norms: $N(3) = 9$ and $N(2 \\pm \\sqrt{-5}) = 9$. A proper factor would have norm $3$, but $a^{2} + 5b^{2} = 3$ has no solution. So all are irreducible. And $3$ is not an associate of $2 + \\sqrt{-5}$, since the only units are $\\pm 1$.",
+   "hint": "Units in $\\mathbb{Z}[\\sqrt{-5}]$ have norm $1$, so they are $\\pm 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Write $91$ in the form $a^{2} + ab + b^{2}$ with positive integers $a \\le b$ in two ways.",
+   "a": "$91 = 7 \\cdot 13$, both primes $1 \\bmod 3$, so two essentially different ways are expected. Search: $1^{2} + 1 \\cdot 9 + 9^{2} = 91$ and $5^{2} + 5 \\cdot 6 + 6^{2} = 25 + 30 + 36 = 91$. So $(a, b) = (1, 9)$ and $(5, 6)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Using $\\mathbb{Z}[i]$, give a formula producing infinitely many triples of positive integers with $x^{2} + y^{2} = z^{3}$.",
+   "a": "For any $a + bi$, put $x + yi = (a + bi)^{3}$, i.e. $x = a^{3} - 3ab^{2}$, $y = 3a^{2}b - b^{3}$, and $z = a^{2} + b^{2}$. Taking norms, $x^{2} + y^{2} = (a^{2} + b^{2})^{3}$. Taking absolute values of $x, y$ and choosing $a, b$ with $xy \\ne 0$ gives infinitely many triples; $(a, b) = (2, 1)$ gives $(2, 11, 5)$.",
+   "hint": "Take norms of a cube."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $x^{2} + 4 = y^{3}$ has the solutions $(x, y) = (\\pm 2, 2)$ and $(\\pm 11, 5)$, and find which of these come from $x + 2i$ being a cube in $\\mathbb{Z}[i]$ when $x$ is odd.",
+   "a": "Check: $4 + 4 = 8 = 2^{3}$ and $121 + 4 = 125 = 5^{3}$. For odd $x$, $x + 2i$ and $x - 2i$ are coprime (a common prime divides $4i$, so it is $1 + i$, but the norm is odd), so $x + 2i = (a + bi)^{3}$. Imaginary part: $b(3a^{2} - b^{2}) = 2$. Trying $b \\in \\{\\pm 1, \\pm 2\\}$: $b = 1$ gives $3a^{2} = 3$, $a = \\pm 1$, so $x = a^{3} - 3a = \\mp 2$, even, excluded; $b = -2$ gives $3a^{2} - 4 = -1$, $a = \\pm 1$, $x = a^{3} - 12a = \\mp 11$. So the odd solutions are $x = \\pm 11$, $y = 5$. (The even case needs a separate argument and gives $x = \\pm 2$.)",
+   "hint": "The divisors of $2$ are $\\pm 1, \\pm 2$; try each as $b$."
+  }
+ ]
+}

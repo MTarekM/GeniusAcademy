@@ -1,0 +1,387 @@
+{
+ "unit": "MAT05",
+ "title": "Proving inequalities with integrals",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Use the rule: if $f(x) \\le g(x)$ on $[a, b]$ then $\\int_{a}^{b} f \\le \\int_{a}^{b} g$",
+  "Prove $\\ln(n+1) < 1 + \\frac{1}{2} + \\dots + \\frac{1}{n} \\le 1 + \\ln n$ and similar two-sided bounds",
+  "Find the integer part of sums like $\\sum_{k=1}^{2500} \\frac{1}{\\sqrt{k}}$",
+  "Derive $e^{x} \\ge 1 + x + \\frac{x^{2}}{2}$ for $x \\ge 0$ and $\\sin x \\ge x - \\frac{x^{3}}{6}$ by integrating",
+  "Bound $\\ln 2$, $n!$ and $\\pi$ using convexity and positive integrands"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the idea of the definite integral $\\int_{a}^{b} f(x)\\,dx$ as the signed area under the graph of $f$ between $x = a$ and $x = b$; the basic antiderivatives $\\int x^{n}\\,dx = \\frac{x^{n+1}}{n+1}$ (for $n \\ne -1$), $\\int \\frac{1}{x}\\,dx = \\ln x$, $\\int e^{x}\\,dx = e^{x}$, $\\int \\cos x\\,dx = \\sin x$; and the Fundamental Theorem: $\\int_{a}^{b} f'(x)\\,dx = f(b) - f(a)$.\n\nWhy integrals in an olympiad course? Many inequalities are about sums: $1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$, $\\sum \\frac{1}{\\sqrt{k}}$, $\\ln(n!) = \\ln 1 + \\ln 2 + \\dots + \\ln n$. A sum of values of a smooth function is close to the area under its graph, and areas are easy to compute exactly. So we trade a hard sum for an easy integral, and keep careful track of the error. Contest juries love problems of the form \"find the integer part of this sum\" for exactly this reason.\n\nThere is a second use. Some quantities, like $\\frac{22}{7} - \\pi$, are hard to compare with $0$ directly. If we can write the quantity as the integral of a function that is clearly positive, the inequality is proved instantly, because the area under a positive graph is positive.\n\nThe one rule behind the whole unit is monotonicity of the integral: if $f(x) \\le g(x)$ for every $x$ in $[a, b]$ (with $a < b$), then\n\n$$\\int_{a}^{b} f(x)\\,dx \\le \\int_{a}^{b} g(x)\\,dx.$$\n\nThe picture: the graph of $g$ is never below the graph of $f$, so the area under $g$ is at least the area under $f$. If the inequality is strict on some interval and both functions are continuous, the integral inequality is strict too. Quick illustration: on $[0, 1]$ we have $x^{2} \\le x$, and indeed $\\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3} \\le \\frac{1}{2} = \\int_{0}^{1} x\\,dx$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\int_{1}^{4} \\frac{1}{2\\sqrt{x}}\\,dx$.",
+     "answer": "1",
+     "hint": "An antiderivative of $\\frac{1}{2\\sqrt{x}}$ is $\\sqrt{x}$.",
+     "explain": "$\\sqrt{4} - \\sqrt{1} = 2 - 1 = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Integrating a pointwise inequality",
+   "body": "The first technique: start from an inequality you know for every $t$ in an interval, integrate both sides, and read off a new inequality.\n\nExample. For $t \\ge 0$ we have $\\frac{1}{1 + t} \\le 1$, because the denominator is at least $1$. Integrate from $0$ to $x$ (where $x > 0$):\n\n$$\\int_{0}^{x} \\frac{dt}{1 + t} \\le \\int_{0}^{x} 1\\,dt, \\quad \\text{that is,} \\quad \\ln(1 + x) \\le x.$$\n\nWhy it works: the left side is the area under a curve lying below the horizontal line at height $1$, and the right side is the area of the rectangle under that line.\n\nNow sharpen it. For $t \\ge 0$ we also have $\\frac{1}{1+t} \\ge 1 - t$, because $(1 - t)(1 + t) = 1 - t^{2} \\le 1$. Integrating gives $\\ln(1 + x) \\ge x - \\frac{x^{2}}{2}$. So for $x > 0$:\n\n$$x - \\frac{x^{2}}{2} \\le \\ln(1 + x) \\le x.$$\n\nNumeric check with $x = 0.1$: $0.095 \\le \\ln 1.1 \\approx 0.0953 \\le 0.1$. Very tight.\n\nA second classic: for $t$ between $n$ and $n + 1$ we have $\\frac{1}{n+1} \\le \\frac{1}{t} \\le \\frac{1}{n}$. Integrating over $[n, n+1]$, an interval of length $1$:\n\n$$\\frac{1}{n+1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}.$$\n\nMultiply by $n$ and exponentiate: $\\left(1 + \\frac{1}{n}\\right)^{n} < e$; multiply by $n + 1$ instead: $e < \\left(1 + \\frac{1}{n}\\right)^{n+1}$. Two famous bounds in three lines.\n\nHow to remember: \"bound the integrand, then integrate\". Common slip: integrating over an interval where the pointwise inequality fails. Always state the range of $t$ for which your starting inequality holds.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use $\\frac{1}{n+1} < \\ln(1 + \\frac{1}{n}) < \\frac{1}{n}$ with $n = 4$. Between which two fractions does $\\ln 1.25$ lie? Type the lower bound as a fraction.",
+     "answer": "1/5",
+     "hint": "Put $n = 4$ into both sides.",
+     "explain": "$\\frac{1}{5} < \\ln \\frac{5}{4} < \\frac{1}{4}$; indeed $\\ln 1.25 \\approx 0.223$.",
+     "accept": [
+      "0.2"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which inequality follows by integrating $\\cos t \\le 1$ from $0$ to $x$ (with $x > 0$)?",
+     "choices": [
+      "$\\cos x \\le x$",
+      "$\\sin x \\le x$",
+      "$\\sin x \\ge x$",
+      "$1 - \\cos x \\le x$"
+     ],
+     "answer": 1,
+     "explain": "$\\int_{0}^{x} \\cos t\\,dt = \\sin x$ and $\\int_{0}^{x} 1\\,dt = x$, so $\\sin x \\le x$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Sandwiching a sum between two integrals",
+   "body": "Let $f$ be decreasing and positive on $[1, \\infty)$. On the interval $[k, k+1]$ the function lies between $f(k+1)$ and $f(k)$, so integrating over that interval of length $1$:\n\n$$f(k+1) \\le \\int_{k}^{k+1} f(x)\\,dx \\le f(k).$$\n\nPicture: the rectangle of height $f(k)$ sticks out above the curve, the rectangle of height $f(k+1)$ sits inside it. Add these for $k = 1, \\dots, n$ (right inequality) and for $k = 1, \\dots, n-1$ (left inequality):\n\n$$\\int_{1}^{n+1} f(x)\\,dx \\le \\sum_{k=1}^{n} f(k) \\le f(1) + \\int_{1}^{n} f(x)\\,dx.$$\n\nThis is the sum-integral sandwich. For an increasing function the inequalities flip.\n\nHarmonic numbers. With $f(x) = \\frac{1}{x}$:\n\n$$\\ln(n + 1) \\le H_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n} \\le 1 + \\ln n.$$\n\nFor $n = 10$: $2.398 \\le H_{10} \\approx 2.929 \\le 3.303$. The lower bound shows that $H_{n}$ grows without limit (slowly, like $\\ln n$).\n\nSquare roots. With $f(x) = \\frac{1}{\\sqrt{x}}$ and antiderivative $2\\sqrt{x}$:\n\n$$2\\sqrt{n+1} - 2 \\le \\sum_{k=1}^{n} \\frac{1}{\\sqrt{k}} \\le 2\\sqrt{n} - 1.$$\n\nThe width of the sandwich is about $1$, which is often enough to pin down an integer part.\n\nHow to remember: draw the staircase of rectangles over the curve. Which rectangles are bigger than the area, and which smaller, is then obvious. Common slip: forgetting the extra term $f(1)$ in the upper bound, or using $\\int_{1}^{n}$ where $\\int_{1}^{n+1}$ is needed.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Integer part of $\\sum_{k=1}^{2500} \\frac{1}{\\sqrt{k}}$",
+     "prompt": "Find $\\left\\lfloor \\sum_{k=1}^{2500} \\frac{1}{\\sqrt{k}} \\right\\rfloor$.",
+     "steps": [
+      "Use the sandwich with $f(x) = \\frac{1}{\\sqrt{x}}$ and $n = 2500$.",
+      "Upper bound: $2\\sqrt{2500} - 1 = 2 \\cdot 50 - 1 = 99$.",
+      "Lower bound: $2\\sqrt{2501} - 2 > 2 \\cdot 50 - 2 = 98$.",
+      "So $98 < \\text{sum} < 99$ (the upper inequality is strict since $f$ is strictly decreasing), and the integer part is $98$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Using $\\ln(n+1) \\le H_{n} \\le 1 + \\ln n$, what is the smallest $n$ for which the lower bound already guarantees $H_{n} > 3$? (Use $e^{3} \\approx 20.09$.)",
+     "answer": "20",
+     "hint": "You need $\\ln(n + 1) > 3$, i.e. $n + 1 > e^{3}$.",
+     "explain": "$n + 1 > 20.09$ means $n \\ge 20$. (The true first $n$ with $H_{n} > 3$ is $11$; the bound is safe but not sharp.)"
+    }
+   ]
+  },
+  {
+   "heading": "4. Integrating again and again",
+   "body": "A pointwise inequality, once integrated, gives a new pointwise inequality valid for all $x$ in the range. Then we can integrate that one too. Each round adds one more term of a polynomial and makes the bound sharper.\n\nThe exponential. For $t \\ge 0$, $e^{t} \\ge 1$. Integrate from $0$ to $x$: $e^{x} - 1 \\ge x$, so $e^{x} \\ge 1 + x$. Integrate this from $0$ to $x$: $e^{x} - 1 \\ge x + \\frac{x^{2}}{2}$, so\n\n$$e^{x} \\ge 1 + x + \\frac{x^{2}}{2} \\quad (x \\ge 0).$$\n\nOnce more: $e^{x} \\ge 1 + x + \\frac{x^{2}}{2} + \\frac{x^{3}}{6}$. With $x = 1$ this gives $e \\ge 2.666\\dots$.\n\nSine and cosine. Start from $\\cos t \\le 1$. Integrate over $[0, x]$ with $x \\ge 0$: $\\sin x \\le x$. Integrate $\\sin t \\le t$: $1 - \\cos x \\le \\frac{x^{2}}{2}$, so $\\cos x \\ge 1 - \\frac{x^{2}}{2}$. Integrate again: $\\sin x \\ge x - \\frac{x^{3}}{6}$. The bounds alternate: each new one is on the other side.\n\n$$x - \\frac{x^{3}}{6} \\le \\sin x \\le x \\quad (x \\ge 0).$$\n\nCheck at $x = 0.5$: $0.47917 \\le \\sin 0.5 \\approx 0.47943 \\le 0.5$.\n\nWhy does each step keep the direction? Integrating from $0$ to $x$ with $x \\ge 0$ preserves $\\le$. If you integrate over $[x, 0]$ with $x < 0$, you must be careful: the interval runs backwards and the sign of the integral flips. Many students lose marks here.\n\nHow to remember: the bounds are just the Taylor polynomials, and integrating is the machine that builds them one term at a time, with a proof attached.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "$\\cos x \\ge 1 - \\frac{x^{2}}{2}$ for all real $x$",
+     "prompt": "Extend the cosine bound from $x \\ge 0$ to every real $x$.",
+     "steps": [
+      "For $x \\ge 0$ we proved $\\cos x \\ge 1 - \\frac{x^{2}}{2}$ by integrating $\\sin t \\le t$ over $[0, x]$.",
+      "Both sides are even functions: $\\cos(-x) = \\cos x$ and $(-x)^{2} = x^{2}$.",
+      "So for $x < 0$ apply the result to $-x > 0$ and the inequality is unchanged.",
+      "Hence $\\cos x \\ge 1 - \\frac{x^{2}}{2}$ for every real $x$, with equality only at $x = 0$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Integrating $e^{t} \\ge 1 + t$ from $0$ to $x$ with $x \\ge 0$ gives:",
+     "choices": [
+      "$e^{x} \\ge x + \\frac{x^{2}}{2}$",
+      "$e^{x} \\ge 1 + x + \\frac{x^{2}}{2}$",
+      "$e^{x} \\ge 1 + \\frac{x^{2}}{2}$",
+      "$e^{x} \\le 1 + x + \\frac{x^{2}}{2}$"
+     ],
+     "answer": 1,
+     "explain": "$\\int_{0}^{x} e^{t}\\,dt = e^{x} - 1$ and $\\int_{0}^{x}(1 + t)\\,dt = x + \\frac{x^{2}}{2}$; move the $1$ across."
+    }
+   ]
+  },
+  {
+   "heading": "5. Convexity: midpoint and trapezoid bounds",
+   "body": "A function is convex on an interval when its graph lies below every chord and above every tangent line. Examples: $x^{2}$, $e^{x}$, $\\frac{1}{x}$ for $x > 0$. A function like $\\ln x$ or $\\sqrt{x}$ is concave (the opposite).\n\nFor convex $f$ on $[a, b]$ two lines bracket the graph: the tangent at the midpoint $m = \\frac{a + b}{2}$ lies below, and the chord from $(a, f(a))$ to $(b, f(b))$ lies above. Integrating the three functions over $[a, b]$ (the tangent line integrates to $(b - a)f(m)$ because it is symmetric about $m$) gives the Hermite-Hadamard inequality:\n\n$$(b - a) f\\left(\\frac{a + b}{2}\\right) \\le \\int_{a}^{b} f(x)\\,dx \\le (b - a)\\frac{f(a) + f(b)}{2}.$$\n\nBounding $\\ln 2$. Take $f(x) = \\frac{1}{x}$ on $[1, 2]$. The midpoint is $1.5$, so\n\n$$\\frac{2}{3} \\le \\ln 2 \\le \\frac{1}{2}\\left(1 + \\frac{1}{2}\\right) = \\frac{3}{4}.$$\n\nIndeed $\\ln 2 \\approx 0.693$. Splitting $[1, 2]$ into more pieces and applying the bound on each piece makes the window as narrow as you like.\n\nThe logarithmic mean. Apply the same bound to $\\frac{1}{x}$ on $[a, b]$ with $0 < a < b$:\n\n$$\\frac{b - a}{\\frac{a + b}{2}} \\le \\ln b - \\ln a \\le \\frac{(b - a)(a + b)}{2ab}.$$\n\nThe left part rearranges to $\\frac{b - a}{\\ln b - \\ln a} \\le \\frac{a + b}{2}$: the logarithmic mean is at most the arithmetic mean. (A different argument shows it is at least $\\sqrt{ab}$.) With $a = 1$, $b = 4$: $2 \\le 2.164 \\le 2.5$.\n\nCommon slip: using the bounds the wrong way round for a concave function. For concave $f$ both inequalities reverse: the midpoint value overestimates and the trapezoid underestimates.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use the trapezoid bound for the convex function $x^{3}$ on $[0, 2]$. What upper bound does it give for $\\int_{0}^{2} x^{3}\\,dx$?",
+     "answer": "8",
+     "hint": "$(b - a) \\cdot \\frac{f(a) + f(b)}{2}$.",
+     "explain": "$2 \\cdot \\frac{0 + 8}{2} = 8$. The true value is $\\frac{2^{4}}{4} = 4$, so the bound holds (it is crude on one big piece)."
+    },
+    {
+     "type": "mcq",
+     "q": "For a concave function $g$ on $[a, b]$, which is true?",
+     "choices": [
+      "$\\int_{a}^{b} g \\le (b - a)\\frac{g(a) + g(b)}{2}$",
+      "$\\int_{a}^{b} g \\ge (b - a) g\\left(\\frac{a+b}{2}\\right)$",
+      "$\\int_{a}^{b} g \\le (b - a) g\\left(\\frac{a+b}{2}\\right)$",
+      "Neither bound can be said in general"
+     ],
+     "answer": 2,
+     "explain": "$-g$ is convex, so both Hermite-Hadamard inequalities reverse: the midpoint rectangle is an overestimate and the trapezoid an underestimate."
+    }
+   ]
+  },
+  {
+   "heading": "6. Positive integrands: proving a number is positive",
+   "body": "The cleanest integral proofs show a number is positive by exhibiting it as $\\int_{a}^{b} h(x)\\,dx$ with $h(x) \\ge 0$ and not identically zero.\n\nThe famous example. The fraction $\\frac{22}{7}$ is a well-known approximation to $\\pi$. Is it bigger or smaller? One can check (by polynomial division and $\\int_{0}^{1} \\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$) the identity\n\n$$\\int_{0}^{1} \\frac{x^{4}(1 - x)^{4}}{1 + x^{2}}\\,dx = \\frac{22}{7} - \\pi.$$\n\nThe integrand is positive for $0 < x < 1$, so $\\frac{22}{7} > \\pi$. No decimals needed. We can even measure the gap: on $[0, 1]$, $\\frac{1}{2} \\le \\frac{1}{1 + x^{2}} \\le 1$, and $\\int_{0}^{1} x^{4}(1-x)^{4}\\,dx = \\frac{1}{630}$. So\n\n$$\\frac{1}{1260} < \\frac{22}{7} - \\pi < \\frac{1}{630}.$$\n\nThe squared-difference trick. For any functions $f, g$ and any real $\\lambda$, $\\int_{a}^{b} (f - \\lambda g)^{2} \\ge 0$. Expanding gives a quadratic in $\\lambda$ that is never negative, so its discriminant is at most $0$:\n\n$$\\left(\\int_{a}^{b} fg\\right)^{2} \\le \\int_{a}^{b} f^{2} \\cdot \\int_{a}^{b} g^{2}.$$\n\nThis is the Cauchy-Schwarz inequality for integrals, proved by the same idea as the version for sums. Illustration: with $f = 1$ and $g = x$ on $[0, 1]$: $\\left(\\frac{1}{2}\\right)^{2} = \\frac{1}{4} \\le 1 \\cdot \\frac{1}{3}$.\n\nHow to remember: \"positive integrand, positive integral\". When you see an inequality between constants that look transcendental ($\\pi$, $e$, $\\ln 2$), ask whether some positive integrand produces exactly the difference.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\int_{0}^{1} x(1 - x)\\,dx$ as a fraction.",
+     "answer": "1/6",
+     "hint": "Expand: $x - x^{2}$.",
+     "explain": "$\\frac{1}{2} - \\frac{1}{3} = \\frac{1}{6}$.",
+     "accept": [
+      "0.1667"
+     ],
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "7. Estimating factorials",
+   "body": "Products become sums after taking logarithms: $\\ln(n!) = \\ln 1 + \\ln 2 + \\dots + \\ln n$. Now $\\ln x$ is increasing, so the sandwich of Section 3 flips: on $[k - 1, k]$ we have $\\ln x \\le \\ln k$, and on $[k, k + 1]$ we have $\\ln x \\ge \\ln k$. Adding:\n\n$$\\int_{1}^{n} \\ln x\\,dx \\le \\ln(n!) \\le \\int_{1}^{n+1} \\ln x\\,dx.$$\n\nWith the antiderivative $x \\ln x - x$ this reads\n\n$$n \\ln n - n + 1 \\le \\ln(n!) \\le (n + 1)\\ln(n + 1) - n.$$\n\nExponentiating:\n\n$$e\\left(\\frac{n}{e}\\right)^{n} \\le n! \\le \\frac{(n+1)^{n+1}}{e^{n}}.$$\n\nCheck with $n = 10$: $1.23 \\times 10^{6} \\le 3{,}628{,}800 \\le 1.30 \\times 10^{7}$. Rough, but it gets the size right: $n!$ is roughly $\\left(\\frac{n}{e}\\right)^{n}$, much smaller than $n^{n}$.\n\nTypical uses. Comparing $n!$ with a power: since $n! \\ge e\\left(\\frac{n}{e}\\right)^{n}$, we get $n! > 2^{n}$ as soon as $\\frac{n}{e} \\ge 2$, i.e. $n \\ge 6$ (in fact it holds from $n = 4$, but the bound gives a clean proof for large $n$ with no induction). Bounding $\\sqrt[n]{n!}$: it lies between $\\frac{n}{e}$ and roughly $\\frac{n+1}{e}$, so $\\frac{\\sqrt[n]{n!}}{n} \\to \\frac{1}{e}$.\n\nCommon slip: using the decreasing-function sandwich for $\\ln x$, which is increasing. Draw the rectangles each time; it takes ten seconds.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which bound for $\\ln(20!)$ follows from $\\ln(n!) \\ge n \\ln n - n + 1$?",
+     "choices": [
+      "$\\ln(20!) \\ge 20\\ln 20 - 19$",
+      "$\\ln(20!) \\ge 20\\ln 20 - 20$",
+      "$\\ln(20!) \\le 20\\ln 20 - 19$",
+      "$\\ln(20!) \\ge 21\\ln 21 - 20$"
+     ],
+     "answer": 0,
+     "explain": "Substitute $n = 20$: $20\\ln 20 - 20 + 1$. Numerically $40.91 \\le 42.34$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where these ideas appear. Integer-part problems (\"find $\\lfloor \\sum \\frac{1}{\\sqrt{k}} \\rfloor$\") are a staple of national olympiads and of shortlists at the easy end. Bounds for $H_{n}$, for $\\sum \\frac{1}{k^{2}}$, and for $n!$ appear as steps inside harder problems in number theory and combinatorics, where one needs to know that something grows \"like $\\ln n$\" or \"like $n \\ln n$\". Positive-integrand tricks appear in analysis-flavoured problems at university contests such as the Putnam, and occasionally in olympiad algebra.\n\nA checklist for a new problem:\n1. Is there a sum of a monotone function? Draw rectangles and sandwich it.\n2. Is there a product? Take logarithms first.\n3. Is the window too wide? Start the integral comparison later: keep the first few terms exact and estimate only the tail.\n4. Is there a constant like $\\pi$ or $\\ln 2$? Look for a positive integrand or use convexity.\n5. Is there a function bound like $e^{x} \\ge \\dots$? Integrate a simpler bound repeatedly.\n\nSharpening by keeping early terms. The bound $\\sum_{k=1}^{n} \\frac{1}{k^{2}} \\le 1 + \\int_{1}^{n} \\frac{dx}{x^{2}} = 2 - \\frac{1}{n}$ gives less than $2$. Keep the first two terms exact and estimate from $k = 3$: $\\sum \\le 1 + \\frac{1}{4} + \\int_{2}^{n} \\frac{dx}{x^{2}} < \\frac{5}{4} + \\frac{1}{2} = \\frac{7}{4}$. The true limit is $\\frac{\\pi^{2}}{6} \\approx 1.645$. Each extra exact term makes the window narrower.\n\nDifficulty guide: the basic sandwich is a medium national-olympiad step; positive-integrand identities and multi-step sharpening are harder and often the key idea of a whole problem.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "$\\sum_{k=1}^{n} \\frac{1}{k\\sqrt{k}} < 3$",
+     "prompt": "Prove that $\\sum_{k=1}^{n} k^{-3/2} < 3$ for every $n$.",
+     "steps": [
+      "$f(x) = x^{-3/2}$ is positive and decreasing on $[1, \\infty)$.",
+      "Sandwich: $\\sum_{k=1}^{n} f(k) \\le f(1) + \\int_{1}^{n} x^{-3/2}\\,dx$.",
+      "An antiderivative is $-2x^{-1/2}$, so the integral is $2 - \\frac{2}{\\sqrt{n}}$.",
+      "Total: $\\le 3 - \\frac{2}{\\sqrt{n}} < 3$. (The true limit is about $2.612$.)"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Integrating a pointwise inequality over an interval where it does not hold, or over an interval written backwards ($[x, 0]$ with $x < 0$) without flipping the sign.",
+  "Using the decreasing-function sandwich for an increasing function such as $\\ln x$; the inequalities must be flipped.",
+  "Forgetting the extra first term $f(1)$ in the upper bound $\\sum_{k=1}^{n} f(k) \\le f(1) + \\int_{1}^{n} f$.",
+  "Claiming an integer part when the two bounds straddle an integer; the window must lie strictly between consecutive integers.",
+  "Applying the convex midpoint and trapezoid bounds to a concave function without reversing them."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove $\\ln(1 + x) \\le x$ for $x > 0$.",
+   "solution": "For $0 \\le t \\le x$ we have $1 + t \\ge 1$, so $\\frac{1}{1 + t} \\le 1$. Integrating over $[0, x]$ preserves the inequality, giving $\\ln(1 + x) - \\ln 1 \\le x$, i.e. $\\ln(1 + x) \\le x$. Equality would require $\\frac{1}{1+t} = 1$ on the whole interval, which fails, so the inequality is in fact strict.",
+   "steps": [
+    "Find a pointwise bound: $\\frac{1}{1 + t} \\le 1$ for $t \\ge 0$.",
+    "Integrate both sides over $[0, x]$.",
+    "Left: $\\ln(1 + x)$. Right: $x$.",
+    "Conclude $\\ln(1 + x) \\le x$, strictly for $x > 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $2 \\le \\int_{0}^{2} \\sqrt{1 + x^{3}}\\,dx \\le 6$.",
+   "solution": "On $[0, 2]$ we have $0 \\le x^{3} \\le 8$, so $1 \\le \\sqrt{1 + x^{3}} \\le 3$. The interval has length $2$. Integrating the constant bounds gives $2 \\cdot 1 \\le \\int \\le 2 \\cdot 3$, i.e. $2 \\le \\int_{0}^{2}\\sqrt{1 + x^{3}}\\,dx \\le 6$. This is the crudest use of the method: bound the integrand by its minimum and maximum.",
+   "steps": [
+    "Find the range of the integrand on $[0, 2]$: from $1$ to $3$.",
+    "Lower area: rectangle of height $1$ and width $2$.",
+    "Upper area: rectangle of height $3$ and width $2$.",
+    "So $2 \\le \\int \\le 6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $\\ln 11 < H_{10} < 1 + \\ln 10$ and check numerically.",
+   "solution": "The function $\\frac{1}{x}$ is decreasing. On $[k, k+1]$ we get $\\frac{1}{k+1} \\le \\int_{k}^{k+1}\\frac{dx}{x} \\le \\frac{1}{k}$, strictly. Summing the right inequality for $k = 1, \\dots, 10$ gives $\\ln 11 < H_{10}$; summing the left for $k = 1, \\dots, 9$ gives $H_{10} - 1 < \\ln 10$. Numerically $2.398 < 2.929 < 3.303$.",
+   "steps": [
+    "Write the one-interval sandwich for $\\frac{1}{x}$.",
+    "Sum $\\int_{k}^{k+1}\\frac{dx}{x} < \\frac{1}{k}$ over $k = 1..10$: $\\ln 11 < H_{10}$.",
+    "Sum $\\frac{1}{k+1} < \\int_{k}^{k+1}\\frac{dx}{x}$ over $k = 1..9$: $H_{10} - 1 < \\ln 10$.",
+    "Check: $2.398 < 2.929 < 3.303$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\frac{1}{n+1} + \\frac{1}{n+2} + \\dots + \\frac{1}{2n} < \\ln 2$ for every $n \\ge 1$.",
+   "solution": "Each term $\\frac{1}{k}$ with $n + 1 \\le k \\le 2n$ is less than $\\int_{k-1}^{k}\\frac{dx}{x}$, because $\\frac{1}{x} > \\frac{1}{k}$ on $(k - 1, k)$. Adding these $n$ integrals covers $[n, 2n]$ exactly, so the sum is less than $\\int_{n}^{2n}\\frac{dx}{x} = \\ln 2n - \\ln n = \\ln 2$. For $n = 10$: $0.669 < 0.693$.",
+   "steps": [
+    "Compare each term $\\frac{1}{k}$ with the area over $[k - 1, k]$.",
+    "Since $\\frac{1}{x}$ decreases, $\\frac{1}{k} < \\int_{k-1}^{k}\\frac{dx}{x}$.",
+    "The intervals for $k = n + 1, \\dots, 2n$ join to $[n, 2n]$.",
+    "$\\int_{n}^{2n}\\frac{dx}{x} = \\ln 2$, done."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove $\\frac{2}{3} < \\ln 2 < \\frac{3}{4}$ using convexity.",
+   "solution": "$f(x) = \\frac{1}{x}$ is convex on $[1, 2]$ (its second derivative $\\frac{2}{x^{3}}$ is positive). The tangent at the midpoint $1.5$ lies below the graph and integrates to $1 \\cdot f(1.5) = \\frac{2}{3}$. The chord from $(1, 1)$ to $(2, \\frac{1}{2})$ lies above and integrates to $\\frac{1 + \\frac{1}{2}}{2} = \\frac{3}{4}$. Since $\\ln 2 = \\int_{1}^{2}\\frac{dx}{x}$, we get $\\frac{2}{3} < \\ln 2 < \\frac{3}{4}$.",
+   "steps": [
+    "Write $\\ln 2 = \\int_{1}^{2}\\frac{dx}{x}$.",
+    "Check convexity: $f''(x) = \\frac{2}{x^{3}} > 0$.",
+    "Midpoint bound: $f(1.5) = \\frac{2}{3}$.",
+    "Trapezoid bound: $\\frac{1}{2}(1 + \\frac{1}{2}) = \\frac{3}{4}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\left\\lfloor \\sum_{k=1}^{100} \\frac{1}{\\sqrt{k}} \\right\\rfloor$.",
+   "solution": "For the decreasing function $\\frac{1}{\\sqrt{x}}$ the sandwich gives $2\\sqrt{101} - 2 < S < 2\\sqrt{100} - 1 = 19$. Since $\\sqrt{101} > 10$, the lower bound exceeds $18$. So $18 < S < 19$ and the integer part is $18$. (Numerically $S \\approx 18.59$.)",
+   "steps": [
+    "Antiderivative of $x^{-1/2}$ is $2\\sqrt{x}$.",
+    "Upper: $1 + \\int_{1}^{100} x^{-1/2}\\,dx = 1 + 18 = 19$.",
+    "Lower: $\\int_{1}^{101} x^{-1/2}\\,dx = 2\\sqrt{101} - 2 > 18$.",
+    "Integer part $18$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $\\sin x \\ge x - \\frac{x^{3}}{6}$ for $x \\ge 0$.",
+   "solution": "Start from $\\cos t \\le 1$ and integrate over $[0, x]$: $\\sin x \\le x$. Replace $x$ by $t$ and integrate $\\sin t \\le t$ over $[0, x]$: $1 - \\cos x \\le \\frac{x^{2}}{2}$, i.e. $\\cos t \\ge 1 - \\frac{t^{2}}{2}$ for $t \\ge 0$. Integrate once more over $[0, x]$: $\\sin x \\ge x - \\frac{x^{3}}{6}$. Each integration is over $[0, x]$ with $x \\ge 0$, so the direction is preserved.",
+   "steps": [
+    "$\\cos t \\le 1 \\Rightarrow \\sin x \\le x$.",
+    "$\\sin t \\le t \\Rightarrow 1 - \\cos x \\le \\frac{x^{2}}{2}$.",
+    "$\\cos t \\ge 1 - \\frac{t^{2}}{2} \\Rightarrow \\sin x \\ge x - \\frac{x^{3}}{6}$.",
+    "All integrals run over $[0, x]$ with $x \\ge 0$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show $\\frac{n^{4}}{4} < 1^{3} + 2^{3} + \\dots + n^{3} < \\frac{(n+1)^{4}}{4}$ and check for $n = 10$.",
+   "solution": "$x^{3}$ is increasing, so on $[k - 1, k]$ we have $x^{3} < k^{3}$ and on $[k, k+1]$ we have $x^{3} > k^{3}$. Summing: $\\int_{0}^{n} x^{3}\\,dx < \\sum_{k=1}^{n} k^{3} < \\int_{1}^{n+1} x^{3}\\,dx < \\int_{0}^{n+1} x^{3}\\,dx$. That is $\\frac{n^{4}}{4} < \\sum < \\frac{(n+1)^{4}}{4}$. For $n = 10$: $2500 < 3025 < 3660.25$.",
+   "steps": [
+    "Increasing function: the rectangles flip compared with $\\frac{1}{x}$.",
+    "Lower: $\\sum_{k=1}^{n}\\int_{k-1}^{k} x^{3} = \\frac{n^{4}}{4}$.",
+    "Upper: $\\sum_{k=1}^{n}\\int_{k}^{k+1} x^{3} \\le \\frac{(n+1)^{4}}{4}$.",
+    "Check $n = 10$: $2500 < 3025 < 3660.25$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $n! \\ge e\\left(\\frac{n}{e}\\right)^{n}$ for every $n \\ge 1$, and deduce that $n! > 2^{n}$ for $n \\ge 6$.",
+   "solution": "$\\ln(n!) = \\sum_{k=2}^{n}\\ln k$. Since $\\ln$ is increasing, $\\ln k \\ge \\int_{k-1}^{k}\\ln x\\,dx$. Summing for $k = 2..n$ gives $\\ln(n!) \\ge \\int_{1}^{n}\\ln x\\,dx = n\\ln n - n + 1$. Exponentiating, $n! \\ge e \\cdot n^{n} e^{-n} = e\\left(\\frac{n}{e}\\right)^{n}$. For $n \\ge 6$ we have $\\frac{n}{e} > 2$, so $n! > e \\cdot 2^{n} > 2^{n}$.",
+   "steps": [
+    "Take logs: $\\ln(n!) = \\sum \\ln k$.",
+    "Compare each $\\ln k$ with the area over $[k-1, k]$ (increasing function).",
+    "$\\int_{1}^{n}\\ln x\\,dx = n\\ln n - n + 1$.",
+    "Exponentiate; for $n \\ge 6$, $\\frac{n}{e} \\ge \\frac{6}{e} > 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\frac{1}{1260} < \\frac{22}{7} - \\pi < \\frac{1}{630}$.",
+   "solution": "Dividing $x^{4}(1-x)^{4}$ by $1 + x^{2}$ gives $x^{6} - 4x^{5} + 5x^{4} - 4x^{2} + 4 - \\frac{4}{1 + x^{2}}$. Integrating from $0$ to $1$: $\\frac{1}{7} - \\frac{2}{3} + 1 - \\frac{4}{3} + 4 - \\pi = \\frac{22}{7} - \\pi$. On $(0, 1)$ the factor $\\frac{1}{1 + x^{2}}$ lies strictly between $\\frac{1}{2}$ and $1$, and $\\int_{0}^{1} x^{4}(1-x)^{4}\\,dx = \\frac{1}{630}$. Hence $\\frac{1}{1260} < \\frac{22}{7} - \\pi < \\frac{1}{630}$.",
+   "steps": [
+    "Polynomial division of $x^{4}(1-x)^{4}$ by $1 + x^{2}$.",
+    "Integrate term by term, using $\\int_{0}^{1}\\frac{dx}{1+x^{2}} = \\frac{\\pi}{4}$.",
+    "Get exactly $\\frac{22}{7} - \\pi$.",
+    "Bound $\\frac{1}{1+x^{2}}$ between $\\frac{1}{2}$ and $1$ and use $\\int_{0}^{1} x^{4}(1-x)^{4} = \\frac{1}{630}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Show that $1 \\le \\int_{0}^{1} e^{x^{2}}\\,dx \\le e$.",
+   "a": "On $[0, 1]$, $0 \\le x^{2} \\le 1$, so $1 \\le e^{x^{2}} \\le e$. Integrating over an interval of length $1$ gives the result.",
+   "hint": "Bound the integrand by its smallest and largest values."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove $\\ln(1 + x) \\ge x - \\frac{x^{2}}{2}$ for $x \\ge 0$.",
+   "a": "For $t \\ge 0$, $(1 - t)(1 + t) = 1 - t^{2} \\le 1$, so $1 - t \\le \\frac{1}{1 + t}$. Integrate over $[0, x]$: $x - \\frac{x^{2}}{2} \\le \\ln(1 + x)$.",
+   "hint": "Show $\\frac{1}{1+t} \\ge 1 - t$ first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use $\\ln(n+1) \\le H_{n}$ to show that $H_{n} > 10$ for some $n$, and give such an $n$.",
+   "a": "$H_{n} > 10$ holds once $\\ln(n + 1) > 10$, i.e. $n + 1 > e^{10} \\approx 22026.5$. So $n = 22026$ works. The harmonic series therefore grows without bound."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\left\\lfloor \\sum_{k=1}^{10000} \\frac{1}{\\sqrt{k}} \\right\\rfloor$.",
+   "a": "Sandwich: $2\\sqrt{10001} - 2 < S < 2\\sqrt{10000} - 1 = 199$. Since $\\sqrt{10001} > 100$, the lower bound exceeds $198$. So the integer part is $198$ (numerically $S \\approx 198.54$).",
+   "hint": "Same method as for $n = 2500$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $\\sum_{k=1}^{n}\\frac{1}{k^{2}} < 2$ for every $n$.",
+   "a": "$\\frac{1}{x^{2}}$ is decreasing, so $\\sum_{k=1}^{n}\\frac{1}{k^{2}} \\le 1 + \\int_{1}^{n}\\frac{dx}{x^{2}} = 1 + 1 - \\frac{1}{n} < 2$.",
+   "hint": "Keep the first term and compare the rest with an integral."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $e^{x} \\ge 1 + x$ for every real $x$ (including negative $x$).",
+   "a": "For $x \\ge 0$ integrate $e^{t} \\ge 1$ over $[0, x]$. For $x < 0$: on $[x, 0]$ we have $e^{t} \\le 1$, so $\\int_{x}^{0} e^{t}\\,dt \\le \\int_{x}^{0} 1\\,dt$, i.e. $1 - e^{x} \\le -x$, which is $e^{x} \\ge 1 + x$.",
+   "hint": "For negative $x$ integrate over $[x, 0]$ and watch the direction."
+  },
+  {
+   "level": "Core",
+   "q": "Use the convex bounds for $\\frac{1}{x}$ on $[1, 3]$ to bound $\\ln 3$.",
+   "a": "Midpoint $2$: $\\ln 3 \\ge 2 \\cdot \\frac{1}{2} = 1$. Trapezoid: $\\ln 3 \\le 2 \\cdot \\frac{1 + \\frac{1}{3}}{2} = \\frac{4}{3}$. So $1 \\le \\ln 3 \\le \\frac{4}{3}$ (true value about $1.0986$); strictly, since $\\frac{1}{x}$ is strictly convex."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $\\sum_{k=1}^{n}\\frac{1}{k^{2}} < \\frac{7}{4}$ for every $n$.",
+   "a": "For $n \\le 2$ check directly ($1$ and $1.25$). For $n \\ge 3$: $\\sum \\le 1 + \\frac{1}{4} + \\sum_{k=3}^{n}\\frac{1}{k^{2}} < \\frac{5}{4} + \\int_{2}^{n}\\frac{dx}{x^{2}} < \\frac{5}{4} + \\frac{1}{2} = \\frac{7}{4}$, because $\\frac{1}{k^{2}} < \\int_{k-1}^{k}\\frac{dx}{x^{2}}$.",
+   "hint": "Keep two terms exact and start the integral at $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $\\left(1 + \\frac{1}{n}\\right)^{n} < e < \\left(1 + \\frac{1}{n}\\right)^{n+1}$.",
+   "a": "From $\\frac{1}{n+1} < \\ln(1 + \\frac{1}{n}) = \\int_{n}^{n+1}\\frac{dx}{x} < \\frac{1}{n}$: multiplying the right inequality by $n$ gives $n\\ln(1 + \\frac{1}{n}) < 1$; multiplying the left by $n + 1$ gives $(n + 1)\\ln(1 + \\frac{1}{n}) > 1$. Exponentiate.",
+   "hint": "Bound $\\frac{1}{x}$ on $[n, n+1]$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sum_{k=1}^{n}\\sqrt{k} > \\frac{2}{3}n\\sqrt{n}$ for all $n \\ge 1$.",
+   "a": "$\\sqrt{x}$ is increasing, so $\\sqrt{k} > \\int_{k-1}^{k}\\sqrt{x}\\,dx$. Summing for $k = 1..n$: $\\sum \\sqrt{k} > \\int_{0}^{n}\\sqrt{x}\\,dx = \\frac{2}{3}n^{3/2}$.",
+   "hint": "Increasing function: compare $\\sqrt{k}$ with the area just to its left."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $e^{x} \\ge 1 + x + \\frac{x^{2}}{2} + \\frac{x^{3}}{6}$ for $x \\ge 0$ and deduce $e > \\frac{8}{3}$.",
+   "a": "Integrate $e^{t} \\ge 1 + t + \\frac{t^{2}}{2}$ over $[0, x]$: $e^{x} - 1 \\ge x + \\frac{x^{2}}{2} + \\frac{x^{3}}{6}$. At $x = 1$: $e \\ge 1 + 1 + \\frac{1}{2} + \\frac{1}{6} = \\frac{8}{3}$, and strictly since the inequality is strict for $x > 0$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\ln(n!) \\le (n + 1)\\ln(n + 1) - n$ and deduce $\\sqrt[n]{n!} < \\frac{n+1}{e} \\cdot (n+1)^{1/n}$.",
+   "a": "$\\ln k \\le \\int_{k}^{k+1}\\ln x\\,dx$ because $\\ln$ is increasing. Summing for $k = 1..n$: $\\ln(n!) \\le \\int_{1}^{n+1}\\ln x\\,dx = (n+1)\\ln(n+1) - (n+1) + 1$. Exponentiate and take $n$-th roots: $\\sqrt[n]{n!} \\le \\frac{(n+1)^{(n+1)/n}}{e} = \\frac{n+1}{e}(n+1)^{1/n}$, strictly for $n \\ge 1$.",
+   "hint": "Compare $\\ln k$ with the area just to its right."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a_{n} = H_{n} - \\ln n$. Prove that $a_{n}$ is decreasing and always positive, so it has a limit.",
+   "a": "$a_{n} - a_{n+1} = \\ln(n+1) - \\ln n - \\frac{1}{n+1} = \\int_{n}^{n+1}\\frac{dx}{x} - \\frac{1}{n+1} > 0$ since $\\frac{1}{x} > \\frac{1}{n+1}$ on $(n, n+1)$. Also $a_{n} \\ge \\ln(n+1) - \\ln n > 0$ from $H_{n} \\ge \\ln(n+1)$. A decreasing sequence bounded below converges (the limit is Euler's constant, about $0.5772$).",
+   "hint": "Write the difference $a_{n} - a_{n+1}$ as an integral minus a rectangle."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove the integral Cauchy-Schwarz bound $\\left(\\int_{0}^{1} f\\right)^{2} \\le \\int_{0}^{1} f^{2}$ for any continuous $f$, and use it to show $\\int_{0}^{1}\\sqrt{1 + x^{4}}\\,dx \\le \\sqrt{\\frac{6}{5}}$.",
+   "a": "$\\int_{0}^{1}(f - c)^{2} \\ge 0$ with $c = \\int_{0}^{1} f$ expands to $\\int f^{2} - 2c^{2} + c^{2} \\ge 0$. With $f = \\sqrt{1 + x^{4}}$: $\\left(\\int f\\right)^{2} \\le \\int_{0}^{1}(1 + x^{4})\\,dx = \\frac{6}{5}$, so $\\int f \\le \\sqrt{1.2} \\approx 1.095$.",
+   "hint": "Expand $\\int (f - c)^{2} \\ge 0$ with $c$ the average of $f$."
+  }
+ ]
+}

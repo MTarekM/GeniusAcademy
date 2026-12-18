@@ -1,0 +1,354 @@
+{
+ "unit": "MAT22",
+ "title": "Extremal graph theory: Mantel and Turán",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Prove that a triangle-free graph on $n$ vertices has at most $\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor$ edges and identify the extremal graph",
+  "Compute the number of edges $t(n, r)$ of the Turán graph $T(n, r)$",
+  "State and prove Turán's theorem: a $K_{r+1}$-free graph has at most $\\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}$ edges",
+  "Use the Caro-Wei bound $\\alpha(G) \\ge \\sum_{v} \\frac{1}{d(v) + 1}$",
+  "Prove that a graph with $e$ edges has at least $\\frac{e(4e - n^{2})}{3n}$ triangles",
+  "Model contest problems (friendships, distances, handshakes) as forbidden-subgraph problems"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: a graph $G$ is a set of $n$ vertices with some pairs joined by edges; $d(v)$ is the degree of $v$; $e$ is the number of edges; $K_{m}$ is the complete graph on $m$ vertices; $K_{a,b}$ is the complete bipartite graph with parts of sizes $a$ and $b$. The handshake lemma says\n\n$$\\sum_{v} d(v) = 2e,$$\n\nbecause every edge is counted once at each end. We also use AM-GM, $xy \\le \\left(\\frac{x + y}{2}\\right)^{2}$, and the Cauchy-Schwarz consequence $\\sum d(v)^{2} \\ge \\frac{1}{n}\\left(\\sum d(v)\\right)^{2}$.\n\nExtremal graph theory asks: how many edges can a graph have while avoiding some pattern? The pattern here is a triangle $K_{3}$, or more generally a complete graph $K_{r+1}$. The answers are exact and beautiful: Mantel (1907) for triangles, Turán (1941) in general. Turán's theorem is often called the start of extremal graph theory.\n\nWhy olympiads love it: \"in a group of $2n$ people with $n^{2} + 1$ friendships, some three are mutual friends\" is Mantel in disguise. Problems about distances between points, about sets, or about numbers can often be turned into graphs, and then a forbidden triangle or $K_{4}$ caps the number of edges.\n\nHow the lesson fits: it uses inequality skills from earlier units and the counting habit of double counting. It prepares the algebraic counting tools of MAT23 and MAT24.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A graph has $7$ vertices with degrees $3, 3, 4, 4, 2, 5, 1$. How many edges does it have?",
+     "answer": "11",
+     "hint": "Handshake lemma: divide the degree sum by $2$.",
+     "explain": "The degree sum is $22$, so $e = 11$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Mantel's theorem: the bound",
+   "body": "Mantel's theorem. A graph on $n$ vertices with no triangle has at most\n\n$$\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor$$\n\nedges, and the complete bipartite graph with parts of sizes $\\left\\lfloor \\frac{n}{2} \\right\\rfloor$ and $\\left\\lceil \\frac{n}{2} \\right\\rceil$ shows that this is achieved.\n\nThe example first. In $K_{a,b}$ every edge joins the two parts, so a triangle would need two of its three vertices in the same part, joined by an edge: impossible. $K_{a,b}$ has $ab$ edges, and with $a + b = n$ the product $ab$ is largest when the parts are as equal as possible. For $n = 7$: $K_{3,4}$ has $12$ edges, and $\\left\\lfloor \\frac{49}{4} \\right\\rfloor = 12$.\n\nProof of the bound. Take any edge $uv$. Since there is no triangle, $u$ and $v$ have no common neighbour, so their neighbourhoods are disjoint subsets of the $n$ vertices:\n\n$$d(u) + d(v) \\le n.$$\n\nAdd this over all $e$ edges. Each vertex $w$ appears once for each edge at $w$, that is $d(w)$ times, so the left side becomes $\\sum_{w} d(w)^{2}$. Hence $\\sum d(w)^{2} \\le ne$. By Cauchy-Schwarz, $\\sum d(w)^{2} \\ge \\frac{(2e)^{2}}{n}$. Combining, $\\frac{4e^{2}}{n} \\le ne$, so $e \\le \\frac{n^{2}}{4}$. Since $e$ is an integer, $e \\le \\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor$.\n\nWhy it is natural: the condition \"no triangle\" is local (about one edge and its ends), so we turn it into an inequality for each edge and then add. This \"sum a local inequality over all edges\" move is one of the most useful in graph olympiad problems.\n\nCommon slip: forgetting the floor. For odd $n$ the answer is $\\frac{n^{2} - 1}{4}$, not $\\frac{n^{2}}{4}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the largest number of edges in a triangle-free graph on $11$ vertices?",
+     "answer": "30",
+     "hint": "$\\left\\lfloor \\frac{121}{4} \\right\\rfloor$.",
+     "explain": "$\\left\\lfloor \\frac{121}{4} \\right\\rfloor = 30$, achieved by $K_{5,6}$."
+    },
+    {
+     "type": "reveal",
+     "title": "The double-counting identity",
+     "prompt": "Why does $\\sum_{uv \\in E}\\left(d(u) + d(v)\\right) = \\sum_{w} d(w)^{2}$?",
+     "steps": [
+      "Look at one vertex $w$ and ask how often $d(w)$ appears on the left.",
+      "It appears once for every edge that has $w$ as an end.",
+      "There are $d(w)$ such edges, so $w$ contributes $d(w) \\cdot d(w)$.",
+      "Adding over all $w$ gives $\\sum d(w)^{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. A second proof and the extremal graph",
+   "body": "A second proof gives more information. Let $v$ be a vertex of largest degree $\\Delta$. Because there is no triangle, no two neighbours of $v$ are adjacent: $N(v)$ is an independent set. So every edge of $G$ has at least one end outside $N(v)$. There are $n - \\Delta$ vertices outside $N(v)$, each with degree at most $\\Delta$, so\n\n$$e \\le (n - \\Delta)\\Delta \\le \\left(\\frac{n}{2}\\right)^{2}$$\n\nby AM-GM. Again $e \\le \\frac{n^{2}}{4}$.\n\nEquality. When is the bound reached? In the second proof we need every vertex outside $N(v)$ to have degree exactly $\\Delta$, no edge inside the outside set (otherwise it would be counted twice), and $\\Delta = \\frac{n}{2}$ or as close as possible. Following these conditions shows the extremal graph is exactly the balanced complete bipartite graph. So for $n = 2k$ the unique triangle-free graph with $k^{2}$ edges is $K_{k,k}$.\n\nIllustration with $n = 6$: $K_{3,3}$ has $9$ edges and no triangle. Add any tenth edge: it joins two vertices in the same part, say $a_{1}a_{2}$, and with any vertex $b$ of the other part forms the triangle $a_{1}a_{2}b$.\n\nMemory aid: \"the neighbourhood of a vertex in a triangle-free graph is independent.\" This one sentence is also how we will find large independent sets later.\n\nCommon slip: thinking that every triangle-free graph is bipartite. The $5$-cycle is triangle-free but not bipartite; it just has fewer edges ($5 < 6$) than the extremal graph.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A graph on $10$ vertices has $26$ edges. What can you conclude?",
+     "choices": [
+      "It is bipartite",
+      "It contains a triangle",
+      "It contains $K_{4}$",
+      "Nothing"
+     ],
+     "answer": 1,
+     "explain": "Mantel: triangle-free means at most $\\frac{100}{4} = 25$ edges, and $26 > 25$. It need not contain $K_{4}$ (Turán's bound for $K_{4}$ is $33$)."
+    }
+   ]
+  },
+  {
+   "heading": "4. Turán graphs",
+   "body": "To avoid $K_{r+1}$, split the $n$ vertices into $r$ parts and join every pair of vertices in different parts. This complete $r$-partite graph has no $K_{r+1}$: among any $r + 1$ vertices two lie in the same part (pigeonhole) and are not joined. When the parts are as equal as possible (sizes differ by at most $1$) we call it the Turán graph $T(n, r)$ and write $t(n, r)$ for its edge count.\n\nCounting edges. All pairs minus the pairs inside parts:\n\n$$t(n, r) = \\binom{n}{2} - \\sum_{\\text{parts}} \\binom{n_{j}}{2}.$$\n\nExample $T(10, 3)$: parts $4, 3, 3$. $\\binom{10}{2} = 45$, inside pairs $6 + 3 + 3 = 12$, so $t(10, 3) = 33$. Example $T(12, 3)$: parts $4, 4, 4$, so $66 - 18 = 48$.\n\nWhen $r$ divides $n$, each part has $\\frac{n}{r}$ vertices and each vertex has degree $n - \\frac{n}{r}$, so\n\n$$t(n, r) = \\frac{1}{2} \\cdot n \\cdot \\left(n - \\frac{n}{r}\\right) = \\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}.$$\n\nFor other $n$ this is an upper bound for $t(n, r)$. Check with $r = 2$: $\\frac{n^{2}}{4}$, Mantel's number.\n\nWhy balanced? Suppose two parts have sizes $a \\ge b + 2$. Move one vertex from the big part to the small part. It loses edges to $b$ vertices and gains edges to $a - 1$ vertices; the net change is $a - 1 - b \\ge 1 > 0$. So unbalanced partitions are never best.\n\nCommon slip: using the formula $\\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}$ for $n$ not divisible by $r$ and getting a non-integer; compute $t(n, r)$ from the part sizes instead.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many edges does the Turán graph $T(13, 4)$ have?",
+     "answer": "63",
+     "hint": "Parts $4, 3, 3, 3$.",
+     "explain": "$\\binom{13}{2} = 78$; inside pairs $6 + 3 + 3 + 3 = 15$; so $t(13, 4) = 63$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Turán's theorem",
+   "body": "Turán's theorem. If a graph on $n$ vertices contains no $K_{r+1}$, then it has at most $t(n, r)$ edges, and $T(n, r)$ is the only graph achieving this. In particular $e \\le \\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}$.\n\nProof by symmetrisation (Zykov). Take a $K_{r+1}$-free graph $G$ with the maximum number of edges. We show that \"not adjacent\" is transitive, which forces $G$ to be complete multipartite.\n\nSuppose $u \\not\\sim v$ and $v \\not\\sim w$ but $u \\sim w$.\n1. If $d(v) < d(u)$: delete $v$ and add a copy $u'$ of $u$ (same neighbours as $u$, not joined to $u$). The copy creates no $K_{r+1}$, since a clique cannot contain both $u$ and $u'$, and any clique using $u'$ would be one using $u$. The edge count changes by $d(u) - d(v) > 0$, contradicting maximality. Same if $d(v) < d(w)$.\n2. If $d(v) \\ge d(u)$ and $d(v) \\ge d(w)$: delete $u$ and $w$ and add two copies of $v$. We lose $d(u) + d(w) - 1$ edges (the edge $uw$ was counted twice) and gain $2d(v)$. Net gain at least $1$, again a contradiction.\n\nSo non-adjacency is an equivalence relation, its classes are independent sets, and every two vertices in different classes are adjacent: $G$ is complete multipartite. It has at most $r$ classes (more would give $K_{r+1}$), and by Section 4 the edge count is largest when the classes are balanced. That is $T(n, r)$.\n\nIllustration: a school of $30$ students where no $4$ are all mutual friends has at most $t(30, 3) = 300$ friendly pairs, achieved by splitting into three groups of $10$ and making everyone friends across groups.\n\nCommon slip: in case 2, forgetting that the edge $uw$ is lost only once.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Turán numbers in practice",
+     "prompt": "What is the largest number of edges in a graph on $20$ vertices with no $K_{5}$?",
+     "steps": [
+      "No $K_{5}$ means $r + 1 = 5$, so $r = 4$ parts.",
+      "Balanced parts: $5, 5, 5, 5$.",
+      "$\\binom{20}{2} = 190$ and inside pairs $4 \\cdot \\binom{5}{2} = 40$.",
+      "So the maximum is $150 = \\left(1 - \\frac{1}{4}\\right)\\frac{400}{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Independent sets: the Caro-Wei bound",
+   "body": "An independent set is a set of vertices with no edges among them; $\\alpha(G)$ is the size of the largest. Turán's theorem has an equivalent \"complement\" form about independent sets, and a very short probabilistic proof.\n\nCaro-Wei bound. For every graph,\n\n$$\\alpha(G) \\ge \\sum_{v} \\frac{1}{d(v) + 1}.$$\n\nProof. List the vertices in a random order, all $n!$ orders equally likely. Choose $v$ if $v$ comes before all of its neighbours. The chosen set is independent: if $u \\sim v$, only the earlier of the two can be chosen. Vertex $v$ and its $d(v)$ neighbours are equally likely to come first among themselves, so $v$ is chosen with probability $\\frac{1}{d(v) + 1}$. The expected number of chosen vertices is therefore $\\sum \\frac{1}{d(v) + 1}$, and some order does at least as well as the average.\n\nIllustration: for the $5$-cycle every degree is $2$, so $\\alpha \\ge \\frac{5}{3}$, hence $\\alpha \\ge 2$ (true: $\\alpha = 2$). For a star with $5$ leaves: $\\frac{1}{6} + 5 \\cdot \\frac{1}{2} \\approx 2.67$, so $\\alpha \\ge 3$ (true value $5$).\n\nFrom Caro-Wei to Turán. Apply the bound to the complement $\\overline{G}$, where degrees are $n - 1 - d(v)$: the largest clique of $G$ satisfies $\\omega(G) \\ge \\sum \\frac{1}{n - d(v)}$. By convexity (or Cauchy-Schwarz) this is at least $\\frac{n^{2}}{\\sum (n - d(v))} = \\frac{n^{2}}{n^{2} - 2e}$. If $G$ has no $K_{r+1}$, then $r \\ge \\frac{n^{2}}{n^{2} - 2e}$, which rearranges to $e \\le \\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}$.\n\nA handy corollary: a graph with $n$ vertices and $e$ edges has $\\alpha \\ge \\frac{n^{2}}{2e + n}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the random-order proof, what is the probability that a vertex of degree $4$ is chosen?",
+     "choices": [
+      "$\\frac{1}{4}$",
+      "$\\frac{1}{5}$",
+      "$\\frac{4}{5}$",
+      "$\\frac{1}{2}$"
+     ],
+     "answer": 1,
+     "explain": "It must come first among itself and its $4$ neighbours: $5$ equally likely candidates, probability $\\frac{1}{5}$."
+    },
+    {
+     "type": "check",
+     "q": "A graph has $12$ vertices and $18$ edges. Using $\\alpha \\ge \\frac{n^{2}}{2e + n}$, what independent-set size is guaranteed?",
+     "answer": "3",
+     "hint": "$\\frac{144}{36 + 12}$.",
+     "explain": "$\\frac{144}{48} = 3$, so there is an independent set of size $3$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Supersaturation: counting triangles",
+   "body": "Mantel says $\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor + 1$ edges force one triangle. More edges force many. The same edge-by-edge idea counts them.\n\nFor an edge $uv$, the number of common neighbours is at least $d(u) + d(v) - n$: the sets $N(u) \\setminus \\{v\\}$ and $N(v) \\setminus \\{u\\}$ have $d(u) - 1$ and $d(v) - 1$ elements and both live inside the other $n - 2$ vertices, so by inclusion-exclusion they overlap in at least $(d(u) - 1) + (d(v) - 1) - (n - 2) = d(u) + d(v) - n$ vertices. Each common neighbour $w$ gives a triangle $uvw$, and each triangle is counted three times, once per edge. So the number of triangles $T$ satisfies\n\n$$3T \\ge \\sum_{uv \\in E}\\left(d(u) + d(v) - n\\right) = \\sum_{w} d(w)^{2} - ne \\ge \\frac{4e^{2}}{n} - ne.$$\n\nHence\n\n$$T \\ge \\frac{e\\left(4e - n^{2}\\right)}{3n}.$$\n\nThis bound is positive exactly when $e > \\frac{n^{2}}{4}$, which recovers Mantel. Illustration: $n = 10$, $e = 30$ gives $T \\ge \\frac{30 \\cdot 20}{30} = 20$ triangles. For comparison, $T(10, 3)$ has $33$ edges and $4 \\cdot 3 \\cdot 3 = 36$ triangles.\n\nSharper truths exist. Rademacher proved that $\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor + 1$ edges force at least $\\left\\lfloor \\frac{n}{2} \\right\\rfloor$ triangles; the formula above is weaker there, but it is the one you can derive in five minutes in an exam.\n\nWhy it is useful: many problems ask \"prove there are at least $k$ triangles\" or \"prove some edge lies in many triangles\". Average over edges: some edge $uv$ lies in at least $\\frac{3T}{e} \\ge \\frac{4e}{n} - n$ triangles.\n\nCommon slip: forgetting to divide by $3$, the number of edges of each triangle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A graph has $n = 8$ vertices and $e = 20$ edges. What is the smallest whole number of triangles the bound $\\frac{e(4e - n^{2})}{3n}$ guarantees?",
+     "answer": "14",
+     "hint": "$\\frac{20 \\cdot 16}{24}$ and round up.",
+     "explain": "$\\frac{20 \\cdot (80 - 64)}{24} = \\frac{320}{24} \\approx 13.3$, and the count is an integer, so at least $14$ triangles."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How Mantel and Turán appear in olympiads:\n\n1. Direct disguise (national level). \"There are $2n$ people and $n^{2} + 1$ handshakes; prove three people all shook hands with each other.\" Vertices are people, edges handshakes, and $n^{2} + 1 > \\frac{(2n)^{2}}{4}$.\n2. Geometry (national to shortlist). Points in the plane with all distances at most $1$: join two points if their distance exceeds $\\frac{1}{\\sqrt{2}}$. Among any $4$ points some angle of a triangle they form is at least $90^{\\circ}$ (a convex quadrilateral has an angle of at least $90^{\\circ}$; otherwise one point is inside the triangle of the other three and one of the three angles at it is at least $120^{\\circ}$). The two sides at that angle satisfy $a^{2} + b^{2} \\le c^{2} \\le 1$, so one of them is at most $\\frac{1}{\\sqrt{2}}$. Hence the graph has no $K_{4}$, and at most $\\frac{n^{2}}{3}$ pairs are farther apart than $\\frac{1}{\\sqrt{2}}$.\n3. Other forbidden graphs (shortlist). Forbidding a $4$-cycle: count \"cherries\" (paths $x - v - y$). Each pair $\\{x, y\\}$ has at most one common neighbour, so $\\sum_{v}\\binom{d(v)}{2} \\le \\binom{n}{2}$. Convexity then gives $e \\le \\frac{n}{4}\\left(1 + \\sqrt{4n - 3}\\right)$, much smaller than $\\frac{n^{2}}{4}$.\n4. Independent sets (all levels). \"Prove there are $k$ people who pairwise do not know each other\": use Caro-Wei or the corollary $\\alpha \\ge \\frac{n^{2}}{2e + n}$.\n\nHow to spot it: the problem gives a number of pairs and asks for a small complete pattern (three mutual friends, four close points), or gives a forbidden pattern and asks for a maximum. Decide what the vertices and edges are, name the forbidden $K_{r+1}$, and compare with $t(n, r)$. The hard part of the problem is usually proving that the forbidden pattern really is forbidden.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In the cherry count for a graph with no $4$-cycle, why does each pair $\\{x, y\\}$ appear as the ends of at most one cherry?",
+     "choices": [
+      "Because the graph is bipartite",
+      "Because two common neighbours of $x$ and $y$ would form a $4$-cycle with them",
+      "Because $x$ and $y$ are adjacent",
+      "Because degrees are at most $2$"
+     ],
+     "answer": 1,
+     "explain": "If $v$ and $w$ were both common neighbours of $x$ and $y$, then $x - v - y - w - x$ is a $4$-cycle."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the floor in Mantel's bound for odd $n$: the maximum is $\\frac{n^{2} - 1}{4}$, not $\\frac{n^{2}}{4}$.",
+  "Believing every triangle-free graph is bipartite; the $5$-cycle is a counterexample.",
+  "Using $r$ parts to avoid $K_{r}$ instead of $K_{r+1}$: an $r$-partite graph can contain $K_{r}$.",
+  "Computing $t(n, r)$ from $\\left(1 - \\frac{1}{r}\\right)\\frac{n^{2}}{2}$ when $r$ does not divide $n$; count from the part sizes.",
+  "Counting each triangle once instead of three times when summing over edges.",
+  "Assuming more edges than Mantel's bound gives a $K_{4}$; it only guarantees a triangle."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "What is the largest number of edges in a triangle-free graph on $7$ vertices? Give an example.",
+   "solution": "Mantel gives $\\left\\lfloor \\frac{49}{4} \\right\\rfloor = 12$. The graph $K_{3,4}$ has $3 \\cdot 4 = 12$ edges and no triangle, since every edge goes between the parts.",
+   "steps": [
+    "Apply $\\left\\lfloor \\frac{n^{2}}{4} \\right\\rfloor$ with $n = 7$.",
+    "$\\frac{49}{4} = 12.25$, floor $12$.",
+    "Split $7 = 3 + 4$.",
+    "$K_{3,4}$ has $12$ edges and no triangle."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that adding any edge to $K_{3,3}$ creates a triangle.",
+   "solution": "A new edge must join two vertices in the same part, say $a_{1}a_{2}$ in part $A$. Any vertex $b$ of part $B$ is adjacent to both, so $a_{1}a_{2}b$ is a triangle. So $K_{3,3}$ with $9 = \\frac{36}{4}$ edges is maximal.",
+   "steps": [
+    "All cross pairs are already edges.",
+    "So the new edge lies inside a part.",
+    "A vertex of the other part is joined to both ends.",
+    "That gives a triangle."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $t(10, 3)$, the number of edges of the Turán graph $T(10, 3)$.",
+   "solution": "Parts $4, 3, 3$. Edges $= 4 \\cdot 3 + 4 \\cdot 3 + 3 \\cdot 3 = 33$. Check: $\\binom{10}{2} - (6 + 3 + 3) = 45 - 12 = 33$.",
+   "steps": [
+    "Split $10$ into $3$ near-equal parts: $4, 3, 3$.",
+    "Count cross pairs: $12 + 12 + 9$.",
+    "Or all pairs minus inside pairs: $45 - 12$.",
+    "Answer $33$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove Mantel's theorem using the vertex of largest degree.",
+   "solution": "Let $v$ have maximum degree $\\Delta$. No two neighbours of $v$ are adjacent, so every edge has an end in the set $W$ of the other $n - \\Delta$ vertices. Each vertex in $W$ has degree at most $\\Delta$, so $e \\le (n - \\Delta)\\Delta \\le \\frac{n^{2}}{4}$.",
+   "steps": [
+    "Triangle-free: $N(v)$ is independent.",
+    "Each edge meets $W = V \\setminus N(v)$.",
+    "Sum of degrees over $W$ is at most $(n - \\Delta)\\Delta$.",
+    "AM-GM: $(n - \\Delta)\\Delta \\le \\frac{n^{2}}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In a club of $20$ people there are $101$ pairs of friends. Prove that some three are mutual friends.",
+   "solution": "Make a graph: people are vertices, friendships edges. With no triangle there would be at most $\\frac{20^{2}}{4} = 100$ edges. Since $101 > 100$, a triangle exists: three mutual friends.",
+   "steps": [
+    "Vertices are people, edges are friendships.",
+    "Mantel's bound for $n = 20$ is $100$.",
+    "$101 > 100$.",
+    "So there is a triangle."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A school has $30$ students and no $4$ of them are all mutual friends. What is the maximum number of pairs of friends?",
+   "solution": "No $K_{4}$ means $r = 3$. Turán's theorem gives at most $t(30, 3)$. Parts $10, 10, 10$: $3 \\cdot 10 \\cdot 10 = 300$. The bound is achieved by three groups of $10$ with all cross friendships.",
+   "steps": [
+    "Forbidden $K_{4}$: $r + 1 = 4$, $r = 3$.",
+    "Balanced parts $10, 10, 10$.",
+    "Cross pairs: $3 \\cdot 100 = 300$.",
+    "Example achieves it; answer $300$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A graph has $10$ vertices and $30$ edges. Prove it has at least $20$ triangles.",
+   "solution": "For each edge $uv$, $u$ and $v$ have at least $d(u) + d(v) - 10$ common neighbours. Summing over edges, $3T \\ge \\sum d^{2} - 10 \\cdot 30 \\ge \\frac{60^{2}}{10} - 300 = 60$. So $T \\ge 20$.",
+   "steps": [
+    "Common neighbours of an edge: at least $d(u) + d(v) - n$.",
+    "Sum over edges: $\\sum d^{2} - ne$.",
+    "Cauchy-Schwarz: $\\sum d^{2} \\ge \\frac{(2e)^{2}}{n} = 360$.",
+    "$3T \\ge 360 - 300 = 60$.",
+    "$T \\ge 20$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Apply the Caro-Wei bound to the $6$-cycle and to $K_{1,5}$.",
+   "solution": "$6$-cycle: every degree $2$, so $\\alpha \\ge \\frac{6}{3} = 2$ (true value $3$). $K_{1,5}$: $\\frac{1}{6} + \\frac{5}{2} = \\frac{8}{3}$, so $\\alpha \\ge 3$ (true value $5$, the leaves).",
+   "steps": [
+    "Compute $\\frac{1}{d + 1}$ for each vertex.",
+    "$6$-cycle: $6 \\cdot \\frac{1}{3} = 2$.",
+    "Star: $\\frac{1}{6} + 5 \\cdot \\frac{1}{2} = \\frac{8}{3}$.",
+    "Round up, since $\\alpha$ is an integer."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Given $n$ points in the plane with every distance at most $1$, prove that at most $\\frac{n^{2}}{3}$ pairs are at distance greater than $\\frac{1}{\\sqrt{2}}$.",
+   "solution": "Join two points if their distance exceeds $\\frac{1}{\\sqrt{2}}$. Any $4$ points contain three forming a triangle with an angle of at least $90^{\\circ}$ (convex position: the angles of the quadrilateral sum to $360^{\\circ}$; otherwise a point inside the triangle of the others sees them at angles summing to $360^{\\circ}$). If the sides at that angle are $a, b$ and the opposite side $c \\le 1$, then $a^{2} + b^{2} \\le c^{2} \\le 1$, so $\\min(a, b) \\le \\frac{1}{\\sqrt{2}}$. So the graph has no $K_{4}$ and, by Turán with $r = 3$, at most $\\frac{n^{2}}{3}$ edges.",
+   "steps": [
+    "Define the graph of far pairs.",
+    "Show any $4$ points give an angle of at least $90^{\\circ}$.",
+    "Law of cosines: $c^{2} \\ge a^{2} + b^{2}$ at such an angle.",
+    "So some pair among the $4$ is close: no $K_{4}$.",
+    "Turán: $e \\le \\left(1 - \\frac{1}{3}\\right)\\frac{n^{2}}{2} = \\frac{n^{2}}{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that a graph on $n$ vertices with no $4$-cycle has at most $\\frac{n}{4}\\left(1 + \\sqrt{4n - 3}\\right)$ edges.",
+   "solution": "Count pairs $(v, \\{x, y\\})$ with $x, y$ both neighbours of $v$. For fixed $v$ there are $\\binom{d(v)}{2}$; for a fixed pair at most one $v$ (two would make a $4$-cycle). So $\\sum \\binom{d(v)}{2} \\le \\binom{n}{2}$. By convexity, $\\sum \\binom{d(v)}{2} \\ge n\\binom{\\frac{2e}{n}}{2} = \\frac{2e^{2}}{n} - e$. So $\\frac{2e^{2}}{n} - e \\le \\frac{n(n - 1)}{2}$, i.e. $4e^{2} - 2ne - n^{2}(n - 1) \\le 0$. Solving the quadratic, $e \\le \\frac{n}{4}\\left(1 + \\sqrt{4n - 3}\\right)$.",
+   "steps": [
+    "Count cherries two ways.",
+    "Each pair of vertices has at most one common neighbour.",
+    "Jensen for $\\binom{x}{2}$: $\\sum \\binom{d(v)}{2} \\ge \\frac{2e^{2}}{n} - e$.",
+    "Get $4e^{2} - 2ne - n^{2}(n - 1) \\le 0$.",
+    "Take the positive root of the quadratic."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the maximum number of edges in a triangle-free graph on $9$ vertices?",
+   "a": "$\\left\\lfloor \\frac{81}{4} \\right\\rfloor = 20$, achieved by $K_{4,5}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that every graph on $6$ vertices with $10$ edges contains a triangle.",
+   "a": "Mantel's bound for $n = 6$ is $9$, and $10 > 9$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many edges does $T(9, 3)$ have?",
+   "a": "Parts $3, 3, 3$: $3 \\cdot 3 \\cdot 3 = 27$ edges, equal to $\\left(1 - \\frac{1}{3}\\right)\\frac{81}{2} = 27$."
+  },
+  {
+   "level": "Core",
+   "q": "How many edges does $T(13, 4)$ have?",
+   "a": "Parts $4, 3, 3, 3$; $\\binom{13}{2} - (6 + 3 + 3 + 3) = 78 - 15 = 63$.",
+   "hint": "Subtract the pairs inside parts."
+  },
+  {
+   "level": "Core",
+   "q": "What is the least number of edges that guarantees a triangle in a graph on $11$ vertices?",
+   "a": "Mantel gives a triangle-free maximum of $\\left\\lfloor \\frac{121}{4} \\right\\rfloor = 30$ (attained by $K_{5,6}$), so $31$ edges guarantee a triangle, and $30$ do not."
+  },
+  {
+   "level": "Core",
+   "q": "What is the maximum number of edges in a graph on $20$ vertices with no $K_{5}$?",
+   "a": "$r = 4$, parts $5, 5, 5, 5$: $190 - 4 \\cdot 10 = 150$.",
+   "hint": "No $K_{5}$ means $4$ parts."
+  },
+  {
+   "level": "Core",
+   "q": "Find the Caro-Wei lower bound for $\\alpha$ of the $7$-cycle and compare with the true value.",
+   "a": "$7 \\cdot \\frac{1}{3} = \\frac{7}{3}$, so $\\alpha \\ge 3$. The true value is $3$ (alternate vertices; $4$ would need two adjacent).",
+   "hint": "All degrees equal $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A graph has $12$ vertices and $18$ edges. Prove it has an independent set of size $3$.",
+   "a": "By Caro-Wei and convexity, $\\alpha \\ge \\sum \\frac{1}{d + 1} \\ge \\frac{n^{2}}{\\sum(d + 1)} = \\frac{144}{36 + 12} = 3$.",
+   "hint": "Use $\\sum \\frac{1}{x_{i}} \\ge \\frac{n^{2}}{\\sum x_{i}}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A graph has $8$ vertices and $20$ edges. Prove it has at least $14$ triangles.",
+   "a": "$3T \\ge \\sum d^{2} - ne \\ge \\frac{4e^{2}}{n} - ne = 200 - 160 = 40$, so $T \\ge \\frac{40}{3}$, and since $T$ is an integer, $T \\ge 14$.",
+   "hint": "Sum $d(u) + d(v) - n$ over edges."
+  },
+  {
+   "level": "Advanced",
+   "q": "In a complete multipartite graph, show that moving a vertex from a part of size $a$ to a part of size $b$ with $a \\ge b + 2$ increases the edge count by $a - 1 - b$.",
+   "a": "The vertex loses its edges to the $b$ vertices of the small part and gains edges to the other $a - 1$ vertices of its old part; edges to other parts are unchanged. Net change $a - 1 - b \\ge 1$.",
+   "hint": "List the vertex's neighbours before and after."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that a triangle-free graph on $n$ vertices has an independent set of size at least $\\left\\lfloor \\sqrt{n} \\right\\rfloor$.",
+   "a": "Let $k = \\left\\lfloor \\sqrt{n} \\right\\rfloor$. If some vertex has degree at least $k$, its neighbourhood is independent (no triangles) and has size at least $k$. Otherwise all degrees are at most $k - 1$, so Caro-Wei gives $\\alpha \\ge \\frac{n}{k} \\ge \\frac{k^{2}}{k} = k$.",
+   "hint": "Split into the cases of a high-degree vertex and all degrees small."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Use the cherry bound to show that a graph on $10$ vertices with no $4$-cycle has at most $17$ edges.",
+   "a": "$\\frac{10}{4}\\left(1 + \\sqrt{37}\\right) \\approx 2.5 \\times 7.08 = 17.7$, so $e \\le 17$. (Directly: $4e^{2} - 20e - 900 \\le 0$ gives $e \\le 17.7$.)",
+   "hint": "Plug $n = 10$ into $4e^{2} - 2ne - n^{2}(n - 1) \\le 0$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "There are $2n$ points in space, no four on a plane, and $n^{2} + 1$ segments among them. Prove the segments form at least one triangle, and explain why $n^{2}$ segments might form none.",
+   "a": "The segments are the edges of a graph on $2n$ vertices; Mantel's bound is $\\frac{(2n)^{2}}{4} = n^{2}$, so $n^{2} + 1$ edges force a triangle. With exactly $n^{2}$ edges, split the points into two groups of $n$ and join every cross pair: $K_{n,n}$ has no triangle."
+  }
+ ]
+}

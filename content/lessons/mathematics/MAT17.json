@@ -1,0 +1,375 @@
+{
+ "unit": "MAT17",
+ "title": "Lattice points and the geometry of numbers",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Show that the segment from $(0, 0)$ to $(a, b)$ contains exactly $\\gcd(a, b) + 1$ lattice points",
+  "Use Pick's theorem $A = I + \\frac{B}{2} - 1$ for lattice polygons",
+  "Count lattice points in triangles and under hyperbolas with sums of floors, and prove $\\sum_{k=1}^{q-1}\\left\\lfloor\\frac{kp}{q}\\right\\rfloor = \\frac{(p-1)(q-1)}{2}$",
+  "Use the four parity classes of $\\mathbb{Z}^{2}$ to force a lattice midpoint among five points",
+  "Apply Minkowski: a convex region symmetric about $O$ with area $> 4$ contains a lattice point other than $O$",
+  "Prove that no equilateral triangle has all three vertices at lattice points"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: coordinates, the shoelace formula for the area of a polygon, $\\gcd$ and the Euclidean algorithm, the floor function, congruences, and the pigeonhole principle.\n\nA lattice point is a point $(x, y)$ whose coordinates are both integers. The set of all of them is written $\\mathbb{Z}^{2}$. Think of the corners of the squares on graph paper. A lattice polygon is a polygon whose vertices are lattice points.\n\nWhy lattice points matter in olympiads. Many number theory questions are secretly geometry: \"how many pairs $(x, y)$ of positive integers satisfy $2x + 3y < 30$?\" is the number of lattice points inside a triangle; \"in how many ways is $65$ a sum of two squares?\" is the number of lattice points on a circle of radius $\\sqrt{65}$. Conversely, geometric problems about lattice polygons are solved with number theory (gcd, parity, irrationality). The geometry of numbers, founded by Minkowski, goes further: it uses areas to prove that certain equations have small integer solutions.\n\nA first fact to keep in mind: the shoelace formula for a lattice polygon gives\n\n$$A = \\frac{1}{2}\\left|\\sum (x_{i}y_{i+1} - x_{i+1}y_{i})\\right|,$$\n\nan integer divided by $2$. So the area of a lattice polygon is always a multiple of $\\frac{1}{2}$. This tiny observation already proves surprising things, as we shall see in the last section.\n\nSmall illustration: the triangle with vertices $(0, 0)$, $(8, 0)$, $(3, 6)$ has area $\\frac{1}{2} \\cdot 8 \\cdot 6 = 24$, a whole number; the triangle $(0, 0)$, $(5, 2)$, $(2, 7)$ has area $\\frac{|35 - 4|}{2} = 15.5$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the area of the triangle with vertices $(0, 0)$, $(5, 2)$, $(2, 7)$.",
+     "answer": "15.5",
+     "hint": "Area $= \\frac{1}{2}|x_{1}y_{2} - x_{2}y_{1}|$ when one vertex is the origin.",
+     "explain": "$\\frac{1}{2}|5 \\cdot 7 - 2 \\cdot 2| = \\frac{31}{2} = 15.5$.",
+     "accept": [
+      "31/2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Lattice points on a segment",
+   "body": "How many lattice points lie on the segment from $(0, 0)$ to $(a, b)$, endpoints included (with $a, b$ not both $0$)?\n\nLet $g = \\gcd(a, b)$ and write $a = ga'$, $b = gb'$ with $\\gcd(a', b') = 1$. The points $\\left(\\frac{ka}{g}, \\frac{kb}{g}\\right) = (ka', kb')$ for $k = 0, 1, \\dots, g$ are lattice points on the segment. Are there others? A point on the segment is $(ta, tb)$ with $0 \\le t \\le 1$. If it is a lattice point, then $tga'$ and $tgb'$ are integers; since $\\gcd(a', b') = 1$, there are integers $u, v$ with $ua' + vb' = 1$, so $tg = u(tga') + v(tgb')$ is an integer. Thus $t = \\frac{k}{g}$ and the list above is complete.\n\n$$\\#\\{\\text{lattice points on the segment}\\} = \\gcd(a, b) + 1.$$\n\nFor a segment between any two lattice points, translate so one end is at the origin: the count is $\\gcd(|x_{2} - x_{1}|, |y_{2} - y_{1}|) + 1$.\n\nIllustration: from $(0, 0)$ to $(12, 18)$: $\\gcd = 6$, so $7$ points: $(0, 0), (2, 3), (4, 6), \\dots, (12, 18)$. From $(1, 1)$ to $(7, 3)$: $\\gcd(6, 2) = 2$, so $3$ points, the middle one being $(4, 2)$.\n\nA segment between lattice points with $\\gcd = 1$ is called primitive: no lattice points strictly inside it. Primitive segments are the building blocks of Pick's theorem.\n\nCommon slip: forgetting the $+1$ (the count of steps is $\\gcd$, the count of points is one more), or counting interior points when the question wants all of them.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many lattice points lie strictly between $(0, 0)$ and $(30, 42)$ on the segment joining them?",
+     "choices": [
+      "$5$",
+      "$6$",
+      "$7$",
+      "$12$"
+     ],
+     "answer": 0,
+     "explain": "$\\gcd(30, 42) = 6$ gives $7$ points in total; removing the two endpoints leaves $5$."
+    },
+    {
+     "type": "check",
+     "q": "How many lattice points (endpoints included) lie on the segment from $(0, 0)$ to $(2024, 1518)$?",
+     "answer": "507",
+     "hint": "Compute $\\gcd(2024, 1518)$ with the Euclidean algorithm.",
+     "explain": "$2024 - 1518 = 506$ and $1518 = 3 \\cdot 506$, so $\\gcd = 506$ and there are $507$ points."
+    }
+   ]
+  },
+  {
+   "heading": "3. Pick's theorem",
+   "body": "For a lattice polygon (simple: its boundary does not cross itself) let $I$ be the number of lattice points strictly inside and $B$ the number on the boundary. Then\n\n$$A = I + \\frac{B}{2} - 1.$$\n\nWhy it is believable. Think of each lattice point as owning a unit square of area around it. Interior points own all of it. A boundary point on a straight edge owns about half (the edge cuts its square in two). The corners own a little less than half on a convex polygon, and the total shortfall over all corners is exactly one full unit, because the exterior angles add up to one full turn. That gives $I + \\frac{B}{2} - 1$.\n\nA real proof: (1) check that the formula is additive: if two polygons share an edge, gluing them adds areas and the formula's right sides also add (points on the shared edge move from boundary to interior, and the $-1$'s combine correctly). (2) Every lattice polygon can be cut into lattice triangles. (3) Check the formula for rectangles with sides on grid lines, then right triangles (half a rectangle), then general triangles (a rectangle minus right triangles).\n\nIllustration: triangle $(0, 0)$, $(8, 0)$, $(3, 6)$. Boundary: $\\gcd(8, 0) + \\gcd(5, 6) + \\gcd(3, 6) = 8 + 1 + 3 = 12$ (each edge contributes its $\\gcd$ when we count each vertex once). Area $24$. So $I = 24 - 6 + 1 = 19$.\n\nTypical uses: count interior points when the area is easy, or find the area when counting is easy; prove that a lattice triangle with no other lattice points has area exactly $\\frac{1}{2}$ ($I = 0$, $B = 3$).\n\nCommon slip: adding $\\gcd + 1$ for each edge, which counts every vertex twice. The boundary count is the sum of the $\\gcd$'s of the edges.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A lattice triangle has vertices $(1, 1)$, $(7, 3)$, $(4, 9)$. How many lattice points lie strictly inside it?",
+     "answer": "19",
+     "hint": "Find $A$ by shoelace and $B$ from the three gcds.",
+     "explain": "$A = \\frac{1}{2}|6 \\cdot 8 - 2 \\cdot 3| = 21$. $B = \\gcd(6, 2) + \\gcd(3, 6) + \\gcd(3, 8) = 2 + 3 + 1 = 6$. $I = 21 - 3 + 1 = 19$."
+    },
+    {
+     "type": "reveal",
+     "title": "A lattice triangle with no other lattice points",
+     "prompt": "Show that a lattice triangle with no lattice points other than its vertices (inside or on its edges) has area $\\frac{1}{2}$.",
+     "steps": [
+      "By hypothesis $I = 0$.",
+      "The only boundary points are the vertices, so $B = 3$.",
+      "Pick: $A = 0 + \\frac{3}{2} - 1 = \\frac{1}{2}$.",
+      "So every such empty triangle has the smallest area a lattice polygon can have."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Counting under a line or curve",
+   "body": "To count lattice points in a region, count column by column: for each integer $x$, the number of integers $y$ in a vertical interval is a floor.\n\nUnder a line. The number of positive integer pairs $(x, y)$ with $2x + 3y < 30$: for each $x = 1, 2, \\dots$, $y$ runs from $1$ to the largest integer below $\\frac{30 - 2x}{3}$. Adding columns gives $61$. Pick agrees: the triangle $(0, 0)$, $(15, 0)$, $(0, 10)$ has area $75$ and $B = 15 + 10 + \\gcd(15, 10) = 30$, so $I = 75 - 15 + 1 = 61$.\n\nThe reciprocity sum. For coprime positive $p, q$:\n\n$$\\sum_{k=1}^{q-1}\\left\\lfloor\\frac{kp}{q}\\right\\rfloor = \\frac{(p-1)(q-1)}{2}.$$\n\nProof by lattice points: the sum counts points $(k, y)$ with $1 \\le k \\le q - 1$ and $1 \\le y < \\frac{kp}{q}$, i.e. points strictly inside the rectangle $[0, q] \\times [0, p]$ and strictly below its diagonal. No lattice point lies on the diagonal inside the rectangle (since $\\gcd(p, q) = 1$), and the half-turn about the centre swaps \"below\" and \"above\". The rectangle has $(p - 1)(q - 1)$ interior points, so half of them are below. Check: $p = 7$, $q = 11$ gives $30 = \\frac{6 \\cdot 10}{2}$. This sum is the heart of the lattice-point proof of quadratic reciprocity.\n\nUnder a hyperbola. The number of pairs of positive integers with $xy \\le n$ is $\\sum_{x=1}^{n}\\left\\lfloor\\frac{n}{x}\\right\\rfloor$, and counting by the product instead shows it equals $d(1) + d(2) + \\dots + d(n)$. For $n = 20$ both give $66$.\n\nInside a circle. The number of lattice points with $x^{2} + y^{2} \\le r^{2}$ is close to the area $\\pi r^{2}$: for $r = 10$ it is $317$ versus $314.16$. The error is at most proportional to the perimeter, because only unit squares meeting the boundary can be miscounted.\n\nCommon slip: counting $y \\ge 0$ when the question wants $y \\ge 1$, or including points on the line when the inequality is strict.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For coprime $p, q$, what is $\\sum_{k=1}^{q-1}\\left\\lfloor\\frac{kp}{q}\\right\\rfloor$ when $p = 5$, $q = 8$?",
+     "choices": [
+      "$12$",
+      "$14$",
+      "$16$",
+      "$20$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{(5-1)(8-1)}{2} = 14$. Directly: $0 + 1 + 1 + 2 + 3 + 3 + 4 = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Parity classes and pigeonhole",
+   "body": "Every lattice point has a parity type: (even, even), (even, odd), (odd, even) or (odd, odd). Four types in all.\n\nMidpoints. The midpoint of $(x_{1}, y_{1})$ and $(x_{2}, y_{2})$ is $\\left(\\frac{x_{1}+x_{2}}{2}, \\frac{y_{1}+y_{2}}{2}\\right)$, a lattice point exactly when $x_{1} \\equiv x_{2}$ and $y_{1} \\equiv y_{2} \\pmod 2$, that is, when the two points have the same parity type. Among any five lattice points two share a type (pigeonhole, five points into four boxes), so some midpoint is a lattice point. Four points are not enough: $(0, 0), (0, 1), (1, 0), (1, 1)$.\n\nThe segment between those two points then contains a lattice point strictly between them, so its $\\gcd$ is at least $2$.\n\nHigher dimensions. In space there are $2^{3} = 8$ types, so among $9$ lattice points in space two have a lattice midpoint.\n\nCentroids. For the centroid $\\frac{1}{3}(P_{1} + P_{2} + P_{3})$ to be a lattice point we need the coordinates to work mod $3$. Each point has $9$ types mod $3$. Three points of the same type mod $3$ have a lattice centroid, and so do three points whose types are all different in each coordinate (since $0 + 1 + 2 \\equiv 0$). Simple pigeonhole: among $19 = 2 \\cdot 9 + 1$ lattice points, three share a type mod $3$, so their centroid is a lattice point. The sharp answer is much smaller, $9$ points, but proving that takes a cleverer argument that also uses the \"all different\" triples.\n\nColouring arguments. A knight move changes the colour of a chessboard square; a move $(x, y) \\to (x + 1, y + 2)$ changes $x + y$ by $3$. Tracking invariants of lattice moves mod $2$ or $3$ is the same idea in another costume.\n\nCommon slip: concluding that the midpoint is a lattice point when the sums are even in one coordinate only. Both coordinates must match in parity.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Five lattice points force a lattice midpoint",
+     "prompt": "Prove that among any five lattice points in the plane, two have a midpoint that is a lattice point.",
+     "steps": [
+      "Sort the points by the parities of their coordinates: four possible types.",
+      "Five points, four types: two points $P, Q$ share a type (pigeonhole).",
+      "Then $x_{P} + x_{Q}$ and $y_{P} + y_{Q}$ are both even.",
+      "So the midpoint of $PQ$ has integer coordinates."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the largest number of lattice points in space (three coordinates) you can choose so that no two have a lattice midpoint?",
+     "answer": "8",
+     "hint": "Count the parity types in three dimensions.",
+     "explain": "There are $2^{3} = 8$ types; one point of each type works (for example the corners of a unit cube), and a ninth point would repeat a type."
+    }
+   ]
+  },
+  {
+   "heading": "6. Lattice points on circles",
+   "body": "How many lattice points lie on the circle $x^{2} + y^{2} = n$? Call the answer $r_{2}(n)$; it counts ordered representations of $n$ as a sum of two squares, signs included.\n\nExamples: $r_{2}(5) = 8$ from $(\\pm 1, \\pm 2), (\\pm 2, \\pm 1)$. $r_{2}(25) = 12$: $(\\pm 5, 0), (0, \\pm 5), (\\pm 3, \\pm 4), (\\pm 4, \\pm 3)$. $r_{2}(3) = 0$.\n\nThe beautiful formula (Jacobi): $r_{2}(n) = 4\\big(d_{1}(n) - d_{3}(n)\\big)$, where $d_{1}$ and $d_{3}$ count the divisors of $n$ that are $1$ and $3 \\bmod 4$. For $n = 65 = 5 \\cdot 13$: divisors $1, 5, 13, 65$, all $1 \\bmod 4$, so $r_{2}(65) = 16$. Indeed $65 = 1^{2} + 8^{2} = 4^{2} + 7^{2}$, and each gives $8$ lattice points.\n\nThe main facts behind it:\n- Squares are $0$ or $1 \\bmod 4$, so $x^{2} + y^{2} \\not\\equiv 3 \\pmod 4$. More generally, if a prime $q \\equiv 3 \\pmod 4$ divides $x^{2} + y^{2}$, it divides both $x$ and $y$ (since $-1$ is not a square mod $q$).\n- Every prime $p \\equiv 1 \\pmod 4$ is a sum of two squares (proved with Minkowski in Section 7).\n- The identity $(a^{2} + b^{2})(c^{2} + d^{2}) = (ac - bd)^{2} + (ad + bc)^{2}$ multiplies representations.\n\nSo $n$ is a sum of two squares exactly when every prime $\\equiv 3 \\pmod 4$ appears in $n$ to an even power.\n\nWhy circles through many lattice points matter: they give configurations with many points at equal distance from a centre. For example $x^{2} + y^{2} = 1105 = 5 \\cdot 13 \\cdot 17$ passes through $32$ lattice points.\n\nCommon slip: counting only positive solutions with $x \\le y$ and calling that $r_{2}(n)$. Decide whether signs and order count before you answer.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many lattice points lie on the circle $x^{2} + y^{2} = 50$?",
+     "choices": [
+      "$4$",
+      "$8$",
+      "$12$",
+      "$16$"
+     ],
+     "answer": 2,
+     "explain": "$50 = 1^{2} + 7^{2} = 5^{2} + 5^{2}$. The first gives $8$ points, the second $4$ (since $x = \\pm y$ there are only sign choices). Total $12$; Jacobi: divisors of $50$ that are $1 \\bmod 4$ are $1, 5, 25$ and none is $3 \\bmod 4$, so $4 \\cdot 3 = 12$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Minkowski's theorem",
+   "body": "Minkowski's convex body theorem. Let $K$ be a convex region in the plane, symmetric about the origin (if $P \\in K$ then $-P \\in K$), with area greater than $4$. Then $K$ contains a lattice point other than the origin.\n\nWhy. Shrink $K$ by a factor $2$ to get $\\frac{1}{2}K$, of area greater than $1$. Cut the plane into unit squares and slide every piece of $\\frac{1}{2}K$ into the square $[0, 1)^{2}$. Total area greater than $1$ in a square of area $1$: two pieces overlap (this is Blichfeldt's principle, pigeonhole for areas). So there are different points $u, v$ in $\\frac{1}{2}K$ with $u - v$ a lattice point. Then $2u$ and $-2v$ are in $K$ (symmetry), and by convexity their midpoint $u - v$ is in $K$. It is a nonzero lattice point.\n\nThe bound $4$ is sharp: the open square $|x| < 1$, $|y| < 1$ has area $4$ and contains only the origin.\n\nGeneral lattices. The same proof works for any lattice $L$ (all integer combinations of two independent vectors), with $4$ replaced by $4\\det L$, where $\\det L$ is the area of a basic parallelogram.\n\nApplication: primes $p \\equiv 1 \\pmod 4$ are sums of two squares. Pick $u$ with $u^{2} \\equiv -1 \\pmod p$ (it exists because $-1$ is a quadratic residue). Let $L = \\{(a, b) : b \\equiv ua \\pmod p\\}$, a lattice with $\\det L = p$ (it has index $p$ in $\\mathbb{Z}^{2}$). For $(a, b) \\in L$, $a^{2} + b^{2} \\equiv a^{2}(1 + u^{2}) \\equiv 0 \\pmod p$. The disc $a^{2} + b^{2} < 2p$ is convex, symmetric, of area $2\\pi p > 4p$, so it contains a nonzero point of $L$. Then $0 < a^{2} + b^{2} < 2p$ and $p \\mid a^{2} + b^{2}$, so $a^{2} + b^{2} = p$.\n\nExample: $p = 13$, $u = 5$ ($25 \\equiv -1$). The point $(2, 3)$ is in $L$ since $3 \\equiv 10 \\pmod{13}$, and $2^{2} + 3^{2} = 13$.\n\nCommon slip: forgetting symmetry or convexity. A long thin region avoiding lattice points, like a strip between two lines that does not pass through the origin, can have huge area.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which region is guaranteed by Minkowski's theorem to contain a lattice point other than $(0, 0)$?",
+     "choices": [
+      "The open square $|x| < 1$, $|y| < 1$",
+      "The disc $x^{2} + y^{2} < 0.9$",
+      "The ellipse $\\frac{x^{2}}{4} + y^{2} < 1$",
+      "The strip $0.1 < y < 0.9$"
+     ],
+     "answer": 2,
+     "explain": "The ellipse with semi-axes $2$ and $1$ is convex, symmetric about $O$, and has area $2\\pi > 4$, so it must contain a nonzero lattice point (indeed $(1, 0)$). The square has area exactly $4$, the disc has area $0.9\\pi < 4$, and the strip is not symmetric about $O$; none of these three contains a lattice point other than $O$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: impossibility and structure",
+   "body": "No equilateral lattice triangle. Suppose a lattice triangle is equilateral with side $s$. Then $s^{2}$ is an integer (a sum of two squares of integer differences), so the area $\\frac{\\sqrt{3}}{4}s^{2}$ is irrational. But the shoelace formula makes the area a multiple of $\\frac{1}{2}$. Contradiction. The same idea shows there is no regular hexagon with lattice vertices; in fact the square is the only regular polygon that can sit on the lattice (a harder theorem using an infinite descent).\n\nWhere it appears: Pick's theorem and gcd counting are standard in national olympiads and AMC/AIME-style contests. The reciprocity sum and lattice-point counting under curves appear in number theory problems. Parity and pigeonhole on $\\mathbb{Z}^{2}$ are classic in combinatorics. Minkowski-type arguments (find a small nonzero vector in a lattice defined by congruences) solve problems like \"show that $p$ divides $a^{2} + 2b^{2}$ with small $a, b$\" and appear at the hard end of olympiads.\n\nA strategy list:\n1. Points on segments: $\\gcd$.\n2. Points in polygons: Pick, or column-by-column floors.\n3. Many points, need a lattice midpoint or centroid: classes mod $2$ or mod $3$ and pigeonhole.\n4. Points on circles: sums of two squares and the primes $3 \\bmod 4$.\n5. Need a small solution of a congruence: build a lattice, compute its determinant, apply Minkowski.\n6. Need impossibility: compare areas (multiples of $\\frac{1}{2}$) or squared lengths (integers) with an irrational quantity.\n\nDifficulty guide: items 1-3 are national-olympiad level; items 4-6 reach shortlist level, especially when combined.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "No regular hexagon on the lattice",
+     "prompt": "Prove that no regular hexagon has all six vertices at lattice points.",
+     "steps": [
+      "If $ABCDEF$ is a regular hexagon, then $A$, $C$, $E$ form an equilateral triangle.",
+      "If all six vertices were lattice points, $A$, $C$, $E$ would be lattice points.",
+      "But no equilateral triangle has lattice vertices: its area $\\frac{\\sqrt{3}}{4}s^{2}$ with $s^{2} \\in \\mathbb{Z}$ is irrational, while lattice areas are multiples of $\\frac{1}{2}$.",
+      "So no such hexagon exists."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Counting the boundary of a polygon as the sum of $\\gcd + 1$ over the edges, which counts each vertex twice; the correct count is the sum of the $\\gcd$'s.",
+  "Applying Pick's theorem to a polygon whose vertices are not all lattice points, or to a self-crossing polygon.",
+  "Using Minkowski's theorem for a region that is not convex or not symmetric about the origin.",
+  "Concluding a lattice midpoint when only one coordinate sum is even.",
+  "Mixing up the counts with and without signs and order when counting representations as sums of two squares."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many lattice points lie on the segment from $(0, 0)$ to $(12, 18)$?",
+   "solution": "$\\gcd(12, 18) = 6$, so the segment is split into $6$ equal steps of $(2, 3)$, giving $7$ lattice points: $(0, 0), (2, 3), (4, 6), (6, 9), (8, 12), (10, 15), (12, 18)$. There are no others, because a lattice point $(12t, 18t)$ needs $6t$ to be an integer.",
+   "steps": [
+    "Compute $\\gcd(12, 18) = 6$.",
+    "Step vector $(2, 3)$, which is primitive.",
+    "Points: $k(2, 3)$ for $k = 0..6$.",
+    "Answer: $7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the area of the lattice triangle $(0, 0)$, $(8, 0)$, $(3, 6)$ and the number of lattice points on its boundary.",
+   "solution": "Base $8$ along the $x$-axis, height $6$: area $24$. Edges: $(0,0)$ to $(8,0)$ has $\\gcd(8, 0) = 8$; $(8,0)$ to $(3,6)$ has $\\gcd(5, 6) = 1$; $(3,6)$ to $(0,0)$ has $\\gcd(3, 6) = 3$. So $B = 8 + 1 + 3 = 12$.",
+   "steps": [
+    "Area $= \\frac{1}{2} \\cdot 8 \\cdot 6 = 24$.",
+    "Edge $\\gcd$'s: $8$, $1$, $3$.",
+    "Each $\\gcd$ counts the points on an edge except one endpoint.",
+    "$B = 12$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use Pick's theorem to find the number of interior lattice points of the triangle $(0, 0)$, $(8, 0)$, $(3, 6)$.",
+   "solution": "From the previous example $A = 24$ and $B = 12$. Pick's theorem $A = I + \\frac{B}{2} - 1$ gives $24 = I + 6 - 1$, so $I = 19$.",
+   "steps": [
+    "Recall $A = 24$, $B = 12$.",
+    "Write Pick: $24 = I + 6 - 1$.",
+    "Solve: $I = 19$.",
+    "A direct column count confirms it."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Count the pairs of positive integers $(x, y)$ with $2x + 3y < 30$.",
+   "solution": "These are the interior lattice points of the triangle $(0, 0)$, $(15, 0)$, $(0, 10)$ (points on the hypotenuse have $2x + 3y = 30$ and are excluded, as are points on the axes). Area $75$; $B = 15 + 10 + \\gcd(15, 10) = 30$. Pick: $I = 75 - 15 + 1 = 61$.",
+   "steps": [
+    "Identify the region: interior of a lattice triangle.",
+    "Area $\\frac{1}{2} \\cdot 15 \\cdot 10 = 75$.",
+    "Boundary: $15 + 10 + 5 = 30$.",
+    "$I = 61$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many lattice points are on the circle $x^{2} + y^{2} = 25$?",
+   "solution": "$25 = 0^{2} + 5^{2} = 3^{2} + 4^{2}$. The first gives $(\\pm 5, 0), (0, \\pm 5)$: $4$ points. The second gives $(\\pm 3, \\pm 4)$ and $(\\pm 4, \\pm 3)$: $8$ points. Total $12$. Jacobi's formula agrees: divisors $1, 5, 25$ are all $1 \\bmod 4$, so $4 \\cdot 3 = 12$.",
+   "steps": [
+    "List representations with $0 \\le x \\le y$: $(0, 5)$, $(3, 4)$.",
+    "Count sign and order choices for each.",
+    "$4 + 8 = 12$.",
+    "Check with $4(d_{1} - d_{3})$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $\\sum_{k=1}^{10}\\left\\lfloor\\frac{7k}{11}\\right\\rfloor = 30$ without adding the terms.",
+   "solution": "The sum counts lattice points $(k, y)$ with $1 \\le k \\le 10$, $1 \\le y < \\frac{7k}{11}$: the interior points of the $11 \\times 7$ rectangle below its diagonal. Since $\\gcd(7, 11) = 1$, no interior lattice point lies on the diagonal. The half-turn about the centre maps the rectangle to itself and swaps the two sides of the diagonal, so exactly half of the $10 \\cdot 6 = 60$ interior points lie below: $30$.",
+   "steps": [
+    "Read each floor as a column count.",
+    "The points fill the rectangle's interior below the diagonal.",
+    "No interior point lies on the diagonal (coprime sides).",
+    "Symmetry: half of $60$, namely $30$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that among any five lattice points, some two determine a segment with a lattice point strictly inside it.",
+   "solution": "By the parity-type pigeonhole, two points $P, Q$ have the same parity type. Their midpoint is a lattice point, and it lies strictly between $P$ and $Q$ (they are distinct). Equivalently, $\\gcd$ of the coordinate differences is even, hence at least $2$.",
+   "steps": [
+    "Four parity types, five points.",
+    "Two points share a type.",
+    "Their midpoint has integer coordinates.",
+    "It lies strictly inside the segment."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Count the pairs of positive integers with $xy \\le 20$ in two ways.",
+   "solution": "By columns: for each $x$ there are $\\lfloor\\frac{20}{x}\\rfloor$ values of $y$, so the count is $\\sum_{x=1}^{20}\\lfloor\\frac{20}{x}\\rfloor = 20 + 10 + 6 + 5 + 4 + 3 + 2 + 2 + 2 + 2 + 1 \\cdot 10 = 66$. By the product $m = xy$: each $m \\le 20$ contributes $d(m)$ pairs, so the count is $d(1) + \\dots + d(20) = 66$ too.",
+   "steps": [
+    "Columns: $\\sum \\lfloor\\frac{20}{x}\\rfloor$.",
+    "Evaluate: $66$.",
+    "Alternatively group by $m = xy$: $\\sum_{m \\le 20} d(m)$.",
+    "Both give $66$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that no equilateral triangle has all vertices at lattice points.",
+   "solution": "Let the side be $s$. Since the vertices are lattice points, $s^{2} = \\Delta x^{2} + \\Delta y^{2}$ is a positive integer, so the area $\\frac{\\sqrt{3}}{4}s^{2}$ is irrational. The shoelace formula shows that every lattice triangle has area equal to an integer divided by $2$, a rational number. Contradiction.",
+   "steps": [
+    "Squared side length is an integer.",
+    "Equilateral area $\\frac{\\sqrt{3}}{4}s^{2}$ is irrational.",
+    "Lattice areas are rational (multiples of $\\frac{1}{2}$).",
+    "Contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Use Minkowski's theorem to write $13$ as a sum of two squares, following the general proof.",
+   "solution": "Since $13 \\equiv 1 \\pmod 4$, there is $u$ with $u^{2} \\equiv -1$: $u = 5$. The lattice $L = \\{(a, b) : b \\equiv 5a \\pmod{13}\\}$ has determinant $13$. The disc $a^{2} + b^{2} < 26$ has area $26\\pi > 52 = 4 \\cdot 13$, so it contains a nonzero point of $L$. Searching small $a$: $a = 2$ gives $b \\equiv 10 \\equiv -3$, so $(2, -3) \\in L$ with $4 + 9 = 13$. Every point of $L$ has $13 \\mid a^{2} + b^{2}$, and $0 < 13 < 26$ forces the value $13$.",
+   "steps": [
+    "Find $u$ with $u^{2} \\equiv -1 \\pmod{13}$: $u = 5$.",
+    "Lattice $b \\equiv 5a$ has determinant $13$.",
+    "Disc of radius $\\sqrt{26}$ has area $26\\pi > 52$; Minkowski gives a point.",
+    "$(2, -3)$: $2^{2} + 3^{2} = 13$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many lattice points lie on the segment from $(1, 1)$ to $(7, 3)$?",
+   "a": "Differences $(6, 2)$, $\\gcd = 2$, so $3$ points: $(1, 1), (4, 2), (7, 3)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $B$ and $I$ for the rectangle with corners $(0, 0)$, $(10, 0)$, $(10, 6)$, $(0, 6)$, and check Pick.",
+   "a": "$B = 2(10 + 6) = 32$; $I = 9 \\cdot 5 = 45$. Pick: $45 + 16 - 1 = 60 = 10 \\cdot 6$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many lattice points satisfy $|x| + |y| \\le 5$?",
+   "a": "For $|x| = 0..5$, $y$ has $2(5 - |x|) + 1$ values. Sum: $11 + 2(9 + 7 + 5 + 3 + 1) = 11 + 50 = 61$.",
+   "hint": "Count row by row."
+  },
+  {
+   "level": "Core",
+   "q": "Find the number of lattice points (endpoints included) on the segment from $(-3, 7)$ to $(21, -11)$.",
+   "a": "Differences $(24, -18)$, $\\gcd(24, 18) = 6$, so $7$ points."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points lie on the circle $x^{2} + y^{2} = 65$?",
+   "a": "$65 = 1^{2} + 8^{2} = 4^{2} + 7^{2}$; each gives $8$ points, total $16$. Jacobi: divisors $1, 5, 13, 65$ are all $1 \\bmod 4$, so $4 \\cdot 4 = 16$.",
+   "hint": "Find all ways with $0 < x < y$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $x^{2} + y^{2} = 2027$ has no integer solutions.",
+   "a": "$2027 \\equiv 3 \\pmod 4$, but squares are $0$ or $1 \\bmod 4$, so a sum of two squares is $0, 1$ or $2 \\bmod 4$."
+  },
+  {
+   "level": "Core",
+   "q": "How many lattice points $(x, y)$ with $x, y \\ge 0$ satisfy $2x + 3y \\le 30$?",
+   "a": "Interior $61$ plus boundary $30$ (from the triangle $(0,0), (15,0), (0,10)$): $91$. Directly: for $y = 0..10$ there are $\\lfloor\\frac{30 - 3y}{2}\\rfloor + 1$ values of $x$, and these add to $91$.",
+   "hint": "Use Pick: total $= I + B$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A lattice triangle has $B = 3$ and $I = 1$. Find its area, and give an example.",
+   "a": "Pick: $A = 1 + \\frac{3}{2} - 1 = \\frac{3}{2}$. Example: $(0, 0)$, $(2, 1)$, $(1, 2)$: area $\\frac{|4 - 1|}{2} = \\frac{3}{2}$, edges with $\\gcd$ $1, 1, 1$, and the single interior point $(1, 1)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that among any nine lattice points in space, two have a lattice midpoint, and show that eight are not enough.",
+   "a": "There are $8$ parity types $(x, y, z) \\bmod 2$; nine points force a repeat, and the midpoint of a same-type pair is a lattice point. The eight corners of the unit cube have all different types, so no pair works.",
+   "hint": "Count parity types."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show $\\sum_{k=1}^{q-1}\\left\\{\\frac{kp}{q}\\right\\} = \\frac{q-1}{2}$ for coprime $p, q$, where $\\{x\\}$ is the fractional part.",
+   "a": "$\\{\\frac{kp}{q}\\} = \\frac{r_{k}}{q}$ with $r_{k} = kp \\bmod q$. Since $\\gcd(p, q) = 1$, the $r_{k}$ for $k = 1..q-1$ are $1, \\dots, q - 1$ in some order. Sum: $\\frac{1}{q} \\cdot \\frac{q(q-1)}{2} = \\frac{q-1}{2}$. (Subtracting this from $\\sum \\frac{kp}{q} = \\frac{p(q-1)}{2}$ re-proves the reciprocity sum.)",
+   "hint": "The residues $kp \\bmod q$ are a permutation."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many lattice points lie on $x^{2} + y^{2} = 1105$? ($1105 = 5 \\cdot 13 \\cdot 17$.)",
+   "a": "All $8$ divisors of $1105$ are $1 \\bmod 4$ (each prime is), so $r_{2}(1105) = 4 \\cdot 8 = 32$.",
+   "hint": "Use Jacobi's formula."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that a lattice parallelogram with no lattice points other than its vertices (inside or on the boundary) has area $1$.",
+   "a": "Here $I = 0$ and $B = 4$, so Pick gives $A = 0 + 2 - 1 = 1$.",
+   "hint": "Count $I$ and $B$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that no square in the plane with vertices at lattice points can have side length $\\sqrt{3}$, and more generally find which $s^{2}$ are possible.",
+   "a": "A lattice square has side vector $(a, b)$ with integers $a, b$ (the other side is $(-b, a)$, also integral), so $s^{2} = a^{2} + b^{2}$. Thus the possible values of $s^{2}$ are exactly the positive sums of two squares; $3$ is not one (squares mod $4$).",
+   "hint": "Write the side as a vector."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $p \\equiv 1 \\pmod 4$ be prime. Using the lattice $\\{(a, b) : b \\equiv ua \\pmod p\\}$ with $u^{2} \\equiv -1$, explain why the representation $p = a^{2} + b^{2}$ found by Minkowski has $a, b \\ne 0$, and find it for $p = 29$.",
+   "a": "If $a = 0$ then $b^{2} = p$, impossible for a prime; similarly $b \\ne 0$. For $29$: $u = 12$ ($144 = 5 \\cdot 29 - 1$). Trying $a = 2$: $b \\equiv 24 \\equiv -5$, and $4 + 25 = 29$. So $29 = 2^{2} + 5^{2}$.",
+   "hint": "A prime is not a perfect square."
+  }
+ ]
+}

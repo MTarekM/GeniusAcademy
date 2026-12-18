@@ -1,0 +1,375 @@
+{
+ "unit": "MAT23",
+ "title": "Roots of unity in combinatorics",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Know that $\\omega = e^{\\frac{2\\pi i}{n}}$ satisfies $\\sum_{j=0}^{n-1} \\omega^{jk} = n$ if $n \\mid k$ and $0$ otherwise",
+  "Use the filter $\\sum_{k \\equiv r \\pmod{n}} a_{k} = \\frac{1}{n}\\sum_{j=0}^{n-1} \\omega^{-jr}f(\\omega^{j})$",
+  "Compute sums like $\\sum_{k} \\binom{n}{3k} = \\frac{1}{3}\\left(2^{n} + 2\\cos\\frac{n\\pi}{3}\\right)$",
+  "Count subsets of $\\{1, \\dots, N\\}$ whose sum is divisible by $m$, using $\\prod_{r}(1 + \\omega^{r}) = 2$ for odd $m$",
+  "Prove that an $a \\times b$ rectangle tiled by $1 \\times n$ strips has $n \\mid a$ or $n \\mid b$",
+  "Decide when $x^{2} + x + 1$ divides a polynomial by evaluating at $\\omega$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: complex numbers, the form $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$ and the rule $e^{i\\alpha}e^{i\\beta} = e^{i(\\alpha + \\beta)}$, the geometric series $1 + z + \\dots + z^{n-1} = \\frac{z^{n} - 1}{z - 1}$ for $z \\ne 1$, the binomial theorem, and generating functions: a sequence $a_{0}, a_{1}, \\dots$ is stored as $f(x) = \\sum a_{k}x^{k}$.\n\nThe idea of this unit: generating functions count things; plugging in $x = 1$ gives the total $\\sum a_{k}$, and plugging in $x = -1$ gives $\\sum (-1)^{k}a_{k}$. Adding these, $\\frac{f(1) + f(-1)}{2}$ keeps only the even-index coefficients. For example $\\frac{(1 + 1)^{n} + (1 - 1)^{n}}{2} = 2^{n-1}$ is the number of even-size subsets of an $n$-set.\n\nWhat if we want indices divisible by $3$, or $\\equiv 2 \\pmod{5}$? The numbers $1$ and $-1$ are the square roots of unity. To separate residues mod $n$ we plug in the $n$-th roots of unity. The algebra is short, but the results are surprising: exact formulas for sums of binomial coefficients, exact counts of subsets with a given sum mod $p$, and slick impossibility proofs for tilings.\n\nHow it fits: this unit uses the complex numbers you met in algebra and the counting of MAT22, and it prepares the \"algebra counts combinatorics\" mindset of MAT24 (linear algebra methods). Famous contest uses include IMO 1995 Problem 6.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many subsets of a $6$-element set have an even number of elements?",
+     "answer": "32",
+     "hint": "$\\frac{(1 + 1)^{6} + (1 - 1)^{6}}{2}$.",
+     "explain": "$\\frac{64 + 0}{2} = 32$: exactly half of the $64$ subsets."
+    }
+   ]
+  },
+  {
+   "heading": "2. Roots of unity and the sum of powers",
+   "body": "The $n$-th roots of unity are the solutions of $z^{n} = 1$. They are\n\n$$1, \\omega, \\omega^{2}, \\dots, \\omega^{n-1}, \\qquad \\omega = e^{\\frac{2\\pi i}{n}} = \\cos\\frac{2\\pi}{n} + i\\sin\\frac{2\\pi}{n},$$\n\nthe vertices of a regular $n$-gon on the unit circle, starting at $1$. Since $z^{n} - 1 = (z - 1)(z^{n-1} + \\dots + z + 1)$, every root other than $1$ satisfies $1 + z + \\dots + z^{n-1} = 0$. For $n = 3$, with $\\omega = \\frac{-1 + i\\sqrt{3}}{2}$, this is the famous $1 + \\omega + \\omega^{2} = 0$.\n\nThe key lemma. For an integer $k$,\n\n$$\\sum_{j=0}^{n-1} \\omega^{jk} = \\begin{cases} n & \\text{if } n \\mid k, \\\\ 0 & \\text{otherwise.} \\end{cases}$$\n\nWhy: if $n \\mid k$ then each $\\omega^{jk} = 1$ and the sum is $n$. Otherwise $z = \\omega^{k} \\ne 1$ and the sum is the geometric series $\\frac{z^{n} - 1}{z - 1} = 0$, because $z^{n} = (\\omega^{n})^{k} = 1$.\n\nPicture: the points $\\omega^{jk}$ are spread symmetrically around the circle, so they balance at the centre. Illustration with $n = 4$, $\\omega = i$: for $k = 1$, $1 + i - 1 - i = 0$; for $k = 2$, $1 - 1 + 1 - 1 = 0$; for $k = 4$, $1 + 1 + 1 + 1 = 4$.\n\nThis lemma is an \"indicator machine\": $\\frac{1}{n}\\sum_{j} \\omega^{jk}$ equals $1$ when $n \\mid k$ and $0$ otherwise. Everything in this unit comes from inserting this indicator into a sum.\n\nCommon slip: thinking the lemma needs $\\omega$ to be exactly $e^{\\frac{2\\pi i}{n}}$; any primitive $n$-th root works, but a non-primitive one (like $\\omega = -1$ for $n = 4$) does not.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Let $\\omega = e^{\\frac{2\\pi i}{5}}$. What is $1 + \\omega^{3} + \\omega^{6} + \\omega^{9} + \\omega^{12}$?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$5$",
+      "$\\omega^{3}$"
+     ],
+     "answer": 0,
+     "explain": "This is $\\sum_{j=0}^{4} \\omega^{3j}$ with $5 \\nmid 3$, so it is $0$."
+    },
+    {
+     "type": "check",
+     "q": "Let $\\omega = e^{\\frac{2\\pi i}{3}}$. Compute $(1 + \\omega)(1 + \\omega^{2})$.",
+     "answer": "1",
+     "hint": "Expand and use $\\omega^{3} = 1$ and $1 + \\omega + \\omega^{2} = 0$.",
+     "explain": "$1 + \\omega + \\omega^{2} + \\omega^{3} = 0 + 1 = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The roots-of-unity filter",
+   "body": "Let $f(x) = \\sum_{k} a_{k}x^{k}$ and let $\\omega$ be a primitive $n$-th root of unity. Then\n\n$$\\sum_{k \\equiv 0 \\pmod{n}} a_{k} = \\frac{1}{n}\\sum_{j=0}^{n-1} f(\\omega^{j}).$$\n\nProof: the right side is $\\frac{1}{n}\\sum_{j}\\sum_{k} a_{k}\\omega^{jk} = \\sum_{k} a_{k}\\left(\\frac{1}{n}\\sum_{j} \\omega^{jk}\\right)$, and the bracket is $1$ when $n \\mid k$ and $0$ otherwise.\n\nFor another residue $r$, shift first: the coefficients with $k \\equiv r$ are those of $x^{-r}f(x)$ with index $\\equiv 0$, so\n\n$$\\sum_{k \\equiv r \\pmod{n}} a_{k} = \\frac{1}{n}\\sum_{j=0}^{n-1} \\omega^{-jr}f(\\omega^{j}).$$\n\nThe recipe:\n1. Write the count as a sum of coefficients of a generating function $f$.\n2. Evaluate $f$ at $1, \\omega, \\dots, \\omega^{n-1}$. The term $f(1)$ is the total; the others are usually small or have a pattern.\n3. Average, with the twist $\\omega^{-jr}$ for residue $r$.\n\nIllustration: dice. How many of the $216$ rolls of three dice have a sum divisible by $3$? Here $f(x) = (x + x^{2} + \\dots + x^{6})^{3}$. At $x = \\omega$ (cube root), $x + \\dots + x^{6} = (\\omega + \\omega^{2} + 1) + (\\omega^{4} + \\omega^{5} + \\omega^{6}) = 0$. Same at $\\omega^{2}$. So the count is $\\frac{216 + 0 + 0}{3} = 72$.\n\nWhy it is powerful: the hard part of a count by residues becomes an evaluation at a few special points, where massive cancellation happens. Common slip: forgetting to divide by $n$, or using $\\omega^{jr}$ instead of $\\omega^{-jr}$ (the two give the same answer only for real totals symmetric in $r$ and $-r$).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Four dice and multiples of 5",
+     "prompt": "How many rolls of four dice have a sum divisible by $5$?",
+     "steps": [
+      "$f(x) = (x + x^{2} + \\dots + x^{6})^{4}$, total $f(1) = 1296$.",
+      "For a fifth root $\\zeta \\ne 1$: $\\zeta + \\zeta^{2} + \\zeta^{3} + \\zeta^{4} + \\zeta^{5} = 0$, so $\\zeta + \\dots + \\zeta^{6} = \\zeta^{6} = \\zeta$.",
+      "So $f(\\zeta^{j}) = \\zeta^{4j}$ for $j = 1, 2, 3, 4$, and these four values sum to $-1$.",
+      "Count $= \\frac{1296 - 1}{5} = 259$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many rolls of three dice have a sum divisible by $3$?",
+     "answer": "72",
+     "hint": "All non-trivial evaluations vanish.",
+     "explain": "$\\frac{216 + 0 + 0}{3} = 72$, exactly one third."
+    }
+   ]
+  },
+  {
+   "heading": "4. Binomial sums in closed form",
+   "body": "Apply the filter to $f(x) = (1 + x)^{n}$, whose coefficients are $\\binom{n}{k}$.\n\nEvery third coefficient. With $\\omega = e^{\\frac{2\\pi i}{3}}$:\n\n$$\\sum_{k} \\binom{n}{3k} = \\frac{1}{3}\\left(2^{n} + (1 + \\omega)^{n} + (1 + \\omega^{2})^{n}\\right).$$\n\nNow $1 + \\omega = -\\omega^{2} = e^{\\frac{i\\pi}{3}}$ and $1 + \\omega^{2} = e^{-\\frac{i\\pi}{3}}$, two conjugate points on the unit circle. Their $n$-th powers add to $2\\cos\\frac{n\\pi}{3}$. So\n\n$$\\sum_{k} \\binom{n}{3k} = \\frac{2^{n} + 2\\cos\\frac{n\\pi}{3}}{3}.$$\n\nCheck $n = 10$: $\\cos\\frac{10\\pi}{3} = \\cos\\frac{4\\pi}{3} = -\\frac{1}{2}$, giving $\\frac{1024 - 1}{3} = 341$. Directly: $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9} = 1 + 120 + 210 + 10 = 341$.\n\nEvery fourth coefficient. With $\\omega = i$:\n\n$$\\sum_{k} \\binom{n}{4k} = \\frac{1}{4}\\left(2^{n} + (1 + i)^{n} + 0^{n} + (1 - i)^{n}\\right).$$\n\nSince $(1 \\pm i)^{2} = \\pm 2i$, these powers are easy. For $n = 12$: $(1 + i)^{12} = (2i)^{6} = -64$ and the same for $1 - i$, so the sum is $\\frac{4096 - 128}{4} = 992$.\n\nInterpretation: $\\sum \\binom{n}{3k}$ counts subsets whose size is a multiple of $3$, or binary strings whose number of ones is a multiple of $3$. The formula shows this is always within $\\frac{2}{3}$ of $\\frac{2^{n}}{3}$: the residue classes are almost, but not exactly, equal in size.\n\nCommon slip: writing $(1 + \\omega)^{n}$ as a big complex mess. First simplify $1 + \\omega$ to a root of unity times a modulus, then take the power.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{12}{0} + \\binom{12}{4} + \\binom{12}{8} + \\binom{12}{12}$.",
+     "answer": "992",
+     "hint": "Use $(1 + i)^{12} = (2i)^{6}$.",
+     "explain": "$\\frac{2^{12} + 2(-64)}{4} = 992$. Directly $1 + 495 + 495 + 1 = 992$."
+    },
+    {
+     "type": "mcq",
+     "q": "For which $n$ is $\\sum_{k} \\binom{n}{3k} = \\frac{2^{n} + 2}{3}$?",
+     "choices": [
+      "$n \\equiv 0 \\pmod{6}$",
+      "$n \\equiv 3 \\pmod{6}$",
+      "all odd $n$",
+      "$n \\equiv 1 \\pmod{3}$"
+     ],
+     "answer": 0,
+     "explain": "We need $\\cos\\frac{n\\pi}{3} = 1$, i.e. $\\frac{n\\pi}{3}$ a multiple of $2\\pi$, i.e. $6 \\mid n$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Counting subsets by their sum",
+   "body": "How many subsets of $\\{1, 2, \\dots, N\\}$ have a sum divisible by $m$? The generating function is\n\n$$F(x) = \\prod_{k=1}^{N}(1 + x^{k}),$$\n\nsince each element is either left out (factor $1$) or put in (factor $x^{k}$), and the exponent records the sum.\n\nThe magic product. For odd $m$ and a primitive $m$-th root $\\zeta$,\n\n$$\\prod_{r=0}^{m-1}\\left(1 + \\zeta^{r}\\right) = 2.$$\n\nReason: $\\prod_{r}(x - \\zeta^{r}) = x^{m} - 1$. Put $x = -1$: $\\prod(-1 - \\zeta^{r}) = -2$, so $(-1)^{m}\\prod(1 + \\zeta^{r}) = -2$, and for odd $m$ the product is $2$. The same holds with $\\zeta^{j}$ in place of $\\zeta$ whenever $\\zeta^{j}$ is again primitive (for prime $m$, every $j$ from $1$ to $m - 1$).\n\nExample $N = 9$, $m = 3$. The numbers $1, \\dots, 9$ contain each residue mod $3$ exactly three times, so for $j = 1, 2$, $F(\\omega^{j}) = \\left(\\prod_{r=0}^{2}(1 + \\omega^{jr})\\right)^{3} = 2^{3} = 8$. The count is $\\frac{2^{9} + 8 + 8}{3} = \\frac{528}{3} = 176$.\n\nFixed size too. To count $5$-element subsets of $\\{1, \\dots, 10\\}$ with sum divisible by $5$, use two variables: $\\prod_{k}(1 + yx^{k})$, and look at $y^{5}$. For a fifth root $\\zeta \\ne 1$, $\\prod_{r=0}^{4}(1 + y\\zeta^{r}) = 1 + y^{5}$ (same trick), so each of the four non-trivial evaluations is $(1 + y^{5})^{2}$, whose $y^{5}$ coefficient is $2$. Hence the count is $\\frac{\\binom{10}{5} + 4 \\cdot 2}{5} = \\frac{260}{5} = 52$.\n\nEven $m$ behaves differently: if some residue class makes a factor $1 + \\zeta^{r} = 0$, the evaluation vanishes. For $\\{1, \\dots, 12\\}$ and $m = 4$, both $F(i)$ and $F(-i)$ contain the factor $1 + i^{2} = 0$, and $F(-1)$ contains $1 + (-1)^{1} = 0$, so exactly $\\frac{2^{12}}{4} = 1024$ subsets work.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Subsets of 1 to 15 with sum divisible by 5",
+     "prompt": "Count the subsets of $\\{1, \\dots, 15\\}$ whose sum is a multiple of $5$ (the empty set counts).",
+     "steps": [
+      "Each residue mod $5$ appears exactly $3$ times among $1, \\dots, 15$.",
+      "For $j = 1, \\dots, 4$: $F(\\zeta^{j}) = \\left(\\prod_{r=0}^{4}(1 + \\zeta^{jr})\\right)^{3} = 2^{3} = 8$.",
+      "$F(1) = 2^{15} = 32768$.",
+      "Count $= \\frac{32768 + 4 \\cdot 8}{5} = 6560$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many subsets of $\\{1, 2, \\dots, 9\\}$ have a sum divisible by $3$?",
+     "answer": "176",
+     "hint": "$\\frac{2^{9} + 8 + 8}{3}$.",
+     "explain": "$\\frac{512 + 16}{3} = 176$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Tilings and colourings",
+   "body": "Roots of unity also prove that some tilings are impossible. The classic result:\n\nIf an $a \\times b$ rectangle is tiled by $1 \\times n$ strips (horizontal or vertical), then $n \\mid a$ or $n \\mid b$.\n\nProof. Label the cell in row $x$ and column $y$ (starting from $0$) with $\\omega^{x+y}$, where $\\omega = e^{\\frac{2\\pi i}{n}}$. A horizontal strip covers cells $(x, y), \\dots, (x, y + n - 1)$, and its labels add to $\\omega^{x+y}(1 + \\omega + \\dots + \\omega^{n-1}) = 0$. A vertical strip also sums to $0$. So if a tiling exists, the total of all labels is $0$. But the total factors:\n\n$$\\sum_{x=0}^{a-1}\\sum_{y=0}^{b-1} \\omega^{x+y} = \\left(\\sum_{x=0}^{a-1} \\omega^{x}\\right)\\left(\\sum_{y=0}^{b-1} \\omega^{y}\\right) = \\frac{\\omega^{a} - 1}{\\omega - 1} \\cdot \\frac{\\omega^{b} - 1}{\\omega - 1}.$$\n\nThis is $0$ only if $\\omega^{a} = 1$ or $\\omega^{b} = 1$, that is $n \\mid a$ or $n \\mid b$.\n\nIllustration: a $10 \\times 10$ board cannot be tiled by $1 \\times 4$ strips, although its area $100$ is divisible by $4$. A $6 \\times 12$ board can be: $4 \\mid 12$, so lay the strips along the long side.\n\nWhy roots of unity beat ordinary colourings here: a colouring with $n$ colours along diagonals only balances counts; the complex weights make every strip sum to exactly zero and let the total factor into a product, which is easy to analyse.\n\nThe same method works in three dimensions: if an $a \\times b \\times c$ box is filled with $1 \\times 1 \\times n$ bricks, then $n$ divides one of $a, b, c$.\n\nCommon slip: checking only that $n$ divides the area. Divisibility of the area is necessary, never sufficient.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which board CAN be tiled by $1 \\times 3$ strips?",
+     "choices": [
+      "$5 \\times 5$",
+      "$4 \\times 8$",
+      "$7 \\times 9$",
+      "$2 \\times 10$"
+     ],
+     "answer": 2,
+     "explain": "By the theorem, $3$ must divide a side. Only $7 \\times 9$ qualifies ($3 \\mid 9$), and it is easy: lay strips along the side of length $9$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Polynomial divisibility at roots of unity",
+   "body": "A polynomial $g$ with distinct roots divides $f$ exactly when every root of $g$ is a root of $f$. When $g$ is a factor of $x^{n} - 1$, its roots are roots of unity, and we can test divisibility by evaluating $f$ at those roots, where powers repeat with period $n$.\n\nExample: when does $x^{2} + x + 1$ divide $f(x) = x^{2m} + x^{m} + 1$? The roots of $x^{2} + x + 1$ are $\\omega$ and $\\omega^{2}$, with $\\omega^{3} = 1$. Then $f(\\omega) = \\omega^{2m} + \\omega^{m} + 1$ depends only on $m \\bmod 3$:\n1. $m \\equiv 0$: $f(\\omega) = 1 + 1 + 1 = 3 \\ne 0$.\n2. $m \\equiv 1$: $\\omega^{2} + \\omega + 1 = 0$.\n3. $m \\equiv 2$: $\\omega^{4} + \\omega^{2} + 1 = \\omega + \\omega^{2} + 1 = 0$.\nSince $f$ has real coefficients, $f(\\omega^{2}) = \\overline{f(\\omega)}$ behaves the same. So $x^{2} + x + 1 \\mid x^{2m} + x^{m} + 1$ exactly when $3 \\nmid m$.\n\nA useful product. For $\\zeta = e^{\\frac{2\\pi i}{n}}$,\n\n$$\\prod_{k=1}^{n-1}\\left(1 - \\zeta^{k}\\right) = n.$$\n\nReason: $\\prod_{k=1}^{n-1}(x - \\zeta^{k}) = \\frac{x^{n} - 1}{x - 1} = 1 + x + \\dots + x^{n-1}$; put $x = 1$. For $n = 3$: $(1 - \\omega)(1 - \\omega^{2}) = 1 - \\omega - \\omega^{2} + 1 = 3$.\n\nRemainders. To find the remainder of $x^{100}$ on division by $x^{2} + x + 1$, note $x^{3} \\equiv 1$ modulo $x^{2} + x + 1$ (because $x^{3} - 1 = (x - 1)(x^{2} + x + 1)$). So $x^{100} = x \\cdot (x^{3})^{33} \\equiv x$. The remainder is $x$.\n\nCommon slip: testing only one root. For a factor with several roots that are not conjugate, each must be checked.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $\\zeta = e^{\\frac{2\\pi i}{7}}$. What is $\\prod_{k=1}^{6}(1 - \\zeta^{k})$?",
+     "answer": "7",
+     "hint": "Put $x = 1$ in $1 + x + \\dots + x^{6}$.",
+     "explain": "$\\prod_{k=1}^{6}(x - \\zeta^{k}) = 1 + x + \\dots + x^{6}$; at $x = 1$ this is $7$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Where roots of unity appear in olympiads, and how hard:\n\n1. Binomial sums (national level): \"find $\\sum \\binom{2026}{3k}$\" or \"prove $\\sum_{k}\\binom{n}{4k+1}$ equals ...\". Recipe: filter with $(1 + x)^{n}$, simplify $1 + \\omega$ to a point on a circle, use De Moivre.\n2. Counting by residues (national to shortlist): subsets, sequences, dice or digit strings whose sum is divisible by $p$. Recipe: product generating function; for prime $p$ the non-trivial evaluations are all equal thanks to $\\prod(1 + \\zeta^{r}) = 2$ or $\\prod(1 + y\\zeta^{r}) = 1 + y^{p}$. IMO 1995 Problem 6 is the most famous example of this kind.\n3. Tilings (national to shortlist): rectangles or boxes with $1 \\times n$ pieces, often disguised as \"fill a box with bricks\" or \"cover a board with straight trominoes\". Recipe: weights $\\omega^{x+y}$, each piece sums to zero, total factors.\n4. Polynomials (all levels): divisibility by cyclotomic-type factors like $x^{2} + x + 1$ or $x^{4} + x^{3} + x^{2} + x + 1$; evaluate at the roots and reduce exponents mod $n$.\n\nChecklist when you see \"divisible by $n$\" in a counting problem: Is there a natural generating function? Does it factor as a product over elements? Do the elements fall evenly into residue classes? If yes, the filter will likely finish the problem in a few lines.\n\nA warning about presentation: in a written solution, state the lemma $\\sum_{j}\\omega^{jk} \\in \\{0, n\\}$ with its one-line proof, then apply it. Graders want to see why the cancellation happens, not just the final average.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For a prime $p$ and $\\zeta = e^{\\frac{2\\pi i}{p}}$, what is $\\prod_{r=0}^{p-1}(1 + y\\zeta^{r})$?",
+     "choices": [
+      "$1 + y^{p}$ for odd $p$",
+      "$1 - y^{p}$ for every $p$",
+      "$(1 + y)^{p}$",
+      "$2$"
+     ],
+     "answer": 0,
+     "explain": "$\\prod(1 + y\\zeta^{r}) = (-y)^{p}\\prod\\left(-\\frac{1}{y} - \\zeta^{r}\\right) = (-y)^{p}\\left((-\\frac{1}{y})^{p} - 1\\right) = 1 - (-y)^{p}$, which is $1 + y^{p}$ for odd $p$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to divide by $n$ at the end of the filter.",
+  "Using a non-primitive root, such as $-1$ for $n = 4$, in the sum-of-powers lemma.",
+  "Leaving $(1 + \\omega)^{n}$ unsimplified instead of writing $1 + \\omega = e^{\\frac{i\\pi}{3}}$ first.",
+  "Applying $\\prod(1 + \\zeta^{r}) = 2$ for even $m$, where a factor can vanish.",
+  "Thinking that a board whose area is divisible by $n$ can be tiled by $1 \\times n$ strips.",
+  "Checking divisibility by $x^{2} + x + 1$ at $x = 1$ instead of at its roots $\\omega, \\omega^{2}$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Verify $1 + \\omega + \\omega^{2} = 0$ for $\\omega = \\frac{-1 + i\\sqrt{3}}{2}$, and find $\\omega^{3}$.",
+   "solution": "$\\omega^{2} = \\frac{1 - 2i\\sqrt{3} - 3}{4} = \\frac{-1 - i\\sqrt{3}}{2}$. Then $1 + \\omega + \\omega^{2} = 1 - \\frac{1}{2} - \\frac{1}{2} + \\frac{i\\sqrt{3}}{2} - \\frac{i\\sqrt{3}}{2} = 0$. And $\\omega^{3} = \\omega \\cdot \\omega^{2} = \\frac{(-1)^{2} - (i\\sqrt{3})^{2}}{4} = \\frac{1 + 3}{4} = 1$.",
+   "steps": [
+    "Square $\\omega$: $\\frac{-1 - i\\sqrt{3}}{2}$, the conjugate.",
+    "Add $1$, $\\omega$, $\\omega^{2}$: real parts $1 - \\frac{1}{2} - \\frac{1}{2}$, imaginary parts cancel.",
+    "$\\omega^{3} = \\omega\\overline{\\omega} = |\\omega|^{2} = 1$.",
+    "So $\\omega$ is a primitive cube root of unity."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many subsets of a $10$-element set have an even number of elements?",
+   "solution": "Filter with the square roots of unity $1, -1$: $\\frac{(1 + 1)^{10} + (1 - 1)^{10}}{2} = 512$.",
+   "steps": [
+    "$f(x) = (1 + x)^{10}$ counts subsets by size.",
+    "Even sizes: average $f(1)$ and $f(-1)$.",
+    "$f(1) = 1024$, $f(-1) = 0$.",
+    "Answer $512$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\binom{10}{0} + \\binom{10}{3} + \\binom{10}{6} + \\binom{10}{9}$ by the filter.",
+   "solution": "$\\frac{1}{3}\\left(2^{10} + (1 + \\omega)^{10} + (1 + \\omega^{2})^{10}\\right)$, with $1 + \\omega = e^{\\frac{i\\pi}{3}}$. The last two terms add to $2\\cos\\frac{10\\pi}{3} = -1$. So the sum is $\\frac{1023}{3} = 341$.",
+   "steps": [
+    "Use $f(x) = (1 + x)^{10}$ and cube roots of unity.",
+    "$1 + \\omega = -\\omega^{2} = e^{\\frac{i\\pi}{3}}$.",
+    "$e^{\\frac{10i\\pi}{3}} + e^{-\\frac{10i\\pi}{3}} = 2\\cos\\frac{4\\pi}{3} = -1$.",
+    "$\\frac{1024 - 1}{3} = 341$; check $1 + 120 + 210 + 10$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\binom{12}{0} + \\binom{12}{4} + \\binom{12}{8} + \\binom{12}{12}$.",
+   "solution": "Filter with $1, i, -1, -i$: $\\frac{1}{4}\\left(2^{12} + (1 + i)^{12} + 0 + (1 - i)^{12}\\right)$. $(1 + i)^{12} = (2i)^{6} = -64$ and $(1 - i)^{12} = (-2i)^{6} = -64$. Sum $= \\frac{4096 - 128}{4} = 992$.",
+   "steps": [
+    "Fourth roots of unity: $1, i, -1, -i$.",
+    "$(1 - 1)^{12} = 0$.",
+    "$(1 \\pm i)^{2} = \\pm 2i$, so the twelfth powers are $(\\pm 2i)^{6} = -64$.",
+    "Average: $992$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many rolls of three dice give a sum divisible by $3$?",
+   "solution": "$f(x) = (x + \\dots + x^{6})^{3}$. At a primitive cube root $\\omega$, $\\omega + \\omega^{2} + \\dots + \\omega^{6} = 2(1 + \\omega + \\omega^{2}) = 0$, so $f(\\omega) = f(\\omega^{2}) = 0$. Count $= \\frac{216}{3} = 72$.",
+   "steps": [
+    "Generating function of one die: $x + \\dots + x^{6}$.",
+    "At $\\omega$, the six powers form two full cycles: sum $0$.",
+    "Filter: $\\frac{f(1) + 0 + 0}{3}$.",
+    "$72$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many rolls of four dice give a sum divisible by $5$?",
+   "solution": "For a fifth root $\\zeta \\ne 1$: $\\zeta + \\dots + \\zeta^{5} = 0$, so $\\zeta + \\dots + \\zeta^{6} = \\zeta^{6} = \\zeta$ and $f(\\zeta) = \\zeta^{4}$. Over the four non-trivial roots $\\zeta^{4j}$ sums to $-1$. So the count is $\\frac{1296 - 1}{5} = 259$.",
+   "steps": [
+    "$f(x) = (x + \\dots + x^{6})^{4}$, $f(1) = 1296$.",
+    "One die at $\\zeta^{j}$: $\\zeta^{6j} = \\zeta^{j}$.",
+    "Four dice: $\\zeta^{4j}$.",
+    "$\\sum_{j=1}^{4} \\zeta^{4j} = -1$.",
+    "$\\frac{1295}{5} = 259$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many subsets of $\\{1, \\dots, 9\\}$ have a sum divisible by $3$?",
+   "solution": "$F(x) = \\prod_{k=1}^{9}(1 + x^{k})$. Each residue mod $3$ occurs three times, and $(1 + 1)(1 + \\omega)(1 + \\omega^{2}) = 2$, so $F(\\omega) = F(\\omega^{2}) = 2^{3} = 8$. Count $= \\frac{512 + 16}{3} = 176$.",
+   "steps": [
+    "Write the generating product.",
+    "Group the factors by residue class.",
+    "$\\prod_{r=0}^{2}(1 + \\omega^{r}) = 2$.",
+    "$F(\\omega) = F(\\omega^{2}) = 8$.",
+    "$\\frac{528}{3} = 176$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that a $10 \\times 10$ board cannot be tiled with $1 \\times 4$ strips.",
+   "solution": "Weight cell $(x, y)$ by $i^{x+y}$. Every strip covers four consecutive powers of $i$, summing to $0$. The total is $\\left(\\sum_{x=0}^{9} i^{x}\\right)^{2} = \\left(\\frac{i^{10} - 1}{i - 1}\\right)^{2} = \\left(\\frac{-2}{i - 1}\\right)^{2} = \\frac{4}{-2i} = 2i \\ne 0$. Contradiction.",
+   "steps": [
+    "Use the fourth root of unity $i$.",
+    "Each strip's weights: $i^{s}(1 + i + i^{2} + i^{3}) = 0$.",
+    "Total factors as a square of a geometric sum.",
+    "$\\sum_{x=0}^{9} i^{x} = 1 + i$ (two full cycles plus $1 + i$), and $(1 + i)^{2} = 2i \\ne 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Count the $5$-element subsets of $\\{1, \\dots, 10\\}$ whose sum is divisible by $5$.",
+   "solution": "Use $G(x, y) = \\prod_{k=1}^{10}(1 + yx^{k})$; we want the $y^{5}$ coefficient summed over exponents of $x$ divisible by $5$. For a fifth root $\\zeta \\ne 1$, each residue appears twice, so $G(\\zeta, y) = \\left(\\prod_{r=0}^{4}(1 + y\\zeta^{r})\\right)^{2} = (1 + y^{5})^{2}$, whose $y^{5}$ coefficient is $2$. At $x = 1$ the coefficient is $\\binom{10}{5} = 252$. Answer $\\frac{252 + 4 \\cdot 2}{5} = 52$.",
+   "steps": [
+    "Track size with $y$ and sum with $x$.",
+    "Residues mod $5$ each appear twice among $1, \\dots, 10$.",
+    "$\\prod_{r}(1 + y\\zeta^{r}) = 1 + y^{5}$.",
+    "$[y^{5}](1 + y^{5})^{2} = 2$.",
+    "$\\frac{252 + 8}{5} = 52$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $x^{2} + x + 1$ divides $x^{2m} + x^{m} + 1$ if and only if $3 \\nmid m$.",
+   "solution": "The roots of $x^{2} + x + 1$ are $\\omega, \\omega^{2}$ with $\\omega^{3} = 1$, and they are distinct, so divisibility is equivalent to $f(\\omega) = f(\\omega^{2}) = 0$ for $f = x^{2m} + x^{m} + 1$. If $3 \\mid m$, $f(\\omega) = 3$. If $m \\equiv 1$, $f(\\omega) = \\omega^{2} + \\omega + 1 = 0$; if $m \\equiv 2$, $f(\\omega) = \\omega^{4} + \\omega^{2} + 1 = \\omega + \\omega^{2} + 1 = 0$. In each case $f(\\omega^{2}) = \\overline{f(\\omega)}$.",
+   "steps": [
+    "Divisibility by a polynomial with distinct roots means sharing the roots.",
+    "Reduce exponents mod $3$ using $\\omega^{3} = 1$.",
+    "$m \\equiv 0$: value $3$.",
+    "$m \\equiv 1, 2$: value $0$.",
+    "Conjugation handles $\\omega^{2}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Let $\\omega = e^{\\frac{2\\pi i}{6}}$. Compute $\\sum_{j=0}^{5} \\omega^{2j}$ and $\\sum_{j=0}^{5} \\omega^{6j}$.",
+   "a": "$6 \\nmid 2$, so the first is $0$; $6 \\mid 6$, so the second is $6$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many binary strings of length $10$ have a number of ones divisible by $3$?",
+   "a": "$\\sum_{k}\\binom{10}{3k} = 341$, by the filter $\\frac{2^{10} + 2\\cos\\frac{10\\pi}{3}}{3} = \\frac{1023}{3}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the remainder when $x^{100}$ is divided by $x^{2} + x + 1$.",
+   "a": "Modulo $x^{2} + x + 1$ we have $x^{3} \\equiv 1$. Since $100 = 3 \\cdot 33 + 1$, $x^{100} \\equiv x$. The remainder is $x$.",
+   "hint": "$x^{3} - 1 = (x - 1)(x^{2} + x + 1)$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\binom{9}{1} + \\binom{9}{4} + \\binom{9}{7}$.",
+   "a": "Filter for residue $1$ mod $3$: $\\frac{1}{3}\\sum_{j}\\omega^{-j}(1 + \\omega^{j})^{9}$. Since $(1 + \\omega)^{9} = e^{3i\\pi} = -1$ and $(1 + \\omega^{2})^{9} = -1$, we get $\\frac{1}{3}\\left(512 - \\omega^{2} - \\omega\\right) = \\frac{512 + 1}{3} = 171$. Check: $9 + 126 + 36 = 171$.",
+   "hint": "Insert the twist $\\omega^{-j}$."
+  },
+  {
+   "level": "Core",
+   "q": "Compute $\\binom{10}{2} + \\binom{10}{6} + \\binom{10}{10}$.",
+   "a": "Residue $2$ mod $4$: $\\frac{1}{4}\\sum_{j=0}^{3} i^{-2j}(1 + i^{j})^{10} = \\frac{1}{4}\\left(1024 - (1 + i)^{10} + 0 - (1 - i)^{10}\\right)$. Here $(1 + i)^{10} = (2i)^{5} = 32i$ and $(1 - i)^{10} = -32i$, which cancel. Answer $256$. Check: $45 + 210 + 1$.",
+   "hint": "$i^{-2j} = (-1)^{j}$."
+  },
+  {
+   "level": "Core",
+   "q": "Which of the boards $6 \\times 6$, $6 \\times 8$, $5 \\times 12$ can be tiled by $1 \\times 4$ strips?",
+   "a": "By the theorem, $4$ must divide a side. $6 \\times 6$: no. $6 \\times 8$: yes ($4 \\mid 8$; place strips along the length $8$). $5 \\times 12$: yes ($4 \\mid 12$)."
+  },
+  {
+   "level": "Core",
+   "q": "For which $m$ from $1$ to $9$ does $x^{2} + x + 1$ divide $x^{2m} + x^{m} + 1$?",
+   "a": "Exactly when $3 \\nmid m$: $m = 1, 2, 4, 5, 7, 8$. For $m = 3, 6, 9$ the value at $\\omega$ is $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many subsets of $\\{1, \\dots, 15\\}$ have a sum divisible by $5$?",
+   "a": "Each residue mod $5$ appears $3$ times, and $\\prod_{r=0}^{4}(1 + \\zeta^{r}) = 2$, so all four non-trivial evaluations equal $8$. Count $= \\frac{2^{15} + 32}{5} = 6560$.",
+   "hint": "Evaluate $x^{5} - 1 = \\prod(x - \\zeta^{r})$ at $x = -1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many subsets of $\\{1, \\dots, 12\\}$ have a sum divisible by $4$? Explain why the answer is exactly $\\frac{2^{12}}{4}$.",
+   "a": "With $F(x) = \\prod_{k=1}^{12}(1 + x^{k})$: $F(-1)$ has the factor $1 + (-1)^{1} = 0$, and $F(\\pm i)$ have the factor $1 + (\\pm i)^{2} = 0$. So the filter gives $\\frac{F(1)}{4} = 1024$.",
+   "hint": "Look for a factor that vanishes."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\prod_{k=1}^{n-1}(1 - \\zeta^{k}) = n$ for $\\zeta = e^{\\frac{2\\pi i}{n}}$, and deduce $\\prod_{k=1}^{n-1}\\left|2\\sin\\frac{k\\pi}{n}\\right| = n$.",
+   "a": "$\\prod_{k=1}^{n-1}(x - \\zeta^{k}) = \\frac{x^{n} - 1}{x - 1} = 1 + x + \\dots + x^{n-1}$; put $x = 1$. Also $|1 - e^{i\\theta}| = 2\\left|\\sin\\frac{\\theta}{2}\\right|$, and with $\\theta = \\frac{2k\\pi}{n}$ the modulus of each factor is $\\left|2\\sin\\frac{k\\pi}{n}\\right|$; taking absolute values gives the second identity.",
+   "hint": "$1 - e^{i\\theta} = -2i\\sin\\frac{\\theta}{2}e^{\\frac{i\\theta}{2}}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find a closed form for the number of subsets of $\\{1, 2, \\dots, 3n\\}$ whose sum is divisible by $3$.",
+   "a": "Each residue mod $3$ appears $n$ times, so $F(\\omega) = F(\\omega^{2}) = 2^{n}$. Count $= \\frac{2^{3n} + 2 \\cdot 2^{n}}{3}$. For $n = 3$: $\\frac{512 + 16}{3} = 176$.",
+   "hint": "Copy the method for $\\{1, \\dots, 9\\}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if an $a \\times b \\times c$ box is filled with $1 \\times 1 \\times n$ bricks (in any orientation), then $n$ divides $a$, $b$ or $c$.",
+   "a": "Weight cell $(x, y, z)$ by $\\omega^{x+y+z}$ with $\\omega = e^{\\frac{2\\pi i}{n}}$. Each brick covers $n$ consecutive powers of $\\omega$ along one axis, summing to $0$. The total factors as $\\frac{\\omega^{a} - 1}{\\omega - 1} \\cdot \\frac{\\omega^{b} - 1}{\\omega - 1} \\cdot \\frac{\\omega^{c} - 1}{\\omega - 1}$, which is $0$ only if $\\omega^{a}$, $\\omega^{b}$ or $\\omega^{c}$ equals $1$, i.e. $n$ divides $a$, $b$ or $c$.",
+   "hint": "Extend the rectangle proof by one more factor."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $N$ be the number of $4$-element subsets of $\\{1, 2, \\dots, 8\\}$ whose sum is even. Use the filter to show $N = 38$.",
+   "a": "Track size with $y$ and parity with $x = \\pm 1$. At $x = 1$: $[y^{4}](1 + y)^{8} = 70$. At $x = -1$: $\\prod_{k=1}^{8}(1 + y(-1)^{k}) = (1 + y)^{4}(1 - y)^{4} = (1 - y^{2})^{4}$, whose $y^{4}$ coefficient is $\\binom{4}{2} = 6$. So $N = \\frac{70 + 6}{2} = 38$.",
+   "hint": "Use $y$ for the size and $x = -1$ for parity."
+  }
+ ]
+}

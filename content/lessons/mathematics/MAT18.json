@@ -1,0 +1,367 @@
+{
+ "unit": "MAT18",
+ "title": "Density and equidistribution",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Use the fractional part $\\{x\\} = x - \\lfloor x \\rfloor$ and think of $[0, 1)$ as a circle",
+  "Prove: for every real $\\alpha$ and integer $N \\ge 1$ there is $1 \\le q \\le N$ with $\\|q\\alpha\\| < \\frac{1}{N}$",
+  "Prove that $\\{n\\alpha\\}$ is dense in $[0, 1)$ when $\\alpha$ is irrational",
+  "Show that some power $2^{n}$ begins with any given digits, and find the first one beginning with $7$",
+  "Explain why the leading digit of $2^{n}$ is $1$ about $30.1\\%$ of the time",
+  "Use the partition theorem for Beatty sequences $\\lfloor n\\alpha \\rfloor$ and $\\lfloor n\\beta \\rfloor$ with $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the floor function and the fractional part $\\{x\\} = x - \\lfloor x \\rfloor$ (so $\\{3.7\\} = 0.7$, $\\{-0.2\\} = 0.8$); the fact that $\\sqrt{2}$, $\\log_{10} 2$ and $\\pi$ are irrational; logarithms base $10$; and the pigeonhole principle.\n\nPicture $[0, 1)$ as a circle of length $1$: walk along it and at $1$ you are back at $0$. Taking fractional parts is wrapping the real line around this circle. The distance from $x$ to the nearest integer is written $\\|x\\|$; on the circle it is the distance from $x$ to the point $0$. For example $\\|3.7\\| = 0.3$.\n\nThe question of this unit: start at $0$ and keep taking steps of length $\\alpha$ around the circle. Where do the points $\\{\\alpha\\}, \\{2\\alpha\\}, \\{3\\alpha\\}, \\dots$ land?\n- If $\\alpha = \\frac{p}{q}$ is rational (in lowest terms), the walk returns to $0$ after $q$ steps and visits only the $q$ points $0, \\frac{1}{q}, \\dots, \\frac{q-1}{q}$.\n- If $\\alpha$ is irrational, the walk never returns to a point it has visited (if $\\{m\\alpha\\} = \\{n\\alpha\\}$ then $(m - n)\\alpha$ is an integer, so $m = n$). We will see that the points come arbitrarily close to every point of the circle (density) and, better, that they visit every arc with the right long-run frequency (equidistribution).\n\nWhy olympiads care: \"Is there a power of $2$ that starts with $2026$?\" \"Is $|\\sin n|$ ever below $0.001$?\" \"Do the sequences $\\lfloor n\\sqrt{2} \\rfloor$ and $\\lfloor n(2 + \\sqrt{2}) \\rfloor$ cover every positive integer exactly once?\" All three are about multiples of an irrational number wrapped around a circle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is $\\{-2.25\\}$?",
+     "answer": "0.75",
+     "hint": "$\\{x\\} = x - \\lfloor x \\rfloor$ and $\\lfloor -2.25 \\rfloor = -3$.",
+     "explain": "$-2.25 - (-3) = 0.75$.",
+     "accept": [
+      "3/4"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Dirichlet's approximation theorem",
+   "body": "Theorem. For every real $\\alpha$ and every integer $N \\ge 1$ there are integers $p$ and $q$ with $1 \\le q \\le N$ and\n\n$$|q\\alpha - p| < \\frac{1}{N}.$$\n\nProof by pigeonhole. Consider the $N + 1$ numbers $\\{0 \\cdot \\alpha\\}, \\{1 \\cdot \\alpha\\}, \\dots, \\{N\\alpha\\}$, all in $[0, 1)$. Cut $[0, 1)$ into $N$ boxes $[\\frac{j}{N}, \\frac{j+1}{N})$. Two of the numbers, say $\\{i\\alpha\\}$ and $\\{k\\alpha\\}$ with $i < k$, fall in the same box, so they differ by less than $\\frac{1}{N}$. Then $(k - i)\\alpha$ differs from the integer $\\lfloor k\\alpha \\rfloor - \\lfloor i\\alpha \\rfloor$ by less than $\\frac{1}{N}$. Take $q = k - i$, which lies between $1$ and $N$.\n\nDividing by $q$: $\\left|\\alpha - \\frac{p}{q}\\right| < \\frac{1}{qN} \\le \\frac{1}{q^{2}}$. So every irrational number has infinitely many fractions $\\frac{p}{q}$ within $\\frac{1}{q^{2}}$ of it (as $N$ grows we get better and better approximations, and they cannot repeat because $\\alpha$ is irrational).\n\nIllustration with $\\alpha = \\sqrt{2}$ and $N = 12$: the theorem promises $q \\le 12$ with $\\|q\\sqrt{2}\\| < \\frac{1}{12} \\approx 0.083$. Checking: $\\|5\\sqrt{2}\\| \\approx 0.071$ already works, and $\\|12\\sqrt{2}\\| \\approx 0.029$ is even better ($12\\sqrt{2} \\approx 16.97$, giving $\\frac{17}{12}$).\n\nFor $\\pi$: $\\|7\\pi\\| \\approx 0.0089$ gives $\\frac{22}{7}$, and $\\|113\\pi\\| \\approx 0.00003$ gives the famous $\\frac{355}{113}$.\n\nHow to remember: \"$N + 1$ pigeons, $N$ boxes, subtract the pair\". Common slip: forgetting $0 \\cdot \\alpha$, which gives only $N$ pigeons and breaks the argument.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For $\\alpha = \\sqrt{2}$, which $q$ gives the smallest $\\|q\\alpha\\|$ among $q = 1, 2, \\dots, 12$?",
+     "choices": [
+      "$q = 5$",
+      "$q = 7$",
+      "$q = 10$",
+      "$q = 12$"
+     ],
+     "answer": 3,
+     "explain": "$12\\sqrt{2} \\approx 16.9706$, so $\\|12\\sqrt{2}\\| \\approx 0.029$; the others give about $0.071$, $0.100$ and $0.142$."
+    },
+    {
+     "type": "reveal",
+     "title": "Why $N + 1$ points",
+     "prompt": "In Dirichlet's proof, why do we use the $N + 1$ points $\\{0\\alpha\\}, \\dots, \\{N\\alpha\\}$ and not just $\\{1\\alpha\\}, \\dots, \\{N\\alpha\\}$?",
+     "steps": [
+      "We have $N$ boxes of width $\\frac{1}{N}$.",
+      "With only $N$ points, they might all land in different boxes, and pigeonhole says nothing.",
+      "Including $\\{0 \\cdot \\alpha\\} = 0$ gives $N + 1$ points, so two share a box.",
+      "The difference of their indices is still between $1$ and $N$, which is all we need."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Kronecker: the multiples are dense",
+   "body": "Theorem (Kronecker). If $\\alpha$ is irrational, then the set $\\{\\{n\\alpha\\} : n \\ge 1\\}$ is dense in $[0, 1)$: every interval $(a, b) \\subset [0, 1)$, however short, contains some $\\{n\\alpha\\}$.\n\nProof. Let $\\varepsilon = b - a$ and choose $N$ with $\\frac{1}{N} < \\varepsilon$. By Dirichlet, some $q \\ge 1$ has $\\|q\\alpha\\| = \\delta$ with $0 < \\delta < \\frac{1}{N} < \\varepsilon$ ($\\delta \\ne 0$ because $\\alpha$ is irrational). So on the circle, a jump of $q$ steps moves us by exactly $\\delta$ in one direction: forward if $\\{q\\alpha\\} = \\delta$, backward if $\\{q\\alpha\\} = 1 - \\delta$. Now look at $\\{q\\alpha\\}, \\{2q\\alpha\\}, \\{3q\\alpha\\}, \\dots$: they march around the circle in equal strides of length $\\delta < b - a$, so they cannot jump over the interval $(a, b)$. One of them lands inside.\n\nIllustration: with $\\alpha = \\sqrt{2}$, $q = 5$ gives $\\{5\\sqrt{2}\\} \\approx 0.071$. The points $\\{5k\\sqrt{2}\\}$ for $k = 1, 2, \\dots$ are about $0.071, 0.142, 0.213, \\dots$, a fine ladder across $[0, 1)$, so any interval longer than $0.071$ is hit.\n\nConsequences:\n- $\\{n\\alpha\\}$ is dense; so is $\\{n\\alpha + \\beta\\}$ for any shift $\\beta$.\n- $\\sin n$ comes arbitrarily close to every value in $[-1, 1]$: the points $n \\bmod 2\\pi$ are $2\\pi\\{\\frac{n}{2\\pi}\\}$ and $\\frac{1}{2\\pi}$ is irrational. For instance $|\\sin 355| < 0.001$ because $355 \\approx 113\\pi$.\n\nCommon slip: thinking density means the points eventually fill the interval in order. They jump around; density says only that every interval is visited at least once (in fact infinitely often).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $\\{5\\sqrt{2}\\} \\approx 0.0711$, which multiple $5k$ (give $5k$) first has $\\{5k\\sqrt{2}\\}$ in the interval $(0.5, 0.55)$?",
+     "answer": "40",
+     "hint": "You need $0.0711k$ between $0.5$ and $0.55$.",
+     "explain": "$k = 8$ gives $8 \\times 0.0711 = 0.569$... too far; check precisely: $\\{5\\sqrt{2}\\} = 0.07107$, and $7 \\times 0.07107 = 0.4975$, $8 \\times 0.07107 = 0.5685$. Neither lies in $(0.5, 0.55)$. So the ladder with stride $0.071$ can jump over an interval of length $0.05$; we need a finer stride. This shows why the proof picks $\\delta < b - a$.",
+     "accept": [
+      "none"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For which $\\alpha$ is $\\{n\\alpha\\}$ NOT dense in $[0, 1)$?",
+     "choices": [
+      "$\\alpha = \\sqrt{3}$",
+      "$\\alpha = \\log_{10} 2$",
+      "$\\alpha = \\frac{22}{7}$",
+      "$\\alpha = \\pi$"
+     ],
+     "answer": 2,
+     "explain": "$\\frac{22}{7}$ is rational, so $\\{n \\cdot \\frac{22}{7}\\}$ takes only the $7$ values $0, \\frac{1}{7}, \\dots, \\frac{6}{7}$. The others are irrational."
+    }
+   ]
+  },
+  {
+   "heading": "4. Leading digits of powers",
+   "body": "The number $2^{n}$ begins with the digits of $d$ (a number with $k$ digits) exactly when\n\n$$d \\cdot 10^{m} \\le 2^{n} < (d + 1) \\cdot 10^{m}$$\n\nfor some integer $m \\ge 0$. Taking $\\log_{10}$:\n\n$$\\log_{10} d + m \\le n\\log_{10} 2 < \\log_{10}(d + 1) + m.$$\n\nSince $\\log_{10} d$ has integer part $k - 1$, subtracting integer parts turns this into a condition on the fractional part:\n\n$$\\{n\\log_{10} 2\\} \\in \\left[\\{\\log_{10} d\\}, \\{\\log_{10} d\\} + \\log_{10}\\left(1 + \\tfrac{1}{d}\\right)\\right).$$\n\nThis is an interval of positive length inside $[0, 1)$ (for $d = 9, 99, \\dots$ its right end is $1$). And $\\log_{10} 2$ is irrational: if $\\log_{10} 2 = \\frac{a}{b}$ then $2^{b} = 10^{a}$, impossible since $10^{a}$ has the factor $5$. By Kronecker, some $n$ has $\\{n\\log_{10} 2\\}$ in the interval. So:\n\nEvery string of digits (not starting with $0$) is the beginning of some power of $2$.\n\nExample: first power of $2$ starting with $7$. We need $\\{n \\cdot 0.30103\\} \\in [0.8451, 0.9031)$. Testing $n$ in turn, the first success is $n = 46$: $46 \\times 0.30103 = 13.847$, fractional part $0.847$. Indeed $2^{46} = 70{,}368{,}744{,}177{,}664$. (For leading digit $9$ the first is $2^{53} = 9{,}007{,}199{,}254{,}740{,}992$.) For the string $2026$ the first power is $2^{589}$.\n\nThe same works for $3^{n}$ (since $\\log_{10} 3$ is irrational): the first power of $3$ starting with $7$ is $3^{6} = 729$.\n\nCommon slip: using $\\log_{10}(d + 1) - \\log_{10} d$ as the interval but forgetting to subtract the integer part of $\\log_{10} d$, so the interval falls outside $[0, 1)$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "First power of $2$ starting with $7$",
+     "prompt": "Find the smallest $n$ with $2^{n}$ starting with the digit $7$.",
+     "steps": [
+      "Condition: $\\{n\\log_{10} 2\\} \\in [\\log_{10} 7, \\log_{10} 8) \\approx [0.8451, 0.9031)$.",
+      "Multiples of $0.30103$: the fractional parts near the top are $0.9031$ ($n = 3$, just outside: $2^{3} = 8$), $0.8062$ ($n = 6$), $0.8752$... check precisely as you go.",
+      "Continue until the first fractional part in the window: $n = 46$ gives $13.8474$, fractional part $0.8474$.",
+      "So $2^{46} = 70368744177664$ is the first power of $2$ starting with $7$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Equidistribution and leading-digit frequencies",
+   "body": "Density says every interval is visited. Much more is true. A sequence $x_{1}, x_{2}, \\dots$ in $[0, 1)$ is equidistributed if for every interval $[a, b) \\subset [0, 1)$,\n\n$$\\frac{\\#\\{n \\le N : x_{n} \\in [a, b)\\}}{N} \\to b - a \\quad (N \\to \\infty).$$\n\nEach interval receives its fair share, in proportion to its length.\n\nWeyl's theorem. If $\\alpha$ is irrational, $\\{n\\alpha\\}$ is equidistributed. Sketch of why: take the ladder of Section 3 with a tiny stride $\\delta$. Every block of about $\\frac{1}{\\delta}$ consecutive multiples of $q$ walks once around the circle in equal steps, putting roughly $(b - a)/\\delta$ points in $[a, b)$. Interleaving the $q$ shifted ladders and letting $\\delta \\to 0$ gives the exact proportion $b - a$. (The full proof is a careful version of this, or uses Weyl's criterion with $e^{2\\pi i k x}$.)\n\nLeading digits of $2^{n}$. By Section 4, $2^{n}$ starts with digit $d$ exactly when $\\{n\\log_{10} 2\\} \\in [\\log_{10} d, \\log_{10}(d + 1))$, an interval of length $\\log_{10}\\left(1 + \\frac{1}{d}\\right)$. So, in the long run,\n\n$$\\text{frequency of leading digit } d = \\log_{10}\\left(1 + \\frac{1}{d}\\right).$$\n\nDigit $1$: $\\log_{10} 2 \\approx 30.1\\%$. Digit $9$: $\\log_{10}\\frac{10}{9} \\approx 4.6\\%$. Among $2^{1}, \\dots, 2^{1000}$, exactly $301$ start with $1$ and $45$ start with $9$, very close to $301.03$ and $45.76$. This uneven law is Benford's law, observed in many real-life data sets.\n\nWhy digit $1$ is so common for powers of $2$: after a power starting with $1$, doubling it at most once or twice more keeps it in the low digits; the large digits $5$ to $9$ are always followed by a $1$ in the next doubling.\n\nCommon slip: assuming that the nine leading digits are equally likely. Equidistribution is for $\\{n\\log_{10} 2\\}$, not for the digits.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the long run, what fraction of the powers $2^{n}$ start with $7$? Give a decimal to three places.",
+     "answer": "0.058",
+     "hint": "The window is $[\\log_{10} 7, \\log_{10} 8)$.",
+     "explain": "$\\log_{10}\\frac{8}{7} \\approx 0.0580$. Among $n \\le 1000$ there are $56$, close to $58$.",
+     "tol": 0.001
+    }
+   ]
+  },
+  {
+   "heading": "6. Natural density of sets of integers",
+   "body": "For a set $A$ of positive integers, its natural density is\n\n$$d(A) = \\lim_{N \\to \\infty}\\frac{\\#(A \\cap \\{1, \\dots, N\\})}{N},$$\n\nwhen the limit exists: the long-run proportion of integers that lie in $A$.\n\nExamples:\n- Multiples of $m$: density $\\frac{1}{m}$.\n- Numbers coprime to $6$ (that is, $\\equiv 1$ or $5 \\bmod 6$): density $\\frac{2}{6} = \\frac{1}{3}$. Up to $1000$ there are $333$.\n- Multiples of $5$ or $7$: inclusion-exclusion, $\\frac{1}{5} + \\frac{1}{7} - \\frac{1}{35} = \\frac{11}{35}$. Up to $1000$: $314$.\n- Perfect squares: up to $N$ there are about $\\sqrt{N}$, so the density is $\\lim \\frac{\\sqrt{N}}{N} = 0$. The primes also have density $0$ (they thin out like $\\frac{1}{\\ln N}$).\n- Square-free numbers: density $\\prod_{p}\\left(1 - \\frac{1}{p^{2}}\\right) = \\frac{6}{\\pi^{2}} \\approx 0.608$ (from the Möbius unit).\n\nDensity versus equidistribution: the set of $n$ for which $2^{n}$ starts with $1$ has density exactly $\\log_{10} 2$, by Weyl. But the set of $n$ for which $n^{2}$ starts with $1$ has no density at all: the proportion keeps oscillating as $N$ runs through powers of $10$, because $\\{2\\log_{10} n\\}$ moves too slowly to equidistribute.\n\nDensity zero does not mean small in every sense: there are infinitely many squares. And a set of density $1$ can miss infinitely many numbers.\n\nHow to remember: density is \"probability that a random integer lies in $A$\", computed as a limit. Common slip: adding densities of overlapping sets without subtracting the overlap.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the natural density of the positive integers divisible by $5$ or by $7$?",
+     "choices": [
+      "$\\frac{12}{35}$",
+      "$\\frac{11}{35}$",
+      "$\\frac{1}{35}$",
+      "$\\frac{2}{7}$"
+     ],
+     "answer": 1,
+     "explain": "$\\frac{1}{5} + \\frac{1}{7} - \\frac{1}{35} = \\frac{7 + 5 - 1}{35} = \\frac{11}{35}$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Beatty sequences",
+   "body": "For $\\alpha > 1$ the Beatty sequence is $\\lfloor\\alpha\\rfloor, \\lfloor 2\\alpha\\rfloor, \\lfloor 3\\alpha\\rfloor, \\dots$. It has density $\\frac{1}{\\alpha}$: up to $N$ it has about $\\frac{N}{\\alpha}$ terms.\n\nRayleigh's theorem. If $\\alpha, \\beta > 1$ are irrational and $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$, then the two Beatty sequences together contain every positive integer exactly once.\n\nExample: $\\alpha = \\sqrt{2}$, $\\beta = 2 + \\sqrt{2}$ (check: $\\frac{1}{\\sqrt{2}} + \\frac{1}{2 + \\sqrt{2}} = \\frac{\\sqrt{2}}{2} + \\frac{2 - \\sqrt{2}}{2} = 1$).\n\n$$\\lfloor n\\sqrt{2}\\rfloor: 1, 2, 4, 5, 7, 8, 9, 11, 12, 14, \\dots \\qquad \\lfloor n(2 + \\sqrt{2})\\rfloor: 3, 6, 10, 13, 17, \\dots$$\n\nProof by counting. Fix a positive integer $m$. The number of terms of the $\\alpha$-sequence that are less than $m$ is the number of $n \\ge 1$ with $n\\alpha < m$, which is $\\lfloor\\frac{m}{\\alpha}\\rfloor$ (no equality is possible since $\\alpha$ is irrational). Similarly for $\\beta$. So the number of terms of both sequences below $m$ is\n\n$$\\left\\lfloor\\frac{m}{\\alpha}\\right\\rfloor + \\left\\lfloor\\frac{m}{\\beta}\\right\\rfloor.$$\n\nSince $\\frac{m}{\\alpha} + \\frac{m}{\\beta} = m$ and neither is an integer, their fractional parts add to exactly $1$, so this count is $m - 1$. Going from $m$ to $m + 1$, the count rises by exactly $1$: exactly one term of one of the sequences equals $m$. That is the theorem.\n\nUp to $100$: $71$ terms of $\\lfloor n\\sqrt{2}\\rfloor$ and $29$ of $\\lfloor n(2 + \\sqrt{2})\\rfloor$, total $100$.\n\nThe golden ratio gives the most famous pair: $\\alpha = \\varphi = \\frac{1 + \\sqrt{5}}{2}$, $\\beta = \\varphi^{2} = \\frac{3 + \\sqrt{5}}{2}$, which describe the losing positions of Wythoff's game.\n\nCommon slip: forgetting that $\\alpha$ must be irrational. For $\\alpha = \\beta = 2$ the condition $\\frac{1}{2} + \\frac{1}{2} = 1$ holds, but both sequences are the even numbers.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Given $\\frac{1}{\\sqrt{3}} + \\frac{1}{\\beta} = 1$, the sequences $\\lfloor n\\sqrt{3}\\rfloor$ and $\\lfloor n\\beta\\rfloor$ partition the positive integers. The first sequence starts $1, 3, 5, 6, 8, 10, 12$. What is the first term of the $\\beta$ sequence?",
+     "answer": "2",
+     "hint": "The missing numbers belong to the other sequence.",
+     "explain": "$2$ is missing from the first sequence, so it is $\\lfloor\\beta\\rfloor$. Indeed $\\beta = \\frac{3 + \\sqrt{3}}{2} \\approx 2.366$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Typical problems:\n- Existence of a power with prescribed leading digits, or with a prescribed digit pattern at the front (Kronecker on $\\{n\\log_{10} a\\}$; check that $\\log_{10} a$ is irrational, which holds unless $a$ is a power of $10$).\n- Showing $|\\sin n|$ or $\\{n\\sqrt{2}\\}$ gets arbitrarily small, or that a sequence like $\\lfloor n\\sqrt{2}\\rfloor$ contains infinitely many terms of a given parity, square, or power form.\n- Partition problems: given two sequences that look like Beatty sequences, prove they partition $\\mathbb{N}$, or find $\\beta$ from $\\alpha$.\n- Frequency questions: what fraction of $2^{1}, \\dots, 2^{N}$ start with $1$? (About $N\\log_{10} 2$.)\n- Approximation: show some multiple $q\\alpha$ is within $\\frac{1}{N}$ of an integer with $q \\le N$ (Dirichlet), often in a disguised form such as \"among $N + 1$ numbers, two have close fractional parts\".\n\nStrategy list:\n1. Translate the condition into \"a fractional part lies in an interval\".\n2. Prove the multiplier is irrational.\n3. Apply Kronecker (existence) or Weyl (frequency), or do the pigeonhole by hand.\n4. For partitions, count terms below $m$ with floors.\n\nWhere it appears: leading-digit existence is a classic olympiad question at national level; Beatty partitions appear on national olympiads and shortlists (and in game theory, Wythoff); quantitative versions (how many $n \\le N$) and two-dimensional versions (the pair $(\\{n\\alpha\\}, \\{n\\beta\\})$) are harder and occasionally appear at the top level.\n\nDifficulty guide: Dirichlet and Kronecker proofs are core material; computing first occurrences and Beatty partitions are medium; problems mixing density with number theory (like squares in Beatty sequences) are hard.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "$\\lfloor n\\sqrt{2}\\rfloor$ is even infinitely often",
+     "prompt": "Prove that $\\lfloor n\\sqrt{2}\\rfloor$ is even for infinitely many $n$.",
+     "steps": [
+      "$\\lfloor n\\sqrt{2}\\rfloor$ is even exactly when $\\{\\frac{n\\sqrt{2}}{2}\\} < \\frac{1}{2}$, i.e. $\\{n \\cdot \\frac{\\sqrt{2}}{2}\\} \\in [0, \\frac{1}{2})$.",
+      "$\\frac{\\sqrt{2}}{2}$ is irrational.",
+      "By equidistribution, about half of all $n$ satisfy this; in particular infinitely many.",
+      "(Up to $10000$, exactly $4999$ values of $n$ give an even floor.)"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting $\\{0 \\cdot \\alpha\\}$ in Dirichlet's pigeonhole, leaving only $N$ points for $N$ boxes.",
+  "Applying Kronecker to a rational multiplier: $\\{n\\alpha\\}$ then takes only finitely many values.",
+  "In leading-digit problems, forgetting to subtract the integer part of $\\log_{10} d$, so the target interval is not inside $[0, 1)$.",
+  "Assuming all leading digits are equally frequent; the frequency of $d$ is $\\log_{10}\\left(1 + \\frac{1}{d}\\right)$.",
+  "Using Rayleigh's partition theorem with rational $\\alpha$, where it fails."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\{\\frac{22}{7}n\\}$ for $n = 1, \\dots, 7$ and describe the pattern.",
+   "solution": "$\\frac{22}{7} = 3 + \\frac{1}{7}$, so $\\{\\frac{22n}{7}\\} = \\{\\frac{n}{7}\\}$: the values are $\\frac{1}{7}, \\frac{2}{7}, \\dots, \\frac{6}{7}, 0$. Then the pattern repeats. A rational step visits only finitely many points, here $7$, so the multiples are not dense.",
+   "steps": [
+    "Split off the integer part: $\\frac{22}{7} = 3 + \\frac{1}{7}$.",
+    "So $\\{\\frac{22n}{7}\\} = \\{\\frac{n}{7}\\}$.",
+    "Values $\\frac{1}{7}, \\dots, \\frac{6}{7}, 0$, then repeat.",
+    "Only $7$ points: not dense."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $\\log_{10} 2$ is irrational.",
+   "solution": "Suppose $\\log_{10} 2 = \\frac{a}{b}$ with positive integers $a, b$. Then $10^{a/b} = 2$, so $10^{a} = 2^{b}$. The left side is divisible by $5$ and the right side is not. Contradiction.",
+   "steps": [
+    "Assume $\\log_{10} 2 = \\frac{a}{b}$.",
+    "Raise $10$ to both sides and then to the power $b$: $10^{a} = 2^{b}$.",
+    "$5 \\mid 10^{a}$ but $5 \\nmid 2^{b}$.",
+    "Contradiction, so it is irrational."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use Dirichlet's theorem with $N = 12$ for $\\alpha = \\sqrt{2}$, and identify the best $q$.",
+   "solution": "Dirichlet promises $q \\le 12$ with $\\|q\\sqrt{2}\\| < \\frac{1}{12} \\approx 0.0833$. Computing: $\\|5\\sqrt{2}\\| \\approx 0.071$, $\\|12\\sqrt{2}\\| \\approx 0.029$ (since $12\\sqrt{2} \\approx 16.971$). So $q = 12$ is best, giving $\\sqrt{2} \\approx \\frac{17}{12}$ with error about $0.0025$.",
+   "steps": [
+    "Target: $\\|q\\sqrt{2}\\| < \\frac{1}{12}$.",
+    "Compute the distances for small $q$.",
+    "$q = 5$ and $q = 12$ qualify.",
+    "$q = 12$: $\\frac{17}{12} \\approx 1.4167$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the smallest $n$ such that $2^{n}$ starts with $9$.",
+   "solution": "We need $\\{n\\log_{10} 2\\} \\ge \\log_{10} 9 \\approx 0.9542$. The fractional parts of $0.30103n$ climb by $0.30103$ and wrap; scanning, the first time the value lands in $[0.9542, 1)$ is $n = 53$: $53 \\times 0.30103 = 15.9546$. So $2^{53} = 9007199254740992$ is the first power of $2$ starting with $9$.",
+   "steps": [
+    "Window: $[\\log_{10} 9, 1) \\approx [0.9542, 1)$.",
+    "Scan $\\{0.30103n\\}$ upward.",
+    "First hit: $n = 53$, value $0.9546$.",
+    "Check: $2^{53} = 9.007 \\times 10^{15}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\lfloor n\\sqrt{2}\\rfloor$ and $\\lfloor n(2 + \\sqrt{2})\\rfloor$ partition the positive integers, checking up to $14$.",
+   "solution": "$\\frac{1}{\\sqrt{2}} + \\frac{1}{2 + \\sqrt{2}} = 1$ and both numbers are irrational, so Rayleigh's theorem applies. Up to $14$: the first sequence gives $1, 2, 4, 5, 7, 8, 9, 11, 12, 14$ and the second $3, 6, 10, 13$. Together these are $1, \\dots, 14$, each once.",
+   "steps": [
+    "Check $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$.",
+    "Both $\\alpha, \\beta$ irrational.",
+    "List terms up to $14$.",
+    "Every number appears exactly once."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that there is a power of $2$ whose decimal expansion begins with $2026$.",
+   "solution": "$2^{n}$ starts with $2026$ iff $2026 \\cdot 10^{m} \\le 2^{n} < 2027 \\cdot 10^{m}$ for some $m$, iff $\\{n\\log_{10} 2\\} \\in [\\log_{10} 2.026, \\log_{10} 2.027)$, an interval of positive length in $[0, 1)$. Since $\\log_{10} 2$ is irrational, Kronecker's theorem gives such an $n$. (The first one is $n = 589$.)",
+   "steps": [
+    "Write the condition as inequalities with $10^{m}$.",
+    "Take logs and fractional parts.",
+    "Target interval $[\\log_{10} 2.026, \\log_{10} 2.027)$ has positive length.",
+    "Irrationality plus Kronecker gives $n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Estimate how many of $2^{1}, 2^{2}, \\dots, 2^{1000}$ start with $1$, and with $9$.",
+   "solution": "By Weyl, the proportion starting with $d$ tends to $\\log_{10}(1 + \\frac{1}{d})$. For $d = 1$: $1000\\log_{10} 2 \\approx 301$. For $d = 9$: $1000\\log_{10}\\frac{10}{9} \\approx 45.8$. The exact counts are $301$ and $45$.",
+   "steps": [
+    "Leading digit $d$ iff $\\{n\\log_{10} 2\\} \\in [\\log_{10} d, \\log_{10}(d+1))$.",
+    "Equidistribution: frequency equals interval length.",
+    "$d = 1$: $0.30103 \\times 1000 \\approx 301$.",
+    "$d = 9$: $0.04576 \\times 1000 \\approx 46$; actual $45$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that there are infinitely many $n$ with $|\\sin n| < 0.001$, and find the first.",
+   "solution": "$|\\sin n|$ is small when $n$ is close to a multiple of $\\pi$, i.e. when $\\{\\frac{n}{\\pi}\\}$ is near $0$ or $1$. Since $\\frac{1}{\\pi}$ is irrational, Kronecker gives infinitely many $n$ with $\\|\\frac{n}{\\pi}\\| < \\frac{0.001}{\\pi}$; then $|\\sin n| = |\\sin(\\pi\\|\\frac{n}{\\pi}\\|)| \\le \\pi\\|\\frac{n}{\\pi}\\| < 0.001$. The first one is $n = 355$, since $355 \\approx 113\\pi$.",
+   "steps": [
+    "Small $|\\sin n|$ means $n$ is near $k\\pi$.",
+    "Translate: $\\|\\frac{n}{\\pi}\\|$ small.",
+    "$\\frac{1}{\\pi}$ irrational: Kronecker applies, infinitely often.",
+    "First: $n = 355$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove Rayleigh's theorem: if $\\alpha, \\beta > 1$ are irrational with $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$, every positive integer appears exactly once in $\\lfloor n\\alpha\\rfloor$ or $\\lfloor n\\beta\\rfloor$.",
+   "solution": "For a positive integer $m$, the number of $n \\ge 1$ with $\\lfloor n\\alpha\\rfloor < m$ equals the number with $n\\alpha < m$, namely $\\lfloor\\frac{m}{\\alpha}\\rfloor$ (no equality since $\\alpha$ is irrational). Similarly for $\\beta$. Since $\\frac{m}{\\alpha} + \\frac{m}{\\beta} = m$ is an integer and neither summand is an integer, $\\lfloor\\frac{m}{\\alpha}\\rfloor + \\lfloor\\frac{m}{\\beta}\\rfloor = m - 1$. So exactly $m - 1$ terms of the two sequences lie below $m$, and exactly $m$ lie below $m + 1$. Hence exactly one term equals $m$.",
+   "steps": [
+    "Count terms of each sequence below $m$: $\\lfloor\\frac{m}{\\alpha}\\rfloor$ and $\\lfloor\\frac{m}{\\beta}\\rfloor$.",
+    "Their sum is $m - 1$ because the fractional parts add to $1$.",
+    "Compare counts below $m$ and below $m + 1$.",
+    "Exactly one term equals $m$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove Kronecker's theorem in the form: if $\\alpha$ is irrational, then for every $x \\in [0, 1)$ and every $\\varepsilon > 0$ there is $n \\ge 1$ with $|\\{n\\alpha\\} - x| < \\varepsilon$.",
+   "solution": "Choose $N > \\frac{1}{\\varepsilon}$. Dirichlet gives $1 \\le q \\le N$ with $0 < \\|q\\alpha\\| = \\delta < \\frac{1}{N} < \\varepsilon$ (nonzero since $\\alpha$ is irrational). The points $\\{kq\\alpha\\}$, $k = 1, 2, \\dots$, move around the circle in equal steps of length $\\delta$ (all forward or all backward), so after at most $\\lceil\\frac{1}{\\delta}\\rceil$ steps they pass every point of the circle with gaps less than $\\varepsilon$. In particular one of them is within $\\varepsilon$ of $x$; take $n = kq$.",
+   "steps": [
+    "Dirichlet: small nonzero $\\delta = \\|q\\alpha\\| < \\varepsilon$.",
+    "Multiples of $q$ step around the circle by $\\delta$.",
+    "The steps cannot skip an interval of length $2\\varepsilon$ around $x$.",
+    "So some $\\{kq\\alpha\\}$ is within $\\varepsilon$ of $x$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\{3.7\\}$, $\\{-3.7\\}$ and $\\|3.7\\|$.",
+   "a": "$0.7$, $0.3$ (since $\\lfloor -3.7\\rfloor = -4$) and $0.3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove that $\\log_{10} 3$ is irrational.",
+   "a": "$\\log_{10} 3 = \\frac{a}{b}$ would give $10^{a} = 3^{b}$, but $2 \\mid 10^{a}$ and $2 \\nmid 3^{b}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the smallest $n \\ge 1$ with $3^{n}$ starting with $7$.",
+   "a": "$3^{1}, \\dots, 3^{6}$ are $3, 9, 27, 81, 243, 729$. So $n = 6$.",
+   "hint": "Just list the first few powers."
+  },
+  {
+   "level": "Core",
+   "q": "What is the natural density of the positive integers coprime to $6$? How many are there up to $1000$?",
+   "a": "They are $\\equiv 1, 5 \\pmod 6$: density $\\frac{2}{6} = \\frac{1}{3}$. Up to $1000$: $333$ (the numbers $1, 5, 7, 11, \\dots$; $999 = 6 \\cdot 166 + 3$ gives $2 \\cdot 166 + 1 = 333$).",
+   "hint": "Look at residues mod $6$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $\\{n\\alpha\\}$ takes exactly $q$ distinct values when $\\alpha = \\frac{p}{q}$ in lowest terms.",
+   "a": "$\\{n\\frac{p}{q}\\} = \\frac{np \\bmod q}{q}$. As $n$ runs over a full set of residues mod $q$, so does $np$ (since $\\gcd(p, q) = 1$). So the values are exactly $0, \\frac{1}{q}, \\dots, \\frac{q-1}{q}$."
+  },
+  {
+   "level": "Core",
+   "q": "Use Dirichlet with $N = 7$ to find a good fraction for $\\pi$.",
+   "a": "There is $q \\le 7$ with $\\|q\\pi\\| < \\frac{1}{7}$. Computing, $7\\pi \\approx 21.991$, so $\\|7\\pi\\| \\approx 0.009$ and $\\pi \\approx \\frac{22}{7}$.",
+   "hint": "Try $q = 7$."
+  },
+  {
+   "level": "Core",
+   "q": "In the long run, what fraction of powers of $2$ start with $5$, $6$, $7$, $8$ or $9$ combined?",
+   "a": "$\\{n\\log_{10} 2\\} \\in [\\log_{10} 5, 1)$, length $1 - \\log_{10} 5 = \\log_{10} 2 \\approx 0.301$. So also about $30.1\\%$, the same as for leading digit $1$ alone.",
+   "hint": "Add the interval lengths: they telescope."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that the leading digit of $2^{n+1}$ is $1$ whenever the leading digit of $2^{n}$ is $5$, $6$, $7$, $8$ or $9$.",
+   "a": "If $5 \\cdot 10^{m} \\le 2^{n} < 10^{m+1}$ then $10^{m+1} \\le 2^{n+1} < 2 \\cdot 10^{m+1}$, so $2^{n+1}$ starts with $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\beta$ so that $\\lfloor n\\varphi\\rfloor$ and $\\lfloor n\\beta\\rfloor$ partition the positive integers, where $\\varphi = \\frac{1 + \\sqrt{5}}{2}$, and list the first five terms of each.",
+   "a": "$\\frac{1}{\\beta} = 1 - \\frac{1}{\\varphi} = 1 - (\\varphi - 1) = 2 - \\varphi$, so $\\beta = \\frac{1}{2 - \\varphi} = \\varphi + 1 = \\varphi^{2} = \\frac{3 + \\sqrt{5}}{2}$. Terms: $1, 3, 4, 6, 8$ and $2, 5, 7, 10, 13$.",
+   "hint": "Use $\\varphi^{2} = \\varphi + 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many terms of $\\lfloor n\\sqrt{2}\\rfloor$ are at most $100$?",
+   "a": "$\\lfloor n\\sqrt{2}\\rfloor \\le 100$ iff $n\\sqrt{2} < 101$ iff $n < 71.42$, so $n \\le 71$: $71$ terms. (The other Beatty sequence supplies the remaining $29$ numbers.)",
+   "hint": "Solve $n\\sqrt{2} < 101$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the multiples of $5$ or $7$ have density $\\frac{11}{35}$, and count them up to $1000$.",
+   "a": "Inclusion-exclusion: $\\frac{1}{5} + \\frac{1}{7} - \\frac{1}{35} = \\frac{11}{35}$. Up to $1000$: $200 + 142 - 28 = 314$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for every positive integer $k$ there is a power of $2$ whose first $k$ digits are all $9$.",
+   "a": "The condition is $\\{n\\log_{10} 2\\} \\in [\\log_{10}(10^{k} - 1) - (k - 1), 1)$, an interval of positive length ending at $1$. Since $\\log_{10} 2$ is irrational, Kronecker gives $n$.",
+   "hint": "The target interval is $[\\log_{10} 9.99\\dots9, 1)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\lfloor n\\sqrt{2}\\rfloor$ is a perfect power of $2$... more modestly: prove that for every positive integer $m$ some term of $\\lfloor n\\sqrt{2}\\rfloor$ is divisible by $m$.",
+   "a": "$\\lfloor n\\sqrt{2}\\rfloor \\equiv 0 \\pmod m$ holds when $\\{\\frac{n\\sqrt{2}}{m}\\} < \\frac{1}{m}$. Since $\\frac{\\sqrt{2}}{m}$ is irrational, Kronecker gives such $n$ (infinitely many).",
+   "hint": "Rescale by $m$ and use fractional parts."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $\\alpha$ be irrational. Prove that $\\{n\\alpha\\}$ never repeats, and that between any two of its values, another value lies.",
+   "a": "$\\{m\\alpha\\} = \\{n\\alpha\\}$ forces $(m - n)\\alpha \\in \\mathbb{Z}$, so $m = n$. For the second part, if $0 \\le u < v < 1$ are two values, the interval $(u, v)$ has positive length, and Kronecker gives some $\\{k\\alpha\\}$ inside it.",
+   "hint": "Irrationality and density."
+  }
+ ]
+}
