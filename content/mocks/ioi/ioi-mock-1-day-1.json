@@ -1,0 +1,211 @@
+{
+ "id": "ioi-mock-1-day-1",
+ "competition": "ioi",
+ "title": "IOI Mock 1, Day 1",
+ "description": "Three original tasks in the IOI format: longest common route of two permutations, trips on a tree, and the cheapest ramp. 5 hours, 300 points, each task split into five subtasks, every test input on the page.",
+ "minutes": 300,
+ "sitting": 1,
+ "instructions": [
+  "3 tasks, 5 hours, 300 points in all. Each task is worth 100 points, split into 5 subtasks that get harder.",
+  "On the real IOI you submit code and a judge runs it on hidden tests for each subtask. Here each subtask shows one test input: run your own program on it and type what it prints. A correct output earns that subtask's points.",
+  "Small subtasks give the data in full. Large ones give only a seed, and your program builds the data with the generator in the statement, so a slow program will not finish them. Aim for every test to run in a few seconds.",
+  "A partial idea still scores: a slow but correct program earns the small subtasks, just as at the IOI.",
+  "Use any programming language and your own editor. Work alone, without AI tools or anyone else's code. After you finish, every task shows its key idea and a full program in Python and in C++."
+ ],
+ "scoring": {
+  "mode": "per_item",
+  "correct": 1,
+  "blank": 0,
+  "wrong": 0
+ },
+ "problems": [
+  {
+   "n": 1,
+   "label": "Common",
+   "type": "output",
+   "topic": "LCS of permutations via LIS",
+   "statement": "Two scouts each list the same $n$ landmarks, numbered $1$ to $n$, in the order they visited them. Scout A's list is $A_1, \\ldots, A_n$ and scout B's is $B_1, \\ldots, B_n$; each list holds every number from $1$ to $n$ exactly once. A route is **common** if its landmarks appear in this order in both lists (not necessarily next to each other). How many landmarks are on the longest common route?\n\n**Input.** The first line holds $n$, $S$ and $T$. If $S = 0$, the second line holds $A$ and the third line holds $B$. If $S > 0$, the lists are generated. A shuffle of length $n$ starts from the list $1, 2, \\ldots, n$; then for $i = n, n-1, \\ldots, 2$ it sets $j = \\text{next()} \\bmod i + 1$ and swaps positions $i$ and $j$. If $T = 0$, first $A$ is one shuffle and then $B$ is a second shuffle, using the same generator. If $T = 1$, $A$ is simply $1, 2, \\ldots, n$ and $B$ is one shuffle.\n\n**Output.** One number: the length of the longest common route.\n\n**Limits.** $1 \\le n \\le 10^6$, $T \\in \\{0, 1\\}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (10 points): $n \\le 10$, data in full. 2 (15 points): $n \\le 3000$. 3 (20 points): $T = 1$, $n \\le 2 \\times 10^5$. 4 (25 points): $n \\le 2 \\times 10^5$. 5 (30 points): $n \\le 10^6$.\n\n**Sample 1.** Input:\n\n```\n6 0 0\n3 1 4 6 2 5\n1 6 3 2 4 5\n```\n\nOutput: 4. One longest common route is 1, 6, 2, 5.\n\n**Sample 2.** Input:\n\n```\n5 7 0\n```\n\nThe generated lists are A = 1, 2, 4, 5, 3 and B = 5, 2, 4, 3, 1. Output: 3 (for example 2, 4, 3).",
+   "points": 100,
+   "tests": [
+    {
+     "input": "10 0 0\n6 3 2 10 7 5 8 9 1 4\n8 5 7 10 3 4 1 6 9 2",
+     "answer": "2",
+     "points": 10,
+     "note": "Subtask 1: n ≤ 10, data in full"
+    },
+    {
+     "input": "3000 271828 0",
+     "answer": "100",
+     "points": 15,
+     "note": "Subtask 2: n ≤ 3000"
+    },
+    {
+     "input": "200000 314159 1",
+     "answer": "876",
+     "points": 20,
+     "note": "Subtask 3: A is 1, 2, ..., n"
+    },
+    {
+     "input": "200000 1414213 0",
+     "answer": "869",
+     "points": 25,
+     "note": "Subtask 4: n ≤ 200 000"
+    },
+    {
+     "input": "1000000 1732050 0",
+     "answer": "1991",
+     "points": 30,
+     "note": "Subtask 5: n ≤ 1 000 000"
+    }
+   ],
+   "solution": {
+    "idea": "Rename each landmark by its place in A. Then A becomes $0, 1, \\ldots, n-1$, and a common route is just a part of B whose new names go up. So the answer is the longest increasing subsequence of B after renaming, which takes $O(n \\log n)$.",
+    "steps": [
+     "The usual table for the longest common subsequence takes $n^2$ steps: fine for subtask 2, far too slow for $n = 10^6$. We need to use the fact that both lists are permutations.",
+     "Let $\\text{pos}[v]$ be the place of landmark $v$ in A. A sequence of landmarks is in the right order in A exactly when their $\\text{pos}$ values increase.",
+     "Walk through B and write down $\\text{pos}[B_1], \\text{pos}[B_2], \\ldots$. A common route is now a subsequence of this new list whose values increase, so we want its longest increasing subsequence.",
+     "For the longest increasing subsequence keep tails[k], the smallest last value of an increasing subsequence of length $k + 1$ seen so far. The tails list is always increasing. For each new value find, by binary search, the first tail that is at least as large, and replace it; if there is none, add the value to the end. The answer is the length of the list.",
+     "Subtask 3 is the same idea with nothing to rename: when A is $1, \\ldots, n$, the answer is the longest increasing subsequence of B itself."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\nfrom bisect import bisect_left\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, s, t = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        a = [int(v) for v in data[3:3 + n]]\n        b = [int(v) for v in data[3 + n:3 + 2 * n]]\n    else:\n        x = s\n        def shuffled():\n            nonlocal x\n            p = list(range(1, n + 1))\n            for i in range(n, 1, -1):          # Fisher-Yates, exactly as in the statement\n                x = x * 48271 % 2147483647\n                j = x % i                       # 0-based place of position x mod i + 1\n                p[i - 1], p[j] = p[j], p[i - 1]\n            return p\n        a = list(range(1, n + 1)) if t == 1 else shuffled()\n        b = shuffled()\n    pos = [0] * (n + 1)\n    for i, v in enumerate(a):\n        pos[v] = i                              # where each number sits in A\n    tails = []                                  # tails[k] = smallest end of an increasing run of length k+1\n    for v in b:\n        k = pos[v]\n        i = bisect_left(tails, k)\n        if i == len(tails):\n            tails.append(k)\n        else:\n            tails[i] = k\n    print(len(tails))\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long x;\nint n;\n\nvector<int> shuffled() {\n    vector<int> p(n);\n    iota(p.begin(), p.end(), 1);\n    for (int i = n; i >= 2; i--) {              // Fisher-Yates, exactly as in the statement\n        x = x * 48271 % 2147483647;\n        int j = x % i;\n        swap(p[i - 1], p[j]);\n    }\n    return p;\n}\n\nint main() {\n    long long s; int t;\n    scanf(\"%d %lld %d\", &n, &s, &t);\n    vector<int> a(n), b(n);\n    if (s == 0) {\n        for (auto &v : a) scanf(\"%d\", &v);\n        for (auto &v : b) scanf(\"%d\", &v);\n    } else {\n        x = s;\n        if (t == 1) iota(a.begin(), a.end(), 1); else a = shuffled();\n        b = shuffled();\n    }\n    vector<int> pos(n + 1);\n    for (int i = 0; i < n; i++) pos[a[i]] = i;\n    vector<int> tails;\n    for (int v : b) {\n        int k = pos[v];\n        auto it = lower_bound(tails.begin(), tails.end(), k);\n        if (it == tails.end()) tails.push_back(k); else *it = k;\n    }\n    printf(\"%d\\n\", (int)tails.size());\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: the places in A are pos[3] = 0, pos[1] = 1, pos[4] = 2, pos[6] = 3, pos[2] = 4, pos[5] = 5, so B becomes 1, 3, 0, 4, 2, 5. Its longest increasing subsequence has length 4, matching the route 1, 6, 2, 5. For random lists the answer is close to $2\\sqrt{n}$, so expect a few thousand for test 5, not hundreds of thousands.",
+    "trap": "Use a binary search for the first tail that is at least the new value (bisect_left, lower_bound). Using the first tail that is greater would allow equal values, which cannot happen here but is the classic bug in other versions of this problem. Also check the shuffle: the loop runs from $i = n$ down to $2$, and $j$ is next() mod $i$ plus one, so $j$ can equal $i$ (a swap with itself)."
+   }
+  },
+  {
+   "n": 2,
+   "label": "Roads",
+   "type": "output",
+   "topic": "Lowest common ancestor",
+   "statement": "A country has $n$ towns, numbered $1$ to $n$, joined by $n - 1$ roads so that every town can reach every other in exactly one way. Town $1$ is the capital. For each town $i \\ge 2$ we know $p_i < i$, the next town on the way to the capital, and $w_i$, the length of the road between $i$ and $p_i$. There are $Q$ trips; trip $j$ goes from town $u_j$ to town $v_j$ along the unique route. What is the total length of all trips together?\n\n**Input.** The first line holds $n$, $Q$, $S$ and $D$. If $S = 0$, the next $n - 1$ lines hold $p_i$ and $w_i$ for $i = 2, \\ldots, n$, and the next $Q$ lines hold $u_j$ and $v_j$ ($D$ is then 0 and unused). If $S > 0$, everything is generated. For $i = 2, \\ldots, n$ in order: $p_i = i - 1 - (\\text{next()} \\bmod \\min(D, i - 1))$, then $w_i = \\text{next()} \\bmod 10^6 + 1$. After that, for each trip in order: $u_j = \\text{next()} \\bmod n + 1$, then $v_j = \\text{next()} \\bmod n + 1$.\n\n**Output.** One number: the sum of the lengths of all $Q$ trips. A trip with $u_j = v_j$ has length 0.\n\n**Limits.** $2 \\le n \\le 2 \\times 10^5$, $1 \\le Q \\le 2 \\times 10^5$, $1 \\le w_i \\le 10^6$. The answer can exceed $2^{31}$ but fits in 64 bits.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (9 points): $n \\le 10$, data in full. 2 (14 points): $n, Q \\le 2000$. 3 (21 points): $D = 1$, so the towns form a line. 4 (26 points): $D \\le 3$. 5 (30 points): no extra limits.\n\n**Sample 1.** Input:\n\n```\n6 3 0 0\n1 4\n1 2\n2 3\n2 1\n3 5\n4 5\n4 6\n6 6\n```\n\nOutput: 18. Trip 4 → 5 goes 4, 2, 5 with length 3 + 1 = 4. Trip 4 → 6 goes 4, 2, 1, 3, 6 with length 3 + 4 + 2 + 5 = 14. Trip 6 → 6 has length 0.\n\n**Sample 2.** Input:\n\n```\n6 2 99 6\n```\n\nThe generated roads (p, w) for towns 2 to 6 are (1, 104431); (1, 782128); (2, 506972); (3, 71763); (3, 96039), and the trips are 2 → 3; 1 → 2. Their lengths are 886559 and 104431, so the output is 990990.",
+   "points": 100,
+   "tests": [
+    {
+     "input": "8 5 0 0\n1 2\n1 8\n3 14\n2 12\n2 4\n1 16\n3 19\n4 3\n4 6\n6 3\n2 5\n4 3",
+     "answer": "82",
+     "points": 9,
+     "note": "Subtask 1: n ≤ 10, data in full"
+    },
+    {
+     "input": "2000 2000 161803 2000",
+     "answer": "13428193722",
+     "points": 14,
+     "note": "Subtask 2: n, Q ≤ 2000"
+    },
+    {
+     "input": "200000 200000 577215 1",
+     "answer": "6662243344531759",
+     "points": 21,
+     "note": "Subtask 3: D = 1 (the roads form a line)"
+    },
+    {
+     "input": "200000 200000 693147 3",
+     "answer": "3349733330477434",
+     "points": 26,
+     "note": "Subtask 4: D ≤ 3"
+    },
+    {
+     "input": "200000 200000 1202056 200000",
+     "answer": "2285201706062",
+     "points": 30,
+     "note": "Subtask 5: no extra limits"
+    }
+   ],
+   "solution": {
+    "idea": "Let $\\text{dist}[v]$ be the distance from the capital to $v$. A trip from $u$ to $v$ climbs to their lowest common ancestor $c$ (the first town both routes to the capital share) and comes down, so its length is $\\text{dist}[u] + \\text{dist}[v] - 2\\,\\text{dist}[c]$. Find each $c$ in $O(\\log n)$ with binary lifting.",
+    "steps": [
+     "Because $p_i < i$, we can fill depth and dist in the order $2, 3, \\ldots, n$: each town's parent is already done. No recursion is needed, which matters when the tree is a line $2 \\times 10^5$ towns deep.",
+     "Subtask 2 allows walking up one step at a time: mark every ancestor of $u$, then climb from $v$ until a marked town appears. That is $O(n)$ per trip, too slow when both $n$ and $Q$ are $2 \\times 10^5$ and the tree is deep.",
+     "Subtask 3 (a line) is easier still: the towns are in order, so the trip length is the difference of two prefix sums.",
+     "Binary lifting: store $\\text{up}[k][v]$, the ancestor $2^k$ steps above $v$, with $\\text{up}[k][v] = \\text{up}[k-1][\\text{up}[k-1][v]]$ and the root pointing to itself.",
+     "To find the common ancestor, first lift the deeper town by exactly the depth difference, using the binary digits of that difference. If the two towns are now equal, that is the answer. Otherwise go through $k$ from large to small and jump both towns whenever their $2^k$-th ancestors differ; at the end the answer is the parent of either.",
+     "Each trip costs about $2 \\log_2 n \\approx 36$ jumps, and the table needs $18 n$ numbers, so the whole task runs in well under a second in C++."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, q, s, d = int(data[0]), int(data[1]), int(data[2]), int(data[3])\n    par, w, qs = [0] * (n + 1), [0] * (n + 1), []\n    if s == 0:\n        k = 4\n        for i in range(2, n + 1):\n            par[i], w[i] = int(data[k]), int(data[k + 1]); k += 2\n        for _ in range(q):\n            qs.append((int(data[k]), int(data[k + 1]))); k += 2\n    else:\n        x = s\n        for i in range(2, n + 1):\n            x = x * 48271 % 2147483647\n            par[i] = i - 1 - x % min(d, i - 1)\n            x = x * 48271 % 2147483647\n            w[i] = x % 1000000 + 1\n        for _ in range(q):\n            x = x * 48271 % 2147483647; u = x % n + 1\n            x = x * 48271 % 2147483647; v = x % n + 1\n            qs.append((u, v))\n    depth, dist = [0] * (n + 1), [0] * (n + 1)\n    for i in range(2, n + 1):                 # a parent always has a smaller number\n        depth[i] = depth[par[i]] + 1\n        dist[i] = dist[par[i]] + w[i]\n    par[1] = 1                                # the root is its own parent\n    up = [par]                                # up[k][v] = the ancestor 2^k steps above v\n    for _ in range(n.bit_length()):\n        prev = up[-1]\n        up.append([prev[prev[v]] for v in range(n + 1)])\n    total = 0\n    for u, v in qs:\n        a, b = (u, v) if depth[u] >= depth[v] else (v, u)\n        diff, k = depth[a] - depth[b], 0\n        while diff:                           # lift a to the depth of b\n            if diff & 1:\n                a = up[k][a]\n            diff >>= 1; k += 1\n        if a != b:                            # lift both while they stay different\n            for k in range(len(up) - 1, -1, -1):\n                if up[k][a] != up[k][b]:\n                    a, b = up[k][a], up[k][b]\n            a = up[0][a]\n        total += dist[u] + dist[v] - 2 * dist[a]\n    print(total)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q; long long s; int d;\n    scanf(\"%d %d %lld %d\", &n, &q, &s, &d);\n    const int LOG = 20;\n    vector<array<int, LOG>> up(n + 1);\n    vector<int> par(n + 1, 0), depth(n + 1, 0);\n    vector<long long> w(n + 1, 0), dist(n + 1, 0);\n    vector<pair<int, int>> qs(q);\n    long long x = s;\n    auto next = [&]() { x = x * 48271 % 2147483647; return x; };\n    for (int i = 2; i <= n; i++) {\n        if (s == 0) scanf(\"%d %lld\", &par[i], &w[i]);\n        else { par[i] = i - 1 - (int)(next() % min(d, i - 1)); w[i] = next() % 1000000 + 1; }\n    }\n    for (auto &[u, v] : qs) {\n        if (s == 0) scanf(\"%d %d\", &u, &v);\n        else { u = next() % n + 1; v = next() % n + 1; }\n    }\n    par[1] = 1;\n    for (int i = 1; i <= n; i++) {            // parents have smaller numbers, so they are ready\n        if (i > 1) { depth[i] = depth[par[i]] + 1; dist[i] = dist[par[i]] + w[i]; }\n        up[i][0] = par[i];\n        for (int k = 1; k < LOG; k++) up[i][k] = up[up[i][k - 1]][k - 1];\n    }\n    long long total = 0;\n    for (auto [u, v] : qs) {\n        int a = u, b = v;\n        if (depth[a] < depth[b]) swap(a, b);\n        int diff = depth[a] - depth[b];\n        for (int k = 0; diff; k++, diff >>= 1) if (diff & 1) a = up[a][k];\n        if (a != b) {\n            for (int k = LOG - 1; k >= 0; k--)\n                if (up[a][k] != up[b][k]) { a = up[a][k]; b = up[b][k]; }\n            a = up[a][0];\n        }\n        total += dist[u] + dist[v] - 2 * dist[a];\n    }\n    printf(\"%lld\\n\", total);\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: dist is 0, 4, 2, 7, 5, 7 for towns 1 to 6. Trip 4 → 5 meets at town 2: 7 + 5 − 2·4 = 4. Trip 4 → 6 meets at the capital: 7 + 7 − 0 = 14. Total 18. In subtask 3 the lifting answer agrees with the prefix-sum formula, which is a good test of your code.",
+    "trap": "Forgetting the root: if $\\text{up}[0][1]$ is 0 or garbage, jumps past the capital go wrong. Make the capital its own parent. The total can reach $2 \\times 10^5 \\times 2 \\times 10^5 \\times 10^6 = 4 \\times 10^{16}$, so use 64-bit integers for dist and the total. A recursive depth-first search on a line of $2 \\times 10^5$ towns overflows the stack in many languages; the numbering $p_i < i$ lets you avoid recursion entirely."
+   }
+  },
+  {
+   "n": 3,
+   "label": "Ramp",
+   "type": "output",
+   "topic": "DP and slope trick",
+   "statement": "A garden path has $n$ stepping stones in a row with heights $a_1, \\ldots, a_n$. To make a ramp, the heights must never go down from left to right. You may raise or lower any stone to any whole-number height, and moving a stone by one unit costs 1. What is the smallest total cost to make the path a ramp? In other words, find whole numbers $b_1 \\le b_2 \\le \\cdots \\le b_n$ with the smallest possible $\\sum |a_i - b_i|$.\n\n**Input.** The first line holds $n$, $S$ and $V$. If $S = 0$, the second line holds $a_1, \\ldots, a_n$ ($V$ is then 0 and unused). If $S > 0$, the heights are generated in order: $a_i = \\text{next()} \\bmod V + 1$.\n\n**Output.** One number: the smallest total cost.\n\n**Limits.** $1 \\le n \\le 2 \\times 10^5$, $1 \\le a_i \\le 10^9$. The answer can exceed $2^{31}$.\n\n**Generator.** Large tests give a seed $S > 0$ instead of the data. Start with $x = S$. Each call to next() sets $x$ to $x \\cdot 48271 \\bmod 2147483647$ and returns the new $x$. Use 64-bit integers for the product, and call next() exactly in the order the statement says.\n\n**Subtasks.** 1 (8 points): $n \\le 10$, data in full. 2 (12 points): $n \\le 2000$ and $V \\le 100$. 3 (20 points): $n \\le 2000$. 4 (25 points): $V = 2$, so every height is 1 or 2. 5 (35 points): no extra limits.\n\n**Sample 1.** Input:\n\n```\n6 0 0\n5 2 8 6 3 9\n```\n\nOutput: 8. One cheapest ramp is 2, 2, 6, 6, 6, 9, costing 3 + 0 + 2 + 0 + 3 + 0 = 8.\n\n**Sample 2.** Input:\n\n```\n6 5 10\n```\n\nThe heights are 6, 1, 10, 8, 8, 6. Output: 9, for example with the ramp 1, 1, 8, 8, 8, 8.",
+   "points": 100,
+   "tests": [
+    {
+     "input": "8 0 0\n5 3 9 8 11 5 9 10",
+     "answer": "9",
+     "points": 8,
+     "note": "Subtask 1: n ≤ 10, data in full"
+    },
+    {
+     "input": "2000 141421 100",
+     "answer": "51077",
+     "points": 12,
+     "note": "Subtask 2: n ≤ 2000, V ≤ 100"
+    },
+    {
+     "input": "2000 223606 1000000000",
+     "answer": "527867761651",
+     "points": 20,
+     "note": "Subtask 3: n ≤ 2000"
+    },
+    {
+     "input": "200000 244948 2",
+     "answer": "99703",
+     "points": 25,
+     "note": "Subtask 4: V = 2"
+    },
+    {
+     "input": "200000 264575 1000000000",
+     "answer": "52114798742628",
+     "points": 35,
+     "note": "Subtask 5: no extra limits"
+    }
+   ],
+   "solution": {
+    "idea": "There is always a best ramp that uses only heights already in the list, which gives an $O(n^2)$ dynamic program. For the full task, keep the turning points of the cost function in a max-heap: each new stone costs the gap to the largest earlier turning point when that point is above it, and the whole thing runs in $O(n \\log n)$.",
+    "steps": [
+     "Subtask 4 (heights 1 and 2): every ramp is some 1s followed by some 2s. Try every split point and count the stones that must move; prefix counts make this $O(n)$.",
+     "A best ramp only needs heights from the list. Moving a block of equal $b$ values up or down changes the cost linearly until it hits one of the $a_i$, so some optimal ramp lands on those values.",
+     "Dynamic program: sort the distinct heights $h_1 < \\cdots < h_m$. Let $f_i(j)$ be the cheapest cost for the first $i$ stones with $b_i = h_j$. Then $f_i(j) = |a_i - h_j| + \\min_{k \\le j} f_{i-1}(k)$, and a running minimum makes each row $O(m)$. This is $O(nm)$: subtasks 2 and 3.",
+     "Slope trick: each $f_i$, after the running minimum, is a convex function of the height made of straight pieces. We only need to remember where its slope changes (the turning points) and the current minimum cost.",
+     "Adding stone $a$: put $a$ into a max-heap of turning points. If the largest turning point $p$ is above $a$, the best ramp so far ends too high: pay $p - a$, remove $p$, and put $a$ in once more. Otherwise nothing is paid.",
+     "Why it works: in plain words, if an earlier stone wants to be at $p$ and this one at $a < p$, they must meet somewhere between, which costs $p - a$ wherever they meet. The heap keeps the earlier stones' wishes, and the largest one is the one that clashes first."
+    ],
+    "code": [
+     {
+      "lang": "Python",
+      "src": "import sys, heapq\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n, s, v = int(data[0]), int(data[1]), int(data[2])\n    if s == 0:\n        a = [int(t) for t in data[3:3 + n]]\n    else:\n        a, x = [], s\n        for _ in range(n):\n            x = x * 48271 % 2147483647\n            a.append(x % v + 1)\n    heap, cost = [], 0            # a max-heap, stored as negated values\n    for t in a:\n        heapq.heappush(heap, -t)\n        top = -heap[0]\n        if top > t:               # some earlier height is above t: pay to meet in the middle\n            cost += top - t\n            heapq.heapreplace(heap, -t)\n    print(cost)\n\nmain()\n"
+     },
+     {
+      "lang": "C++",
+      "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n; long long s, v;\n    scanf(\"%d %lld %lld\", &n, &s, &v);\n    vector<long long> a(n);\n    long long x = s;\n    for (auto &t : a) {\n        if (s == 0) scanf(\"%lld\", &t);\n        else { x = x * 48271 % 2147483647; t = x % v + 1; }\n    }\n    priority_queue<long long> heap;\n    long long cost = 0;\n    for (long long t : a) {\n        heap.push(t);\n        if (heap.top() > t) {      // some earlier height is above t: pay to meet in the middle\n            cost += heap.top() - t;\n            heap.pop();\n            heap.push(t);\n        }\n    }\n    printf(\"%lld\\n\", cost);\n}\n"
+     }
+    ],
+    "check": "Sample 1 check: the dynamic program and an exhaustive search over all ramps both give 8. The heap trace for 5, 2, 8, 6, 3, 9: 5 (pay 0); 2 below 5 (pay 3, heap 2, 2); 8 (pay 0); 6 below 8 (pay 2); 3 below 6 (pay 3); 9 (pay 0). Total 3 + 2 + 3 = 8. In subtask 4 the heap answer agrees with the split-point count.",
+    "trap": "Pushing $a$ only once when you pay: the stone has to enter the heap twice in that case (once as itself and once to replace $p$), otherwise later costs come out too small. Another trap is to think a best ramp needs a height between stones, such as an average; whole numbers from the list are always enough. Costs reach about $2 \\times 10^{14}$, so use 64-bit integers."
+   }
+  }
+ ]
+}
