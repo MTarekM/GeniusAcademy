@@ -33,6 +33,147 @@
    "body": "Fix a centre $O$ and a radius $r > 0$. The inversion in the circle $\\omega$ with centre $O$ and radius $r$ sends each point $P \\ne O$ to the point $P'$ on the ray $OP$ such that\n\n$$OP \\cdot OP' = r^{2}.$$\n\nSo $P'$ is on the same side of $O$ as $P$, and its distance is $OP' = \\frac{r^{2}}{OP}$.\n\nA small illustration with $r = 6$: if $OP = 4$ then $OP' = \\frac{36}{4} = 9$; if $OP = 9$ then $OP' = 4$. Doing it twice brings you back, so inversion is its own inverse. Points inside $\\omega$ go outside, points outside come inside, and points on $\\omega$ stay where they are ($OP = 6$ gives $OP' = 6$).\n\nWhat about $O$ itself? Points very close to $O$ are sent very far away. We add one extra point, the point at infinity, and say that $O$ and infinity swap. You will see why this is natural: lines are circles that pass through infinity.\n\nCoordinates. Put $O$ at the origin. The point $P = (x, y)$ has distance $\\sqrt{x^{2} + y^{2}}$, and $P'$ is a positive multiple of the same vector, so\n\n$$P' = \\frac{r^{2}}{x^{2} + y^{2}} (x, y).$$\n\nExample: $r = 2$, $P = (1, 1)$. Then $x^{2} + y^{2} = 2$ and $P' = \\frac{4}{2}(1, 1) = (2, 2)$. Check: $OP \\cdot OP' = \\sqrt{2} \\cdot 2\\sqrt{2} = 4 = r^{2}$.\n\nHow to remember it: inversion keeps the direction from $O$ and flips the distance, small to large and large to small, with $r$ as the mirror distance. Common slip: putting $P'$ on the opposite side of $O$. That is a different map (inversion followed by a half turn), sometimes used on purpose, but not the basic one.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Move P with the two sliders and watch its image P′. P′ always sits on the ray from O through P, and the readout shows $OP \\cdot OP' = r^2$ every time. Points inside the circle go outside, points outside come in, and points on the circle stay put.",
+     "params": [
+      {
+       "id": "r",
+       "label": "radius r of the inversion circle",
+       "min": 0.6,
+       "max": 1.6,
+       "value": 1.2,
+       "step": 0.1
+      },
+      {
+       "id": "d",
+       "label": "distance OP",
+       "min": 0.5,
+       "max": 4,
+       "value": 0.8,
+       "step": 0.05
+      },
+      {
+       "id": "th",
+       "label": "direction of P",
+       "min": 0,
+       "max": 360,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "px",
+       "d*cos(rad(th))"
+      ],
+      [
+       "py",
+       "d*sin(rad(th))"
+      ],
+      [
+       "dq",
+       "r^2/d"
+      ],
+      [
+       "qx",
+       "dq*cos(rad(th))"
+      ],
+      [
+       "qy",
+       "dq*sin(rad(th))"
+      ]
+     ],
+     "scene": {
+      "xmin": -5.5,
+      "xmax": 5.5,
+      "ymin": -4,
+      "ymax": 4,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "r*cos(2*pi*s)",
+        "y": "r*sin(2*pi*s)",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "6*cos(rad(th))",
+        "y2": "6*sin(rad(th))",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.09",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "qx",
+        "y": "qy",
+        "r": "0.09",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.06",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "px+0.3",
+        "y": "py+0.3",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "qx+0.3",
+        "y": "qy+0.3",
+        "text": "P′"
+       },
+       {
+        "shape": "text",
+        "x": "-0.35",
+        "y": "-0.35",
+        "text": "O"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "OP",
+       "expr": "d",
+       "digits": 2
+      },
+      {
+       "label": "OP′",
+       "expr": "dq",
+       "digits": 2
+      },
+      {
+       "label": "OP × OP′",
+       "expr": "d*dq",
+       "digits": 2
+      },
+      {
+       "label": "r²",
+       "expr": "r^2",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "With $O$ at the origin and $r = 3$, find the $y$-coordinate of the image of $P = (0, 1)$.",
      "answer": "9",
@@ -83,6 +224,162 @@
    "heading": "4. Images of lines and circles",
    "body": "There are four cases, and you should know them by heart.\n\n(a) A line through $O$ goes to itself (each point slides along the line, though only the points at distance $r$ stay put).\n\n(b) A line not through $O$ goes to a circle through $O$. Let $A$ be the foot of the perpendicular from $O$ to the line, with $OA = d$. Its image $A'$ has $OA' = \\frac{r^{2}}{d}$. For any other point $P$ on the line, the similarity $\\triangle OAP \\sim \\triangle OP'A'$ gives $\\angle OP'A' = \\angle OAP = 90^\\circ$. So $P'$ sees $OA'$ at a right angle: it lies on the circle with diameter $OA'$. That circle passes through $O$ and has diameter $\\frac{r^{2}}{d}$.\n\n(c) A circle through $O$ goes to a line not through $O$, by reading (b) backwards. The line is perpendicular to the diameter through $O$.\n\n(d) A circle not through $O$ goes to a circle not through $O$. If the circle has centre $C$ and radius $\\rho$, with $OC = d$, the image circle has radius\n\n$$\\rho' = \\frac{r^{2} \\rho}{\\left| d^{2} - \\rho^{2} \\right|}.$$\n\nTo see it, put $O$ at the origin and $C$ on the positive $x$-axis. The circle meets the axis at distances $d - \\rho$ and $d + \\rho$; these go to $\\frac{r^{2}}{d - \\rho}$ and $\\frac{r^{2}}{d + \\rho}$, and by symmetry they are the ends of a diameter of the image. Half their difference is the formula above.\n\nA warning that catches everyone: the centre of a circle does not go to the centre of the image circle. Example: $r = 2$, circle with centre $(4, 0)$ and radius $2$. Its axis points $(2, 0)$ and $(6, 0)$ go to $(2, 0)$ and $(\\frac{2}{3}, 0)$, so the image has centre $(\\frac{4}{3}, 0)$ and radius $\\frac{2}{3}$. But the old centre $(4, 0)$ goes to $(1, 0)$, not $(\\frac{4}{3}, 0)$.\n\nFixed circles. When $d^{2} - \\rho^{2} = r^{2}$, the formula gives $\\rho' = \\rho$, and the circle goes to itself. This happens exactly when the circle is orthogonal to $\\omega$ (they cross at right angles), because then the tangent from $O$ has length $r$.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A line that misses O turns into a circle through O. Slide the point P along the blue line and watch P′ trace the orange circle. Change the distance $d$ of the line from O: the image circle always passes through O and its diameter is exactly $r^2/d$.",
+     "params": [
+      {
+       "id": "d",
+       "label": "distance of the line from O",
+       "min": 0.5,
+       "max": 3,
+       "value": 1.5,
+       "step": 0.05
+      },
+      {
+       "id": "r",
+       "label": "radius r of the inversion circle",
+       "min": 0.6,
+       "max": 1.6,
+       "value": 1.2,
+       "step": 0.1
+      },
+      {
+       "id": "t",
+       "label": "position of P on the line",
+       "min": -70,
+       "max": 70,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "px",
+       "d"
+      ],
+      [
+       "py",
+       "d*tan(rad(t))"
+      ],
+      [
+       "k",
+       "r^2/d"
+      ],
+      [
+       "qx",
+       "k*cos(rad(t))^2"
+      ],
+      [
+       "qy",
+       "k*sin(rad(t))*cos(rad(t))"
+      ]
+     ],
+     "scene": {
+      "xmin": -1.8,
+      "xmax": 5.6,
+      "ymin": -3.4,
+      "ymax": 3.4,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "r*cos(2*pi*s)",
+        "y": "r*sin(2*pi*s)",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "d",
+        "y1": "-4",
+        "x2": "d",
+        "y2": "4",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "k/2+k/2*cos(2*pi*s)",
+        "y": "k/2*sin(2*pi*s)",
+        "color": 1,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "px",
+        "y2": "py",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "qx",
+        "y": "qy",
+        "r": "0.08",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.06",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "px+0.25",
+        "y": "py+0.2",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "qx+0.15",
+        "y": "qy+0.3",
+        "text": "P′"
+       },
+       {
+        "shape": "text",
+        "x": "-0.3",
+        "y": "-0.3",
+        "text": "O"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "OP × OP′",
+       "expr": "hypot(px,py)*hypot(qx,qy)",
+       "digits": 3
+      },
+      {
+       "label": "r²",
+       "expr": "r^2",
+       "digits": 3
+      },
+      {
+       "label": "distance from P′ to centre of orange circle",
+       "expr": "hypot(qx-k/2,qy)",
+       "digits": 3
+      },
+      {
+       "label": "radius r²/(2d)",
+       "expr": "k/2",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "mcq",
      "q": "Under inversion about $O$, what does a circle passing through $O$ become?",

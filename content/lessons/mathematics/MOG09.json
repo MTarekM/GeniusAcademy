@@ -136,6 +136,222 @@
    "body": "The surface of a polyhedron is made of flat faces, so it can be cut along some edges and unfolded flat into a net. Distances along the surface become straight-line distances in the net. This is the key to shortest-path problems.\n\nThe ant problem: an ant walks on the surface of a box from one corner to the opposite corner. The shortest path crosses two faces; unfolding those two faces into one rectangle turns the path into a diagonal. For a box $a \\times b \\times c$ there are three ways to pair the faces, giving lengths $\\sqrt{(a + b)^{2} + c^{2}}$, $\\sqrt{(a + c)^{2} + b^{2}}$, $\\sqrt{(b + c)^{2} + a^{2}}$. The smallest uses the longest edge alone: for $a \\le b \\le c$ it is $\\sqrt{(a + b)^{2} + c^{2}}$. For $1 \\times 2 \\times 3$: the options are $\\sqrt{18}$, $\\sqrt{20}$, $\\sqrt{26}$, so the answer is $\\sqrt{18} = 3\\sqrt{2} \\approx 4.24$. For a unit cube it is $\\sqrt{4 + 1} = \\sqrt{5}$.\n\nCones unroll into circular sectors. A cone with base radius $r$ and slant height $l$ unrolls into a sector of radius $l$ whose arc is the base circumference $2\\pi r$, so the sector angle is $360^{\\circ} \\times \\frac{r}{l}$. The lateral area is $\\pi r l$. For $r = 3$, height $4$: $l = 5$, lateral area $15\\pi$, sector angle $216^{\\circ}$. A cylinder unrolls into a rectangle, so a path winding once around a cylinder of circumference $C$ and climbing $h$ has length $\\sqrt{C^{2} + h^{2}}$.\n\nSurface area of the pyramid with square base $6$ and height $4$: the slant height (height of a side triangle) is $\\sqrt{4^{2} + 3^{2}} = 5$, so the four side triangles have area $4 \\times \\frac{1}{2} \\times 6 \\times 5 = 60$, and the total is $60 + 36 = 96$.\n\nCommon slip: in the ant problem, checking only one unfolding. Different nets give different straight lines; always compare all of them.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The ant crosses the front face and then the side face of an $a\\times b\\times c$ box, passing the shared edge at height $x$. Unfold the two faces flat (top picture) and slide $x$: the path length in the graph is smallest exactly when the orange broken path straightens into the grey diagonal, length $\\sqrt{(a+b)^2 + c^2}$. Compare with the other two unfoldings in the readouts; for $1\\times 2\\times 3$ the winner is $\\sqrt{18}$.",
+     "params": [
+      {
+       "id": "x",
+       "label": "height x where the ant crosses the edge",
+       "min": 0,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.5,
+       "max": 3,
+       "value": 2,
+       "step": 0.5
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": 0.5,
+       "max": 3,
+       "value": 3,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "xx",
+       "min(x,c)"
+      ],
+      [
+       "Lx",
+       "sqrt(a^2+xx^2)+sqrt(b^2+(c-xx)^2)"
+      ],
+      [
+       "m1",
+       "sqrt((a+b)^2+c^2)"
+      ],
+      [
+       "m2",
+       "sqrt((a+c)^2+b^2)"
+      ],
+      [
+       "m3",
+       "sqrt((b+c)^2+a^2)"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.6,
+      "xmax": 6.6,
+      "ymin": -0.6,
+      "ymax": 3.6,
+      "axes": false,
+      "height": 220,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "a",
+        "h": "c",
+        "color": 5,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "a",
+        "y": "0",
+        "w": "b",
+        "h": "c",
+        "color": 5,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "a+b",
+        "y2": "c",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "a",
+        "y2": "xx",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "a",
+        "y1": "xx",
+        "x2": "a+b",
+        "y2": "c",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "a",
+        "y": "xx",
+        "r": "0.08",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "a+b",
+        "y": "c",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "(a/2)+0",
+        "y": "(c/2)+0",
+        "text": "front a × c"
+       },
+       {
+        "shape": "text",
+        "x": "(a+b/2)+0",
+        "y": "(c/2)+0",
+        "text": "side b × c"
+       },
+       {
+        "shape": "text",
+        "x": "(0)+-0.1",
+        "y": "(0)+-0.35",
+        "text": "start"
+       },
+       {
+        "shape": "text",
+        "x": "(a+b)+0.1",
+        "y": "(c)+0.3",
+        "text": "end"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "length of the ant's path",
+       "xmin": 0,
+       "xmax": 3,
+       "ymin": 0,
+       "ymax": 8,
+       "xlabel": "x",
+       "ylabel": "length",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sqrt(a^2+min(x,c)^2)+sqrt(b^2+(c-min(x,c))^2)",
+         "label": "path length"
+        },
+        {
+         "kind": "marker",
+         "x": "xx",
+         "y": "Lx",
+         "color": 2
+        },
+        {
+         "kind": "function",
+         "y": "m1",
+         "dash": true,
+         "color": 5
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "this path",
+       "expr": "Lx",
+       "digits": 3
+      },
+      {
+       "label": "√((a+b)² + c²)",
+       "expr": "m1",
+       "digits": 3
+      },
+      {
+       "label": "√((a+c)² + b²)",
+       "expr": "m2",
+       "digits": 3
+      },
+      {
+       "label": "√((b+c)² + a²)",
+       "expr": "m3",
+       "digits": 3
+      },
+      {
+       "label": "shortest of the three",
+       "expr": "min(m1,min(m2,m3))",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "An ant walks on the surface of a $1 \\times 2 \\times 3$ box between opposite corners. What is the square of the shortest path length?",
      "answer": "18",

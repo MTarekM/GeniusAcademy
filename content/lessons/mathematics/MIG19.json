@@ -132,6 +132,282 @@
    "body": "Do one transformation and then another. The result is again a single transformation, and knowing which one saves a lot of work.\n\nTwo reflections in parallel lines make a translation. Reflect in $x = 1$, then in $x = 4$. The first sends $x$ to $2 - x$; the second sends that to $8 - (2 - x) = x + 6$. So the combined move is a slide of $6$ to the right: twice the distance between the mirrors, in the direction from the first mirror to the second.\n\nTwo reflections in lines that cross make a rotation about the crossing point, through twice the angle between the lines. Reflect in the $x$-axis, then in the $y$-axis: $(x, y) \\to (x, -y) \\to (-x, -y)$, a $180^\\circ$ rotation, and the axes meet at $90^\\circ$. Reflect in $y = x$, then in the $x$-axis: $(x, y) \\to (y, x) \\to (y, -x)$, a $90^\\circ$ clockwise rotation, and those lines meet at $45^\\circ$.\n\nOrder matters. Reflecting in the $x$-axis first and then in $y = x$ gives $(x, y) \\to (x, -y) \\to (-y, x)$, which is $90^\\circ$ anticlockwise: the opposite turn.\n\nTwo rotations about the same centre simply add their angles, and four quarter turns bring every point home. So repeating a transformation many times often cycles, and you only need the remainder.\n\nHow to remember: \"two flips make a slide or a turn, and the amount is doubled\". Common slip: forgetting to double, or doing the moves in the wrong order.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Reflect the starting triangle in line 1, then reflect the result in line 2. Turn the two mirror lines with the sliders. The final triangle is the starting one turned about the crossing point, by exactly twice the angle from line 1 to line 2. Note the middle image is flipped, but two flips make a rotation.",
+     "params": [
+      {
+       "id": "al",
+       "label": "angle of line 1",
+       "min": 0,
+       "max": 90,
+       "value": 10,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "be",
+       "label": "angle of line 2",
+       "min": 0,
+       "max": 180,
+       "value": 50,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "c1",
+       "cos(2*rad(al))"
+      ],
+      [
+       "s1",
+       "sin(2*rad(al))"
+      ],
+      [
+       "c2",
+       "cos(2*rad(be))"
+      ],
+      [
+       "s2",
+       "sin(2*rad(be))"
+      ],
+      [
+       "p0x",
+       "1.2*c1+(0.3)*s1"
+      ],
+      [
+       "p0y",
+       "1.2*s1-(0.3)*c1"
+      ],
+      [
+       "q0x",
+       "p0x*c2+p0y*s2"
+      ],
+      [
+       "q0y",
+       "p0x*s2-p0y*c2"
+      ],
+      [
+       "p1x",
+       "2.6*c1+(0.5)*s1"
+      ],
+      [
+       "p1y",
+       "2.6*s1-(0.5)*c1"
+      ],
+      [
+       "q1x",
+       "p1x*c2+p1y*s2"
+      ],
+      [
+       "q1y",
+       "p1x*s2-p1y*c2"
+      ],
+      [
+       "p2x",
+       "1.5*c1+(1.6)*s1"
+      ],
+      [
+       "p2y",
+       "1.5*s1-(1.6)*c1"
+      ],
+      [
+       "q2x",
+       "p2x*c2+p2y*s2"
+      ],
+      [
+       "q2y",
+       "p2x*s2-p2y*c2"
+      ],
+      [
+       "rot",
+       "mod(deg(atan2(q0y,q0x))-deg(atan2(0.3,1.2))+720,360)"
+      ],
+      [
+       "twice",
+       "mod(2*(be-al)+720,360)"
+      ]
+     ],
+     "scene": {
+      "xmin": -3.3,
+      "xmax": 3.3,
+      "ymin": -3.3,
+      "ymax": 3.3,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-3.2*cos(rad(al))",
+        "y1": "-3.2*sin(rad(al))",
+        "x2": "3.2*cos(rad(al))",
+        "y2": "3.2*sin(rad(al))",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "-3.2*cos(rad(be))",
+        "y1": "-3.2*sin(rad(be))",
+        "x2": "3.2*cos(rad(be))",
+        "y2": "3.2*sin(rad(be))",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "1.2",
+        "y1": "0.3",
+        "x2": "2.6",
+        "y2": "0.5",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "2.6",
+        "y1": "0.5",
+        "x2": "1.5",
+        "y2": "1.6",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "1.5",
+        "y1": "1.6",
+        "x2": "1.2",
+        "y2": "0.3",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "1.2",
+        "y": "0.3",
+        "r": "0.07",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "p0x",
+        "y1": "p0y",
+        "x2": "p1x",
+        "y2": "p1y",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "p1x",
+        "y1": "p1y",
+        "x2": "p2x",
+        "y2": "p2y",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "p2x",
+        "y1": "p2y",
+        "x2": "p0x",
+        "y2": "p0y",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "p0x",
+        "y": "p0y",
+        "r": "0.07",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "q0x",
+        "y1": "q0y",
+        "x2": "q1x",
+        "y2": "q1y",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "q1x",
+        "y1": "q1y",
+        "x2": "q2x",
+        "y2": "q2y",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "q2x",
+        "y1": "q2y",
+        "x2": "q0x",
+        "y2": "q0y",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "q0x",
+        "y": "q0y",
+        "r": "0.07",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.05",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "3.0*cos(rad(al))+0.1",
+        "y": "3.0*sin(rad(al))-0.25",
+        "text": "line 1"
+       },
+       {
+        "shape": "text",
+        "x": "3.0*cos(rad(be))",
+        "y": "3.0*sin(rad(be))+0.25",
+        "text": "line 2"
+       },
+       {
+        "shape": "text",
+        "x": "1.9",
+        "y": "1.3",
+        "text": "start"
+       },
+       {
+        "shape": "text",
+        "x": "p2x",
+        "y": "p2y+0.25",
+        "text": "after 1"
+       },
+       {
+        "shape": "text",
+        "x": "q2x",
+        "y": "q2y+0.25",
+        "text": "after 2"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "angle from line 1 to line 2",
+       "expr": "be-al",
+       "unit": "°",
+       "digits": 0
+      },
+      {
+       "label": "twice that (mod 360)",
+       "expr": "twice",
+       "unit": "°",
+       "digits": 0
+      },
+      {
+       "label": "start → final turn, measured",
+       "expr": "rot",
+       "unit": "°",
+       "digits": 1
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Many quarter turns",
      "prompt": "Rotate $(1, 0)$ by $90^\\circ$ anticlockwise about the origin $2026$ times. Where does it end?",

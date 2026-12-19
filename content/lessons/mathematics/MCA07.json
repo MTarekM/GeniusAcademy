@@ -121,6 +121,160 @@
    "body": "Most real optimisation problems arrive in words. The calculus is usually easy; the modelling is where the thinking happens. A reliable routine:\n\n1. Draw a picture and name the quantities.\n2. Write the quantity to optimise as a formula.\n3. Use the constraint to reduce it to one variable.\n4. State the domain of that variable (what values make physical sense?).\n5. Optimise with the methods above, and check endpoints or behaviour at the ends of the domain.\n6. Answer the question that was asked, with units.\n\nIllustration (a box). From a $12$ by $12$ square of card, cut equal squares of side $x$ from each corner and fold up the sides. The box has volume\n\n$$V(x) = x(12 - 2x)^{2}, \\qquad 0 \\le x \\le 6$$\n\nThen $V'(x) = (12 - 2x)^{2} - 4x(12 - 2x) = (12 - 2x)(12 - 6x) = 12(x - 6)(x - 2)$. Inside the domain the critical point is $x = 2$, and $V(2) = 2 \\cdot 64 = 128$, while $V(0) = V(6) = 0$. So the largest volume is $128$ cubic units, with $x = 2$.\n\nIllustration (a can). A closed cylinder must hold $1000$ cubic cm. Which radius uses the least metal? Volume $\\pi r^{2}h = 1000$ gives $h = \\frac{1000}{\\pi r^{2}}$, and the surface area is\n\n$$S(r) = 2\\pi r^{2} + 2\\pi rh = 2\\pi r^{2} + \\frac{2000}{r}, \\qquad r > 0$$\n\n$S'(r) = 4\\pi r - \\frac{2000}{r^{2}} = 0$ gives $r^{3} = \\frac{500}{\\pi}$, so $r \\approx 5.42$ cm, and then $h \\approx 10.84$ cm. Since $S''(r) = 4\\pi + \\frac{4000}{r^{3}} > 0$ for all $r > 0$, this is the global minimum. Note that $h = 2r$: the best can is as tall as it is wide.\n\nCommon slip: optimising before eliminating the second variable. A function of two variables cannot be handled by these one-variable tests; always use the constraint first.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A square sheet of side $L$ has a square of side $x$ cut from each corner (orange), and the sides fold up into an open box with volume $V=x(L-2x)^2$. Slide $x$: too small gives a flat tray, too big gives a tall thin tube. The graph shows $V$ climbing to a single peak and falling again. Calculus puts the peak at $V'(x)=0$, which is $x=L/6$; check it against the readouts for different sheets.",
+     "params": [
+      {
+       "id": "x0",
+       "label": "cut size x",
+       "min": 0.1,
+       "max": 3,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "L",
+       "label": "sheet side L",
+       "min": 6.2,
+       "max": 12,
+       "value": 9,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "V",
+       "x0*(L-2*x0)^2"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.5,
+      "xmax": 12.5,
+      "ymin": -0.5,
+      "ymax": 12.5,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "L",
+        "h": "L",
+        "color": 5,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "x0",
+        "h": "x0",
+        "color": 1
+       },
+       {
+        "shape": "rect",
+        "x": "L-x0",
+        "y": "0",
+        "w": "x0",
+        "h": "x0",
+        "color": 1
+       },
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "L-x0",
+        "w": "x0",
+        "h": "x0",
+        "color": 1
+       },
+       {
+        "shape": "rect",
+        "x": "L-x0",
+        "y": "L-x0",
+        "w": "x0",
+        "h": "x0",
+        "color": 1
+       },
+       {
+        "shape": "rect",
+        "x": "x0",
+        "y": "x0",
+        "w": "L-2*x0",
+        "h": "L-2*x0",
+        "color": 3,
+        "fill": false
+       },
+       {
+        "shape": "text",
+        "x": "L/2",
+        "y": "L/2",
+        "text": "base {L-2*x0:2} × {L-2*x0:2}",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "x0/2",
+        "y": "x0/2",
+        "text": "x",
+        "color": 1
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "volume V(x) = x(L − 2x)²",
+       "xmin": 0,
+       "xmax": 6,
+       "ymin": 0,
+       "ymax": 130,
+       "xlabel": "cut size x",
+       "ylabel": "V",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x<=L/2 ? x*(L-2*x)^2 : 0/0",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "V",
+         "color": 1
+        },
+        {
+         "kind": "param",
+         "x": "(L/6)+0*s",
+         "y": "(0)+((130)-(0))*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 2,
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "volume V",
+       "expr": "V",
+       "digits": 3
+      },
+      {
+       "label": "best cut L/6",
+       "expr": "L/6",
+       "digits": 3
+      },
+      {
+       "label": "largest volume 2L³/27",
+       "expr": "2*L^3/27",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Fence a field against a river",
      "prompt": "With $100$ m of fence you must fence three sides of a rectangle; the fourth side is a straight river. Find the largest area.",

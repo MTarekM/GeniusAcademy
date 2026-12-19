@@ -123,6 +123,152 @@
    "body": "A line can miss a circle, touch it at one point (a tangent) or cut it at two points. The cleanest test uses the distance from the centre to the line.\n\nThe distance from the point $(x_{0}, y_{0})$ to the line $ax + by + c = 0$ is\n\n$$d = \\frac{|ax_{0} + by_{0} + c|}{\\sqrt{a^{2} + b^{2}}}$$\n\nWhy it is believable: the numerator measures how badly the point fails the line's equation, and dividing by $\\sqrt{a^{2} + b^{2}}$ rescales it to a true length (multiplying the equation by $2$ changes both by the same factor, so $d$ is unchanged). For a quick check, the distance from $(0, 0)$ to $x - 5 = 0$ is $\\frac{5}{1} = 5$, which is obviously right.\n\nThe test: $d < r$ means two crossing points, $d = r$ means tangent, $d > r$ means no meeting point.\n\nIllustration: is $3x + 4y = 10$ tangent to $x^{2} + y^{2} = 4$? Write the line as $3x + 4y - 10 = 0$. The distance from the centre $(0, 0)$ is $\\frac{10}{5} = 2$, equal to the radius. So yes. The point of contact is where the perpendicular from the centre meets the line: moving from $(0, 0)$ in the direction $(3, 4)$ until the line, we reach $\\left(\\frac{6}{5}, \\frac{8}{5}\\right)$. Check: $\\frac{36 + 64}{25} = 4$ and $\\frac{18}{5} + \\frac{32}{5} = 10$.\n\nThe algebraic alternative is the method of the last unit: substitute the line into the circle and make the discriminant zero. Both give the same answer, but the distance test is usually faster.\n\nCommon slip: using the line in the form $3x + 4y = 10$ and forgetting to move the $10$ across before substituting into the formula.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A circle of radius $r$ about the origin and the line $y = mx + c$. Move the sliders and compare two numbers: the distance from the centre to the line (dashed) and the radius. Distance less than $r$ gives two crossing points, equal gives a tangent, larger gives none. Algebra agrees: substituting the line gives a quadratic whose discriminant has the same sign as $r^2(1+m^2) - c^2$.",
+     "params": [
+      {
+       "id": "r",
+       "label": "radius r",
+       "min": 1,
+       "max": 4,
+       "value": 2.5,
+       "step": 0.1
+      },
+      {
+       "id": "m",
+       "label": "slope m",
+       "min": -3,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "intercept c",
+       "min": -6,
+       "max": 6,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "q",
+       "sqrt(1+m^2)"
+      ],
+      [
+       "dist",
+       "abs(c)/q"
+      ],
+      [
+       "dd",
+       "r^2*q^2-c^2"
+      ],
+      [
+       "ok",
+       "dd>=0 ? 1 : 0"
+      ],
+      [
+       "sd",
+       "sqrt(max(dd,0))"
+      ],
+      [
+       "x1",
+       "(-m*c-sd)/q^2"
+      ],
+      [
+       "x2",
+       "(-m*c+sd)/q^2"
+      ],
+      [
+       "fx",
+       "-m*c/q^2"
+      ],
+      [
+       "fy",
+       "c/q^2"
+      ]
+     ],
+     "scene": {
+      "xmin": -6,
+      "xmax": 6,
+      "ymin": -5,
+      "ymax": 5,
+      "axes": true,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "r*cos(2*pi*s)",
+        "y": "r*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "-10/q",
+        "y1": "c-10*m/q",
+        "x2": "10/q",
+        "y2": "c+10*m/q",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "fx",
+        "y2": "fy",
+        "color": 5
+       },
+       {
+        "shape": "circle",
+        "x": "x1",
+        "y": "m*x1+c",
+        "r": "0.1",
+        "color": 2,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "x2",
+        "y": "m*x2+c",
+        "r": "0.1",
+        "color": 2,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.06",
+        "color": 0
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "distance from centre to line |c| ÷ √(1+m²)",
+       "expr": "dist",
+       "digits": 3
+      },
+      {
+       "label": "radius r",
+       "expr": "r",
+       "digits": 2
+      },
+      {
+       "label": "r²(1+m²) − c²",
+       "expr": "dd",
+       "digits": 2
+      },
+      {
+       "label": "number of common points",
+       "expr": "dd>1e-9 ? 2 : (dd<-1e-9 ? 0 : 1)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "The line $y = x + c$ is tangent to $x^{2} + y^{2} = 8$. Which value can $c$ take?",
      "choices": [
@@ -147,6 +293,157 @@
    "heading": "8. Contest corner: extremes on a circle",
    "body": "Many contest problems give a condition that turns out to be a circle and then ask for an extreme value. Think geometrically.\n\nNearest and farthest points. If a point $P$ is at distance $d$ from the centre of a circle of radius $r$ (and $P$ is outside), the nearest point of the circle is $d - r$ away and the farthest is $d + r$ away. Both lie on the line through $P$ and the centre. So the largest value of $x^{2} + y^{2}$ on a circle is $(d + r)^{2}$, where $d$ is the distance from the origin to the centre.\n\nLinear expressions. The largest value of $ax + by$ on the circle $(x - h)^{2} + (y - k)^{2} = r^{2}$ is\n\n$$ah + bk + r\\sqrt{a^{2} + b^{2}}$$\n\nand the smallest has a minus sign. Why: the lines $ax + by = t$ are parallel; as $t$ grows the line slides across the circle, and the extreme values are the two tangent positions, at distance $r$ from the centre. The distance formula gives $\\frac{|ah + bk - t|}{\\sqrt{a^{2} + b^{2}}} = r$.\n\nIllustration: on $x^{2} + y^{2} = 25$, the largest $3x + 4y$ is $0 + 5 \\times 5 = 25$, at $(3, 4)$.\n\nSlopes. The largest value of $\\frac{y}{x}$ on a circle is the slope of the steepest line through the origin that still touches the circle, again a tangency condition.\n\nDifficulty: these appear from AMC 12 problem 10 onward and in AIME. In olympiads the same ideas return as the Cauchy-Schwarz inequality, $(ax + by)^{2} \\le (a^{2} + b^{2})(x^{2} + y^{2})$, which is the algebraic form of the tangent-line argument.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Move $P$ around the circle $x^2 + y^2 = r^2$. The line through $P$ is the level line $ax + by = $ (current value). The value is largest where this line just touches the circle, in the direction of the arrow $(a, b)$, and the maximum is $r\\sqrt{a^2+b^2}$. With $a = 3$, $b = 4$, $r = 1$ that is 5.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -4,
+       "max": 4,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -4,
+       "max": 4,
+       "value": 4,
+       "step": 0.5
+      },
+      {
+       "id": "r",
+       "label": "radius r",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "th",
+       "label": "position of P",
+       "min": 0,
+       "max": 360,
+       "value": 20,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "px",
+       "r*cos(rad(th))"
+      ],
+      [
+       "py",
+       "r*sin(rad(th))"
+      ],
+      [
+       "f",
+       "a*px+b*py"
+      ],
+      [
+       "M",
+       "r*sqrt(a^2+b^2)"
+      ],
+      [
+       "n2",
+       "max(a^2+b^2,1e-9)"
+      ]
+     ],
+     "scene": {
+      "xmin": -4,
+      "xmax": 4,
+      "ymin": -3,
+      "ymax": 3,
+      "axes": true,
+      "height": 280,
+      "items": [
+       {
+        "shape": "path",
+        "x": "r*cos(2*pi*s)",
+        "y": "r*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "f*a/n2-8*b/sqrt(n2)",
+        "y1": "f*b/n2+8*a/sqrt(n2)",
+        "x2": "f*a/n2+8*b/sqrt(n2)",
+        "y2": "f*b/n2-8*a/sqrt(n2)",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "3*a/sqrt(n2)",
+        "y2": "3*b/sqrt(n2)",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.12",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "px+0.3",
+        "y": "py+0.3",
+        "text": "P"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "value of ax + by as P goes round",
+       "xmin": 0,
+       "xmax": 360,
+       "ymin": -12,
+       "ymax": 12,
+       "xlabel": "position of P (degrees)",
+       "height": 190,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "r*(a*cos(rad(x))+b*sin(rad(x)))",
+         "label": "ax + by"
+        },
+        {
+         "kind": "function",
+         "y": "M",
+         "dash": true,
+         "color": 2,
+         "label": "r√(a²+b²)"
+        },
+        {
+         "kind": "marker",
+         "x": "th",
+         "y": "f",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "ax + by at P",
+       "expr": "f",
+       "digits": 3
+      },
+      {
+       "label": "maximum r√(a²+b²)",
+       "expr": "M",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "Largest x + y on a circle",

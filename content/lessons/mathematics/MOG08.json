@@ -61,6 +61,209 @@
    "body": "Given two circles $\\omega_{1}$, $\\omega_{2}$ with different centres, the radical axis is the set of points with equal power with respect to both.\n\nTheorem. The radical axis is a line perpendicular to the line of centres.\n\nProof by coordinates. Write the circles as $f_{1}(x, y) = x^{2} + y^{2} + D_{1}x + E_{1}y + F_{1} = 0$ and $f_{2} = 0$ similarly. The power of a point is $f_{1}$ or $f_{2}$ evaluated there. Equal power means $f_{1} - f_{2} = 0$, and the $x^{2} + y^{2}$ terms cancel, leaving the linear equation $(D_{1} - D_{2})x + (E_{1} - E_{2})y + (F_{1} - F_{2}) = 0$. A linear equation is a line. Its normal vector $(D_{1} - D_{2}, E_{1} - E_{2})$ is a multiple of the vector between the centres, so the line is perpendicular to the line of centres.\n\nWhere it is. If the circles meet at $X$ and $Y$, both points have power $0$ for both circles, so the radical axis is line $XY$ (the common chord extended). If the circles are tangent, it is the common tangent at the point of contact. If they do not meet, it still exists, lying between them.\n\nA useful fact: if a common tangent touches the circles at $T_{1}$ and $T_{2}$, the midpoint $M$ of $T_{1}T_{2}$ has $MT_{1}^{2} = MT_{2}^{2}$, so $M$ is on the radical axis. The radical axis bisects every common tangent segment.\n\nNumbers: circles $x^{2} + y^{2} = 25$ and $(x - 6)^{2} + y^{2} = 16$. Subtract: $x^{2} + y^{2} - 25 - (x^{2} - 12x + 36 + y^{2} - 16) = 12x - 45$. Radical axis $x = \\frac{15}{4}$. A slip: you must first write both equations with the same $x^{2} + y^{2}$ coefficient $1$ before subtracting.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Two circles and their radical axis (the orange line). Slide $P$ up and down the axis: its power with respect to both circles is always the same, so when $P$ is outside, the two green tangent segments have equal length. Change the radii and the distance between the centres: the axis moves but stays perpendicular to $O_1O_2$, and when the circles cross it passes through both crossing points.",
+     "params": [
+      {
+       "id": "y",
+       "label": "height of P on the axis",
+       "min": -6,
+       "max": 6,
+       "value": 3.5,
+       "step": 0.1
+      },
+      {
+       "id": "d",
+       "label": "distance O₁O₂",
+       "min": 1,
+       "max": 9,
+       "value": 6,
+       "step": 0.1
+      },
+      {
+       "id": "r1",
+       "label": "radius of circle 1",
+       "min": 0.5,
+       "max": 4,
+       "value": 2.5,
+       "step": 0.1
+      },
+      {
+       "id": "r2",
+       "label": "radius of circle 2",
+       "min": 0.5,
+       "max": 4,
+       "value": 1.5,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "xa",
+       "(d^2+r1^2-r2^2)/(2*d)"
+      ],
+      [
+       "p1",
+       "xa^2+y^2-r1^2"
+      ],
+      [
+       "p2",
+       "(xa-d)^2+y^2-r2^2"
+      ],
+      [
+       "L1",
+       "hypot(xa,y)"
+      ],
+      [
+       "L2",
+       "hypot(xa-d,y)"
+      ],
+      [
+       "f1",
+       "atan2(y,xa)"
+      ],
+      [
+       "a1",
+       "acos(clamp(r1/max(L1,1e-9),-1,1))"
+      ],
+      [
+       "f2",
+       "atan2(y,xa-d)"
+      ],
+      [
+       "a2",
+       "acos(clamp(r2/max(L2,1e-9),-1,1))"
+      ],
+      [
+       "t1x",
+       "r1*cos(f1+a1)"
+      ],
+      [
+       "t1y",
+       "r1*sin(f1+a1)"
+      ],
+      [
+       "t2x",
+       "d+r2*cos(f2-a2)"
+      ],
+      [
+       "t2y",
+       "r2*sin(f2-a2)"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 13,
+      "ymin": -7,
+      "ymax": 7,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(0)+(r1)*cos(2*pi*s)",
+        "y": "(0)+(r1)*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "(d)+(r2)*cos(2*pi*s)",
+        "y": "(0)+(r2)*sin(2*pi*s)",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "xa",
+        "y1": "-20",
+        "x2": "xa",
+        "y2": "20",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "xa",
+        "y1": "y",
+        "x2": "t1x",
+        "y2": "t1y",
+        "color": 3,
+        "show": "p1>0"
+       },
+       {
+        "shape": "line",
+        "x1": "xa",
+        "y1": "y",
+        "x2": "t2x",
+        "y2": "t2y",
+        "color": 3,
+        "show": "p2>0"
+       },
+       {
+        "shape": "circle",
+        "x": "xa",
+        "y": "y",
+        "r": "0.13",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "d",
+        "y": "0",
+        "r": "0.08",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "(xa)+0.35",
+        "y": "(y)+0.3",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "(0)+0",
+        "y": "(0)+-0.45",
+        "text": "O₁"
+       },
+       {
+        "shape": "text",
+        "x": "(d)+0",
+        "y": "(0)+-0.45",
+        "text": "O₂"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "power of P for circle 1  (PO₁² − r₁²)",
+       "expr": "p1",
+       "digits": 3
+      },
+      {
+       "label": "power of P for circle 2  (PO₂² − r₂²)",
+       "expr": "p2",
+       "digits": 3
+      },
+      {
+       "label": "tangent length to circle 1",
+       "expr": "sqrt(max(p1,0))",
+       "digits": 3
+      },
+      {
+       "label": "tangent length to circle 2",
+       "expr": "sqrt(max(p2,0))",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the radical axis of $x^{2} + y^{2} = 25$ and $(x - 6)^{2} + y^{2} = 16$. Give the value of $x$ as a fraction.",
      "answer": "15/4",

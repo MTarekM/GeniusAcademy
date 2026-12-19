@@ -29,6 +29,538 @@
    "body": "Label every position of the game with a letter. A P-position is one where the Previous player (the one who just moved there) wins: the player about to move loses with best play. An N-position is one where the Next player (the one about to move) wins.\n\nTwo rules, which follow straight from the definitions, decide every label:\n1. A position with no moves is P (the player to move has lost).\n2. A position is N if at least one move leads to a P-position; it is P if every move leads to an N-position.\n\nWhy? If some move reaches a P-position, the player to move takes it and becomes the \"previous player\" of a P-position, so they win. If every move reaches an N-position, whatever they do hands the opponent a winning position.\n\nSince the game is finite, you can fill in the labels from the end backwards. This is backward induction. Try it on the subtraction game where a move takes $1$, $3$ or $4$ stones. Position $0$ is P. $1$ is N (take $1$ to reach $0$). $2$ is P: the only move is to $1$, which is N. $3$ and $4$ are N (reach $0$ by taking $3$ or $4$). $5$ is N (take $3$, reach $2$). $6$ is N (take $4$, reach $2$). $7$ is P: its moves reach $6$, $4$, $3$, all N. Continuing, the P-positions are $0, 2, 7, 9, 14, 16, 21, 23, \\dots$: exactly the numbers leaving remainder $0$ or $2$ when divided by $7$.\n\nTo prove such a pattern, check the two rules for the claimed sets: from a claimed P-position every move lands on a claimed N-position, and from a claimed N-position some move lands on a claimed P-position. That is an induction on the number of stones.\n\nHow to remember: \"P = all roads lead to N; N = some road leads to P\". The common slip is to call a position N just because one move from it reaches an N-position; that says nothing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Every position labelled by backward induction. Choose the game: take 1 to $g$ stones, or (last setting) take 1, 3 or 4 stones. Orange positions are P (the player to move loses), blue are N. Notice the repeating pattern: P every $g+1$ stones, or remainders 0 and 2 mod 7 for the 1, 3, 4 game. Move the green ring to a pile size to see the winning move.",
+     "params": [
+      {
+       "id": "g",
+       "label": "game: take 1..g stones (6 means take 1, 3 or 4)",
+       "min": 1,
+       "max": 6,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "n",
+       "label": "stones in the pile (green ring)",
+       "min": 0,
+       "max": 20,
+       "value": 9,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "r7",
+       "mod(n,7)"
+      ],
+      [
+       "win",
+       "g<=5 ? mod(n,g+1) : (r7==1 ? 1 : (r7==3 ? 3 : (r7==4 ? 4 : (r7==5 ? 3 : (r7==6 ? 4 : 0)))))"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.8,
+      "xmax": 20.8,
+      "ymin": -1.4,
+      "ymax": 1.6,
+      "axes": false,
+      "height": 150,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(0,g+1)==0 : (mod(0,7)==0 || mod(0,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(0,g+1)==0 : (mod(0,7)==0 || mod(0,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-0.85",
+        "text": "0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(1,g+1)==0 : (mod(1,7)==0 || mod(1,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(1,g+1)==0 : (mod(1,7)==0 || mod(1,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-0.85",
+        "text": "1"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(2,g+1)==0 : (mod(2,7)==0 || mod(2,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(2,g+1)==0 : (mod(2,7)==0 || mod(2,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-0.85",
+        "text": "2"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(3,g+1)==0 : (mod(3,7)==0 || mod(3,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(3,g+1)==0 : (mod(3,7)==0 || mod(3,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-0.85",
+        "text": "3"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(4,g+1)==0 : (mod(4,7)==0 || mod(4,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(4,g+1)==0 : (mod(4,7)==0 || mod(4,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-0.85",
+        "text": "4"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(5,g+1)==0 : (mod(5,7)==0 || mod(5,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(5,g+1)==0 : (mod(5,7)==0 || mod(5,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-0.85",
+        "text": "5"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(6,g+1)==0 : (mod(6,7)==0 || mod(6,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(6,g+1)==0 : (mod(6,7)==0 || mod(6,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-0.85",
+        "text": "6"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(7,g+1)==0 : (mod(7,7)==0 || mod(7,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(7,g+1)==0 : (mod(7,7)==0 || mod(7,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-0.85",
+        "text": "7"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(8,g+1)==0 : (mod(8,7)==0 || mod(8,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(8,g+1)==0 : (mod(8,7)==0 || mod(8,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-0.85",
+        "text": "8"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(9,g+1)==0 : (mod(9,7)==0 || mod(9,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(9,g+1)==0 : (mod(9,7)==0 || mod(9,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-0.85",
+        "text": "9"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(10,g+1)==0 : (mod(10,7)==0 || mod(10,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(10,g+1)==0 : (mod(10,7)==0 || mod(10,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-0.85",
+        "text": "10"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(11,g+1)==0 : (mod(11,7)==0 || mod(11,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(11,g+1)==0 : (mod(11,7)==0 || mod(11,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-0.85",
+        "text": "11"
+       },
+       {
+        "shape": "circle",
+        "x": "12",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(12,g+1)==0 : (mod(12,7)==0 || mod(12,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "12",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(12,g+1)==0 : (mod(12,7)==0 || mod(12,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "12",
+        "y": "-0.85",
+        "text": "12"
+       },
+       {
+        "shape": "circle",
+        "x": "13",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(13,g+1)==0 : (mod(13,7)==0 || mod(13,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "13",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(13,g+1)==0 : (mod(13,7)==0 || mod(13,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "13",
+        "y": "-0.85",
+        "text": "13"
+       },
+       {
+        "shape": "circle",
+        "x": "14",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(14,g+1)==0 : (mod(14,7)==0 || mod(14,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "14",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(14,g+1)==0 : (mod(14,7)==0 || mod(14,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "14",
+        "y": "-0.85",
+        "text": "14"
+       },
+       {
+        "shape": "circle",
+        "x": "15",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(15,g+1)==0 : (mod(15,7)==0 || mod(15,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "15",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(15,g+1)==0 : (mod(15,7)==0 || mod(15,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "15",
+        "y": "-0.85",
+        "text": "15"
+       },
+       {
+        "shape": "circle",
+        "x": "16",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(16,g+1)==0 : (mod(16,7)==0 || mod(16,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "16",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(16,g+1)==0 : (mod(16,7)==0 || mod(16,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "16",
+        "y": "-0.85",
+        "text": "16"
+       },
+       {
+        "shape": "circle",
+        "x": "17",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(17,g+1)==0 : (mod(17,7)==0 || mod(17,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "17",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(17,g+1)==0 : (mod(17,7)==0 || mod(17,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "17",
+        "y": "-0.85",
+        "text": "17"
+       },
+       {
+        "shape": "circle",
+        "x": "18",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(18,g+1)==0 : (mod(18,7)==0 || mod(18,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "18",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(18,g+1)==0 : (mod(18,7)==0 || mod(18,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "18",
+        "y": "-0.85",
+        "text": "18"
+       },
+       {
+        "shape": "circle",
+        "x": "19",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(19,g+1)==0 : (mod(19,7)==0 || mod(19,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "19",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(19,g+1)==0 : (mod(19,7)==0 || mod(19,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "19",
+        "y": "-0.85",
+        "text": "19"
+       },
+       {
+        "shape": "circle",
+        "x": "20",
+        "y": "0",
+        "r": "0.33",
+        "color": 1,
+        "show": "(g<=5 ? mod(20,g+1)==0 : (mod(20,7)==0 || mod(20,7)==2))"
+       },
+       {
+        "shape": "circle",
+        "x": "20",
+        "y": "0",
+        "r": "0.33",
+        "color": 0,
+        "show": "1-(g<=5 ? mod(20,g+1)==0 : (mod(20,7)==0 || mod(20,7)==2))"
+       },
+       {
+        "shape": "text",
+        "x": "20",
+        "y": "-0.85",
+        "text": "20"
+       },
+       {
+        "shape": "circle",
+        "x": "n",
+        "y": "0",
+        "r": "0.5",
+        "color": 2,
+        "fill": false
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "1.1",
+        "text": "orange = P (player to move loses)   blue = N (player to move wins)"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "position type (1 = P, 0 = N)",
+       "expr": "(g<=5 ? mod(n,g+1)==0 : (mod(n,7)==0 || mod(n,7)==2)) ? 1 : 0",
+       "digits": 0
+      },
+      {
+       "label": "winning move: take (0 = none, you are losing)",
+       "expr": "win",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "In the game where a move takes $1$, $3$ or $4$ stones (last stone wins), what is the smallest positive pile size from which the first player loses?",
      "answer": "2",
@@ -53,6 +585,143 @@
    "heading": "3. Nim and the nim-sum",
    "body": "Nim is played with several piles. A move takes any positive number of stones from one pile. Whoever takes the last stone wins. With piles $3, 5, 6$, who wins?\n\nThe answer uses binary. The nim-sum $a \\oplus b$ of two numbers is their binary addition without carrying: write both in binary and in each column put $1$ if exactly one of them has a $1$ there (this is the XOR operation). For example $3 = 011_{2}$, $5 = 101_{2}$, so $3 \\oplus 5 = 110_{2} = 6$, and $6 \\oplus 6 = 0$.\n\nBouton's theorem: a Nim position with piles $a_{1}, \\dots, a_{k}$ is a P-position exactly when\n\n$$a_{1} \\oplus a_{2} \\oplus \\dots \\oplus a_{k} = 0$$\n\nSo $3, 5, 6$ is a P-position: the second player wins.\n\nWhy it works, using the two rules. First, from a position with nim-sum $0$ every move gives nonzero nim-sum: changing one pile changes at least one of its binary digits, and that column's parity flips. Second, from nonzero nim-sum $s$ there is a move to $0$: look at the leftmost $1$ of $s$ in binary. Some pile $a$ has a $1$ in that column. Then $a \\oplus s < a$ (that digit drops from $1$ to $0$, and only lower digits change), so we may reduce pile $a$ to $a \\oplus s$, and the new nim-sum is $s \\oplus s = 0$. The final position, all piles empty, has nim-sum $0$, matching rule 1.\n\nIllustration: piles $3, 4, 5$. Nim-sum $3 \\oplus 4 \\oplus 5 = 2 = 010_{2}$. The leftmost $1$ is in the twos column; only $3 = 011_{2}$ has a $1$ there. Reduce $3$ to $3 \\oplus 2 = 1$: the piles $1, 4, 5$ have nim-sum $0$.\n\nHow to remember: \"XOR to zero and you are safe\". The common slip is adding in binary with carries, which is ordinary addition and means nothing here.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Nim with three piles. Set the pile sizes; each label shows the size in binary. The nim-sum is binary addition without carrying (XOR). When it is 0 the position is P and the player to move loses. Otherwise the readout names the winning move: shrink one pile to make the nim-sum 0. Try 3, 5, 6 and then 3, 4, 5 from the lesson.",
+     "params": [
+      {
+       "id": "h1",
+       "label": "pile 1",
+       "min": 0,
+       "max": 15,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "h2",
+       "label": "pile 2",
+       "min": 0,
+       "max": 15,
+       "value": 4,
+       "step": 1
+      },
+      {
+       "id": "h3",
+       "label": "pile 3",
+       "min": 0,
+       "max": 15,
+       "value": 5,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "s12",
+       "(1*mod(mod(floor(h1/1),2)+mod(floor(h2/1),2),2)+2*mod(mod(floor(h1/2),2)+mod(floor(h2/2),2),2)+4*mod(mod(floor(h1/4),2)+mod(floor(h2/4),2),2)+8*mod(mod(floor(h1/8),2)+mod(floor(h2/8),2),2))"
+      ],
+      [
+       "ns",
+       "(1*mod(mod(floor(s12/1),2)+mod(floor(h3/1),2),2)+2*mod(mod(floor(s12/2),2)+mod(floor(h3/2),2),2)+4*mod(mod(floor(s12/4),2)+mod(floor(h3/4),2),2)+8*mod(mod(floor(s12/8),2)+mod(floor(h3/8),2),2))"
+      ],
+      [
+       "y1",
+       "(1*mod(mod(floor(h1/1),2)+mod(floor(ns/1),2),2)+2*mod(mod(floor(h1/2),2)+mod(floor(ns/2),2),2)+4*mod(mod(floor(h1/4),2)+mod(floor(ns/4),2),2)+8*mod(mod(floor(h1/8),2)+mod(floor(ns/8),2),2))"
+      ],
+      [
+       "y2",
+       "(1*mod(mod(floor(h2/1),2)+mod(floor(ns/1),2),2)+2*mod(mod(floor(h2/2),2)+mod(floor(ns/2),2),2)+4*mod(mod(floor(h2/4),2)+mod(floor(ns/4),2),2)+8*mod(mod(floor(h2/8),2)+mod(floor(ns/8),2),2))"
+      ],
+      [
+       "y3",
+       "(1*mod(mod(floor(h3/1),2)+mod(floor(ns/1),2),2)+2*mod(mod(floor(h3/2),2)+mod(floor(ns/2),2),2)+4*mod(mod(floor(h3/4),2)+mod(floor(ns/4),2),2)+8*mod(mod(floor(h3/8),2)+mod(floor(ns/8),2),2))"
+      ],
+      [
+       "wp",
+       "ns==0 ? 0 : (y1<h1 ? 1 : (y2<h2 ? 2 : 3))"
+      ],
+      [
+       "wto",
+       "wp==1 ? y1 : (wp==2 ? y2 : (wp==3 ? y3 : 0))"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 9,
+      "ymin": -0.5,
+      "ymax": 17.5,
+      "axes": false,
+      "equal": false,
+      "height": 240,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0.4",
+        "y": "0",
+        "w": "1.6",
+        "h": "h1",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "1.2",
+        "y": "h1+0.9",
+        "text": "{h1} = {(1*mod(floor(h1/1),2)+10*mod(floor(h1/2),2)+100*mod(floor(h1/4),2)+1000*mod(floor(h1/8),2))}₂"
+       },
+       {
+        "shape": "rect",
+        "x": "3.4",
+        "y": "0",
+        "w": "1.6",
+        "h": "h2",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "4.2",
+        "y": "h2+0.9",
+        "text": "{h2} = {(1*mod(floor(h2/1),2)+10*mod(floor(h2/2),2)+100*mod(floor(h2/4),2)+1000*mod(floor(h2/8),2))}₂"
+       },
+       {
+        "shape": "rect",
+        "x": "6.4",
+        "y": "0",
+        "w": "1.6",
+        "h": "h3",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "7.2",
+        "y": "h3+0.9",
+        "text": "{h3} = {(1*mod(floor(h3/1),2)+10*mod(floor(h3/2),2)+100*mod(floor(h3/4),2)+1000*mod(floor(h3/8),2))}₂"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "nim-sum",
+       "expr": "ns",
+       "digits": 0
+      },
+      {
+       "label": "nim-sum in binary",
+       "expr": "(1*mod(floor(ns/1),2)+10*mod(floor(ns/2),2)+100*mod(floor(ns/4),2)+1000*mod(floor(ns/8),2))",
+       "digits": 0
+      },
+      {
+       "label": "winning move: pile (0 = none, P-position)",
+       "expr": "wp",
+       "digits": 0
+      },
+      {
+       "label": "… reduce it to",
+       "expr": "wto",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "Compute the nim-sum $3 \\oplus 5 \\oplus 6$.",

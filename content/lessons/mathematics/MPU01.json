@@ -54,6 +54,111 @@
    "body": "If $P(x) = a_{n}x^{n} + \\dots + a_{0}$ has roots $r_{1}, \\dots, r_{n}$, then $P(x) = a_{n}(x - r_{1})(x - r_{2})\\cdots(x - r_{n})$. Expanding the right side and matching coefficients gives Vieta's formulas. For a quadratic $ax^{2} + bx + c$ with roots $r, s$:\n\n$$r + s = -\\frac{b}{a}, \\qquad rs = \\frac{c}{a}.$$\n\nFor a cubic $ax^{3} + bx^{2} + cx + d$ with roots $r, s, t$:\n\n$$r + s + t = -\\frac{b}{a}, \\quad rs + st + tr = \\frac{c}{a}, \\quad rst = -\\frac{d}{a}.$$\n\nIn general the $k$-th elementary symmetric sum $e_{k}$ (the sum of all products of $k$ roots) equals $(-1)^{k}\\frac{a_{n-k}}{a_{n}}$. The signs alternate, starting with minus.\n\nWhy it matters: any symmetric expression in the roots (one that does not change when roots are swapped) can be written in terms of the $e_{k}$, so it can be found from the coefficients without solving the equation. The most used rewrite is\n\n$$r_{1}^{2} + \\dots + r_{n}^{2} = e_{1}^{2} - 2e_{2}.$$\n\nExample: the roots of $x^{2} - 5x + 3$ satisfy $r + s = 5$, $rs = 3$. So $r^{2} + s^{2} = 25 - 6 = 19$, $\\frac{1}{r} + \\frac{1}{s} = \\frac{r + s}{rs} = \\frac{5}{3}$, and $r^{3} + s^{3} = (r + s)^{3} - 3rs(r + s) = 125 - 45 = 80$. The roots themselves, $\\frac{5 \\pm \\sqrt{13}}{2}$, never appear.\n\nCommon slip: forgetting to divide by the leading coefficient, or getting the alternating signs wrong. Write the polynomial as $a_{n}(x - r_{1})\\cdots$ and expand a small case if unsure.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Choose the three roots $r_1, r_2, r_3$ with the sliders. The graph is $y=(x-r_1)(x-r_2)(x-r_3)$. Expand it and the coefficients are exactly the sums Vieta's formulas predict: the readouts show $x^3 - (r_1+r_2+r_3)x^2 + (r_1r_2+r_2r_3+r_3r_1)x - r_1r_2r_3$. Notice the constant term is the value at $x=0$, where the curve crosses the y-axis.",
+     "params": [
+      {
+       "id": "r1",
+       "label": "root r₁",
+       "min": -3,
+       "max": 3,
+       "value": -2,
+       "step": 0.1
+      },
+      {
+       "id": "r2",
+       "label": "root r₂",
+       "min": -3,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.1
+      },
+      {
+       "id": "r3",
+       "label": "root r₃",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "e1",
+       "r1+r2+r3"
+      ],
+      [
+       "e2",
+       "r1*r2+r2*r3+r3*r1"
+      ],
+      [
+       "e3",
+       "r1*r2*r3"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = (x − r₁)(x − r₂)(x − r₃)",
+       "xmin": -4,
+       "xmax": 4,
+       "ymin": -15,
+       "ymax": 15,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(x-r1)*(x-r2)*(x-r3)",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "r1",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "r2",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "r3",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "0",
+         "y": "clamp(-e3,-15,15)",
+         "color": 3
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "coefficient of x²  = −(r₁+r₂+r₃)",
+       "expr": "-e1",
+       "digits": 3
+      },
+      {
+       "label": "coefficient of x  = r₁r₂+r₂r₃+r₃r₁",
+       "expr": "e2",
+       "digits": 3
+      },
+      {
+       "label": "constant term  = −r₁r₂r₃",
+       "expr": "-e3",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "The roots of $2x^{3} - 3x^{2} + 4x - 5$ are $r, s, t$. What is $rst$?",
      "choices": [
@@ -136,6 +241,297 @@
    "heading": "7. Roots of unity",
    "body": "The $n$-th roots of unity are the $n$ solutions of $x^{n} = 1$: $\\omega^{k}$ for $k = 0, 1, \\dots, n - 1$, where $\\omega = e^{2\\pi i/n}$. They sit at the corners of a regular $n$-gon on the unit circle. So\n\n$$x^{n} - 1 = \\prod_{k=0}^{n-1}(x - \\omega^{k}), \\qquad \\frac{x^{n} - 1}{x - 1} = 1 + x + \\dots + x^{n-1} = \\prod_{k=1}^{n-1}(x - \\omega^{k}).$$\n\nProducts. Putting a number into the second identity evaluates a product over the roots. With $n = 7$ and $x = 2$: $\\prod_{k=1}^{6}(2 - \\omega^{k}) = 1 + 2 + \\dots + 2^{6} = 127$.\n\nSums. By Vieta on $x^{n} - 1$, the sum of all $n$-th roots of unity is $0$ (for $n \\ge 2$). More generally $\\sum_{k=0}^{n-1}\\omega^{jk}$ is $n$ if $n \\mid j$ and $0$ otherwise.\n\nThe roots-of-unity filter. To add every third coefficient of $(1 + x)^{n}$, average over the cube roots of unity $1, \\omega, \\omega^{2}$:\n\n$$\\sum_{3 \\mid k}\\binom{n}{k} = \\frac{(1 + 1)^{n} + (1 + \\omega)^{n} + (1 + \\omega^{2})^{n}}{3}.$$\n\nThe powers $x^{k}$ with $3 \\mid k$ contribute $1 + 1 + 1 = 3$ times, the others contribute $1 + \\omega + \\omega^{2} = 0$. Since $1 + \\omega = e^{i\\pi/3}$, the answer is $\\frac{2^{n} + 2\\cos(n\\pi/3)}{3}$. For $n = 6$: $\\frac{64 + 2}{3} = 22 = \\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6}$.\n\nReal polynomials and conjugates. If $P$ has real coefficients and $P(z) = 0$, then $P(\\bar{z}) = 0$. So non-real roots come in conjugate pairs, a real polynomial of odd degree has a real root, and every real polynomial factors into real linear and quadratic pieces.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The dots are the $n$-th roots of unity $1, \\zeta, \\zeta^2, \\dots$ with $\\zeta = e^{2\\pi i/n}$. The green path joins their $m$-th powers $1, \\zeta^m, \\zeta^{2m}, \\dots$ in order. The orange dot is the average of those powers. Move $n$ and $m$: the average sits at the centre $0$ every time, except when $n$ divides $m$, when every power equals $1$. That is the fact $\\sum_{j=0}^{n-1} \\zeta^{jm} = 0$ unless $n \\mid m$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n",
+       "min": 2,
+       "max": 12,
+       "value": 8,
+       "step": 1
+      },
+      {
+       "id": "m",
+       "label": "power m",
+       "min": 0,
+       "max": 12,
+       "value": 3,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "SX",
+       "(0<n ? cos(2*pi*m*0/n) : 0)+(1<n ? cos(2*pi*m*1/n) : 0)+(2<n ? cos(2*pi*m*2/n) : 0)+(3<n ? cos(2*pi*m*3/n) : 0)+(4<n ? cos(2*pi*m*4/n) : 0)+(5<n ? cos(2*pi*m*5/n) : 0)+(6<n ? cos(2*pi*m*6/n) : 0)+(7<n ? cos(2*pi*m*7/n) : 0)+(8<n ? cos(2*pi*m*8/n) : 0)+(9<n ? cos(2*pi*m*9/n) : 0)+(10<n ? cos(2*pi*m*10/n) : 0)+(11<n ? cos(2*pi*m*11/n) : 0)"
+      ],
+      [
+       "SY",
+       "(0<n ? sin(2*pi*m*0/n) : 0)+(1<n ? sin(2*pi*m*1/n) : 0)+(2<n ? sin(2*pi*m*2/n) : 0)+(3<n ? sin(2*pi*m*3/n) : 0)+(4<n ? sin(2*pi*m*4/n) : 0)+(5<n ? sin(2*pi*m*5/n) : 0)+(6<n ? sin(2*pi*m*6/n) : 0)+(7<n ? sin(2*pi*m*7/n) : 0)+(8<n ? sin(2*pi*m*8/n) : 0)+(9<n ? sin(2*pi*m*9/n) : 0)+(10<n ? sin(2*pi*m*10/n) : 0)+(11<n ? sin(2*pi*m*11/n) : 0)"
+      ],
+      [
+       "gx",
+       "SX/n"
+      ],
+      [
+       "gy",
+       "SY/n"
+      ]
+     ],
+     "scene": {
+      "xmin": -1.4,
+      "xmax": 1.4,
+      "ymin": -1.3,
+      "ymax": 1.3,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*0/n)",
+        "y1": "sin(2*pi*m*0/n)",
+        "x2": "cos(2*pi*m*1/n)",
+        "y2": "sin(2*pi*m*1/n)",
+        "color": 1,
+        "show": "0<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*1/n)",
+        "y1": "sin(2*pi*m*1/n)",
+        "x2": "cos(2*pi*m*2/n)",
+        "y2": "sin(2*pi*m*2/n)",
+        "color": 1,
+        "show": "1<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*2/n)",
+        "y1": "sin(2*pi*m*2/n)",
+        "x2": "cos(2*pi*m*3/n)",
+        "y2": "sin(2*pi*m*3/n)",
+        "color": 1,
+        "show": "2<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*3/n)",
+        "y1": "sin(2*pi*m*3/n)",
+        "x2": "cos(2*pi*m*4/n)",
+        "y2": "sin(2*pi*m*4/n)",
+        "color": 1,
+        "show": "3<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*4/n)",
+        "y1": "sin(2*pi*m*4/n)",
+        "x2": "cos(2*pi*m*5/n)",
+        "y2": "sin(2*pi*m*5/n)",
+        "color": 1,
+        "show": "4<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*5/n)",
+        "y1": "sin(2*pi*m*5/n)",
+        "x2": "cos(2*pi*m*6/n)",
+        "y2": "sin(2*pi*m*6/n)",
+        "color": 1,
+        "show": "5<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*6/n)",
+        "y1": "sin(2*pi*m*6/n)",
+        "x2": "cos(2*pi*m*7/n)",
+        "y2": "sin(2*pi*m*7/n)",
+        "color": 1,
+        "show": "6<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*7/n)",
+        "y1": "sin(2*pi*m*7/n)",
+        "x2": "cos(2*pi*m*8/n)",
+        "y2": "sin(2*pi*m*8/n)",
+        "color": 1,
+        "show": "7<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*8/n)",
+        "y1": "sin(2*pi*m*8/n)",
+        "x2": "cos(2*pi*m*9/n)",
+        "y2": "sin(2*pi*m*9/n)",
+        "color": 1,
+        "show": "8<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*9/n)",
+        "y1": "sin(2*pi*m*9/n)",
+        "x2": "cos(2*pi*m*10/n)",
+        "y2": "sin(2*pi*m*10/n)",
+        "color": 1,
+        "show": "9<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*10/n)",
+        "y1": "sin(2*pi*m*10/n)",
+        "x2": "cos(2*pi*m*11/n)",
+        "y2": "sin(2*pi*m*11/n)",
+        "color": 1,
+        "show": "10<n"
+       },
+       {
+        "shape": "line",
+        "x1": "cos(2*pi*m*11/n)",
+        "y1": "sin(2*pi*m*11/n)",
+        "x2": "cos(2*pi*m*12/n)",
+        "y2": "sin(2*pi*m*12/n)",
+        "color": 1,
+        "show": "11<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*0/n)",
+        "y": "sin(2*pi*0/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "0<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*1/n)",
+        "y": "sin(2*pi*1/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "1<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*2/n)",
+        "y": "sin(2*pi*2/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "2<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*3/n)",
+        "y": "sin(2*pi*3/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "3<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*4/n)",
+        "y": "sin(2*pi*4/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "4<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*5/n)",
+        "y": "sin(2*pi*5/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "5<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*6/n)",
+        "y": "sin(2*pi*6/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "6<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*7/n)",
+        "y": "sin(2*pi*7/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "7<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*8/n)",
+        "y": "sin(2*pi*8/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "8<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*9/n)",
+        "y": "sin(2*pi*9/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "9<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*10/n)",
+        "y": "sin(2*pi*10/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "10<n"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(2*pi*11/n)",
+        "y": "sin(2*pi*11/n)",
+        "r": "0.05",
+        "color": 0,
+        "show": "11<n"
+       },
+       {
+        "shape": "circle",
+        "x": "gx",
+        "y": "gy",
+        "r": "0.07",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "1.18",
+        "y": "0",
+        "text": "1"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "real part of the sum",
+       "expr": "abs(SX)<1e-9 ? 0 : SX",
+       "digits": 3
+      },
+      {
+       "label": "imaginary part of the sum",
+       "expr": "abs(SY)<1e-9 ? 0 : SY",
+       "digits": 3
+      },
+      {
+       "label": "does n divide m? (1 = yes)",
+       "expr": "mod(m,n)==0 ? 1 : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "A product over roots of unity",

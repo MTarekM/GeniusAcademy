@@ -128,6 +128,115 @@
    "body": "What is $\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots$ going on forever? Picture a chocolate bar: eat half, then half of what is left, then half again. You never eat more than the whole bar, and you get as close to all of it as you like. The sum is $1$.\n\nFrom the formula, $S_{n} = a_{1}\\frac{1 - r^{n}}{1 - r}$. When $|r| < 1$, the power $r^{n}$ shrinks towards $0$ as $n$ grows (for example $\\left(\\frac{1}{2}\\right)^{20}$ is less than one millionth). So the partial sums approach\n\n$$S_{\\infty} = \\frac{a_{1}}{1 - r}, \\qquad |r| < 1$$\n\nWe say the series converges. If $|r| \\ge 1$, the terms do not shrink and there is no finite sum: $1 + 2 + 4 + \\dots$ grows without limit and $1 - 1 + 1 - 1 + \\dots$ never settles.\n\nExamples: $12 + 4 + \\frac{4}{3} + \\dots$ has $r = \\frac{1}{3}$, sum $\\frac{12}{2/3} = 18$. With a negative ratio, $9 - 3 + 1 - \\dots$ has $r = -\\frac{1}{3}$, sum $\\frac{9}{4/3} = \\frac{27}{4}$.\n\nRepeating decimals are infinite geometric series. $0.777\\dots = \\frac{7}{10} + \\frac{7}{100} + \\dots$ with $a_{1} = \\frac{7}{10}$, $r = \\frac{1}{10}$, so the sum is $\\frac{7/10}{9/10} = \\frac{7}{9}$. In the same way $0.\\overline{45} = \\frac{45}{99} = \\frac{5}{11}$. And $0.999\\dots = \\frac{9}{9} = 1$ exactly, a famous surprise.\n\nCommon slip: using the infinite formula when $|r| \\ge 1$, which gives nonsense such as $1 + 2 + 4 + \\dots = -1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to add the terms $a + ar + ar^2 + \\dots$ one at a time. The graph shows the running total. When $-1 < r < 1$ the terms shrink and the total closes in on the dashed line $\\frac{a}{1-r}$. Try a negative $r$: the total hops above and below the limit but still settles. Reset after changing a slider.",
+     "params": [
+      {
+       "id": "a",
+       "label": "first term a",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "r",
+       "label": "ratio r",
+       "min": -0.9,
+       "max": 0.8,
+       "value": 0.5,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "lim",
+       "a/(1-r)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "S",
+        "init": "0"
+       },
+       {
+        "id": "t",
+        "init": "a"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "S": "S+t",
+       "t": "t*r"
+      }
+     },
+     "time": {
+      "max": 30,
+      "rate": 3,
+      "label": "term"
+     },
+     "plots": [
+      {
+       "title": "running total of a + ar + ar² + …",
+       "xmin": 0,
+       "xmax": 30,
+       "ymin": -1,
+       "ymax": 16,
+       "xlabel": "number of terms added",
+       "ylabel": "total",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "S",
+         "label": "total so far"
+        },
+        {
+         "kind": "function",
+         "y": "lim",
+         "dash": true,
+         "color": 2,
+         "label": "a ÷ (1 − r)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "terms added",
+       "expr": "n"
+      },
+      {
+       "label": "total so far",
+       "expr": "S",
+       "digits": 5
+      },
+      {
+       "label": "limit a ÷ (1 − r)",
+       "expr": "lim",
+       "digits": 5
+      },
+      {
+       "label": "still missing",
+       "expr": "lim-S",
+       "digits": 5
+      },
+      {
+       "label": "next term",
+       "expr": "t",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "A decimal with a delay",
      "prompt": "Write $0.1\\overline{36}$, that is $0.13636\\dots$, as a fraction.",

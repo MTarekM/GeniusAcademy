@@ -54,6 +54,845 @@
    "body": "Take $p = 7$ and $a = 3$. Multiply each of the non-zero remainders $1, 2, 3, 4, 5, 6$ by $3$ and reduce modulo $7$:\n\n$$3, 6, 9, 12, 15, 18 \\ \\equiv\\ 3, 6, 2, 5, 1, 4 \\pmod 7.$$\n\nWe get the same six remainders in a new order. That is the whole idea.\n\nThe general proof. Let $p \\nmid a$ and look at the numbers $a, 2a, 3a, \\dots, (p - 1)a$.\n1. None is $\\equiv 0$, because $p$ divides neither $a$ nor any $k < p$, and $p$ is prime.\n2. No two are congruent: if $ia \\equiv ja$, multiply by the inverse of $a$ to get $i \\equiv j$, so $i = j$.\nSo they are $p - 1$ different non-zero remainders, which means they are exactly $1, 2, \\dots, p - 1$ in some order. Multiply all of them together:\n\n$$a \\cdot 2a \\cdots (p - 1)a \\equiv 1 \\cdot 2 \\cdots (p - 1) \\pmod p,$$\n\nthat is $a^{p-1} (p - 1)! \\equiv (p - 1)! \\pmod p$. The number $(p - 1)!$ is not divisible by $p$, so we may cancel it, leaving $a^{p-1} \\equiv 1$.\n\nWhy we needed $p$ prime: twice. To know that $ka$ is never $0$, and to cancel $(p - 1)!$. For a composite modulus such as $9$, the list $1, \\dots, 8$ contains $3$ and $6$, which have no inverses, and the argument breaks. Euler's fix (section 6) is to keep only the remainders coprime to the modulus.\n\nA second proof by induction on $a$ uses the binomial theorem: $(a + 1)^{p} \\equiv a^{p} + 1 \\pmod p$, because every middle coefficient $\\binom{p}{k}$ with $0 < k < p$ is divisible by $p$. Starting from $1^{p} = 1$, this gives $a^{p} \\equiv a$ for all $a \\ge 1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each number $k$ from $1$ to $p-1$ (top row) is sent to the remainder of $ak$ when divided by $p$ (bottom row). Move $a$ and change the prime $p$: no two lines ever meet at the same bottom number, so multiplying by $a$ only reshuffles $1, 2, \\dots, p-1$. Multiplying both rows together gives $a^{p-1}(p-1)! \\equiv (p-1)!$, and so $a^{p-1} \\equiv 1 \\pmod p$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "multiplier a",
+       "min": 1,
+       "max": 16,
+       "value": 3,
+       "step": 1
+      }
+     ],
+     "choices": [
+      {
+       "id": "q",
+       "label": "prime p",
+       "options": [
+        "5",
+        "7",
+        "11",
+        "13",
+        "17"
+       ],
+       "value": 2
+      }
+     ],
+     "defs": [
+      [
+       "p",
+       "(q==0 ? 5 : (q==1 ? 7 : (q==2 ? 11 : (q==3 ? 13 : 17))))"
+      ],
+      [
+       "aa",
+       "min(a,p-1)"
+      ],
+      [
+       "E1",
+       "mod(aa,p)"
+      ],
+      [
+       "F1",
+       "1"
+      ],
+      [
+       "E2",
+       "mod(E1*aa,p)"
+      ],
+      [
+       "E3",
+       "mod(E2*aa,p)"
+      ],
+      [
+       "E4",
+       "mod(E3*aa,p)"
+      ],
+      [
+       "E5",
+       "mod(E4*aa,p)"
+      ],
+      [
+       "E6",
+       "mod(E5*aa,p)"
+      ],
+      [
+       "E7",
+       "mod(E6*aa,p)"
+      ],
+      [
+       "E8",
+       "mod(E7*aa,p)"
+      ],
+      [
+       "E9",
+       "mod(E8*aa,p)"
+      ],
+      [
+       "E10",
+       "mod(E9*aa,p)"
+      ],
+      [
+       "E11",
+       "mod(E10*aa,p)"
+      ],
+      [
+       "E12",
+       "mod(E11*aa,p)"
+      ],
+      [
+       "E13",
+       "mod(E12*aa,p)"
+      ],
+      [
+       "E14",
+       "mod(E13*aa,p)"
+      ],
+      [
+       "E15",
+       "mod(E14*aa,p)"
+      ],
+      [
+       "E16",
+       "mod(E15*aa,p)"
+      ],
+      [
+       "F2",
+       "mod(F1*2,p)"
+      ],
+      [
+       "F3",
+       "mod(F2*3,p)"
+      ],
+      [
+       "F4",
+       "mod(F3*4,p)"
+      ],
+      [
+       "F5",
+       "mod(F4*5,p)"
+      ],
+      [
+       "F6",
+       "mod(F5*6,p)"
+      ],
+      [
+       "F7",
+       "mod(F6*7,p)"
+      ],
+      [
+       "F8",
+       "mod(F7*8,p)"
+      ],
+      [
+       "F9",
+       "mod(F8*9,p)"
+      ],
+      [
+       "F10",
+       "mod(F9*10,p)"
+      ],
+      [
+       "F11",
+       "mod(F10*11,p)"
+      ],
+      [
+       "F12",
+       "mod(F11*12,p)"
+      ],
+      [
+       "F13",
+       "mod(F12*13,p)"
+      ],
+      [
+       "F14",
+       "mod(F13*14,p)"
+      ],
+      [
+       "F15",
+       "mod(F14*15,p)"
+      ],
+      [
+       "F16",
+       "mod(F15*16,p)"
+      ],
+      [
+       "Ep",
+       "(p-1==1 ? E1 : 0)+(p-1==2 ? E2 : 0)+(p-1==3 ? E3 : 0)+(p-1==4 ? E4 : 0)+(p-1==5 ? E5 : 0)+(p-1==6 ? E6 : 0)+(p-1==7 ? E7 : 0)+(p-1==8 ? E8 : 0)+(p-1==9 ? E9 : 0)+(p-1==10 ? E10 : 0)+(p-1==11 ? E11 : 0)+(p-1==12 ? E12 : 0)+(p-1==13 ? E13 : 0)+(p-1==14 ? E14 : 0)+(p-1==15 ? E15 : 0)+(p-1==16 ? E16 : 0)"
+      ],
+      [
+       "Fp",
+       "(p-1==1 ? F1 : 0)+(p-1==2 ? F2 : 0)+(p-1==3 ? F3 : 0)+(p-1==4 ? F4 : 0)+(p-1==5 ? F5 : 0)+(p-1==6 ? F6 : 0)+(p-1==7 ? F7 : 0)+(p-1==8 ? F8 : 0)+(p-1==9 ? F9 : 0)+(p-1==10 ? F10 : 0)+(p-1==11 ? F11 : 0)+(p-1==12 ? F12 : 0)+(p-1==13 ? F13 : 0)+(p-1==14 ? F14 : 0)+(p-1==15 ? F15 : 0)+(p-1==16 ? F16 : 0)"
+      ]
+     ],
+     "scene": {
+      "xmin": -2.5,
+      "xmax": 17,
+      "ymin": -0.7,
+      "ymax": 1.5,
+      "axes": false,
+      "equal": false,
+      "height": 200,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "1",
+        "x2": "mod(aa*1,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "1<p"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "1<p"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "1<p"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "1.25",
+        "text": "1",
+        "show": "1<p"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-0.42",
+        "text": "1",
+        "show": "1<p"
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "1",
+        "x2": "mod(aa*2,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "2<p"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "2<p"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "2<p"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "1.25",
+        "text": "2",
+        "show": "2<p"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-0.42",
+        "text": "2",
+        "show": "2<p"
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "1",
+        "x2": "mod(aa*3,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "3<p"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "3<p"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "3<p"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "1.25",
+        "text": "3",
+        "show": "3<p"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-0.42",
+        "text": "3",
+        "show": "3<p"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "1",
+        "x2": "mod(aa*4,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "4<p"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "4<p"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "4<p"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "1.25",
+        "text": "4",
+        "show": "4<p"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-0.42",
+        "text": "4",
+        "show": "4<p"
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "1",
+        "x2": "mod(aa*5,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "5<p"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "5<p"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "5<p"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "1.25",
+        "text": "5",
+        "show": "5<p"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-0.42",
+        "text": "5",
+        "show": "5<p"
+       },
+       {
+        "shape": "line",
+        "x1": "6",
+        "y1": "1",
+        "x2": "mod(aa*6,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "6<p"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "6<p"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "6<p"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "1.25",
+        "text": "6",
+        "show": "6<p"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-0.42",
+        "text": "6",
+        "show": "6<p"
+       },
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "1",
+        "x2": "mod(aa*7,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "7<p"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "7<p"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "7<p"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "1.25",
+        "text": "7",
+        "show": "7<p"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-0.42",
+        "text": "7",
+        "show": "7<p"
+       },
+       {
+        "shape": "line",
+        "x1": "8",
+        "y1": "1",
+        "x2": "mod(aa*8,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "8<p"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "8<p"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "8<p"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "1.25",
+        "text": "8",
+        "show": "8<p"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-0.42",
+        "text": "8",
+        "show": "8<p"
+       },
+       {
+        "shape": "line",
+        "x1": "9",
+        "y1": "1",
+        "x2": "mod(aa*9,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "9<p"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "9<p"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "9<p"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "1.25",
+        "text": "9",
+        "show": "9<p"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-0.42",
+        "text": "9",
+        "show": "9<p"
+       },
+       {
+        "shape": "line",
+        "x1": "10",
+        "y1": "1",
+        "x2": "mod(aa*10,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "10<p"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "10<p"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "10<p"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "1.25",
+        "text": "10",
+        "show": "10<p"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-0.42",
+        "text": "10",
+        "show": "10<p"
+       },
+       {
+        "shape": "line",
+        "x1": "11",
+        "y1": "1",
+        "x2": "mod(aa*11,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "11<p"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "11<p"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "11<p"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "1.25",
+        "text": "11",
+        "show": "11<p"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-0.42",
+        "text": "11",
+        "show": "11<p"
+       },
+       {
+        "shape": "line",
+        "x1": "12",
+        "y1": "1",
+        "x2": "mod(aa*12,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "12<p"
+       },
+       {
+        "shape": "circle",
+        "x": "12",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "12<p"
+       },
+       {
+        "shape": "circle",
+        "x": "12",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "12<p"
+       },
+       {
+        "shape": "text",
+        "x": "12",
+        "y": "1.25",
+        "text": "12",
+        "show": "12<p"
+       },
+       {
+        "shape": "text",
+        "x": "12",
+        "y": "-0.42",
+        "text": "12",
+        "show": "12<p"
+       },
+       {
+        "shape": "line",
+        "x1": "13",
+        "y1": "1",
+        "x2": "mod(aa*13,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "13<p"
+       },
+       {
+        "shape": "circle",
+        "x": "13",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "13<p"
+       },
+       {
+        "shape": "circle",
+        "x": "13",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "13<p"
+       },
+       {
+        "shape": "text",
+        "x": "13",
+        "y": "1.25",
+        "text": "13",
+        "show": "13<p"
+       },
+       {
+        "shape": "text",
+        "x": "13",
+        "y": "-0.42",
+        "text": "13",
+        "show": "13<p"
+       },
+       {
+        "shape": "line",
+        "x1": "14",
+        "y1": "1",
+        "x2": "mod(aa*14,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "14<p"
+       },
+       {
+        "shape": "circle",
+        "x": "14",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "14<p"
+       },
+       {
+        "shape": "circle",
+        "x": "14",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "14<p"
+       },
+       {
+        "shape": "text",
+        "x": "14",
+        "y": "1.25",
+        "text": "14",
+        "show": "14<p"
+       },
+       {
+        "shape": "text",
+        "x": "14",
+        "y": "-0.42",
+        "text": "14",
+        "show": "14<p"
+       },
+       {
+        "shape": "line",
+        "x1": "15",
+        "y1": "1",
+        "x2": "mod(aa*15,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "15<p"
+       },
+       {
+        "shape": "circle",
+        "x": "15",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "15<p"
+       },
+       {
+        "shape": "circle",
+        "x": "15",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "15<p"
+       },
+       {
+        "shape": "text",
+        "x": "15",
+        "y": "1.25",
+        "text": "15",
+        "show": "15<p"
+       },
+       {
+        "shape": "text",
+        "x": "15",
+        "y": "-0.42",
+        "text": "15",
+        "show": "15<p"
+       },
+       {
+        "shape": "line",
+        "x1": "16",
+        "y1": "1",
+        "x2": "mod(aa*16,p)",
+        "y2": "0",
+        "color": 1,
+        "show": "16<p"
+       },
+       {
+        "shape": "circle",
+        "x": "16",
+        "y": "1",
+        "r": "0.15",
+        "color": 0,
+        "show": "16<p"
+       },
+       {
+        "shape": "circle",
+        "x": "16",
+        "y": "0",
+        "r": "0.15",
+        "color": 3,
+        "show": "16<p"
+       },
+       {
+        "shape": "text",
+        "x": "16",
+        "y": "1.25",
+        "text": "16",
+        "show": "16<p"
+       },
+       {
+        "shape": "text",
+        "x": "16",
+        "y": "-0.42",
+        "text": "16",
+        "show": "16<p"
+       },
+       {
+        "shape": "text",
+        "x": "0.2",
+        "y": "1.25",
+        "text": "k",
+        "anchor": "end"
+       },
+       {
+        "shape": "text",
+        "x": "0.2",
+        "y": "-0.42",
+        "text": "a·k mod p",
+        "anchor": "end"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "a used",
+       "expr": "aa"
+      },
+      {
+       "label": "(p − 1)! mod p",
+       "expr": "Fp"
+      },
+      {
+       "label": "a^(p−1) mod p",
+       "expr": "Ep"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Watch the reshuffle for p = 5, a = 2",
      "prompt": "Multiply $1, 2, 3, 4$ by $2$ modulo $5$ and finish the proof.",

@@ -79,6 +79,99 @@
    "body": "A polynomial in $x$ and $y$ is symmetric if swapping $x$ and $y$ does not change it: $x^{2} + y^{2}$, $x^{3}y + xy^{3}$ and $(x - y)^{2}$ are symmetric; $x^{2} - y$ is not. The basic symmetric polynomials are\n\n$$s = x + y, \\qquad p = xy$$\n\nand a powerful theorem says every symmetric polynomial can be written as a polynomial in $s$ and $p$. You do not need the proof; you need the formulas:\n\n$$x^{2} + y^{2} = s^{2} - 2p, \\quad x^{3} + y^{3} = s^{3} - 3sp, \\quad (x - y)^{2} = s^{2} - 4p, \\quad \\frac{1}{x} + \\frac{1}{y} = \\frac{s}{p}$$\n\nWhy the first one: $(x + y)^{2} = x^{2} + 2xy + y^{2}$, so remove the $2xy$. The second: $(x + y)^{3} = x^{3} + y^{3} + 3xy(x + y)$.\n\nFor higher powers use a recursion. Let $p_{n} = x^{n} + y^{n}$. Multiply $x^{n-1} + y^{n-1}$ by $x + y$ to get $x^{n} + y^{n} + xy(x^{n-2} + y^{n-2})$, so\n\n$$p_{n} = s\\,p_{n-1} - p\\,p_{n-2}$$\n\nIllustration: $x + y = 5$, $xy = 3$. Then $p_{2} = 25 - 6 = 19$, $p_{3} = 125 - 45 = 80$, and $p_{4} = 5 \\times 80 - 3 \\times 19 = 343$. Check another way: $p_{4} = (x^{2} + y^{2})^{2} - 2(xy)^{2} = 361 - 18 = 343$.\n\nHow to remember it: \"square the sum, then remove what you did not want\". Common slip: writing $x^{2} + y^{2} = (x + y)^{2}$, forgetting the $-2xy$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "If $x + y = s$ and $xy = p$, then $x$ and $y$ are the roots of $t^2 - st + p = 0$. Move the dot $(s, p)$. Real $x$ and $y$ exist only on or below the curve $p = \\frac{s^2}{4}$, where $s^2 - 4p \\ge 0$. The readouts also build $x^2 + y^2 = s^2 - 2p$ and $x^3 + y^3 = s^3 - 3sp$ from $s$ and $p$ alone.",
+     "params": [
+      {
+       "id": "s",
+       "label": "s = x + y",
+       "min": -5,
+       "max": 5,
+       "value": 3,
+       "step": 0.1
+      },
+      {
+       "id": "p",
+       "label": "p = xy",
+       "min": -6,
+       "max": 6,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "s^2-4*p"
+      ],
+      [
+       "ok",
+       "D>=0 ? 1 : 0"
+      ],
+      [
+       "sq",
+       "sqrt(max(D,0))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "which (s, p) come from real x and y?",
+       "xmin": -5,
+       "xmax": 5,
+       "ymin": -6,
+       "ymax": 6,
+       "xlabel": "s",
+       "ylabel": "p",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2/4",
+         "label": "p = s²/4"
+        },
+        {
+         "kind": "marker",
+         "x": "s",
+         "y": "p",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "s² − 4p",
+       "expr": "D",
+       "digits": 2
+      },
+      {
+       "label": "real x and y? (1 = yes)",
+       "expr": "ok"
+      },
+      {
+       "label": "x (if real)",
+       "expr": "ok ? (s+sq)/2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "y (if real)",
+       "expr": "ok ? (s-sq)/2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "x² + y² = s² − 2p",
+       "expr": "s^2-2*p",
+       "digits": 2
+      },
+      {
+       "label": "x³ + y³ = s³ − 3sp",
+       "expr": "s^3-3*s*p",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "If $x + y = 4$ and $xy = 1$, find $x^{3} + y^{3}$.",
      "answer": "52",

@@ -88,6 +88,157 @@
    "body": "The dot product of $\\mathbf{u} = (x_{1}, y_{1})$ and $\\mathbf{v} = (x_{2}, y_{2})$ is a number, not a vector:\n\n$$\\mathbf{u} \\cdot \\mathbf{v} = x_{1}x_{2} + y_{1}y_{2}$$\n\nIts meaning is geometric. If $\\theta$ is the angle between the two arrows,\n\n$$\\mathbf{u} \\cdot \\mathbf{v} = |\\mathbf{u}|\\,|\\mathbf{v}|\\cos\\theta$$\n\nWhy? Apply the law of cosines to the triangle with sides $\\mathbf{u}$, $\\mathbf{v}$ and $\\mathbf{u} - \\mathbf{v}$: $|\\mathbf{u} - \\mathbf{v}|^{2} = |\\mathbf{u}|^{2} + |\\mathbf{v}|^{2} - 2|\\mathbf{u}||\\mathbf{v}|\\cos\\theta$. Expanding the left side in components gives $|\\mathbf{u}|^{2} + |\\mathbf{v}|^{2} - 2(x_{1}x_{2} + y_{1}y_{2})$. Compare the two.\n\nConsequences. The sign of the dot product tells you the type of angle: positive means acute, zero means a right angle, negative means obtuse. So\n\n$$\\mathbf{u} \\perp \\mathbf{v} \\iff \\mathbf{u} \\cdot \\mathbf{v} = 0$$\n\nAlso $\\mathbf{v} \\cdot \\mathbf{v} = |\\mathbf{v}|^{2}$, which turns lengths into algebra.\n\nIllustration: $(3, 4) \\cdot (4, -3) = 12 - 12 = 0$, so these are perpendicular. Another: $\\mathbf{u} = (1, 2)$, $\\mathbf{v} = (3, 1)$. Then $\\mathbf{u} \\cdot \\mathbf{v} = 5$, $|\\mathbf{u}| = \\sqrt{5}$, $|\\mathbf{v}| = \\sqrt{10}$, so $\\cos\\theta = \\frac{5}{\\sqrt{50}} = \\frac{1}{\\sqrt{2}}$ and $\\theta = 45^{\\circ}$.\n\nA handy trick: $(a, b)$ is always perpendicular to $(-b, a)$ and to $(b, -a)$. That is a quarter turn, just like multiplying by $i$.\n\nCommon slip: multiplying $x_{1}y_{1}$ and $x_{2}y_{2}$. Pair the $x$'s with each other and the $y$'s with each other.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Drag the components of $\\mathbf a$ and $\\mathbf b$. The readouts compare $a_1b_1 + a_2b_2$ with $|\\mathbf a||\\mathbf b|\\cos\\theta$: they always agree. The green arrow is the shadow (projection) of $\\mathbf b$ on the line of $\\mathbf a$. Make the angle $90°$ and the dot product becomes 0; past $90°$ it turns negative.",
+     "params": [
+      {
+       "id": "a1",
+       "label": "a₁",
+       "min": -4,
+       "max": 4,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "a2",
+       "label": "a₂",
+       "min": -4,
+       "max": 4,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "b1",
+       "label": "b₁",
+       "min": -4,
+       "max": 4,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "b2",
+       "label": "b₂",
+       "min": -4,
+       "max": 4,
+       "value": 3,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "la",
+       "hypot(a1,a2)"
+      ],
+      [
+       "lb",
+       "hypot(b1,b2)"
+      ],
+      [
+       "dot",
+       "a1*b1+a2*b2"
+      ],
+      [
+       "ct",
+       "(la>0 && lb>0) ? clamp(dot/(la*lb),-1,1) : 1"
+      ],
+      [
+       "ang",
+       "deg(acos(ct))"
+      ],
+      [
+       "f",
+       "la>0 ? dot/(la*la) : 0"
+      ],
+      [
+       "qx",
+       "f*a1"
+      ],
+      [
+       "qy",
+       "f*a2"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 5,
+      "ymin": -5,
+      "ymax": 5,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "a1",
+        "dy": "a2",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "b1",
+        "dy": "b2",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "b1",
+        "y1": "b2",
+        "x2": "qx",
+        "y2": "qy",
+        "color": 5
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "qx",
+        "dy": "qy",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "a1*1.1+0.25",
+        "y": "a2*1.1+0.25",
+        "text": "a"
+       },
+       {
+        "shape": "text",
+        "x": "b1*1.1+0.25",
+        "y": "b2*1.1+0.25",
+        "text": "b"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "a₁b₁ + a₂b₂",
+       "expr": "dot",
+       "digits": 2
+      },
+      {
+       "label": "|a|·|b|·cos θ",
+       "expr": "la*lb*ct",
+       "digits": 2
+      },
+      {
+       "label": "angle θ",
+       "expr": "ang",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "length of projection (signed)",
+       "expr": "la>0 ? dot/la : 0",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Compute $(2, 5) \\cdot (-3, 4)$.",
      "answer": "14",

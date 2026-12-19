@@ -113,6 +113,124 @@
    "body": "The modulus (or absolute value) of $z = a + bi$ is its distance from the origin:\n\n$$|z| = \\sqrt{a^{2} + b^{2}}, \\qquad |z|^{2} = z\\bar{z}$$\n\nIllustration: $|3 - 4i| = 5$.\n\nTwo facts make the modulus powerful:\n1. it multiplies: $|zw| = |z| \\, |w|$. Illustration: $(1 + 2i)(2 - i) = 4 + 3i$, and $\\sqrt{5} \\times \\sqrt{5} = 5 = |4 + 3i|$;\n2. $|z - w|$ is the distance between the points $z$ and $w$. Illustration: the distance from $1 + 2i$ to $4 - 2i$ is $|-3 + 4i| = 5$.\n\nThe second fact turns geometric descriptions into equations, called loci:\n1. $|z - c| = r$ is the circle with centre $c$ and radius $r$;\n2. $|z - p| = |z - q|$ is the set of points equally far from $p$ and $q$: the perpendicular bisector of the segment $pq$.\n\nIllustration: $|z - 2i| = |z - 4|$. With $z = x + yi$, square both sides: $x^{2} + (y - 2)^{2} = (x - 4)^{2} + y^{2}$, which simplifies to $y = 2x - 3$. Check: the midpoint of $(0, 2)$ and $(4, 0)$ is $(2, 1)$, and $1 = 2 \\times 2 - 3$.\n\nThe triangle inequality reads $|z + w| \\le |z| + |w|$: a side of a triangle is at most the sum of the other two. It answers \"largest and smallest distance\" questions. If $|z| = 1$, the distance from $z$ to $3 + 4i$ lies between $5 - 1 = 4$ and $5 + 1 = 6$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$|z - a|$ is the distance from $z$ to the point $a$. Fix $a$ with the sliders and move $z$ around the circle of radius $k$ by its angle: the distance readout never changes, so $|z-a| = k$ is exactly this circle.",
+     "params": [
+      {
+       "id": "ax",
+       "label": "Re a",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "ay",
+       "label": "Im a",
+       "min": -2,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.1
+      },
+      {
+       "id": "k",
+       "label": "k",
+       "min": 0.2,
+       "max": 2.5,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "t",
+       "label": "where z is",
+       "min": 0,
+       "max": 360,
+       "value": 60,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "zx",
+       "ax+k*cos(rad(t))"
+      ],
+      [
+       "zy",
+       "ay+k*sin(rad(t))"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 4.5,
+      "ymin": -4.5,
+      "ymax": 4.5,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "ax+k*cos(2*pi*s)",
+        "y": "ay+k*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "zx",
+        "y2": "zy",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "ax",
+        "y": "ay",
+        "r": "0.07",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "zx",
+        "y": "zy",
+        "r": "0.07",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "ax+0.2",
+        "y": "ay-0.3",
+        "text": "a"
+       },
+       {
+        "shape": "text",
+        "x": "zx+0.2",
+        "y": "zy+0.2",
+        "text": "z"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "Re z",
+       "expr": "zx",
+       "digits": 2
+      },
+      {
+       "label": "Im z",
+       "expr": "zy",
+       "digits": 2
+      },
+      {
+       "label": "|z − a|",
+       "expr": "hypot(zx-ax,zy-ay)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the distance between $-1 + i$ and $5 + 9i$.",
      "answer": "10",
@@ -152,6 +270,164 @@
    "heading": "7. Polar form: multiplication as rotation and scaling",
    "body": "Combine the complex plane with polar coordinates. A nonzero $z$ at distance $r = |z|$ and angle $\\theta$ from the positive real axis is\n\n$$z = r(\\cos\\theta + i\\sin\\theta)$$\n\nThe angle $\\theta$ is called an argument of $z$, written $\\arg z$. Illustration: $1 + i\\sqrt{3}$ has $r = 2$ and $\\theta = \\frac{\\pi}{3}$, so $1 + i\\sqrt{3} = 2(\\cos\\frac{\\pi}{3} + i\\sin\\frac{\\pi}{3})$. And $-2 + 2i = 2\\sqrt{2}(\\cos\\frac{3\\pi}{4} + i\\sin\\frac{3\\pi}{4})$.\n\nNow multiply two numbers in this form. Expanding and using the addition formulas from trigonometry:\n\n$$(\\cos\\alpha + i\\sin\\alpha)(\\cos\\beta + i\\sin\\beta) = \\cos(\\alpha + \\beta) + i\\sin(\\alpha + \\beta)$$\n\nbecause the real part is $\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$ and the imaginary part is $\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$. So:\n\nTo multiply complex numbers, multiply the moduli and add the arguments.\n\nThis is the geometric meaning of multiplication: multiplying by $w$ stretches by $|w|$ and rotates by $\\arg w$. It explains section 4, since $i$ has modulus $1$ and argument $\\frac{\\pi}{2}$.\n\nIllustration: $(1 + i)^{2}$. Here $1 + i$ has modulus $\\sqrt{2}$ and argument $\\frac{\\pi}{4}$, so the square has modulus $2$ and argument $\\frac{\\pi}{2}$: it is $2i$. Direct check: $1 + 2i + i^{2} = 2i$. Then $(1 + i)^{10} = (2i)^{5} = 32i^{5} = 32i$.\n\nThe next two units develop this into the exponential form $re^{i\\theta}$, the main contest tool.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Set the length $r$ and angle $\\theta$ of $z$ and of $w$. The product $zw$ (orange) has length $|z|\\cdot|w|$ and angle $\\arg z + \\arg w$: multiplying by $w$ stretches $z$ by $|w|$ and turns it by $\\arg w$. Check it with the readouts.",
+     "params": [
+      {
+       "id": "r1",
+       "label": "|z|",
+       "min": 0.2,
+       "max": 2,
+       "value": 1.2,
+       "step": 0.05
+      },
+      {
+       "id": "t1",
+       "label": "arg z",
+       "min": 0,
+       "max": 360,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "r2",
+       "label": "|w|",
+       "min": 0.2,
+       "max": 2,
+       "value": 1.5,
+       "step": 0.05
+      },
+      {
+       "id": "t2",
+       "label": "arg w",
+       "min": 0,
+       "max": 360,
+       "value": 50,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "zx",
+       "r1*cos(rad(t1))"
+      ],
+      [
+       "zy",
+       "r1*sin(rad(t1))"
+      ],
+      [
+       "wx",
+       "r2*cos(rad(t2))"
+      ],
+      [
+       "wy",
+       "r2*sin(rad(t2))"
+      ],
+      [
+       "px",
+       "zx*wx-zy*wy"
+      ],
+      [
+       "py",
+       "zx*wy+zy*wx"
+      ],
+      [
+       "pr",
+       "hypot(px,py)"
+      ],
+      [
+       "pa",
+       "mod(deg(atan2(py,px)),360)"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.2,
+      "xmax": 4.2,
+      "ymin": -4.2,
+      "ymax": 4.2,
+      "axes": true,
+      "height": 340,
+      "items": [
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "zx",
+        "dy": "zy",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "wx",
+        "dy": "wy",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "px",
+        "dy": "py",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "zx*1.12+0.1",
+        "y": "zy*1.12+0.1",
+        "text": "z"
+       },
+       {
+        "shape": "text",
+        "x": "wx*1.12+0.1",
+        "y": "wy*1.12+0.1",
+        "text": "w"
+       },
+       {
+        "shape": "text",
+        "x": "px*1.08+0.15",
+        "y": "py*1.08+0.15",
+        "text": "zw"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "|z|·|w|",
+       "expr": "r1*r2",
+       "digits": 3
+      },
+      {
+       "label": "|zw|",
+       "expr": "pr",
+       "digits": 3
+      },
+      {
+       "label": "arg z + arg w (mod 360)",
+       "expr": "mod(t1+t2,360)",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "arg zw",
+       "expr": "pa",
+       "unit": "°",
+       "digits": 1
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "mcq",
      "q": "$z$ has modulus $2$ and argument $\\frac{\\pi}{6}$; $w$ has modulus $3$ and argument $\\frac{\\pi}{3}$. What is $zw$?",

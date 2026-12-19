@@ -54,6 +54,158 @@
    "body": "Here is the main statement. Let $p$ be an odd prime and let $a, b$ be integers with $p \\mid a - b$ but $p \\nmid a$ and $p \\nmid b$. Then for every positive integer $n$,\n\n$$v_{p}(a^{n} - b^{n}) = v_{p}(a - b) + v_{p}(n)$$\n\nIllustration: $v_{3}(7^{9} - 4^{9})$. Here $7 - 4 = 3$, so $v_{3}(7 - 4) = 1$, and $v_{3}(9) = 2$. Answer $1 + 2 = 3$. A computer confirms: $7^{9} - 4^{9}$ is divisible by $27$ but not by $81$.\n\nWhy it works, in two pieces.\n\nPiece 1: if $p \\nmid n$, the exponent does not grow. Write $a^{n} - b^{n} = (a - b)S$ with $S = a^{n - 1} + a^{n - 2}b + \\dots + b^{n - 1}$. Since $a \\equiv b \\pmod{p}$, every one of the $n$ terms of $S$ is congruent to $a^{n - 1}$, so $S \\equiv na^{n - 1} \\pmod{p}$, which is not $0$ because $p \\nmid n$ and $p \\nmid a$. So $v_{p}(S) = 0$.\n\nPiece 2: if $n = p$, the exponent grows by exactly one. This is the delicate case, shown step by step in the reveal below. It uses that $p$ is odd.\n\nThen any $n$ is $p^{k}m$ with $p \\nmid m$: raising to the power $p$ adds one, $k$ times, and raising to the power $m$ adds nothing. Total: $v_{p}(a - b) + k$.\n\nThe conditions matter. If $p \\nmid a - b$, the lemma says nothing; first find a power that brings the base to $1$ modulo $p$. For example $3^{4} = 81 \\equiv 1 \\pmod{5}$, so $v_{5}(3^{20} - 1) = v_{5}(81^{5} - 1) = v_{5}(80) + v_{5}(5) = 2$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Lifting the exponent, checked live. Here $a=b+pm$, so $p$ divides $a-b$. Press Play: for $n=1,2,3,\\dots$ the blue line is the true power of $p$ in $a^n-b^n$, and the dashed line is the LTE prediction $v_p(a-b)+v_p(n)$. They match step for step, jumping exactly when $p$ divides $n$. Now choose $b$ divisible by $p$: the condition $p \\nmid a$ fails and the two lines part. (Values are capped at 5.)",
+     "params": [
+      {
+       "id": "q",
+       "label": "prime p: 0 → 3, 1 → 5, 2 → 7",
+       "min": 0,
+       "max": 2,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 1,
+       "max": 10,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "m",
+       "label": "m, where a = b + p·m",
+       "min": 1,
+       "max": 5,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "p",
+       "q==0 ? 3 : (q==1 ? 5 : 7)"
+      ],
+      [
+       "a",
+       "b+p*m"
+      ],
+      [
+       "P5",
+       "p^5"
+      ],
+      [
+       "dd",
+       "mod(A-B,P5)"
+      ],
+      [
+       "meas",
+       "n==0 ? 0 : (dd==0 ? 5 : ((mod(dd,p^1)==0)+(mod(dd,p^2)==0)+(mod(dd,p^3)==0)+(mod(dd,p^4)==0)))"
+      ],
+      [
+       "vab",
+       "((mod(a-b,p^1)==0)+(mod(a-b,p^2)==0)+(mod(a-b,p^3)==0)+(mod(a-b,p^4)==0))"
+      ],
+      [
+       "vn",
+       "((mod(n,p^1)==0)+(mod(n,p^2)==0)+(mod(n,p^3)==0)+(mod(n,p^4)==0))"
+      ],
+      [
+       "pred",
+       "n==0 ? 0 : min(vab+vn,5)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "A",
+        "init": "1"
+       },
+       {
+        "id": "B",
+        "init": "1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "A": "mod(A*a,P5)",
+       "B": "mod(B*b,P5)"
+      }
+     },
+     "time": {
+      "max": 40,
+      "rate": 4,
+      "label": "n"
+     },
+     "plots": [
+      {
+       "title": "power of p dividing aⁿ − bⁿ",
+       "xmin": 0,
+       "xmax": 40,
+       "ymin": 0,
+       "ymax": 5.5,
+       "xlabel": "n",
+       "ylabel": "exponent",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "meas",
+         "label": "true value"
+        },
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "pred",
+         "dash": true,
+         "color": 1,
+         "label": "LTE prediction"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "p",
+       "expr": "p",
+       "digits": 0
+      },
+      {
+       "label": "a",
+       "expr": "a",
+       "digits": 0
+      },
+      {
+       "label": "n",
+       "expr": "n",
+       "digits": 0
+      },
+      {
+       "label": "true exponent",
+       "expr": "meas",
+       "digits": 0
+      },
+      {
+       "label": "v_p(a − b) + v_p(n)",
+       "expr": "pred",
+       "digits": 0
+      },
+      {
+       "label": "p divides b? (1 = yes, LTE fails)",
+       "expr": "mod(b,p)==0 ? 1 : 0",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Why raising to the power p adds exactly one",
      "prompt": "Let $p$ be odd, $a = b + tp^{k}$ with $k \\ge 1$ and $p \\nmid b$. Show $v_{p}(a^{p} - b^{p}) = k + 1$ when $p \\nmid t$.",

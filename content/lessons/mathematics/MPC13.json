@@ -46,6 +46,197 @@
    "body": "Every rigid move and every scaling of the plane has a short complex formula.\n\nTranslation by the arrow $c$: $z \\mapsto z + c$. Adding $2 - i$ moves every point $2$ right and $1$ down.\n\nScaling by a positive real $k$ about the origin: $z \\mapsto kz$. Lengths from $0$ are multiplied by $k$.\n\nRotation by angle $\\theta$ about the origin: $z \\mapsto \\operatorname{cis}\\theta \\cdot z$. Lengths are kept (because $|\\operatorname{cis}\\theta| = 1$) and angles are increased by $\\theta$. A quarter turn anticlockwise is multiplication by $i$, a half turn is multiplication by $-1$, and a quarter turn clockwise is multiplication by $-i$.\n\nRotation about another centre $p$ uses a three-step trick: slide $p$ to the origin, turn, slide back.\n\n$$z \\mapsto p + \\operatorname{cis}\\theta\\,(z - p)$$\n\nIllustration: turn $z = 5 + 2i$ by $90^{\\circ}$ anticlockwise about $p = 1 + i$. Then $z - p = 4 + i$, turning gives $i(4 + i) = -1 + 4i$, and sliding back gives $p + (-1 + 4i) = 5i$. A half turn about $p$ is $z \\mapsto 2p - z$, the point reflection through $p$.\n\nReflection in the real axis is $z \\mapsto \\overline{z}$. Unlike the others it reverses orientation, which is why it needs the conjugate rather than a multiplication.\n\nCommon slip: rotating about the origin when the problem says \"about $P$\". Always subtract the centre first.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The map $z \\mapsto p + k\\,\\mathrm{cis}\\,\\theta\\,(z - p)$ turns the blue triangle by $\\theta$ about the centre $p$ and scales it by $k$ (orange image). Move $p$, $\\theta$ and $k$. Keep $k = 1$ for a pure rotation and watch the grey segments: $p$ to $z$ and $p$ to $z'$ always meet at angle $\\theta$.",
+     "params": [
+      {
+       "id": "t",
+       "label": "θ",
+       "min": -180,
+       "max": 180,
+       "value": 90,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "k",
+       "label": "scale k",
+       "min": 0.3,
+       "max": 2,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "px",
+       "label": "Re p",
+       "min": -3,
+       "max": 5,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "py",
+       "label": "Im p",
+       "min": -3,
+       "max": 4,
+       "value": 1,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "c",
+       "cos(rad(t))"
+      ],
+      [
+       "sn",
+       "sin(rad(t))"
+      ],
+      [
+       "u0",
+       "px+k*(c*(3-px)-sn*(1-py))"
+      ],
+      [
+       "v0",
+       "py+k*(sn*(3-px)+c*(1-py))"
+      ],
+      [
+       "u1",
+       "px+k*(c*(5-px)-sn*(1-py))"
+      ],
+      [
+       "v1",
+       "py+k*(sn*(5-px)+c*(1-py))"
+      ],
+      [
+       "u2",
+       "px+k*(c*(4-px)-sn*(3-py))"
+      ],
+      [
+       "v2",
+       "py+k*(sn*(4-px)+c*(3-py))"
+      ]
+     ],
+     "scene": {
+      "xmin": -8,
+      "xmax": 9,
+      "ymin": -7,
+      "ymax": 8,
+      "axes": true,
+      "height": 340,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "1",
+        "x2": "5",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "1",
+        "x2": "4",
+        "y2": "3",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "3",
+        "x2": "3",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "u0",
+        "y1": "v0",
+        "x2": "u1",
+        "y2": "v1",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "u1",
+        "y1": "v1",
+        "x2": "u2",
+        "y2": "v2",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "u2",
+        "y1": "v2",
+        "x2": "u0",
+        "y2": "v0",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "py",
+        "x2": "3",
+        "y2": "1",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "py",
+        "x2": "u0",
+        "y2": "v0",
+        "color": 5
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.12",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "px-0.3",
+        "y": "py-0.4",
+        "text": "p"
+       },
+       {
+        "shape": "text",
+        "x": "2.7",
+        "y": "0.6",
+        "text": "z"
+       },
+       {
+        "shape": "text",
+        "x": "u0-0.3",
+        "y": "v0-0.35",
+        "text": "z′"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "z′ real part",
+       "expr": "u0",
+       "digits": 2
+      },
+      {
+       "label": "z′ imaginary part",
+       "expr": "v0",
+       "digits": 2
+      },
+      {
+       "label": "|z′ − p| ÷ |z − p|",
+       "expr": "hypot(u0-px,v0-py)/max(hypot(3-px,1-py),1e-9)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Rotate $3 + 4i$ by $180^{\\circ}$ about the point $1 + i$. Type the result as $x+yi$.",
      "answer": "-1-2i",

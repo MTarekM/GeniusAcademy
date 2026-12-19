@@ -33,6 +33,144 @@
    "body": "For real numbers $a_{1}, \\dots, a_{n}$ and $b_{1}, \\dots, b_{n}$:\n\n$$(a_{1}^{2} + a_{2}^{2} + \\dots + a_{n}^{2})(b_{1}^{2} + b_{2}^{2} + \\dots + b_{n}^{2}) \\ge (a_{1}b_{1} + a_{2}b_{2} + \\dots + a_{n}b_{n})^{2}.$$\n\nEquality holds exactly when the two lists are proportional: there is a number $t$ with $a_{i} = t b_{i}$ for every $i$ (or all $b_{i}$ are zero).\n\nProof by a quadratic. For any real $x$, the sum $(a_{1}x - b_{1})^{2} + \\dots + (a_{n}x - b_{n})^{2}$ is never negative. Expanded, it is $Ax^{2} - 2Cx + B$, where $A = \\sum a_{i}^{2}$, $B = \\sum b_{i}^{2}$, $C = \\sum a_{i}b_{i}$. A quadratic that is never negative cannot have two real roots, so its discriminant is at most zero: $4C^{2} - 4AB \\le 0$, that is $AB \\ge C^{2}$. Equality means the quadratic has a double root $x = t$, and then every bracket $a_{i}t - b_{i}$ is zero: the lists are proportional.\n\nFor two terms there is an even cleaner proof, Lagrange's identity: $(a^{2} + b^{2})(c^{2} + d^{2}) - (ac + bd)^{2} = (ad - bc)^{2} \\ge 0$.\n\nIllustration: $(1, 2, 3)$ and $(4, 5, 6)$. Left side: $(1 + 4 + 9)(16 + 25 + 36) = 14 \\cdot 77 = 1{,}078$. Right side: $(4 + 10 + 18)^{2} = 32^{2} = 1{,}024$. Indeed $1{,}078 \\ge 1{,}024$; not equal, because the lists are not proportional.\n\nHow to remember it: \"sum of squares times sum of squares beats the square of the dot product\". Common slip: forgetting the squares on the right, writing $\\ge a_{1}b_{1} + \\dots$ instead of $\\ge (a_{1}b_{1} + \\dots)^{2}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Cauchy-Schwarz for two terms. The blue arrow is $(a_1,a_2)$ and the orange arrow is $(b_1,b_2)$. Move the sliders and compare the readouts: $(a_1^2+a_2^2)(b_1^2+b_2^2)$ is never smaller than $(a_1b_1+a_2b_2)^2$. They become equal exactly when the arrows line up (proportional lists). The graph is the proof's quadratic $Ax^2-2Cx+B$: it never dips below 0, and it just touches 0 in the equality case.",
+     "params": [
+      {
+       "id": "a1",
+       "label": "a₁",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "a2",
+       "label": "a₂",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "b1",
+       "label": "b₁",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "b2",
+       "label": "b₂",
+       "min": -3,
+       "max": 3,
+       "value": 2.5,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "A",
+       "a1^2+a2^2"
+      ],
+      [
+       "B",
+       "b1^2+b2^2"
+      ],
+      [
+       "C",
+       "a1*b1+a2*b2"
+      ]
+     ],
+     "scene": {
+      "xmin": -3.4,
+      "xmax": 3.4,
+      "ymin": -3.4,
+      "ymax": 3.4,
+      "axes": true,
+      "height": 280,
+      "items": [
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "a1",
+        "dy": "a2",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "b1",
+        "dy": "b2",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "a1*1.1+0.15",
+        "y": "a2*1.1+0.15",
+        "text": "a"
+       },
+       {
+        "shape": "text",
+        "x": "b1*1.1+0.15",
+        "y": "b2*1.1+0.15",
+        "text": "b"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "the quadratic A x² − 2C x + B",
+       "xmin": -4,
+       "xmax": 4,
+       "ymin": -2,
+       "ymax": 20,
+       "xlabel": "x",
+       "ylabel": "value",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "A*x^2-2*C*x+B",
+         "label": "sum of (aᵢx − bᵢ)²"
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "dash": true,
+         "color": 4
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "(a₁² + a₂²)(b₁² + b₂²)",
+       "expr": "A*B",
+       "digits": 3
+      },
+      {
+       "label": "(a₁b₁ + a₂b₂)²",
+       "expr": "C^2",
+       "digits": 3
+      },
+      {
+       "label": "difference = (a₁b₂ − a₂b₁)²",
+       "expr": "A*B-C^2",
+       "digits": 3
+      },
+      {
+       "label": "lowest point of the quadratic",
+       "expr": "A>1e-9 ? B-C^2/A : B",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Compute $(1^{2} + 1^{2})(2^{2} + 3^{2}) - (1 \\cdot 2 + 1 \\cdot 3)^{2}$.",
      "answer": "1",

@@ -54,6 +54,640 @@
    "body": "To find $a^{n} \\pmod{m}$ for large $n$, list the powers until a residue repeats. Because there are only $m$ residues, a repeat must come, and from then on the list cycles.\n\nExample: $3^{100} \\pmod{7}$. Powers of $3$: $3^{1} \\equiv 3$, $3^{2} = 9 \\equiv 2$, $3^{3} \\equiv 2 \\times 3 = 6$, $3^{4} \\equiv 6 \\times 3 = 18 \\equiv 4$, $3^{5} \\equiv 12 \\equiv 5$, $3^{6} \\equiv 15 \\equiv 1$. Since $3^{6} \\equiv 1$, the pattern repeats every $6$ steps. Now $100 = 6 \\times 16 + 4$, so\n\n$$3^{100} = (3^{6})^{16} \\cdot 3^{4} \\equiv 1^{16} \\cdot 4 = 4 \\pmod{7}.$$\n\nThe key move is to find a power that is $\\equiv 1$ (or $\\equiv -1$), then split the exponent by division with remainder.\n\nLast digits: last digits of $2^{n}$ cycle $2, 4, 8, 6$ with length $4$. Since $2{,}026 = 4 \\times 506 + 2$, the last digit of $2^{2026}$ is the second in the cycle, $4$. (Careful: $2^{n}$ is never $\\equiv 1 \\pmod{10}$, since it is even; the cycle starts at $n = 1$, so use $2^{4k + r}$ with $r$ from $1$ to $4$.)\n\nLast two digits: work modulo $100$. $7^{2} = 49$, $7^{4} = 49^{2} = 2{,}401 \\equiv 1 \\pmod{100}$. So $7^{2026} = (7^{4})^{506} \\cdot 7^{2} \\equiv 49$: the last two digits are $49$.\n\nRepeated squaring helps when no short cycle shows up: compute $a^{2}, a^{4}, a^{8}, \\dots$ by squaring and reducing each time, then multiply the ones you need. For $2^{50} \\pmod{13}$: $2^{2} = 4$, $2^{4} = 16 \\equiv 3$, $2^{8} \\equiv 9$, $2^{16} \\equiv 81 \\equiv 3$, $2^{32} \\equiv 9$. Then $2^{50} = 2^{32} 2^{16} 2^{2} \\equiv 9 \\times 3 \\times 4 = 108 \\equiv 4$.\n\nIn the unit on Fermat and Euler you will learn when the cycle length can be predicted without listing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The remainders of $a, a^2, a^3, \\dots$ when divided by $m$, drawn on a clock with $m$ hours. Each arrow multiplies by $a$ once more (blue dot: $a$ itself, orange ring: $a^k$). Move $k$ forward and watch the arrows fall into a loop that repeats forever. Once you know the cycle length, a huge power like $a^{2025}$ is found by reducing the exponent.",
+     "params": [
+      {
+       "id": "a",
+       "label": "base a",
+       "min": 1,
+       "max": 19,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "m",
+       "label": "modulus m",
+       "min": 2,
+       "max": 20,
+       "value": 7,
+       "step": 1
+      },
+      {
+       "id": "K",
+       "label": "powers shown k",
+       "min": 1,
+       "max": 20,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "P1",
+       "mod(a,m)"
+      ],
+      [
+       "P2",
+       "mod(P1*a,m)"
+      ],
+      [
+       "P3",
+       "mod(P2*a,m)"
+      ],
+      [
+       "P4",
+       "mod(P3*a,m)"
+      ],
+      [
+       "P5",
+       "mod(P4*a,m)"
+      ],
+      [
+       "P6",
+       "mod(P5*a,m)"
+      ],
+      [
+       "P7",
+       "mod(P6*a,m)"
+      ],
+      [
+       "P8",
+       "mod(P7*a,m)"
+      ],
+      [
+       "P9",
+       "mod(P8*a,m)"
+      ],
+      [
+       "P10",
+       "mod(P9*a,m)"
+      ],
+      [
+       "P11",
+       "mod(P10*a,m)"
+      ],
+      [
+       "P12",
+       "mod(P11*a,m)"
+      ],
+      [
+       "P13",
+       "mod(P12*a,m)"
+      ],
+      [
+       "P14",
+       "mod(P13*a,m)"
+      ],
+      [
+       "P15",
+       "mod(P14*a,m)"
+      ],
+      [
+       "P16",
+       "mod(P15*a,m)"
+      ],
+      [
+       "P17",
+       "mod(P16*a,m)"
+      ],
+      [
+       "P18",
+       "mod(P17*a,m)"
+      ],
+      [
+       "P19",
+       "mod(P18*a,m)"
+      ],
+      [
+       "P20",
+       "mod(P19*a,m)"
+      ],
+      [
+       "PK",
+       "(K==1 ? P1 : 0)+(K==2 ? P2 : 0)+(K==3 ? P3 : 0)+(K==4 ? P4 : 0)+(K==5 ? P5 : 0)+(K==6 ? P6 : 0)+(K==7 ? P7 : 0)+(K==8 ? P8 : 0)+(K==9 ? P9 : 0)+(K==10 ? P10 : 0)+(K==11 ? P11 : 0)+(K==12 ? P12 : 0)+(K==13 ? P13 : 0)+(K==14 ? P14 : 0)+(K==15 ? P15 : 0)+(K==16 ? P16 : 0)+(K==17 ? P17 : 0)+(K==18 ? P18 : 0)+(K==19 ? P19 : 0)+(K==20 ? P20 : 0)"
+      ],
+      [
+       "per",
+       "min((P19==P20 ? 1 : 99),(P18==P20 ? 2 : 99),(P17==P20 ? 3 : 99),(P16==P20 ? 4 : 99),(P15==P20 ? 5 : 99),(P14==P20 ? 6 : 99),(P13==P20 ? 7 : 99),(P12==P20 ? 8 : 99),(P11==P20 ? 9 : 99),(P10==P20 ? 10 : 99),(P9==P20 ? 11 : 99),(P8==P20 ? 12 : 99),(P7==P20 ? 13 : 99),(P6==P20 ? 14 : 99),(P5==P20 ? 15 : 99),(P4==P20 ? 16 : 99),(P3==P20 ? 17 : 99),(P2==P20 ? 18 : 99),(P1==P20 ? 19 : 99))"
+      ]
+     ],
+     "scene": {
+      "xmin": -1.35,
+      "xmax": 1.35,
+      "ymin": -1.35,
+      "ymax": 1.35,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*0/m))",
+        "y": "sin(rad(90-360*0/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "0<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*0/m))",
+        "y": "1.17*sin(rad(90-360*0/m))-0.05",
+        "text": "0",
+        "show": "0<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*1/m))",
+        "y": "sin(rad(90-360*1/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "1<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*1/m))",
+        "y": "1.17*sin(rad(90-360*1/m))-0.05",
+        "text": "1",
+        "show": "1<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*2/m))",
+        "y": "sin(rad(90-360*2/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "2<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*2/m))",
+        "y": "1.17*sin(rad(90-360*2/m))-0.05",
+        "text": "2",
+        "show": "2<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*3/m))",
+        "y": "sin(rad(90-360*3/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "3<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*3/m))",
+        "y": "1.17*sin(rad(90-360*3/m))-0.05",
+        "text": "3",
+        "show": "3<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*4/m))",
+        "y": "sin(rad(90-360*4/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "4<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*4/m))",
+        "y": "1.17*sin(rad(90-360*4/m))-0.05",
+        "text": "4",
+        "show": "4<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*5/m))",
+        "y": "sin(rad(90-360*5/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "5<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*5/m))",
+        "y": "1.17*sin(rad(90-360*5/m))-0.05",
+        "text": "5",
+        "show": "5<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*6/m))",
+        "y": "sin(rad(90-360*6/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "6<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*6/m))",
+        "y": "1.17*sin(rad(90-360*6/m))-0.05",
+        "text": "6",
+        "show": "6<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*7/m))",
+        "y": "sin(rad(90-360*7/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "7<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*7/m))",
+        "y": "1.17*sin(rad(90-360*7/m))-0.05",
+        "text": "7",
+        "show": "7<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*8/m))",
+        "y": "sin(rad(90-360*8/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "8<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*8/m))",
+        "y": "1.17*sin(rad(90-360*8/m))-0.05",
+        "text": "8",
+        "show": "8<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*9/m))",
+        "y": "sin(rad(90-360*9/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "9<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*9/m))",
+        "y": "1.17*sin(rad(90-360*9/m))-0.05",
+        "text": "9",
+        "show": "9<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*10/m))",
+        "y": "sin(rad(90-360*10/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "10<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*10/m))",
+        "y": "1.17*sin(rad(90-360*10/m))-0.05",
+        "text": "10",
+        "show": "10<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*11/m))",
+        "y": "sin(rad(90-360*11/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "11<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*11/m))",
+        "y": "1.17*sin(rad(90-360*11/m))-0.05",
+        "text": "11",
+        "show": "11<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*12/m))",
+        "y": "sin(rad(90-360*12/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "12<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*12/m))",
+        "y": "1.17*sin(rad(90-360*12/m))-0.05",
+        "text": "12",
+        "show": "12<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*13/m))",
+        "y": "sin(rad(90-360*13/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "13<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*13/m))",
+        "y": "1.17*sin(rad(90-360*13/m))-0.05",
+        "text": "13",
+        "show": "13<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*14/m))",
+        "y": "sin(rad(90-360*14/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "14<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*14/m))",
+        "y": "1.17*sin(rad(90-360*14/m))-0.05",
+        "text": "14",
+        "show": "14<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*15/m))",
+        "y": "sin(rad(90-360*15/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "15<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*15/m))",
+        "y": "1.17*sin(rad(90-360*15/m))-0.05",
+        "text": "15",
+        "show": "15<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*16/m))",
+        "y": "sin(rad(90-360*16/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "16<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*16/m))",
+        "y": "1.17*sin(rad(90-360*16/m))-0.05",
+        "text": "16",
+        "show": "16<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*17/m))",
+        "y": "sin(rad(90-360*17/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "17<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*17/m))",
+        "y": "1.17*sin(rad(90-360*17/m))-0.05",
+        "text": "17",
+        "show": "17<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*18/m))",
+        "y": "sin(rad(90-360*18/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "18<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*18/m))",
+        "y": "1.17*sin(rad(90-360*18/m))-0.05",
+        "text": "18",
+        "show": "18<m"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*19/m))",
+        "y": "sin(rad(90-360*19/m))",
+        "r": "0.035",
+        "color": 5,
+        "show": "19<m"
+       },
+       {
+        "shape": "text",
+        "x": "1.17*cos(rad(90-360*19/m))",
+        "y": "1.17*sin(rad(90-360*19/m))-0.05",
+        "text": "19",
+        "show": "19<m"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P1)/m))",
+        "y": "sin(rad(90-360*(P1)/m))",
+        "dx": "cos(rad(90-360*(P2)/m))-cos(rad(90-360*(P1)/m))",
+        "dy": "sin(rad(90-360*(P2)/m))-sin(rad(90-360*(P1)/m))",
+        "color": 1,
+        "show": "1<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P2)/m))",
+        "y": "sin(rad(90-360*(P2)/m))",
+        "dx": "cos(rad(90-360*(P3)/m))-cos(rad(90-360*(P2)/m))",
+        "dy": "sin(rad(90-360*(P3)/m))-sin(rad(90-360*(P2)/m))",
+        "color": 1,
+        "show": "2<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P3)/m))",
+        "y": "sin(rad(90-360*(P3)/m))",
+        "dx": "cos(rad(90-360*(P4)/m))-cos(rad(90-360*(P3)/m))",
+        "dy": "sin(rad(90-360*(P4)/m))-sin(rad(90-360*(P3)/m))",
+        "color": 1,
+        "show": "3<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P4)/m))",
+        "y": "sin(rad(90-360*(P4)/m))",
+        "dx": "cos(rad(90-360*(P5)/m))-cos(rad(90-360*(P4)/m))",
+        "dy": "sin(rad(90-360*(P5)/m))-sin(rad(90-360*(P4)/m))",
+        "color": 1,
+        "show": "4<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P5)/m))",
+        "y": "sin(rad(90-360*(P5)/m))",
+        "dx": "cos(rad(90-360*(P6)/m))-cos(rad(90-360*(P5)/m))",
+        "dy": "sin(rad(90-360*(P6)/m))-sin(rad(90-360*(P5)/m))",
+        "color": 1,
+        "show": "5<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P6)/m))",
+        "y": "sin(rad(90-360*(P6)/m))",
+        "dx": "cos(rad(90-360*(P7)/m))-cos(rad(90-360*(P6)/m))",
+        "dy": "sin(rad(90-360*(P7)/m))-sin(rad(90-360*(P6)/m))",
+        "color": 1,
+        "show": "6<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P7)/m))",
+        "y": "sin(rad(90-360*(P7)/m))",
+        "dx": "cos(rad(90-360*(P8)/m))-cos(rad(90-360*(P7)/m))",
+        "dy": "sin(rad(90-360*(P8)/m))-sin(rad(90-360*(P7)/m))",
+        "color": 1,
+        "show": "7<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P8)/m))",
+        "y": "sin(rad(90-360*(P8)/m))",
+        "dx": "cos(rad(90-360*(P9)/m))-cos(rad(90-360*(P8)/m))",
+        "dy": "sin(rad(90-360*(P9)/m))-sin(rad(90-360*(P8)/m))",
+        "color": 1,
+        "show": "8<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P9)/m))",
+        "y": "sin(rad(90-360*(P9)/m))",
+        "dx": "cos(rad(90-360*(P10)/m))-cos(rad(90-360*(P9)/m))",
+        "dy": "sin(rad(90-360*(P10)/m))-sin(rad(90-360*(P9)/m))",
+        "color": 1,
+        "show": "9<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P10)/m))",
+        "y": "sin(rad(90-360*(P10)/m))",
+        "dx": "cos(rad(90-360*(P11)/m))-cos(rad(90-360*(P10)/m))",
+        "dy": "sin(rad(90-360*(P11)/m))-sin(rad(90-360*(P10)/m))",
+        "color": 1,
+        "show": "10<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P11)/m))",
+        "y": "sin(rad(90-360*(P11)/m))",
+        "dx": "cos(rad(90-360*(P12)/m))-cos(rad(90-360*(P11)/m))",
+        "dy": "sin(rad(90-360*(P12)/m))-sin(rad(90-360*(P11)/m))",
+        "color": 1,
+        "show": "11<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P12)/m))",
+        "y": "sin(rad(90-360*(P12)/m))",
+        "dx": "cos(rad(90-360*(P13)/m))-cos(rad(90-360*(P12)/m))",
+        "dy": "sin(rad(90-360*(P13)/m))-sin(rad(90-360*(P12)/m))",
+        "color": 1,
+        "show": "12<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P13)/m))",
+        "y": "sin(rad(90-360*(P13)/m))",
+        "dx": "cos(rad(90-360*(P14)/m))-cos(rad(90-360*(P13)/m))",
+        "dy": "sin(rad(90-360*(P14)/m))-sin(rad(90-360*(P13)/m))",
+        "color": 1,
+        "show": "13<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P14)/m))",
+        "y": "sin(rad(90-360*(P14)/m))",
+        "dx": "cos(rad(90-360*(P15)/m))-cos(rad(90-360*(P14)/m))",
+        "dy": "sin(rad(90-360*(P15)/m))-sin(rad(90-360*(P14)/m))",
+        "color": 1,
+        "show": "14<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P15)/m))",
+        "y": "sin(rad(90-360*(P15)/m))",
+        "dx": "cos(rad(90-360*(P16)/m))-cos(rad(90-360*(P15)/m))",
+        "dy": "sin(rad(90-360*(P16)/m))-sin(rad(90-360*(P15)/m))",
+        "color": 1,
+        "show": "15<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P16)/m))",
+        "y": "sin(rad(90-360*(P16)/m))",
+        "dx": "cos(rad(90-360*(P17)/m))-cos(rad(90-360*(P16)/m))",
+        "dy": "sin(rad(90-360*(P17)/m))-sin(rad(90-360*(P16)/m))",
+        "color": 1,
+        "show": "16<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P17)/m))",
+        "y": "sin(rad(90-360*(P17)/m))",
+        "dx": "cos(rad(90-360*(P18)/m))-cos(rad(90-360*(P17)/m))",
+        "dy": "sin(rad(90-360*(P18)/m))-sin(rad(90-360*(P17)/m))",
+        "color": 1,
+        "show": "17<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P18)/m))",
+        "y": "sin(rad(90-360*(P18)/m))",
+        "dx": "cos(rad(90-360*(P19)/m))-cos(rad(90-360*(P18)/m))",
+        "dy": "sin(rad(90-360*(P19)/m))-sin(rad(90-360*(P18)/m))",
+        "color": 1,
+        "show": "18<K"
+       },
+       {
+        "shape": "arrow",
+        "x": "cos(rad(90-360*(P19)/m))",
+        "y": "sin(rad(90-360*(P19)/m))",
+        "dx": "cos(rad(90-360*(P20)/m))-cos(rad(90-360*(P19)/m))",
+        "dy": "sin(rad(90-360*(P20)/m))-sin(rad(90-360*(P19)/m))",
+        "color": 1,
+        "show": "19<K"
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*(P1)/m))",
+        "y": "sin(rad(90-360*(P1)/m))",
+        "r": "0.07",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "cos(rad(90-360*(PK)/m))",
+        "y": "sin(rad(90-360*(PK)/m))",
+        "r": "0.09",
+        "color": 2,
+        "fill": false
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "a^k mod m",
+       "expr": "PK"
+      },
+      {
+       "label": "cycle length",
+       "expr": "per"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "A last-digit cycle",
      "prompt": "Find the last digit of $3^{2026}$.",

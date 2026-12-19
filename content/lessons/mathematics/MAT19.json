@@ -92,6 +92,154 @@
    "body": "Vieta jumping is descent on a quadratic equation. If $(x, y)$ is a solution of an equation that is quadratic in $x$, then the other root $x'$ of that quadratic also gives a solution $(x', y)$. Vieta's formulas compute $x'$ without solving.\n\nProblem: find all positive integers $k$ for which $x^{2} + y^{2} + 1 = kxy$ has a solution in positive integers.\n\nStep 1: if $x = y$, then $2x^{2} + 1 = kx^{2}$, so $x^{2}(k - 2) = 1$, giving $x = 1$ and $k = 3$.\n\nStep 2: among all solutions for a fixed $k$, choose one with $x + y$ smallest, and assume $x > y$. As a quadratic in $x$: $x^{2} - (ky)x + (y^{2} + 1) = 0$. The other root is\n\n$$x' = ky - x = \\frac{y^{2} + 1}{x}.$$\n\nThe first form shows $x'$ is an integer; the second shows it is positive. Also $x \\ge y + 1$ gives $x' \\le \\frac{y^{2} + 1}{y + 1} \\le y$. So $(y, x')$ is a positive solution with $x' + y < x + y$, contradicting minimality.\n\nSo the minimal solution has $x = y$, and Step 1 gives $k = 3$. For $k = 3$, $(1, 1)$ works, and jumping upward produces $(2, 1), (5, 2), (13, 5), (34, 13), (89, 34), \\dots$: pairs of Fibonacci numbers with odd index.\n\nThe pattern of Vieta jumping:\n1. Fix the parameter and take a minimal solution.\n2. View the equation as a quadratic in the larger variable.\n3. Use $x' = (\\text{sum of roots}) - x$ for integrality and $x' = \\frac{\\text{product}}{x}$ for size and sign.\n4. Show the new solution is smaller, unless you are at a base case.\n5. Solve the base case.\n\nIMO 1988 Problem 6 is the famous example of this technique; look it up by name once you have done the exercises.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The curve is $x^2+y^2+1=3xy$; the dots are its whole-number points. Choose a starting solution and press Play. Each Vieta jump keeps $y$ and moves along a horizontal line to the other root $x'=3y-x$ (the other branch), then swaps the coordinates (a reflection in the dashed line $y=x$). The solutions shrink step by step and must stop at the base case $(1,1)$.",
+     "params": [
+      {
+       "id": "m",
+       "label": "starting solution (bigger = further out)",
+       "min": 1,
+       "max": 4,
+       "value": 4,
+       "step": 1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "x",
+        "init": "(m==1 ? 2 : (m==2 ? 5 : (m==3 ? 13 : 34)))"
+       },
+       {
+        "id": "y",
+        "init": "(m==1 ? 1 : (m==2 ? 2 : (m==3 ? 5 : 13)))"
+       },
+       {
+        "id": "ph",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "x": "ph==0 ? (x>y ? 3*y-x : x) : y",
+       "y": "ph==0 ? y : x",
+       "ph": "ph==0 ? (x>y ? 1 : 0) : 0"
+      }
+     },
+     "time": {
+      "max": 12,
+      "rate": 1.5,
+      "label": "move"
+     },
+     "plots": [
+      {
+       "title": "x² + y² + 1 = 3xy",
+       "xmin": 0,
+       "xmax": 36,
+       "ymin": 0,
+       "ymax": 36,
+       "xlabel": "x",
+       "ylabel": "y",
+       "equal": true,
+       "height": 340,
+       "samples": 600,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "((x>=0.9 ? (3*x-sqrt(max(5*x*x-4,0)))/2 : 0/0)>36 || (x>=0.9 ? (3*x-sqrt(max(5*x*x-4,0)))/2 : 0/0)<0 ? 0/0 : (x>=0.9 ? (3*x-sqrt(max(5*x*x-4,0)))/2 : 0/0))",
+         "label": "curve",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "((x>=0.9 ? (3*x+sqrt(max(5*x*x-4,0)))/2 : 0/0)>36 || (x>=0.9 ? (3*x+sqrt(max(5*x*x-4,0)))/2 : 0/0)<0 ? 0/0 : (x>=0.9 ? (3*x+sqrt(max(5*x*x-4,0)))/2 : 0/0))",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "x",
+         "dash": true,
+         "color": 4
+        },
+        {
+         "kind": "points",
+         "data": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           5,
+           2
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           13,
+           5
+          ],
+          [
+           5,
+           13
+          ],
+          [
+           34,
+           13
+          ],
+          [
+           13,
+           34
+          ]
+         ],
+         "color": 4
+        },
+        {
+         "kind": "trace",
+         "x": "x",
+         "y": "y",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "x",
+         "y": "y",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x",
+       "expr": "x"
+      },
+      {
+       "label": "y",
+       "expr": "y"
+      },
+      {
+       "label": "x² + y² + 1",
+       "expr": "x*x+y*y+1"
+      },
+      {
+       "label": "3xy",
+       "expr": "3*x*y"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Jump down from $(34, 13)$",
      "prompt": "For $x^{2} + y^{2} + 1 = 3xy$, jump down from the solution $(34, 13)$ to the base.",

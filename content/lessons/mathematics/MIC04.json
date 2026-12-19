@@ -115,6 +115,270 @@
    "body": "On a street grid you walk from the corner $(0, 0)$ to $(4, 3)$, moving only right (R) or up (U) one block at a time. How many shortest paths are there?\n\nEvery shortest path uses exactly $4$ R steps and $3$ U steps, $7$ steps in all, in some order. For example RRUURUR. Conversely, every word with $4$ R's and $3$ U's is a path. So we count words: out of the $7$ step positions, choose which $3$ are U. That is\n\n$$\\binom{7}{3} = 35.$$\n\nIn general, from $(0, 0)$ to $(m, n)$ there are $\\binom{m + n}{n}$ shortest paths. Choosing the R positions instead gives $\\binom{m + n}{m}$, the same number by symmetry.\n\nThrough a point. Paths from $(0, 0)$ to $(4, 3)$ passing through $(2, 1)$: first get to $(2, 1)$ in $\\binom{3}{1} = 3$ ways, then from $(2, 1)$ to $(4, 3)$, which is $2$ right and $2$ up, in $\\binom{4}{2} = 6$ ways. Multiply: $18$.\n\nAvoiding a point: total minus those through it, $35 - 18 = 17$.\n\nA second view: label each corner with the number of ways to reach it. Each corner's number is the sum of the numbers just below and just to the left, since the last step came from one of them. Filling in the grid reproduces Pascal's triangle and is a handy check for small grids, or for grids with blocked streets where the formula does not apply.\n\nCommon slip: using $\\binom{7}{4}$ when you meant $\\binom{7}{3}$ is fine (they are equal), but using $\\binom{12}{3}$ or $7!$ is not. Count the steps, not the corners.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A path from the bottom-left corner to the top-right corner takes $m$ steps right and $n$ steps up, in some order. Press Play to walk one random path (every path is equally likely). Press Reset and Play again: you get a different path, but always $m$ rights and $n$ ups. Choosing which of the $m + n$ steps are the rights gives $\\binom{m+n}{m}$ paths.",
+     "params": [
+      {
+       "id": "m",
+       "label": "steps right m",
+       "min": 1,
+       "max": 8,
+       "value": 5,
+       "step": 1
+      },
+      {
+       "id": "n",
+       "label": "steps up n",
+       "min": 1,
+       "max": 6,
+       "value": 3,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "u",
+       "rand()"
+      ],
+      [
+       "rgt",
+       "px<m && (py>=n || u<(m-px)/max((m-px)+(n-py),1))"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "px",
+        "init": "0"
+       },
+       {
+        "id": "py",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "px": "rgt ? px+1 : px",
+       "py": "rgt ? py : (py<n ? py+1 : py)"
+      },
+      "stop": "px>=m && py>=n"
+     },
+     "time": {
+      "max": 20,
+      "rate": 3,
+      "label": "step"
+     },
+     "scene": {
+      "xmin": -1,
+      "xmax": 9,
+      "ymin": -0.9,
+      "ymax": 6.8,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0",
+        "y2": "n",
+        "color": 5,
+        "show": "0<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "0",
+        "x2": "1",
+        "y2": "n",
+        "color": 5,
+        "show": "1<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "0",
+        "x2": "2",
+        "y2": "n",
+        "color": 5,
+        "show": "2<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "0",
+        "x2": "3",
+        "y2": "n",
+        "color": 5,
+        "show": "3<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "0",
+        "x2": "4",
+        "y2": "n",
+        "color": 5,
+        "show": "4<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "0",
+        "x2": "5",
+        "y2": "n",
+        "color": 5,
+        "show": "5<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "6",
+        "y1": "0",
+        "x2": "6",
+        "y2": "n",
+        "color": 5,
+        "show": "6<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "7",
+        "y1": "0",
+        "x2": "7",
+        "y2": "n",
+        "color": 5,
+        "show": "7<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "8",
+        "y1": "0",
+        "x2": "8",
+        "y2": "n",
+        "color": 5,
+        "show": "8<=m"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "m",
+        "y2": "0",
+        "color": 5,
+        "show": "0<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "1",
+        "x2": "m",
+        "y2": "1",
+        "color": 5,
+        "show": "1<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2",
+        "x2": "m",
+        "y2": "2",
+        "color": 5,
+        "show": "2<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "3",
+        "x2": "m",
+        "y2": "3",
+        "color": 5,
+        "show": "3<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "4",
+        "x2": "m",
+        "y2": "4",
+        "color": 5,
+        "show": "4<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "5",
+        "x2": "m",
+        "y2": "5",
+        "color": 5,
+        "show": "5<=n"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "6",
+        "x2": "m",
+        "y2": "6",
+        "color": 5,
+        "show": "6<=n"
+       },
+       {
+        "shape": "trail",
+        "x": "px",
+        "y": "py",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.15",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "m",
+        "y": "n",
+        "r": "0.15",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.18",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "-0.4",
+        "y": "-0.45",
+        "text": "start"
+       },
+       {
+        "shape": "text",
+        "x": "m+0.3",
+        "y": "n+0.4",
+        "text": "end"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "number of paths C(m + n, m)",
+       "expr": "choose(m+n,m)"
+      },
+      {
+       "label": "rights taken so far",
+       "expr": "px"
+      },
+      {
+       "label": "ups taken so far",
+       "expr": "py"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Avoid a corner",
      "prompt": "How many shortest paths from $(0, 0)$ to $(4, 3)$ avoid the corner $(2, 1)$?",

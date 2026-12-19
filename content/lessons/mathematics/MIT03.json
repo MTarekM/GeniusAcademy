@@ -33,6 +33,124 @@
    "body": "A function $f$ is convex on an interval if every chord lies on or above the graph. In symbols: for any $x, y$ in the interval and any $t$ between $0$ and $1$,\n\n$$f(tx + (1 - t)y) \\le t f(x) + (1 - t) f(y).$$\n\nThe left side is the height of the graph at a point between $x$ and $y$; the right side is the height of the chord above that same point. It is concave if the inequality is reversed (chords below the graph), which is the same as $-f$ being convex.\n\nThe quick test: if $f''(x) \\ge 0$ for every $x$ in the interval, then $f$ is convex there; if $f''(x) \\le 0$, concave. The reason is that $f'' \\ge 0$ means the slope keeps increasing, so the graph keeps bending upwards.\n\nA bank of functions worth knowing:\nConvex: $x^{2}$ and $x^{4}$ everywhere; $x^{p}$ for $p \\ge 1$ on $x \\ge 0$; $e^{x}$ everywhere; $\\frac{1}{x}$ on $x > 0$ (since $f'' = \\frac{2}{x^{3}} > 0$).\nConcave: $\\sqrt{x}$ and $\\ln x$ on $x > 0$; $\\sin x$ on $[0, \\pi]$ (since $f'' = -\\sin x \\le 0$ there).\n\nSmall illustration with $f(x) = x^{2}$, $x = 1$, $y = 3$, $t = \\frac{1}{2}$: the graph at the midpoint is $f(2) = 4$; the chord there is $\\frac{1 + 9}{2} = 5$. Indeed $4 \\le 5$.\n\nWatch the interval. $x^{3}$ is convex for $x \\ge 0$ ($f'' = 6x$) but concave for $x \\le 0$, so on all real numbers it is neither. $\\frac{1}{1 + x^{2}}$ is concave near $0$ and convex for large $x$; we will meet it again in section 5, because that mixed shape is exactly what the tangent-line trick handles.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick two points on the graph of $f(x)=x^p$ and slide $t$. The orange dot on the chord is $t f(x)+(1-t) f(y)$, the green dot on the curve is $f(tx+(1-t)y)$. For $p \\ge 1$ the chord stays above the curve (convex); drag $p$ below 1 and the chord drops below it (concave).",
+     "params": [
+      {
+       "id": "p",
+       "label": "exponent p in f(x) = xᵖ",
+       "min": 0.3,
+       "max": 3,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "u",
+       "label": "first point x",
+       "min": 0,
+       "max": 4,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "v",
+       "label": "second point y",
+       "min": 0,
+       "max": 4,
+       "value": 3.5,
+       "step": 0.05
+      },
+      {
+       "id": "t",
+       "label": "weight t",
+       "min": 0,
+       "max": 1,
+       "value": 0.4,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "m",
+       "t*u+(1-t)*v"
+      ],
+      [
+       "fu",
+       "u^p"
+      ],
+      [
+       "fv",
+       "v^p"
+      ],
+      [
+       "ch",
+       "t*fu+(1-t)*fv"
+      ],
+      [
+       "cu",
+       "m^p"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "chord versus curve for f(x) = xᵖ",
+       "xmin": 0,
+       "xmax": 4,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "x",
+       "ylabel": "f(x)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^p",
+         "label": "f"
+        },
+        {
+         "kind": "param",
+         "x": "u+(v-u)*s",
+         "y": "fu+(fv-fu)*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 4,
+         "label": "chord"
+        },
+        {
+         "kind": "marker",
+         "x": "m",
+         "y": "ch",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "m",
+         "y": "cu",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "chord height t·f(x) + (1−t)·f(y)",
+       "expr": "ch",
+       "digits": 3
+      },
+      {
+       "label": "curve height f(tx + (1−t)y)",
+       "expr": "cu",
+       "digits": 3
+      },
+      {
+       "label": "chord minus curve",
+       "expr": "ch-cu",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "For $f(x) = \\frac{1}{x}$ on $x > 0$, compute $f''(1)$.",
      "answer": "2",
@@ -94,6 +212,118 @@
    "heading": "5. The tangent-line trick",
    "body": "What if $f$ is not convex on the whole range? Take positive $a, b, c$ with $a + b + c = 3$ and $f(x) = \\frac{1}{1 + x^{2}}$. Its second derivative is $\\frac{6x^{2} - 2}{(1 + x^{2})^{3}}$, negative for $x < \\frac{1}{\\sqrt{3}}$. Jensen does not apply directly.\n\nThe tangent-line trick replaces the whole curve by one straight line. We expect equality at $a = b = c = 1$, so take the tangent line to $f$ at $x = 1$: $f(1) = \\frac{1}{2}$ and $f'(1) = -\\frac{1}{2}$, so the tangent is $y = \\frac{1}{2} - \\frac{1}{2}(x - 1) = 1 - \\frac{x}{2}$. Now we only need $f$ to lie above this one line on the allowed range:\n\n$$\\frac{1}{1 + x^{2}} - \\left(1 - \\frac{x}{2}\\right) = \\frac{x(x - 1)^{2}}{2(1 + x^{2})} \\ge 0 \\quad \\text{for } x \\ge 0.$$\n\nAdd the three inequalities $f(a) \\ge 1 - \\frac{a}{2}$ and so on: the sum is at least $3 - \\frac{a + b + c}{2} = \\frac{3}{2}$. Done.\n\nWhy it works: a straight line turns $f(a) + f(b) + f(c)$ into something depending only on $a + b + c$, which is fixed. Jensen needs the whole graph above all its tangents; the trick needs only one tangent.\n\nThe recipe. 1. Guess the equality point $m$ (usually the mean). 2. Compute the tangent $y = f(m) + f'(m)(x - m)$. 3. Prove $f(x) \\ge$ tangent (or $\\le$) on the allowed range: subtract, clear denominators, and factor. The factor $(x - m)^{2}$ always appears, because the line touches the curve at $m$; the rest of the factor tells you the range where the trick works. 4. Add up.\n\nCommon slip: the leftover factor can change sign. In the next check, $\\frac{1}{x^{2} + 2}$ minus its tangent at $1$ has factor $(x - 1)^{2}(2x - 1)$, so the trick only works when every variable is at least $\\frac{1}{2}$.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The tangent-line trick for $f(x)=\\frac{1}{1+x^2}$ with $a+b+c=3$. The curve is not convex, yet for $x \\ge 0$ it stays above the dashed tangent line $y=1-\\frac{x}{2}$ at $x=1$. Choose $a$ and $b$ ($c=3-a-b$ is set for you): each dot sits above the line, so the sum is always at least $\\frac{3}{2}$, with equality only at $a=b=c=1$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0.05,
+       "max": 2.9,
+       "value": 0.4,
+       "step": 0.05
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.05,
+       "max": 2.9,
+       "value": 1.8,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "c",
+       "3-a-b"
+      ],
+      [
+       "ok",
+       "c>0 ? 1 : 0"
+      ],
+      [
+       "fa",
+       "1/(1+a^2)"
+      ],
+      [
+       "fb",
+       "1/(1+b^2)"
+      ],
+      [
+       "fc",
+       "1/(1+c^2)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "f(x) = 1/(1+x²) and its tangent at x = 1",
+       "xmin": 0,
+       "xmax": 3,
+       "ymin": -0.6,
+       "ymax": 1.1,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "1/(1+x^2)",
+         "label": "f"
+        },
+        {
+         "kind": "function",
+         "y": "1-x/2",
+         "dash": true,
+         "color": 4,
+         "label": "tangent"
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "fa",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "b",
+         "y": "fb",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "c",
+         "y": "fc",
+         "color": 3,
+         "show": "ok"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "c = 3 − a − b",
+       "expr": "c",
+       "digits": 2
+      },
+      {
+       "label": "f(a) + f(b) + f(c)",
+       "expr": "ok ? fa+fb+fc : 0",
+       "digits": 4
+      },
+      {
+       "label": "bound 3/2",
+       "expr": "1.5",
+       "digits": 2
+      },
+      {
+       "label": "c is positive (1 = yes)",
+       "expr": "ok",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "Find the tangent line and the factor",

@@ -28,6 +28,161 @@
    "body": "The distance from a point to a line always means the shortest distance. Picture dropping a stone from the point straight onto the line: the shortest path meets the line at a right angle. Any slanted path is the hypotenuse of a right triangle, so it is longer.\n\nFor a point $(x_{0}, y_{0})$ and a line $ax + by + c = 0$ there is a ready-made formula:\n\n$$d = \\frac{|ax_{0} + by_{0} + c|}{\\sqrt{a^{2} + b^{2}}}$$\n\nRead it in words: put the point into the left side of the line's equation, take the absolute value, and divide by the length $\\sqrt{a^{2} + b^{2}}$.\n\nIllustration: the distance from the origin to $3x + 4y - 10 = 0$ is $\\frac{|0 + 0 - 10|}{\\sqrt{9 + 16}} = \\frac{10}{5} = 2$.\n\nNotice two things. If the point is on the line, the top is $0$, so the distance is $0$, as it should be. And if you multiply the whole equation by $2$, both the top and the bottom double, so the answer does not change. That is a good sign the formula measures something about the line itself, not about how you wrote it.\n\nCommon slip: forgetting to put the line in the form with $0$ on one side. For $y = 2x + 1$ you must use $2x - y + 1 = 0$, not $2x - y = 1$ with $c = 1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The line is $ax + by + c = 0$; set $a$, $b$, $c$ and move the point $P$. The short segment from $P$ meets the line at a right angle at the foot $F$. Its length always matches the formula $\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$. When $P$ lands on the line, the top $ax_0+by_0+c$ becomes zero.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.5,
+       "max": 3,
+       "value": 2,
+       "step": 0.5
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -6,
+       "max": 6,
+       "value": -4,
+       "step": 0.5
+      },
+      {
+       "id": "x0",
+       "label": "P: x",
+       "min": -5,
+       "max": 5,
+       "value": 3,
+       "step": 0.1
+      },
+      {
+       "id": "y0",
+       "label": "P: y",
+       "min": -4,
+       "max": 4,
+       "value": 3,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "n2",
+       "a^2+b^2"
+      ],
+      [
+       "n",
+       "sqrt(n2)"
+      ],
+      [
+       "val",
+       "a*x0+b*y0+c"
+      ],
+      [
+       "fx",
+       "x0-val*a/n2"
+      ],
+      [
+       "fy",
+       "y0-val*b/n2"
+      ],
+      [
+       "ox",
+       "-a*c/n2"
+      ],
+      [
+       "oy",
+       "-b*c/n2"
+      ],
+      [
+       "dx",
+       "-b/n"
+      ],
+      [
+       "dy",
+       "a/n"
+      ]
+     ],
+     "scene": {
+      "xmin": -6,
+      "xmax": 6,
+      "ymin": -5,
+      "ymax": 5,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "ox-20*dx",
+        "y1": "oy-20*dy",
+        "x2": "ox+20*dx",
+        "y2": "oy+20*dy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "x0",
+        "y1": "y0",
+        "x2": "fx",
+        "y2": "fy",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "x0",
+        "y": "y0",
+        "r": "0.13",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "fx",
+        "y": "fy",
+        "r": "0.1",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "x0+0.35",
+        "y": "y0+0.35",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "fx+0.35",
+        "y": "fy-0.4",
+        "text": "F"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "ax₀ + by₀ + c",
+       "expr": "val",
+       "digits": 2
+      },
+      {
+       "label": "formula |ax₀+by₀+c| ÷ √(a²+b²)",
+       "expr": "abs(val)/n",
+       "digits": 3
+      },
+      {
+       "label": "measured length PF",
+       "expr": "hypot(x0-fx,y0-fy)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the distance from $(2, 3)$ to the line $3x + 4y - 8 = 0$.",
      "answer": "2",
@@ -124,6 +279,190 @@
    "heading": "6. The shoelace formula",
    "body": "List the vertices of a polygon in order around it: $(x_{1}, y_{1}), (x_{2}, y_{2}), \\dots, (x_{n}, y_{n})$, and then repeat the first one at the end. Multiply diagonally: each $x$ with the next $y$, minus each $y$ with the next $x$. Add up, take the absolute value and halve:\n\n$$\\text{Area} = \\frac{1}{2}\\left|\\sum_{i=1}^{n} (x_{i}y_{i+1} - x_{i+1}y_{i})\\right|$$\n\nThe name comes from writing the coordinates in two columns: the criss-cross lines look like laces on a shoe.\n\nIllustration with the triangle from section 5, $(1, 2)$, $(7, 4)$, $(3, 9)$: the three terms are $1 \\times 4 - 7 \\times 2 = -10$, $7 \\times 9 - 3 \\times 4 = 51$ and $3 \\times 2 - 1 \\times 9 = -3$. The sum is $38$, and the area is $19$, matching the boxing method.\n\nWhy it works: each term $x_{i}y_{i+1} - x_{i+1}y_{i}$ is twice the signed area of the triangle formed by the origin and one edge. Going all the way round, the pieces outside the polygon are counted once positive and once negative, so they cancel, and only the polygon's area remains.\n\nThe rule that matters most: go around the polygon in order, either direction. If you jump across, the shape you are measuring crosses itself and the answer is wrong. Going clockwise instead of anticlockwise only changes the sign, which the absolute value removes.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Shoelace formula. Move $C$ and $D$. For each side, multiply crosswise $x_k y_{k+1} - x_{k+1} y_k$ and add the four numbers; half the total is the area. Watch the sum stay positive while the corners go round anticlockwise. If you drag the shape until it crosses itself, the formula no longer gives a true area.",
+     "params": [
+      {
+       "id": "cx",
+       "label": "C: x",
+       "min": 0,
+       "max": 5,
+       "value": 3.5,
+       "step": 0.1
+      },
+      {
+       "id": "cy",
+       "label": "C: y",
+       "min": -1,
+       "max": 4.5,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "qx",
+       "label": "D: x",
+       "min": -5,
+       "max": 2,
+       "value": -2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "dx_",
+       "qx"
+      ],
+      [
+       "t1",
+       "(-3)*(-2.5)-3*(-2)"
+      ],
+      [
+       "t2",
+       "3*cy-cx*(-2.5)"
+      ],
+      [
+       "t3",
+       "cx*2.5-dx_*cy"
+      ],
+      [
+       "t4",
+       "dx_*(-2)-(-3)*2.5"
+      ],
+      [
+       "S",
+       "t1+t2+t3+t4"
+      ]
+     ],
+     "scene": {
+      "xmin": -5.5,
+      "xmax": 5.5,
+      "ymin": -3.5,
+      "ymax": 4.5,
+      "axes": true,
+      "height": 290,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "-2",
+        "x2": "3",
+        "y2": "-2.5",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "-2.5",
+        "x2": "cx",
+        "y2": "cy",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "cx",
+        "y1": "cy",
+        "x2": "dx_",
+        "y2": "2.5",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "dx_",
+        "y1": "2.5",
+        "x2": "-3",
+        "y2": "-2",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-2",
+        "r": "0.12",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-2.5",
+        "r": "0.12",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "cx",
+        "y": "cy",
+        "r": "0.12",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "dx_",
+        "y": "2.5",
+        "r": "0.12",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "-3.4",
+        "y": "-2.4",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "3.3",
+        "y": "-2.9",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "cx+0.35",
+        "y": "cy+0.35",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "dx_-0.4",
+        "y": "2.9",
+        "text": "D"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "A→B term",
+       "expr": "t1",
+       "digits": 2
+      },
+      {
+       "label": "B→C term",
+       "expr": "t2",
+       "digits": 2
+      },
+      {
+       "label": "C→D term",
+       "expr": "t3",
+       "digits": 2
+      },
+      {
+       "label": "D→A term",
+       "expr": "t4",
+       "digits": 2
+      },
+      {
+       "label": "sum",
+       "expr": "S",
+       "digits": 2
+      },
+      {
+       "label": "area = |sum| ÷ 2",
+       "expr": "abs(S)/2",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "Shoelace a quadrilateral",

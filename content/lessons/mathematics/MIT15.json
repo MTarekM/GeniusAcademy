@@ -31,6 +31,161 @@
    "body": "Consider $a_{n} = pa_{n - 1} + qa_{n - 2}$ with constants $p$, $q$. Try a geometric sequence $a_{n} = r^{n}$. Substituting and dividing by $r^{n - 2}$ gives the characteristic equation\n\n$$r^{2} = pr + q.$$\n\nIf it has two different roots $r_{1}$, $r_{2}$, then every solution is $a_{n} = Ar_{1}^{n} + Br_{2}^{n}$, with $A$, $B$ fixed by the first two terms. Why every solution: the right side is a solution for any $A$, $B$ (the recurrence is linear, so sums and multiples of solutions are solutions), and two starting values determine the whole sequence, so once $A$, $B$ match $a_{0}$, $a_{1}$ the two sequences agree forever.\n\nExample. $a_{n} = 5a_{n - 1} - 6a_{n - 2}$, $a_{0} = 1$, $a_{1} = 4$. Characteristic equation $r^{2} = 5r - 6$, roots $2$ and $3$. So $a_{n} = A \\cdot 2^{n} + B \\cdot 3^{n}$ with $A + B = 1$ and $2A + 3B = 4$, giving $B = 2$, $A = -1$. Closed form $a_{n} = 2 \\cdot 3^{n} - 2^{n}$. Check: the recurrence gives $a_{2} = 20 - 6 = 14$ and the formula gives $18 - 4 = 14$.\n\nRepeated roots. If the characteristic equation has a double root $r$, the solutions are $a_{n} = (A + Bn)r^{n}$. Example: $a_{n} = 4a_{n - 1} - 4a_{n - 2}$, $a_{0} = 1$, $a_{1} = 4$. The equation $r^{2} - 4r + 4 = 0$ has the double root $2$, so $a_{n} = (A + Bn)2^{n}$; $A = 1$ and $2(1 + B) = 4$ give $B = 1$. So $a_{n} = (n + 1)2^{n}$, and $a_{5} = 192$.\n\nThe same theory works for higher order: $a_{n} = c_{1}a_{n - 1} + \\dots + c_{k}a_{n - k}$ has characteristic equation $r^{k} = c_{1}r^{k - 1} + \\dots + c_{k}$, and a root of multiplicity $m$ contributes $(A_{0} + A_{1}n + \\dots + A_{m - 1}n^{m - 1})r^{n}$. Complex roots are allowed; they come in conjugate pairs and produce real sequences, often with cosines.\n\nCommon slip: using $a_{1}$ and $a_{2}$ as if they were $a_{0}$ and $a_{1}$. Write the two equations for the indices you were actually given.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The recurrence $a_{n+1}=p\\,a_n+q\\,a_{n-1}$ has characteristic equation $x^2=px+q$ with roots $r_1, r_2$. Set $p$, $q$ and the first two terms, then press Play. The closed form $A r_1^n + B r_2^n$ matches every term exactly, and the ratio $a_{n+1}/a_n$ homes in on the larger root $r_1$ (dashed). With $p=q=1$ and $a_0=0$, $a_1=1$ this is Fibonacci, and the limit is the golden ratio.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "q",
+       "label": "q",
+       "min": 0,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "a0",
+       "label": "a₀",
+       "min": -3,
+       "max": 3,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "a1",
+       "label": "a₁",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "p^2+4*q"
+      ],
+      [
+       "r1",
+       "(p+sqrt(D))/2"
+      ],
+      [
+       "r2",
+       "(p-sqrt(D))/2"
+      ],
+      [
+       "CA",
+       "(a1-r2*a0)/(r1-r2)"
+      ],
+      [
+       "CB",
+       "(r1*a0-a1)/(r1-r2)"
+      ],
+      [
+       "form",
+       "CA*r1^n+CB*r2^n"
+      ],
+      [
+       "rat",
+       "abs(x)>1e-9 ? y/x : 0"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "x",
+        "init": "a0"
+       },
+       {
+        "id": "y",
+        "init": "a1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "x": "y",
+       "y": "p*y+q*x"
+      }
+     },
+     "time": {
+      "max": 20,
+      "rate": 2,
+      "label": "n"
+     },
+     "plots": [
+      {
+       "title": "ratio of consecutive terms",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": -1,
+       "ymax": 5,
+       "xlabel": "n",
+       "ylabel": "aₙ₊₁ / aₙ",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "rat",
+         "label": "aₙ₊₁ / aₙ"
+        },
+        {
+         "kind": "function",
+         "y": "r1",
+         "dash": true,
+         "color": 1,
+         "label": "larger root r₁"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n",
+       "digits": 0
+      },
+      {
+       "label": "aₙ by the recurrence",
+       "expr": "x",
+       "digits": 4
+      },
+      {
+       "label": "aₙ by the formula A·r₁ⁿ + B·r₂ⁿ",
+       "expr": "form",
+       "digits": 4
+      },
+      {
+       "label": "aₙ₊₁ / aₙ",
+       "expr": "rat",
+       "digits": 6
+      },
+      {
+       "label": "r₁",
+       "expr": "r1",
+       "digits": 6
+      },
+      {
+       "label": "r₂",
+       "expr": "r2",
+       "digits": 6
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Solve $a_{n} = 4a_{n - 1} - 4a_{n - 2}$ with $a_{0} = 1$, $a_{1} = 4$. What is $a_{5}$?",
      "answer": "192",

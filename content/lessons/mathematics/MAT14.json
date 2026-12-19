@@ -47,6 +47,240 @@
    "body": "The key algebraic idea: write a solution as the number $x + y\\sqrt{d}$. Its conjugate is $x - y\\sqrt{d}$, and the product of the two is the norm\n\n$$N(x + y\\sqrt{d}) = (x + y\\sqrt{d})(x - y\\sqrt{d}) = x^{2} - dy^{2}.$$\n\nNorms multiply: $N(\\alpha\\beta) = N(\\alpha)N(\\beta)$, because conjugating a product gives the product of the conjugates. Written out, this is Brahmagupta's identity\n\n$$(x^{2} - dy^{2})(u^{2} - dv^{2}) = (xu + dyv)^{2} - d(xv + yu)^{2}.$$\n\nSo the product of two solutions (each of norm $1$) is again a solution. In particular all powers\n\n$$x_{n} + y_{n}\\sqrt{d} = (x_{1} + y_{1}\\sqrt{d})^{n}$$\n\nare solutions, and they are all different (the numbers grow), so there are infinitely many solutions.\n\nIllustration with $d = 2$: $(3 + 2\\sqrt{2})^{2} = 9 + 12\\sqrt{2} + 8 = 17 + 12\\sqrt{2}$, and indeed $289 - 288 = 1$. Next, $(17 + 12\\sqrt{2})(3 + 2\\sqrt{2}) = 51 + 34\\sqrt{2} + 36\\sqrt{2} + 48 = 99 + 70\\sqrt{2}$, and $9801 - 9800 = 1$.\n\nThe same trick moves solutions of $x^{2} - dy^{2} = N$ around: multiplying a solution of norm $N$ by a solution of norm $1$ gives another solution of norm $N$. For $x^{2} - 2y^{2} = 7$, from $(3, 1)$ we get $(3 + \\sqrt{2})(3 + 2\\sqrt{2}) = 13 + 9\\sqrt{2}$, and $169 - 162 = 7$.\n\nHow to remember: \"treat $\\sqrt{d}$ as a letter, multiply out, and use $\\sqrt{d}^{2} = d$.\" Never mix $x$ and $y$ parts: the rational part and the $\\sqrt{d}$ part are separate coordinates, because $\\sqrt{d}$ is irrational.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick $d$; the table gives the smallest solution $(x_1,y_1)$ of $x^2-dy^2=1$. Slide $n$: $(x_n,y_n)$ comes from $x_n+y_n\\sqrt d=(x_1+y_1\\sqrt d)^n$, and the readout confirms $x_n^2-dy_n^2=1$ every time. The top graph shows the solutions racing up the hyperbola. The bottom graph takes logarithms: the solutions sit at equal steps on a straight line, because multiplying by $x_1+y_1\\sqrt d$ adds a fixed amount to the log.",
+     "params": [
+      {
+       "id": "n",
+       "label": "power n",
+       "min": 0,
+       "max": 5,
+       "value": 2,
+       "step": 1
+      }
+     ],
+     "choices": [
+      {
+       "id": "c",
+       "label": "d",
+       "options": [
+        "2",
+        "3",
+        "5",
+        "6",
+        "7",
+        "8",
+        "10",
+        "11",
+        "12"
+       ],
+       "value": 0
+      }
+     ],
+     "defs": [
+      [
+       "d",
+       "(c==0 ? 2 : c==1 ? 3 : c==2 ? 5 : c==3 ? 6 : c==4 ? 7 : c==5 ? 8 : c==6 ? 10 : c==7 ? 11 : 12)"
+      ],
+      [
+       "x1",
+       "(c==0 ? 3 : c==1 ? 2 : c==2 ? 9 : c==3 ? 5 : c==4 ? 8 : c==5 ? 3 : c==6 ? 19 : c==7 ? 10 : 7)"
+      ],
+      [
+       "y1",
+       "(c==0 ? 2 : c==1 ? 1 : c==2 ? 4 : c==3 ? 2 : c==4 ? 3 : c==5 ? 1 : c==6 ? 6 : c==7 ? 3 : 2)"
+      ],
+      [
+       "E",
+       "x1+y1*sqrt(d)"
+      ],
+      [
+       "Ec",
+       "x1-y1*sqrt(d)"
+      ],
+      [
+       "xn",
+       "round((E^(n)+Ec^(n))/2)"
+      ],
+      [
+       "yn",
+       "round((E^(n)-Ec^(n))/(2*sqrt(d)))"
+      ],
+      [
+       "X1",
+       "round((E^(1)+Ec^(1))/2)"
+      ],
+      [
+       "Y1",
+       "round((E^(1)-Ec^(1))/(2*sqrt(d)))"
+      ],
+      [
+       "X2",
+       "round((E^(2)+Ec^(2))/2)"
+      ],
+      [
+       "Y2",
+       "round((E^(2)-Ec^(2))/(2*sqrt(d)))"
+      ],
+      [
+       "X3",
+       "round((E^(3)+Ec^(3))/2)"
+      ],
+      [
+       "Y3",
+       "round((E^(3)-Ec^(3))/(2*sqrt(d)))"
+      ],
+      [
+       "X4",
+       "round((E^(4)+Ec^(4))/2)"
+      ],
+      [
+       "Y4",
+       "round((E^(4)-Ec^(4))/(2*sqrt(d)))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "integer points on the hyperbola x² − d·y² = 1",
+       "xmin": 0,
+       "xmax": 120,
+       "ymin": 0,
+       "ymax": 90,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x>=1 ? sqrt((x*x-1)/d) : 0/0",
+         "label": "x² − d·y² = 1"
+        },
+        {
+         "kind": "marker",
+         "x": "X1",
+         "y": "Y1",
+         "color": 1,
+         "show": "X1<=120"
+        },
+        {
+         "kind": "marker",
+         "x": "X2",
+         "y": "Y2",
+         "color": 1,
+         "show": "X2<=120"
+        },
+        {
+         "kind": "marker",
+         "x": "X3",
+         "y": "Y3",
+         "color": 1,
+         "show": "X3<=120"
+        },
+        {
+         "kind": "marker",
+         "x": "X4",
+         "y": "Y4",
+         "color": 1,
+         "show": "X4<=120"
+        },
+        {
+         "kind": "marker",
+         "x": "xn",
+         "y": "yn",
+         "color": 2,
+         "show": "xn<=120"
+        }
+       ]
+      },
+      {
+       "title": "ln(x_n + y_n√d) grows in equal steps",
+       "xmin": -0.3,
+       "xmax": 5.3,
+       "ymin": 0,
+       "ymax": 20,
+       "xlabel": "n",
+       "ylabel": "log size",
+       "height": 200,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x*ln(E)",
+         "dash": true,
+         "color": 4,
+         "label": "n · ln(x₁ + y₁√d)"
+        },
+        {
+         "kind": "marker",
+         "x": "0",
+         "y": "ln(round((E^(0)+Ec^(0))/2)+round((E^(0)-Ec^(0))/(2*sqrt(d)))*sqrt(d))",
+         "color": 4
+        },
+        {
+         "kind": "marker",
+         "x": "1",
+         "y": "ln(round((E^(1)+Ec^(1))/2)+round((E^(1)-Ec^(1))/(2*sqrt(d)))*sqrt(d))",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "2",
+         "y": "ln(round((E^(2)+Ec^(2))/2)+round((E^(2)-Ec^(2))/(2*sqrt(d)))*sqrt(d))",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "3",
+         "y": "ln(round((E^(3)+Ec^(3))/2)+round((E^(3)-Ec^(3))/(2*sqrt(d)))*sqrt(d))",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "4",
+         "y": "ln(round((E^(4)+Ec^(4))/2)+round((E^(4)-Ec^(4))/(2*sqrt(d)))*sqrt(d))",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "5",
+         "y": "ln(round((E^(5)+Ec^(5))/2)+round((E^(5)-Ec^(5))/(2*sqrt(d)))*sqrt(d))",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "ln(xn+yn*sqrt(d))",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x_n",
+       "expr": "xn"
+      },
+      {
+       "label": "y_n",
+       "expr": "yn"
+      },
+      {
+       "label": "x_n² − d·y_n²",
+       "expr": "xn*xn-d*yn*yn"
+      },
+      {
+       "label": "x_n / y_n (close to √d)",
+       "expr": "yn>0 ? xn/yn : 0",
+       "digits": 6
+      },
+      {
+       "label": "√d",
+       "expr": "sqrt(d)",
+       "digits": 6
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Squaring $(2, 1)$ for $d = 3$",
      "prompt": "Starting from $2 + \\sqrt{3}$, find the next two solutions of $x^{2} - 3y^{2} = 1$.",

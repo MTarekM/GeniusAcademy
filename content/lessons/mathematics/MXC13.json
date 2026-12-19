@@ -137,6 +137,202 @@
    "body": "In section 3 the chance of sun drifted: $1$, $0.8$, $0.72$, $0.688$, and so on. Where does it settle? In the long run the distribution stops changing: if today's chances are $\\pi_{S}$ and $\\pi_{R}$, tomorrow's are the same. Such a distribution is called stationary.\n\nThe quickest way to find it is the balance idea: in the long run, the flow from S to R equals the flow from R to S. The flow from S to R is $\\pi_{S} \\times 0.2$ and the flow from R to S is $\\pi_{R} \\times 0.4$. So\n\n$$0.2\\,\\pi_{S} = 0.4\\,\\pi_{R}$$\n\ngiving $\\pi_{S} = 2\\pi_{R}$. Together with $\\pi_{S} + \\pi_{R} = 1$: $\\pi_{S} = \\frac{2}{3}$ and $\\pi_{R} = \\frac{1}{3}$. In the long run two days out of three are sunny, whatever the weather was on Monday. Check: $0.688$ is already close to $0.667$.\n\nFor a random walk on a graph (at each step move to a random neighbour), the stationary probability of a vertex is proportional to its number of neighbours. On a path A, B, C (B is joined to both ends), the walker spends $\\frac{1}{4}$ of the time at A, $\\frac{1}{2}$ at B and $\\frac{1}{4}$ at C.\n\nA useful consequence: the expected time to return to a state is $\\frac{1}{\\pi}$ for that state. On the frog's three pads, each pad has $\\pi = \\frac{1}{3}$, so the frog takes $3$ jumps on average to return.\n\nHow to remember it: \"in the long run, what goes out comes in\". Common slip: forgetting the condition that the probabilities add to $1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A two-state chain: from A move to B with chance $a$, from B move to A with chance $b$. Press Play. The smooth curve is the exact chance of being in A after each step; the jagged one is the fraction of time one random walker (the lit circle) has spent in A. Both settle at the dashed line $\\frac{b}{a+b}$, the stationary distribution, whatever the start.",
+     "params": [
+      {
+       "id": "a",
+       "label": "chance A → B",
+       "min": 0.05,
+       "max": 0.95,
+       "value": 0.3,
+       "step": 0.05
+      },
+      {
+       "id": "b",
+       "label": "chance B → A",
+       "min": 0.05,
+       "max": 0.95,
+       "value": 0.1,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "uu",
+       "rand()"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "x",
+        "init": "1"
+       },
+       {
+        "id": "w",
+        "init": "1"
+       },
+       {
+        "id": "cA",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "x": "x*(1-a)+(1-x)*b",
+       "w": "w>0.5 ? (uu<a ? 0 : 1) : (uu<b ? 1 : 0)",
+       "cA": "cA+w"
+      }
+     },
+     "time": {
+      "max": 200,
+      "rate": 8,
+      "label": "step"
+     },
+     "scene": {
+      "xmin": -3.2,
+      "xmax": 3.2,
+      "ymin": -1.5,
+      "ymax": 1.2,
+      "axes": false,
+      "height": 150,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "0",
+        "r": "0.9",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.9",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "0",
+        "r": "0.9",
+        "color": 2,
+        "show": "w>0.5"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.9",
+        "color": 3,
+        "show": "w<0.5"
+       },
+       {
+        "shape": "text",
+        "x": "-2",
+        "y": "-0.15",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-0.15",
+        "text": "B"
+       },
+       {
+        "shape": "arrow",
+        "x": "-1",
+        "y": "0.5",
+        "dx": "2",
+        "dy": "0",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "1",
+        "y": "-0.5",
+        "dx": "-2",
+        "dy": "0",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "0.85",
+        "text": "A→B: {a:2}"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-1.15",
+        "text": "B→A: {b:2}"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "chance of being in A",
+       "xmin": 0,
+       "xmax": 200,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "step",
+       "ylabel": "probability",
+       "height": 240,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "x",
+         "color": 0,
+         "label": "exact chance"
+        },
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "n>0 ? cA/n : 1",
+         "color": 3,
+         "label": "walker's time in A"
+        },
+        {
+         "kind": "function",
+         "y": "b/(a+b)",
+         "dash": true,
+         "color": 2,
+         "label": "b/(a+b)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "exact chance in A now",
+       "expr": "x",
+       "digits": 4
+      },
+      {
+       "label": "walker's fraction of time in A",
+       "expr": "n>0 ? cA/n : 0",
+       "digits": 3
+      },
+      {
+       "label": "stationary b/(a + b)",
+       "expr": "b/(a+b)",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A chain has two states S and R with S to R probability $0.1$ and R to S probability $0.3$. What is the long-run probability of S?",
      "answer": "3/4",

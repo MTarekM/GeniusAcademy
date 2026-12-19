@@ -56,6 +56,96 @@
    "body": "Let $f$ be decreasing and positive on $[1, \\infty)$. On the interval $[k, k+1]$ the function lies between $f(k+1)$ and $f(k)$, so integrating over that interval of length $1$:\n\n$$f(k+1) \\le \\int_{k}^{k+1} f(x)\\,dx \\le f(k).$$\n\nPicture: the rectangle of height $f(k)$ sticks out above the curve, the rectangle of height $f(k+1)$ sits inside it. Add these for $k = 1, \\dots, n$ (right inequality) and for $k = 1, \\dots, n-1$ (left inequality):\n\n$$\\int_{1}^{n+1} f(x)\\,dx \\le \\sum_{k=1}^{n} f(k) \\le f(1) + \\int_{1}^{n} f(x)\\,dx.$$\n\nThis is the sum-integral sandwich. For an increasing function the inequalities flip.\n\nHarmonic numbers. With $f(x) = \\frac{1}{x}$:\n\n$$\\ln(n + 1) \\le H_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n} \\le 1 + \\ln n.$$\n\nFor $n = 10$: $2.398 \\le H_{10} \\approx 2.929 \\le 3.303$. The lower bound shows that $H_{n}$ grows without limit (slowly, like $\\ln n$).\n\nSquare roots. With $f(x) = \\frac{1}{\\sqrt{x}}$ and antiderivative $2\\sqrt{x}$:\n\n$$2\\sqrt{n+1} - 2 \\le \\sum_{k=1}^{n} \\frac{1}{\\sqrt{k}} \\le 2\\sqrt{n} - 1.$$\n\nThe width of the sandwich is about $1$, which is often enough to pin down an integer part.\n\nHow to remember: draw the staircase of rectangles over the curve. Which rectangles are bigger than the area, and which smaller, is then obvious. Common slip: forgetting the extra term $f(1)$ in the upper bound, or using $\\int_{1}^{n}$ where $\\int_{1}^{n+1}$ is needed.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Slide $n$ to add rectangles of width 1. The tall staircase (heights $f(1),\\dots,f(n)$) sticks out above the curve; the low staircase (heights $f(2),\\dots,f(n)$) hides under it. So the sum is squeezed between two integrals: watch the three readouts stay in order, $\\int_1^{n+1}f \\le \\sum f(k) \\le f(1)+\\int_1^n f$. Switch the function to try $1/\\sqrt{x}$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n (number of terms)",
+       "min": 1,
+       "max": 20,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "choices": [
+      {
+       "id": "c",
+       "label": "function",
+       "options": [
+        "f(x) = 1/x",
+        "f(x) = 1/√x"
+       ],
+       "value": 0
+      }
+     ],
+     "defs": [
+      [
+       "S",
+       "(n>=1 ? (c==0 ? 1/(1) : 1/sqrt(1)) : 0)+(n>=2 ? (c==0 ? 1/(2) : 1/sqrt(2)) : 0)+(n>=3 ? (c==0 ? 1/(3) : 1/sqrt(3)) : 0)+(n>=4 ? (c==0 ? 1/(4) : 1/sqrt(4)) : 0)+(n>=5 ? (c==0 ? 1/(5) : 1/sqrt(5)) : 0)+(n>=6 ? (c==0 ? 1/(6) : 1/sqrt(6)) : 0)+(n>=7 ? (c==0 ? 1/(7) : 1/sqrt(7)) : 0)+(n>=8 ? (c==0 ? 1/(8) : 1/sqrt(8)) : 0)+(n>=9 ? (c==0 ? 1/(9) : 1/sqrt(9)) : 0)+(n>=10 ? (c==0 ? 1/(10) : 1/sqrt(10)) : 0)+(n>=11 ? (c==0 ? 1/(11) : 1/sqrt(11)) : 0)+(n>=12 ? (c==0 ? 1/(12) : 1/sqrt(12)) : 0)+(n>=13 ? (c==0 ? 1/(13) : 1/sqrt(13)) : 0)+(n>=14 ? (c==0 ? 1/(14) : 1/sqrt(14)) : 0)+(n>=15 ? (c==0 ? 1/(15) : 1/sqrt(15)) : 0)+(n>=16 ? (c==0 ? 1/(16) : 1/sqrt(16)) : 0)+(n>=17 ? (c==0 ? 1/(17) : 1/sqrt(17)) : 0)+(n>=18 ? (c==0 ? 1/(18) : 1/sqrt(18)) : 0)+(n>=19 ? (c==0 ? 1/(19) : 1/sqrt(19)) : 0)+(n>=20 ? (c==0 ? 1/(20) : 1/sqrt(20)) : 0)"
+      ],
+      [
+       "lo",
+       "(c==0 ? ln(n+1) : 2*sqrt(n+1))-(c==0 ? ln(1) : 2*sqrt(1))"
+      ],
+      [
+       "hi",
+       "1+(c==0 ? ln(n) : 2*sqrt(n))-(c==0 ? ln(1) : 2*sqrt(1))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "the sum as rectangles, the integral as area under the curve",
+       "xmin": 0.5,
+       "xmax": 21.5,
+       "ymin": 0,
+       "ymax": 1.1,
+       "xlabel": "x",
+       "ylabel": "f(x)",
+       "samples": 800,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(((c==0 ? 1/(max(x,0.5)) : 1/sqrt(max(x,0.5))))>1.1 || ((c==0 ? 1/(max(x,0.5)) : 1/sqrt(max(x,0.5))))<0 ? 0/0 : ((c==0 ? 1/(max(x,0.5)) : 1/sqrt(max(x,0.5)))))",
+         "label": "f(x)"
+        },
+        {
+         "kind": "function",
+         "y": "x>=1 && x<n+1 ? (c==0 ? 1/(floor(x)) : 1/sqrt(floor(x))) : 0/0",
+         "color": 1,
+         "label": "heights f(k)"
+        },
+        {
+         "kind": "function",
+         "y": "x>=1 && x<n ? (c==0 ? 1/(floor(x)+1) : 1/sqrt(floor(x)+1)) : 0/0",
+         "color": 2,
+         "dash": true,
+         "label": "heights f(k+1)"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "lower bound ∫ from 1 to n+1",
+       "expr": "lo",
+       "digits": 4
+      },
+      {
+       "label": "the sum f(1)+…+f(n)",
+       "expr": "S",
+       "digits": 4
+      },
+      {
+       "label": "upper bound f(1) + ∫ from 1 to n",
+       "expr": "hi",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Integer part of $\\sum_{k=1}^{2500} \\frac{1}{\\sqrt{k}}$",
      "prompt": "Find $\\left\\lfloor \\sum_{k=1}^{2500} \\frac{1}{\\sqrt{k}} \\right\\rfloor$.",

@@ -106,6 +106,133 @@
    "body": "A square root of a quadratic can be removed by a substitution that turns the quadratic into a perfect square, using a Pythagorean identity:\n\nFor $\\sqrt{a^{2} - x^{2}}$, put $x = a\\sin\\theta$: then $a^{2} - a^{2}\\sin^{2}\\theta = a^{2}\\cos^{2}\\theta$.\n\nFor $\\sqrt{a^{2} + x^{2}}$, put $x = a\\tan\\theta$: then $a^{2} + a^{2}\\tan^{2}\\theta = a^{2}\\sec^{2}\\theta$.\n\nFor $\\sqrt{x^{2} - a^{2}}$, put $x = a\\sec\\theta$: then $a^{2}\\sec^{2}\\theta - a^{2} = a^{2}\\tan^{2}\\theta$.\n\nA picture helps: draw a right triangle with an angle $\\theta$ and label two sides so that the third side is the square root. Then you can read off every trig ratio of $\\theta$ in terms of $x$ when you convert back.\n\nExample: the area of a circle. The quarter circle of radius $2$ is under $y = \\sqrt{4 - x^{2}}$ for $0 \\le x \\le 2$. Put $x = 2\\sin\\theta$, $dx = 2\\cos\\theta\\,d\\theta$, with $\\theta$ from $0$ to $\\frac{\\pi}{2}$:\n\n$$\\int_{0}^{2}\\sqrt{4 - x^{2}}\\,dx = \\int_{0}^{\\pi/2}2\\cos\\theta \\cdot 2\\cos\\theta\\,d\\theta = 4 \\cdot \\frac{\\pi}{4} = \\pi$$\n\nSo the full circle has area $4\\pi = \\pi r^{2}$ with $r = 2$, as it should. This is a genuine proof of the area formula from the definition of the integral.\n\nAnother: $\\int_{0}^{1}\\frac{dx}{(1 + x^{2})^{2}}$. With $x = \\tan\\theta$, $dx = \\sec^{2}\\theta\\,d\\theta$ and $(1 + x^{2})^{2} = \\sec^{4}\\theta$, it becomes $\\int_{0}^{\\pi/4}\\cos^{2}\\theta\\,d\\theta = \\frac{\\pi}{8} + \\frac{1}{4}$.\n\nIn definite integrals, change the limits to $\\theta$-limits and you never need to convert back. The substitution is valid because on the chosen range of $\\theta$ the function is one-to-one, and the square root is positive ($\\cos\\theta \\ge 0$ on $\\left[0, \\frac{\\pi}{2}\\right]$), so $\\sqrt{\\cos^{2}\\theta} = \\cos\\theta$ without an absolute value problem.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Why $x=\\sin\\theta$ works for $\\int_0^x\\sqrt{1-t^2}\\,dt$: this is the area under the quarter circle from $0$ to $x$. Slide $x$. The orange radius cuts that area into a purple sector of angle $\\theta$ (area $\\frac{\\theta}{2}$) and a green right triangle with legs $x=\\sin\\theta$ and $\\sqrt{1-x^2}=\\cos\\theta$. So the integral equals $\\frac{\\theta}{2}+\\frac{\\sin\\theta\\cos\\theta}{2}$, exactly what the substitution gives.",
+     "params": [
+      {
+       "id": "xx",
+       "label": "x",
+       "min": 0.02,
+       "max": 0.98,
+       "value": 0.6,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "th",
+       "asin(xx)"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.15,
+      "xmax": 1.2,
+      "ymin": -0.15,
+      "ymax": 1.15,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-0.1",
+        "y1": "0",
+        "x2": "1.15",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-0.1",
+        "x2": "0",
+        "y2": "1.15",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "cos(pi/2*s)",
+        "y": "sin(pi/2*s)",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "(round(s*80)%2)*sin(th*s)",
+        "y": "(round(s*80)%2)*cos(th*s)",
+        "samples": 80,
+        "color": 3
+       },
+       {
+        "shape": "path",
+        "x": "xx*s",
+        "y": "(round(s*60)%2)*s*sqrt(1-xx^2)",
+        "samples": 60,
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "xx",
+        "y2": "sqrt(1-xx^2)",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "xx",
+        "y1": "0",
+        "x2": "xx",
+        "y2": "sqrt(1-xx^2)",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "xx",
+        "y": "sqrt(1-xx^2)",
+        "r": "0.025",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "0.12*sin(th/2)",
+        "y": "0.2*cos(th/2)+0.05",
+        "text": "θ",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "xx",
+        "y": "-0.07",
+        "text": "x = sin θ",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "integral (measured)",
+       "expr": "((((xx)-(0))/60)/3*(1*sqrt(max(1-(((0)+0*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+1*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+2*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+3*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+4*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+5*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+6*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+7*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+8*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+9*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+10*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+11*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+12*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+13*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+14*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+15*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+16*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+17*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+18*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+19*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+20*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+21*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+22*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+23*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+24*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+25*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+26*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+27*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+28*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+29*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+30*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+31*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+32*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+33*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+34*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+35*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+36*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+37*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+38*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+39*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+40*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+41*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+42*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+43*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+44*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+45*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+46*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+47*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+48*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+49*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+50*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+51*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+52*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+53*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+54*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+55*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+56*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+57*(((xx)-(0))/60)))^2,0))+2*sqrt(max(1-(((0)+58*(((xx)-(0))/60)))^2,0))+4*sqrt(max(1-(((0)+59*(((xx)-(0))/60)))^2,0))+1*sqrt(max(1-(((0)+60*(((xx)-(0))/60)))^2,0))))",
+       "digits": 5
+      },
+      {
+       "label": "sector θ/2",
+       "expr": "th/2",
+       "digits": 5
+      },
+      {
+       "label": "triangle sinθ·cosθ/2",
+       "expr": "xx*sqrt(1-xx^2)/2",
+       "digits": 5
+      },
+      {
+       "label": "sector + triangle",
+       "expr": "th/2+xx*sqrt(1-xx^2)/2",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Evaluate $\\int_{0}^{1}x^{2}\\sqrt{1 - x^{2}}\\,dx$ as a multiple of $\\pi$. Give the fraction multiplying $\\pi$.",
      "answer": "1/16",

@@ -54,6 +54,170 @@
    "body": "Points are **concyclic** if one circle passes through all of them. Three points (not on a line) always are; four points usually are not, so \"these four points are concyclic\" is a real statement to prove. A convex quadrilateral $ABCD$ is cyclic exactly when any one of these holds:\n\n1. **Opposite angles are supplementary:** $\\angle A + \\angle C = 180^{\\circ}$.\n2. **Equal angles on one side:** $\\angle ABD = \\angle ACD$ (the side $AD$ is seen at the same angle from $B$ and from $C$, which lie on the same side of $AD$).\n3. **Exterior angle:** the exterior angle at one vertex equals the interior angle at the opposite vertex.\n4. **Power of a point:** if lines $AB$ and $CD$ meet at $P$ (with $P$ inside both segments or outside both), then $PA \\times PB = PC \\times PD$.\n\n**Why test 2 works.** Fix segment $AD$. The points $X$ on one side of $AD$ with $\\angle AXD$ equal to a fixed value form an arc of a circle through $A$ and $D$. So if $B$ and $C$ see $AD$ under the same angle, they lie on the same arc.\n\n**Why it matters.** Each test runs in both directions. If you know the quadrilateral is cyclic you get all four facts for free; so one equal pair of angles can unlock a chain of new equal angles. This back-and-forth is the heart of angle chasing.\n\n**Illustration.** A quadrilateral has angles $80^{\\circ}, 95^{\\circ}, 100^{\\circ}, 85^{\\circ}$ in order. Opposite pairs add to $180^{\\circ}$, so it is cyclic. If instead its angle at $A$ is $75^{\\circ}$, the angle at $C$ must be $105^{\\circ}$ for it to be cyclic.\n\nA special case used constantly: if $\\angle ABD = \\angle ACD = 90^{\\circ}$, then $B$ and $C$ lie on the circle with diameter $AD$.\n\nCommon slip: applying test 2 when $B$ and $C$ are on opposite sides of $AD$. Then equal angles give no circle; the correct test is that the angles add to $180^{\\circ}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$A$, $B$, $C$ lie on the circle; $D$ can be moved along it or pushed off it. While $D$ is on the circle the opposite angles add to exactly $180°$, wherever $D$ sits, and $\\angle BAC = \\angle BDC$. Push $D$ inside and $\\angle A + \\angle C$ drops below $180°$; push it outside and it rises above. That is why these equalities are tests for four concyclic points.",
+     "params": [
+      {
+       "id": "dl",
+       "label": "position of D",
+       "min": 95,
+       "max": 185,
+       "value": 140,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "rho",
+       "label": "distance of D from the centre (1 = on the circle)",
+       "min": 0.6,
+       "max": 1.4,
+       "value": 1,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "ax",
+       "cos(rad(210))"
+      ],
+      [
+       "ay",
+       "sin(rad(210))"
+      ],
+      [
+       "bx",
+       "cos(rad(330))"
+      ],
+      [
+       "by",
+       "sin(rad(330))"
+      ],
+      [
+       "cx",
+       "cos(rad(60))"
+      ],
+      [
+       "cy",
+       "sin(rad(60))"
+      ],
+      [
+       "dx",
+       "rho*cos(rad(dl))"
+      ],
+      [
+       "dy",
+       "rho*sin(rad(dl))"
+      ]
+     ],
+     "scene": {
+      "xmin": -1.6,
+      "xmax": 1.6,
+      "ymin": -1.3,
+      "ymax": 1.5,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(0)+(1)*cos(2*pi*s)",
+        "y": "(0)+(1)*sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "bx",
+        "y2": "by",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "bx",
+        "y1": "by",
+        "x2": "cx",
+        "y2": "cy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "cx",
+        "y1": "cy",
+        "x2": "dx",
+        "y2": "dy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "dx",
+        "y1": "dy",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "dx",
+        "y": "dy",
+        "r": "0.05",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "(ax)+-0.12",
+        "y": "(ay)+-0.12",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "(bx)+0.12",
+        "y": "(by)+-0.12",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "(cx)+0.1",
+        "y": "(cy)+0.1",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "(dx*1.12)+0",
+        "y": "(dy*1.12)+0",
+        "text": "D"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "∠A + ∠C",
+       "expr": "deg(acos(clamp((((dx)-(ax))*((bx)-(ax))+((dy)-(ay))*((by)-(ay)))/max(hypot((dx)-(ax),(dy)-(ay))*hypot((bx)-(ax),(by)-(ay)),1e-9),-1,1)))+deg(acos(clamp((((bx)-(cx))*((dx)-(cx))+((by)-(cy))*((dy)-(cy)))/max(hypot((bx)-(cx),(by)-(cy))*hypot((dx)-(cx),(dy)-(cy)),1e-9),-1,1)))",
+       "unit": "°",
+       "digits": 2
+      },
+      {
+       "label": "∠B + ∠D",
+       "expr": "deg(acos(clamp((((ax)-(bx))*((cx)-(bx))+((ay)-(by))*((cy)-(by)))/max(hypot((ax)-(bx),(ay)-(by))*hypot((cx)-(bx),(cy)-(by)),1e-9),-1,1)))+deg(acos(clamp((((cx)-(dx))*((ax)-(dx))+((cy)-(dy))*((ay)-(dy)))/max(hypot((cx)-(dx),(cy)-(dy))*hypot((ax)-(dx),(ay)-(dy)),1e-9),-1,1)))",
+       "unit": "°",
+       "digits": 2
+      },
+      {
+       "label": "∠BAC",
+       "expr": "deg(acos(clamp((((bx)-(ax))*((cx)-(ax))+((by)-(ay))*((cy)-(ay)))/max(hypot((bx)-(ax),(by)-(ay))*hypot((cx)-(ax),(cy)-(ay)),1e-9),-1,1)))",
+       "unit": "°",
+       "digits": 2
+      },
+      {
+       "label": "∠BDC",
+       "expr": "deg(acos(clamp((((bx)-(dx))*((cx)-(dx))+((by)-(dy))*((cy)-(dy)))/max(hypot((bx)-(dx),(by)-(dy))*hypot((cx)-(dx),(cy)-(dy)),1e-9),-1,1)))",
+       "unit": "°",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "In convex quadrilateral $ABCD$, $\\angle ABD = 40^{\\circ}$ and $\\angle ACD = 40^{\\circ}$. What follows?",
      "choices": [
@@ -140,6 +304,172 @@
    "heading": "7. Ptolemy's theorem",
    "body": "**Ptolemy's theorem.** In a cyclic quadrilateral $ABCD$ (vertices in this order),\n\n$$AC \\times BD = AB \\times CD + AD \\times BC$$\n\nIn words: the product of the diagonals equals the sum of the products of opposite sides.\n\n**Proof by similar triangles.** Choose $K$ on diagonal $AC$ with $\\angle ABK = \\angle DBC$. Since $\\angle BAK = \\angle BAC = \\angle BDC$ (same arc $BC$), triangles $ABK$ and $DBC$ are similar, so $\\frac{AK}{DC} = \\frac{AB}{DB}$, i.e. $AK \\times BD = AB \\times CD$. Also $\\angle KBC = \\angle ABD$ (add $\\angle KBD$ to both equal angles) and $\\angle BCK = \\angle BCA = \\angle BDA$, so triangles $KBC$ and $ABD$ are similar, giving $KC \\times BD = AD \\times BC$. Add: $(AK + KC) \\times BD = AB \\times CD + AD \\times BC$, and $AK + KC = AC$.\n\n**Illustrations.**\n- In a rectangle with sides $3$ and $4$ the diagonals are $5$: Ptolemy says $5 \\times 5 = 3 \\times 3 + 4 \\times 4$, which is Pythagoras.\n- Equilateral triangle $ABC$, and $P$ on arc $BC$ not containing $A$. Ptolemy on $ABPC$ with all sides of the triangle equal to $s$: $PA \\times s = PB \\times s + PC \\times s$, so $PA = PB + PC$. If $PB = 3$ and $PC = 5$ then $PA = 8$.\n- Regular pentagon with side $1$ and diagonal $d$: Ptolemy on four of its vertices gives $d^{2} = d + 1$, so $d = \\frac{1 + \\sqrt{5}}{2}$, the golden ratio.\n\nAlso useful: for any four points, $AC \\times BD \\le AB \\times CD + AD \\times BC$ (Ptolemy's inequality), with equality exactly when $ABCD$ is cyclic in this order. So Ptolemy can also prove concyclicity.\n\nCommon slip: using a non-convex order of the vertices. The diagonals must be $AC$ and $BD$, joining opposite vertices of the quadrilateral as it sits on the circle.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Ptolemy's theorem: for $ABCD$ on a circle, $AC\\cdot BD = AB\\cdot CD + AD\\cdot BC$. Move $D$ round the circle and compare the two readouts: they match exactly. Push $D$ off the circle and the right side becomes strictly bigger, which is Ptolemy's inequality.",
+     "params": [
+      {
+       "id": "dl",
+       "label": "position of D",
+       "min": 95,
+       "max": 185,
+       "value": 140,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "rho",
+       "label": "distance of D from the centre (1 = on the circle)",
+       "min": 0.6,
+       "max": 1.4,
+       "value": 1,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "ax",
+       "cos(rad(210))"
+      ],
+      [
+       "ay",
+       "sin(rad(210))"
+      ],
+      [
+       "bx",
+       "cos(rad(330))"
+      ],
+      [
+       "by",
+       "sin(rad(330))"
+      ],
+      [
+       "cx",
+       "cos(rad(60))"
+      ],
+      [
+       "cy",
+       "sin(rad(60))"
+      ],
+      [
+       "dx",
+       "rho*cos(rad(dl))"
+      ],
+      [
+       "dy",
+       "rho*sin(rad(dl))"
+      ]
+     ],
+     "scene": {
+      "xmin": -1.6,
+      "xmax": 1.6,
+      "ymin": -1.3,
+      "ymax": 1.5,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(0)+(1)*cos(2*pi*s)",
+        "y": "(0)+(1)*sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "bx",
+        "y2": "by",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "bx",
+        "y1": "by",
+        "x2": "cx",
+        "y2": "cy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "cx",
+        "y1": "cy",
+        "x2": "dx",
+        "y2": "dy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "dx",
+        "y1": "dy",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "dx",
+        "y": "dy",
+        "r": "0.05",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "(ax)+-0.12",
+        "y": "(ay)+-0.12",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "(bx)+0.12",
+        "y": "(by)+-0.12",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "(cx)+0.1",
+        "y": "(cy)+0.1",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "(dx*1.12)+0",
+        "y": "(dy*1.12)+0",
+        "text": "D"
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "cx",
+        "y2": "cy",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "bx",
+        "y1": "by",
+        "x2": "dx",
+        "y2": "dy",
+        "color": 3
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "AC · BD",
+       "expr": "hypot((ax)-(cx),(ay)-(cy))*hypot((bx)-(dx),(by)-(dy))",
+       "digits": 4
+      },
+      {
+       "label": "AB · CD + AD · BC",
+       "expr": "hypot((ax)-(bx),(ay)-(by))*hypot((cx)-(dx),(cy)-(dy))+hypot((ax)-(dx),(ay)-(dy))*hypot((bx)-(cx),(by)-(cy))",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "The golden ratio from Ptolemy",

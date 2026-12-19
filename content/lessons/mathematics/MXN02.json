@@ -29,6 +29,253 @@
    "body": "In base $b$, the digit string $d_{k}d_{k-1}\\dots d_{1}d_{0}$ means\n\n$$d_{k}b^{k} + d_{k-1}b^{k-1} + \\dots + d_{1}b + d_{0}$$\n\nwhere each digit satisfies $0 \\le d_{i} \\le b - 1$. Why must digits stay below $b$? Because $b$ of one place make one of the next place, exactly as ten ones make a ten. A digit $b$ would be a carry that was never done.\n\nIllustration: $2103_{4} = 2 \\times 64 + 1 \\times 16 + 0 \\times 4 + 3 = 128 + 16 + 3 = 147$, and $352_{6} = 3 \\times 36 + 5 \\times 6 + 2 = 140$.\n\nA faster way for long numbers is Horner's method: read the digits from the left, and at each step multiply by $b$ and add the next digit. For $2103_{4}$: start with $2$; $2 \\times 4 + 1 = 9$; $9 \\times 4 + 0 = 36$; $36 \\times 4 + 3 = 147$. Same answer, smaller numbers, fewer powers to compute.\n\nBases above $10$ need extra digit symbols. Base $16$ (hexadecimal) uses $A = 10$, $B = 11$, up to $F = 15$. So $\\text{FF}_{16} = 15 \\times 16 + 15 = 255$.\n\nA $k$-digit number in base $b$ lies between $b^{k-1}$ and $b^{k} - 1$. For example, the three-digit base-$5$ numbers run from $100_{5} = 25$ to $444_{5} = 124$, so there are $100$ of them.\n\nCommon slip: reading the places from the left with the wrong powers. The rightmost digit is always the ones digit, $b^{0}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick a base $b$ and a number $n$. Each column is a place worth a power of $b$: $1, b, b^2, \\dots$ The digit in a column says how many of that power we take, and it is always less than $b$. Move $n$ up one at a time and watch the right-hand digit roll over to $0$ when it reaches $b$, carrying $1$ to the next place. Base $2$ shows binary.",
+     "params": [
+      {
+       "id": "b",
+       "label": "base b",
+       "min": 2,
+       "max": 10,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "n",
+       "label": "number n (in base 10)",
+       "min": 0,
+       "max": 255,
+       "value": 45,
+       "step": 1
+      }
+     ],
+     "scene": {
+      "xmin": -1.6,
+      "xmax": 8.6,
+      "ymin": 0.3,
+      "ymax": 6.2,
+      "axes": false,
+      "equal": false,
+      "height": 220,
+      "items": [
+       {
+        "shape": "text",
+        "x": "-0.4",
+        "y": "2.0",
+        "text": "digit",
+        "anchor": "end"
+       },
+       {
+        "shape": "text",
+        "x": "-0.4",
+        "y": "0.9",
+        "text": "worth",
+        "anchor": "end"
+       },
+       {
+        "shape": "rect",
+        "x": "7.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^0),b)",
+        "color": 0,
+        "show": "0==0 || b^0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^0),b)}",
+        "show": "0==0 || b^0<=n"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "0.9",
+        "text": "{b^0}",
+        "show": "0==0 || b^0<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "6.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^1),b)",
+        "color": 1,
+        "show": "1==0 || b^1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^1),b)}",
+        "show": "1==0 || b^1<=n"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "0.9",
+        "text": "{b^1}",
+        "show": "1==0 || b^1<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "5.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^2),b)",
+        "color": 2,
+        "show": "2==0 || b^2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^2),b)}",
+        "show": "2==0 || b^2<=n"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "0.9",
+        "text": "{b^2}",
+        "show": "2==0 || b^2<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "4.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^3),b)",
+        "color": 3,
+        "show": "3==0 || b^3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^3),b)}",
+        "show": "3==0 || b^3<=n"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "0.9",
+        "text": "{b^3}",
+        "show": "3==0 || b^3<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "3.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^4),b)",
+        "color": 4,
+        "show": "4==0 || b^4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^4),b)}",
+        "show": "4==0 || b^4<=n"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "0.9",
+        "text": "{b^4}",
+        "show": "4==0 || b^4<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "2.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^5),b)",
+        "color": 5,
+        "show": "5==0 || b^5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^5),b)}",
+        "show": "5==0 || b^5<=n"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "0.9",
+        "text": "{b^5}",
+        "show": "5==0 || b^5<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "1.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^6),b)",
+        "color": 0,
+        "show": "6==0 || b^6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^6),b)}",
+        "show": "6==0 || b^6<=n"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "0.9",
+        "text": "{b^6}",
+        "show": "6==0 || b^6<=n"
+       },
+       {
+        "shape": "rect",
+        "x": "0.7",
+        "y": "3.0",
+        "w": "0.6",
+        "h": "0.32*mod(floor(n/b^7),b)",
+        "color": 1,
+        "show": "7==0 || b^7<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "2.0",
+        "text": "{mod(floor(n/b^7),b)}",
+        "show": "7==0 || b^7<=n"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "0.9",
+        "text": "{b^7}",
+        "show": "7==0 || b^7<=n"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n"
+      },
+      {
+       "label": "number of digits",
+       "expr": "n<1 ? 1 : floor(ln(n)/ln(b)+1e-9)+1"
+      },
+      {
+       "label": "Σ digit × place value",
+       "expr": "mod(floor(n/b^0),b)*b^0+mod(floor(n/b^1),b)*b^1+mod(floor(n/b^2),b)*b^2+mod(floor(n/b^3),b)*b^3+mod(floor(n/b^4),b)*b^4+mod(floor(n/b^5),b)*b^5+mod(floor(n/b^6),b)*b^6+mod(floor(n/b^7),b)*b^7"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Convert $2103_{4}$ to base $10$.",
      "answer": "147",

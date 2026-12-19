@@ -29,6 +29,151 @@
    "body": "The area of a triangle with sides $a, b, c$ and semiperimeter $s$ is\n\n$$\\text{area} = \\sqrt{s(s - a)(s - b)(s - c)}$$\n\nCheck on $13$-$14$-$15$: $\\sqrt{21 \\times 7 \\times 6 \\times 8} = \\sqrt{7{,}056} = 84$. That matches the area we found with the height.\n\nWhy it works. Start from $\\text{area} = \\frac{1}{2}ab\\sin C$, so $16 \\cdot \\text{area}^{2} = 4a^{2}b^{2}\\sin^{2}C = 4a^{2}b^{2} - 4a^{2}b^{2}\\cos^{2}C$. The law of cosines says $2ab\\cos C = a^{2} + b^{2} - c^{2}$. So\n\n$$16 \\cdot \\text{area}^{2} = (2ab)^{2} - (a^{2} + b^{2} - c^{2})^{2}$$\n\nThis is a difference of two squares, so it factors as $(2ab - a^{2} - b^{2} + c^{2})(2ab + a^{2} + b^{2} - c^{2}) = (c^{2} - (a - b)^{2})((a + b)^{2} - c^{2})$. Each bracket is again a difference of squares: $(c - a + b)(c + a - b)(a + b - c)(a + b + c)$. Now $a + b + c = 2s$, $-a + b + c = 2(s - a)$, and so on, so the product is $16s(s - a)(s - b)(s - c)$. Divide by $16$ and take the square root.\n\nHow to use it well: first compute $s$, then the three numbers $s - a$, $s - b$, $s - c$ (they are the tangent lengths, so they must be positive and add up to $s$; that is a quick check). Then look for perfect squares before multiplying everything out. For $5$-$5$-$6$: $s = 8$ and the product is $8 \\times 3 \\times 3 \\times 2 = 144$, so the area is $12$.\n\nCommon slip: using the perimeter instead of the semiperimeter. If your three brackets do not add to $s$, something is wrong.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Set the three side lengths. The triangle is drawn and its area is found two ways: from base × height ÷ 2 and from Heron's formula $\\sqrt{s(s-a)(s-b)(s-c)}$. They always agree. Push one side up to the sum of the other two and watch the area shrink to 0 as the triangle goes flat.",
+     "params": [
+      {
+       "id": "a",
+       "label": "side a = BC",
+       "min": 1,
+       "max": 7,
+       "value": 6,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "side b = CA",
+       "min": 1,
+       "max": 7,
+       "value": 5,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "side c = AB",
+       "min": 1,
+       "max": 7,
+       "value": 4,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "ax",
+       "(a^2+c^2-b^2)/(2*a)"
+      ],
+      [
+       "ay",
+       "sqrt(max(c^2-ax^2,0))"
+      ],
+      [
+       "ok",
+       "(a<b+c && b<a+c && c<a+b) ? 1 : 0"
+      ],
+      [
+       "s",
+       "(a+b+c)/2"
+      ],
+      [
+       "K",
+       "sqrt(max(s*(s-a)*(s-b)*(s-c),0))"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 8,
+      "ymin": -0.8,
+      "ymax": 7.2,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "a",
+        "y2": "0",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "a",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "-0.35",
+        "y": "-0.3",
+        "text": "B",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "a+0.15",
+        "y": "-0.3",
+        "text": "C",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "ax",
+        "y": "ay+0.35",
+        "text": "A",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "3",
+        "text": "these sides cannot make a triangle",
+        "show": "1-ok"
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 2,
+        "show": "ok"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "s = (a+b+c)/2",
+       "expr": "s",
+       "digits": 2
+      },
+      {
+       "label": "Heron area",
+       "expr": "ok ? K : 0",
+       "digits": 3
+      },
+      {
+       "label": "base × height ÷ 2",
+       "expr": "ok ? a*ay/2 : 0",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the area of the triangle with sides $5$, $5$, $6$.",
      "answer": "12",
@@ -52,6 +197,221 @@
    "heading": "3. Inradius, circumradius and exradii",
    "body": "Three radii come straight from the area.\n\nInradius: join the incentre $I$ to the three vertices. This cuts the triangle into three triangles with bases $a$, $b$, $c$ and the same height $r$. Their areas add up: $\\text{area} = \\frac{1}{2}r(a + b + c) = rs$. So $r = \\frac{\\text{area}}{s}$.\n\nCircumradius: $\\text{area} = \\frac{1}{2}ab\\sin C$ and $\\sin C = \\frac{c}{2R}$ (extended law of sines), so $\\text{area} = \\frac{abc}{4R}$ and\n\n$$R = \\frac{abc}{4 \\cdot \\text{area}}$$\n\nExradius: the $A$-excircle has centre $I_{a}$ and radius $r_{a}$. Triangles $I_{a}AB$ and $I_{a}AC$ together cover $ABC$ plus triangle $I_{a}BC$, so $\\text{area} = \\frac{1}{2}r_{a}c + \\frac{1}{2}r_{a}b - \\frac{1}{2}r_{a}a = r_{a}(s - a)$. So $r_{a} = \\frac{\\text{area}}{s - a}$.\n\nNumbers for $13$-$14$-$15$: $r = \\frac{84}{21} = 4$, $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2{,}730}{336} = \\frac{65}{8}$, and $r_{a} = \\frac{84}{7} = 12$, $r_{b} = \\frac{84}{6} = 14$, $r_{c} = \\frac{84}{8} = \\frac{21}{2}$.\n\nTwo neat consequences: $\\frac{1}{r_{a}} + \\frac{1}{r_{b}} + \\frac{1}{r_{c}} = \\frac{(s - a) + (s - b) + (s - c)}{\\text{area}} = \\frac{s}{\\text{area}} = \\frac{1}{r}$, and $r \\cdot r_{a}r_{b}r_{c} = \\frac{\\text{area}^{4}}{s(s - a)(s - b)(s - c)} = \\text{area}^{2}$.\n\nCommon slip: the biggest exradius belongs to the biggest side (because $s - a$ is smallest there). In $13$-$14$-$15$ the largest is $r_{b} = 14$, opposite the side $15$.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Change the sides and watch the incircle (orange) and circumcircle (blue). The readouts check $r = \\Delta/s$ and $R = abc/(4\\Delta)$, and Euler's formula $OI^2 = R^2 - 2Rr$, which forces $R \\ge 2r$. Make the triangle equilateral to see the only case where $R = 2r$ and the centres meet.",
+     "params": [
+      {
+       "id": "a",
+       "label": "side a = BC",
+       "min": 2,
+       "max": 7,
+       "value": 6,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "side b = CA",
+       "min": 2,
+       "max": 7,
+       "value": 5,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "side c = AB",
+       "min": 2,
+       "max": 7,
+       "value": 4,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "ax",
+       "(a^2+c^2-b^2)/(2*a)"
+      ],
+      [
+       "ay",
+       "sqrt(max(c^2-ax^2,0))"
+      ],
+      [
+       "ok",
+       "(a<b+c && b<a+c && c<a+b) ? 1 : 0"
+      ],
+      [
+       "s",
+       "(a+b+c)/2"
+      ],
+      [
+       "K",
+       "sqrt(max(s*(s-a)*(s-b)*(s-c),0))"
+      ],
+      [
+       "r",
+       "ok ? K/s : 0"
+      ],
+      [
+       "RR",
+       "ok ? a*b*c/(4*max(K,1e-6)) : 0"
+      ],
+      [
+       "ix",
+       "(a*ax+c*a)/(a+b+c)"
+      ],
+      [
+       "iy",
+       "(a*ay)/(a+b+c)"
+      ],
+      [
+       "ox",
+       "a/2"
+      ],
+      [
+       "oy",
+       "(ax^2-a*ax+ay^2)/(2*max(ay,1e-6))"
+      ],
+      [
+       "OI2",
+       "(ix-ox)^2+(iy-oy)^2"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 10,
+      "ymin": -4,
+      "ymax": 7.8,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "a",
+        "y2": "0",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "a",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "-0.35",
+        "y": "-0.3",
+        "text": "B",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "a+0.15",
+        "y": "-0.3",
+        "text": "C",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "ax",
+        "y": "ay+0.35",
+        "text": "A",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "3",
+        "text": "these sides cannot make a triangle",
+        "show": "1-ok"
+       },
+       {
+        "shape": "path",
+        "x": "ix+r*cos(2*pi*s)",
+        "y": "iy+r*sin(2*pi*s)",
+        "color": 1,
+        "fill": false,
+        "show": "ok"
+       },
+       {
+        "shape": "path",
+        "x": "ox+RR*cos(2*pi*s)",
+        "y": "oy+RR*sin(2*pi*s)",
+        "color": 0,
+        "fill": false,
+        "show": "ok && RR<20"
+       },
+       {
+        "shape": "circle",
+        "x": "ix",
+        "y": "iy",
+        "r": "0.08",
+        "color": 1,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "ox",
+        "y": "oy",
+        "r": "0.08",
+        "color": 0,
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "ix+0.25",
+        "y": "iy+0.25",
+        "text": "I",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "ox+0.25",
+        "y": "oy+0.25",
+        "text": "O",
+        "show": "ok"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "inradius r = Δ/s",
+       "expr": "r",
+       "digits": 3
+      },
+      {
+       "label": "circumradius R = abc/(4Δ)",
+       "expr": "RR",
+       "digits": 3
+      },
+      {
+       "label": "OI² measured",
+       "expr": "ok ? OI2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "R² − 2Rr",
+       "expr": "RR^2-2*RR*r",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "Find the circumradius of the $13$-$14$-$15$ triangle (fraction or decimal).",

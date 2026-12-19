@@ -58,6 +58,105 @@
    "body": "Integration by parts, $\\int u\\,dv = uv - \\int v\\,du$, is best when one factor gets simpler when differentiated (a polynomial, or $\\ln x$) and the other is easy to integrate. For example $\\int_{0}^{\\pi} x\\sin x\\,dx = [-x\\cos x]_{0}^{\\pi} + \\int_{0}^{\\pi}\\cos x\\,dx = \\pi$.\n\nThe symmetry trick is the Putnam favourite. The substitution $x \\mapsto a + b - x$ maps $[a, b]$ to itself, so\n\n$$\\int_{a}^{b} f(x)\\,dx = \\int_{a}^{b} f(a + b - x)\\,dx.$$\n\nWrite $I$ for the integral, compute it both ways, and add. Often the sum is trivial.\n\nExample: $I = \\int_{0}^{\\pi/2} \\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}\\,dx$. The substitution $x \\mapsto \\frac{\\pi}{2} - x$ swaps $\\sin$ and $\\cos$, giving $I = \\int_{0}^{\\pi/2} \\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}\\,dx$. Adding, $2I = \\int_{0}^{\\pi/2} 1\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$. The exponent $3$ does not matter; any power gives $\\frac{\\pi}{4}$.\n\nOdd functions: if $f(-x) = -f(x)$, then $\\int_{-a}^{a} f = 0$. So $\\int_{-1}^{1} x^{5}\\cos x\\,dx = 0$ without any work.\n\nA deeper use of symmetry: $\\int_{0}^{1} \\frac{\\ln(1 + x)}{1 + x^{2}}\\,dx$. Put $x = \\tan\\theta$ to get $\\int_{0}^{\\pi/4} \\ln(1 + \\tan\\theta)\\,d\\theta$. Now $\\theta \\mapsto \\frac{\\pi}{4} - \\theta$ turns $1 + \\tan\\theta$ into $\\frac{2}{1 + \\tan\\theta}$, so adding the two forms gives $2I = \\int_{0}^{\\pi/4}\\ln 2\\,d\\theta$ and $I = \\frac{\\pi}{8}\\ln 2$.\n\nHow to remember it: when an integrand has a part that \"pairs up\" under reflection (sin with cos, $x$ with $1 - x$, $\\tan\\theta$ with $\\tan(\\frac{\\pi}{4} - \\theta)$), reflect and add.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Take $g(x) = \\frac{\\sin^n x}{\\sin^n x + \\cos^n x}$ on $[0, \\pi/2]$. Its mirror image $g(\\pi/2 - x)$ (green) is $\\frac{\\cos^n x}{\\sin^n x + \\cos^n x}$, so the two curves always add up to the dashed line $y = 1$. Change $n$: the curves change shape, but they always split the rectangle of area $\\pi/2$ into two equal halves, so $\\int_0^{\\pi/2} g(x)\\,dx = \\pi/4$ for every $n$. Move the point $x$ to check that the two heights always sum to 1.",
+     "params": [
+      {
+       "id": "n",
+       "label": "power n",
+       "min": 0.5,
+       "max": 12,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "x0",
+       "label": "point x",
+       "min": 0,
+       "max": 1.57,
+       "value": 0.5,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "g1",
+       "abs(sin(x0))^n/(abs(sin(x0))^n+abs(cos(x0))^n)"
+      ],
+      [
+       "g2",
+       "abs(sin(pi/2-x0))^n/(abs(sin(pi/2-x0))^n+abs(cos(pi/2-x0))^n)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "g(x) and its mirror image g(π/2 − x)",
+       "xmin": 0,
+       "xmax": 1.5707963,
+       "ymin": 0,
+       "ymax": 1.15,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "abs(sin(x))^n/(abs(sin(x))^n+abs(cos(x))^n)",
+         "color": 0,
+         "label": "g(x)"
+        },
+        {
+         "kind": "function",
+         "y": "abs(sin(pi/2-x))^n/(abs(sin(pi/2-x))^n+abs(cos(pi/2-x))^n)",
+         "color": 1,
+         "label": "g(π/2 − x)"
+        },
+        {
+         "kind": "function",
+         "y": "1",
+         "color": 2,
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "g1",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "g2",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "g(x)",
+       "expr": "g1",
+       "digits": 4
+      },
+      {
+       "label": "g(π/2 − x)",
+       "expr": "g2",
+       "digits": 4
+      },
+      {
+       "label": "sum",
+       "expr": "g1+g2",
+       "digits": 4
+      },
+      {
+       "label": "the integral π/4",
+       "expr": "pi/4",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Symmetry with cos over sin + cos",
      "prompt": "Evaluate $\\int_{0}^{\\pi/2} \\frac{\\cos x}{\\sin x + \\cos x}\\,dx$.",

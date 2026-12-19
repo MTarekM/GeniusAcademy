@@ -161,6 +161,101 @@
    "body": "Some recurrences do not grow at all: they cycle. When a contest asks for $a_{2026}$ of a strange-looking rule, compute the first few terms and look for a repeat.\n\nIllustration: $a_{1} = 2$ and $a_{n+1} = \\frac{1}{1 - a_{n}}$. Then $a_{2} = \\frac{1}{1 - 2} = -1$, $a_{3} = \\frac{1}{2}$, and $a_{4} = \\frac{1}{1 - \\frac{1}{2}} = 2 = a_{1}$. Since each term depends only on the one before, once a value repeats, everything after it repeats too. The period is $3$.\n\nTo find a far term, reduce the index. $a_{n}$ depends only on the remainder of $n$ when divided by $3$: indices $1, 4, 7, \\dots$ give $2$. Since $100 = 3 \\times 33 + 1$, $a_{100} = a_{1} = 2$. Sums work by blocks: each block of three terms adds to $2 - 1 + \\frac{1}{2} = \\frac{3}{2}$, so the first $99$ terms add to $33 \\times \\frac{3}{2} = \\frac{99}{2}$.\n\nWhy this happens: the map $x \\mapsto \\frac{1}{1 - x}$ applied three times gives back $x$ (you can check this with algebra). Such maps show up often in functional equations too.\n\nCommon slip: an off-by-one error in matching the index to the remainder. Write a small table of index, remainder and value before reducing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The rule is $a_{n+1} = \\frac{1}{1 - a_n}$. Choose the first term and press Play. Whatever start you pick, the fourth term equals the first, so the sequence repeats with period 3 and $a_n$ depends only on the remainder of $n$ divided by 3. Watch the readouts: every block of three terms adds the same amount.",
+     "params": [
+      {
+       "id": "a1",
+       "label": "first term a₁",
+       "min": 1.25,
+       "max": 6,
+       "value": 2,
+       "step": 0.25
+      }
+     ],
+     "defs": [],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "1"
+       },
+       {
+        "id": "a",
+        "init": "a1"
+       },
+       {
+        "id": "S",
+        "init": "a1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "a": "1/(abs(1-a)<1e-9 ? 1e-9 : 1-a)",
+       "S": "S+1/(abs(1-a)<1e-9 ? 1e-9 : 1-a)"
+      }
+     },
+     "time": {
+      "max": 20,
+      "rate": 2,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "terms of the sequence",
+       "xmin": 1,
+       "xmax": 21,
+       "ymin": -4.5,
+       "ymax": 6.5,
+       "xlabel": "n",
+       "ylabel": "aₙ",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "a",
+         "label": "aₙ"
+        },
+        {
+         "kind": "function",
+         "y": "a1",
+         "dash": true,
+         "color": 2,
+         "label": "a₁"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n"
+      },
+      {
+       "label": "remainder of n ÷ 3",
+       "expr": "mod(n,3)"
+      },
+      {
+       "label": "aₙ",
+       "expr": "a",
+       "digits": 4
+      },
+      {
+       "label": "sum of the first n terms",
+       "expr": "S",
+       "digits": 4
+      },
+      {
+       "label": "one block a₁ + a₂ + a₃",
+       "expr": "a1+1/(1-a1)+(a1-1)/a1",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "$a_{1} = 2$ and $a_{n+1} = \\frac{1 + a_{n}}{1 - a_{n}}$. The sequence has period $4$. Find $a_{2026}$.",
      "answer": "-3",

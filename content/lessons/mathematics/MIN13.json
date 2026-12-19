@@ -29,6 +29,1534 @@
    "body": "Start with the simplest case, $ax + by = c$ with integer unknowns $x$ and $y$.\n\nThe key fact: if $d = \\gcd(a, b)$, then $d$ divides $a$ and $d$ divides $b$, so $d$ divides $ax + by$ for every choice of integers. So if $d$ does not divide $c$, there is no solution at all. The reverse is also true (this is Bezout's identity, which you met with the Euclidean algorithm): if $d$ divides $c$, there are integer solutions.\n\n$$ax + by = c \\text{ has integer solutions} \\iff \\gcd(a, b) \\mid c.$$\n\nIllustration: $6x + 9y = 20$. Here $\\gcd(6, 9) = 3$, and $3$ does not divide $20$. The left side is always a multiple of $3$, so it can never equal $20$. No solutions.\n\nIllustration: $4x + 7y = 50$. Here $\\gcd(4, 7) = 1$, which divides $50$, so solutions exist. To find one, try small values of $y$ and see when $50 - 7y$ is divisible by $4$: $y = 0$ gives $50$ (no), $y = 1$ gives $43$ (no), $y = 2$ gives $36 = 4 \\times 9$ (yes). So $x = 9, y = 2$ is a solution.\n\nA faster search: work mod the smaller coefficient. Mod $4$ the equation says $7y \\equiv 50$, that is $3y \\equiv 2 \\pmod{4}$, so $y \\equiv 2 \\pmod{4}$. This is exactly the linear congruence skill from earlier units.\n\nCommon slip: concluding \"no solution\" because the first few guesses fail. Always check the gcd first; if it divides $c$, keep searching, because a solution exists.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The blue line is every real solution of $ax + by = c$; the orange dots are the whole-number solutions. Move $a$, $b$ and $c$. When $\\gcd(a, b)$ does not divide $c$, the line slips between all the grid points and there are no integer solutions. When it does divide $c$, the dots appear evenly spaced: each step moves $x$ by $b/g$ and $y$ by $-a/g$. Try $a=4$, $b=6$ with $c=10$ and then $c=9$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 1,
+       "max": 9,
+       "value": 4,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 1,
+       "max": 9,
+       "value": 6,
+       "step": 1
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -24,
+       "max": 24,
+       "value": 10,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "gu0",
+       "a"
+      ],
+      [
+       "gv0",
+       "b"
+      ],
+      [
+       "gu1",
+       "gv0==0 ? gu0 : gv0"
+      ],
+      [
+       "gv1",
+       "gv0==0 ? 0 : mod(gu0,gv0)"
+      ],
+      [
+       "gu2",
+       "gv1==0 ? gu1 : gv1"
+      ],
+      [
+       "gv2",
+       "gv1==0 ? 0 : mod(gu1,gv1)"
+      ],
+      [
+       "gu3",
+       "gv2==0 ? gu2 : gv2"
+      ],
+      [
+       "gv3",
+       "gv2==0 ? 0 : mod(gu2,gv2)"
+      ],
+      [
+       "gu4",
+       "gv3==0 ? gu3 : gv3"
+      ],
+      [
+       "gv4",
+       "gv3==0 ? 0 : mod(gu3,gv3)"
+      ],
+      [
+       "gu5",
+       "gv4==0 ? gu4 : gv4"
+      ],
+      [
+       "gv5",
+       "gv4==0 ? 0 : mod(gu4,gv4)"
+      ],
+      [
+       "gu6",
+       "gv5==0 ? gu5 : gv5"
+      ],
+      [
+       "gv6",
+       "gv5==0 ? 0 : mod(gu5,gv5)"
+      ],
+      [
+       "gu7",
+       "gv6==0 ? gu6 : gv6"
+      ],
+      [
+       "gv7",
+       "gv6==0 ? 0 : mod(gu6,gv6)"
+      ],
+      [
+       "gu8",
+       "gv7==0 ? gu7 : gv7"
+      ],
+      [
+       "gv8",
+       "gv7==0 ? 0 : mod(gu7,gv7)"
+      ],
+      [
+       "gu9",
+       "gv8==0 ? gu8 : gv8"
+      ],
+      [
+       "gv9",
+       "gv8==0 ? 0 : mod(gu8,gv8)"
+      ],
+      [
+       "gu10",
+       "gv9==0 ? gu9 : gv9"
+      ],
+      [
+       "gv10",
+       "gv9==0 ? 0 : mod(gu9,gv9)"
+      ],
+      [
+       "gu11",
+       "gv10==0 ? gu10 : gv10"
+      ],
+      [
+       "gv11",
+       "gv10==0 ? 0 : mod(gu10,gv10)"
+      ],
+      [
+       "gu12",
+       "gv11==0 ? gu11 : gv11"
+      ],
+      [
+       "gv12",
+       "gv11==0 ? 0 : mod(gu11,gv11)"
+      ],
+      [
+       "g",
+       "gu12"
+      ]
+     ],
+     "scene": {
+      "xmin": -6.6,
+      "xmax": 6.6,
+      "ymin": -6.6,
+      "ymax": 6.6,
+      "axes": true,
+      "height": 360,
+      "items": [
+       {
+        "shape": "path",
+        "x": "-7.5+15*s",
+        "y": "(c-a*(-7.5+15*s))/b",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-6",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-6)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-5",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-5)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-4",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-4)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-3",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-3)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-2)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "-1",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(-1)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(0)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(1)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(2)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(3)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(4)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(5)+b*(6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-6)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(-1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(0)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "1",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(1)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "2",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(2)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "3",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(3)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "4",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(4)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "5",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(5)==c"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "6",
+        "r": "0.22",
+        "color": 1,
+        "show": "a*(6)+b*(6)==c"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "g = gcd(a, b)",
+       "expr": "g"
+      },
+      {
+       "label": "does g divide c? (1 = yes)",
+       "expr": "mod(c,g)==0"
+      },
+      {
+       "label": "integer solutions in the picture",
+       "expr": "(a*(-6)+b*(-6)==c)+(a*(-6)+b*(-5)==c)+(a*(-6)+b*(-4)==c)+(a*(-6)+b*(-3)==c)+(a*(-6)+b*(-2)==c)+(a*(-6)+b*(-1)==c)+(a*(-6)+b*(0)==c)+(a*(-6)+b*(1)==c)+(a*(-6)+b*(2)==c)+(a*(-6)+b*(3)==c)+(a*(-6)+b*(4)==c)+(a*(-6)+b*(5)==c)+(a*(-6)+b*(6)==c)+(a*(-5)+b*(-6)==c)+(a*(-5)+b*(-5)==c)+(a*(-5)+b*(-4)==c)+(a*(-5)+b*(-3)==c)+(a*(-5)+b*(-2)==c)+(a*(-5)+b*(-1)==c)+(a*(-5)+b*(0)==c)+(a*(-5)+b*(1)==c)+(a*(-5)+b*(2)==c)+(a*(-5)+b*(3)==c)+(a*(-5)+b*(4)==c)+(a*(-5)+b*(5)==c)+(a*(-5)+b*(6)==c)+(a*(-4)+b*(-6)==c)+(a*(-4)+b*(-5)==c)+(a*(-4)+b*(-4)==c)+(a*(-4)+b*(-3)==c)+(a*(-4)+b*(-2)==c)+(a*(-4)+b*(-1)==c)+(a*(-4)+b*(0)==c)+(a*(-4)+b*(1)==c)+(a*(-4)+b*(2)==c)+(a*(-4)+b*(3)==c)+(a*(-4)+b*(4)==c)+(a*(-4)+b*(5)==c)+(a*(-4)+b*(6)==c)+(a*(-3)+b*(-6)==c)+(a*(-3)+b*(-5)==c)+(a*(-3)+b*(-4)==c)+(a*(-3)+b*(-3)==c)+(a*(-3)+b*(-2)==c)+(a*(-3)+b*(-1)==c)+(a*(-3)+b*(0)==c)+(a*(-3)+b*(1)==c)+(a*(-3)+b*(2)==c)+(a*(-3)+b*(3)==c)+(a*(-3)+b*(4)==c)+(a*(-3)+b*(5)==c)+(a*(-3)+b*(6)==c)+(a*(-2)+b*(-6)==c)+(a*(-2)+b*(-5)==c)+(a*(-2)+b*(-4)==c)+(a*(-2)+b*(-3)==c)+(a*(-2)+b*(-2)==c)+(a*(-2)+b*(-1)==c)+(a*(-2)+b*(0)==c)+(a*(-2)+b*(1)==c)+(a*(-2)+b*(2)==c)+(a*(-2)+b*(3)==c)+(a*(-2)+b*(4)==c)+(a*(-2)+b*(5)==c)+(a*(-2)+b*(6)==c)+(a*(-1)+b*(-6)==c)+(a*(-1)+b*(-5)==c)+(a*(-1)+b*(-4)==c)+(a*(-1)+b*(-3)==c)+(a*(-1)+b*(-2)==c)+(a*(-1)+b*(-1)==c)+(a*(-1)+b*(0)==c)+(a*(-1)+b*(1)==c)+(a*(-1)+b*(2)==c)+(a*(-1)+b*(3)==c)+(a*(-1)+b*(4)==c)+(a*(-1)+b*(5)==c)+(a*(-1)+b*(6)==c)+(a*(0)+b*(-6)==c)+(a*(0)+b*(-5)==c)+(a*(0)+b*(-4)==c)+(a*(0)+b*(-3)==c)+(a*(0)+b*(-2)==c)+(a*(0)+b*(-1)==c)+(a*(0)+b*(0)==c)+(a*(0)+b*(1)==c)+(a*(0)+b*(2)==c)+(a*(0)+b*(3)==c)+(a*(0)+b*(4)==c)+(a*(0)+b*(5)==c)+(a*(0)+b*(6)==c)+(a*(1)+b*(-6)==c)+(a*(1)+b*(-5)==c)+(a*(1)+b*(-4)==c)+(a*(1)+b*(-3)==c)+(a*(1)+b*(-2)==c)+(a*(1)+b*(-1)==c)+(a*(1)+b*(0)==c)+(a*(1)+b*(1)==c)+(a*(1)+b*(2)==c)+(a*(1)+b*(3)==c)+(a*(1)+b*(4)==c)+(a*(1)+b*(5)==c)+(a*(1)+b*(6)==c)+(a*(2)+b*(-6)==c)+(a*(2)+b*(-5)==c)+(a*(2)+b*(-4)==c)+(a*(2)+b*(-3)==c)+(a*(2)+b*(-2)==c)+(a*(2)+b*(-1)==c)+(a*(2)+b*(0)==c)+(a*(2)+b*(1)==c)+(a*(2)+b*(2)==c)+(a*(2)+b*(3)==c)+(a*(2)+b*(4)==c)+(a*(2)+b*(5)==c)+(a*(2)+b*(6)==c)+(a*(3)+b*(-6)==c)+(a*(3)+b*(-5)==c)+(a*(3)+b*(-4)==c)+(a*(3)+b*(-3)==c)+(a*(3)+b*(-2)==c)+(a*(3)+b*(-1)==c)+(a*(3)+b*(0)==c)+(a*(3)+b*(1)==c)+(a*(3)+b*(2)==c)+(a*(3)+b*(3)==c)+(a*(3)+b*(4)==c)+(a*(3)+b*(5)==c)+(a*(3)+b*(6)==c)+(a*(4)+b*(-6)==c)+(a*(4)+b*(-5)==c)+(a*(4)+b*(-4)==c)+(a*(4)+b*(-3)==c)+(a*(4)+b*(-2)==c)+(a*(4)+b*(-1)==c)+(a*(4)+b*(0)==c)+(a*(4)+b*(1)==c)+(a*(4)+b*(2)==c)+(a*(4)+b*(3)==c)+(a*(4)+b*(4)==c)+(a*(4)+b*(5)==c)+(a*(4)+b*(6)==c)+(a*(5)+b*(-6)==c)+(a*(5)+b*(-5)==c)+(a*(5)+b*(-4)==c)+(a*(5)+b*(-3)==c)+(a*(5)+b*(-2)==c)+(a*(5)+b*(-1)==c)+(a*(5)+b*(0)==c)+(a*(5)+b*(1)==c)+(a*(5)+b*(2)==c)+(a*(5)+b*(3)==c)+(a*(5)+b*(4)==c)+(a*(5)+b*(5)==c)+(a*(5)+b*(6)==c)+(a*(6)+b*(-6)==c)+(a*(6)+b*(-5)==c)+(a*(6)+b*(-4)==c)+(a*(6)+b*(-3)==c)+(a*(6)+b*(-2)==c)+(a*(6)+b*(-1)==c)+(a*(6)+b*(0)==c)+(a*(6)+b*(1)==c)+(a*(6)+b*(2)==c)+(a*(6)+b*(3)==c)+(a*(6)+b*(4)==c)+(a*(6)+b*(5)==c)+(a*(6)+b*(6)==c)"
+      },
+      {
+       "label": "step in x between solutions",
+       "expr": "b/g"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "Which equation has integer solutions?",
      "choices": [

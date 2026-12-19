@@ -95,6 +95,126 @@
    "body": "Often we know $P(\\text{evidence} \\mid \\text{cause})$ but want $P(\\text{cause} \\mid \\text{evidence})$. Bayes' theorem reverses the condition:\n\n$$P(B \\mid A) = \\frac{P(B)P(A \\mid B)}{P(A)}$$\n\nwhere the bottom $P(A)$ usually comes from the law of total probability. In tree language: the probability of a cause given the evidence is (the path through that cause) divided by (all paths that show the evidence).\n\nIllustration with the urns: you drew a red ball. What is the probability it came from urn $1$? The red paths were $\\frac{3}{10}$ (urn $1$) and $\\frac{1}{8}$ (urn $2$), so\n\n$$P(\\text{urn } 1 \\mid \\text{red}) = \\frac{\\frac{3}{10}}{\\frac{17}{40}} = \\frac{12}{17}$$\n\nA famous application: a disease affects $1\\%$ of people. A test detects it $90\\%$ of the time, and gives a false positive to $5\\%$ of healthy people. You test positive. Probability you have it? True positives: $0.01 \\times 0.9 = 0.009$. False positives: $0.99 \\times 0.05 = 0.0495$. So the answer is $\\frac{0.009}{0.0585} = \\frac{2}{13}$, about $15\\%$.\n\nThat is far lower than most people guess, because healthy people are so numerous that their few false positives outnumber the true ones. Thinking in counts helps: out of $2000$ people, $20$ are ill and $18$ test positive; $1980$ are healthy and $99$ test positive. Then $\\frac{18}{117} = \\frac{2}{13}$.\n\nHow to remember it: \"my path over all paths with the same evidence\". Common slip: confusing $P(\\text{positive} \\mid \\text{ill}) = 0.9$ with $P(\\text{ill} \\mid \\text{positive})$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The square stands for everyone. The left strip (width = how common the disease is) is the sick people; the coloured parts are the people who test positive. Bayes' theorem just asks: of all the coloured area, what fraction is on the left? Make the disease rare and watch the false positives swamp the true ones, even with an accurate test.",
+     "params": [
+      {
+       "id": "p",
+       "label": "how common the disease is",
+       "min": 0.01,
+       "max": 0.5,
+       "value": 0.05,
+       "step": 0.01
+      },
+      {
+       "id": "sn",
+       "label": "chance a sick person tests positive",
+       "min": 0.5,
+       "max": 1,
+       "value": 0.9,
+       "step": 0.01
+      },
+      {
+       "id": "fp",
+       "label": "chance a healthy person tests positive",
+       "min": 0.01,
+       "max": 0.3,
+       "value": 0.1,
+       "step": 0.01
+      }
+     ],
+     "scene": {
+      "xmin": -0.02,
+      "xmax": 1.02,
+      "ymin": -0.15,
+      "ymax": 1.12,
+      "axes": false,
+      "equal": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "1",
+        "h": "1",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "p",
+        "h": "1",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "p",
+        "h": "sn",
+        "color": 3
+       },
+       {
+        "shape": "rect",
+        "x": "p",
+        "y": "0",
+        "w": "1-p",
+        "h": "fp",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "p/2",
+        "y": "1.06",
+        "text": "sick"
+       },
+       {
+        "shape": "text",
+        "x": "(1+p)/2",
+        "y": "1.06",
+        "text": "healthy"
+       },
+       {
+        "shape": "text",
+        "x": "(1+p)/2",
+        "y": "fp+0.06",
+        "text": "false positives",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "max(p/2,0.07)",
+        "y": "-0.08",
+        "text": "true positives",
+        "color": 3
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "P(sick and positive)",
+       "expr": "p*sn",
+       "digits": 4
+      },
+      {
+       "label": "P(positive)",
+       "expr": "p*sn+(1-p)*fp",
+       "digits": 4
+      },
+      {
+       "label": "P(sick | positive)",
+       "expr": "p*sn/(p*sn+(1-p)*fp)",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Which machine?",
      "prompt": "In the factory of section 5, an item is faulty. What is the probability that machine $B$ made it?",

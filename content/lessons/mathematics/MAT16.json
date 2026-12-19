@@ -29,6 +29,88 @@
    "body": "Since $10 \\equiv 1 \\pmod{9}$, every power $10^{i} \\equiv 1 \\pmod{9}$. So\n\n$$n = \\sum a_{i}10^{i} \\equiv \\sum a_{i} = S(n) \\pmod{9}.$$\n\nThis is the reason behind the divisibility tests: $9 \\mid n \\iff 9 \\mid S(n)$, and the same for $3$. It also gives the digital root: keep taking digit sums until one digit remains; the result is $n \\bmod 9$, except that it is $9$ (not $0$) when $9 \\mid n$ and $n > 0$. Example: $S(987654) = 39$, $S(39) = 12$, $S(12) = 3$, and indeed $987654 \\equiv 3 \\pmod 9$.\n\nA useful consequence: $n - S(n)$ is always divisible by $9$. For example $2026 - 10 = 2016 = 9 \\cdot 224$.\n\nMod 11. Since $10 \\equiv -1 \\pmod{11}$, $n \\equiv a_{0} - a_{1} + a_{2} - \\dots \\pmod{11}$, the alternating digit sum. Example: $918082$: $2 - 8 + 0 - 8 + 1 - 9 = -22$, so $11 \\mid 918082$.\n\nOther bases. In base $b$, $b \\equiv 1 \\pmod{b - 1}$, so $s_{b}(n) \\equiv n \\pmod{b - 1}$. In base $2$ this says only that $s_{2}(n) \\equiv n \\pmod 1$, which is empty, but in base $p$ it is very useful (Section 7).\n\nCommon slip: treating $S$ as additive. $S(a + b) \\equiv S(a) + S(b) \\pmod{9}$ is always true, but $S(a + b) = S(a) + S(b)$ fails whenever there is a carry: $S(5 + 5) = 1$, not $10$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick a number $n$ (the window shows the 60 numbers around it). The blue staircase is the digit sum $S(m)$; the orange one is the remainder $m \\bmod 9$. They jump at different places, but the gap between them is always a multiple of 9 (0, 9, 18, …), so $S(m)\\equiv m \\pmod 9$. Watch what happens to $S$ when $m$ passes a number ending in 9.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n",
+       "min": 30,
+       "max": 99970,
+       "value": 1234,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "s1",
+       "(mod(floor((n)/1),10)+mod(floor((n)/10),10)+mod(floor((n)/100),10)+mod(floor((n)/1000),10)+mod(floor((n)/10000),10)+mod(floor((n)/100000),10))"
+      ],
+      [
+       "s2",
+       "(mod(floor((s1)/1),10)+mod(floor((s1)/10),10)+mod(floor((s1)/100),10)+mod(floor((s1)/1000),10)+mod(floor((s1)/10000),10)+mod(floor((s1)/100000),10))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "digit sum S(m) and m mod 9 near your n",
+       "xmin": -30,
+       "xmax": 30,
+       "ymin": 0,
+       "ymax": 46,
+       "xlabel": "m − n",
+       "ylabel": "value",
+       "samples": 1200,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(mod(floor((n+floor(x))/1),10)+mod(floor((n+floor(x))/10),10)+mod(floor((n+floor(x))/100),10)+mod(floor((n+floor(x))/1000),10)+mod(floor((n+floor(x))/10000),10)+mod(floor((n+floor(x))/100000),10))",
+         "label": "S(m)"
+        },
+        {
+         "kind": "function",
+         "y": "mod(n+floor(x),9)",
+         "color": 2,
+         "label": "m mod 9"
+        },
+        {
+         "kind": "function",
+         "y": "((mod(floor((n+floor(x))/1),10)+mod(floor((n+floor(x))/10),10)+mod(floor((n+floor(x))/100),10)+mod(floor((n+floor(x))/1000),10)+mod(floor((n+floor(x))/10000),10)+mod(floor((n+floor(x))/100000),10))-mod(n+floor(x),9))/9",
+         "color": 3,
+         "dash": true,
+         "label": "gap ÷ 9 (always whole)"
+        },
+        {
+         "kind": "marker",
+         "x": "0",
+         "y": "s1",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "S(n)",
+       "expr": "s1"
+      },
+      {
+       "label": "S(S(n))",
+       "expr": "s2"
+      },
+      {
+       "label": "n mod 9",
+       "expr": "mod(n,9)"
+      },
+      {
+       "label": "S(n) mod 9",
+       "expr": "mod(s1,9)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "What is the digital root of $2^{10} = 1024$?",
      "choices": [

@@ -117,6 +117,108 @@
    "body": "How many times must you roll a die, on average, to get the first six? Each roll succeeds with probability $\\frac{1}{6}$, and the answer turns out to be 6. Here is a neat way to see it that works in many problems.\n\nLet $E$ be the expected number of rolls. Make the first roll. With probability $\\frac{1}{6}$ it is a six and you are done after 1 roll. With probability $\\frac{5}{6}$ it is not, and you are back where you started, having used 1 roll. So\n\n$$E = 1 + \\frac{5}{6} E.$$\n\nSolve: $\\frac{1}{6} E = 1$, so $E = 6$.\n\nThe same argument with success probability $p$ gives $E = 1 + (1 - p) E$, so\n\n$$E = \\frac{1}{p}.$$\n\nA fair coin needs 2 flips on average to show heads; a test that passes with probability $\\frac{1}{3}$ needs 3 tries on average; rolling until you get an even number needs 2 rolls.\n\nWhy can we say \"back where you started\"? Because the die has no memory. Earlier failures do not change later rolls, so after a failure the future looks exactly like the beginning. This is the key step, and it only works when the tries are independent with the same success probability.\n\nCommon slip: answering $\\frac{1}{p} - 1$. That is the expected number of failures before the first success, not the number of tries including the success.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Roll a die with $s$ sides until the first $1$ appears, write down how many rolls it took, and start again. Press Play. The running average of the waiting times wobbles at first and then settles on the dashed line at $s$. With chance $p = \\frac{1}{s}$ per try, you expect to wait $\\frac{1}{p}$ tries.",
+     "params": [
+      {
+       "id": "s",
+       "label": "sides on the die s",
+       "min": 2,
+       "max": 20,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "u",
+       "rand()"
+      ],
+      [
+       "hit",
+       "u<1/s"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "c",
+        "init": "0"
+       },
+       {
+        "id": "T",
+        "init": "0"
+       },
+       {
+        "id": "S",
+        "init": "0"
+       },
+       {
+        "id": "n",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "c": "hit ? 0 : c+1",
+       "T": "T+hit",
+       "S": "S+(hit ? c+1 : 0)",
+       "n": "n+1"
+      }
+     },
+     "time": {
+      "max": 4000,
+      "rate": 80,
+      "label": "roll"
+     },
+     "plots": [
+      {
+       "title": "average waiting time so far",
+       "xmin": 0,
+       "xmax": 4000,
+       "ymin": 0,
+       "ymax": 30,
+       "xlabel": "total rolls",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "T>0 ? S/T : 0",
+         "label": "average wait"
+        },
+        {
+         "kind": "function",
+         "y": "s",
+         "dash": true,
+         "color": 2,
+         "label": "1/p = s"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "rolls so far",
+       "expr": "n"
+      },
+      {
+       "label": "waits completed",
+       "expr": "T"
+      },
+      {
+       "label": "average wait",
+       "expr": "T>0 ? S/T : 0",
+       "digits": 2
+      },
+      {
+       "label": "expected wait 1/p",
+       "expr": "s"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Setting up the waiting equation",
      "prompt": "A biased coin shows heads with probability $\\frac{1}{3}$. Find the expected number of flips until the first head.",

@@ -109,6 +109,470 @@
    "body": "A deeper pattern: the objects are not the given numbers but sums built from them.\n\nBlocks with sum divisible by $n$. Given any $n$ integers $a_{1}, a_{2}, \\dots, a_{n}$, prove that some block of consecutive ones has a sum divisible by $n$. Look at the prefix sums\n\n$$S_{1} = a_{1},\\quad S_{2} = a_{1} + a_{2},\\quad \\dots,\\quad S_{n} = a_{1} + \\dots + a_{n}.$$\n\nIf some $S_{j}$ is divisible by $n$, we are done: the block is $a_{1}, \\dots, a_{j}$. If not, the $n$ prefix sums have remainders in $\\{1, 2, \\dots, n - 1\\}$, only $n - 1$ boxes. So two of them, say $S_{i}$ and $S_{j}$ with $i < j$, have the same remainder. Then $S_{j} - S_{i} = a_{i+1} + \\dots + a_{j}$ is divisible by $n$.\n\nTry it with $3, 8, 4, 7, 9$ and $n = 5$. The prefix sums are $3, 11, 15, 22, 31$. Already $15$ is divisible by $5$, giving the block $3 + 8 + 4$. Also $11$ and $31$ share remainder $1$, giving the block $4 + 7 + 9 = 20$.\n\nPowers with a given ending. Some power of $3$ ends in the digits $001$. Look at $3^{1}, 3^{2}, \\dots, 3^{1001}$ modulo $1{,}000$: there are only $1{,}000$ remainders, so two powers $3^{i}$ and $3^{j}$ with $i < j$ share one. Then $1{,}000$ divides $3^{i}(3^{j-i} - 1)$. Since $3^{i}$ has no factor $2$ or $5$, $1{,}000$ divides $3^{j-i} - 1$, so $3^{j-i}$ ends in $001$. (The smallest such exponent is $100$.)\n\nCommon slip: forgetting the case where a single prefix sum is already divisible by $n$, or using $n$ boxes for $n$ objects, which proves nothing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to add random whole numbers from $1$ to $9$ one by one. The running total (starting from the empty total $0$) drops a ball into the box of its remainder mod $n$. There are only $n$ boxes, so within $n$ numbers two totals must share a box; the numbers added between those two moments sum to a multiple of $n$. Try different $n$: it never takes more than $n$ numbers.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n",
+       "min": 2,
+       "max": 10,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "a",
+       "1+floor(rand()*9)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "k",
+        "init": "0"
+       },
+       {
+        "id": "T",
+        "init": "0"
+       },
+       {
+        "id": "last",
+        "init": "0"
+       },
+       {
+        "id": "c0",
+        "init": "1"
+       },
+       {
+        "id": "c1",
+        "init": "0"
+       },
+       {
+        "id": "c2",
+        "init": "0"
+       },
+       {
+        "id": "c3",
+        "init": "0"
+       },
+       {
+        "id": "c4",
+        "init": "0"
+       },
+       {
+        "id": "c5",
+        "init": "0"
+       },
+       {
+        "id": "c6",
+        "init": "0"
+       },
+       {
+        "id": "c7",
+        "init": "0"
+       },
+       {
+        "id": "c8",
+        "init": "0"
+       },
+       {
+        "id": "c9",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "k": "k+1",
+       "T": "T+a",
+       "last": "a",
+       "c0": "c0+(mod(T+a,n)==0 ? 1 : 0)",
+       "c1": "c1+(mod(T+a,n)==1 ? 1 : 0)",
+       "c2": "c2+(mod(T+a,n)==2 ? 1 : 0)",
+       "c3": "c3+(mod(T+a,n)==3 ? 1 : 0)",
+       "c4": "c4+(mod(T+a,n)==4 ? 1 : 0)",
+       "c5": "c5+(mod(T+a,n)==5 ? 1 : 0)",
+       "c6": "c6+(mod(T+a,n)==6 ? 1 : 0)",
+       "c7": "c7+(mod(T+a,n)==7 ? 1 : 0)",
+       "c8": "c8+(mod(T+a,n)==8 ? 1 : 0)",
+       "c9": "c9+(mod(T+a,n)==9 ? 1 : 0)"
+      },
+      "stop": "max(c0,c1,c2,c3,c4,c5,c6,c7,c8,c9)>=2"
+     },
+     "time": {
+      "max": 12,
+      "rate": 1,
+      "label": "number"
+     },
+     "scene": {
+      "xmin": -0.3,
+      "xmax": 13,
+      "ymin": -1.1,
+      "ymax": 3.5,
+      "axes": false,
+      "height": 200,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "0<n"
+       },
+       {
+        "shape": "circle",
+        "x": "0.5",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "0<n && c0>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "0.5",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "0<n && c0>=2"
+       },
+       {
+        "shape": "text",
+        "x": "0.5",
+        "y": "-0.6",
+        "text": "0",
+        "show": "0<n"
+       },
+       {
+        "shape": "rect",
+        "x": "1.3",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "1<n"
+       },
+       {
+        "shape": "circle",
+        "x": "1.8",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "1<n && c1>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "1.8",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "1<n && c1>=2"
+       },
+       {
+        "shape": "text",
+        "x": "1.8",
+        "y": "-0.6",
+        "text": "1",
+        "show": "1<n"
+       },
+       {
+        "shape": "rect",
+        "x": "2.6",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "2<n"
+       },
+       {
+        "shape": "circle",
+        "x": "3.1",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "2<n && c2>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "3.1",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "2<n && c2>=2"
+       },
+       {
+        "shape": "text",
+        "x": "3.1",
+        "y": "-0.6",
+        "text": "2",
+        "show": "2<n"
+       },
+       {
+        "shape": "rect",
+        "x": "3.9000000000000004",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "3<n"
+       },
+       {
+        "shape": "circle",
+        "x": "4.4",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "3<n && c3>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "4.4",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "3<n && c3>=2"
+       },
+       {
+        "shape": "text",
+        "x": "4.4",
+        "y": "-0.6",
+        "text": "3",
+        "show": "3<n"
+       },
+       {
+        "shape": "rect",
+        "x": "5.2",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "4<n"
+       },
+       {
+        "shape": "circle",
+        "x": "5.7",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "4<n && c4>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "5.7",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "4<n && c4>=2"
+       },
+       {
+        "shape": "text",
+        "x": "5.7",
+        "y": "-0.6",
+        "text": "4",
+        "show": "4<n"
+       },
+       {
+        "shape": "rect",
+        "x": "6.5",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "5<n"
+       },
+       {
+        "shape": "circle",
+        "x": "7.0",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "5<n && c5>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "7.0",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "5<n && c5>=2"
+       },
+       {
+        "shape": "text",
+        "x": "7.0",
+        "y": "-0.6",
+        "text": "5",
+        "show": "5<n"
+       },
+       {
+        "shape": "rect",
+        "x": "7.800000000000001",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "6<n"
+       },
+       {
+        "shape": "circle",
+        "x": "8.3",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "6<n && c6>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "8.3",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "6<n && c6>=2"
+       },
+       {
+        "shape": "text",
+        "x": "8.3",
+        "y": "-0.6",
+        "text": "6",
+        "show": "6<n"
+       },
+       {
+        "shape": "rect",
+        "x": "9.1",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "7<n"
+       },
+       {
+        "shape": "circle",
+        "x": "9.6",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "7<n && c7>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "9.6",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "7<n && c7>=2"
+       },
+       {
+        "shape": "text",
+        "x": "9.6",
+        "y": "-0.6",
+        "text": "7",
+        "show": "7<n"
+       },
+       {
+        "shape": "rect",
+        "x": "10.4",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "8<n"
+       },
+       {
+        "shape": "circle",
+        "x": "10.9",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "8<n && c8>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "10.9",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "8<n && c8>=2"
+       },
+       {
+        "shape": "text",
+        "x": "10.9",
+        "y": "-0.6",
+        "text": "8",
+        "show": "8<n"
+       },
+       {
+        "shape": "rect",
+        "x": "11.700000000000001",
+        "y": "0",
+        "w": "1",
+        "h": "2.4",
+        "color": 0,
+        "fill": false,
+        "show": "9<n"
+       },
+       {
+        "shape": "circle",
+        "x": "12.200000000000001",
+        "y": "0.55",
+        "r": "0.32",
+        "color": 3,
+        "show": "9<n && c9>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "12.200000000000001",
+        "y": "1.6",
+        "r": "0.32",
+        "color": 1,
+        "show": "9<n && c9>=2"
+       },
+       {
+        "shape": "text",
+        "x": "12.200000000000001",
+        "y": "-0.6",
+        "text": "9",
+        "show": "9<n"
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "3.1",
+        "text": "boxes = remainders of the running total when divided by n"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "numbers added",
+       "expr": "k"
+      },
+      {
+       "label": "last number",
+       "expr": "last"
+      },
+      {
+       "label": "running total",
+       "expr": "T"
+      },
+      {
+       "label": "total mod n",
+       "expr": "mod(T,n)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "A block divisible by 6",
      "prompt": "Show that the list $5, 2, 7, 3, 1, 4$ has a block of consecutive terms whose sum is divisible by $6$, by using prefix sums.",

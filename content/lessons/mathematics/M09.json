@@ -20,7 +20,217 @@
   },
   {
    "heading": "3. Power of a point and radical axes",
-   "body": "The power of a point $P$ with respect to a circle with centre $O$ and radius r is $OP^2 - r^2$. It equals $PA \\cdot PB$ for any line through $P$ meeting the circle at $A$ and $B$ (with signs: negative inside), and $PT^2$ for a tangent from $P$.\n\nThe points with equal power with respect to two non-concentric circles form a line, the radical axis. For two intersecting circles it is the line through the two intersection points.\n\nRadical centre: for three circles with non-collinear centres, the three radical axes meet at one point. So the three common chords of three pairwise intersecting circles are concurrent."
+   "body": "The power of a point $P$ with respect to a circle with centre $O$ and radius r is $OP^2 - r^2$. It equals $PA \\cdot PB$ for any line through $P$ meeting the circle at $A$ and $B$ (with signs: negative inside), and $PT^2$ for a tangent from $P$.\n\nThe points with equal power with respect to two non-concentric circles form a line, the radical axis. For two intersecting circles it is the line through the two intersection points.\n\nRadical centre: for three circles with non-collinear centres, the three radical axes meet at one point. So the three common chords of three pairwise intersecting circles are concurrent.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Power of a point. Turn the line through P with the angle slider: A and B move, but the product $PA \\cdot PB$ never changes, and it always equals $|OP^2 - R^2|$. Drag P outside the circle and the same is true for secants (when the line misses the circle, A and B disappear).",
+     "params": [
+      {
+       "id": "p",
+       "label": "position of P (distance from O)",
+       "min": 0,
+       "max": 3,
+       "value": 0.8,
+       "step": 0.05
+      },
+      {
+       "id": "th",
+       "label": "direction of the line",
+       "min": 0,
+       "max": 180,
+       "value": 35,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "R",
+       "label": "radius R",
+       "min": 0.8,
+       "max": 2,
+       "value": 1.5,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "ux",
+       "cos(rad(th))"
+      ],
+      [
+       "uy",
+       "sin(rad(th))"
+      ],
+      [
+       "bb",
+       "p*ux"
+      ],
+      [
+       "cc",
+       "p^2-R^2"
+      ],
+      [
+       "disc",
+       "bb^2-cc"
+      ],
+      [
+       "ok",
+       "disc>1e-9 ? 1 : 0"
+      ],
+      [
+       "sq",
+       "sqrt(max(disc,0))"
+      ],
+      [
+       "t1",
+       "-bb+sq"
+      ],
+      [
+       "t2",
+       "-bb-sq"
+      ],
+      [
+       "ax",
+       "p+t1*ux"
+      ],
+      [
+       "ay",
+       "t1*uy"
+      ],
+      [
+       "bx",
+       "p+t2*ux"
+      ],
+      [
+       "by",
+       "t2*uy"
+      ]
+     ],
+     "scene": {
+      "xmin": -3.3,
+      "xmax": 3.6,
+      "ymin": -2.4,
+      "ymax": 2.4,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "R*cos(2*pi*s)",
+        "y": "R*sin(2*pi*s)",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "p-5*ux",
+        "y1": "-5*uy",
+        "x2": "p+5*ux",
+        "y2": "5*uy",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "p",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 1,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "p",
+        "y1": "0",
+        "x2": "bx",
+        "y2": "by",
+        "color": 3,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "ax",
+        "y": "ay",
+        "r": "0.07",
+        "color": 1,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "bx",
+        "y": "by",
+        "r": "0.07",
+        "color": 3,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "p",
+        "y": "0",
+        "r": "0.07",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.05",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "ax+0.2*ux+0.12",
+        "y": "ay+0.2*uy+0.12",
+        "text": "A",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "bx-0.2*ux+0.12",
+        "y": "by-0.2*uy+0.12",
+        "text": "B",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "p+0.1",
+        "y": "-0.25",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "-0.2",
+        "y": "-0.25",
+        "text": "O"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "PA",
+       "expr": "ok ? abs(t1) : 0",
+       "digits": 3
+      },
+      {
+       "label": "PB",
+       "expr": "ok ? abs(t2) : 0",
+       "digits": 3
+      },
+      {
+       "label": "PA × PB",
+       "expr": "ok ? abs(t1*t2) : 0",
+       "digits": 3
+      },
+      {
+       "label": "|OP² − R²|",
+       "expr": "abs(cc)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    }
+   ]
   },
   {
    "heading": "4. Ptolemy and tangent lengths",

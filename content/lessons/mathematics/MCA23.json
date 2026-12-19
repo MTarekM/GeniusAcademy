@@ -123,6 +123,187 @@
    "body": "A mass $m$ on a spring of stiffness $k$, with friction proportional to velocity (constant $c$), obeys Newton's law:\n\n$$my'' + cy' + ky = F(t)$$\n\nwhere $y$ is displacement from rest and $F$ is an outside force. With no outside force, the characteristic equation $mr^{2} + cr + k = 0$ decides the motion through its discriminant $c^{2} - 4mk$:\n\nUnderdamped, $c^{2} < 4mk$: complex roots, decaying oscillation (a car with worn shock absorbers keeps bouncing).\n\nCritically damped, $c^{2} = 4mk$: a repeated root, the fastest return to rest without overshooting much (good shock absorbers).\n\nOverdamped, $c^{2} > 4mk$: two negative real roots, slow sluggish return (a door closer in thick oil).\n\nExample: $m = 1$, $k = 4$. The critical damping is $c = 2\\sqrt{mk} = 4$. With $c = 2$ we get $r = -1 \\pm i\\sqrt{3}$, underdamped; with $c = 5$ we get $r = -1$ and $r = -4$, overdamped.\n\nResonance. With no damping, $y'' + \\omega_{0}^{2}y = \\cos\\omega t$ has a bounded particular solution $\\frac{\\cos\\omega t}{\\omega_{0}^{2} - \\omega^{2}}$ when $\\omega \\ne \\omega_{0}$. As the driving frequency $\\omega$ approaches the natural frequency $\\omega_{0}$, this blows up, and at $\\omega = \\omega_{0}$ the solution is $\\frac{t}{2\\omega_{0}}\\sin\\omega_{0}t$, growing linearly. Pushing a swing at its natural rhythm makes it go higher and higher for the same reason.\n\nSteady state. With damping, the homogeneous part decays, and only the particular solution survives in the long run. For $y'' + 3y' + 2y = 4$ starting from rest, $y = 2 - 4e^{-t} + 2e^{-2t} \\to 2$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A mass on a spring obeys $y''+cy'+ky=F\\cos(\\omega t)$. Press Play with the force $F$ at $0$ first. Its characteristic equation $r^2+cr+k=0$ decides the motion: with $c^2<4k$ (complex roots) it oscillates while dying away, with $c^2\\ge 4k$ (real roots) it creeps back without swinging. Then add a force with small damping and move $\\omega$ close to $\\sqrt{k}$: the swings build up much higher. That is resonance.",
+     "params": [
+      {
+       "id": "c",
+       "label": "damping c",
+       "min": 0,
+       "max": 4,
+       "value": 0.3,
+       "step": 0.05
+      },
+      {
+       "id": "k",
+       "label": "stiffness k",
+       "min": 0.5,
+       "max": 4,
+       "value": 2,
+       "step": 0.05
+      },
+      {
+       "id": "F",
+       "label": "force F",
+       "min": 0,
+       "max": 1,
+       "value": 0,
+       "step": 0.05
+      },
+      {
+       "id": "w",
+       "label": "forcing frequency ω",
+       "min": 0.2,
+       "max": 3,
+       "value": 1,
+       "step": 0.02
+      },
+      {
+       "id": "y0",
+       "label": "start stretch",
+       "min": -2,
+       "max": 2,
+       "value": 1.5,
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "Y",
+        "init": "y0"
+       },
+       {
+        "id": "V",
+        "init": "0"
+       }
+      ],
+      "rate": {
+       "Y": "V",
+       "V": "-c*V-k*Y+F*cos(w*t)"
+      },
+      "dt": 0.02
+     },
+     "time": {
+      "max": 60,
+      "speed": 3,
+      "unit": "s"
+     },
+     "defs": [
+      [
+       "D",
+       "c^2-4*k"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.3,
+      "xmax": 7.5,
+      "ymin": -1.2,
+      "ymax": 1,
+      "axes": false,
+      "height": 150,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-0.8",
+        "x2": "0",
+        "y2": "0.8",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-0.6",
+        "x2": "7",
+        "y2": "-0.6",
+        "color": 5
+       },
+       {
+        "shape": "spring",
+        "x1": "0",
+        "y1": "0",
+        "x2": "3+clamp(Y,-2.5,3.4)",
+        "y2": "0",
+        "coils": 10,
+        "width": 8,
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "3+clamp(Y,-2.5,3.4)",
+        "y": "-0.5",
+        "w": "1",
+        "h": "1",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "3.5",
+        "y1": "-0.75",
+        "x2": "3.5",
+        "y2": "-0.6",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "3.5",
+        "y": "-0.95",
+        "text": "rest"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "stretch y over time",
+       "xmin": 0,
+       "xmax": 60,
+       "ymin": -4,
+       "ymax": 4,
+       "xlabel": "t",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "Y",
+         "color": 1
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "color": 5
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "c² − 4k (negative: oscillates)",
+       "expr": "D",
+       "digits": 3
+      },
+      {
+       "label": "natural frequency √k",
+       "expr": "sqrt(k)",
+       "digits": 3
+      },
+      {
+       "label": "decay rate c/2",
+       "expr": "c/2",
+       "digits": 3
+      },
+      {
+       "label": "stretch y",
+       "expr": "Y",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "For $y'' + cy' + 9y = 0$, which value of $c$ gives critical damping?",
      "choices": [

@@ -29,6 +29,92 @@
    "body": "Imagine three gears. Gear $A$ turns $3$ times as fast as gear $B$, and gear $B$ turns $2$ times as fast as gear $C$. Then $A$ turns $3 \\times 2 = 6$ times as fast as $C$. Rates of change through a chain multiply.\n\nNow let $y = f(u)$ and $u = g(x)$, so $y = f(g(x))$. A small change in $x$ causes a change in $u$ about $g'(x)$ times as big; that change in $u$ causes a change in $y$ about $f'(u)$ times as big. So\n\n$$\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx} \\qquad\\text{or}\\qquad \\frac{d}{dx}f(g(x)) = f'(g(x))\\cdot g'(x)$$\n\nIn words: differentiate the outer function, leaving the inside untouched, then multiply by the derivative of the inside.\n\nWhy the Leibniz form looks like cancelling fractions: $\\frac{\\Delta y}{\\Delta x} = \\frac{\\Delta y}{\\Delta u}\\cdot\\frac{\\Delta u}{\\Delta x}$ is true for actual small changes (when $\\Delta u \\ne 0$), and the chain rule is the limit of this identity. The notation was designed to make the rule easy to remember.\n\nIllustration: $y = (3x + 1)^{5}$. Outer: $u^{5}$, with derivative $5u^{4}$. Inner: $u = 3x + 1$, with derivative $3$. So $y' = 5(3x + 1)^{4}\\cdot 3 = 15(3x + 1)^{4}$. Expanding the bracket first would give the same answer after a lot of work.\n\nCommon slip: forgetting the inner derivative, writing $5(3x + 1)^{4}$. A quick check: the slope of $(3x + 1)^{5}$ must be bigger than that of $u^{5}$, because $u$ moves $3$ times as fast as $x$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The curve is $y=\\sin(x^2)$: an outer layer $\\sin u$ wrapped around an inner layer $u=x^2$. Slide $a$ and look at the orange tangent line. The readouts show the inner rate $2a$, the outer rate $\\cos(a^2)$, and their product; the product always matches the measured slope of the curve. Rates multiply: that is the chain rule. Notice how the waves get steeper further out, because the inner rate $2a$ keeps growing.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -2.8,
+       "max": 2.8,
+       "value": 1.2,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "g1",
+       "2*a"
+      ],
+      [
+       "f1",
+       "cos(a^2)"
+      ],
+      [
+       "m",
+       "g1*f1"
+      ],
+      [
+       "num",
+       "(sin((a+1e-5)^2)-sin((a-1e-5)^2))/2e-5"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = sin(x²)",
+       "xmin": -3,
+       "xmax": 3,
+       "ymin": -1.6,
+       "ymax": 1.6,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sin(x^2)",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "sin(a^2)+m*(x-a)",
+         "color": 1,
+         "label": "tangent"
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "sin(a^2)",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "inner rate g′(a) = 2a",
+       "expr": "g1",
+       "digits": 3
+      },
+      {
+       "label": "outer rate cos(a²)",
+       "expr": "f1",
+       "digits": 3
+      },
+      {
+       "label": "product",
+       "expr": "m",
+       "digits": 4
+      },
+      {
+       "label": "measured slope",
+       "expr": "num",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "The derivative of $(x^{2} + 1)^{10}$ is:",
      "choices": [
@@ -102,6 +188,128 @@
    "heading": "5. Implicit differentiation",
    "body": "Some curves are not graphs of a single formula $y = f(x)$. The circle $x^{2} + y^{2} = 25$ has two values of $y$ for most $x$. We can still find slopes: treat $y$ as an unknown function of $x$ and differentiate both sides of the equation, using the chain rule whenever $y$ appears.\n\nThe key fact: $\\frac{d}{dx}(y^{2}) = 2y\\frac{dy}{dx}$, because $y^{2}$ is \"square of the function $y$\". Likewise $\\frac{d}{dx}(y^{3}) = 3y^{2}y'$ and $\\frac{d}{dx}\\sin y = \\cos y \\cdot y'$.\n\nFor the circle: $2x + 2yy' = 0$, so\n\n$$\\frac{dy}{dx} = -\\frac{x}{y}$$\n\nAt $(3, 4)$ the slope is $-\\frac{3}{4}$. Check with geometry: the radius to $(3, 4)$ has slope $\\frac{4}{3}$, and the tangent is perpendicular to the radius, so its slope is $-\\frac{3}{4}$. The formula works at every point of the circle at once, top half and bottom half.\n\nProducts need the product rule: $\\frac{d}{dx}(xy) = 1\\cdot y + x y'$. For $x^{2} + xy + y^{2} = 7$: $2x + y + xy' + 2yy' = 0$, so $y' = -\\frac{2x + y}{x + 2y}$. At $(1, 2)$ (check: $1 + 2 + 4 = 7$) the slope is $-\\frac{4}{5}$.\n\nRecipe: differentiate every term; attach $y'$ to every term containing $y$; collect the $y'$ terms on one side; factor out $y'$; divide.\n\nCommon slip: differentiating $y^{2}$ as $2y$, forgetting the factor $y'$. Without it you cannot solve for $y'$ at all, which is a useful alarm.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The tilted oval is $x^2+xy+y^2=7$, which is not the graph of one formula $y=f(x)$. Move the point around it. Implicit differentiation gives the slope $y'=-\\frac{2x+y}{x+2y}$ at every point at once, and the orange tangent line drawn from the curve's own direction agrees with it everywhere. Find the places where $x+2y=0$: there the tangent is vertical and the slope blows up.",
+     "params": [
+      {
+       "id": "th",
+       "label": "position on the curve",
+       "min": 0.5,
+       "max": 359.5,
+       "value": 40.5,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "U",
+       "sqrt(14/3)"
+      ],
+      [
+       "V",
+       "sqrt(14)"
+      ],
+      [
+       "px",
+       "(U*cos(rad(th))-V*sin(rad(th)))/sqrt(2)"
+      ],
+      [
+       "py",
+       "(U*cos(rad(th))+V*sin(rad(th)))/sqrt(2)"
+      ],
+      [
+       "vx",
+       "(-U*sin(rad(th))-V*cos(rad(th)))/sqrt(2)"
+      ],
+      [
+       "vy",
+       "(-U*sin(rad(th))+V*cos(rad(th)))/sqrt(2)"
+      ],
+      [
+       "vn",
+       "hypot(vx,vy)"
+      ],
+      [
+       "fs",
+       "-(2*px+py)/(px+2*py)"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 4.5,
+      "ymin": -4.5,
+      "ymax": 4.5,
+      "axes": false,
+      "height": 330,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-4.5",
+        "y1": "0",
+        "x2": "4.5",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-4.5",
+        "x2": "0",
+        "y2": "4.5",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "(U*cos(2*pi*s)-V*sin(2*pi*s))/sqrt(2)",
+        "y": "(U*cos(2*pi*s)+V*sin(2*pi*s))/sqrt(2)",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "px-2.5*vx/vn",
+        "y1": "py-2.5*vy/vn",
+        "x2": "px+2.5*vx/vn",
+        "y2": "py+2.5*vy/vn",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.1",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "px*1.15",
+        "y": "py*1.15+0.2",
+        "text": "({px:2}, {py:2})",
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "x² + xy + y²",
+       "expr": "px^2+px*py+py^2",
+       "digits": 3
+      },
+      {
+       "label": "formula −(2x + y)/(x + 2y)",
+       "expr": "fs",
+       "digits": 4
+      },
+      {
+       "label": "slope of the orange line",
+       "expr": "vy/vx",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "For $x^{2} + y^{2} = 25$, find $\\frac{dy}{dx}$ at the point $(-4, 3)$. Give a fraction.",

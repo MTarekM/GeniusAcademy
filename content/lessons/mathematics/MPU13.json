@@ -53,6 +53,111 @@
    "body": "Most series cannot be summed exactly, but we can still decide whether they converge. For series with positive terms the partial sums increase, so they converge exactly when they are bounded. That gives the comparison test:\n\nIf $0 \\le a_{n} \\le b_{n}$ and $\\sum b_{n}$ converges, then $\\sum a_{n}$ converges. If $\\sum a_{n}$ diverges, so does $\\sum b_{n}$.\n\nWe need a library of series to compare with. The key family is the p-series $\\sum \\frac{1}{n^{p}}$, which converges exactly when $p > 1$.\n\nWhy the harmonic series ($p = 1$) diverges: group the terms in blocks of doubling length,\n\n$$1 + \\frac{1}{2} + \\left(\\frac{1}{3} + \\frac{1}{4}\\right) + \\left(\\frac{1}{5} + \\dots + \\frac{1}{8}\\right) + \\dots$$\n\nEach bracket is at least $\\frac{1}{2}$ (the block from $2^{k}+1$ to $2^{k+1}$ has $2^{k}$ terms, each at least $\\frac{1}{2^{k+1}}$). Infinitely many halves add to infinity. It diverges very slowly: $H_{N} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{N}$ is about $\\ln N + 0.577$.\n\nWhy $p = 2$ converges: for $n \\ge 2$, $\\frac{1}{n^{2}} < \\frac{1}{n(n-1)} = \\frac{1}{n-1} - \\frac{1}{n}$, which telescopes, so $\\sum \\frac{1}{n^{2}} < 1 + 1 = 2$. (Its exact value is $\\frac{\\pi^{2}}{6}$, Euler's famous result.)\n\nThe integral test makes this general: for $f$ positive and decreasing, $\\sum f(n)$ and $\\int_{1}^{\\infty} f(x)\\,dx$ converge or diverge together, because the sum is trapped between two integrals. This also settles $\\sum \\frac{1}{n (\\ln n)^{p}}$: it converges exactly when $p > 1$, since $\\int \\frac{dx}{x (\\ln x)^{p}}$ becomes $\\int \\frac{du}{u^{p}}$ with $u = \\ln x$.\n\nLimit comparison is the practical version: if $a_{n}, b_{n} > 0$ and $\\frac{a_{n}}{b_{n}} \\to c$ with $0 < c < \\infty$, the two series behave the same way. So $\\sum \\frac{n + 1}{n^{3} + 2}$ converges, because its terms behave like $\\frac{1}{n^{2}}$. Rule of thumb: keep only the highest powers on top and bottom.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to add the terms of $\\sum 1/k^p$ one at a time. Top: each term $1/k^p$ is a rectangle of width 1, and all rectangles after the first fit under the curve $y = 1/x^p$. So the partial sum is at most $1 + \\int_1^n x^{-p}\\,dx$, the dashed curve below. For $p > 1$ that bound levels off at $1 + \\frac{1}{p-1}$ and the series converges; for $p \\le 1$ the bound grows without limit, and so do the sums.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p",
+       "min": 0.5,
+       "max": 3,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "1"
+       },
+       {
+        "id": "S",
+        "init": "1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "S": "S+1/(n+1)^p"
+      }
+     },
+     "time": {
+      "max": 59,
+      "rate": 6,
+      "label": "term"
+     },
+     "plots": [
+      {
+       "title": "terms 1/kᵖ as rectangles under y = 1/xᵖ",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": 0,
+       "ymax": 1.1,
+       "xlabel": "x",
+       "samples": 800,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x<=n ? 1/max(ceil(x),1)^p : 0",
+         "color": 2,
+         "label": "rectangles"
+        },
+        {
+         "kind": "param",
+         "x": "1+19*s",
+         "y": "1/(1+19*s)^p",
+         "color": 0,
+         "label": "y = 1/xᵖ"
+        }
+       ]
+      },
+      {
+       "title": "partial sums",
+       "xmin": 1,
+       "xmax": 60,
+       "ymin": 0,
+       "ymax": 8,
+       "xlabel": "n",
+       "height": 200,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "S",
+         "color": 0,
+         "label": "Sₙ"
+        },
+        {
+         "kind": "function",
+         "y": "abs(p-1)<1e-9 ? 1+ln(x) : 1+(x^(1-p)-1)/(1-p)",
+         "color": 2,
+         "dash": true,
+         "label": "1 + integral bound"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n"
+      },
+      {
+       "label": "partial sum Sₙ",
+       "expr": "S",
+       "digits": 5
+      },
+      {
+       "label": "limit of the bound (0 means no limit, p ≤ 1)",
+       "expr": "p>1+1e-9 ? 1+1/(p-1) : 0",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "Which of these series converges?",
      "choices": [

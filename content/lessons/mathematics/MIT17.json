@@ -116,6 +116,223 @@
    "body": "Radical axis. For two circles, the points with equal power with respect to both form a line, the radical axis, perpendicular to the line of centres. If the circles meet, it is the line through their two common points. In coordinates you get it by subtracting the two circle equations. Example: $x^{2} + y^{2} = 25$ and $(x - 6)^{2} + y^{2} = 13$. Subtracting, $0 = 12x - 36 - 25 + 13$, so $x = 4$; the circles meet at $(4, 3)$ and $(4, -3)$.\n\nRadical centre. For three circles with non-collinear centres, the three radical axes meet at one point: a point with equal power to circles 1 and 2, and to circles 2 and 3, has equal power to circles 1 and 3. Consequence: if three circles meet pairwise, their three common chords are concurrent. This is one of the most used concurrency tools in olympiad geometry.\n\nRotations. A rotation keeps lengths and turns every segment through the same angle. If a rotation about $A$ by $90°$ sends $B$ to $D$ and $E$ to $G$, then it sends segment $BE$ to segment $DG$, so $BE = DG$ and $BE \\perp DG$. This is how you handle two squares or two equilateral triangles sharing a vertex.\n\nSpiral similarity. More generally, a rotation combined with a scaling about the same centre is a spiral similarity. If segments $AB$ and $CD$ are not parallel, there is a unique spiral similarity sending $A \\to C$ and $B \\to D$, and its centre is the second intersection of the circles $ABX$ and $CDX$ where $X = AC \\cap BD$. You do not need to memorise this to start, but recognise the pattern: two similar triangles sharing a vertex suggest a spiral similarity, and then a second pair of similar triangles comes for free.\n\nCommon slip: using a rotation in the wrong direction. With complex numbers or a sketch, check that the rotation really sends $B$ to $D$, not to the reflection of $D$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The radical axis of two circles is the line of points with equal power to both. Slide P up and down the dashed line: its two tangent segments (when P is outside both circles) always have the same length, and the readouts show equal powers. Change the radii and the distance between centres: when the circles cross, the axis runs through both crossing points.",
+     "params": [
+      {
+       "id": "dd",
+       "label": "distance between centres",
+       "min": 1,
+       "max": 5,
+       "value": 3.4,
+       "step": 0.1
+      },
+      {
+       "id": "r1",
+       "label": "radius of left circle",
+       "min": 0.4,
+       "max": 2.5,
+       "value": 1.6,
+       "step": 0.05
+      },
+      {
+       "id": "r2",
+       "label": "radius of right circle",
+       "min": 0.4,
+       "max": 2.5,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "yp",
+       "label": "height of P on the axis",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "c1",
+       "-dd/2"
+      ],
+      [
+       "c2",
+       "dd/2"
+      ],
+      [
+       "xr",
+       "(r1^2-r2^2)/(2*dd)"
+      ],
+      [
+       "pw1",
+       "(xr-c1)^2+yp^2-r1^2"
+      ],
+      [
+       "pw2",
+       "(xr-c2)^2+yp^2-r2^2"
+      ],
+      [
+       "d1",
+       "hypot(xr-c1,yp)"
+      ],
+      [
+       "d2",
+       "hypot(xr-c2,yp)"
+      ],
+      [
+       "o1",
+       "d1>r1+1e-6 ? 1 : 0"
+      ],
+      [
+       "o2",
+       "d2>r2+1e-6 ? 1 : 0"
+      ],
+      [
+       "t1",
+       "atan2(yp,xr-c1)+acos(clamp(r1/max(d1,1e-6),-1,1))"
+      ],
+      [
+       "t2",
+       "atan2(yp,xr-c2)-acos(clamp(r2/max(d2,1e-6),-1,1))"
+      ],
+      [
+       "T1x",
+       "c1+r1*cos(t1)"
+      ],
+      [
+       "T1y",
+       "r1*sin(t1)"
+      ],
+      [
+       "T2x",
+       "c2+r2*cos(t2)"
+      ],
+      [
+       "T2y",
+       "r2*sin(t2)"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 5,
+      "ymin": -3.4,
+      "ymax": 3.4,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "c1+r1*cos(2*pi*s)",
+        "y": "r1*sin(2*pi*s)",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "path",
+        "x": "c2+r2*cos(2*pi*s)",
+        "y": "r2*sin(2*pi*s)",
+        "color": 1,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "xr",
+        "y1": "-4",
+        "x2": "xr",
+        "y2": "4",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "xr",
+        "y1": "yp",
+        "x2": "T1x",
+        "y2": "T1y",
+        "color": 0,
+        "show": "o1"
+       },
+       {
+        "shape": "line",
+        "x1": "xr",
+        "y1": "yp",
+        "x2": "T2x",
+        "y2": "T2y",
+        "color": 1,
+        "show": "o2"
+       },
+       {
+        "shape": "circle",
+        "x": "T1x",
+        "y": "T1y",
+        "r": "0.06",
+        "color": 0,
+        "show": "o1"
+       },
+       {
+        "shape": "circle",
+        "x": "T2x",
+        "y": "T2y",
+        "r": "0.06",
+        "color": 1,
+        "show": "o2"
+       },
+       {
+        "shape": "circle",
+        "x": "xr",
+        "y": "yp",
+        "r": "0.09",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "xr+0.3",
+        "y": "yp+0.25",
+        "text": "P"
+       },
+       {
+        "shape": "circle",
+        "x": "c1",
+        "y": "0",
+        "r": "0.05",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "c2",
+        "y": "0",
+        "r": "0.05",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "power of P to left circle",
+       "expr": "pw1",
+       "digits": 3
+      },
+      {
+       "label": "power of P to right circle",
+       "expr": "pw2",
+       "digits": 3
+      },
+      {
+       "label": "left tangent length",
+       "expr": "o1 ? sqrt(max(pw1,0)) : 0",
+       "digits": 3
+      },
+      {
+       "label": "right tangent length",
+       "expr": "o2 ? sqrt(max(pw2,0)) : 0",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Two squares sharing a vertex",
      "prompt": "Squares $ABCD$ and $AEFG$ both run anticlockwise and share the vertex $A$. Prove $BE = DG$ and $BE \\perp DG$.",

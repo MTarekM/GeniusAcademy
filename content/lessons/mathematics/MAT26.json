@@ -78,6 +78,358 @@
    "body": "Theorem. Every sequence of $mn + 1$ distinct real numbers has an increasing subsequence of length $m + 1$ or a decreasing subsequence of length $n + 1$. In particular, $n^{2} + 1$ distinct numbers always contain a monotone subsequence of length $n + 1$.\n\nThe boxes here are labels we invent. To each term $x_{k}$ attach the pair $(i_{k}, d_{k})$, where $i_{k}$ is the length of the longest increasing subsequence ending at $x_{k}$, and $d_{k}$ the length of the longest decreasing subsequence ending at $x_{k}$.\n\nKey claim: different terms get different labels. Take $j < k$. If $x_{j} < x_{k}$, then any increasing subsequence ending at $x_{j}$ can be extended by $x_{k}$, so $i_{k} \\ge i_{j} + 1$. If $x_{j} > x_{k}$, the same argument gives $d_{k} \\ge d_{j} + 1$. Either way the labels differ.\n\nNow suppose there were no increasing subsequence of length $m + 1$ and no decreasing one of length $n + 1$. Then every $i_{k}$ is in $\\{1, \\dots, m\\}$ and every $d_{k}$ in $\\{1, \\dots, n\\}$, giving only $mn$ possible labels. But there are $mn + 1$ terms with distinct labels. Contradiction.\n\nSharpness. The bound $mn + 1$ cannot be lowered. Take $m$ decreasing blocks of length $n$, each block above the previous one. An increasing subsequence takes at most one term from each block, so at most $m$ terms; a decreasing one cannot leave its block, so at most $n$ terms. For $m = n = 3$: $3, 2, 1, 6, 5, 4, 9, 8, 7$ has $9$ terms and no monotone subsequence of length $4$.\n\nHow to remember: label each term by the record lengths ending there; two terms can never share a label.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each bar is a term of a random sequence of length $N$ (press Play for a new sequence every second). Above term $k$ is the pair $(i_k,d_k)$: the lengths of the longest increasing and the longest decreasing subsequence that end there. No two pairs are ever equal, so if every monotone subsequence were shorter than $m$ there would be at most $(m-1)^2$ pairs. Hence some monotone subsequence always has length at least $\\lceil\\sqrt N\\rceil$; check the readouts never fall below that.",
+     "params": [
+      {
+       "id": "N",
+       "label": "length N",
+       "min": 2,
+       "max": 10,
+       "value": 10,
+       "step": 1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "a0",
+        "init": "rand()"
+       },
+       {
+        "id": "a1",
+        "init": "rand()"
+       },
+       {
+        "id": "a2",
+        "init": "rand()"
+       },
+       {
+        "id": "a3",
+        "init": "rand()"
+       },
+       {
+        "id": "a4",
+        "init": "rand()"
+       },
+       {
+        "id": "a5",
+        "init": "rand()"
+       },
+       {
+        "id": "a6",
+        "init": "rand()"
+       },
+       {
+        "id": "a7",
+        "init": "rand()"
+       },
+       {
+        "id": "a8",
+        "init": "rand()"
+       },
+       {
+        "id": "a9",
+        "init": "rand()"
+       }
+      ],
+      "next": {
+       "a0": "rand()",
+       "a1": "rand()",
+       "a2": "rand()",
+       "a3": "rand()",
+       "a4": "rand()",
+       "a5": "rand()",
+       "a6": "rand()",
+       "a7": "rand()",
+       "a8": "rand()",
+       "a9": "rand()"
+      }
+     },
+     "time": {
+      "max": 60,
+      "rate": 1,
+      "label": "sequence"
+     },
+     "defs": [
+      [
+       "I0",
+       "1"
+      ],
+      [
+       "D0",
+       "1"
+      ],
+      [
+       "I1",
+       "1+max(0,(a0<a1 ? I0 : 0))"
+      ],
+      [
+       "D1",
+       "1+max(0,(a0>a1 ? D0 : 0))"
+      ],
+      [
+       "I2",
+       "1+max(max(0,(a0<a2 ? I0 : 0)),(a1<a2 ? I1 : 0))"
+      ],
+      [
+       "D2",
+       "1+max(max(0,(a0>a2 ? D0 : 0)),(a1>a2 ? D1 : 0))"
+      ],
+      [
+       "I3",
+       "1+max(max(max(0,(a0<a3 ? I0 : 0)),(a1<a3 ? I1 : 0)),(a2<a3 ? I2 : 0))"
+      ],
+      [
+       "D3",
+       "1+max(max(max(0,(a0>a3 ? D0 : 0)),(a1>a3 ? D1 : 0)),(a2>a3 ? D2 : 0))"
+      ],
+      [
+       "I4",
+       "1+max(max(max(max(0,(a0<a4 ? I0 : 0)),(a1<a4 ? I1 : 0)),(a2<a4 ? I2 : 0)),(a3<a4 ? I3 : 0))"
+      ],
+      [
+       "D4",
+       "1+max(max(max(max(0,(a0>a4 ? D0 : 0)),(a1>a4 ? D1 : 0)),(a2>a4 ? D2 : 0)),(a3>a4 ? D3 : 0))"
+      ],
+      [
+       "I5",
+       "1+max(max(max(max(max(0,(a0<a5 ? I0 : 0)),(a1<a5 ? I1 : 0)),(a2<a5 ? I2 : 0)),(a3<a5 ? I3 : 0)),(a4<a5 ? I4 : 0))"
+      ],
+      [
+       "D5",
+       "1+max(max(max(max(max(0,(a0>a5 ? D0 : 0)),(a1>a5 ? D1 : 0)),(a2>a5 ? D2 : 0)),(a3>a5 ? D3 : 0)),(a4>a5 ? D4 : 0))"
+      ],
+      [
+       "I6",
+       "1+max(max(max(max(max(max(0,(a0<a6 ? I0 : 0)),(a1<a6 ? I1 : 0)),(a2<a6 ? I2 : 0)),(a3<a6 ? I3 : 0)),(a4<a6 ? I4 : 0)),(a5<a6 ? I5 : 0))"
+      ],
+      [
+       "D6",
+       "1+max(max(max(max(max(max(0,(a0>a6 ? D0 : 0)),(a1>a6 ? D1 : 0)),(a2>a6 ? D2 : 0)),(a3>a6 ? D3 : 0)),(a4>a6 ? D4 : 0)),(a5>a6 ? D5 : 0))"
+      ],
+      [
+       "I7",
+       "1+max(max(max(max(max(max(max(0,(a0<a7 ? I0 : 0)),(a1<a7 ? I1 : 0)),(a2<a7 ? I2 : 0)),(a3<a7 ? I3 : 0)),(a4<a7 ? I4 : 0)),(a5<a7 ? I5 : 0)),(a6<a7 ? I6 : 0))"
+      ],
+      [
+       "D7",
+       "1+max(max(max(max(max(max(max(0,(a0>a7 ? D0 : 0)),(a1>a7 ? D1 : 0)),(a2>a7 ? D2 : 0)),(a3>a7 ? D3 : 0)),(a4>a7 ? D4 : 0)),(a5>a7 ? D5 : 0)),(a6>a7 ? D6 : 0))"
+      ],
+      [
+       "I8",
+       "1+max(max(max(max(max(max(max(max(0,(a0<a8 ? I0 : 0)),(a1<a8 ? I1 : 0)),(a2<a8 ? I2 : 0)),(a3<a8 ? I3 : 0)),(a4<a8 ? I4 : 0)),(a5<a8 ? I5 : 0)),(a6<a8 ? I6 : 0)),(a7<a8 ? I7 : 0))"
+      ],
+      [
+       "D8",
+       "1+max(max(max(max(max(max(max(max(0,(a0>a8 ? D0 : 0)),(a1>a8 ? D1 : 0)),(a2>a8 ? D2 : 0)),(a3>a8 ? D3 : 0)),(a4>a8 ? D4 : 0)),(a5>a8 ? D5 : 0)),(a6>a8 ? D6 : 0)),(a7>a8 ? D7 : 0))"
+      ],
+      [
+       "I9",
+       "1+max(max(max(max(max(max(max(max(max(0,(a0<a9 ? I0 : 0)),(a1<a9 ? I1 : 0)),(a2<a9 ? I2 : 0)),(a3<a9 ? I3 : 0)),(a4<a9 ? I4 : 0)),(a5<a9 ? I5 : 0)),(a6<a9 ? I6 : 0)),(a7<a9 ? I7 : 0)),(a8<a9 ? I8 : 0))"
+      ],
+      [
+       "D9",
+       "1+max(max(max(max(max(max(max(max(max(0,(a0>a9 ? D0 : 0)),(a1>a9 ? D1 : 0)),(a2>a9 ? D2 : 0)),(a3>a9 ? D3 : 0)),(a4>a9 ? D4 : 0)),(a5>a9 ? D5 : 0)),(a6>a9 ? D6 : 0)),(a7>a9 ? D7 : 0)),(a8>a9 ? D8 : 0))"
+      ],
+      [
+       "LI",
+       "max(max(max(max(max(max(max(max(max((0<N ? I0 : 0),(1<N ? I1 : 0)),(2<N ? I2 : 0)),(3<N ? I3 : 0)),(4<N ? I4 : 0)),(5<N ? I5 : 0)),(6<N ? I6 : 0)),(7<N ? I7 : 0)),(8<N ? I8 : 0)),(9<N ? I9 : 0))"
+      ],
+      [
+       "LD",
+       "max(max(max(max(max(max(max(max(max((0<N ? D0 : 0),(1<N ? D1 : 0)),(2<N ? D2 : 0)),(3<N ? D3 : 0)),(4<N ? D4 : 0)),(5<N ? D5 : 0)),(6<N ? D6 : 0)),(7<N ? D7 : 0)),(8<N ? D8 : 0)),(9<N ? D9 : 0))"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.3,
+      "xmax": 10.3,
+      "ymin": -0.3,
+      "ymax": 5,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a0",
+        "color": 0,
+        "show": "0<N"
+       },
+       {
+        "shape": "text",
+        "x": "0+0.5",
+        "y": "4*a0+0.35",
+        "text": "({I0},{D0})",
+        "show": "0<N"
+       },
+       {
+        "shape": "rect",
+        "x": "1+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a1",
+        "color": 0,
+        "show": "1<N"
+       },
+       {
+        "shape": "text",
+        "x": "1+0.5",
+        "y": "4*a1+0.35",
+        "text": "({I1},{D1})",
+        "show": "1<N"
+       },
+       {
+        "shape": "rect",
+        "x": "2+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a2",
+        "color": 0,
+        "show": "2<N"
+       },
+       {
+        "shape": "text",
+        "x": "2+0.5",
+        "y": "4*a2+0.35",
+        "text": "({I2},{D2})",
+        "show": "2<N"
+       },
+       {
+        "shape": "rect",
+        "x": "3+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a3",
+        "color": 0,
+        "show": "3<N"
+       },
+       {
+        "shape": "text",
+        "x": "3+0.5",
+        "y": "4*a3+0.35",
+        "text": "({I3},{D3})",
+        "show": "3<N"
+       },
+       {
+        "shape": "rect",
+        "x": "4+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a4",
+        "color": 0,
+        "show": "4<N"
+       },
+       {
+        "shape": "text",
+        "x": "4+0.5",
+        "y": "4*a4+0.35",
+        "text": "({I4},{D4})",
+        "show": "4<N"
+       },
+       {
+        "shape": "rect",
+        "x": "5+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a5",
+        "color": 0,
+        "show": "5<N"
+       },
+       {
+        "shape": "text",
+        "x": "5+0.5",
+        "y": "4*a5+0.35",
+        "text": "({I5},{D5})",
+        "show": "5<N"
+       },
+       {
+        "shape": "rect",
+        "x": "6+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a6",
+        "color": 0,
+        "show": "6<N"
+       },
+       {
+        "shape": "text",
+        "x": "6+0.5",
+        "y": "4*a6+0.35",
+        "text": "({I6},{D6})",
+        "show": "6<N"
+       },
+       {
+        "shape": "rect",
+        "x": "7+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a7",
+        "color": 0,
+        "show": "7<N"
+       },
+       {
+        "shape": "text",
+        "x": "7+0.5",
+        "y": "4*a7+0.35",
+        "text": "({I7},{D7})",
+        "show": "7<N"
+       },
+       {
+        "shape": "rect",
+        "x": "8+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a8",
+        "color": 0,
+        "show": "8<N"
+       },
+       {
+        "shape": "text",
+        "x": "8+0.5",
+        "y": "4*a8+0.35",
+        "text": "({I8},{D8})",
+        "show": "8<N"
+       },
+       {
+        "shape": "rect",
+        "x": "9+0.15",
+        "y": "0",
+        "w": "0.7",
+        "h": "4*a9",
+        "color": 0,
+        "show": "9<N"
+       },
+       {
+        "shape": "text",
+        "x": "9+0.5",
+        "y": "4*a9+0.35",
+        "text": "({I9},{D9})",
+        "show": "9<N"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "longest increasing subsequence",
+       "expr": "LI"
+      },
+      {
+       "label": "longest decreasing subsequence",
+       "expr": "LD"
+      },
+      {
+       "label": "guaranteed ⌈√N⌉",
+       "expr": "ceil(sqrt(N)-1e-9)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "What is the smallest length of a sequence of distinct numbers that guarantees a monotone subsequence of length $5$?",
      "choices": [

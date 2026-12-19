@@ -28,6 +28,234 @@
    "body": "Theorem (Ceva). Let $D$, $E$, $F$ lie on sides $BC$, $CA$, $AB$ of triangle $ABC$. Then $AD$, $BE$, $CF$ are concurrent if and only if\n$$\\frac{BD}{DC} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1.$$\nNotice the pattern: go round the triangle $B \\to C \\to A \\to B$, each ratio is \"from a vertex to the point, over from the point to the next vertex\".\n\nProof (areas). Suppose the cevians meet at $P$. Triangles $ABD$ and $ADC$ share height, so $\\frac{BD}{DC} = \\frac{[ABD]}{[ADC]}$. The same holds for $PBD$ and $PDC$. Subtracting areas (a useful rule: if $\\frac{x}{y} = \\frac{u}{v}$ then both equal $\\frac{x - u}{y - v}$):\n$$\\frac{BD}{DC} = \\frac{[ABD] - [PBD]}{[ADC] - [PDC]} = \\frac{[ABP]}{[ACP]}.$$\nSimilarly $\\frac{CE}{EA} = \\frac{[BCP]}{[BAP]}$ and $\\frac{AF}{FB} = \\frac{[CAP]}{[CBP]}$. Multiply: every area cancels and the product is $1$.\n\nConverse. Suppose the product is $1$. Let $BE$ and $CF$ meet at $P$, and let $AP$ meet $BC$ at $D'$. By the forward direction, $\\frac{BD'}{D'C} \\cdot \\frac{CE}{EA} \\cdot \\frac{AF}{FB} = 1$, so $\\frac{BD'}{D'C} = \\frac{BD}{DC}$. Only one point of segment $BC$ divides it in a given ratio, so $D' = D$. This \"phantom point\" argument is how almost every converse is proved.\n\nNumbers: if $\\frac{BD}{DC} = 2$ and $\\frac{CE}{EA} = 3$, concurrence forces $\\frac{AF}{FB} = \\frac{1}{6}$. Medians: every ratio is $1$, so they concur (at the centroid).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Three cevians $AD$, $BE$, $CF$ through one point $P$. The sliders are weights that pull $P$ towards $A$, $B$ or $C$; move them and $P$ wanders all over the inside of the triangle. The three ratios change, but their product $\\frac{BD}{DC}\\cdot\\frac{CE}{EA}\\cdot\\frac{AF}{FB}$ stays exactly 1. That is Ceva's theorem.",
+     "params": [
+      {
+       "id": "u",
+       "label": "pull towards A",
+       "min": 0.2,
+       "max": 5,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "v",
+       "label": "pull towards B",
+       "min": 0.2,
+       "max": 5,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "w",
+       "label": "pull towards C",
+       "min": 0.2,
+       "max": 5,
+       "value": 1.5,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "ppx",
+       "(u*0+v*-3+w*4)/(u+v+w)"
+      ],
+      [
+       "ppy",
+       "(u*4+v*0+w*0)/(u+v+w)"
+      ],
+      [
+       "ddx",
+       "(v*-3+w*4)/(v+w)"
+      ],
+      [
+       "ddy",
+       "(v*0+w*0)/(v+w)"
+      ],
+      [
+       "eex",
+       "(w*4+u*0)/(w+u)"
+      ],
+      [
+       "eey",
+       "(w*0+u*4)/(w+u)"
+      ],
+      [
+       "ffx",
+       "(u*0+v*-3)/(u+v)"
+      ],
+      [
+       "ffy",
+       "(u*4+v*0)/(u+v)"
+      ],
+      [
+       "r1",
+       "hypot((-3)-(ddx),(0)-(ddy))/hypot((ddx)-(4),(ddy)-(0))"
+      ],
+      [
+       "r2",
+       "hypot((4)-(eex),(0)-(eey))/hypot((eex)-(0),(eey)-(4))"
+      ],
+      [
+       "r3",
+       "hypot((0)-(ffx),(4)-(ffy))/hypot((ffx)-(-3),(ffy)-(0))"
+      ]
+     ],
+     "scene": {
+      "xmin": -3.8,
+      "xmax": 4.8,
+      "ymin": -0.8,
+      "ymax": 4.6,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "4",
+        "x2": "-3",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "0",
+        "x2": "4",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "0",
+        "x2": "0",
+        "y2": "4",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "4",
+        "x2": "ddx",
+        "y2": "ddy",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "0",
+        "x2": "eex",
+        "y2": "eey",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "4",
+        "y1": "0",
+        "x2": "ffx",
+        "y2": "ffy",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "ppx",
+        "y": "ppy",
+        "r": "0.1",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "ddx",
+        "y": "ddy",
+        "r": "0.08",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "eex",
+        "y": "eey",
+        "r": "0.08",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "ffx",
+        "y": "ffy",
+        "r": "0.08",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "(0)+0",
+        "y": "(4)+0.3",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "(-3)+-0.3",
+        "y": "(0)+-0.3",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "(4)+0.3",
+        "y": "(0)+-0.3",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "(ppx)+0.3",
+        "y": "(ppy)+0.15",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "(ddx)+0",
+        "y": "(ddy)+-0.4",
+        "text": "D"
+       },
+       {
+        "shape": "text",
+        "x": "(eex)+0.35",
+        "y": "(eey)+0.2",
+        "text": "E"
+       },
+       {
+        "shape": "text",
+        "x": "(ffx)+-0.4",
+        "y": "(ffy)+0.2",
+        "text": "F"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "BD ÷ DC",
+       "expr": "r1",
+       "digits": 3
+      },
+      {
+       "label": "CE ÷ EA",
+       "expr": "r2",
+       "digits": 3
+      },
+      {
+       "label": "AF ÷ FB",
+       "expr": "r3",
+       "digits": 3
+      },
+      {
+       "label": "product",
+       "expr": "r1*r2*r3",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Cevians $AD$, $BE$, $CF$ are concurrent with $\\frac{BD}{DC} = 2$ and $\\frac{CE}{EA} = 3$. Find $\\frac{AF}{FB}$ as a fraction.",
      "answer": "1/6",

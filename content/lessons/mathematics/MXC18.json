@@ -129,6 +129,125 @@
    "body": "Walk on a grid from $(0, 0)$ to $(n, n)$ using unit steps right ($R$) and up ($U$). There are $\\binom{2n}{n}$ paths. How many never go above the diagonal $y = x$, that is, at every moment the number of $U$'s so far is at most the number of $R$'s?\n\nCount the bad paths. A bad path touches the line $y = x + 1$ somewhere. At the first such touch, reflect the rest of the path in that line (swap every later $R$ and $U$). The reflected path ends at $(n - 1, n + 1)$ instead of $(n, n)$. This reflection is a bijection between bad paths and all paths to $(n - 1, n + 1)$, of which there are $\\binom{2n}{n + 1}$. So\n\n$$C_{n} = \\binom{2n}{n} - \\binom{2n}{n + 1} = \\frac{1}{n + 1}\\binom{2n}{n}$$\n\nThese are the Catalan numbers: $1, 2, 5, 14, 42, 132, \\dots$ Illustration with $n = 4$: $\\binom{8}{4} - \\binom{8}{5} = 70 - 56 = 14$.\n\nThe same numbers count balanced bracket strings with $n$ pairs (an opening bracket is $R$, a closing one is $U$), ways to cut a convex polygon with $n + 2$ sides into triangles, and vote counts where one candidate is never behind.\n\nCommon slip: reflecting the whole path instead of only the part after the first bad touch. The start must stay fixed, or the bijection breaks.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to draw a random path with $n$ up-steps and $n$ down-steps (blue). If the path ever touches the line $y=-1$, the dashed copy flips every step after the first touch, so it ends at $-2$ instead of $0$. That flip pairs every bad path with exactly one path that ends at $-2$, so there are $\\binom{2n}{n-1}$ bad paths and $C_n = \\binom{2n}{n} - \\binom{2n}{n-1}$ good ones. Press Play again for a new path, and change $n$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "up-steps n (= down-steps)",
+       "min": 2,
+       "max": 12,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "d",
+       "(r<(n-u)/max(2*n-k,1) ? 1 : -1)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "r",
+        "init": "rand()"
+       },
+       {
+        "id": "k",
+        "init": "0"
+       },
+       {
+        "id": "u",
+        "init": "0"
+       },
+       {
+        "id": "y",
+        "init": "0"
+       },
+       {
+        "id": "tt",
+        "init": "0"
+       },
+       {
+        "id": "yr",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "r": "rand()",
+       "k": "k+1",
+       "u": "u+(d>0 ? 1 : 0)",
+       "y": "y+d",
+       "tt": "(tt>0 || y+d<=-1) ? 1 : 0",
+       "yr": "(tt>0 || y+d<=-1) ? -2-(y+d) : y+d"
+      },
+      "stop": "k>=2*n"
+     },
+     "time": {
+      "max": 24,
+      "rate": 4,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "the path and its reflection",
+       "xmin": 0,
+       "xmax": 24,
+       "ymin": -8,
+       "ymax": 8,
+       "xlabel": "steps taken",
+       "ylabel": "height",
+       "height": 280,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "-1",
+         "dash": true,
+         "color": 3,
+         "label": "y = −1"
+        },
+        {
+         "kind": "trace",
+         "x": "k",
+         "y": "yr",
+         "color": 2,
+         "dash": true,
+         "label": "reflected"
+        },
+        {
+         "kind": "trace",
+         "x": "k",
+         "y": "y",
+         "color": 0,
+         "label": "path"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "all paths C(2n, n)",
+       "expr": "choose(2*n,n)"
+      },
+      {
+       "label": "bad paths C(2n, n−1)",
+       "expr": "choose(2*n,n-1)"
+      },
+      {
+       "label": "good paths (Catalan)",
+       "expr": "choose(2*n,n)-choose(2*n,n-1)"
+      },
+      {
+       "label": "this path touched −1 (1 = yes)",
+       "expr": "tt"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "How many balanced strings can be made from $5$ pairs of brackets? (An example is $(()())()()$.)",
      "choices": [

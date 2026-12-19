@@ -58,6 +58,210 @@
    "body": "Name the lengths. Legs $a = BC$ and $b = AC$, hypotenuse $c = AB$, altitude $h = CD$. The foot $D$ cuts the hypotenuse into $p = AD$ (next to leg $b$) and $q = DB$ (next to leg $a$), so $p + q = c$.\n\nNow read ratios from the similar triangles.\n\nFrom $\\triangle ADC \\sim \\triangle CDB$: matching sides give $\\frac{AD}{CD} = \\frac{CD}{DB}$, so $\\frac{p}{h} = \\frac{h}{q}$, which means\n\n$$h^{2} = pq$$\n\nFrom $\\triangle ADC \\sim \\triangle ACB$: $\\frac{AD}{AC} = \\frac{AC}{AB}$, so $b^{2} = pc$. From $\\triangle CDB \\sim \\triangle ACB$ in the same way, $a^{2} = qc$.\n\nEach of these says one length is the geometric mean of two others. (The geometric mean of $x$ and $y$ is $\\sqrt{xy}$, just as the ordinary average is $\\frac{x + y}{2}$.) A memory aid: each leg is the geometric mean of the whole hypotenuse and the piece of the hypotenuse next to that leg; the altitude is the geometric mean of the two pieces.\n\nCheck with the $6$-$8$-$10$ triangle, where $b = AC = 6$. Then $p = \\frac{b^{2}}{c} = \\frac{36}{10} = 3.6$ and $q = \\frac{64}{10} = 6.4$. Indeed $3.6 + 6.4 = 10$. The altitude is $h = \\sqrt{3.6 \\times 6.4} = \\sqrt{23.04} = 4.8$.\n\nGoing the other way: if the altitude splits the hypotenuse into $p = 4$ and $q = 9$, then $h = \\sqrt{36} = 6$, $c = 13$, $b = \\sqrt{4 \\times 13} = 2\\sqrt{13}$ and $a = \\sqrt{9 \\times 13} = 3\\sqrt{13}$.\n\nCommon slip: pairing a leg with the far piece of the hypotenuse. Leg $b = AC$ touches $A$, so it pairs with $p = AD$, which also touches $A$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$C$ moves along the semicircle on $AB$, so angle $C$ is always $90^\\circ$. The orange altitude $CD$ cuts the right triangle into two smaller triangles, both similar to the big one. Slide $C$ and compare the readouts: $CD^2 = AD \\cdot DB$, $AC^2 = AD \\cdot AB$ and $BC^2 = DB \\cdot AB$ stay true for every position. Adding the last two gives Pythagoras.",
+     "params": [
+      {
+       "id": "ph",
+       "label": "position of C",
+       "min": 12,
+       "max": 168,
+       "value": 60,
+       "step": 1
+      },
+      {
+       "id": "c",
+       "label": "hypotenuse AB",
+       "min": 4,
+       "max": 10,
+       "value": 8,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "px",
+       "c/2+c/2*cos(rad(ph))"
+      ],
+      [
+       "py",
+       "c/2*sin(rad(ph))"
+      ],
+      [
+       "sg",
+       "px<c/2 ? 1 : -1"
+      ],
+      [
+       "AC",
+       "hypot(px,py)"
+      ],
+      [
+       "BC",
+       "hypot(c-px,py)"
+      ],
+      [
+       "Cang",
+       "deg(acos(clamp((((0)-(px))*((c)-(px))+((0)-(py))*((0)-(py)))/max(hypot(((0)-(px)),((0)-(py)))*hypot(((c)-(px)),((0)-(py))),1e-9),-1,1)))"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.8,
+      "xmax": 10.8,
+      "ymin": -0.9,
+      "ymax": 5.6,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "c/2+c/2*cos(pi*s)",
+        "y": "c/2*sin(pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "c",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "px",
+        "y2": "py",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "c",
+        "y1": "0",
+        "x2": "px",
+        "y2": "py",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "py",
+        "x2": "px",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "0.3",
+        "x2": "px+sg*0.3",
+        "y2": "0.3",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "px+sg*0.3",
+        "y1": "0",
+        "x2": "px+sg*0.3",
+        "y2": "0.3",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.1",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "-0.3",
+        "y": "-0.4",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "c+0.3",
+        "y": "-0.4",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "px",
+        "y": "py+0.45",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "px",
+        "y": "-0.45",
+        "text": "D"
+       },
+       {
+        "shape": "text",
+        "x": "px/2",
+        "y": "-0.45",
+        "text": "{px:2}",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "(px+c)/2",
+        "y": "-0.45",
+        "text": "{c-px:2}",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "px+0.55",
+        "y": "py/2",
+        "text": "{py:2}",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "angle C",
+       "expr": "Cang",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "CD²",
+       "expr": "py^2",
+       "digits": 3
+      },
+      {
+       "label": "AD · DB",
+       "expr": "px*(c-px)",
+       "digits": 3
+      },
+      {
+       "label": "AC²",
+       "expr": "AC^2",
+       "digits": 3
+      },
+      {
+       "label": "AD · AB",
+       "expr": "px*c",
+       "digits": 3
+      },
+      {
+       "label": "BC²",
+       "expr": "BC^2",
+       "digits": 3
+      },
+      {
+       "label": "DB · AB",
+       "expr": "(c-px)*c",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "The altitude to the hypotenuse of a right triangle cuts the hypotenuse into pieces $2$ and $8$. How long is the altitude?",
      "answer": "4",

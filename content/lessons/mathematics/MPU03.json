@@ -109,6 +109,215 @@
    "body": "Many problems ask for the shortest path or the largest area. Three tools cover most of them.\n\nReflection. To find the shortest path from $A$ to $B$ that touches a line, reflect $B$ in the line to $B'$. Any path $A \\to P \\to B$ with $P$ on the line has the same length as $A \\to P \\to B'$, and the straight segment $AB'$ is shortest. Illustration: from $A = (0, 3)$ to $B = (6, 5)$ touching the $x$-axis, reflect to $B' = (6, -5)$; the shortest length is $\\sqrt{36 + 64} = 10$.\n\nConcavity (Jensen). The function $\\sin$ is concave on $[0, \\pi]$, so for angles of a triangle\n\n$$\\sin A + \\sin B + \\sin C \\le 3\\sin\\frac{A + B + C}{3} = \\frac{3\\sqrt{3}}{2},$$\n\nwith equality for the equilateral triangle. Since a triangle inscribed in a circle of radius $R$ has area $K = 2R^{2}\\sin A\\sin B\\sin C$, the AM-GM inequality and this bound show the equilateral triangle has the largest area, $\\frac{3\\sqrt{3}}{4}R^{2}$.\n\nCalculus. When a shape depends on one parameter, write the quantity as a function and differentiate. A rectangle inscribed in the ellipse $\\frac{x^{2}}{a^{2}} + \\frac{y^{2}}{b^{2}} = 1$ with corner $(a\\cos t, b\\sin t)$ has area $4ab\\cos t\\sin t = 2ab\\sin 2t$, largest at $t = \\frac{\\pi}{4}$, giving $2ab$.\n\nHow to choose: a path that must touch lines or walls suggests reflection; a symmetric function of triangle angles suggests Jensen or AM-GM; one free parameter suggests calculus. Common slip: using Jensen on an interval where the function is not concave. For example $\\cos$ is concave only on $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$, so for an obtuse triangle you need a different argument.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "You walk from A to the river (the x-axis), touch it at P, then go to B. Slide P along the river. The dashed path from P to B′, the mirror image of B, has the same length as PB, so AP + PB is the length of the broken path A → P → B′. It is shortest when that path is straight, and there the two angles with the river are equal (light reflecting off a mirror).",
+     "params": [
+      {
+       "id": "p",
+       "label": "position of P",
+       "min": -4,
+       "max": 4,
+       "value": -1.5,
+       "step": 0.05
+      },
+      {
+       "id": "ha",
+       "label": "height of A",
+       "min": 0.5,
+       "max": 3,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "hb",
+       "label": "height of B",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "ax",
+       "-3"
+      ],
+      [
+       "bx",
+       "3"
+      ],
+      [
+       "L",
+       "hypot(p-ax,ha)+hypot(bx-p,hb)"
+      ],
+      [
+       "Lmin",
+       "hypot(bx-ax,ha+hb)"
+      ],
+      [
+       "popt",
+       "ax+(bx-ax)*ha/(ha+hb)"
+      ],
+      [
+       "angA",
+       "deg(atan2(ha,abs(p-ax)))"
+      ],
+      [
+       "angB",
+       "deg(atan2(hb,abs(bx-p)))"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 4.5,
+      "ymin": -3.3,
+      "ymax": 3.3,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-4.5",
+        "y1": "0",
+        "x2": "4.5",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ha",
+        "x2": "p",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "p",
+        "y1": "0",
+        "x2": "bx",
+        "y2": "hb",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "p",
+        "y1": "0",
+        "x2": "bx",
+        "y2": "-hb",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "bx",
+        "y1": "hb",
+        "x2": "bx",
+        "y2": "-hb",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ha",
+        "x2": "bx",
+        "y2": "-hb",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "ax",
+        "y": "ha",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "bx",
+        "y": "hb",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "bx",
+        "y": "-hb",
+        "r": "0.08",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "p",
+        "y": "0",
+        "r": "0.1",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "popt",
+        "y": "0",
+        "r": "0.05",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "ax-0.3",
+        "y": "ha+0.25",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "bx+0.3",
+        "y": "hb+0.2",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "bx+0.35",
+        "y": "-hb-0.2",
+        "text": "B′"
+       },
+       {
+        "shape": "text",
+        "x": "p",
+        "y": "-0.4",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "-4.1",
+        "y": "0.25",
+        "text": "river"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "AP + PB",
+       "expr": "L",
+       "digits": 3
+      },
+      {
+       "label": "shortest possible (straight A to B′)",
+       "expr": "Lmin",
+       "digits": 3
+      },
+      {
+       "label": "angle of AP with the river",
+       "expr": "angA",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "angle of PB with the river",
+       "expr": "angB",
+       "unit": "°",
+       "digits": 1
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the shortest length of a path from $(0, 3)$ to $(6, 5)$ that touches the $x$-axis.",
      "answer": "10",

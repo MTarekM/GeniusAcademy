@@ -89,6 +89,76 @@
    "body": "A key lemma. If $f$ is continuous on $[0, 1]$, then\n\n$$\\lim_{n \\to \\infty}n\\int_{0}^{1}x^{n}f(x)\\,dx = f(1)$$\n\nWhy: the weight $(n + 1)x^{n}$ has total integral $1$ and, for large $n$, almost all of it sits very close to $x = 1$, where $f$ is nearly $f(1)$. So the integral is a weighted average of $f$ that concentrates at $1$. (The difference between $n$ and $n + 1$ does not matter in the limit.)\n\nA careful version for $f(x) = \\frac{1}{1 + x}$: integrate by parts with $u = \\frac{1}{1 + x}$, $dv = x^{n}\\,dx$:\n\n$$n\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx = \\frac{n}{n + 1}\\left(\\frac{1}{2} + \\int_{0}^{1}\\frac{x^{n + 1}}{(1 + x)^{2}}\\,dx\\right)$$\n\nThe last integral is at most $\\int_{0}^{1}x^{n + 1}\\,dx = \\frac{1}{n + 2} \\to 0$. So the limit is $\\frac{1}{2} = f(1)$. Numerically, $n = 1000$ gives $0.49975$.\n\nSqueezing. To show $\\int_{0}^{1}\\frac{x^{n}}{1 + x}\\,dx \\to 0$, simply bound $\\frac{1}{1 + x} \\le 1$, so the integral is at most $\\frac{1}{n + 1}$.\n\nRiemann sums with an extra twist. For $\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$, divide by $n^{2}$ inside: each term is $\\frac{1}{n} \\cdot \\frac{k/n}{1 + (k/n)^{2}}$. The limit is $\\int_{0}^{1}\\frac{x}{1 + x^{2}}\\,dx = \\frac{\\ln 2}{2} \\approx 0.3466$.\n\nComparing a sum with an integral. Since $\\frac{1}{x}$ decreases, on $[k, k + 1]$ it lies between $\\frac{1}{k + 1}$ and $\\frac{1}{k}$. Integrating gives $\\frac{1}{k + 1} < \\ln\\left(1 + \\frac{1}{k}\\right) < \\frac{1}{k}$, and summing shows $1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$ differs from $\\ln n$ by less than $1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Drag the slider for $n$. The orange steps are the rectangles of the sum $\\frac{1}{n}\\sum_{k=1}^{n}\\left(\\frac{k}{n}\\right)^2$, sitting on top of the curve $y=x^2$. As $n$ grows the gap between the steps and the curve (the error readout) shrinks like $1/n$, so the sum tends to the area $\\int_0^1 x^2\\,dx = \\frac{1}{3}$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "number of rectangles n",
+       "min": 1,
+       "max": 60,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "S",
+       "(n+1)*(2*n+1)/(6*n^2)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "right-endpoint rectangles under y = x²",
+       "xmin": 0,
+       "xmax": 1,
+       "ymin": 0,
+       "ymax": 1.05,
+       "xlabel": "x",
+       "ylabel": "y",
+       "samples": 600,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(ceil(x*n)/n)^2",
+         "color": 2,
+         "label": "rectangle tops"
+        },
+        {
+         "kind": "function",
+         "y": "x^2",
+         "color": 0,
+         "label": "y = x²"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "sum of rectangle areas",
+       "expr": "S",
+       "digits": 4
+      },
+      {
+       "label": "exact area 1/3",
+       "expr": "1/3",
+       "digits": 4
+      },
+      {
+       "label": "error",
+       "expr": "S-1/3",
+       "digits": 4
+      },
+      {
+       "label": "error × n",
+       "expr": "(S-1/3)*n",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{k}{n^{2} + k^{2}}$ to 4 decimal places.",
      "answer": "0.3466",

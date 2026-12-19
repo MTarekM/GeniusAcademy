@@ -28,7 +28,134 @@
   },
   {
    "heading": "5. Linear recurrences",
-   "body": "A recurrence $a_{n+2} = p\\cdot a_{n+1} + q\\cdot a_n$ is solved through its characteristic equation $x^2 = px + q$.\n- Two different roots r and s: $a_n = A\\cdot r^n + B\\cdot s^n$.\n- One double root r: aₙ = (A + Bn)$\\cdot r^n$.\nFind A and $B$ from the first two terms.\n\nWhy it works: $r^n$ satisfies the recurrence exactly when r is a root, and the recurrence is linear, so sums of solutions are solutions.\n\nA first-order recurrence $a_{n+1} = c\\cdot a_n + d$ with $c \\ne 1$ has the fixed point $L = d/(1 - c)$, and $a_n - L$ is geometric with ratio c."
+   "body": "A recurrence $a_{n+2} = p\\cdot a_{n+1} + q\\cdot a_n$ is solved through its characteristic equation $x^2 = px + q$.\n- Two different roots r and s: $a_n = A\\cdot r^n + B\\cdot s^n$.\n- One double root r: aₙ = (A + Bn)$\\cdot r^n$.\nFind A and $B$ from the first two terms.\n\nWhy it works: $r^n$ satisfies the recurrence exactly when r is a root, and the recurrence is linear, so sums of solutions are solutions.\n\nA first-order recurrence $a_{n+1} = c\\cdot a_n + d$ with $c \\ne 1$ has the fixed point $L = d/(1 - c)$, and $a_n - L$ is geometric with ratio c.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The rule is $a_{n+2} = p\\,a_{n+1} + q\\,a_n$ (with $p = q = 1$ it gives the Fibonacci numbers). Press Play. The graph shows the ratio $\\frac{a_{n+1}}{a_n}$ of neighbouring terms: it settles on the larger root $r$ of the characteristic equation $x^2 = px + q$ (dashed). That is why $a_n$ grows like $r^n$. Change the starting terms: the limit does not care. Reset after changing a slider.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "q",
+       "label": "q",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "a0",
+       "label": "first term a₀",
+       "min": 1,
+       "max": 5,
+       "value": 1,
+       "step": 1
+      },
+      {
+       "id": "a1",
+       "label": "second term a₁",
+       "min": 1,
+       "max": 5,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "r",
+       "(p+sqrt(p^2+4*q))/2"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "u",
+        "init": "a0"
+       },
+       {
+        "id": "v",
+        "init": "a1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "u": "v",
+       "v": "p*v+q*u"
+      }
+     },
+     "time": {
+      "max": 25,
+      "rate": 2,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "ratio of neighbouring terms",
+       "xmin": 0,
+       "xmax": 25,
+       "ymin": 0,
+       "ymax": 5.5,
+       "xlabel": "n",
+       "ylabel": "a(n+1) ÷ a(n)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "v/max(u,1e-9)",
+         "label": "ratio"
+        },
+        {
+         "kind": "function",
+         "y": "r",
+         "dash": true,
+         "color": 2,
+         "label": "root r"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n"
+      },
+      {
+       "label": "aₙ",
+       "expr": "u",
+       "digits": 2
+      },
+      {
+       "label": "aₙ₊₁",
+       "expr": "v",
+       "digits": 2
+      },
+      {
+       "label": "ratio aₙ₊₁ ÷ aₙ",
+       "expr": "v/max(u,1e-9)",
+       "digits": 5
+      },
+      {
+       "label": "larger root of x² = px + q",
+       "expr": "r",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    }
+   ]
   },
   {
    "heading": "6. First steps with functional equations",

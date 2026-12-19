@@ -32,6 +32,167 @@
    "body": "Identify the point $(x, y)$ with $z = x + yi$. Then the basic geometry becomes basic algebra. The distance between $a$ and $b$ is $|a - b|$. The midpoint of $ab$ is $\\frac{a + b}{2}$, and the centroid of $abc$ is $\\frac{a + b + c}{3}$. Translation by $t$ is $z \\mapsto z + t$.\n\nMultiplication is the new ingredient. Writing $w = re^{i\\theta}$, the map $z \\mapsto wz$ scales by $r$ and rotates by $\\theta$ about the origin. To rotate $z$ about a centre $p$ by angle $\\theta$, move $p$ to the origin, rotate, and move back:\n\n$$z \\mapsto p + e^{i\\theta}(z - p).$$\n\nSquares come for free. If $a$ and $b$ are adjacent vertices of a square, listed anticlockwise, the next vertices are $b + i(b - a)$ and $a + i(b - a)$. For $a = 1 + i$ and $b = 4 + 2i$: $b - a = 3 + i$ and $i(3 + i) = -1 + 3i$, so the square is $1 + i$, $4 + 2i$, $3 + 5i$, $4i$.\n\nEquilateral triangles. Let $\\omega = e^{2\\pi i/3}$, so $\\omega^{3} = 1$ and $1 + \\omega + \\omega^{2} = 0$. A triangle $abc$, listed anticlockwise, is equilateral exactly when $a + \\omega b + \\omega^{2}c = 0$. Why: the condition says $c - a$ is $b - a$ rotated by $60°$ (rearrange using $1 + \\omega + \\omega^{2} = 0$). Check with $0$, $2$, $1 + i\\sqrt{3}$: one computes $0 + 2\\omega + \\omega^{2}(1 + i\\sqrt{3}) = 0$.\n\nAngles as arguments. The angle from direction $b - a$ to direction $c - a$ is $\\arg \\frac{c - a}{b - a}$. Two consequences you will use constantly: $a, b, c$ are collinear exactly when $\\frac{c - a}{b - a}$ is real, and $ab \\perp cd$ exactly when $\\frac{a - b}{c - d}$ is purely imaginary. A number $z$ is real when $z = \\overline{z}$ and purely imaginary when $z = -\\overline{z}$, so each geometric condition becomes an equation you can check by conjugating.\n\nCommon slip: rotating about the origin when the problem asks for a rotation about another point. Always subtract the centre first.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Multiplying complex numbers is rotating and scaling. Set $z$ (blue) and $w$ (orange) by length and angle. The product $zw$ (green) has length $|z|\\cdot|w|$ and angle $\\arg z + \\arg w$. Set $|w|=1$ to see multiplication by $w$ as a pure rotation, and $w=i$ (length 1, angle 90°) as a quarter turn.",
+     "params": [
+      {
+       "id": "r1",
+       "label": "|z|",
+       "min": 0.2,
+       "max": 2,
+       "value": 1.4,
+       "step": 0.05
+      },
+      {
+       "id": "a1",
+       "label": "angle of z",
+       "min": -180,
+       "max": 180,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "r2",
+       "label": "|w|",
+       "min": 0.2,
+       "max": 2,
+       "value": 1.2,
+       "step": 0.05
+      },
+      {
+       "id": "a2",
+       "label": "angle of w",
+       "min": -180,
+       "max": 180,
+       "value": 60,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "zx",
+       "r1*cos(rad(a1))"
+      ],
+      [
+       "zy",
+       "r1*sin(rad(a1))"
+      ],
+      [
+       "wx",
+       "r2*cos(rad(a2))"
+      ],
+      [
+       "wy",
+       "r2*sin(rad(a2))"
+      ],
+      [
+       "px",
+       "zx*wx-zy*wy"
+      ],
+      [
+       "py",
+       "zx*wy+zy*wx"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.2,
+      "xmax": 4.2,
+      "ymin": -4.2,
+      "ymax": 4.2,
+      "axes": true,
+      "height": 330,
+      "items": [
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "zx",
+        "dy": "zy",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "wx",
+        "dy": "wy",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "px",
+        "dy": "py",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "zx*1.12+0.15",
+        "y": "zy*1.12+0.15",
+        "text": "z"
+       },
+       {
+        "shape": "text",
+        "x": "wx*1.12+0.15",
+        "y": "wy*1.12+0.15",
+        "text": "w"
+       },
+       {
+        "shape": "text",
+        "x": "px*1.08+0.2",
+        "y": "py*1.08+0.2",
+        "text": "zw"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "zw (real part)",
+       "expr": "px",
+       "digits": 3
+      },
+      {
+       "label": "zw (imaginary part)",
+       "expr": "py",
+       "digits": 3
+      },
+      {
+       "label": "|zw|",
+       "expr": "hypot(px,py)",
+       "digits": 3
+      },
+      {
+       "label": "|z| × |w|",
+       "expr": "r1*r2",
+       "digits": 3
+      },
+      {
+       "label": "angle of zw",
+       "expr": "deg(atan2(py,px))",
+       "digits": 1,
+       "unit": "°"
+      },
+      {
+       "label": "angle z + angle w",
+       "expr": "mod(a1+a2+180,360)-180",
+       "digits": 1,
+       "unit": "°"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "The points $1 + i$ and $4 + 2i$ are adjacent vertices of a square, listed anticlockwise. The next vertex is $b + i(b - a)$. What is it?",
      "answer": "3+5i",

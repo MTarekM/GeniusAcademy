@@ -134,6 +134,116 @@
    "body": "Notice something in the last check: the remainder on dividing $2x^{2} + 3x - 4$ by $x - 1$ was $1$, and the value of the polynomial at $x = 1$ is also $2 + 3 - 4 = 1$. That is no accident.\n\nThe remainder theorem: when $P(x)$ is divided by $x - a$, the remainder is $P(a)$.\n\nWhy? Division gives $P(x) = (x - a)Q(x) + R$, where $R$ is a number. Now put $x = a$: the first part becomes $0 \\cdot Q(a) = 0$, leaving $P(a) = R$. That is the whole proof, and it is worth understanding, because it is the model for many contest arguments: choose a value of $x$ that makes something vanish.\n\nSo you can find a remainder without dividing at all. The remainder of $x^{4} + 3x - 7$ on division by $x + 1$ is the value at $x = -1$ (because $x + 1 = x - (-1)$): $1 - 3 - 7 = -9$.\n\nThe factor theorem is the special case of remainder zero: $x - a$ is a factor of $P(x)$ exactly when $P(a) = 0$. In other words, the roots of a polynomial and its linear factors match up. The number $a$ is a root if and only if $x - a$ divides the polynomial.\n\nThis lets us test factors quickly. Is $x - 3$ a factor of $x^{3} - 2x^{2} - 2x - 3$? Compute $27 - 18 - 6 - 3 = 0$. Yes, it is.\n\nA slip to avoid: for the divisor $x + 1$, substitute $x = -1$, not $x = 1$. The value to use is the one that makes the divisor zero.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Here $p(x) = x^3 + bx^2 + cx + d$. Slide $a$ along the x-axis: the orange dot sits at height $p(a)$, and the readout shows the remainder you would get by long division by $x - a$. They are always equal. When the dot lands exactly on the x-axis, the remainder is $0$ and $x - a$ is a factor.",
+     "params": [
+      {
+       "id": "b",
+       "label": "b",
+       "min": -4,
+       "max": 4,
+       "value": 0,
+       "step": 0.5
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -6,
+       "max": 6,
+       "value": -4,
+       "step": 0.5
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "min": -6,
+       "max": 6,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "a",
+       "label": "a (divide by x − a)",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "pa",
+       "a^3+b*a^2+c*a+d"
+      ],
+      [
+       "q1",
+       "a+b"
+      ],
+      [
+       "q0",
+       "q1*a+c"
+      ],
+      [
+       "rem",
+       "q0*a+d"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = p(x)",
+       "xmin": -4,
+       "xmax": 4,
+       "ymin": -12,
+       "ymax": 12,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^3+b*x^2+c*x+d",
+         "label": "p(x)"
+        },
+        {
+         "kind": "function",
+         "y": "pa",
+         "dash": true,
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "pa",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "p(a), the height of the dot",
+       "expr": "pa",
+       "digits": 3
+      },
+      {
+       "label": "remainder from dividing by x − a",
+       "expr": "rem",
+       "digits": 3
+      },
+      {
+       "label": "quotient x² + (…)x + (…): x coefficient",
+       "expr": "q1",
+       "digits": 2
+      },
+      {
+       "label": "quotient constant",
+       "expr": "q0",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the remainder when $x^{5} - 2x^{3} + x - 4$ is divided by $x - 2$.",
      "answer": "14",
@@ -158,6 +268,104 @@
    "heading": "7. Roots and factoring cubics",
    "body": "How do we factor a cubic like $x^{3} - 7x - 6$? The factor theorem turns this into a search for one root.\n\nWhere should we look? Suppose $P(x)$ is monic with integer coefficients and has an integer root $r$. Then $P(x) = (x - r)Q(x)$, and comparing constant terms shows that $r$ divides the constant term of $P$. So the only possible integer roots are the divisors of the constant term, positive and negative. For $x^{3} - 7x - 6$ the candidates are $\\pm 1, \\pm 2, \\pm 3, \\pm 6$.\n\nTry them one at a time. $P(1) = 1 - 7 - 6 = -12$, not zero. $P(-1) = -1 + 7 - 6 = 0$. Found one: $x = -1$ is a root, so $x + 1$ is a factor.\n\nDivide it out with synthetic division ($a = -1$, row $1, 0, -7, -6$): bring down $1$; $-1$, add: $-1$; $1$, add: $-6$; $6$, add: $0$. The quotient is $x^{2} - x - 6 = (x - 3)(x + 2)$. So\n\n$$x^{3} - 7x - 6 = (x + 1)(x - 3)(x + 2),$$\n\nand the roots are $-1$, $3$ and $-2$.\n\nSometimes grouping is even faster: $x^{3} - 3x^{2} - 4x + 12 = x^{2}(x - 3) - 4(x - 3) = (x - 3)(x^{2} - 4) = (x - 3)(x - 2)(x + 2)$.\n\nA big fact to remember: a polynomial of degree $n$ has at most $n$ roots. Each root gives a linear factor, and the degrees of the factors must add up to $n$. So a cubic has at most three roots, and once you have found three, you have them all. The slip to avoid: stopping after one root. Always divide out and factor the quotient.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Choose three roots $r_1, r_2, r_3$ and the cubic $(x - r_1)(x - r_2)(x - r_3)$ is drawn. Watch the readouts: the $x^2$ coefficient is always minus the sum of the roots, the $x$ coefficient is the sum of products in pairs, and the constant is minus the product. Drag two roots together and see the graph just touch the axis.",
+     "params": [
+      {
+       "id": "r1",
+       "label": "root r₁",
+       "min": -3,
+       "max": 3,
+       "value": -2,
+       "step": 0.5
+      },
+      {
+       "id": "r2",
+       "label": "root r₂",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "r3",
+       "label": "root r₃",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "s1",
+       "r1+r2+r3"
+      ],
+      [
+       "s2",
+       "r1*r2+r1*r3+r2*r3"
+      ],
+      [
+       "s3",
+       "r1*r2*r3"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = (x − r₁)(x − r₂)(x − r₃)",
+       "xmin": -4,
+       "xmax": 4,
+       "ymin": -15,
+       "ymax": 15,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(x-r1)*(x-r2)*(x-r3)"
+        },
+        {
+         "kind": "marker",
+         "x": "r1",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "r2",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "r3",
+         "y": "0",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x² coefficient = −(r₁ + r₂ + r₃)",
+       "expr": "-s1",
+       "digits": 2
+      },
+      {
+       "label": "x coefficient = r₁r₂ + r₁r₃ + r₂r₃",
+       "expr": "s2",
+       "digits": 2
+      },
+      {
+       "label": "constant = −r₁r₂r₃",
+       "expr": "-s3",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "Factoring a cubic from scratch",

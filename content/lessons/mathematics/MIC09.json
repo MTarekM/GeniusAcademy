@@ -157,6 +157,131 @@
    "body": "Here is a puzzle that brings everything together. Three cards are in a hat: one is red on both sides, one is blue on both sides, and one is red on one side and blue on the other. You pull out a card at random and look at one side at random: it is red. What is the probability that the other side is red too?\n\nMany people say $\\frac{1}{2}$: \"it is either the red-red card or the red-blue card\". But those two cards are not equally likely to show you red. Use faces, not cards, as the equally likely outcomes. There are 6 faces, each equally likely to be the one you see. Three faces are red: two belong to the red-red card and one to the red-blue card. So, given that you see red, the other side is red with probability $\\frac{2}{3}$.\n\nThis is section 3 (pick equally likely outcomes) plus section 4 (shrink the sample space) plus section 7 (the red-red card is better at producing red, so seeing red is evidence for it).\n\nOn the AMC 10 and 12, conditional and symmetry questions usually sit in the middle of the paper (problems 12 to 20). They often look like they need a long tree, but a symmetry or ordering argument finishes them in a line. On harder problems, a good first step is to ask, \"is there a symmetry here that makes several cases the same?\"\n\nHow to remember: when an answer feels obviously $\\frac{1}{2}$, ask whether the two cases are really equally likely.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The hat holds $k$ red-red cards, one red-blue card and one blue-blue card. Each round, a random card shows a random side. Press Play. We only keep rounds where the side shown is red, and track how often the hidden side is red too. The answer settles at $\\frac{2k}{2k+1}$ (orange), not at the tempting guess (red line). With $k = 1$ it is $\\frac{2}{3}$, not $\\frac{1}{2}$: a red-red card has two red faces to show.",
+     "params": [
+      {
+       "id": "k",
+       "label": "red-red cards k",
+       "min": 1,
+       "max": 4,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "u1",
+       "rand()"
+      ],
+      [
+       "u2",
+       "rand()"
+      ],
+      [
+       "card",
+       "floor(u1*(k+2))"
+      ],
+      [
+       "rr",
+       "card<k"
+      ],
+      [
+       "rb",
+       "card==k"
+      ],
+      [
+       "shown",
+       "rr || (rb && u2<0.5)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "sr",
+        "init": "0"
+       },
+       {
+        "id": "both",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "sr": "sr+shown",
+       "both": "both+(shown && rr)"
+      }
+     },
+     "time": {
+      "max": 1500,
+      "rate": 40,
+      "label": "round"
+     },
+     "plots": [
+      {
+       "title": "of the rounds showing red, fraction with red on the back",
+       "xmin": 0,
+       "xmax": 1500,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "rounds",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "sr>0 ? both/sr : 0",
+         "label": "simulated"
+        },
+        {
+         "kind": "function",
+         "y": "2*k/(2*k+1)",
+         "dash": true,
+         "color": 2,
+         "label": "true answer"
+        },
+        {
+         "kind": "function",
+         "y": "k/(k+1)",
+         "dash": true,
+         "color": 3,
+         "label": "tempting guess"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "rounds",
+       "expr": "n"
+      },
+      {
+       "label": "rounds showing red",
+       "expr": "sr"
+      },
+      {
+       "label": "…with red behind",
+       "expr": "both"
+      },
+      {
+       "label": "fraction",
+       "expr": "sr>0 ? both/sr : 0",
+       "digits": 3
+      },
+      {
+       "label": "true answer 2k/(2k + 1)",
+       "expr": "2*k/(2*k+1)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Three cards",
      "prompt": "Cards: red/red, blue/blue, red/blue. A random card is drawn and a random side shows red. Find the probability that the other side is red.",

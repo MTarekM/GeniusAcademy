@@ -28,7 +28,231 @@
   },
   {
    "heading": "5. Eigenvalues and diagonalisation",
-   "body": "$\\lambda$ is an eigenvalue of $A$ if Av $= \\lambda v$ for some $v \\ne 0$. The eigenvalues are the roots of the characteristic polynomial det(λI $- A$). Their sum is the trace and their product is the determinant.\n\nIf A has n independent eigenvectors, then $A = PDP^{-1}$ with $D$ diagonal, and $A^k = PD^kP^{-1}$. Eigenvectors for distinct eigenvalues are independent, so n distinct eigenvalues guarantee this. Real symmetric matrices are always diagonalisable, with real eigenvalues and an orthonormal basis of eigenvectors.\n\nCayley–Hamilton: every square matrix satisfies its own characteristic polynomial."
+   "body": "$\\lambda$ is an eigenvalue of $A$ if Av $= \\lambda v$ for some $v \\ne 0$. The eigenvalues are the roots of the characteristic polynomial det(λI $- A$). Their sum is the trace and their product is the determinant.\n\nIf A has n independent eigenvectors, then $A = PDP^{-1}$ with $D$ diagonal, and $A^k = PD^kP^{-1}$. Eigenvectors for distinct eigenvalues are independent, so n distinct eigenvalues guarantee this. Real symmetric matrices are always diagonalisable, with real eigenvalues and an orthonormal basis of eigenvectors.\n\nCayley–Hamilton: every square matrix satisfies its own characteristic polynomial.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Start with any vector (blue) and press Play. Each step multiplies it by $A$ and rescales it to length 1. Whatever direction you start from, the vector swings onto the grey line, the eigenvector of the eigenvalue with the largest size, because that component grows fastest: $A^k v \\approx \\lambda_1^k c_1 v_1$. The stretch-per-step readout settles at $|\\lambda_1|$. The default matrix is the Fibonacci matrix, whose top eigenvalue is the golden ratio $1.618\\ldots$.",
+     "params": [
+      {
+       "id": "th0",
+       "label": "starting angle",
+       "min": 0,
+       "max": 180,
+       "value": 150,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "a",
+       "label": "a",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "min": -2,
+       "max": 2,
+       "value": 0,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "tr",
+       "a+d"
+      ],
+      [
+       "D",
+       "(a-d)^2+4*b*c"
+      ],
+      [
+       "sq",
+       "sqrt(max(D,0))"
+      ],
+      [
+       "l1",
+       "(tr+sq)/2"
+      ],
+      [
+       "l2",
+       "(tr-sq)/2"
+      ],
+      [
+       "ld",
+       "abs(l1)>=abs(l2) ? l1 : l2"
+      ],
+      [
+       "ex",
+       "abs(b)>1e-9 ? b : (abs(c)>1e-9 ? ld-d : (abs(ld-a)<1e-9 ? 1 : 0))"
+      ],
+      [
+       "ey",
+       "abs(b)>1e-9 ? ld-a : (abs(c)>1e-9 ? c : (abs(ld-a)<1e-9 ? 0 : 1))"
+      ],
+      [
+       "en",
+       "max(hypot(ex,ey),1e-9)"
+      ],
+      [
+       "px",
+       "a*vx+b*vy"
+      ],
+      [
+       "py",
+       "c*vx+d*vy"
+      ],
+      [
+       "nr",
+       "max(hypot(px,py),1e-9)"
+      ],
+      [
+       "angv",
+       "mod(deg(atan2(vy,vx)),180)"
+      ],
+      [
+       "ange",
+       "mod(deg(atan2(ey,ex)),180)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "k",
+        "init": "0"
+       },
+       {
+        "id": "vx",
+        "init": "cos(rad(th0))"
+       },
+       {
+        "id": "vy",
+        "init": "sin(rad(th0))"
+       },
+       {
+        "id": "g",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "k": "k+1",
+       "vx": "px/nr",
+       "vy": "py/nr",
+       "g": "hypot(px,py)"
+      }
+     },
+     "time": {
+      "max": 25,
+      "rate": 1.5,
+      "label": "step"
+     },
+     "scene": {
+      "xmin": -1.5,
+      "xmax": 1.5,
+      "ymin": -1.5,
+      "ymax": 1.5,
+      "axes": true,
+      "height": 280,
+      "items": [
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "-2*ex/en",
+        "y1": "-2*ey/en",
+        "x2": "2*ex/en",
+        "y2": "2*ey/en",
+        "color": 5,
+        "show": "D>=0"
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "vx",
+        "dy": "vy",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "0.9",
+        "y": "-1.3",
+        "text": "step {k}"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "direction of the vector (degrees, 0 to 180)",
+       "xmin": 0,
+       "xmax": 25,
+       "ymin": 0,
+       "ymax": 180,
+       "xlabel": "step",
+       "ylabel": "angle",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "k",
+         "y": "angv",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "ange",
+         "color": 2,
+         "dash": true,
+         "show": "D>=0",
+         "label": "top eigenvector"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "stretch in the last step",
+       "expr": "g",
+       "digits": 4
+      },
+      {
+       "label": "|λ₁| (largest eigenvalue size)",
+       "expr": "D>=0 ? abs(ld) : sqrt(abs(a*d-b*c))",
+       "digits": 4
+      },
+      {
+       "label": "other eigenvalue λ₂",
+       "expr": "D>=0 ? (abs(l1)>=abs(l2) ? l2 : l1) : 0",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    }
+   ]
   },
   {
    "heading": "6. Linear algebra in competition problems",

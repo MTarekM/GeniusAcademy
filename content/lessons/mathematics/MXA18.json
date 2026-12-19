@@ -47,6 +47,121 @@
    "body": "What does $f(x) = \\frac{P(x)}{Q(x)}$ do when $x$ is huge? Only the leading terms matter, because they grow much faster than the rest. Divide top and bottom by the highest power of $x$ in the bottom and let the small terms shrink to $0$.\n\nIllustration: $f(x) = \\frac{2x^{2} + 1}{x^{2} - 3}$. Dividing by $x^{2}$ gives $\\frac{2 + \\frac{1}{x^{2}}}{1 - \\frac{3}{x^{2}}}$, which approaches $\\frac{2}{1} = 2$. Numerically $f(100) = \\frac{20001}{9997} \\approx 2.0007$. The line $y = 2$ is a horizontal asymptote.\n\nThe rule, by degree:\n\nIf the top has smaller degree, the asymptote is $y = 0$ (the bottom wins).\n\nIf the degrees are equal, the asymptote is $y = \\frac{\\text{leading coefficient of top}}{\\text{leading coefficient of bottom}}$.\n\nIf the top has degree exactly one more, there is a slanted (oblique) asymptote, found by division in the next section.\n\nIf the top is bigger by two or more, the function grows like a polynomial and there is no straight-line asymptote.\n\nHow to remember it: \"compare the leaders\". Common slip: taking the ratio of constant terms, or of the first terms as written when the polynomial is not in order; always use the terms of highest degree.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Explore $f(x)=\\dfrac{px+q}{x-r}$. The vertical dashed line is where the denominator is zero; the horizontal dashed line $y=p$ is where the graph settles far away, because for huge $x$ the top is about $px$ and the bottom about $x$. Make $q=-pr$ and the factor cancels: the asymptote disappears and only a hole is left (orange dot).",
+     "params": [
+      {
+       "id": "p",
+       "label": "p",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.5
+      },
+      {
+       "id": "q",
+       "label": "q",
+       "min": -6,
+       "max": 6,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "r",
+       "label": "r",
+       "min": -4,
+       "max": 4,
+       "value": 1,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "h",
+       "abs(q+p*r)<1e-9 ? 1 : 0"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = (px + q)/(x − r)",
+       "xmin": -8,
+       "xmax": 8,
+       "ymin": -8,
+       "ymax": 8,
+       "xlabel": "x",
+       "ylabel": "y",
+       "height": 320,
+       "curves": [
+        {
+         "kind": "param",
+         "x": "-8+s*(r-0.01+8)",
+         "y": "(p*(-8+s*(r-0.01+8))+q)/((-8+s*(r-0.01+8))-r)",
+         "smin": 0,
+         "smax": 1,
+         "samples": 600,
+         "color": 0
+        },
+        {
+         "kind": "param",
+         "x": "r+0.01+s*(8-r-0.01)",
+         "y": "(p*(r+0.01+s*(8-r-0.01))+q)/((r+0.01+s*(8-r-0.01))-r)",
+         "smin": 0,
+         "smax": 1,
+         "samples": 600,
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "p",
+         "dash": true,
+         "color": 1,
+         "show": "1-h"
+        },
+        {
+         "kind": "param",
+         "x": "r",
+         "y": "-8+16*s",
+         "smin": 0,
+         "smax": 1,
+         "dash": true,
+         "color": 3,
+         "show": "1-h"
+        },
+        {
+         "kind": "marker",
+         "x": "r",
+         "y": "p",
+         "color": 2,
+         "show": "h"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "horizontal asymptote y = p",
+       "expr": "p",
+       "digits": 2
+      },
+      {
+       "label": "vertical asymptote x = r (or hole)",
+       "expr": "r",
+       "digits": 2
+      },
+      {
+       "label": "f(100)",
+       "expr": "(100*p+q)/(100-r)",
+       "digits": 4
+      },
+      {
+       "label": "hole instead of asymptote? (1 = yes)",
+       "expr": "h"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the horizontal asymptote $y = c$ of $f(x) = \\frac{6x^{3} - x}{3x^{3} + 5}$. Give $c$.",
      "answer": "2",

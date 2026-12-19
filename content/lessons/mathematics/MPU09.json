@@ -100,6 +100,135 @@
    "body": "A map $T : V \\to W$ between vector spaces is linear if\n\n$$T(u + v) = T(u) + T(v), \\qquad T(av) = aT(v).$$\n\nExamples: rotation of the plane, differentiation $D(p) = p'$ on polynomials, evaluation $p \\mapsto p(2)$, the trace of a matrix, the integral $f \\mapsto \\int_{0}^{1} f$. Non-examples: $x \\mapsto x + 1$ (it moves $0$), $x \\mapsto x^{2}$.\n\nA linear map is fixed by what it does to a basis, because $T(c_{1}v_{1} + \\dots + c_{n}v_{n}) = c_{1}T(v_{1}) + \\dots + c_{n}T(v_{n})$. So we record $T$ as a matrix: column $j$ holds the coordinates of $T(v_{j})$.\n\nExample: $D$ on $P_{2}$ with basis $1, x, x^{2}$. $D(1) = 0$, $D(x) = 1$, $D(x^{2}) = 2x$. Columns:\n\n$$[D] = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.$$\n\nCheck: $p = 3 + 5x + 4x^{2}$ has coordinates $(3, 5, 4)$, and $[D](3, 5, 4)^{T} = (5, 8, 0)^{T}$, which is $5 + 8x = p'$.\n\nRotation by $90^{\\circ}$ sends $(1, 0) \\to (0, 1)$ and $(0, 1) \\to (-1, 0)$, so its matrix is $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$.\n\nComposition of maps corresponds to multiplying matrices: $[S \\circ T] = [S][T]$. That is the real reason matrix multiplication is defined the way it is. For instance $[D]^{3} = 0$, because differentiating a quadratic three times gives $0$.\n\nCommon slip: putting images in rows instead of columns. Remember: column $j$ is where basis vector $j$ goes.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The matrix $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ moves every point of the plane. Move the four sliders. The blue arrow is $A e_1 = (a, c)$, the first column, and the green arrow is $A e_2 = (b, d)$, the second column: knowing where the two basis vectors go tells you where everything goes. The unit square (grey) becomes the orange parallelogram and the circle becomes an ellipse. Its area is $|ad - bc|$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -2,
+       "max": 2,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -2,
+       "max": 2,
+       "value": 0.5,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -2,
+       "max": 2,
+       "value": 0.3,
+       "step": 0.1
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "det",
+       "a*d-b*c"
+      ]
+     ],
+     "scene": {
+      "xmin": -3,
+      "xmax": 3,
+      "ymin": -3,
+      "ymax": 3,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(clamp(s,0,1)-clamp(s-2,0,1))",
+        "y": "(clamp(s-1,0,1)-clamp(s-3,0,1))",
+        "smin": 0,
+        "smax": 4,
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "cos(2*pi*s)",
+        "y": "sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "a*(clamp(s,0,1)-clamp(s-2,0,1))+b*(clamp(s-1,0,1)-clamp(s-3,0,1))",
+        "y": "c*(clamp(s,0,1)-clamp(s-2,0,1))+d*(clamp(s-1,0,1)-clamp(s-3,0,1))",
+        "smin": 0,
+        "smax": 4,
+        "color": 2
+       },
+       {
+        "shape": "path",
+        "x": "a*cos(2*pi*s)+b*sin(2*pi*s)",
+        "y": "c*cos(2*pi*s)+d*sin(2*pi*s)",
+        "color": 4
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "a",
+        "dy": "c",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "b",
+        "dy": "d",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "a*1.12",
+        "y": "c*1.12+0.15",
+        "text": "Ae₁"
+       },
+       {
+        "shape": "text",
+        "x": "b*1.12",
+        "y": "d*1.12+0.15",
+        "text": "Ae₂"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "determinant ad − bc",
+       "expr": "det",
+       "digits": 3
+      },
+      {
+       "label": "area of the parallelogram",
+       "expr": "abs(det)",
+       "digits": 3
+      },
+      {
+       "label": "orientation (1 kept, −1 flipped)",
+       "expr": "sign(det)",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Matrix of a map on polynomials",
      "prompt": "Find the matrix of $T(p) = p(x + 1)$ on $P_{2}$ in the basis $1, x, x^{2}$.",

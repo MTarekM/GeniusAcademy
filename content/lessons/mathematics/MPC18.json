@@ -83,6 +83,127 @@
    "body": "A triangle is half a parallelogram. So if a triangle has vertices $P$, $Q$, $R$, form the two edge vectors $Q - P$ and $R - P$ and take half the absolute value of their determinant:\n\n$$\\text{Area} = \\frac{1}{2}\\left|\\det\\begin{pmatrix} x_{Q} - x_{P} & x_{R} - x_{P} \\\\ y_{Q} - y_{P} & y_{R} - y_{P} \\end{pmatrix}\\right|$$\n\nIllustration: $P = (1, 2)$, $Q = (5, 3)$, $R = (2, 7)$. Edge vectors $(4, 1)$ and $(1, 5)$. Determinant $4 \\cdot 5 - 1 \\cdot 1 = 19$. Area $\\frac{19}{2}$.\n\nThis is the same as the shoelace formula you may have seen, but organised so that you only ever compute one $2 \\times 2$ determinant. It works for any triangle, with no need to find a base or a height.\n\nCollinearity test: three points lie on one line exactly when the triangle they form has zero area, that is, when the determinant of the two edge vectors is zero. Example: $(1, 1)$, $(3, 5)$, $(4, 7)$ give edge vectors $(2, 4)$ and $(3, 6)$, determinant $12 - 12 = 0$, so the points are collinear.\n\nA neat fact for contests: if all three vertices have integer coordinates, the determinant is an integer, so the area is a whole number or a half. This is the starting point of Pick's theorem.\n\nFor polygons, split into triangles from one vertex and add the signed areas; the signs take care of themselves when you go round the polygon in order.\n\nCommon slip: forgetting the $\\frac{1}{2}$, or subtracting the wrong vertex from one of the two others. Always subtract the same base point $P$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$P = (1, 2)$ and $Q = (5, 3)$ are fixed; move $R$. The area of triangle $PQR$ is always half the absolute value of $\\det(Q - P,\\ R - P)$. Slide $R$ onto the line through $P$ and $Q$ (try $R = (9, 4)$): the determinant becomes 0, which is the collinearity test.",
+     "params": [
+      {
+       "id": "rx",
+       "label": "x of R",
+       "min": -2,
+       "max": 10,
+       "value": 2,
+       "step": 0.5
+      },
+      {
+       "id": "ry",
+       "label": "y of R",
+       "min": -3,
+       "max": 8,
+       "value": 7,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "4*(ry-2)-1*(rx-1)"
+      ]
+     ],
+     "scene": {
+      "xmin": -3,
+      "xmax": 11,
+      "ymin": -4,
+      "ymax": 9,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "2",
+        "x2": "5",
+        "y2": "3",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "5",
+        "y1": "3",
+        "x2": "rx",
+        "y2": "ry",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "rx",
+        "y1": "ry",
+        "x2": "1",
+        "y2": "2",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "1",
+        "y": "2",
+        "dx": "4",
+        "dy": "1",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "1",
+        "y": "2",
+        "dx": "rx-1",
+        "dy": "ry-2",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "rx",
+        "y": "ry",
+        "r": "0.15",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "0.6",
+        "y": "1.5",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "5.4",
+        "y": "2.6",
+        "text": "Q"
+       },
+       {
+        "shape": "text",
+        "x": "rx+0.4",
+        "y": "ry+0.4",
+        "text": "R"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "det(Q − P, R − P)",
+       "expr": "D",
+       "digits": 2
+      },
+      {
+       "label": "area",
+       "expr": "abs(D)/2",
+       "digits": 2
+      },
+      {
+       "label": "collinear? (1 = yes)",
+       "expr": "abs(D)<1e-9 ? 1 : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the area of the triangle with vertices $(0,0)$, $(4,1)$ and $(1,3)$. Give a decimal or fraction.",
      "answer": "11/2",
