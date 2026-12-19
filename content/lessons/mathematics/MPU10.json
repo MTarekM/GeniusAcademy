@@ -95,6 +95,219 @@
    "body": "A non-zero vector $\\mathbf{v}$ is an eigenvector of $A$ with eigenvalue $\\lambda$ if\n\n$$A\\mathbf{v} = \\lambda \\mathbf{v}.$$\n\nThe matrix only stretches $\\mathbf{v}$, by the factor $\\lambda$. To find the eigenvalues, rewrite as $(A - \\lambda I)\\mathbf{v} = \\mathbf{0}$. A non-zero solution exists exactly when $\\det(A - \\lambda I) = 0$. This is the characteristic equation; its left side is a polynomial of degree $n$ in $\\lambda$.\n\nFor $2 \\times 2$ matrices it is always\n\n$$\\lambda^{2} - (\\operatorname{tr} A)\\lambda + \\det A = 0,$$\n\nso the two eigenvalues add up to the trace and multiply to the determinant. In general, for $n \\times n$ matrices, the sum of the eigenvalues (with multiplicity, complex ones included) is $\\operatorname{tr} A$ and their product is $\\det A$.\n\nExample: $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$ has trace $7$ and determinant $10$, so $\\lambda^{2} - 7\\lambda + 10 = 0$ and $\\lambda = 2$ or $5$. For $\\lambda = 5$, solve $(A - 5I)\\mathbf{v} = \\mathbf{0}$: the first row reads $-v_{1} + v_{2} = 0$, so $\\mathbf{v} = (1, 1)$; check $A(1, 1) = (5, 5)$. For $\\lambda = 2$: $2v_{1} + v_{2} = 0$, so $\\mathbf{v} = (1, -2)$; check $A(1, -2) = (2, -4)$.\n\nEasy cases: a triangular matrix has its diagonal entries as eigenvalues (the determinant of the triangular $A - \\lambda I$ is the product of $a_{ii} - \\lambda$). A real symmetric matrix always has real eigenvalues.\n\nCommon slip: an eigenvector is never the zero vector, and it is only defined up to a non-zero multiple: $(2, 2)$ is just as good as $(1, 1)$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Turn the blue vector $v$ around with the angle slider and watch the orange vector $Av$. Usually $Av$ points somewhere else. At special angles it lies on the same line as $v$ (the angle readout hits $0°$ or $180°$): then $Av = \\lambda v$ and $v$ is an eigenvector. The grey lines show those eigenvector directions, and the stretch factor there equals an eigenvalue. Make $b$ and $c$ of opposite signs and large: the eigenvalues become complex and no direction works.",
+     "params": [
+      {
+       "id": "th",
+       "label": "angle of v",
+       "min": 0,
+       "max": 360,
+       "value": 20,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "a",
+       "label": "a",
+       "min": -2,
+       "max": 2,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -2,
+       "max": 2,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "min": -2,
+       "max": 2,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "vx",
+       "cos(rad(th))"
+      ],
+      [
+       "vy",
+       "sin(rad(th))"
+      ],
+      [
+       "wx",
+       "a*vx+b*vy"
+      ],
+      [
+       "wy",
+       "c*vx+d*vy"
+      ],
+      [
+       "cross",
+       "vx*wy-vy*wx"
+      ],
+      [
+       "dot",
+       "vx*wx+vy*wy"
+      ],
+      [
+       "ang",
+       "deg(atan2(abs(cross),dot))"
+      ],
+      [
+       "tr",
+       "a+d"
+      ],
+      [
+       "D",
+       "(a-d)^2+4*b*c"
+      ],
+      [
+       "sq",
+       "sqrt(max(D,0))"
+      ],
+      [
+       "l1",
+       "(tr+sq)/2"
+      ],
+      [
+       "l2",
+       "(tr-sq)/2"
+      ],
+      [
+       "e1x",
+       "abs(b)>1e-9 ? b : (abs(c)>1e-9 ? l1-d : (a>=d ? 1 : 0))"
+      ],
+      [
+       "e1y",
+       "abs(b)>1e-9 ? l1-a : (abs(c)>1e-9 ? c : (a>=d ? 0 : 1))"
+      ],
+      [
+       "e2x",
+       "abs(b)>1e-9 ? b : (abs(c)>1e-9 ? l2-d : (a>=d ? 0 : 1))"
+      ],
+      [
+       "e2y",
+       "abs(b)>1e-9 ? l2-a : (abs(c)>1e-9 ? c : (a>=d ? 1 : 0))"
+      ],
+      [
+       "n1",
+       "max(hypot(e1x,e1y),1e-9)"
+      ],
+      [
+       "n2",
+       "max(hypot(e2x,e2y),1e-9)"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.2,
+      "xmax": 4.2,
+      "ymin": -4.2,
+      "ymax": 4.2,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-6*e1x/n1",
+        "y1": "-6*e1y/n1",
+        "x2": "6*e1x/n1",
+        "y2": "6*e1y/n1",
+        "color": 5,
+        "show": "D>=0"
+       },
+       {
+        "shape": "line",
+        "x1": "-6*e2x/n2",
+        "y1": "-6*e2y/n2",
+        "x2": "6*e2x/n2",
+        "y2": "6*e2y/n2",
+        "color": 5,
+        "show": "D>=0"
+       },
+       {
+        "shape": "path",
+        "x": "a*cos(2*pi*s)+b*sin(2*pi*s)",
+        "y": "c*cos(2*pi*s)+d*sin(2*pi*s)",
+        "color": 4
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "wx",
+        "dy": "wy",
+        "color": 2
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "vx",
+        "dy": "vy",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "1.25*vx",
+        "y": "1.25*vy",
+        "text": "v"
+       },
+       {
+        "shape": "text",
+        "x": "wx*1.1+0.2",
+        "y": "wy*1.1+0.2",
+        "text": "Av"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "angle between v and Av",
+       "expr": "ang",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "length of Av",
+       "expr": "hypot(wx,wy)",
+       "digits": 3
+      },
+      {
+       "label": "eigenvalue λ₁ (if real)",
+       "expr": "D>=0 ? l1 : 0",
+       "digits": 3
+      },
+      {
+       "label": "eigenvalue λ₂ (if real)",
+       "expr": "D>=0 ? l2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "discriminant (a − d)² + 4bc",
+       "expr": "D",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the larger eigenvalue of $\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$.",
      "answer": "3",

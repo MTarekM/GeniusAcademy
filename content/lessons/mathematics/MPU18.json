@@ -54,6 +54,228 @@
    "body": "Three hours feels long but goes fast. A plan protects you from the two classic disasters: spending all session on one problem, and running out of time before writing anything down.\n\nA sample plan for one session:\n- $0$ to $15$ min: read all six problems, try tiny cases, rank them.\n- $15$ to $75$ min: work on your first choice. As soon as it is solved, write it up neatly (about $15$ to $20$ minutes).\n- $75$ to $150$ min: second choice. Same rule: solve, then write.\n- $150$ to $180$ min: finish write-ups; check answers; write up any partial result as a clear claim with proof.\n\nThe switching rule: if you have worked $30$ to $40$ minutes on a problem without real progress (no new fact, no simplification, no promising special case), switch. Write down where you are first, so you can return quickly.\n\nWhy write up solved problems at once? Because you understand the solution best right after finding it, and because a solution in your head is worth $0$ points if time runs out.\n\nPacing by score goal: if your goal is one full solution per session, you can afford to spend the whole session on A1 and A2 and still do well. If your goal is three or four per session, you need to finish A1 in about $30$ minutes.\n\nCommon slip: polishing a solved problem for too long. A complete clear write-up is enough; you do not need elegant wording. Another slip: leaving all writing to the last $15$ minutes; handwriting under pressure becomes unreadable and steps get skipped.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A session is 180 minutes. Drag the sliders to build your own plan: reading time, then solve and write up a first problem, then a second. The grey block at the end is what remains for checking or a third problem. Notice how fast it disappears: two problems at 60 minutes each plus write-ups already use most of the session, which is why the switching rule (move on after 30 to 40 minutes without progress) matters.",
+     "params": [
+      {
+       "id": "rd",
+       "label": "reading and ranking",
+       "min": 5,
+       "max": 30,
+       "value": 15,
+       "step": 1,
+       "unit": "min"
+      },
+      {
+       "id": "s1",
+       "label": "solving 1st problem",
+       "min": 15,
+       "max": 90,
+       "value": 45,
+       "step": 5,
+       "unit": "min"
+      },
+      {
+       "id": "w1",
+       "label": "writing up 1st",
+       "min": 5,
+       "max": 30,
+       "value": 15,
+       "step": 1,
+       "unit": "min"
+      },
+      {
+       "id": "s2",
+       "label": "solving 2nd problem",
+       "min": 15,
+       "max": 90,
+       "value": 55,
+       "step": 5,
+       "unit": "min"
+      },
+      {
+       "id": "w2",
+       "label": "writing up 2nd",
+       "min": 5,
+       "max": 30,
+       "value": 15,
+       "step": 1,
+       "unit": "min"
+      }
+     ],
+     "defs": [
+      [
+       "c0",
+       "0"
+      ],
+      [
+       "c1",
+       "c0+rd"
+      ],
+      [
+       "c2",
+       "c1+s1"
+      ],
+      [
+       "c3",
+       "c2+w1"
+      ],
+      [
+       "c4",
+       "c3+s2"
+      ],
+      [
+       "used",
+       "c4+w2"
+      ],
+      [
+       "left",
+       "180-used"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 275,
+      "ymin": -1.2,
+      "ymax": 2.7,
+      "axes": false,
+      "equal": false,
+      "height": 150,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "180",
+        "h": "1",
+        "color": 5,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "c0",
+        "y": "0",
+        "w": "rd",
+        "h": "1",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "c0+rd/2",
+        "y": "1.45",
+        "text": "read and rank {rd}"
+       },
+       {
+        "shape": "rect",
+        "x": "c1",
+        "y": "0",
+        "w": "s1",
+        "h": "1",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "c1+s1/2",
+        "y": "-0.45",
+        "text": "solve 1st {s1}"
+       },
+       {
+        "shape": "rect",
+        "x": "c2",
+        "y": "0",
+        "w": "w1",
+        "h": "1",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "c2+w1/2",
+        "y": "1.45",
+        "text": "write 1st {w1}"
+       },
+       {
+        "shape": "rect",
+        "x": "c3",
+        "y": "0",
+        "w": "s2",
+        "h": "1",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "c3+s2/2",
+        "y": "-0.45",
+        "text": "solve 2nd {s2}"
+       },
+       {
+        "shape": "rect",
+        "x": "c4",
+        "y": "0",
+        "w": "w2",
+        "h": "1",
+        "color": 4
+       },
+       {
+        "shape": "text",
+        "x": "c4+w2/2",
+        "y": "1.45",
+        "text": "write 2nd {w2}"
+       },
+       {
+        "shape": "rect",
+        "x": "used",
+        "y": "0",
+        "w": "max(left,0)",
+        "h": "1",
+        "color": 5,
+        "show": "left>0"
+       },
+       {
+        "shape": "text",
+        "x": "used+max(left,0)/2",
+        "y": "0.5",
+        "text": "{left}",
+        "show": "left>8"
+       },
+       {
+        "shape": "line",
+        "x1": "180",
+        "y1": "-1",
+        "x2": "180",
+        "y2": "2",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "180",
+        "y": "2.3",
+        "text": "3 hours"
+       },
+       {
+        "shape": "text",
+        "x": "240",
+        "y": "2.3",
+        "text": "over time!",
+        "show": "left<0"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "minutes planned",
+       "expr": "used",
+       "unit": "min"
+      },
+      {
+       "label": "minutes left for checking or a 3rd problem",
+       "expr": "left",
+       "unit": "min"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "You have spent $40$ minutes on A3 with no new insight. A2 is untouched and looked approachable. What should you do?",
      "choices": [

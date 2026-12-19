@@ -141,6 +141,100 @@
    "body": "For a random whole number $X$, put the probability of each value into a generating function:\n\n$$P(x) = \\sum_{n} \\Pr(X = n)\\,x^{n}$$\n\nA fair die has $P(x) = \\frac{1}{6}(x + x^{2} + \\dots + x^{6})$. Three facts make this useful.\n\n1. $P(1) = 1$, since the probabilities add to $1$.\n2. Sums of independent variables multiply: the total of two dice has generating function $P(x)^{2}$. This is the dice product from Generating functions I, divided by $36$.\n3. The expected value is $P'(1)$, the derivative at $x = 1$. Differentiating $\\sum p_{n}x^{n}$ gives $\\sum n p_{n}x^{n-1}$, and at $x = 1$ that is $\\sum n p_{n}$, the average.\n\nFor one die, $P'(x) = \\frac{1}{6}(1 + 2x + \\dots + 6x^{5})$, so $P'(1) = \\frac{21}{6} = 3.5$. For two dice, $\\frac{d}{dx}P(x)^{2} = 2P(x)P'(x)$, which at $1$ is $2 \\times 1 \\times 3.5 = 7$: expected values of independent sums add.\n\nA famous curiosity: the factors of $x + x^{2} + \\dots + x^{6}$ can be regrouped to give two different dice, with faces $1, 2, 2, 3, 3, 4$ and $1, 3, 4, 5, 6, 8$, whose sum has exactly the same distribution as two ordinary dice. The generating function shows that these are the only such pair with positive faces.\n\nGeometric waiting: the number of flips $X$ until the first head has $P(x) = \\frac{x/2}{1 - x/2} = \\frac{x}{2 - x}$. Then $P'(x) = \\frac{2}{(2-x)^{2}}$ and $P'(1) = 2$, matching the Markov chain answer.\n\nHow to remember it: \"multiply for sums, differentiate for averages\". Common slip: forgetting that $P(1) = 1$; if your $P(1)$ is not $1$, a probability is missing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "This is the probability generating function $G(t) = (1-p+pt)^n$ for the number of heads in $n$ coin flips, where each flip lands heads with chance $p$. Move $n$ and $p$. The dashed line is the tangent at $t=1$: its slope $G'(1)$ always equals the average number of heads, $np$. Also $G(1)=1$ (all chances add up to 1) and $G(0)$ is the chance of no heads. The lower graph shows the coefficients themselves, the chances $P(X=k)$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "number of flips n",
+       "min": 1,
+       "max": 20,
+       "value": 6,
+       "step": 1
+      },
+      {
+       "id": "p",
+       "label": "chance of heads p",
+       "min": 0.05,
+       "max": 0.95,
+       "value": 0.4,
+       "step": 0.05
+      }
+     ],
+     "plots": [
+      {
+       "title": "G(t) = (1 − p + p·t)ⁿ and its tangent at t = 1",
+       "xmin": 0,
+       "xmax": 1.2,
+       "ymin": 0,
+       "ymax": 2,
+       "xlabel": "t",
+       "ylabel": "G(t)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(1-p+p*x)^n",
+         "label": "G(t)"
+        },
+        {
+         "kind": "function",
+         "y": "1+n*p*(x-1)",
+         "dash": true,
+         "color": 2,
+         "label": "tangent at t = 1"
+        },
+        {
+         "kind": "marker",
+         "x": "1",
+         "y": "1",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "0",
+         "y": "(1-p)^n",
+         "color": 3
+        }
+       ]
+      },
+      {
+       "title": "the coefficients: P(X = k)",
+       "xmin": -0.5,
+       "xmax": 20.5,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "k = number of heads",
+       "height": 200,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(round(x)>=0 && round(x)<=n ? choose(n,round(x))*p^round(x)*(1-p)^(n-round(x)) : 0)",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "G(0) = P(no heads)",
+       "expr": "(1-p)^n",
+       "digits": 4
+      },
+      {
+       "label": "slope G′(1), measured",
+       "expr": "((1-p+p)^n-(1-p+p*0.999)^n)/0.001",
+       "digits": 3
+      },
+      {
+       "label": "average n·p",
+       "expr": "n*p",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A spinner shows $1$, $2$ or $4$ with probabilities $\\frac{1}{2}$, $\\frac{1}{4}$, $\\frac{1}{4}$. Using $P(x) = \\frac{1}{2}x + \\frac{1}{4}x^{2} + \\frac{1}{4}x^{4}$, find the expected value $P'(1)$.",
      "answer": "2",

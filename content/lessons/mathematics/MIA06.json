@@ -127,6 +127,168 @@
    "body": "Percent change compares the change to the original amount:\n\n$$\\text{percent change} = \\frac{\\text{new} - \\text{old}}{\\text{old}} \\times 100\\%.$$\n\nFrom $80$ to $92$ the change is $12$, and $\\frac{12}{80} = 0.15$, so a $15\\%$ increase. Always divide by the old value. From $92$ back to $80$ the change is $12$ again, but now the old value is $92$, giving about a $13\\%$ decrease.\n\nThe quickest way to apply a change is a multiplier. An increase of $p\\%$ multiplies by $1 + \\frac{p}{100}$; a decrease of $p\\%$ multiplies by $1 - \\frac{p}{100}$. So $+20\\%$ is $\\times 1.2$, $-25\\%$ is $\\times 0.75$, and $+8\\%$ is $\\times 1.08$.\n\nMultipliers make successive changes easy, because you just multiply them. Up $20\\%$ then down $20\\%$ gives $1.2 \\times 0.8 = 0.96$: a $4\\%$ decrease overall, not zero. A $10\\%$ discount followed by a $30\\%$ discount gives $0.9 \\times 0.7 = 0.63$, which is a $37\\%$ discount, not $40\\%$.\n\nWhy are they not additive? Because the second percent is taken of a different amount. After the first change, the base has moved.\n\nGrowth that repeats is compound: $1{,}000$ growing by $10\\%$ a year for $3$ years becomes $1{,}000 \\times 1.1^{3} = 1{,}331$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Start with an amount, raise it by one percent, then lower the result by another. Try up 20% then down 20%: you do not get back to the start, because the decrease is a percent of a bigger number. Multipliers make it clear: multiply the two multipliers to get the overall change.",
+     "params": [
+      {
+       "id": "V",
+       "label": "starting amount",
+       "min": 20,
+       "max": 200,
+       "value": 100,
+       "step": 5
+      },
+      {
+       "id": "p",
+       "label": "increase",
+       "min": 0,
+       "max": 100,
+       "value": 20,
+       "step": 1,
+       "unit": "%"
+      },
+      {
+       "id": "q",
+       "label": "then decrease",
+       "min": 0,
+       "max": 90,
+       "value": 20,
+       "step": 1,
+       "unit": "%"
+      }
+     ],
+     "defs": [
+      [
+       "m1",
+       "1+p/100"
+      ],
+      [
+       "m2",
+       "1-q/100"
+      ],
+      [
+       "V1",
+       "V*m1"
+      ],
+      [
+       "V2",
+       "V1*m2"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.5,
+      "xmax": 9.5,
+      "ymin": -60,
+      "ymax": 430,
+      "axes": false,
+      "equal": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-0.3",
+        "y1": "0",
+        "x2": "9.3",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "0.5",
+        "y": "0",
+        "w": "2",
+        "h": "V",
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "3.5",
+        "y": "0",
+        "w": "2",
+        "h": "V1",
+        "color": 3
+       },
+       {
+        "shape": "rect",
+        "x": "6.5",
+        "y": "0",
+        "w": "2",
+        "h": "V2",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "V",
+        "x2": "9.2",
+        "y2": "V",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "1.5",
+        "y": "V+22",
+        "text": "{V:1}"
+       },
+       {
+        "shape": "text",
+        "x": "4.5",
+        "y": "V1+22",
+        "text": "{V1:1}"
+       },
+       {
+        "shape": "text",
+        "x": "7.5",
+        "y": "V2+22",
+        "text": "{V2:1}"
+       },
+       {
+        "shape": "text",
+        "x": "1.5",
+        "y": "-30",
+        "text": "start"
+       },
+       {
+        "shape": "text",
+        "x": "4.5",
+        "y": "-30",
+        "text": "after +{p:0}%"
+       },
+       {
+        "shape": "text",
+        "x": "7.5",
+        "y": "-30",
+        "text": "after −{q:0}%"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "first multiplier 1 + p/100",
+       "expr": "m1",
+       "digits": 2
+      },
+      {
+       "label": "second multiplier 1 − q/100",
+       "expr": "m2",
+       "digits": 2
+      },
+      {
+       "label": "overall multiplier",
+       "expr": "m1*m2",
+       "digits": 4
+      },
+      {
+       "label": "overall percent change",
+       "expr": "(m1*m2-1)*100",
+       "digits": 2,
+       "unit": "%"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "A shirt's price rises by $25\\%$ and then the new price falls by $20\\%$. Overall the price:",
      "choices": [

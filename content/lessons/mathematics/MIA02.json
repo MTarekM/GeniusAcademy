@@ -29,6 +29,204 @@
    "body": "Picture an old kitchen balance with two pans. On the left pan sit three identical closed bags of marbles and $2$ loose marbles. On the right pan sit $14$ loose marbles. The pans balance. How many marbles are in each bag?\n\nThat picture is the equation\n\n$$3x + 2 = 14$$\n\nwhere $x$ is the number of marbles in one bag. The equals sign says the two pans weigh the same.\n\nA solution is a number that makes the equation true. To test a number, substitute it. Try $x = 4$: $3 \\times 4 + 2 = 12 + 2 = 14$. The left side equals the right side, so $x = 4$ is a solution. Try $x = 5$: $3 \\times 5 + 2 = 17$, which is not $14$, so $x = 5$ is not a solution.\n\nYou could find solutions by guessing, but that gets slow when the answer is $-\\frac{7}{3}$. So we need a method. The method comes straight from the balance: if you take the same amount off both pans, or double what is on both pans, the balance stays level. Equations behave the same way.\n\nChecking is always possible and always quick. After solving, put your answer back into the original equation. If both sides agree, you are certainly right.\n\nCommon slip: thinking an equation is a command to \"work out\" the left side. It is a statement that may be true or false, depending on $x$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An equation is a balance. The left pan holds $ax + b$ and the right pan holds a number. Set up an equation such as $3x + 2 = 14$, then move your guess for x until the beam is level. The x that balances the scale is the solution.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a (how many x)",
+       "min": 1,
+       "max": 5,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "b (extra on the left)",
+       "min": 0,
+       "max": 10,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "r",
+       "label": "right side",
+       "min": 0,
+       "max": 40,
+       "value": 14,
+       "step": 1
+      },
+      {
+       "id": "x",
+       "label": "your guess for x",
+       "min": 0,
+       "max": 12,
+       "value": 2,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "lv",
+       "a*x+b"
+      ],
+      [
+       "t",
+       "rad(clamp((lv-r)*2,-18,18))"
+      ],
+      [
+       "lx",
+       "-3*cos(t)"
+      ],
+      [
+       "ly",
+       "2.5-3*sin(t)"
+      ],
+      [
+       "rx",
+       "3*cos(t)"
+      ],
+      [
+       "ry",
+       "2.5+3*sin(t)"
+      ]
+     ],
+     "scene": {
+      "xmin": -5,
+      "xmax": 5,
+      "ymin": -0.6,
+      "ymax": 4.3,
+      "axes": false,
+      "height": 240,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2.5",
+        "x2": "-0.7",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "2.5",
+        "x2": "0.7",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "-1.5",
+        "y1": "0",
+        "x2": "1.5",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "lx",
+        "y1": "ly",
+        "x2": "rx",
+        "y2": "ry",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "lx",
+        "y1": "ly",
+        "x2": "lx-1",
+        "y2": "ly-1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "lx",
+        "y1": "ly",
+        "x2": "lx+1",
+        "y2": "ly-1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "rx",
+        "y1": "ry",
+        "x2": "rx-1",
+        "y2": "ry-1",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "rx",
+        "y1": "ry",
+        "x2": "rx+1",
+        "y2": "ry-1",
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "lx-1.1",
+        "y": "ly-1.2",
+        "w": "2.2",
+        "h": "0.2",
+        "color": 0
+       },
+       {
+        "shape": "rect",
+        "x": "rx-1.1",
+        "y": "ry-1.2",
+        "w": "2.2",
+        "h": "0.2",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "lx",
+        "y": "ly-1.6",
+        "text": "{a:0}x + {b:0} = {lv:1}",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "rx",
+        "y": "ry-1.6",
+        "text": "{r:0}",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "2.5",
+        "r": "0.08",
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "left side ax + b",
+       "expr": "lv",
+       "digits": 2
+      },
+      {
+       "label": "right side",
+       "expr": "r"
+      },
+      {
+       "label": "left − right (0 means balanced)",
+       "expr": "lv-r",
+       "digits": 2
+      },
+      {
+       "label": "true solution x = (right − b) ÷ a",
+       "expr": "(r-b)/a",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Is $x = 6$ a solution of $2x - 3 = 9$? Type yes or no.",
      "answer": "yes",

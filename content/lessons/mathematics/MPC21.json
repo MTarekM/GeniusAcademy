@@ -58,6 +58,239 @@
    "body": "Three facts describe $u \\times v$ completely.\n\nDirection: it is perpendicular to both $u$ and $v$. You can verify this in general by expanding $u \\cdot (u \\times v)$: the terms cancel in pairs. (It is also a determinant with two equal rows, as we will see in section 5.)\n\nWhich of the two perpendicular directions? The right-hand rule: point the fingers of your right hand along $u$, curl them towards $v$, and your thumb points along $u \\times v$. This matches $\\mathbf{i} \\times \\mathbf{j} = \\mathbf{k}$: from the $x$-axis curling to the $y$-axis, the thumb points up the $z$-axis.\n\nLength:\n\n$$|u \\times v| = |u||v|\\sin\\theta$$\n\nwhere $\\theta$ is the angle between $u$ and $v$. This is exactly the area of the parallelogram spanned by $u$ and $v$ (base $|u|$, height $|v|\\sin\\theta$). Proof sketch: expanding coordinates gives Lagrange's identity\n\n$$|u \\times v|^{2} = |u|^{2}|v|^{2} - (u \\cdot v)^{2}$$\n\nand the right side is $|u|^{2}|v|^{2}(1 - \\cos^{2}\\theta) = |u|^{2}|v|^{2}\\sin^{2}\\theta$.\n\nIllustration: for $u = (1, 2, 3)$ and $v = (4, 5, 6)$ we found $u \\times v = (-3, 6, -3)$, with length $\\sqrt{54} = 3\\sqrt{6}$. Lagrange checks it: $|u|^{2}|v|^{2} - (u \\cdot v)^{2} = 14 \\times 77 - 32^{2} = 1078 - 1024 = 54$.\n\nConsequences. A triangle with two sides $u, v$ has area $\\frac{1}{2}|u \\times v|$. Two nonzero vectors are parallel exactly when $u \\times v = 0$ (zero area). And for vectors in the floor, $u = (a, c, 0)$ and $v = (b, d, 0)$, the cross product is $(0, 0, ad - bc)$: the $2 \\times 2$ determinant was the cross product all along, standing up as the $z$-component.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$u$ lies along the $x$-axis and $v$ is set by its length, its angle $\\theta$ from $u$ and how far it is turned about the line of $u$. The orange arrow $u\\times v$ is always perpendicular to both, follows the right-hand rule, and its length equals the area of the grey parallelogram, $|u||v|\\sin\\theta$. Make $\\theta$ near $0°$ or $180°$ and watch it shrink to nothing; turn the view to check the right angles.",
+     "params": [
+      {
+       "id": "th",
+       "label": "angle θ between u and v",
+       "min": 0,
+       "max": 180,
+       "value": 60,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "la",
+       "label": "|u|",
+       "min": 0.5,
+       "max": 2.5,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "lb",
+       "label": "|v|",
+       "min": 0.5,
+       "max": 2.5,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "ps",
+       "label": "turn v about the line of u",
+       "min": -60,
+       "max": 60,
+       "value": 0,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "ph",
+       "label": "turn the view",
+       "min": -180,
+       "max": 180,
+       "value": -35,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "cp",
+       "cos(rad(ph))"
+      ],
+      [
+       "sp",
+       "sin(rad(ph))"
+      ],
+      [
+       "ce",
+       "cos(rad(25))"
+      ],
+      [
+       "se",
+       "sin(rad(25))"
+      ],
+      [
+       "b1",
+       "lb*cos(rad(th))"
+      ],
+      [
+       "b2",
+       "lb*sin(rad(th))*cos(rad(ps))"
+      ],
+      [
+       "b3",
+       "lb*sin(rad(th))*sin(rad(ps))"
+      ],
+      [
+       "c1",
+       "0"
+      ],
+      [
+       "c2",
+       "-la*b3"
+      ],
+      [
+       "c3",
+       "la*b2"
+      ],
+      [
+       "cl",
+       "hypot(c2,c3)"
+      ],
+      [
+       "ang",
+       "deg(acos(clamp(la*b1/max(la*lb,1e-9),-1,1)))"
+      ]
+     ],
+     "scene": {
+      "xmin": -5.5,
+      "xmax": 5.5,
+      "ymin": -5,
+      "ymax": 6.5,
+      "axes": false,
+      "height": 340,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "((3)*cp-(0)*sp)",
+        "y2": "((0)*ce+((3)*sp+(0)*cp)*se)",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "((3.3600000000000003)*cp-(0.0)*sp)",
+        "y": "((0.0)*ce+((3.3600000000000003)*sp+(0.0)*cp)*se)",
+        "text": "x"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "((0)*cp-(3)*sp)",
+        "y2": "((0)*ce+((0)*sp+(3)*cp)*se)",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "((0.0)*cp-(3.3600000000000003)*sp)",
+        "y": "((0.0)*ce+((0.0)*sp+(3.3600000000000003)*cp)*se)",
+        "text": "y"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "((0)*cp-(0)*sp)",
+        "y2": "((3)*ce+((0)*sp+(0)*cp)*se)",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "((0.0)*cp-(0.0)*sp)",
+        "y": "((3.3600000000000003)*ce+((0.0)*sp+(0.0)*cp)*se)",
+        "text": "z"
+       },
+       {
+        "shape": "line",
+        "x1": "((la)*cp-(0)*sp)",
+        "y1": "((0)*ce+((la)*sp+(0)*cp)*se)",
+        "x2": "(((la)+(b1))*cp-((0)+(b2))*sp)",
+        "y2": "(((0)+(b3))*ce+(((la)+(b1))*sp+((0)+(b2))*cp)*se)",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "((b1)*cp-(b2)*sp)",
+        "y1": "((b3)*ce+((b1)*sp+(b2)*cp)*se)",
+        "x2": "(((la)+(b1))*cp-((0)+(b2))*sp)",
+        "y2": "(((0)+(b3))*ce+(((la)+(b1))*sp+((0)+(b2))*cp)*se)",
+        "color": 4
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "((la)*cp-(0)*sp)",
+        "dy": "((0)*ce+((la)*sp+(0)*cp)*se)",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "((b1)*cp-(b2)*sp)",
+        "dy": "((b3)*ce+((b1)*sp+(b2)*cp)*se)",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "((c1)*cp-(c2)*sp)",
+        "dy": "((c3)*ce+((c1)*sp+(c2)*cp)*se)",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "((la)*cp-(0)*sp)+0.25",
+        "y": "((0)*ce+((la)*sp+(0)*cp)*se)-0.25",
+        "text": "u"
+       },
+       {
+        "shape": "text",
+        "x": "((b1)*cp-(b2)*sp)+0.25",
+        "y": "((b3)*ce+((b1)*sp+(b2)*cp)*se)+0.25",
+        "text": "v"
+       },
+       {
+        "shape": "text",
+        "x": "((c1)*cp-(c2)*sp)+0.35",
+        "y": "((c3)*ce+((c1)*sp+(c2)*cp)*se)+0.25",
+        "text": "u × v"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "|u × v|",
+       "expr": "cl",
+       "digits": 3
+      },
+      {
+       "label": "|u|·|v|·sin θ",
+       "expr": "la*lb*sin(rad(th))",
+       "digits": 3
+      },
+      {
+       "label": "u · (u × v)",
+       "expr": "la*c1",
+       "digits": 3
+      },
+      {
+       "label": "v · (u × v)",
+       "expr": "b1*c1+b2*c2+b3*c3",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "For nonzero vectors $u$ and $v$, when is $u \\times v = 0$?",
      "choices": [

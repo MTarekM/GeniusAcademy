@@ -29,6 +29,133 @@
    "body": "The single most useful rewrite of a quadratic is vertex form:\n\n$$ax^{2} + bx + c = a(x - h)^{2} + k$$\n\nWhy it helps: $(x - h)^{2}$ is never negative and is zero only at $x = h$. So if $a > 0$, the expression is smallest at $x = h$, where it equals $k$. The point $(h, k)$ is the vertex, the turning point of the parabola.\n\nHow to get there: complete the square. Take half the coefficient of $x$, square it, add and subtract it. Illustration with $x^{2} - 6x + 5$: half of $-6$ is $-3$, and $(-3)^{2} = 9$. So\n\n$$x^{2} - 6x + 5 = (x^{2} - 6x + 9) - 9 + 5 = (x - 3)^{2} - 4$$\n\nThe vertex is $(3, -4)$ and the smallest value is $-4$. Check: at $x = 3$, $9 - 18 + 5 = -4$.\n\nWhen $a \\ne 1$, factor $a$ out of the $x$ terms first: $2x^{2} - 8x + 3 = 2(x^{2} - 4x) + 3 = 2\\left((x - 2)^{2} - 4\\right) + 3 = 2(x - 2)^{2} - 5$. Vertex $(2, -5)$.\n\nA shortcut worth remembering: the vertex always has $h = -\\frac{b}{2a}$. Then find $k$ by substituting. For $2x^{2} - 8x + 3$, $h = \\frac{8}{4} = 2$ and $k = 8 - 16 + 3 = -5$.\n\nCommon slip: forgetting to multiply the subtracted square by $a$. In the example above, the $-4$ inside the bracket becomes $-8$ outside, not $-4$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The vertex form $y = a(x-h)^2 + k$ shows the vertex $(h, k)$ directly. Move $h$ and $k$ to slide the parabola, and $a$ to open it wider, narrower or downward. The readouts expand it into $y = ax^2 + bx + c$ with $b = -2ah$ and $c = ah^2 + k$. Roots exist exactly when $a$ and $k$ have opposite signs (or $k = 0$): then $x = h \\pm \\sqrt{-k/a}$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.25
+      },
+      {
+       "id": "h",
+       "label": "h (vertex x)",
+       "min": -4,
+       "max": 4,
+       "value": 1,
+       "step": 0.25
+      },
+      {
+       "id": "k",
+       "label": "k (vertex y)",
+       "min": -6,
+       "max": 6,
+       "value": -4,
+       "step": 0.25
+      }
+     ],
+     "defs": [
+      [
+       "b",
+       "-2*a*h"
+      ],
+      [
+       "c",
+       "a*h^2+k"
+      ],
+      [
+       "D",
+       "b^2-4*a*c"
+      ],
+      [
+       "aa",
+       "abs(a)<1e-9 ? 1e-9 : a"
+      ],
+      [
+       "ok",
+       "abs(a)>1e-9 && -k/aa>=0 ? 1 : 0"
+      ],
+      [
+       "sq",
+       "ok ? sqrt(max(-k/aa,0)) : 0"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = a(x − h)² + k",
+       "xmin": -7,
+       "xmax": 7,
+       "ymin": -10,
+       "ymax": 10,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "a*(x-h)^2+k",
+         "label": "parabola"
+        },
+        {
+         "kind": "marker",
+         "x": "h",
+         "y": "k",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "h-sq",
+         "y": "0",
+         "color": 1,
+         "show": "ok"
+        },
+        {
+         "kind": "marker",
+         "x": "h+sq",
+         "y": "0",
+         "color": 1,
+         "show": "ok"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "b = −2ah",
+       "expr": "b",
+       "digits": 2
+      },
+      {
+       "label": "c = ah² + k",
+       "expr": "c",
+       "digits": 2
+      },
+      {
+       "label": "discriminant b² − 4ac (= −4ak)",
+       "expr": "D",
+       "digits": 2
+      },
+      {
+       "label": "number of real roots",
+       "expr": "ok ? (abs(k)<1e-9 ? 1 : 2) : 0"
+      },
+      {
+       "label": "smaller root h − √(−k/a)",
+       "expr": "ok ? h-sq : 0",
+       "digits": 3
+      },
+      {
+       "label": "larger root h + √(−k/a)",
+       "expr": "ok ? h+sq : 0",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Write $x^{2} - 6x + 5$ in vertex form. What is the $y$-coordinate of the vertex?",
      "answer": "-4",

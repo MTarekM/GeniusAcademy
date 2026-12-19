@@ -60,6 +60,281 @@
    "body": "Positive numbers $a, b, c$ are the sides of a triangle exactly when $a < b + c$, $b < c + a$, $c < a + b$. Three strict inequalities are a nasty condition. The Ravi substitution removes them:\n\n$$a = y + z, \\quad b = z + x, \\quad c = x + y, \\quad x, y, z > 0.$$\n\nGeometrically, $x, y, z$ are the tangent lengths from the vertices $A, B, C$ to the incircle: $x = s - a$, $y = s - b$, $z = s - c$, where $s$ is the semiperimeter. Algebraically, solving gives $x = \\frac{b + c - a}{2}$ and so on, and these are positive exactly by the triangle inequalities. So triangle sides $a, b, c$ correspond one-to-one with free positive triples $x, y, z$.\n\nUseful translations: $b + c - a = 2x$, $s = x + y + z$, and by Heron, $\\Delta = \\sqrt{(x + y + z)xyz}$.\n\nIllustration: prove that $abc \\ge (b + c - a)(c + a - b)(a + b - c)$ for every triangle. After Ravi it reads $(y + z)(z + x)(x + y) \\ge 8xyz$. By AM-GM, $y + z \\ge 2\\sqrt{yz}$ and so on; multiplying the three gives exactly $8xyz$. Equality needs $x = y = z$, which means an equilateral triangle. Numeric check with sides $4, 5, 6$: $abc = 120$ and $(7)(5)(3) = 105$.\n\nHow to remember: \"sides are sums of tangent lengths\". The common slip is to apply Ravi to an inequality that also holds for degenerate triangles and then lose the equality case at the boundary $x = 0$. Ravi needs $x, y, z > 0$; degenerate triangles correspond to one of them being $0$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Ravi substitution as a picture. Choose any positive tangent lengths $x, y, z$ (from $A$, $B$, $C$ to the incircle). The sides $a=y+z$, $b=z+x$, $c=x+y$ always make a real triangle, with no inequalities to check. The readouts confirm $\\Delta=\\sqrt{(x+y+z)xyz}$ and the lesson's inequality $abc \\ge 8xyz$; make $x=y=z$ to see equality.",
+     "params": [
+      {
+       "id": "x",
+       "label": "x (tangent length from A)",
+       "min": 0.2,
+       "max": 4,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "y",
+       "label": "y (tangent length from B)",
+       "min": 0.2,
+       "max": 4,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "z",
+       "label": "z (tangent length from C)",
+       "min": 0.2,
+       "max": 4,
+       "value": 2.5,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "a",
+       "y+z"
+      ],
+      [
+       "b",
+       "z+x"
+      ],
+      [
+       "c",
+       "x+y"
+      ],
+      [
+       "s",
+       "x+y+z"
+      ],
+      [
+       "ax",
+       "(a^2+c^2-b^2)/(2*a)"
+      ],
+      [
+       "ay",
+       "sqrt(max(c^2-ax^2,0))"
+      ],
+      [
+       "K",
+       "sqrt(s*x*y*z)"
+      ],
+      [
+       "r",
+       "K/s"
+      ],
+      [
+       "ix",
+       "(a*ax+c*a)/(a+b+c)"
+      ],
+      [
+       "iy",
+       "a*ay/(a+b+c)"
+      ],
+      [
+       "Px",
+       "y"
+      ],
+      [
+       "Py",
+       "0"
+      ],
+      [
+       "Qx",
+       "y*ax/c"
+      ],
+      [
+       "Qy",
+       "y*ay/c"
+      ],
+      [
+       "Rx",
+       "a+z*(ax-a)/b"
+      ],
+      [
+       "Ry",
+       "z*ay/b"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.5,
+      "xmax": 8.8,
+      "ymin": -1,
+      "ymax": 7.6,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "Px",
+        "y2": "Py",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "Px",
+        "y1": "Py",
+        "x2": "a",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "a",
+        "y1": "0",
+        "x2": "Rx",
+        "y2": "Ry",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "Rx",
+        "y1": "Ry",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "Qx",
+        "y2": "Qy",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "Qx",
+        "y1": "Qy",
+        "x2": "0",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "ix+r*cos(2*pi*s)",
+        "y": "iy+r*sin(2*pi*s)",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "Px",
+        "y": "Py",
+        "r": "0.06",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "Qx",
+        "y": "Qy",
+        "r": "0.06",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "Rx",
+        "y": "Ry",
+        "r": "0.06",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "-0.3",
+        "y": "-0.35",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "a+0.3",
+        "y": "-0.35",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "ax",
+        "y": "ay+0.35",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "Px/2",
+        "y": "-0.4",
+        "text": "y"
+       },
+       {
+        "shape": "text",
+        "x": "Qx/2-0.3",
+        "y": "Qy/2+0.2",
+        "text": "y"
+       },
+       {
+        "shape": "text",
+        "x": "(Px+a)/2",
+        "y": "-0.4",
+        "text": "z"
+       },
+       {
+        "shape": "text",
+        "x": "(a+Rx)/2+0.3",
+        "y": "Ry/2+0.1",
+        "text": "z"
+       },
+       {
+        "shape": "text",
+        "x": "(ax+Rx)/2+0.3",
+        "y": "(ay+Ry)/2+0.1",
+        "text": "x"
+       },
+       {
+        "shape": "text",
+        "x": "(ax+Qx)/2-0.35",
+        "y": "(ay+Qy)/2+0.1",
+        "text": "x"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "a = y + z",
+       "expr": "a",
+       "digits": 2
+      },
+      {
+       "label": "b = z + x",
+       "expr": "b",
+       "digits": 2
+      },
+      {
+       "label": "c = x + y",
+       "expr": "c",
+       "digits": 2
+      },
+      {
+       "label": "area by Heron",
+       "expr": "sqrt(max(s*(s-a)*(s-b)*(s-c),0))",
+       "digits": 3
+      },
+      {
+       "label": "√((x+y+z)xyz)",
+       "expr": "K",
+       "digits": 3
+      },
+      {
+       "label": "abc",
+       "expr": "a*b*c",
+       "digits": 2
+      },
+      {
+       "label": "8xyz",
+       "expr": "8*x*y*z",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A triangle has sides $a = 5$, $b = 6$, $c = 7$. In the Ravi substitution, what is $x$?",
      "answer": "4",

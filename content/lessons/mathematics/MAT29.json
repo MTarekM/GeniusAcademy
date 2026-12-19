@@ -28,6 +28,249 @@
    "body": "Two lines through $A$ are isogonal if they are reflections of each other in the bisector of angle $A$. Equivalently, one makes the angle $\\theta$ with $AB$ while the other makes the same angle $\\theta$ with $AC$. The symmedian from $A$ is the line isogonal to the median $AM$.\n\nTo measure where a cevian lands we use the ratio lemma. For a point $D$ on $BC$, the triangles $ABD$ and $ADC$ have the same height from $A$, so their areas are in the ratio $BD : DC$. Computing each area with the sine formula gives\n\n$$\\frac{BD}{DC} = \\frac{\\frac{1}{2} \\cdot AB \\cdot AD \\cdot \\sin\\angle BAD}{\\frac{1}{2} \\cdot AC \\cdot AD \\cdot \\sin\\angle DAC} = \\frac{c \\sin\\angle BAD}{b \\sin\\angle DAC}.$$\n\nApply it to the median, writing $\\alpha = \\angle BAM$ and $\\beta = \\angle MAC$. Since $BM = MC$, we get $1 = \\frac{c \\sin\\alpha}{b \\sin\\beta}$, so $\\frac{\\sin\\alpha}{\\sin\\beta} = \\frac{b}{c}$. The symmedian $AD$ swaps the two angles: $\\angle BAD = \\beta$ and $\\angle DAC = \\alpha$. Hence\n\n$$\\frac{BD}{DC} = \\frac{c \\sin\\beta}{b \\sin\\alpha} = \\frac{c}{b} \\cdot \\frac{c}{b} = \\frac{c^{2}}{b^{2}}.$$\n\nThe same computation proves a general rule: if $AX$ and $AY$ are isogonal cevians, then $\\frac{BX}{XC} \\cdot \\frac{BY}{YC} = \\frac{c^{2}}{b^{2}}$. The sines simply swap, and the product of the two ratios keeps $c^{2}$ over $b^{2}$. The median (ratio $1$) gives the symmedian (ratio $\\frac{c^{2}}{b^{2}}$); the bisector (ratio $\\frac{c}{b}$) is its own isogonal, and indeed $\\frac{c}{b} \\cdot \\frac{c}{b} = \\frac{c^{2}}{b^{2}}$.\n\nNumeric illustration: $b = 4$, $c = 6$, $a = 5$. Then $\\frac{BD}{DC} = \\frac{36}{16} = \\frac{9}{4}$, so $BD = 5 \\cdot \\frac{9}{13} = \\frac{45}{13}$.\n\nCommon slip: swapping $b$ and $c$. Remember that the side next to $B$ is $c = AB$, and the segment next to $B$ is $BD$. So $BD$ goes with $c^{2}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Move $A$ with the sliders. The blue line is the median $AM$, the purple line is the angle bisector, and the orange line is the symmedian $AK$: the median reflected in the bisector, so angle $BAM$ always equals angle $KAC$. Watch the readouts: the symmedian splits $BC$ in the ratio $BK:KC = AB^2 : AC^2$. When $T$ (where the tangents at $B$ and $C$ meet) fits in the picture, the symmedian runs straight through it.",
+     "params": [
+      {
+       "id": "ax",
+       "label": "A left–right",
+       "min": -2.5,
+       "max": 2.5,
+       "value": -1.2,
+       "step": 0.1
+      },
+      {
+       "id": "ay",
+       "label": "A height",
+       "min": 4,
+       "max": 7,
+       "value": 4.6,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "b2",
+       "(ax-3)^2+ay^2"
+      ],
+      [
+       "c2",
+       "(ax+3)^2+ay^2"
+      ],
+      [
+       "kx",
+       "3*(c2-b2)/(b2+c2)"
+      ],
+      [
+       "dx",
+       "3*(sqrt(c2)-sqrt(b2))/(sqrt(b2)+sqrt(c2))"
+      ],
+      [
+       "oy",
+       "(ax^2+ay^2-9)/(2*ay)"
+      ],
+      [
+       "Rr",
+       "hypot(3,oy)"
+      ],
+      [
+       "ty",
+       "-9/oy"
+      ],
+      [
+       "tin",
+       "ty>-6.5 ? 1 : 0"
+      ],
+      [
+       "a1",
+       "deg(acos(clamp((((-3)-(ax))*((0)-(ax))+((0)-(ay))*((0)-(ay)))/max(hypot((-3)-(ax),(0)-(ay))*hypot((0)-(ax),(0)-(ay)),1e-9),-1,1)))"
+      ],
+      [
+       "a2",
+       "deg(acos(clamp((((kx)-(ax))*((3)-(ax))+((0)-(ay))*((0)-(ay)))/max(hypot((kx)-(ax),(0)-(ay))*hypot((3)-(ax),(0)-(ay)),1e-9),-1,1)))"
+      ]
+     ],
+     "scene": {
+      "xmin": -5.5,
+      "xmax": 5.5,
+      "ymin": -6.8,
+      "ymax": 7.8,
+      "axes": false,
+      "height": 400,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(0)+(Rr)*cos(2*pi*s)",
+        "y": "(oy)+(Rr)*sin(2*pi*s)",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "0",
+        "x2": "3",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "0",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "dx",
+        "y2": "0",
+        "color": 3
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "kx",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "kx",
+        "y1": "0",
+        "x2": "0",
+        "y2": "ty",
+        "color": 1,
+        "show": "tin"
+       },
+       {
+        "shape": "line",
+        "x1": "-3",
+        "y1": "0",
+        "x2": "0",
+        "y2": "ty",
+        "color": 4,
+        "show": "tin"
+       },
+       {
+        "shape": "line",
+        "x1": "3",
+        "y1": "0",
+        "x2": "0",
+        "y2": "ty",
+        "color": 4,
+        "show": "tin"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "ty",
+        "r": "0.12",
+        "color": 1,
+        "show": "tin"
+       },
+       {
+        "shape": "text",
+        "x": "0.4",
+        "y": "ty",
+        "text": "T",
+        "color": 1,
+        "show": "tin"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.1",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "kx",
+        "y": "0",
+        "r": "0.1",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "0.1",
+        "y": "-0.45",
+        "text": "M",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "kx-0.1",
+        "y": "-0.45",
+        "text": "K",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "ax",
+        "y": "ay+0.45",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "-3.35",
+        "y": "0.1",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "3.35",
+        "y": "0.1",
+        "text": "C"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "angle BAM",
+       "expr": "a1",
+       "digits": 2,
+       "unit": "°"
+      },
+      {
+       "label": "angle KAC",
+       "expr": "a2",
+       "digits": 2,
+       "unit": "°"
+      },
+      {
+       "label": "BK ÷ KC",
+       "expr": "(kx+3)/(3-kx)",
+       "digits": 4
+      },
+      {
+       "label": "(AB ÷ AC)²",
+       "expr": "c2/b2",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "In triangle $ABC$, $b = 4$, $c = 6$, $a = 5$. The $A$-symmedian meets $BC$ at $D$. Find $BD$ as a fraction.",
      "answer": "45/13",

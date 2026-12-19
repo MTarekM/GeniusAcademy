@@ -116,6 +116,189 @@
    "body": "A favourite contest story: two friends each arrive at a random time in the same hour and each waits a fixed time for the other. Will they meet?\n\nMeasure time in hours from the start, so the arrival times $x$ and $y$ are random numbers between 0 and 1. If each waits 15 minutes, which is $\\frac{1}{4}$ hour, they meet exactly when their arrival times differ by less than $\\frac{1}{4}$, that is $|x - y| < \\frac{1}{4}$.\n\nThis is the band around the diagonal from section 4. The two corner triangles where they miss each other have legs $1 - \\frac{1}{4} = \\frac{3}{4}$. Together the two triangles form a square of side $\\frac{3}{4}$, of area $\\frac{9}{16}$. So\n\n$$P(\\text{meet}) = 1 - \\left(\\frac{3}{4}\\right)^{2} = \\frac{7}{16}.$$\n\nIn general, if each waits a fraction $w$ of the time window, the chance they meet is $1 - (1 - w)^{2}$. Check the extreme cases: if $w = 0$ they never meet, and if $w = 1$ they always meet. Both agree with the formula, which is a good habit for catching mistakes.\n\nCommon slips: forgetting that either friend can arrive first (so there are two corner triangles, not one), and mixing minutes with hours. Convert everything to fractions of the window before drawing.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Amy and Ben each arrive at a random time in the same hour and wait $w$ minutes for the other. One random pair of arrival times is one point in the square; they meet when the point lies between the two orange lines, $|x - y| \\le w$. Press Play to throw many points (a red ring means they missed). The fraction that meet settles on the band's share of the square, $1 - (1 - \\frac{w}{60})^2$.",
+     "params": [
+      {
+       "id": "w",
+       "label": "waiting time w",
+       "min": 1,
+       "max": 59,
+       "value": 15,
+       "step": 1,
+       "unit": "min"
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "X",
+        "init": "60*rand()"
+       },
+       {
+        "id": "Y",
+        "init": "60*rand()"
+       },
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "h",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "X": "60*rand()",
+       "Y": "60*rand()",
+       "n": "n+1",
+       "h": "h+(abs(X-Y)<=w)"
+      }
+     },
+     "time": {
+      "max": 1500,
+      "rate": 20,
+      "label": "point"
+     },
+     "scene": {
+      "xmin": -10,
+      "xmax": 64,
+      "ymin": -9,
+      "ymax": 67,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "60",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "60",
+        "y1": "0",
+        "x2": "60",
+        "y2": "60",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "60",
+        "y1": "60",
+        "x2": "0",
+        "y2": "60",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "60",
+        "x2": "0",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "w",
+        "x2": "60-w",
+        "y2": "60",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "w",
+        "y1": "0",
+        "x2": "60",
+        "y2": "60-w",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "60",
+        "y2": "60",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "X",
+        "y": "Y",
+        "r": "1.6",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "30",
+        "y": "-5",
+        "text": "Amy arrives (minutes after noon)"
+       },
+       {
+        "shape": "text",
+        "x": "-5",
+        "y": "64",
+        "text": "Ben"
+       },
+       {
+        "shape": "circle",
+        "x": "X",
+        "y": "Y",
+        "r": "2.4",
+        "color": 3,
+        "show": "abs(X-Y)>w",
+        "fill": false
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "fraction of pairs that meet",
+       "xmin": 0,
+       "xmax": 1500,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "points thrown",
+       "height": 200,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "n>0 ? h/n : 0"
+        },
+        {
+         "kind": "function",
+         "y": "1-(1-w/60)^2",
+         "dash": true,
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "points",
+       "expr": "n"
+      },
+      {
+       "label": "fraction that meet",
+       "expr": "n>0 ? h/n : 0",
+       "digits": 3
+      },
+      {
+       "label": "band area ÷ square area",
+       "expr": "1-(1-w/60)^2",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Ten-minute wait",
      "prompt": "Two friends arrive at random times between 6:00 and 7:00 and each waits 10 minutes. What is the probability that they meet?",

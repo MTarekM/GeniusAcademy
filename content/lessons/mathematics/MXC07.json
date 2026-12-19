@@ -93,6 +93,102 @@
    "body": "Repeat an experiment with success probability $p$ each time, independently, until the first success. The expected number of tries is\n\n$$\\frac{1}{p}$$\n\nIllustration: roll a die until a six appears. Here $p = \\frac{1}{6}$, so on average it takes $6$ rolls. Until an even number appears: $p = \\frac{1}{2}$, so $2$ rolls.\n\nWhy $\\frac{1}{p}$? Let $E$ be the expected number of tries. You always make the first try. With probability $p$ you are done; with probability $1 - p$ you are back at the start, needing $E$ more tries on average. So $E = 1 + (1 - p)E$, which gives $pE = 1$, that is $E = \\frac{1}{p}$. This \"look at the first step\" argument is the seed of section 6.\n\nThe coupon collector. A cereal box holds one of $n$ equally likely toys. How many boxes until you have all $n$? Break the wait into stages. When you already have $j$ toys, a new box gives a new toy with probability $\\frac{n - j}{n}$, so that stage takes $\\frac{n}{n - j}$ boxes on average. Adding the stages by linearity:\n\n$$n\\left(1 + \\frac{1}{2} + \\dots + \\frac{1}{n}\\right)$$\n\nFor a die ($n = 6$), seeing all six faces takes on average $6 \\times \\frac{49}{20} = \\frac{147}{10} = 14.7$ rolls. Common slip: thinking it takes $6$ rolls to see all six faces; the last few new faces are slow to arrive.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each run repeats a trial with success chance $p$ until the first success, and records how many trials it took. Press Play to do hundreds of runs. The average number of trials settles at the dashed line $\\frac1p$: with $p=\\frac16$ (waiting for a six) you wait $6$ rolls on average. Change $p$ and play again.",
+     "params": [
+      {
+       "id": "p",
+       "label": "success chance p",
+       "min": 0.1,
+       "max": 0.9,
+       "value": 0.2,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "W",
+       "max(1,ceil(ln(1-rand())/ln(1-p)))"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "tot",
+        "init": "0"
+       },
+       {
+        "id": "last",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "tot": "tot+W",
+       "last": "W"
+      }
+     },
+     "time": {
+      "max": 400,
+      "rate": 20,
+      "label": "run"
+     },
+     "plots": [
+      {
+       "title": "average waiting time so far",
+       "xmin": 0,
+       "xmax": 400,
+       "ymin": 0,
+       "ymax": 15,
+       "xlabel": "number of runs",
+       "ylabel": "average trials",
+       "height": 260,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "n>0 ? tot/n : 1/p",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "1/p",
+         "dash": true,
+         "color": 2,
+         "label": "1/p"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "runs",
+       "expr": "n"
+      },
+      {
+       "label": "last run took",
+       "expr": "last"
+      },
+      {
+       "label": "average so far",
+       "expr": "n>0 ? tot/n : 0",
+       "digits": 3
+      },
+      {
+       "label": "1/p",
+       "expr": "1/p",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "How many boxes are expected to collect all $4$ equally likely toys?",
      "choices": [

@@ -121,6 +121,90 @@
    "body": "Essentials. A series $\\sum a_{n}$ can converge only if $a_{n} \\to 0$ (but that alone is not enough: the harmonic series $\\sum\\frac{1}{n}$ diverges). Tests: comparison, ratio ($\\left|\\frac{a_{n+1}}{a_{n}}\\right| \\to L < 1$ means convergence), integral test, alternating series test ($\\sum(-1)^{n}b_{n}$ converges when $b_{n}$ decreases to $0$). Benchmarks: $\\sum\\frac{1}{n^{p}}$ converges iff $p > 1$; geometric $\\sum r^{n}$ iff $|r| < 1$.\n\nRadius of convergence. For $\\sum\\frac{n x^{n}}{3^{n}}$, the ratio of consecutive terms is $\\frac{n + 1}{n} \\cdot \\frac{|x|}{3} \\to \\frac{|x|}{3}$, so the series converges for $|x| < 3$. At $x = \\pm 3$ the terms have size $n$, which does not tend to $0$, so it diverges there.\n\nKey Taylor series at $0$:\n\n$$e^{x} = \\sum\\frac{x^{n}}{n!}, \\quad \\sin x = \\sum\\frac{(-1)^{n}x^{2n+1}}{(2n + 1)!}, \\quad \\cos x = \\sum\\frac{(-1)^{n}x^{2n}}{(2n)!}, \\quad \\frac{1}{1 - x} = \\sum x^{n}$$\n\nError bounds. For an alternating series whose terms shrink, the error after stopping is at most the first omitted term. So $\\cos 0.1 \\approx 1 - \\frac{0.01}{2} + \\frac{0.0001}{24} = 0.99500417$, with error at most $\\frac{0.1^{6}}{720} \\approx 1.4 \\times 10^{-9}$. In general, Lagrange's form says the error of the degree-$n$ Taylor polynomial is $\\frac{f^{(n+1)}(c)}{(n + 1)!}x^{n+1}$ for some $c$ between $0$ and $x$.\n\nPlugging in a value. $\\sum_{n \\ge 0}\\frac{(-1)^{n}}{n!}$ is the series of $e^{x}$ at $x = -1$, so it equals $\\frac{1}{e} \\approx 0.3679$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Raise the degree $N$ of the Taylor polynomial of $\\sin x$ about $0$, $x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$. Each new term makes the orange curve hug the blue sine curve over a wider stretch. Move the point $a$ and watch the error readout: it is tiny near $0$ and grows quickly far from $0$.",
+     "params": [
+      {
+       "id": "N",
+       "label": "degree N",
+       "min": 1,
+       "max": 15,
+       "value": 3,
+       "step": 2
+      },
+      {
+       "id": "a",
+       "label": "test point a",
+       "min": -7,
+       "max": 7,
+       "value": 2,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "Ta",
+       "(1<=N ? 1*a^1/fact(1) : 0)+(3<=N ? -1*a^3/fact(3) : 0)+(5<=N ? 1*a^5/fact(5) : 0)+(7<=N ? -1*a^7/fact(7) : 0)+(9<=N ? 1*a^9/fact(9) : 0)+(11<=N ? -1*a^11/fact(11) : 0)+(13<=N ? 1*a^13/fact(13) : 0)+(15<=N ? -1*a^15/fact(15) : 0)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "sin x and its Taylor polynomial",
+       "xmin": -8,
+       "xmax": 8,
+       "ymin": -2.5,
+       "ymax": 2.5,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sin(x)",
+         "color": 0,
+         "label": "sin x"
+        },
+        {
+         "kind": "function",
+         "y": "(1<=N ? 1*x^1/fact(1) : 0)+(3<=N ? -1*x^3/fact(3) : 0)+(5<=N ? 1*x^5/fact(5) : 0)+(7<=N ? -1*x^7/fact(7) : 0)+(9<=N ? 1*x^9/fact(9) : 0)+(11<=N ? -1*x^11/fact(11) : 0)+(13<=N ? 1*x^13/fact(13) : 0)+(15<=N ? -1*x^15/fact(15) : 0)",
+         "color": 2,
+         "label": "Taylor polynomial"
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "sin(a)",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "clamp(Ta,-2.5,2.5)",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "sin a",
+       "expr": "sin(a)",
+       "digits": 5
+      },
+      {
+       "label": "polynomial at a",
+       "expr": "Ta",
+       "digits": 5
+      },
+      {
+       "label": "error",
+       "expr": "abs(Ta-sin(a))",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "The radius of convergence of $\\sum_{n \\ge 1}\\frac{n x^{n}}{3^{n}}$ is:",
      "choices": [

@@ -144,6 +144,104 @@
    "body": "A fixed point of $f$ is a number $a$ with $f(a) = a$. Fixed points are natural places to substitute, because $f(f(a)) = a$, $f(a + f(a)) = f(2a)$ and so on simplify.\n\nAn involution is a function with $f(f(x)) = x$: applying it twice changes nothing. Examples are $-x$, $\\frac{1}{x}$ and $c - x$. An involution is automatically injective and surjective. The paired substitutions of the last unit worked precisely because the partner maps were involutions.\n\nPeriodicity from iteration. Suppose $f(x + 1) = \\frac{1}{1 - f(x)}$. Notice the same map as in section 4: applying it three times returns the start. So $f(x + 3) = f(x)$, a period of $3$. Illustration: with $f(0) = 2$ we get $f(1) = \\frac{1}{1 - 2} = -1$, $f(2) = \\frac{1}{2}$, $f(3) = 2$. Then $f(50) = f(2) = \\frac{1}{2}$, because $50$ leaves remainder $2$ on division by $3$.\n\nSimilarly $f(x + 1) = -f(x)$ gives $f(x + 2) = f(x)$, period $2$, and $f(x + 1) = \\frac{1 + f(x)}{1 - f(x)}$ turns out to have period $4$.\n\nThe recipe for \"find $f(2026)$\" problems: compute several values, find the repeat, and reduce the index modulo the period. Then confirm the period algebraically, because a pattern in a few numbers is not yet a proof.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to apply $f$ again and again, starting from $x_0$. For $f(x)=1-x$ the values repeat every $2$ steps (an involution, $f(f(x))=x$); for $\\frac{1}{1-x}$ every $3$ steps; for $\\frac{1+x}{1-x}$ every $4$ steps. Knowing the cycle length is what lets you substitute $x$, $f(x)$, $f(f(x))$ into a functional equation and solve the system.",
+     "params": [
+      {
+       "id": "x0",
+       "label": "starting value x₀",
+       "min": 0.15,
+       "max": 0.65,
+       "value": 0.3,
+       "step": 0.05
+      }
+     ],
+     "choices": [
+      {
+       "id": "fam",
+       "label": "map",
+       "options": [
+        "f(x) = 1 − x",
+        "f(x) = 1/(1 − x)",
+        "f(x) = (1 + x)/(1 − x)"
+       ],
+       "value": 1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "v",
+        "init": "x0"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "v": "(fam==0 ? 1-(v) : (fam==1 ? 1/(1-(v)) : (1+(v))/(1-(v))))"
+      }
+     },
+     "time": {
+      "max": 12,
+      "rate": 1.5,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "the values x₀, f(x₀), f(f(x₀)), …",
+       "xmin": 0,
+       "xmax": 12,
+       "ymin": -7,
+       "ymax": 5,
+       "xlabel": "number of times f was applied",
+       "ylabel": "value",
+       "height": 280,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "v",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "x0",
+         "dash": true,
+         "color": 2,
+         "label": "x₀"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "v",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "steps so far",
+       "expr": "n"
+      },
+      {
+       "label": "current value",
+       "expr": "v",
+       "digits": 4
+      },
+      {
+       "label": "back at x₀? (1 = yes)",
+       "expr": "n>0 && abs(v-x0)<1e-6 ? 1 : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "If $f(x + 1) = \\frac{1}{1 - f(x)}$ and $f(0) = 2$, find $f(50)$.",
      "answer": "1/2",

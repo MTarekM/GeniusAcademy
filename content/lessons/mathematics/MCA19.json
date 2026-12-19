@@ -47,6 +47,125 @@
    "body": "If $x$ and $y$ both depend on $t$, the chain rule gives $\\frac{dy}{dt} = \\frac{dy}{dx} \\cdot \\frac{dx}{dt}$. Solving,\n\n$$\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt}\\qquad\\text{whenever } \\frac{dx}{dt} \\ne 0$$\n\nPicture it: in a short time $dt$ the point moves $dx$ across and $dy$ up, so the slope is $\\frac{dy}{dx}$, and the $dt$ cancels.\n\nExample: $x = t^{2}$, $y = t^{3}$ at $t = 2$. The point is $(4, 8)$. Here $\\frac{dx}{dt} = 2t = 4$ and $\\frac{dy}{dt} = 3t^{2} = 12$, so the slope is $3$ and the tangent line is $y - 8 = 3(x - 4)$, that is $y = 3x - 4$.\n\nHorizontal tangents occur where $\\frac{dy}{dt} = 0$ and $\\frac{dx}{dt} \\ne 0$. Vertical tangents occur where $\\frac{dx}{dt} = 0$ and $\\frac{dy}{dt} \\ne 0$. If both are zero, the point stops for an instant and anything can happen; look more closely (often a cusp, as for $t^{2}, t^{3}$ at $t = 0$).\n\nExample: $x = t^{2} - 1$, $y = t^{3} - 3t$. $\\frac{dy}{dt} = 3t^{2} - 3 = 0$ at $t = \\pm1$, giving horizontal tangents at $(0, -2)$ and $(0, 2)$. $\\frac{dx}{dt} = 2t = 0$ at $t = 0$, giving a vertical tangent at $(-1, 0)$.\n\nSelf-intersection. The same curve passes through $(2, 0)$ twice: $t^{2} - 1 = 2$ at $t = \\pm\\sqrt{3}$, and then $y = t(t^{2} - 3) = 0$ for both. At $t = \\sqrt{3}$ the slope is $\\frac{6}{2\\sqrt{3}} = \\sqrt{3}$; at $t = -\\sqrt{3}$ it is $-\\sqrt{3}$. Two tangent lines at one point, a thing no graph $y = f(x)$ can do.\n\nCommon slip: dividing the other way, $\\frac{dx/dt}{dy/dt}$. Remember \"rise over run\": $y$ on top.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The curve $x=t^2$, $y=t^3-3t$ is traced by a moving point. Slide $t$. The green arrow is the velocity $\\left(\\frac{dx}{dt},\\frac{dy}{dt}\\right)$, and the orange tangent has slope $\\frac{dy}{dx}=\\frac{dy/dt}{dx/dt}=\\frac{3t^2-3}{2t}$. Notice the horizontal tangents at $t=\\pm1$ (where $\\frac{dy}{dt}=0$), the vertical tangent at $t=0$ (where $\\frac{dx}{dt}=0$), and the point $(3,0)$ that the curve passes through twice, at $t=\\pm\\sqrt3$, with two different tangents.",
+     "params": [
+      {
+       "id": "tau",
+       "label": "t",
+       "min": -2.205,
+       "max": 2.205,
+       "value": 1.505,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "px",
+       "tau^2"
+      ],
+      [
+       "py",
+       "tau^3-3*tau"
+      ],
+      [
+       "vx",
+       "2*tau"
+      ],
+      [
+       "vy",
+       "3*tau^2-3"
+      ],
+      [
+       "vn",
+       "max(hypot(vx,vy),1e-9)"
+      ]
+     ],
+     "scene": {
+      "xmin": -1,
+      "xmax": 5.5,
+      "ymin": -3.2,
+      "ymax": 3.2,
+      "axes": false,
+      "height": 330,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-1",
+        "y1": "0",
+        "x2": "5.5",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-3",
+        "x2": "0",
+        "y2": "3",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "s^2",
+        "y": "s^3-3*s",
+        "smin": -2.25,
+        "smax": 2.25,
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "px-1.5*vx/vn",
+        "y1": "py-1.5*vy/vn",
+        "x2": "px+1.5*vx/vn",
+        "y2": "py+1.5*vy/vn",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "px",
+        "y": "py",
+        "dx": "0.3*vx",
+        "dy": "0.3*vy",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.08",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "px+0.4",
+        "y": "py+0.3",
+        "text": "t = {tau:2}",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "dx/dt = 2t",
+       "expr": "vx",
+       "digits": 3
+      },
+      {
+       "label": "dy/dt = 3t² − 3",
+       "expr": "vy",
+       "digits": 3
+      },
+      {
+       "label": "slope dy/dx",
+       "expr": "vy/vx",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "For $x = t^{3} - t$, $y = t^{2}$, find the slope $\\frac{dy}{dx}$ at $t = 2$ as a fraction.",
      "answer": "4/11",

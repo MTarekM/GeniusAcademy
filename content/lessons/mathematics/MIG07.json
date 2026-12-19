@@ -109,6 +109,171 @@
    "body": "An angle bisector from $A$ splits angle $A$ into two equal angles and meets $BC$ at a point $D$. It does not usually hit the midpoint of $BC$. Instead it divides $BC$ in the ratio of the two sides next to $A$:\n\n$$\\frac{BD}{DC} = \\frac{AB}{AC}.$$\n\nWhy it works: every point on the bisector is the same distance from the two arms of the angle. So $D$ is equally far from line $AB$ and line $AC$; call that distance $t$. Now compare areas of triangles $ABD$ and $ACD$ in two ways. Using bases $AB$ and $AC$ with the common height $t$, the area ratio is $\\frac{AB}{AC}$. Using bases $BD$ and $DC$ with the common height from $A$, the ratio is $\\frac{BD}{DC}$. The two ratios describe the same thing, so they are equal.\n\nIllustration: $AB = 6$, $AC = 9$, $BC = 10$. The ratio is $6 : 9 = 2 : 3$, so split $10$ into $5$ equal parts of $2$: $BD = 4$ and $DC = 6$. A handy formula is $BD = \\frac{ac}{b + c}$ and $DC = \\frac{ab}{b + c}$.\n\nHow to remember it: \"the bisector leans away from the long side\", so the longer neighbour gets the longer piece. A common slip is to pair the pieces the wrong way: $BD$ goes with $AB$ because both touch $B$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The orange line bisects angle $A$ and meets $BC$ at $D$. Drag $A$ around with the sliders. $D$ is usually not the midpoint: it sits closer to the shorter side. The readouts show $BD/DC$ and $AB/AC$ are always equal (the angle bisector theorem). Make $AB = AC$ and $D$ moves to the midpoint.",
+     "params": [
+      {
+       "id": "ax",
+       "label": "A left–right",
+       "min": -2,
+       "max": 10,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "ay",
+       "label": "A height",
+       "min": 1,
+       "max": 6,
+       "value": 4,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "c",
+       "hypot(ax,ay)"
+      ],
+      [
+       "b",
+       "hypot(8-ax,ay)"
+      ],
+      [
+       "wx",
+       "(0-ax)/c+(8-ax)/b"
+      ],
+      [
+       "wy",
+       "(0-ay)/c+(0-ay)/b"
+      ],
+      [
+       "dx",
+       "ax+(-ay/wy)*wx"
+      ],
+      [
+       "BAD",
+       "deg(acos(clamp((((0)-(ax))*((dx)-(ax))+((0)-(ay))*((0)-(ay)))/max(hypot(((0)-(ax)),((0)-(ay)))*hypot(((dx)-(ax)),((0)-(ay))),1e-9),-1,1)))"
+      ],
+      [
+       "DAC",
+       "deg(acos(clamp((((dx)-(ax))*((8)-(ax))+((0)-(ay))*((0)-(ay)))/max(hypot(((dx)-(ax)),((0)-(ay)))*hypot(((8)-(ax)),((0)-(ay))),1e-9),-1,1)))"
+      ]
+     ],
+     "scene": {
+      "xmin": -2.5,
+      "xmax": 10.5,
+      "ymin": -0.9,
+      "ymax": 6.6,
+      "axes": false,
+      "height": 310,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "8",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "8",
+        "y1": "0",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "ax",
+        "y1": "ay",
+        "x2": "dx",
+        "y2": "0",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "dx",
+        "y": "0",
+        "r": "0.1",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "-0.3",
+        "y": "-0.4",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "8.3",
+        "y": "-0.4",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "ax",
+        "y": "ay+0.4",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "dx",
+        "y": "-0.45",
+        "text": "D"
+       },
+       {
+        "shape": "text",
+        "x": "dx/2",
+        "y": "0.3",
+        "text": "{dx:2}",
+        "color": 4
+       },
+       {
+        "shape": "text",
+        "x": "(dx+8)/2",
+        "y": "0.3",
+        "text": "{8-dx:2}",
+        "color": 4
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "angle BAD",
+       "expr": "BAD",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "angle DAC",
+       "expr": "DAC",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "BD / DC",
+       "expr": "dx/(8-dx)",
+       "digits": 3
+      },
+      {
+       "label": "AB / AC",
+       "expr": "c/b",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Prove the theorem with areas",
      "prompt": "$AD$ bisects angle $A$ and meets $BC$ at $D$. Reveal one step at a time.",

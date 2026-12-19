@@ -84,6 +84,173 @@
    "body": "Most relations come from basic geometry. Two tools appear again and again.\n\nPythagoras links two perpendicular distances with a third. Two cars leave a crossroads area: car A is $3$ km north of the crossroads driving towards it at $60$ km/h, car B is $4$ km east driving away at $80$ km/h. Let $y$ be A's distance north and $x$ be B's distance east, and $D$ the distance between them. Then $D^{2} = x^{2} + y^{2}$, so $2D\\frac{dD}{dt} = 2x\\frac{dx}{dt} + 2y\\frac{dy}{dt}$. At the instant, $D = 5$, $\\frac{dx}{dt} = 80$ and $\\frac{dy}{dt} = -60$ (A's distance is shrinking). So $5\\frac{dD}{dt} = 4 \\times 80 + 3 \\times (-60) = 140$ and $\\frac{dD}{dt} = 28$ km/h.\n\nSimilar triangles remove an unwanted variable. A water tank is a cone with the point at the bottom, height $12$ m and top radius $4$ m. When the water is $h$ deep, the water forms a smaller cone with radius $r$. The small cone and the full cone are similar, so $\\frac{r}{h} = \\frac{4}{12}$, giving $r = \\frac{h}{3}$. The water volume is\n\n$$V = \\frac{1}{3}\\pi r^{2}h = \\frac{1}{3}\\pi\\left(\\frac{h}{3}\\right)^{2}h = \\frac{\\pi h^{3}}{27}$$\n\nNow $V$ depends only on $h$. If water pours in at $9$ cubic metres per minute, then $\\frac{dV}{dt} = \\frac{\\pi h^{2}}{9}\\frac{dh}{dt}$, and at $h = 6$ we get $9 = 4\\pi\\frac{dh}{dt}$, so the level rises at $\\frac{9}{4\\pi} \\approx 0.72$ m/min.\n\nWhy eliminate $r$? We are told nothing about $\\frac{dr}{dt}$. Keeping both $r$ and $h$ would leave two unknown rates and one equation. The rule: before differentiating, use the geometry to write the formula with only the variables whose rates you know or want.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A ladder of length $L$ leans on a wall, and its foot is pulled away at a steady speed $v$ (blue arrow). Pythagoras ties the two ends together: $x^2+y^2=L^2$, so $2x\\frac{dx}{dt}+2y\\frac{dy}{dt}=0$ and the top falls at $\\frac{dy}{dt}=-\\frac{xv}{y}$ (orange arrow). Slide the foot outward: the top falls faster and faster, and the speed shoots up as the top nears the floor.",
+     "params": [
+      {
+       "id": "xb",
+       "label": "foot distance x",
+       "min": 0.5,
+       "max": 4.8,
+       "value": 2,
+       "step": 0.05
+      },
+      {
+       "id": "L",
+       "label": "ladder length L",
+       "min": 5,
+       "max": 10,
+       "value": 6,
+       "step": 0.1
+      },
+      {
+       "id": "v",
+       "label": "foot speed v",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "yt",
+       "sqrt(L^2-xb^2)"
+      ],
+      [
+       "dy",
+       "-xb*v/yt"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.5,
+      "xmax": 10.5,
+      "ymin": -1,
+      "ymax": 10.5,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-0.3",
+        "y1": "0",
+        "x2": "10.5",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "0",
+        "y2": "10.5",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "xb",
+        "y1": "0",
+        "x2": "0",
+        "y2": "yt",
+        "color": 4
+       },
+       {
+        "shape": "arrow",
+        "x": "xb",
+        "y": "0.25",
+        "dx": "v",
+        "dy": "0",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0.3",
+        "y": "yt",
+        "dx": "0",
+        "dy": "max(dy,-10)",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "xb",
+        "y": "0",
+        "r": "0.12",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "yt",
+        "r": "0.12",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "xb/2+0.3",
+        "y": "yt/2+0.3",
+        "text": "L = {L:1}"
+       },
+       {
+        "shape": "text",
+        "x": "xb",
+        "y": "-0.5",
+        "text": "x = {xb:2}",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "1.3",
+        "y": "yt",
+        "text": "y = {yt:2}",
+        "color": 1
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "speed of the top as the foot moves out",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": -12,
+       "ymax": 0.5,
+       "xlabel": "foot distance x",
+       "ylabel": "dy/dt",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x<L ? -x*v/sqrt(L^2-x^2) : 0/0",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "xb",
+         "y": "dy",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "height of top y",
+       "expr": "yt",
+       "digits": 3
+      },
+      {
+       "label": "dy/dt",
+       "expr": "dy",
+       "digits": 4
+      },
+      {
+       "label": "check 2x·v + 2y·dy/dt",
+       "expr": "2*xb*v+2*yt*dy",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A cone tank (point down) has height $6$ m and top radius $3$ m. Water flows in at $2$ cubic metres per minute. How fast (m/min) is the level rising when the water is $4$ m deep? Give a decimal to 3 places.",
      "answer": "0.159",

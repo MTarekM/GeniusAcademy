@@ -152,6 +152,117 @@
    "body": "Most equations, such as $x^{3} + x - 1 = 0$ or $\\cos x = x$, have no neat formula for their roots. Newton's method finds them numerically, very fast.\n\nIdea: start with a guess $x_{0}$. The tangent line at $x_{0}$ is a good stand-in for the curve, and finding where a line crosses the axis is easy. That crossing is the next guess:\n\n$$x_{n+1} = x_{n} - \\frac{f(x_{n})}{f'(x_{n})}$$\n\nDerivation: the tangent at $x_{n}$ is $y = f(x_{n}) + f'(x_{n})(x - x_{n})$; setting $y = 0$ and solving for $x$ gives the formula.\n\nIllustration: $\\sqrt{2}$ is a root of $f(x) = x^{2} - 2$, and the formula becomes $x_{n+1} = x_{n} - \\frac{x_{n}^{2} - 2}{2x_{n}} = \\frac{1}{2}\\left(x_{n} + \\frac{2}{x_{n}}\\right)$. From $x_{0} = 1$: $x_{1} = 1.5$, $x_{2} \\approx 1.416667$, $x_{3} \\approx 1.414216$. The true value is $1.41421356\\ldots$, so after three steps we have $6$ correct digits.\n\nThat speed is typical. Near a simple root, the number of correct digits roughly doubles at each step (quadratic convergence). The reason is that the error of the tangent approximation is proportional to the square of the distance.\n\nAnother: $f(x) = x^{3} + x - 1$ with $x_{0} = 1$: $x_{1} = 0.75$, $x_{2} \\approx 0.686047$, $x_{3} \\approx 0.682340$, approaching the root $0.682328$.\n\nWhen it goes wrong: if $f'(x_{n}) = 0$ the tangent is horizontal and the method breaks; if the start is far from the root, the guesses can jump around or head to a different root. A good habit is to locate the root roughly first (a sign change of $f$) and start near it.\n\nCommon slip: using $x_{n} + \\frac{f}{f'}$. The minus sign matters: check that the first step moves towards the root.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Newton's method for $\\sqrt{A}$: find where $f(x)=x^2-A$ crosses zero. Choose $A$ and a first guess, then press Play. Each step slides down the orange tangent line at the current guess to where it hits the x-axis, giving the next guess $x-\\frac{x^2-A}{2x}$. Watch the error column: after a few steps the number of correct digits roughly doubles each time.",
+     "params": [
+      {
+       "id": "A",
+       "label": "A",
+       "min": 1,
+       "max": 20,
+       "value": 10,
+       "step": 0.5
+      },
+      {
+       "id": "x0",
+       "label": "first guess",
+       "min": 0.3,
+       "max": 6.5,
+       "value": 6,
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "u",
+        "init": "x0"
+       }
+      ],
+      "next": {
+       "u": "u-(u^2-A)/(2*u)"
+      }
+     },
+     "time": {
+      "max": 8,
+      "rate": 1,
+      "label": "step"
+     },
+     "defs": [
+      [
+       "fu",
+       "u^2-A"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = x² − A and the tangent at the current guess",
+       "xmin": -1,
+       "xmax": 7,
+       "ymin": -22,
+       "ymax": 40,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2-A",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "color": 5
+        },
+        {
+         "kind": "function",
+         "y": "fu+2*u*(x-u)",
+         "color": 1,
+         "label": "tangent"
+        },
+        {
+         "kind": "marker",
+         "x": "u",
+         "y": "fu",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "u",
+         "y": "0",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "sqrt(A)",
+         "y": "0",
+         "color": 3
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "current guess",
+       "expr": "u",
+       "digits": 10
+      },
+      {
+       "label": "guess squared",
+       "expr": "u^2",
+       "digits": 10
+      },
+      {
+       "label": "error |guess − √A|",
+       "expr": "abs(u-sqrt(A))",
+       "digits": 12
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Apply one step of Newton's method to $f(x) = x^{2} - 10$ from $x_{0} = 3$. Give $x_{1}$ to 4 decimal places.",
      "answer": "3.1667",

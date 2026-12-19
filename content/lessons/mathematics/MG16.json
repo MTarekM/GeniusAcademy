@@ -66,6 +66,235 @@
    "blocks": [
     {
      "type": "widget",
+     "name": "sim",
+     "caption": "A circle of radius 3 and a point $P$ at distance $|p|$ from the centre $O$. Turn the two lines through $P$: the chords change, but $PA\\cdot PB$ and $PC\\cdot PD$ always give the same number, $|OP^2 - r^2|$, the power of $P$. Move $P$ outside the circle ($|p| > 3$) and it still works for every line that meets the circle.",
+     "params": [
+      {
+       "id": "p",
+       "label": "position p of P",
+       "min": -6,
+       "max": 6,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "f",
+       "label": "angle of line 1",
+       "min": 0,
+       "max": 180,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "g",
+       "label": "angle of line 2",
+       "min": 0,
+       "max": 180,
+       "value": 115,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "c1",
+       "cos(rad(f))"
+      ],
+      [
+       "s1",
+       "sin(rad(f))"
+      ],
+      [
+       "c2",
+       "cos(rad(g))"
+      ],
+      [
+       "s2",
+       "sin(rad(g))"
+      ],
+      [
+       "D1",
+       "p^2*c1^2-p^2+9"
+      ],
+      [
+       "D2",
+       "p^2*c2^2-p^2+9"
+      ],
+      [
+       "ta",
+       "-p*c1+sqrt(max(D1,0))"
+      ],
+      [
+       "tb",
+       "-p*c1-sqrt(max(D1,0))"
+      ],
+      [
+       "tc",
+       "-p*c2+sqrt(max(D2,0))"
+      ],
+      [
+       "td",
+       "-p*c2-sqrt(max(D2,0))"
+      ]
+     ],
+     "scene": {
+      "xmin": -7,
+      "xmax": 7,
+      "ymin": -5,
+      "ymax": 5,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "(0)+(3)*cos(2*pi*s)",
+        "y": "(0)+(3)*sin(2*pi*s)",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "p-12*c1",
+        "y1": "-12*s1",
+        "x2": "p+12*c1",
+        "y2": "12*s1",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "p-12*c2",
+        "y1": "-12*s2",
+        "x2": "p+12*c2",
+        "y2": "12*s2",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "p+ta*c1",
+        "y1": "ta*s1",
+        "x2": "p+tb*c1",
+        "y2": "tb*s1",
+        "color": 0,
+        "show": "D1>=0"
+       },
+       {
+        "shape": "line",
+        "x1": "p+tc*c2",
+        "y1": "tc*s2",
+        "x2": "p+td*c2",
+        "y2": "td*s2",
+        "color": 1,
+        "show": "D2>=0"
+       },
+       {
+        "shape": "circle",
+        "x": "p+ta*c1",
+        "y": "ta*s1",
+        "r": "0.1",
+        "color": 0,
+        "show": "D1>=0"
+       },
+       {
+        "shape": "circle",
+        "x": "p+tb*c1",
+        "y": "tb*s1",
+        "r": "0.1",
+        "color": 0,
+        "show": "D1>=0"
+       },
+       {
+        "shape": "circle",
+        "x": "p+tc*c2",
+        "y": "tc*s2",
+        "r": "0.1",
+        "color": 1,
+        "show": "D2>=0"
+       },
+       {
+        "shape": "circle",
+        "x": "p+td*c2",
+        "y": "td*s2",
+        "r": "0.1",
+        "color": 1,
+        "show": "D2>=0"
+       },
+       {
+        "shape": "circle",
+        "x": "p",
+        "y": "0",
+        "r": "0.13",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.06",
+        "color": 5
+       },
+       {
+        "shape": "text",
+        "x": "(p)+0.1",
+        "y": "(0)+-0.45",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "(p+ta*c1)+0.25",
+        "y": "(ta*s1)+0.25",
+        "text": "A",
+        "show": "D1>=0"
+       },
+       {
+        "shape": "text",
+        "x": "(p+tb*c1)+0.25",
+        "y": "(tb*s1)+0.25",
+        "text": "B",
+        "show": "D1>=0"
+       },
+       {
+        "shape": "text",
+        "x": "(p+tc*c2)+0.25",
+        "y": "(tc*s2)+0.25",
+        "text": "C",
+        "show": "D2>=0"
+       },
+       {
+        "shape": "text",
+        "x": "(p+td*c2)+0.25",
+        "y": "(td*s2)+0.25",
+        "text": "D",
+        "show": "D2>=0"
+       },
+       {
+        "shape": "text",
+        "x": "(0)+0",
+        "y": "(0)+-0.4",
+        "text": "O"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "PA · PB (0 if line 1 misses)",
+       "expr": "D1>=0 ? abs(ta*tb) : 0",
+       "digits": 3
+      },
+      {
+       "label": "PC · PD (0 if line 2 misses)",
+       "expr": "D2>=0 ? abs(tc*td) : 0",
+       "digits": 3
+      },
+      {
+       "label": "|OP² − r²|",
+       "expr": "abs(p^2-9)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
+     "type": "widget",
      "name": "power-of-point",
      "caption": "Drag the green point P. Drag the blue and orange handles to turn the two lines. The circle has radius 3."
     },

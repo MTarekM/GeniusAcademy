@@ -148,6 +148,142 @@
    "body": "Rolle's theorem. If $f$ is continuous on $[a, b]$, differentiable on $(a, b)$, and $f(a) = f(b)$, then there is at least one $c$ in $(a, b)$ with $f'(c) = 0$.\n\nWhy: $f$ has a maximum and a minimum on $[a, b]$. If both are at the endpoints, then $f$ is constant and $f' = 0$ everywhere. Otherwise one of them is inside, and at an interior maximum or minimum the tangent must be horizontal.\n\nThe Mean Value Theorem (MVT). If $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, then for some $c$ in $(a, b)$,\n\n$$f'(c) = \\frac{f(b) - f(a)}{b - a}$$\n\nIn words: somewhere the instantaneous rate equals the average rate. If you drive $120$ km in $1.5$ hours, at some moment your speedometer read exactly $80$ km/h. Proof: tilt the picture. Apply Rolle to $f(x)$ minus the secant line, which has equal values at both ends.\n\nIllustration: $f(x) = x^{3}$ on $[0, 3]$ has average rate $\\frac{27}{3} = 9$, and $3c^{2} = 9$ gives $c = \\sqrt{3} \\approx 1.73$, inside the interval as promised.\n\nThree big uses.\n\n1. Monotonicity: if $f' > 0$ on an interval and $x_{1} < x_{2}$, then $f(x_{2}) - f(x_{1}) = f'(c)(x_{2} - x_{1}) > 0$. That proves the facts of section 6.\n2. Bounds: if $|f'| \\le M$, then $|f(b) - f(a)| \\le M|b - a|$. Since $|\\cos| \\le 1$, we get $|\\sin a - \\sin b| \\le |a - b|$ for all $a, b$.\n3. Root counting: between two roots of $f$ lies a root of $f'$. So if $f'$ has at most $k$ roots, $f$ has at most $k + 1$.\n\nCommon slip: forgetting the hypotheses. $f(x) = |x|$ on $[-1, 1]$ has equal end values but no point with $f' = 0$, because it is not differentiable at $0$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick the ends $a$ and $b$ of an interval on $f(x)=x^3-3x$. The orange secant joins the two end points, and its slope is the average rate of change. The Mean Value Theorem promises at least one point $c$ between $a$ and $b$ where the tangent (green) is exactly parallel to the secant, so $f'(c)$ equals the average slope. Move the ends and watch $c$ move; sometimes there are two such points.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -2.4,
+       "max": 0.4,
+       "value": -1.8,
+       "step": 0.05
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.6,
+       "max": 2.4,
+       "value": 1.6,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "fa",
+       "((a)^3-3*(a))"
+      ],
+      [
+       "fb",
+       "((b)^3-3*(b))"
+      ],
+      [
+       "m",
+       "(fb-fa)/(b-a)"
+      ],
+      [
+       "r",
+       "sqrt((a^2+a*b+b^2)/3)"
+      ],
+      [
+       "s1",
+       "(r>a && r<b) ? 1 : 0"
+      ],
+      [
+       "s2",
+       "(-r>a && -r<b) ? 1 : 0"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = x³ − 3x",
+       "xmin": -2.6,
+       "xmax": 2.6,
+       "ymin": -7,
+       "ymax": 7,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "((x)^3-3*(x))",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "fa+m*(x-a)",
+         "color": 1,
+         "label": "secant"
+        },
+        {
+         "kind": "function",
+         "y": "((r)^3-3*(r))+m*(x-r)",
+         "color": 2,
+         "label": "tangent at c",
+         "dash": true,
+         "show": "s1"
+        },
+        {
+         "kind": "function",
+         "y": "((-r)^3-3*(-r))+m*(x+r)",
+         "color": 2,
+         "dash": true,
+         "show": "s2"
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "fa",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "b",
+         "y": "fb",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "r",
+         "y": "((r)^3-3*(r))",
+         "color": 2,
+         "show": "s1"
+        },
+        {
+         "kind": "marker",
+         "x": "-r",
+         "y": "((-r)^3-3*(-r))",
+         "color": 2,
+         "show": "s2"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "average slope",
+       "expr": "m",
+       "digits": 4
+      },
+      {
+       "label": "a point c",
+       "expr": "s1 ? r : -r",
+       "digits": 4
+      },
+      {
+       "label": "f′(c) = 3c² − 3",
+       "expr": "3*r^2-3",
+       "digits": 4
+      },
+      {
+       "label": "points c found",
+       "expr": "s1+s2"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the value $c$ given by the Mean Value Theorem for $f(x) = \\frac{1}{x}$ on $[1, 4]$.",
      "answer": "2",

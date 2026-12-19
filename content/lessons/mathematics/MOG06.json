@@ -85,6 +85,166 @@
    "body": "Fix two points $A$ and $B$ and a number $k > 0$. What is the locus of points $P$ with $PA = k \\cdot PB$? If $k = 1$ it is the perpendicular bisector. If $k \\ne 1$ it is a circle, called the Apollonius circle.\n\nCoordinates show it fastest. Take $A = (0, 0)$, $B = (6, 0)$, $k = 2$. Squaring, $x^{2} + y^{2} = 4((x - 6)^{2} + y^{2})$, which simplifies to $3x^{2} - 48x + 144 + 3y^{2} = 0$, that is\n\n$$(x - 8)^{2} + y^{2} = 16$$\n\na circle with centre $(8, 0)$ and radius $4$. It crosses line $AB$ at $(4, 0)$, which divides $AB$ internally in ratio $2 : 1$, and at $(12, 0)$, which divides it externally in ratio $2 : 1$. These two points are the ends of a diameter.\n\nThe synthetic view. Let the internal and external points be $C$ and $D$. For any $P$ on the locus, $\\frac{PA}{PB} = \\frac{CA}{CB} = \\frac{DA}{DB}$, so by the angle bisector theorem $PC$ bisects angle $APB$ and $PD$ bisects the exterior angle. The internal and external bisectors are perpendicular, so $\\angle CPD = 90^{\\circ}$ and $P$ is on the circle with diameter $CD$.\n\nGeneral formulas, worth knowing: for $k > 1$ the radius is $\\frac{k \\cdot AB}{k^{2} - 1}$ and the centre lies beyond $B$ at distance $\\frac{AB}{k^{2} - 1}$ from $B$. Check: $k = 2$, $AB = 6$ gives radius $4$ and centre $2$ beyond $B$, at $(8, 0)$. The circle always surrounds the point that is \"closer\" (here $B$).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Apollonius circle: all points $P$ with $\\frac{PA}{PB} = k$. Pick $k$, then slide $P$ around the blue curve: the ratio readout never changes. For $k < 1$ the circle hugs $A$, for $k > 1$ it hugs $B$, and at exactly $k = 1$ it opens up into the perpendicular bisector of $AB$.",
+     "params": [
+      {
+       "id": "k",
+       "label": "ratio k = PA ÷ PB",
+       "min": 0.25,
+       "max": 4,
+       "value": 0.5,
+       "step": 0.05
+      },
+      {
+       "id": "th",
+       "label": "where P is",
+       "min": 0,
+       "max": 360,
+       "value": 70,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "one",
+       "abs(1-k^2)<1e-6 ? 1 : 0"
+      ],
+      [
+       "q",
+       "max(abs(1-k^2),1e-6)"
+      ],
+      [
+       "x0",
+       "one ? 0 : -2*(1+k^2)/(1-k^2)"
+      ],
+      [
+       "r",
+       "4*k/q"
+      ],
+      [
+       "px",
+       "one ? 0 : x0+r*cos(rad(th))"
+      ],
+      [
+       "py",
+       "one ? 6*sin(rad(th)) : r*sin(rad(th))"
+      ]
+     ],
+     "scene": {
+      "xmin": -10,
+      "xmax": 10,
+      "ymin": -8,
+      "ymax": 8,
+      "axes": true,
+      "height": 320,
+      "items": [
+       {
+        "shape": "path",
+        "x": "x0+r*cos(2*pi*s)",
+        "y": "r*sin(2*pi*s)",
+        "color": 0,
+        "samples": 400,
+        "show": "1-one"
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-20",
+        "x2": "0",
+        "y2": "20",
+        "color": 0,
+        "show": "one"
+       },
+       {
+        "shape": "line",
+        "x1": "-2",
+        "y1": "0",
+        "x2": "px",
+        "y2": "py",
+        "color": 1
+       },
+       {
+        "shape": "line",
+        "x1": "2",
+        "y1": "0",
+        "x2": "px",
+        "y2": "py",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "-2",
+        "y": "0",
+        "r": "0.15",
+        "color": 5
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.15",
+        "color": 5
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.18",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "(-2)+-0.1",
+        "y": "(0)+-0.6",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "(2)+0.1",
+        "y": "(0)+-0.6",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "(px)+0.4",
+        "y": "(py)+0.4",
+        "text": "P"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "PA",
+       "expr": "hypot((-2)-(px),(0)-(py))",
+       "digits": 3
+      },
+      {
+       "label": "PB",
+       "expr": "hypot((2)-(px),(0)-(py))",
+       "digits": 3
+      },
+      {
+       "label": "PA ÷ PB",
+       "expr": "hypot((-2)-(px),(0)-(py))/max(hypot((2)-(px),(0)-(py)),1e-9)",
+       "digits": 4
+      },
+      {
+       "label": "centre (x)",
+       "expr": "x0",
+       "digits": 3
+      },
+      {
+       "label": "radius",
+       "expr": "one ? 0 : r",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "$A = (0, 0)$, $B = (8, 0)$. The locus of $P$ with $PA = 3 \\cdot PB$ is a circle. What is its radius?",
      "answer": "3",

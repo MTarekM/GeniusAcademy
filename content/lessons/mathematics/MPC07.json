@@ -157,6 +157,191 @@
    "body": "When two objects move, give each one a parametrization with the same clock $t$. Now the same letter is exactly right, because both positions are measured at the same moment.\n\nIllustration: ant $A$ is at $(t, 2t)$ and ant $B$ is at $(6 - t, t)$ at time $t$. The squared distance between them is\n\n$$d^{2} = (t - (6 - t))^{2} + (2t - t)^{2} = (2t - 6)^{2} + t^{2} = 5t^{2} - 24t + 36$$\n\nThis is a quadratic in $t$ that opens upward, so its smallest value is at the vertex $t = -\\frac{-24}{2 \\times 5} = \\frac{12}{5}$. There $d^{2} = 36 - \\frac{144}{5} = \\frac{36}{5}$, so the closest approach is $d = \\frac{6}{\\sqrt{5}} = \\frac{6\\sqrt{5}}{5}$.\n\nWhy we minimize $d^{2}$ instead of $d$: the square root is increasing, so $d$ is smallest exactly when $d^{2}$ is smallest, and $d^{2}$ is a polynomial with no root sign.\n\nA second idea: subtract the two positions. $B - A = (6 - 2t, -t)$ is the position of $B$ as seen by $A$. The closest approach is the distance from the origin to this relative path, which is a line.\n\nCommon slip: forgetting to check the allowed times. If the ants only walk for $0 \\le t \\le 2$, the vertex $t = \\frac{12}{5}$ is outside the range and the minimum is at the end $t = 2$.\n\nHow to remember it: same clock, subtract, square, vertex.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Point $P$ starts at $(-6, 0)$ and moves right at speed $u$; point $Q$ starts at $(0,-5)$ and moves up at speed $w$. Slide the time $t$ and watch the segment between them. The graph shows the distance at every moment. Its lowest point is the closest approach, marked in orange in both pictures, at $t^* = \\frac{6u+5w}{u^2+w^2}$. Change the speeds and see the best moment move.",
+     "params": [
+      {
+       "id": "u",
+       "label": "speed of P: u",
+       "min": 0.5,
+       "max": 3,
+       "value": 1.5,
+       "step": 0.1
+      },
+      {
+       "id": "w",
+       "label": "speed of Q: w",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "tm",
+       "label": "time t",
+       "min": 0,
+       "max": 8,
+       "value": 2,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "Px",
+       "-6+u*tm"
+      ],
+      [
+       "Qx",
+       "0"
+      ],
+      [
+       "Qy",
+       "-5+w*tm"
+      ],
+      [
+       "ts",
+       "(6*u+5*w)/(u^2+w^2)"
+      ],
+      [
+       "dm",
+       "abs(6*w-5*u)/sqrt(u^2+w^2)"
+      ]
+     ],
+     "scene": {
+      "xmin": -7,
+      "xmax": 7,
+      "ymin": -6,
+      "ymax": 7,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-6",
+        "y1": "0",
+        "x2": "6.5",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-5",
+        "x2": "0",
+        "y2": "6.5",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "Px",
+        "y1": "0",
+        "x2": "Qx",
+        "y2": "Qy",
+        "color": 4
+       },
+       {
+        "shape": "circle",
+        "x": "Px",
+        "y": "0",
+        "r": "0.18",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "Qy",
+        "r": "0.18",
+        "color": 3
+       },
+       {
+        "shape": "circle",
+        "x": "-6+u*ts",
+        "y": "0",
+        "r": "0.12",
+        "color": 2,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-5+w*ts",
+        "r": "0.12",
+        "color": 2,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "-6+u*ts",
+        "y1": "0",
+        "x2": "0",
+        "y2": "-5+w*ts",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "Px",
+        "y": "-0.6",
+        "text": "P"
+       },
+       {
+        "shape": "text",
+        "x": "0.5",
+        "y": "Qy",
+        "text": "Q"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "distance PQ over time",
+       "xmin": 0,
+       "xmax": 8,
+       "ymin": 0,
+       "ymax": 12,
+       "xlabel": "t",
+       "ylabel": "distance",
+       "height": 200,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "hypot(6-u*x,-5+w*x)"
+        },
+        {
+         "kind": "marker",
+         "x": "tm",
+         "y": "hypot(6-u*tm,-5+w*tm)",
+         "color": 3
+        },
+        {
+         "kind": "marker",
+         "x": "ts",
+         "y": "dm",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "distance now",
+       "expr": "hypot(6-u*tm,-5+w*tm)",
+       "digits": 3
+      },
+      {
+       "label": "closest time t*",
+       "expr": "ts",
+       "digits": 3
+      },
+      {
+       "label": "closest distance",
+       "expr": "dm",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "Points $P = (2t, 0)$ and $Q = (0, 8 - 2t)$ move with time $t$. At what time are they closest?",
      "choices": [

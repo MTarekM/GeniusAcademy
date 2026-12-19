@@ -133,6 +133,102 @@
    "body": "In number theory, the extremal principle often appears as Vieta jumping. You have an equation that is quadratic in each variable, take a solution that is minimal in some sense, and use Vieta's formulas to jump to another solution that is smaller.\n\nExample: for which positive integers $k$ does $x^{2} + y^{2} + 1 = kxy$ have a solution in positive integers? Suppose there is a solution, and among all solutions (for this $k$) take one with $x + y$ smallest, and by symmetry $x \\ge y$.\n\nFix $y$ and view the equation as a quadratic in $x$: $x^{2} - ky \\cdot x + (y^{2} + 1) = 0$. One root is $x$. By Vieta the other root is $x' = ky - x = \\frac{y^{2} + 1}{x}$. The first form shows $x'$ is an integer, the second that it is positive. So $(x', y)$ is also a positive solution.\n\nMinimality says $x' + y \\ge x + y$, so $x' \\ge x$, that is $\\frac{y^{2} + 1}{x} \\ge x$, or $x^{2} \\le y^{2} + 1$. Together with $x \\ge y$ this forces $x = y$ (since $x^{2} = y^{2} + 1$ is impossible for positive integers). Putting $x = y$: $2x^{2} + 1 = kx^{2}$, so $x^{2}(k - 2) = 1$, giving $x = 1$ and $k = 3$.\n\nSo $k = 3$ is the only value, and $(1, 1)$ is the smallest solution. Jumping the other way builds bigger solutions: $(1, 1) \\to (2, 1) \\to (2, 5) \\to (13, 5) \\to (13, 34)$, each time replacing the smaller number $s$ in a pair $(s, t)$ by $3t - s$. Check one: $13^{2} + 5^{2} + 1 = 195 = 3 \\cdot 13 \\cdot 5$.\n\nHow to remember: \"the other root is smaller unless we are at the bottom\". The common slip is to forget to prove that the jumped value is a positive integer; without that, the new pair is not a solution of the same problem.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Vieta jumping downhill on $x^2+y^2+1=3xy$. Choose a starting solution and press Play. Each step keeps the smaller number $y$ and replaces $x$ by the other root $3y-x=\\frac{y^2+1}{x}$. The readouts show both sides stay equal (still a solution), while $x+y$ falls every step until the descent stops at the bottom, $(1,1)$.",
+     "params": [
+      {
+       "id": "L",
+       "label": "starting solution (rung on the ladder)",
+       "min": 1,
+       "max": 6,
+       "value": 5,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "go",
+       "x>y ? 1 : 0"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "x",
+        "init": "(L==1 ? 2 : L==2 ? 5 : L==3 ? 13 : L==4 ? 34 : L==5 ? 89 : 233)"
+       },
+       {
+        "id": "y",
+        "init": "(L==1 ? 1 : L==2 ? 2 : L==3 ? 5 : L==4 ? 13 : L==5 ? 34 : 89)"
+       }
+      ],
+      "next": {
+       "x": "go ? y : x",
+       "y": "go ? 3*y-x : y"
+      }
+     },
+     "time": {
+      "max": 8,
+      "rate": 1,
+      "label": "jump"
+     },
+     "plots": [
+      {
+       "title": "x + y after each jump",
+       "xmin": 0,
+       "xmax": 8,
+       "ymin": 0,
+       "ymax": 330,
+       "xlabel": "jump",
+       "ylabel": "x + y",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "x+y",
+         "label": "x + y"
+        },
+        {
+         "kind": "marker",
+         "x": "t",
+         "y": "x+y",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x (larger)",
+       "expr": "x",
+       "digits": 0
+      },
+      {
+       "label": "y (smaller)",
+       "expr": "y",
+       "digits": 0
+      },
+      {
+       "label": "x² + y² + 1",
+       "expr": "x^2+y^2+1",
+       "digits": 0
+      },
+      {
+       "label": "3xy",
+       "expr": "3*x*y",
+       "digits": 0
+      },
+      {
+       "label": "x + y",
+       "expr": "x+y",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Solutions of $x^{2} + y^{2} + 1 = 3xy$ can be grown by replacing the smaller number $s$ of a pair $(s, t)$ with $3t - s$. Starting from $(2, 5)$, what is the new number?",
      "answer": "13",

@@ -83,6 +83,163 @@
    "body": "For two sets, $|A \\cup B| = |A| + |B| - |A \\cap B|$. For three sets:\n\n$$|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$$\n\nWhy the $+$ at the end? An element in all three sets is added $3$ times, subtracted $3$ times, so it must be added back once.\n\nIllustration: of $100$ students, $45$ study maths, $40$ physics, $35$ chemistry; $15$ study maths and physics, $12$ maths and chemistry, $10$ physics and chemistry, and $5$ study all three. Then at least one subject: $120 - 37 + 5 = 88$, and none: $100 - 88 = 12$.\n\nContest problems often ask for \"exactly one\" or \"exactly two\". Fill the Venn diagram from the inside out: the centre first ($5$), then each \"exactly two\" region (pair minus centre: $10$, $7$, $5$), then each \"exactly one\" region. Or use formulas, where $s_{1}$ is the sum of single sizes, $s_{2}$ the sum of pair sizes and $s_{3}$ the triple size:\n\n$$\\text{exactly two} = s_{2} - 3s_{3}, \\qquad \\text{exactly one} = s_{1} - 2s_{2} + 3s_{3}$$\n\nHere: exactly two $= 37 - 15 = 22$, exactly one $= 120 - 74 + 15 = 61$. Check: $61 + 22 + 5 = 88$.\n\nCommon slip: treating \"$15$ study maths and physics\" as \"exactly maths and physics\". The pair count includes the $5$ who study all three.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A Venn diagram of a class. Set the size of $A$, the size of $B$ and how many are in both. The numbers in each region update. Notice that adding $|A| + |B|$ counts the middle region twice, so $|A \\cup B| = |A| + |B| - |A \\cap B|$. Everyone outside both circles is in the complement, and their number is the total minus $|A \\cup B|$.",
+     "params": [
+      {
+       "id": "N",
+       "label": "people in total",
+       "min": 0,
+       "max": 60,
+       "value": 40,
+       "step": 1
+      },
+      {
+       "id": "a",
+       "label": "size of A",
+       "min": 0,
+       "max": 30,
+       "value": 18,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "size of B",
+       "min": 0,
+       "max": 30,
+       "value": 15,
+       "step": 1
+      },
+      {
+       "id": "c",
+       "label": "in both A and B",
+       "min": 0,
+       "max": 30,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "cc",
+       "min(c,min(a,b))"
+      ],
+      [
+       "uu",
+       "a+b-cc"
+      ],
+      [
+       "NN",
+       "max(N,uu)"
+      ],
+      [
+       "dd",
+       "1.9-1.0*cc/max(min(a,b),1)"
+      ]
+     ],
+     "scene": {
+      "xmin": -2.6,
+      "xmax": 2.6,
+      "ymin": -1.6,
+      "ymax": 1.6,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "-2.5",
+        "y": "-1.5",
+        "w": "5",
+        "h": "3",
+        "fill": false,
+        "color": 5
+       },
+       {
+        "shape": "circle",
+        "x": "-dd/2",
+        "y": "0",
+        "r": "1",
+        "fill": false,
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "dd/2",
+        "y": "0",
+        "r": "1",
+        "fill": false,
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "-dd/2-0.55",
+        "y": "0",
+        "text": "{a-cc}"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "0",
+        "text": "{cc}"
+       },
+       {
+        "shape": "text",
+        "x": "dd/2+0.55",
+        "y": "0",
+        "text": "{b-cc}"
+       },
+       {
+        "shape": "text",
+        "x": "-dd/2-0.5",
+        "y": "1.15",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "dd/2+0.5",
+        "y": "1.15",
+        "text": "B"
+       },
+       {
+        "shape": "text",
+        "x": "2.0",
+        "y": "-1.3",
+        "text": "neither: {NN-uu}"
+       },
+       {
+        "shape": "text",
+        "x": "-2.25",
+        "y": "1.25",
+        "text": "U"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "|A| + |B|",
+       "expr": "a+b"
+      },
+      {
+       "label": "|A ∩ B|",
+       "expr": "cc"
+      },
+      {
+       "label": "|A ∪ B|",
+       "expr": "uu"
+      },
+      {
+       "label": "in neither",
+       "expr": "NN-uu"
+      },
+      {
+       "label": "total",
+       "expr": "NN"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "In the survey above ($s_{1} = 120$, $s_{2} = 37$, $s_{3} = 5$, $100$ students), how many students study exactly one subject?",
      "answer": "61",

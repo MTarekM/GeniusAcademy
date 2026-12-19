@@ -109,6 +109,108 @@
    "body": "Distance from a point to a plane. The shortest path from a point $Q$ to a plane goes along the normal. Take any point $P_{0}$ in the plane; the distance is the length of the projection of $Q - P_{0}$ onto $\\mathbf{n}$, which is $\\frac{|\\mathbf{n} \\cdot (Q - P_{0})|}{|\\mathbf{n}|}$. Since $\\mathbf{n} \\cdot P_{0} = d$, this simplifies to the formula to remember:\n\n$$\\text{dist}(Q, \\text{plane}) = \\frac{|ax_{0} + by_{0} + cz_{0} - d|}{\\sqrt{a^{2} + b^{2} + c^{2}}}$$\n\nfor $Q = (x_{0}, y_{0}, z_{0})$ and the plane $ax + by + cz = d$. In words: plug the point into the equation, take the absolute value, and divide by the length of the normal.\n\nIllustration: $Q = (2, 3, 4)$ and the plane $x + 2y + 2z = 3$. Plugging in gives $2 + 6 + 8 - 3 = 13$, and $|\\mathbf{n}| = 3$, so the distance is $\\frac{13}{3}$.\n\nThe foot of the perpendicular is $Q - \\frac{13}{9}\\mathbf{n} = (\\frac{5}{9}, \\frac{1}{9}, \\frac{10}{9})$: move from $Q$ along the normal by the signed amount $\\frac{13}{9}$, which is the plugged value divided by $|\\mathbf{n}|^{2}$. Going twice as far gives the mirror image of $Q$ in the plane.\n\nParallel planes. For $ax + by + cz = d_{1}$ and $ax + by + cz = d_{2}$ (same normal), the distance is $\\frac{|d_{1} - d_{2}|}{\\sqrt{a^{2} + b^{2} + c^{2}}}$. Example: $2x - y + 2z = 1$ and $2x - y + 2z = 10$ are $\\frac{9}{3} = 3$ apart. Make sure the normals are written identically before subtracting the right-hand sides.\n\nDistance from a point to a line. Project $Q - A$ onto the direction $\\mathbf{d}$ and measure the leftover, as in the projection section of the earlier unit. For the line $(1, 0, 0) + t(0, 1, 1)$ and $Q = (3, 2, 0)$: $Q - A = (2, 2, 0)$, its dot product with $\\mathbf{d}$ is $2$ and $\\mathbf{d} \\cdot \\mathbf{d} = 2$, so the foot is at $t = 1$, the point $(1, 1, 1)$. The leftover $(2, 1, -1)$ has length $\\sqrt{6}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The line is $(1,0,0) + t(0,1,1)$ and $Q$ is a point you choose. The graph shows the distance from $Q$ to the point at parameter $t$. Slide $t$ (orange dot) to find the lowest point: it sits exactly at $t^{*} = \\frac{(Q - A)\\cdot \\mathbf d}{\\mathbf d \\cdot \\mathbf d}$, the foot of the perpendicular. For $Q = (3,2,0)$ the minimum is at $t = 1$ with distance $\\sqrt 6$.",
+     "params": [
+      {
+       "id": "t",
+       "label": "t",
+       "min": -4,
+       "max": 6,
+       "value": 3,
+       "step": 0.1
+      },
+      {
+       "id": "qx",
+       "label": "x of Q",
+       "min": -3,
+       "max": 5,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "qy",
+       "label": "y of Q",
+       "min": -3,
+       "max": 5,
+       "value": 2,
+       "step": 0.5
+      },
+      {
+       "id": "qz",
+       "label": "z of Q",
+       "min": -3,
+       "max": 5,
+       "value": 0,
+       "step": 0.5
+      }
+     ],
+     "defs": [
+      [
+       "ts",
+       "(qy+qz)/2"
+      ],
+      [
+       "dmin",
+       "sqrt((qx-1)^2+(qy-ts)^2+(qz-ts)^2)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "distance from Q to the point (1, t, t)",
+       "xmin": -4,
+       "xmax": 6,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "t",
+       "ylabel": "distance",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sqrt((qx-1)^2+(qy-x)^2+(qz-x)^2)",
+         "label": "distance"
+        },
+        {
+         "kind": "marker",
+         "x": "t",
+         "y": "sqrt((qx-1)^2+(qy-t)^2+(qz-t)^2)",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "ts",
+         "y": "dmin",
+         "color": 3
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "distance at this t",
+       "expr": "sqrt((qx-1)^2+(qy-t)^2+(qz-t)^2)",
+       "digits": 3
+      },
+      {
+       "label": "foot of perpendicular t*",
+       "expr": "ts",
+       "digits": 3
+      },
+      {
+       "label": "shortest distance",
+       "expr": "dmin",
+       "digits": 3
+      },
+      {
+       "label": "(Q − foot)·d (0 at the foot)",
+       "expr": "(qy-ts)+(qz-ts)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the distance from $(1, 1, 1)$ to the plane $2x + y - 2z = 10$.",
      "answer": "3",

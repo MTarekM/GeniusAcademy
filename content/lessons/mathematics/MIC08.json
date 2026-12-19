@@ -103,6 +103,130 @@
    "body": "When you take an object from a bag and do not put it back, the bag changes. The second draw has one fewer object, and one fewer of the colour you drew. The draws are not independent, but you can still multiply, as long as each factor uses the bag as it is at that moment:\n\n$$P(A \\text{ then } B) = P(A) \\times P(B \\text{ given that } A \\text{ happened}).$$\n\nSmall illustration: a bag holds 5 red and 3 blue marbles. Two are drawn without replacement. For both red: the first is red with probability $\\frac{5}{8}$. Now the bag has 4 red out of 7, so the second is red with probability $\\frac{4}{7}$. Together:\n\n$$\\frac{5}{8} \\times \\frac{4}{7} = \\frac{20}{56} = \\frac{5}{14}.$$\n\nYou can check this by counting unordered pairs: there are $\\binom{8}{2} = 28$ pairs of marbles and $\\binom{5}{2} = 10$ pairs of red ones, so $\\frac{10}{28} = \\frac{5}{14}$. Two methods, one answer: a good sign.\n\nFor \"one of each colour\", be careful about order. Red then blue has probability $\\frac{5}{8} \\times \\frac{3}{7} = \\frac{15}{56}$, and blue then red has $\\frac{3}{8} \\times \\frac{5}{7} = \\frac{15}{56}$. Both orders count, so the total is $\\frac{30}{56} = \\frac{15}{28}$.\n\nCommon slips: using $\\frac{5}{8}$ for both draws (that would be with replacement), or counting only one order for a mixed result.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A bag has $r$ red and $b$ blue balls. Draw two without putting the first back, and ask: are both red? Press Play to repeat the experiment many times. The fraction of 'both red' settles on the orange line $\\frac{r}{r+b}\\cdot\\frac{r-1}{r+b-1}$, not on the red line $\\left(\\frac{r}{r+b}\\right)^2$ you would get by putting the ball back. Try $r = 2$, $b = 1$ to see a big difference.",
+     "params": [
+      {
+       "id": "r",
+       "label": "red balls r",
+       "min": 1,
+       "max": 8,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "blue balls b",
+       "min": 1,
+       "max": 8,
+       "value": 2,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "N",
+       "r+b"
+      ],
+      [
+       "u1",
+       "rand()"
+      ],
+      [
+       "u2",
+       "rand()"
+      ],
+      [
+       "hit",
+       "u1<r/N && u2<(r-1)/(N-1)"
+      ],
+      [
+       "exact",
+       "r*(r-1)/(N*(N-1))"
+      ],
+      [
+       "withrep",
+       "(r/N)^2"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "k",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "k": "k+hit"
+      }
+     },
+     "time": {
+      "max": 1500,
+      "rate": 40,
+      "label": "draw"
+     },
+     "plots": [
+      {
+       "title": "fraction of experiments with both balls red",
+       "xmin": 0,
+       "xmax": 1500,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "experiments",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "n>0 ? k/n : 0",
+         "label": "simulated"
+        },
+        {
+         "kind": "function",
+         "y": "exact",
+         "dash": true,
+         "color": 2,
+         "label": "without replacement"
+        },
+        {
+         "kind": "function",
+         "y": "withrep",
+         "dash": true,
+         "color": 3,
+         "label": "with replacement"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "experiments",
+       "expr": "n"
+      },
+      {
+       "label": "both red",
+       "expr": "k"
+      },
+      {
+       "label": "fraction",
+       "expr": "n>0 ? k/n : 0",
+       "digits": 3
+      },
+      {
+       "label": "exact answer r(r − 1)/((r + b)(r + b − 1))",
+       "expr": "exact",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A bag has 5 red and 3 blue marbles. Two are drawn without replacement. What is the probability of one red and one blue? Give a fraction in lowest terms.",
      "answer": "15/28",

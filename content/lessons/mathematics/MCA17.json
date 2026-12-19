@@ -111,6 +111,146 @@
    "body": "Monotone convergence theorem. A sequence that is increasing and bounded above converges. So does one that is decreasing and bounded below.\n\nWhy: if the terms keep rising but never pass some ceiling, they must pile up somewhere. That somewhere is the least upper bound of the terms; this is the completeness property of the real numbers. The theorem proves convergence without knowing the limit, which is exactly what recursions need.\n\nThe method for $a_{n + 1} = f(a_{n})$:\n1. Show the sequence is bounded (usually by induction).\n2. Show it is monotone (usually by induction, or by looking at the sign of $a_{n + 1} - a_{n}$).\n3. Conclude it converges to some $L$.\n4. Let $n \\to \\infty$ in the recursion. If $f$ is continuous, $L = f(L)$. Solve, and pick the solution consistent with the bounds.\n\nExample: $a_{1} = 0$, $a_{n + 1} = \\sqrt{2 + a_{n}}$. The terms are $0, 1.414, 1.848, 1.962, \\dots$. Bounded: if $a_{n} < 2$ then $a_{n + 1} < \\sqrt{4} = 2$. Increasing: for $0 \\le a < 2$, $\\sqrt{2 + a} > a$ because $2 + a - a^{2} = (2 - a)(1 + a) > 0$. So it converges, and $L = \\sqrt{2 + L}$ gives $L^{2} - L - 2 = 0$, so $L = 2$ or $L = -1$. All terms are non-negative, so $L = 2$.\n\nWhy step 3 matters. Take $a_{1} = 2$ and $a_{n + 1} = a_{n}^{2}$. Solving $L = L^{2}$ gives $L = 0$ or $L = 1$, but the actual terms are $2, 4, 16, 256, \\dots$, which diverge. The equation $L = f(L)$ only tells you what the limit must be IF there is one.\n\nAnother tool: contraction. If $|f(x) - f(y)| \\le c|x - y|$ with $c < 1$ on a region the sequence stays in, then the distance to the fixed point shrinks by a factor $c$ each step, and the sequence converges even if it is not monotone (it may zigzag).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The recursion $a_{n+1}=\\sqrt{c+a_n}$. Choose $c$ and the start $a_0$, then press Play. The cobweb bounces between the curve $y=\\sqrt{c+x}$ (each vertical move computes the next term) and the line $y=x$ (each horizontal move makes it the new input). Start below or above the crossing point: the terms rise or fall steadily (monotone) and stay trapped (bounded), so they must converge, to the crossing $L=\\frac{1+\\sqrt{1+4c}}{2}$.",
+     "params": [
+      {
+       "id": "c",
+       "label": "c",
+       "min": 0.2,
+       "max": 6,
+       "value": 2,
+       "step": 0.1
+      },
+      {
+       "id": "a0",
+       "label": "start a₀",
+       "min": 0,
+       "max": 6,
+       "value": 0.2,
+       "step": 0.1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "u",
+        "init": "a0"
+       },
+       {
+        "id": "w",
+        "init": "0"
+       },
+       {
+        "id": "ph",
+        "init": "0"
+       },
+       {
+        "id": "n",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "u": "ph==1 ? w : u",
+       "w": "ph==0 ? sqrt(c+u) : w",
+       "ph": "1-ph",
+       "n": "ph==1 ? n+1 : n"
+      }
+     },
+     "time": {
+      "max": 40,
+      "rate": 3,
+      "label": "move"
+     },
+     "defs": [
+      [
+       "L",
+       "(1+sqrt(1+4*c))/2"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "cobweb for a(n+1) = √(c + a(n))",
+       "xmin": 0,
+       "xmax": 6,
+       "ymin": 0,
+       "ymax": 4,
+       "xlabel": "a(n)",
+       "ylabel": "a(n+1)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "sqrt(c+x)",
+         "color": 0,
+         "label": "y = √(c + x)"
+        },
+        {
+         "kind": "function",
+         "y": "x",
+         "color": 5,
+         "label": "y = x",
+         "dash": true
+        },
+        {
+         "kind": "trace",
+         "x": "u",
+         "y": "w",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "L",
+         "y": "L",
+         "color": 2
+        }
+       ]
+      },
+      {
+       "title": "the terms a(n)",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": 0,
+       "ymax": 6,
+       "xlabel": "n",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "u",
+         "color": 1
+        },
+        {
+         "kind": "function",
+         "y": "L",
+         "color": 2,
+         "label": "limit L",
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "term number n",
+       "expr": "n",
+       "digits": 0
+      },
+      {
+       "label": "current term",
+       "expr": "u",
+       "digits": 6
+      },
+      {
+       "label": "limit L",
+       "expr": "L",
+       "digits": 6
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Monotone and bounded",
      "prompt": "Show that $a_{1} = 0$, $a_{n + 1} = \\sqrt{6 + a_{n}}$ converges and find its limit.",

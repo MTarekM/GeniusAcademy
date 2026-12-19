@@ -125,6 +125,496 @@
    "body": "A completely different method looks at where the complex roots are. The basic fact: if $f = gh$ with integer coefficients and $g = b_{k}\\prod(x - z_{i})$, then\n\n$$|g(0)| = |b_{k}| \\prod_{i}|z_{i}|,$$\n\nand $|g(0)|$ is a positive integer if $g(0) \\ne 0$. So information on the sizes $|z_{i}|$ turns into information on integers.\n\nDominant constant criterion. Let $f = a_{n}x^{n} + \\dots + a_{1}x + a_{0}$ with integer coefficients, where $|a_{0}|$ is a prime $p$ and\n\n$$p > |a_{n}| + |a_{n-1}| + \\dots + |a_{1}|.$$\n\nThen $f$ is irreducible.\n\nProof. Step 1: every root $z$ has $|z| > 1$. Indeed, if $|z| \\le 1$ then $p = |a_{0}| = |a_{n}z^{n} + \\dots + a_{1}z| \\le |a_{n}| + \\dots + |a_{1}| < p$, impossible. Step 2: if $f = gh$ with both factors of positive degree, then $g(0)h(0) = \\pm p$, so one factor, say $g$, has $|g(0)| = 1$. Step 3: then $1 = |b_{k}|\\prod|z_{i}| > |b_{k}| \\ge 1$, since every $|z_{i}| > 1$. Contradiction.\n\nIllustration. $x^{4} + x^{3} - x + 5$: the other coefficients have sizes $1, 1, 0, 1$ summing to $3 < 5$, and $5$ is prime. Irreducible.\n\nThe same root-size idea, with more care, proves Perron's criterion (a dominant second coefficient) and the irreducibility of families like $x^{n} + 7x^{n-1} + 5$ (Example 9). The pattern is always: find where the roots are, then use the product of roots of a factor, which must be an integer or the reciprocal of one.\n\nCommon slip: forgetting that the constant must be prime. For $x^{2} + x + 4$ the inequality $4 > 2$ holds, and it happens to be irreducible, but the proof breaks: $4 = 2 \\cdot 2$ does not force a factor with $|g(0)| = 1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Build $f=a_4x^4+a_3x^3+a_2x^2+a_1x+p$. The blue curve is $|a_4|r^4+\\dots+|a_1|r$; a root $z$ can only have $|z|=r$ where this curve reaches height $p$, so every root has $|z|\\ge r^*$ (orange dot). When $p$ beats the sum of the other coefficients, $r^*$ jumps past the dashed line $r=1$: all roots lie outside the unit circle, and if $p$ is prime, $f$ is irreducible.",
+     "params": [
+      {
+       "id": "a4",
+       "label": "a₄",
+       "min": 1,
+       "max": 3,
+       "value": 1,
+       "step": 1
+      },
+      {
+       "id": "a3",
+       "label": "a₃",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 1
+      },
+      {
+       "id": "a2",
+       "label": "a₂",
+       "min": -3,
+       "max": 3,
+       "value": 0,
+       "step": 1
+      },
+      {
+       "id": "a1",
+       "label": "a₁",
+       "min": -3,
+       "max": 3,
+       "value": -1,
+       "step": 1
+      },
+      {
+       "id": "p",
+       "label": "constant term p",
+       "min": 1,
+       "max": 23,
+       "value": 5,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "lo0",
+       "0"
+      ],
+      [
+       "hi0",
+       "3"
+      ],
+      [
+       "m1",
+       "(lo0+hi0)/2"
+      ],
+      [
+       "lo1",
+       "(abs(a4)*(m1)^4+abs(a3)*(m1)^3+abs(a2)*(m1)^2+abs(a1)*(m1))<p ? m1 : lo0"
+      ],
+      [
+       "hi1",
+       "(abs(a4)*(m1)^4+abs(a3)*(m1)^3+abs(a2)*(m1)^2+abs(a1)*(m1))<p ? hi0 : m1"
+      ],
+      [
+       "m2",
+       "(lo1+hi1)/2"
+      ],
+      [
+       "lo2",
+       "(abs(a4)*(m2)^4+abs(a3)*(m2)^3+abs(a2)*(m2)^2+abs(a1)*(m2))<p ? m2 : lo1"
+      ],
+      [
+       "hi2",
+       "(abs(a4)*(m2)^4+abs(a3)*(m2)^3+abs(a2)*(m2)^2+abs(a1)*(m2))<p ? hi1 : m2"
+      ],
+      [
+       "m3",
+       "(lo2+hi2)/2"
+      ],
+      [
+       "lo3",
+       "(abs(a4)*(m3)^4+abs(a3)*(m3)^3+abs(a2)*(m3)^2+abs(a1)*(m3))<p ? m3 : lo2"
+      ],
+      [
+       "hi3",
+       "(abs(a4)*(m3)^4+abs(a3)*(m3)^3+abs(a2)*(m3)^2+abs(a1)*(m3))<p ? hi2 : m3"
+      ],
+      [
+       "m4",
+       "(lo3+hi3)/2"
+      ],
+      [
+       "lo4",
+       "(abs(a4)*(m4)^4+abs(a3)*(m4)^3+abs(a2)*(m4)^2+abs(a1)*(m4))<p ? m4 : lo3"
+      ],
+      [
+       "hi4",
+       "(abs(a4)*(m4)^4+abs(a3)*(m4)^3+abs(a2)*(m4)^2+abs(a1)*(m4))<p ? hi3 : m4"
+      ],
+      [
+       "m5",
+       "(lo4+hi4)/2"
+      ],
+      [
+       "lo5",
+       "(abs(a4)*(m5)^4+abs(a3)*(m5)^3+abs(a2)*(m5)^2+abs(a1)*(m5))<p ? m5 : lo4"
+      ],
+      [
+       "hi5",
+       "(abs(a4)*(m5)^4+abs(a3)*(m5)^3+abs(a2)*(m5)^2+abs(a1)*(m5))<p ? hi4 : m5"
+      ],
+      [
+       "m6",
+       "(lo5+hi5)/2"
+      ],
+      [
+       "lo6",
+       "(abs(a4)*(m6)^4+abs(a3)*(m6)^3+abs(a2)*(m6)^2+abs(a1)*(m6))<p ? m6 : lo5"
+      ],
+      [
+       "hi6",
+       "(abs(a4)*(m6)^4+abs(a3)*(m6)^3+abs(a2)*(m6)^2+abs(a1)*(m6))<p ? hi5 : m6"
+      ],
+      [
+       "m7",
+       "(lo6+hi6)/2"
+      ],
+      [
+       "lo7",
+       "(abs(a4)*(m7)^4+abs(a3)*(m7)^3+abs(a2)*(m7)^2+abs(a1)*(m7))<p ? m7 : lo6"
+      ],
+      [
+       "hi7",
+       "(abs(a4)*(m7)^4+abs(a3)*(m7)^3+abs(a2)*(m7)^2+abs(a1)*(m7))<p ? hi6 : m7"
+      ],
+      [
+       "m8",
+       "(lo7+hi7)/2"
+      ],
+      [
+       "lo8",
+       "(abs(a4)*(m8)^4+abs(a3)*(m8)^3+abs(a2)*(m8)^2+abs(a1)*(m8))<p ? m8 : lo7"
+      ],
+      [
+       "hi8",
+       "(abs(a4)*(m8)^4+abs(a3)*(m8)^3+abs(a2)*(m8)^2+abs(a1)*(m8))<p ? hi7 : m8"
+      ],
+      [
+       "m9",
+       "(lo8+hi8)/2"
+      ],
+      [
+       "lo9",
+       "(abs(a4)*(m9)^4+abs(a3)*(m9)^3+abs(a2)*(m9)^2+abs(a1)*(m9))<p ? m9 : lo8"
+      ],
+      [
+       "hi9",
+       "(abs(a4)*(m9)^4+abs(a3)*(m9)^3+abs(a2)*(m9)^2+abs(a1)*(m9))<p ? hi8 : m9"
+      ],
+      [
+       "m10",
+       "(lo9+hi9)/2"
+      ],
+      [
+       "lo10",
+       "(abs(a4)*(m10)^4+abs(a3)*(m10)^3+abs(a2)*(m10)^2+abs(a1)*(m10))<p ? m10 : lo9"
+      ],
+      [
+       "hi10",
+       "(abs(a4)*(m10)^4+abs(a3)*(m10)^3+abs(a2)*(m10)^2+abs(a1)*(m10))<p ? hi9 : m10"
+      ],
+      [
+       "m11",
+       "(lo10+hi10)/2"
+      ],
+      [
+       "lo11",
+       "(abs(a4)*(m11)^4+abs(a3)*(m11)^3+abs(a2)*(m11)^2+abs(a1)*(m11))<p ? m11 : lo10"
+      ],
+      [
+       "hi11",
+       "(abs(a4)*(m11)^4+abs(a3)*(m11)^3+abs(a2)*(m11)^2+abs(a1)*(m11))<p ? hi10 : m11"
+      ],
+      [
+       "m12",
+       "(lo11+hi11)/2"
+      ],
+      [
+       "lo12",
+       "(abs(a4)*(m12)^4+abs(a3)*(m12)^3+abs(a2)*(m12)^2+abs(a1)*(m12))<p ? m12 : lo11"
+      ],
+      [
+       "hi12",
+       "(abs(a4)*(m12)^4+abs(a3)*(m12)^3+abs(a2)*(m12)^2+abs(a1)*(m12))<p ? hi11 : m12"
+      ],
+      [
+       "m13",
+       "(lo12+hi12)/2"
+      ],
+      [
+       "lo13",
+       "(abs(a4)*(m13)^4+abs(a3)*(m13)^3+abs(a2)*(m13)^2+abs(a1)*(m13))<p ? m13 : lo12"
+      ],
+      [
+       "hi13",
+       "(abs(a4)*(m13)^4+abs(a3)*(m13)^3+abs(a2)*(m13)^2+abs(a1)*(m13))<p ? hi12 : m13"
+      ],
+      [
+       "m14",
+       "(lo13+hi13)/2"
+      ],
+      [
+       "lo14",
+       "(abs(a4)*(m14)^4+abs(a3)*(m14)^3+abs(a2)*(m14)^2+abs(a1)*(m14))<p ? m14 : lo13"
+      ],
+      [
+       "hi14",
+       "(abs(a4)*(m14)^4+abs(a3)*(m14)^3+abs(a2)*(m14)^2+abs(a1)*(m14))<p ? hi13 : m14"
+      ],
+      [
+       "m15",
+       "(lo14+hi14)/2"
+      ],
+      [
+       "lo15",
+       "(abs(a4)*(m15)^4+abs(a3)*(m15)^3+abs(a2)*(m15)^2+abs(a1)*(m15))<p ? m15 : lo14"
+      ],
+      [
+       "hi15",
+       "(abs(a4)*(m15)^4+abs(a3)*(m15)^3+abs(a2)*(m15)^2+abs(a1)*(m15))<p ? hi14 : m15"
+      ],
+      [
+       "m16",
+       "(lo15+hi15)/2"
+      ],
+      [
+       "lo16",
+       "(abs(a4)*(m16)^4+abs(a3)*(m16)^3+abs(a2)*(m16)^2+abs(a1)*(m16))<p ? m16 : lo15"
+      ],
+      [
+       "hi16",
+       "(abs(a4)*(m16)^4+abs(a3)*(m16)^3+abs(a2)*(m16)^2+abs(a1)*(m16))<p ? hi15 : m16"
+      ],
+      [
+       "m17",
+       "(lo16+hi16)/2"
+      ],
+      [
+       "lo17",
+       "(abs(a4)*(m17)^4+abs(a3)*(m17)^3+abs(a2)*(m17)^2+abs(a1)*(m17))<p ? m17 : lo16"
+      ],
+      [
+       "hi17",
+       "(abs(a4)*(m17)^4+abs(a3)*(m17)^3+abs(a2)*(m17)^2+abs(a1)*(m17))<p ? hi16 : m17"
+      ],
+      [
+       "m18",
+       "(lo17+hi17)/2"
+      ],
+      [
+       "lo18",
+       "(abs(a4)*(m18)^4+abs(a3)*(m18)^3+abs(a2)*(m18)^2+abs(a1)*(m18))<p ? m18 : lo17"
+      ],
+      [
+       "hi18",
+       "(abs(a4)*(m18)^4+abs(a3)*(m18)^3+abs(a2)*(m18)^2+abs(a1)*(m18))<p ? hi17 : m18"
+      ],
+      [
+       "m19",
+       "(lo18+hi18)/2"
+      ],
+      [
+       "lo19",
+       "(abs(a4)*(m19)^4+abs(a3)*(m19)^3+abs(a2)*(m19)^2+abs(a1)*(m19))<p ? m19 : lo18"
+      ],
+      [
+       "hi19",
+       "(abs(a4)*(m19)^4+abs(a3)*(m19)^3+abs(a2)*(m19)^2+abs(a1)*(m19))<p ? hi18 : m19"
+      ],
+      [
+       "m20",
+       "(lo19+hi19)/2"
+      ],
+      [
+       "lo20",
+       "(abs(a4)*(m20)^4+abs(a3)*(m20)^3+abs(a2)*(m20)^2+abs(a1)*(m20))<p ? m20 : lo19"
+      ],
+      [
+       "hi20",
+       "(abs(a4)*(m20)^4+abs(a3)*(m20)^3+abs(a2)*(m20)^2+abs(a1)*(m20))<p ? hi19 : m20"
+      ],
+      [
+       "m21",
+       "(lo20+hi20)/2"
+      ],
+      [
+       "lo21",
+       "(abs(a4)*(m21)^4+abs(a3)*(m21)^3+abs(a2)*(m21)^2+abs(a1)*(m21))<p ? m21 : lo20"
+      ],
+      [
+       "hi21",
+       "(abs(a4)*(m21)^4+abs(a3)*(m21)^3+abs(a2)*(m21)^2+abs(a1)*(m21))<p ? hi20 : m21"
+      ],
+      [
+       "m22",
+       "(lo21+hi21)/2"
+      ],
+      [
+       "lo22",
+       "(abs(a4)*(m22)^4+abs(a3)*(m22)^3+abs(a2)*(m22)^2+abs(a1)*(m22))<p ? m22 : lo21"
+      ],
+      [
+       "hi22",
+       "(abs(a4)*(m22)^4+abs(a3)*(m22)^3+abs(a2)*(m22)^2+abs(a1)*(m22))<p ? hi21 : m22"
+      ],
+      [
+       "m23",
+       "(lo22+hi22)/2"
+      ],
+      [
+       "lo23",
+       "(abs(a4)*(m23)^4+abs(a3)*(m23)^3+abs(a2)*(m23)^2+abs(a1)*(m23))<p ? m23 : lo22"
+      ],
+      [
+       "hi23",
+       "(abs(a4)*(m23)^4+abs(a3)*(m23)^3+abs(a2)*(m23)^2+abs(a1)*(m23))<p ? hi22 : m23"
+      ],
+      [
+       "m24",
+       "(lo23+hi23)/2"
+      ],
+      [
+       "lo24",
+       "(abs(a4)*(m24)^4+abs(a3)*(m24)^3+abs(a2)*(m24)^2+abs(a1)*(m24))<p ? m24 : lo23"
+      ],
+      [
+       "hi24",
+       "(abs(a4)*(m24)^4+abs(a3)*(m24)^3+abs(a2)*(m24)^2+abs(a1)*(m24))<p ? hi23 : m24"
+      ],
+      [
+       "m25",
+       "(lo24+hi24)/2"
+      ],
+      [
+       "lo25",
+       "(abs(a4)*(m25)^4+abs(a3)*(m25)^3+abs(a2)*(m25)^2+abs(a1)*(m25))<p ? m25 : lo24"
+      ],
+      [
+       "hi25",
+       "(abs(a4)*(m25)^4+abs(a3)*(m25)^3+abs(a2)*(m25)^2+abs(a1)*(m25))<p ? hi24 : m25"
+      ],
+      [
+       "m26",
+       "(lo25+hi25)/2"
+      ],
+      [
+       "lo26",
+       "(abs(a4)*(m26)^4+abs(a3)*(m26)^3+abs(a2)*(m26)^2+abs(a1)*(m26))<p ? m26 : lo25"
+      ],
+      [
+       "hi26",
+       "(abs(a4)*(m26)^4+abs(a3)*(m26)^3+abs(a2)*(m26)^2+abs(a1)*(m26))<p ? hi25 : m26"
+      ],
+      [
+       "m27",
+       "(lo26+hi26)/2"
+      ],
+      [
+       "lo27",
+       "(abs(a4)*(m27)^4+abs(a3)*(m27)^3+abs(a2)*(m27)^2+abs(a1)*(m27))<p ? m27 : lo26"
+      ],
+      [
+       "hi27",
+       "(abs(a4)*(m27)^4+abs(a3)*(m27)^3+abs(a2)*(m27)^2+abs(a1)*(m27))<p ? hi26 : m27"
+      ],
+      [
+       "m28",
+       "(lo27+hi27)/2"
+      ],
+      [
+       "lo28",
+       "(abs(a4)*(m28)^4+abs(a3)*(m28)^3+abs(a2)*(m28)^2+abs(a1)*(m28))<p ? m28 : lo27"
+      ],
+      [
+       "hi28",
+       "(abs(a4)*(m28)^4+abs(a3)*(m28)^3+abs(a2)*(m28)^2+abs(a1)*(m28))<p ? hi27 : m28"
+      ],
+      [
+       "m29",
+       "(lo28+hi28)/2"
+      ],
+      [
+       "lo29",
+       "(abs(a4)*(m29)^4+abs(a3)*(m29)^3+abs(a2)*(m29)^2+abs(a1)*(m29))<p ? m29 : lo28"
+      ],
+      [
+       "hi29",
+       "(abs(a4)*(m29)^4+abs(a3)*(m29)^3+abs(a2)*(m29)^2+abs(a1)*(m29))<p ? hi28 : m29"
+      ],
+      [
+       "m30",
+       "(lo29+hi29)/2"
+      ],
+      [
+       "lo30",
+       "(abs(a4)*(m30)^4+abs(a3)*(m30)^3+abs(a2)*(m30)^2+abs(a1)*(m30))<p ? m30 : lo29"
+      ],
+      [
+       "hi30",
+       "(abs(a4)*(m30)^4+abs(a3)*(m30)^3+abs(a2)*(m30)^2+abs(a1)*(m30))<p ? hi29 : m30"
+      ],
+      [
+       "rs",
+       "(lo30+hi30)/2"
+      ],
+      [
+       "g1",
+       "(abs(a4)*(1)^4+abs(a3)*(1)^3+abs(a2)*(1)^2+abs(a1)*(1))"
+      ],
+      [
+       "prime",
+       "(p==2||p==3||p==5||p==7||p==11||p==13||p==17||p==19||p==23) ? 1 : 0"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "how big |a₄z⁴ + … + a₁z| can be when |z| = r",
+       "xmin": 0,
+       "xmax": 2,
+       "ymin": 0,
+       "ymax": 25,
+       "xlabel": "r = |z|",
+       "ylabel": "size",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(((abs(a4)*(x)^4+abs(a3)*(x)^3+abs(a2)*(x)^2+abs(a1)*(x)))>25 || ((abs(a4)*(x)^4+abs(a3)*(x)^3+abs(a2)*(x)^2+abs(a1)*(x)))<0 ? 0/0 : ((abs(a4)*(x)^4+abs(a3)*(x)^3+abs(a2)*(x)^2+abs(a1)*(x))))",
+         "label": "|a₄|r⁴+…+|a₁|r"
+        },
+        {
+         "kind": "function",
+         "y": "p",
+         "color": 2,
+         "label": "height p"
+        },
+        {
+         "kind": "param",
+         "x": "1",
+         "y": "25*s",
+         "dash": true,
+         "color": 4
+        },
+        {
+         "kind": "marker",
+         "x": "min(rs,2)",
+         "y": "min(p,25)",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "sum |a₄|+|a₃|+|a₂|+|a₁|",
+       "expr": "g1"
+      },
+      {
+       "label": "every root has |z| at least",
+       "expr": "rs",
+       "digits": 3
+      },
+      {
+       "label": "p > that sum? (1 = yes)",
+       "expr": "p>g1 ? 1 : 0"
+      },
+      {
+       "label": "p prime? (1 = yes)",
+       "expr": "prime"
+      },
+      {
+       "label": "criterion proves irreducible (1 = yes)",
+       "expr": "(p>g1 && prime==1) ? 1 : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "A dominant-constant check",
      "prompt": "Prove that $x^{5} + 2x^{3} - x + 7$ is irreducible.",

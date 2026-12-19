@@ -58,6 +58,77 @@
    "body": "The floor of $x$, written $\\lfloor x \\rfloor$, is the greatest integer that is less than or equal to $x$. Picture the number line: move left from $x$ (or stay put) until you hit an integer. So $\\lfloor 3.7 \\rfloor = 3$, $\\lfloor 5 \\rfloor = 5$ and $\\lfloor \\pi \\rfloor = 3$.\n\nNegative numbers are where students slip. $\\lfloor -3.7 \\rfloor$ is not $-3$, because $-3$ is to the right of $-3.7$. Moving left from $-3.7$ we reach $-4$ first, so $\\lfloor -3.7 \\rfloor = -4$. Floor does not mean \"chop off the decimals\"; it means \"round down\".\n\nIts partner is the ceiling $\\lceil x \\rceil$, the least integer greater than or equal to $x$: $\\lceil 3.2 \\rceil = 4$ and $\\lceil -3.7 \\rceil = -3$.\n\nThe single most useful fact is the sandwich:\n$$\\lfloor x \\rfloor \\le x < \\lfloor x \\rfloor + 1.$$\nRead the other way, it says: $\\lfloor x \\rfloor = n$ (with $n$ an integer) exactly when $n \\le x < n + 1$. This turns a floor equation into an ordinary inequality. Illustration: $\\lfloor 2x - 1 \\rfloor = 5$ means $5 \\le 2x - 1 < 6$, so $3 \\le x < 3.5$.\n\nThe graph of $y = \\lfloor x \\rfloor$ is a staircase: flat steps of length $1$, each with a filled dot on its left end and an open dot on its right end, jumping up by $1$ at every integer.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Slide $x_0$ along the number line. The staircase is $\\lfloor x\\rfloor$, which jumps only at whole numbers; the saw-tooth is $\\{x\\}=x-\\lfloor x\\rfloor$, which climbs from $0$ towards $1$ and drops back. For negative $x_0$ notice that $\\lfloor -2.3\\rfloor=-3$, not $-2$, so the fractional part is still between $0$ and $1$.",
+     "params": [
+      {
+       "id": "x0",
+       "label": "x₀",
+       "min": -4,
+       "max": 4,
+       "value": 1.6,
+       "step": 0.05
+      }
+     ],
+     "plots": [
+      {
+       "title": "floor ⌊x⌋ and fractional part {x}",
+       "xmin": -4,
+       "xmax": 4,
+       "ymin": -4,
+       "ymax": 4,
+       "xlabel": "x",
+       "ylabel": "y",
+       "height": 300,
+       "samples": 2000,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x-floor(x)>0.99 ? 0/0 : floor(x)",
+         "label": "⌊x⌋",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "x-floor(x)>0.99 ? 0/0 : x-floor(x)",
+         "label": "{x}",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "floor(x0)",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "x0-floor(x0)",
+         "color": 3
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "⌊x₀⌋",
+       "expr": "floor(x0)"
+      },
+      {
+       "label": "{x₀}",
+       "expr": "x0-floor(x0)",
+       "digits": 2
+      },
+      {
+       "label": "⌊x₀⌋ + {x₀}",
+       "expr": "x0",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find $\\lfloor -3.7 \\rfloor$.",
      "answer": "-4",
@@ -135,6 +206,1495 @@
    "heading": "6. Counting with floors",
    "body": "Floors count. How many multiples of $7$ are there from $1$ to $500$? They are $7, 14, \\dots, 7k$ with $7k \\le 500$, so $k \\le \\frac{500}{7} = 71.4\\dots$, and there are $\\left\\lfloor \\frac{500}{7} \\right\\rfloor = 71$ of them. In general the number of multiples of $k$ in $1, 2, \\dots, N$ is $\\left\\lfloor \\frac{N}{k} \\right\\rfloor$.\n\nFor a range $a$ to $b$, count up to $b$ and subtract those up to $a - 1$: there are $\\left\\lfloor \\frac{b}{k} \\right\\rfloor - \\left\\lfloor \\frac{a - 1}{k} \\right\\rfloor$ multiples of $k$ in $a, a + 1, \\dots, b$. The $a - 1$ (not $a$) is there so that $a$ itself is counted if it is a multiple.\n\nA famous use: how many times does the prime $p$ divide $n!$? Every multiple of $p$ up to $n$ gives one factor $p$; every multiple of $p^{2}$ gives one more; and so on. This is Legendre's formula:\n$$\\text{power of } p \\text{ in } n! = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\nThe sum stops once $p^{k} > n$. Illustration: the power of $3$ in $10!$ is $\\left\\lfloor \\frac{10}{3} \\right\\rfloor + \\left\\lfloor \\frac{10}{9} \\right\\rfloor = 3 + 1 = 4$. Check: the factors $3, 6, 9$ contribute $1 + 1 + 2 = 4$ threes.\n\nThe number of zeros at the end of $n!$ equals the power of $5$, because twos are always more plentiful than fives and each zero needs one $2$ and one $5$.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick $n$ and $k$. The coloured dots are the multiples of $k$ among $1,2,\\dots,n$. Count them and compare with $\\lfloor n/k\\rfloor$: they always agree, because the multiples are $k, 2k, \\dots, mk$ and $m$ is the largest whole number with $mk\\le n$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n",
+       "min": 1,
+       "max": 60,
+       "value": 40,
+       "step": 1
+      },
+      {
+       "id": "k",
+       "label": "k",
+       "min": 1,
+       "max": 12,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "scene": {
+      "xmin": -0.6,
+      "xmax": 11.6,
+      "ymin": -4.6,
+      "ymax": 0.6,
+      "axes": false,
+      "height": 220,
+      "items": [
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "1<=n && mod(1,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "1<=n && mod(1,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-0.12",
+        "text": "1",
+        "show": "1<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "2<=n && mod(2,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "2<=n && mod(2,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-0.12",
+        "text": "2",
+        "show": "2<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "3<=n && mod(3,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "3<=n && mod(3,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-0.12",
+        "text": "3",
+        "show": "3<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "4<=n && mod(4,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "4<=n && mod(4,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-0.12",
+        "text": "4",
+        "show": "4<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "5<=n && mod(5,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "5<=n && mod(5,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-0.12",
+        "text": "5",
+        "show": "5<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "6<=n && mod(6,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "6<=n && mod(6,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-0.12",
+        "text": "6",
+        "show": "6<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "7<=n && mod(7,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "7<=n && mod(7,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-0.12",
+        "text": "7",
+        "show": "7<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "8<=n && mod(8,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "8<=n && mod(8,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-0.12",
+        "text": "8",
+        "show": "8<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "9<=n && mod(9,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "9<=n && mod(9,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-0.12",
+        "text": "9",
+        "show": "9<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "10<=n && mod(10,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "10<=n && mod(10,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-0.12",
+        "text": "10",
+        "show": "10<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "11<=n && mod(11,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "11<=n && mod(11,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-0.12",
+        "text": "11",
+        "show": "11<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "0",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "12<=n && mod(12,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "0",
+        "r": "0.32",
+        "color": 2,
+        "show": "12<=n && mod(12,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-0.12",
+        "text": "12",
+        "show": "12<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "13<=n && mod(13,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "13<=n && mod(13,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-1.12",
+        "text": "13",
+        "show": "13<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "14<=n && mod(14,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "14<=n && mod(14,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-1.12",
+        "text": "14",
+        "show": "14<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "15<=n && mod(15,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "15<=n && mod(15,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-1.12",
+        "text": "15",
+        "show": "15<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "16<=n && mod(16,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "16<=n && mod(16,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-1.12",
+        "text": "16",
+        "show": "16<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "17<=n && mod(17,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "17<=n && mod(17,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-1.12",
+        "text": "17",
+        "show": "17<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "18<=n && mod(18,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "18<=n && mod(18,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-1.12",
+        "text": "18",
+        "show": "18<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "19<=n && mod(19,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "19<=n && mod(19,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-1.12",
+        "text": "19",
+        "show": "19<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "20<=n && mod(20,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "20<=n && mod(20,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-1.12",
+        "text": "20",
+        "show": "20<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "21<=n && mod(21,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "21<=n && mod(21,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-1.12",
+        "text": "21",
+        "show": "21<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "22<=n && mod(22,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "22<=n && mod(22,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-1.12",
+        "text": "22",
+        "show": "22<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "23<=n && mod(23,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "23<=n && mod(23,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-1.12",
+        "text": "23",
+        "show": "23<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-1",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "24<=n && mod(24,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-1",
+        "r": "0.32",
+        "color": 2,
+        "show": "24<=n && mod(24,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-1.12",
+        "text": "24",
+        "show": "24<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "25<=n && mod(25,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "25<=n && mod(25,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-2.12",
+        "text": "25",
+        "show": "25<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "26<=n && mod(26,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "26<=n && mod(26,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-2.12",
+        "text": "26",
+        "show": "26<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "27<=n && mod(27,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "27<=n && mod(27,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-2.12",
+        "text": "27",
+        "show": "27<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "28<=n && mod(28,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "28<=n && mod(28,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-2.12",
+        "text": "28",
+        "show": "28<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "29<=n && mod(29,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "29<=n && mod(29,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-2.12",
+        "text": "29",
+        "show": "29<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "30<=n && mod(30,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "30<=n && mod(30,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-2.12",
+        "text": "30",
+        "show": "30<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "31<=n && mod(31,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "31<=n && mod(31,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-2.12",
+        "text": "31",
+        "show": "31<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "32<=n && mod(32,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "32<=n && mod(32,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-2.12",
+        "text": "32",
+        "show": "32<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "33<=n && mod(33,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "33<=n && mod(33,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-2.12",
+        "text": "33",
+        "show": "33<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "34<=n && mod(34,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "34<=n && mod(34,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-2.12",
+        "text": "34",
+        "show": "34<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "35<=n && mod(35,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "35<=n && mod(35,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-2.12",
+        "text": "35",
+        "show": "35<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-2",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "36<=n && mod(36,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-2",
+        "r": "0.32",
+        "color": 2,
+        "show": "36<=n && mod(36,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-2.12",
+        "text": "36",
+        "show": "36<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "37<=n && mod(37,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "37<=n && mod(37,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-3.12",
+        "text": "37",
+        "show": "37<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "38<=n && mod(38,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "38<=n && mod(38,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-3.12",
+        "text": "38",
+        "show": "38<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "39<=n && mod(39,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "39<=n && mod(39,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-3.12",
+        "text": "39",
+        "show": "39<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "40<=n && mod(40,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "40<=n && mod(40,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-3.12",
+        "text": "40",
+        "show": "40<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "41<=n && mod(41,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "41<=n && mod(41,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-3.12",
+        "text": "41",
+        "show": "41<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "42<=n && mod(42,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "42<=n && mod(42,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-3.12",
+        "text": "42",
+        "show": "42<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "43<=n && mod(43,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "43<=n && mod(43,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-3.12",
+        "text": "43",
+        "show": "43<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "44<=n && mod(44,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "44<=n && mod(44,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-3.12",
+        "text": "44",
+        "show": "44<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "45<=n && mod(45,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "45<=n && mod(45,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-3.12",
+        "text": "45",
+        "show": "45<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "46<=n && mod(46,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "46<=n && mod(46,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-3.12",
+        "text": "46",
+        "show": "46<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "47<=n && mod(47,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "47<=n && mod(47,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-3.12",
+        "text": "47",
+        "show": "47<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-3",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "48<=n && mod(48,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-3",
+        "r": "0.32",
+        "color": 2,
+        "show": "48<=n && mod(48,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-3.12",
+        "text": "48",
+        "show": "48<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "49<=n && mod(49,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "49<=n && mod(49,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "0",
+        "y": "-4.12",
+        "text": "49",
+        "show": "49<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "50<=n && mod(50,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "1",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "50<=n && mod(50,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "1",
+        "y": "-4.12",
+        "text": "50",
+        "show": "50<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "51<=n && mod(51,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "2",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "51<=n && mod(51,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "2",
+        "y": "-4.12",
+        "text": "51",
+        "show": "51<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "52<=n && mod(52,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "3",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "52<=n && mod(52,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "3",
+        "y": "-4.12",
+        "text": "52",
+        "show": "52<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "53<=n && mod(53,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "4",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "53<=n && mod(53,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "4",
+        "y": "-4.12",
+        "text": "53",
+        "show": "53<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "54<=n && mod(54,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "5",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "54<=n && mod(54,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "5",
+        "y": "-4.12",
+        "text": "54",
+        "show": "54<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "55<=n && mod(55,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "6",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "55<=n && mod(55,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "-4.12",
+        "text": "55",
+        "show": "55<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "56<=n && mod(56,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "7",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "56<=n && mod(56,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "7",
+        "y": "-4.12",
+        "text": "56",
+        "show": "56<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "57<=n && mod(57,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "8",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "57<=n && mod(57,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "8",
+        "y": "-4.12",
+        "text": "57",
+        "show": "57<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "58<=n && mod(58,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "9",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "58<=n && mod(58,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "9",
+        "y": "-4.12",
+        "text": "58",
+        "show": "58<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "59<=n && mod(59,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "10",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "59<=n && mod(59,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "10",
+        "y": "-4.12",
+        "text": "59",
+        "show": "59<=n"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-4",
+        "r": "0.32",
+        "color": 0,
+        "fill": false,
+        "show": "60<=n && mod(60,k)!=0"
+       },
+       {
+        "shape": "circle",
+        "x": "11",
+        "y": "-4",
+        "r": "0.32",
+        "color": 2,
+        "show": "60<=n && mod(60,k)==0"
+       },
+       {
+        "shape": "text",
+        "x": "11",
+        "y": "-4.12",
+        "text": "60",
+        "show": "60<=n"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "coloured dots counted",
+       "expr": "(1<=n && mod(1,k)==0 ? 1 : 0)+(2<=n && mod(2,k)==0 ? 1 : 0)+(3<=n && mod(3,k)==0 ? 1 : 0)+(4<=n && mod(4,k)==0 ? 1 : 0)+(5<=n && mod(5,k)==0 ? 1 : 0)+(6<=n && mod(6,k)==0 ? 1 : 0)+(7<=n && mod(7,k)==0 ? 1 : 0)+(8<=n && mod(8,k)==0 ? 1 : 0)+(9<=n && mod(9,k)==0 ? 1 : 0)+(10<=n && mod(10,k)==0 ? 1 : 0)+(11<=n && mod(11,k)==0 ? 1 : 0)+(12<=n && mod(12,k)==0 ? 1 : 0)+(13<=n && mod(13,k)==0 ? 1 : 0)+(14<=n && mod(14,k)==0 ? 1 : 0)+(15<=n && mod(15,k)==0 ? 1 : 0)+(16<=n && mod(16,k)==0 ? 1 : 0)+(17<=n && mod(17,k)==0 ? 1 : 0)+(18<=n && mod(18,k)==0 ? 1 : 0)+(19<=n && mod(19,k)==0 ? 1 : 0)+(20<=n && mod(20,k)==0 ? 1 : 0)+(21<=n && mod(21,k)==0 ? 1 : 0)+(22<=n && mod(22,k)==0 ? 1 : 0)+(23<=n && mod(23,k)==0 ? 1 : 0)+(24<=n && mod(24,k)==0 ? 1 : 0)+(25<=n && mod(25,k)==0 ? 1 : 0)+(26<=n && mod(26,k)==0 ? 1 : 0)+(27<=n && mod(27,k)==0 ? 1 : 0)+(28<=n && mod(28,k)==0 ? 1 : 0)+(29<=n && mod(29,k)==0 ? 1 : 0)+(30<=n && mod(30,k)==0 ? 1 : 0)+(31<=n && mod(31,k)==0 ? 1 : 0)+(32<=n && mod(32,k)==0 ? 1 : 0)+(33<=n && mod(33,k)==0 ? 1 : 0)+(34<=n && mod(34,k)==0 ? 1 : 0)+(35<=n && mod(35,k)==0 ? 1 : 0)+(36<=n && mod(36,k)==0 ? 1 : 0)+(37<=n && mod(37,k)==0 ? 1 : 0)+(38<=n && mod(38,k)==0 ? 1 : 0)+(39<=n && mod(39,k)==0 ? 1 : 0)+(40<=n && mod(40,k)==0 ? 1 : 0)+(41<=n && mod(41,k)==0 ? 1 : 0)+(42<=n && mod(42,k)==0 ? 1 : 0)+(43<=n && mod(43,k)==0 ? 1 : 0)+(44<=n && mod(44,k)==0 ? 1 : 0)+(45<=n && mod(45,k)==0 ? 1 : 0)+(46<=n && mod(46,k)==0 ? 1 : 0)+(47<=n && mod(47,k)==0 ? 1 : 0)+(48<=n && mod(48,k)==0 ? 1 : 0)+(49<=n && mod(49,k)==0 ? 1 : 0)+(50<=n && mod(50,k)==0 ? 1 : 0)+(51<=n && mod(51,k)==0 ? 1 : 0)+(52<=n && mod(52,k)==0 ? 1 : 0)+(53<=n && mod(53,k)==0 ? 1 : 0)+(54<=n && mod(54,k)==0 ? 1 : 0)+(55<=n && mod(55,k)==0 ? 1 : 0)+(56<=n && mod(56,k)==0 ? 1 : 0)+(57<=n && mod(57,k)==0 ? 1 : 0)+(58<=n && mod(58,k)==0 ? 1 : 0)+(59<=n && mod(59,k)==0 ? 1 : 0)+(60<=n && mod(60,k)==0 ? 1 : 0)"
+      },
+      {
+       "label": "⌊n / k⌋",
+       "expr": "floor(n/k)"
+      },
+      {
+       "label": "n / k",
+       "expr": "n/k",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "How many multiples of $7$ lie in $1, 2, \\dots, 500$?",

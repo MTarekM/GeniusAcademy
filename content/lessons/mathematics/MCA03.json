@@ -29,6 +29,81 @@
    "body": "Look at $f(x) = \\frac{x^{2} - 4}{x - 2}$. At $x = 2$ it is $\\frac{0}{0}$, which is meaningless, so $f(2)$ does not exist. But try numbers near $2$: $f(1.9) = 3.9$, $f(1.99) = 3.99$, $f(2.01) = 4.01$, $f(2.001) = 4.001$. The outputs crowd around $4$. We write\n\n$$\\lim_{x \\to 2}\\frac{x^{2} - 4}{x - 2} = 4$$\n\nand read it \"the limit of $f(x)$ as $x$ tends to $2$ is $4$\". The meaning: we can make $f(x)$ as close to $4$ as we like by taking $x$ close enough to $2$ (but not equal to $2$).\n\nTwo things to notice. First, the value at the point itself plays no part; the limit only looks at nearby points. A function can have a limit at a point where it is undefined, or where its value is something else entirely. Second, the outputs must approach the same number from both sides. If they approach one number from the left and another from the right, the limit does not exist.\n\nWhy it works here: for $x \\ne 2$ we may cancel, $\\frac{(x - 2)(x + 2)}{x - 2} = x + 2$, and $x + 2$ is near $4$ when $x$ is near $2$. The graph of $f$ is the line $y = x + 2$ with a single hole at $(2, 4)$.\n\nA table is a good first guess but not a proof: tables can fool you (try $\\sin\\frac{\\pi}{x}$ at $x = 0.1, 0.01, 0.001$, which all give $0$, yet that limit does not exist). Algebra gives certainty.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The function $f(x)=\\frac{x^2-1}{x-1}$ has no value at $x=1$ (it would be $0/0$), so the graph has a hole there. Push the slider to the right: the two orange points sit at $1-h$ and $1+h$ and creep toward the hole from both sides. The readouts close in on $2$ from both sides. That number the outputs approach is the limit, even though $f(1)$ itself does not exist.",
+     "params": [
+      {
+       "id": "k",
+       "label": "closeness (h = 10^−k)",
+       "min": 0,
+       "max": 4,
+       "value": 0.3,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "h",
+       "10^(-k)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = (x² − 1)/(x − 1)",
+       "xmin": -1,
+       "xmax": 3,
+       "ymin": -0.5,
+       "ymax": 4,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "abs(x-1)<0.004 ? 0/0 : (x^2-1)/(x-1)",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "1-h",
+         "y": "((1-h)^2-1)/((1-h)-1)",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "1+h",
+         "y": "((1+h)^2-1)/((1+h)-1)",
+         "color": 1
+        },
+        {
+         "kind": "function",
+         "y": "2",
+         "color": 5,
+         "dash": true
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "h",
+       "expr": "h",
+       "digits": 5
+      },
+      {
+       "label": "f(1 − h)",
+       "expr": "((1-h)^2-1)/((1-h)-1)",
+       "digits": 6
+      },
+      {
+       "label": "f(1 + h)",
+       "expr": "((1+h)^2-1)/((1+h)-1)",
+       "digits": 6
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "From the table $g(2.9) = 5.81$, $g(2.99) = 5.98$, $g(3.01) = 6.02$, $g(3.1) = 6.21$, the best guess for $\\lim_{x \\to 3} g(x)$ is:",
      "choices": [
@@ -189,6 +264,120 @@
    "heading": "8. The precise definition and contest corner",
    "body": "Our phrase \"as close as we like\" has a precise form. We say $\\lim_{x \\to a} f(x) = L$ when: for every $\\varepsilon > 0$ there is a $\\delta > 0$ such that\n\n$$0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$$\n\nRead it as a game. Your opponent names a tolerance $\\varepsilon$ (how close to $L$ the output must be). You must reply with a $\\delta$ (how close to $a$ the input must be) that guarantees it. If you can always win, the limit is $L$.\n\nIllustration: $\\lim_{x \\to 2}(3x + 1) = 7$. We need $|3x + 1 - 7| = 3|x - 2| < \\varepsilon$, which holds when $|x - 2| < \\frac{\\varepsilon}{3}$. So $\\delta = \\frac{\\varepsilon}{3}$ wins; for $\\varepsilon = 0.03$ take $\\delta = 0.01$.\n\nContest corner. Putnam and university olympiads rarely ask for a routine limit; they use continuity as a tool. Typical patterns, from moderate to hard:\n- Fixed points: every continuous $f: [0, 1] \\to [0, 1]$ has $f(c) = c$ (apply IVT to $f(x) - x$). This is a standard first-day Putnam idea.\n- Chord results: if $f$ is continuous on $[0, 1]$ with $f(0) = f(1)$, a horizontal chord of length $\\frac{1}{2}$ exists (apply IVT to $f(x + \\frac{1}{2}) - f(x)$).\n- Limits of sequences and series defined by recursions, which return in the real analysis unit of the Putnam course.\nThe trick in each is to invent the right auxiliary function and check its signs at two points.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The precise definition as a game. You choose a tolerance $\\varepsilon$ (the green band around $L=a^2$); the graph must answer with a $\\delta$ (the purple strip around $a$) so that every $x$ in the strip lands inside the band. Shrink $\\varepsilon$ and watch $\\delta=\\sqrt{a^2+\\varepsilon}-a$ shrink with it, but never reach $0$. The orange piece of the curve always stays inside the band, so $\\lim_{x\\to a}x^2=a^2$.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "ep",
+       "label": "ε",
+       "min": 0.02,
+       "max": 1,
+       "value": 0.5,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "L",
+       "a^2"
+      ],
+      [
+       "dl",
+       "sqrt(a^2+ep)-a"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = x² near x = a",
+       "xmin": -0.5,
+       "xmax": 3,
+       "ymin": -0.5,
+       "ymax": 6,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "L+ep",
+         "color": 2,
+         "label": "L ± ε",
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "L-ep",
+         "color": 2,
+         "dash": true
+        },
+        {
+         "kind": "param",
+         "x": "(a-dl)+0*s",
+         "y": "(-0.5)+((6)-(-0.5))*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 3,
+         "dash": true
+        },
+        {
+         "kind": "param",
+         "x": "(a+dl)+0*s",
+         "y": "(-0.5)+((6)-(-0.5))*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 3,
+         "dash": true
+        },
+        {
+         "kind": "param",
+         "x": "a-dl+2*dl*s",
+         "y": "(a-dl+2*dl*s)^2",
+         "smin": 0,
+         "smax": 1,
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "a",
+         "y": "L",
+         "color": 4
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "δ",
+       "expr": "dl",
+       "digits": 4
+      },
+      {
+       "label": "f(a + δ) − L",
+       "expr": "(a+dl)^2-L",
+       "digits": 4
+      },
+      {
+       "label": "L − f(a − δ)",
+       "expr": "L-(a-dl)^2",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "For $\\lim_{x \\to 1}(5x - 2) = 3$, the largest $\\delta$ that works for $\\varepsilon = 0.1$ is $\\frac{\\varepsilon}{5}$. Type it as a decimal.",

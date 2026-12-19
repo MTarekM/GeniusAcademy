@@ -106,6 +106,217 @@
    "body": "All three theorems say the same thing: for a fixed point $P$ and a fixed circle, the product of the two distances from $P$ along any line to the circle is a constant. What is that constant?\n\nDraw the line through $P$ and the centre $O$. It meets the circle at two ends of a diameter. If $P$ is outside at distance $d$ from $O$, those distances are $d - r$ and $d + r$, and their product is\n\n$$(d - r)(d + r) = d^{2} - r^{2}$$\n\nIf $P$ is inside, the distances are $r - d$ and $r + d$, with product $r^{2} - d^{2}$.\n\nSo we define the **power** of $P$ to be $d^{2} - r^{2}$:\n- positive when $P$ is outside (and then it equals the tangent length squared, matching Pythagoras in the last unit);\n- zero when $P$ is on the circle;\n- negative when $P$ is inside (the product of chord pieces is the positive number $r^{2} - d^{2}$).\n\n**Illustration.** Circle with $r = 10$ and $P$ inside at $d = 6$: every chord through $P$ has pieces with product $100 - 36 = 64$. If one piece is $4$, the other is $16$.\n\nCircle with $r = 5$ and $P$ at $d = 13$: power $169 - 25 = 144$, so the tangent is $12$, and a secant with outside piece $9$ has whole length $16$.\n\nCommon slip: mixing up $r^{2} - d^{2}$ and $d^{2} - r^{2}$. A quick sanity check: the product of lengths must be positive, so use whichever order gives a positive number, and remember the sign only to tell inside from outside.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Place the point $P$ anywhere (inside or outside the circle of radius 2) and turn the line through it with the angle slider. The lengths $PA$ and $PB$ change, but their product never does: it always equals $|OP^2 - r^2|$. The signed number $OP^2 - r^2$ is the power of $P$: negative inside, zero on the circle, positive outside.",
+     "params": [
+      {
+       "id": "px",
+       "label": "P left–right",
+       "min": -3.5,
+       "max": 3.5,
+       "value": 3,
+       "step": 0.05
+      },
+      {
+       "id": "py",
+       "label": "P up–down",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "phi",
+       "label": "angle of the line",
+       "min": 0,
+       "max": 180,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "ux",
+       "cos(rad(phi))"
+      ],
+      [
+       "uy",
+       "sin(rad(phi))"
+      ],
+      [
+       "pu",
+       "px*ux+py*uy"
+      ],
+      [
+       "pw",
+       "px^2+py^2-4"
+      ],
+      [
+       "disc",
+       "pu^2-pw"
+      ],
+      [
+       "ok",
+       "disc>1e-6 ? 1 : 0"
+      ],
+      [
+       "sq",
+       "sqrt(max(disc,0))"
+      ],
+      [
+       "t1",
+       "-pu-sq"
+      ],
+      [
+       "t2",
+       "-pu+sq"
+      ],
+      [
+       "ax",
+       "px+t1*ux"
+      ],
+      [
+       "ay",
+       "py+t1*uy"
+      ],
+      [
+       "bx",
+       "px+t2*ux"
+      ],
+      [
+       "by",
+       "py+t2*uy"
+      ]
+     ],
+     "scene": {
+      "xmin": -4,
+      "xmax": 4,
+      "ymin": -3.3,
+      "ymax": 3.3,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "path",
+        "x": "2*cos(2*pi*s)",
+        "y": "2*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.04",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "-0.2",
+        "y": "-0.25",
+        "text": "O"
+       },
+       {
+        "shape": "line",
+        "x1": "px-7*ux",
+        "y1": "py-7*uy",
+        "x2": "px+7*ux",
+        "y2": "py+7*uy",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "py",
+        "x2": "ax",
+        "y2": "ay",
+        "color": 1,
+        "show": "ok"
+       },
+       {
+        "shape": "line",
+        "x1": "px",
+        "y1": "py",
+        "x2": "bx",
+        "y2": "by",
+        "color": 3,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "ax",
+        "y": "ay",
+        "r": "0.07",
+        "color": 4,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "bx",
+        "y": "by",
+        "r": "0.07",
+        "color": 4,
+        "show": "ok"
+       },
+       {
+        "shape": "circle",
+        "x": "px",
+        "y": "py",
+        "r": "0.08",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "ax+0.25",
+        "y": "ay+0.25",
+        "text": "A",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "bx+0.25",
+        "y": "by+0.25",
+        "text": "B",
+        "show": "ok"
+       },
+       {
+        "shape": "text",
+        "x": "px+0.25",
+        "y": "py-0.3",
+        "text": "P"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "PA",
+       "expr": "ok ? abs(t1) : 0",
+       "digits": 3
+      },
+      {
+       "label": "PB",
+       "expr": "ok ? abs(t2) : 0",
+       "digits": 3
+      },
+      {
+       "label": "PA × PB",
+       "expr": "ok ? abs(t1*t2) : 0",
+       "digits": 3
+      },
+      {
+       "label": "power OP² − r²",
+       "expr": "pw",
+       "digits": 3
+      },
+      {
+       "label": "line meets the circle? (1 = yes)",
+       "expr": "ok"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A circle has radius $10$ and $P$ is $8$ from the centre. A chord through $P$ has one piece $PA = 3$. Find $PB$.",
      "answer": "12",

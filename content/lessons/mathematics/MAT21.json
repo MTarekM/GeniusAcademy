@@ -99,6 +99,107 @@
    "body": "Look at $\\alpha = 2 + \\sqrt{3}$ and its conjugate $\\beta = 2 - \\sqrt{3}$. They are the roots of $x^{2} - 4x + 1 = 0$. In the binomial expansion of $\\alpha^{n} + \\beta^{n}$ the odd powers of $\\sqrt{3}$ cancel, so\n\n$$s_{n} = (2 + \\sqrt{3})^{n} + (2 - \\sqrt{3})^{n}$$\n\nis an integer. Even better, because $\\alpha$ and $\\beta$ satisfy $x^{2} = 4x - 1$, the sequence obeys $s_{n+2} = 4s_{n+1} - s_{n}$, with $s_{0} = 2$ and $s_{1} = 4$. So $s_{n} = 2, 4, 14, 52, 194, 724, \\dots$, all even.\n\nNow the floor. Since $0 < 2 - \\sqrt{3} < 1$, we have $0 < \\beta^{n} < 1$, so\n\n$$\\alpha^{n} = s_{n} - \\beta^{n} \\quad \\Rightarrow \\quad \\lfloor \\alpha^{n} \\rfloor = s_{n} - 1.$$\n\nSo $\\lfloor (2 + \\sqrt{3})^{n} \\rfloor$ is odd for every $n \\ge 1$; for example $(2 + \\sqrt{3})^{3} \\approx 51.98$ and $s_{3} - 1 = 51$. Also $\\{\\alpha^{n}\\} = 1 - \\beta^{n} \\to 1$: powers of $2 + \\sqrt{3}$ get extremely close to integers from below.\n\nThe recipe for any $a + \\sqrt{b}$ with conjugate of absolute value less than $1$:\n1. Find the quadratic $x^{2} - 2ax + (a^{2} - b)$ and its recurrence.\n2. The sum of $n$-th powers is an integer.\n3. Decide the sign of the conjugate power (a negative conjugate alternates), and read off the floor.\n\nFor $1 + \\sqrt{2}$ the conjugate $1 - \\sqrt{2} \\approx -0.414$ is negative, so for odd $n$ the floor is $s_{n}$ itself and for even $n$ it is $s_{n} - 1$. Common slip: always subtracting $1$ without checking the sign of the conjugate.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each bar is the fractional part of $(a+\\sqrt b)^n$. Since $(a+\\sqrt b)^n+(a-\\sqrt b)^n$ is always a whole number, when the conjugate $a-\\sqrt b$ is smaller than 1 in size, its powers vanish and $(a+\\sqrt b)^n$ hugs a whole number: the bars crowd towards 0 or 1. Try $a=2,b=3$, then $a=1,b=2$ (a negative conjugate makes them alternate), then $a=4,b=2$, where the conjugate is bigger than 1 and the bars look random.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 1,
+       "max": 4,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "n",
+       "label": "n (for the readouts)",
+       "min": 1,
+       "max": 14,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "choices": [
+      {
+       "id": "c",
+       "label": "b",
+       "options": [
+        "2",
+        "3",
+        "5",
+        "6",
+        "7"
+       ],
+       "value": 1
+      }
+     ],
+     "defs": [
+      [
+       "b",
+       "(c==0 ? 2 : c==1 ? 3 : c==2 ? 5 : c==3 ? 6 : 7)"
+      ],
+      [
+       "cj",
+       "a-sqrt(b)"
+      ],
+      [
+       "big",
+       "(a+sqrt(b))^(n)"
+      ],
+      [
+       "small",
+       "cj^n"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "fractional part of (a + √b)ⁿ for n = 1 … 14",
+       "xmin": 0,
+       "xmax": 15,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "n",
+       "ylabel": "fractional part",
+       "samples": 1500,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(abs(x-round(x))<0.3 && round(x)>=1 && round(x)<=14) ? ((a+sqrt(b))^(round(x))-floor((a+sqrt(b))^(round(x)))) : 0"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "((a+sqrt(b))^(n)-floor((a+sqrt(b))^(n)))",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "conjugate a − √b",
+       "expr": "cj",
+       "digits": 4
+      },
+      {
+       "label": "(a + √b)ⁿ",
+       "expr": "big",
+       "digits": 4
+      },
+      {
+       "label": "(a − √b)ⁿ",
+       "expr": "small",
+       "digits": 6
+      },
+      {
+       "label": "their sum (a whole number)",
+       "expr": "round(big+small)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "The floor of a sixth power",
      "prompt": "Find $\\lfloor (\\sqrt{2} + \\sqrt{3})^{6} \\rfloor$.",

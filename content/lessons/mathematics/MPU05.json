@@ -106,6 +106,144 @@
    "body": "When choices are continuous and uniform, a probability is a ratio of lengths, areas or volumes. Draw the sample space and shade the favourable region.\n\nIllustration: the meeting problem. Two friends arrive at independent uniform times in one hour and each waits $15$ minutes. Measure time in hours: the sample space is the unit square, and they meet when $|x - y| \\le \\frac{1}{4}$. The non-meeting region is two triangles with legs $\\frac{3}{4}$, of total area $\\left(\\frac{3}{4}\\right)^{2} = \\frac{9}{16}$, so they meet with probability $\\frac{7}{16}$.\n\nThe broken stick. Break a unit stick at two independent uniform points. The three pieces form a triangle exactly when every piece is shorter than $\\frac{1}{2}$. In the square of break points $(x, y)$, this region is two small triangles of total area $\\frac{1}{4}$, so the probability is $\\frac{1}{4}$.\n\nPoints on a circle. Choose $n$ independent uniform points on a circle. All lie in some semicircle with probability $\\frac{n}{2^{n-1}}$: for each point, the chance that the others all lie in the semicircle starting at it and going clockwise is $\\frac{1}{2^{n-1}}$, and these $n$ events cannot happen together. For $n = 3$ this is $\\frac{3}{4}$, so three random points form an acute triangle (the centre is inside) with probability $\\frac{1}{4}$.\n\nExpected distance. For two independent uniform points in $[0, 1]$, $E|X - Y| = \\int_{0}^{1}\\int_{0}^{1}|x - y|\\,dx\\,dy = \\frac{1}{3}$.\n\nCommon slip: the word \"random\" needs a precise meaning. A random chord of a circle can be chosen in several natural ways, and they give different answers. Always fix the sample space first.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Two friends each arrive at a random time between 0 and 60 minutes, and each waits $w$ minutes. A pair of arrival times is a point in the square; they meet when the point lies in the band between the two green lines, $|x - y| \\le w$. Press Play to throw random points. The fraction that land in the band approaches the band's share of the area, $1 - (1 - w/60)^2$.",
+     "params": [
+      {
+       "id": "w",
+       "label": "waiting time w",
+       "min": 5,
+       "max": 55,
+       "value": 15,
+       "step": 1,
+       "unit": "min"
+      }
+     ],
+     "defs": [
+      [
+       "P",
+       "1-(1-w/60)^2"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "0"
+       },
+       {
+        "id": "h",
+        "init": "0"
+       },
+       {
+        "id": "x0",
+        "init": "60*rand()"
+       },
+       {
+        "id": "y0",
+        "init": "60*rand()"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "h": "h+(abs(x0-y0)<=w ? 1 : 0)",
+       "x0": "60*rand()",
+       "y0": "60*rand()"
+      }
+     },
+     "time": {
+      "max": 800,
+      "rate": 25,
+      "label": "point"
+     },
+     "plots": [
+      {
+       "title": "arrival times (minutes)",
+       "xmin": 0,
+       "xmax": 60,
+       "ymin": 0,
+       "ymax": 60,
+       "xlabel": "friend 1",
+       "ylabel": "friend 2",
+       "equal": true,
+       "height": 280,
+       "curves": [
+        {
+         "kind": "param",
+         "x": "s*(60-w)",
+         "y": "s*(60-w)+w",
+         "color": 1
+        },
+        {
+         "kind": "param",
+         "x": "w+s*(60-w)",
+         "y": "s*(60-w)",
+         "color": 1
+        },
+        {
+         "kind": "param",
+         "x": "60*s",
+         "y": "60*s",
+         "color": 0,
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "y0",
+         "color": 2
+        }
+       ]
+      },
+      {
+       "title": "fraction of points that meet",
+       "xmin": 0,
+       "xmax": 800,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "points thrown",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "n>0 ? h/n : P",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "P",
+         "color": 2,
+         "dash": true,
+         "label": "band area ÷ square area"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "points",
+       "expr": "n"
+      },
+      {
+       "label": "meetings",
+       "expr": "h"
+      },
+      {
+       "label": "fraction",
+       "expr": "n>0 ? h/n : 0",
+       "digits": 3
+      },
+      {
+       "label": "1 − (1 − w/60)²",
+       "expr": "P",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Two friends arrive independently and uniformly between noon and 1 pm and each waits $15$ minutes. What is the probability they meet? Give a fraction.",
      "answer": "7/16",

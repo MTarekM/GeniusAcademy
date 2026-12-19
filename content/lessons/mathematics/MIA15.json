@@ -29,6 +29,133 @@
    "body": "Take $x^{2} - x - 6 < 0$. Factor the left side: $x^{2} - x - 6 = (x - 3)(x + 2)$. So the parabola $y = x^{2} - x - 6$ crosses the $x$-axis at $x = -2$ and $x = 3$. The leading coefficient is $1$, which is positive, so the parabola opens upward like a cup.\n\nPicture the cup. It dips below the axis between its two roots and rises above the axis outside them. So\n\n$$x^{2} - x - 6 < 0 \\iff -2 < x < 3.$$\n\nCheck with a number: $x = 0$ gives $-6 < 0$, true. And $x = 4$ gives $16 - 4 - 6 = 6$, which is not negative, so $4$ is correctly outside.\n\nThis gives a rule you can remember for an upward parabola with two roots $r < s$: \"less than zero\" means between the roots, $r < x < s$; \"greater than zero\" means outside, $x < r$ or $x > s$. With $\\le$ or $\\ge$ you also include the roots themselves, because there the value is exactly $0$.\n\nIf the leading coefficient is negative, the easiest move is to multiply the whole inequality by $-1$ first, flipping the sign. For example $-x^{2} + 2x + 8 \\ge 0$ becomes $x^{2} - 2x - 8 \\le 0$, and now the cup rule applies. The common slip is forgetting that flip. A quick test with one number, such as $x = 0$, catches it every time.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Solve a quadratic inequality from its picture. Pick the sign with the menu and move the sliders. The red stretch on the x-axis is the solution set: where the curve is below the axis for $< 0$, or above it for $> 0$. With $x^2 - x - 6 < 0$ (the start) it is $-2 < x < 3$.",
+     "params": [
+      {
+       "id": "am",
+       "label": "size of a",
+       "min": 0.25,
+       "max": 3,
+       "value": 1,
+       "step": 0.25
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -6,
+       "max": 6,
+       "value": -1,
+       "step": 0.5
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -8,
+       "max": 8,
+       "value": -6,
+       "step": 0.5
+      }
+     ],
+     "toggles": [
+      {
+       "id": "neg",
+       "label": "make a negative (opens down)",
+       "value": false
+      }
+     ],
+     "choices": [
+      {
+       "id": "gt",
+       "label": "inequality",
+       "options": [
+        "ax² + bx + c < 0",
+        "ax² + bx + c > 0"
+       ],
+       "value": 0
+      }
+     ],
+     "defs": [
+      [
+       "a",
+       "neg ? -am : am"
+      ],
+      [
+       "D",
+       "b^2-4*a*c"
+      ],
+      [
+       "sq",
+       "sqrt(max(D,0))"
+      ],
+      [
+       "x1",
+       "min((-b-sq)/(2*a),(-b+sq)/(2*a))"
+      ],
+      [
+       "x2",
+       "max((-b-sq)/(2*a),(-b+sq)/(2*a))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = ax² + bx + c",
+       "xmin": -8,
+       "xmax": 8,
+       "ymin": -12,
+       "ymax": 12,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "a*x^2+b*x+c",
+         "label": "parabola"
+        },
+        {
+         "kind": "function",
+         "y": "(gt==0 ? (a*x^2+b*x+c<0 ? 1 : 0) : (a*x^2+b*x+c>0 ? 1 : 0))==1 ? 0 : 0/0",
+         "label": "solution set",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "x1",
+         "y": "0",
+         "color": 2,
+         "show": "D>=0 ? 1 : 0"
+        },
+        {
+         "kind": "marker",
+         "x": "x2",
+         "y": "0",
+         "color": 2,
+         "show": "D>=0 ? 1 : 0"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "smaller root (when real)",
+       "expr": "D>=0 ? x1 : 0",
+       "digits": 3
+      },
+      {
+       "label": "larger root (when real)",
+       "expr": "D>=0 ? x2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "discriminant",
+       "expr": "D",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "How many integers $x$ satisfy $x^{2} - x - 6 < 0$?",
      "answer": "4",
@@ -128,6 +255,62 @@
    "heading": "6. Always positive: inequalities with a parameter",
    "body": "A favourite contest question: for which values of $k$ is $x^{2} + kx + 9 > 0$ for every real $x$? Here $x$ is free and $k$ is the unknown we must pin down.\n\nThink of the picture. The parabola opens upward. It stays strictly above the axis for every $x$ exactly when it never touches the axis, that is, when it has no real roots. So we need the discriminant to be negative:\n\n$$k^{2} - 4 \\cdot 1 \\cdot 9 < 0, \\quad\\text{so}\\quad k^{2} < 36, \\quad\\text{so}\\quad -6 < k < 6.$$\n\nTry a value inside: $k = 0$ gives $x^{2} + 9$, clearly always positive. Try the edge $k = 6$: $x^{2} + 6x + 9 = (x + 3)^{2}$, which equals $0$ at $x = -3$, so \"$> 0$ for all $x$\" fails. That is why the edges are excluded.\n\nThe general rule for $ax^{2} + bx + c$: it is positive for every $x$ exactly when $a > 0$ and $b^{2} - 4ac < 0$. It is negative for every $x$ exactly when $a < 0$ and $b^{2} - 4ac < 0$. Both conditions matter. If $a$ itself contains the parameter, also check separately what happens when $a = 0$, because then the expression is not a quadratic at all.\n\nFor \"$\\ge 0$ for all $x$\" the edges are allowed: the condition becomes $a > 0$ and $b^{2} - 4ac \\le 0$. Keep strict and non-strict straight and you will avoid the most common error on these questions.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "For which k is $x^2 + kx + 9 > 0$ for every x? Move k. The parabola stays strictly above the x-axis exactly when it has no real roots, that is when the discriminant $k^2 - 36$ is negative. Find the two values of k where it first touches the axis.",
+     "params": [
+      {
+       "id": "k",
+       "label": "k",
+       "min": -10,
+       "max": 10,
+       "value": 3,
+       "step": 0.5
+      }
+     ],
+     "plots": [
+      {
+       "title": "y = x² + kx + 9",
+       "xmin": -10,
+       "xmax": 10,
+       "ymin": -10,
+       "ymax": 20,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2+k*x+9",
+         "label": "parabola"
+        },
+        {
+         "kind": "marker",
+         "x": "-k/2",
+         "y": "9-k^2/4",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "discriminant k² − 36",
+       "expr": "k^2-36",
+       "digits": 2
+      },
+      {
+       "label": "lowest value of the curve 9 − k²/4",
+       "expr": "9-k^2/4",
+       "digits": 2
+      },
+      {
+       "label": "always positive? (1 yes, 0 no)",
+       "expr": "k^2<36 ? 1 : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "check",
      "q": "How many integers $k$ make $x^{2} + kx + 9 > 0$ true for every real $x$?",

@@ -77,6 +77,125 @@
    "body": "Fix $p$ and $q$. Which values can $r$ take, if $a, b, c$ must be real and non-negative?\n\nLook at $f(t) = t^{3} - pt^{2} + qt$. The numbers $a, b, c$ are exactly the solutions of $f(t) = r$. So the question is: for which heights $r$ does the horizontal line $y = r$ meet the graph of $f$ three times (counting touching as twice) at non-negative $t$?\n\nThe graph of $f$ rises to a local maximum, falls to a local minimum, then rises again. Three intersections need $r$ between the local minimum value and the local maximum value; at either end the line touches the graph, which means a double root: two of $a, b, c$ are equal. Non-negativity adds one more constraint: since $f(0) = 0$ and $f$ is increasing near $0$, the smallest root is at least $0$ exactly when $r \\ge 0$; at $r = 0$ one variable is $0$.\n\nConclusion (the uvw principle). For fixed $p$ and $q$, the possible values of $r$ form a closed interval. Each end of the interval is reached by a triple with two equal variables, or with one variable equal to $0$.\n\nConsequence. If an inequality, written in $p, q, r$, is linear in $r$ (or more generally monotone, convex or concave in $r$) for fixed $p, q$, then its worst case is at an end of the interval. So it suffices to check the triples $(t, t, s)$ and $(t, s, 0)$.\n\nWhen is it linear in $r$? Since $r$ has weight $3$, the term $r^{2}$ has weight $6$. So every symmetric polynomial inequality of degree at most $5$ is linear in $r$, and the principle applies automatically.\n\nIllustration: $p = 3$, $q = 2$. Two equal variables: $a = b = t$, $c = 3 - 2t$, and $q = t^{2} + 2t(3 - 2t) = 2$ gives $3t^{2} - 6t + 2 = 0$, $t = 1 \\pm \\frac{1}{\\sqrt{3}}$. The larger root makes $c < 0$, so it is not allowed. The smaller gives $r = t^{2}(3 - 2t) = \\frac{2\\sqrt{3}}{9} \\approx 0.385$. The other end is $c = 0$: $a + b = 3$, $ab = 2$, so $(a, b) = (1, 2)$ and $r = 0$. Hence $0 \\le r \\le \\frac{2\\sqrt{3}}{9}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Here $p=a+b+c=3$ is fixed. Choose $q$, then slide $r$ up and down. The roots of $t^3-3t^2+qt=r$ are $a,b,c$: they are where the orange line meets the curve. Three meeting points (all at $t\\ge 0$) happen only for $r$ in an interval, and at each end the line just touches the curve (two variables equal) or one variable becomes 0.",
+     "params": [
+      {
+       "id": "q",
+       "label": "q = ab+bc+ca",
+       "min": 0.3,
+       "max": 3,
+       "value": 2.4,
+       "step": 0.05
+      },
+      {
+       "id": "r",
+       "label": "r = abc",
+       "min": -0.4,
+       "max": 1.4,
+       "value": 0.6,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "p",
+       "3"
+      ],
+      [
+       "sq",
+       "sqrt(max(p*p-3*q,0))"
+      ],
+      [
+       "t1",
+       "(p-sq)/3"
+      ],
+      [
+       "t2",
+       "(p+sq)/3"
+      ],
+      [
+       "fmax",
+       "t1^3-p*t1^2+q*t1"
+      ],
+      [
+       "fmin",
+       "t2^3-p*t2^2+q*t2"
+      ],
+      [
+       "rlo",
+       "max(0,fmin)"
+      ],
+      [
+       "D",
+       "-4*p^3*r+p^2*q^2+18*p*q*r-4*q^3-27*r^2"
+      ],
+      [
+       "ok",
+       "D>=-1e-9 && r>=-1e-9"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "f(t) = t³ − 3t² + qt   and the line y = r",
+       "xmin": -0.5,
+       "xmax": 3.5,
+       "ymin": -1,
+       "ymax": 2,
+       "xlabel": "t",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "((x^3-p*x^2+q*x)>2 || (x^3-p*x^2+q*x)<-1 ? 0/0 : (x^3-p*x^2+q*x))",
+         "label": "f(t)"
+        },
+        {
+         "kind": "function",
+         "y": "r",
+         "color": 2,
+         "label": "y = r"
+        },
+        {
+         "kind": "marker",
+         "x": "t1",
+         "y": "fmax",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "t2",
+         "y": "fmin",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "smallest allowed r",
+       "expr": "rlo",
+       "digits": 3
+      },
+      {
+       "label": "largest allowed r",
+       "expr": "fmax",
+       "digits": 3
+      },
+      {
+       "label": "real a, b, c ≥ 0 exist? (1 = yes)",
+       "expr": "ok ? 1 : 0"
+      },
+      {
+       "label": "cubic discriminant",
+       "expr": "D",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "For non-negative $a, b, c$ with fixed $p$ and $q$, the largest possible $r$ occurs",
      "choices": [

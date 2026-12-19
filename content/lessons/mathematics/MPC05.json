@@ -91,6 +91,211 @@
    "body": "Suppose you know two sides $a$, $b$ and the angle $A$ that is not between them (it faces $a$). This is \"side-side-angle\", and it may give two triangles, one, or none.\n\nPicture it. Draw angle $A$ and mark $C$ at distance $b$ along one arm. Now swing a circle of radius $a$ around $C$ and see where it hits the other arm. The distance from $C$ to that arm is the height\n\n$$h = b\\sin A$$\n\nFor acute $A$:\n1. $a < h$: the circle misses the arm: no triangle.\n2. $a = h$: it just touches: one right triangle.\n3. $h < a < b$: it cuts the arm twice on the correct side: two triangles.\n4. $a \\ge b$: one of the crossings is behind $A$, so only one triangle.\n\nIf $A$ is right or obtuse, a triangle exists only when $a > b$, and then there is exactly one.\n\nAlgebraically, the law of sines gives $\\sin B = \\frac{b\\sin A}{a}$, and a value of $\\sin B$ below $1$ comes from two angles, $B$ and $180^{\\circ} - B$. Both are valid exactly when the second one still leaves room for $A$.\n\nIllustration: $A = 30^{\\circ}$, $a = 6$, $b = 10$. Then $h = 10 \\times \\frac{1}{2} = 5 < 6 < 10$, case 3. Indeed $\\sin B = \\frac{10 \\times 0.5}{6} = \\frac{5}{6}$, so $B \\approx 56.4^{\\circ}$ or $B \\approx 123.6^{\\circ}$, and both leave a positive third angle.\n\nCommon slip: taking the calculator's value of $\\arcsin$ and forgetting the obtuse partner, or listing the obtuse partner when the angle sum then exceeds $180^{\\circ}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The ambiguous case: we know angle $A$, side $b = AC$ and side $a = BC$. Point $B$ must lie on the bottom line and on the circle of radius $a$ around $C$. Move $a$. If $a$ is shorter than the height $h = b\\sin A$ the circle misses the line (no triangle); if $h < a < b$ it cuts the line twice (two triangles, $B$ and $B'$); if $a \\ge b$ only one cut is on the correct side of $A$.",
+     "params": [
+      {
+       "id": "A",
+       "label": "angle A",
+       "min": 10,
+       "max": 80,
+       "value": 35,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "b",
+       "label": "side b = AC",
+       "min": 2,
+       "max": 6,
+       "value": 5,
+       "step": 0.1
+      },
+      {
+       "id": "a",
+       "label": "side a = BC",
+       "min": 0.5,
+       "max": 8,
+       "value": 3.5,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "Cx",
+       "b*cos(rad(A))"
+      ],
+      [
+       "Cy",
+       "b*sin(rad(A))"
+      ],
+      [
+       "D",
+       "a^2-Cy^2"
+      ],
+      [
+       "sq",
+       "sqrt(max(D,0))"
+      ],
+      [
+       "x1",
+       "Cx-sq"
+      ],
+      [
+       "x2",
+       "Cx+sq"
+      ],
+      [
+       "n",
+       "D<0 ? 0 : ((x2>1e-9 ? 1 : 0) + (x1>1e-9 && D>1e-9 ? 1 : 0))"
+      ]
+     ],
+     "scene": {
+      "xmin": -1,
+      "xmax": 11,
+      "ymin": -1.2,
+      "ymax": 7,
+      "axes": false,
+      "height": 300,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-0.5",
+        "y1": "0",
+        "x2": "10.5",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "Cx",
+        "y2": "Cy",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "Cx",
+        "y1": "Cy",
+        "x2": "Cx",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "Cx+a*cos(2*pi*s)",
+        "y": "Cy+a*sin(2*pi*s)",
+        "color": 4
+       },
+       {
+        "shape": "line",
+        "x1": "Cx",
+        "y1": "Cy",
+        "x2": "x2",
+        "y2": "0",
+        "color": 1,
+        "show": "n>=1"
+       },
+       {
+        "shape": "line",
+        "x1": "Cx",
+        "y1": "Cy",
+        "x2": "x1",
+        "y2": "0",
+        "color": 3,
+        "show": "n>=2"
+       },
+       {
+        "shape": "circle",
+        "x": "x2",
+        "y": "0",
+        "r": "0.12",
+        "color": 1,
+        "show": "n>=1"
+       },
+       {
+        "shape": "circle",
+        "x": "x1",
+        "y": "0",
+        "r": "0.12",
+        "color": 3,
+        "show": "n>=2"
+       },
+       {
+        "shape": "text",
+        "x": "x2",
+        "y": "-0.55",
+        "text": "B",
+        "show": "n>=1"
+       },
+       {
+        "shape": "text",
+        "x": "x1",
+        "y": "-0.55",
+        "text": "B′",
+        "show": "n>=2"
+       },
+       {
+        "shape": "circle",
+        "x": "0",
+        "y": "0",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "circle",
+        "x": "Cx",
+        "y": "Cy",
+        "r": "0.08",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "-0.35",
+        "y": "-0.35",
+        "text": "A"
+       },
+       {
+        "shape": "text",
+        "x": "Cx",
+        "y": "Cy+0.4",
+        "text": "C"
+       },
+       {
+        "shape": "text",
+        "x": "Cx/2-0.35",
+        "y": "Cy/2+0.2",
+        "text": "b"
+       },
+       {
+        "shape": "text",
+        "x": "Cx+0.35",
+        "y": "Cy/2",
+        "text": "h"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "height h = b·sin A",
+       "expr": "Cy",
+       "digits": 3
+      },
+      {
+       "label": "a",
+       "expr": "a",
+       "digits": 2
+      },
+      {
+       "label": "number of triangles",
+       "expr": "n"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "How many triangles?",
      "prompt": "Given $A = 30^{\\circ}$, $b = 10$ and $a = 4$, $5$ or $6$, how many triangles are there in each case?",

@@ -60,6 +60,111 @@
    "body": "The powers $\\frac{1}{x^{p}}$ are the measuring sticks for every convergence question, so learn their behaviour well.\n\nAt infinity. For $p \\ne 1$, $\\int_{1}^{b}x^{-p}\\,dx = \\frac{b^{1 - p} - 1}{1 - p}$. If $p > 1$ then $b^{1 - p} \\to 0$ and the integral converges to $\\frac{1}{p - 1}$. If $p < 1$ then $b^{1 - p} \\to \\infty$ and it diverges. We saw $p = 1$ diverges too. So\n\n$$\\int_{1}^{\\infty}\\frac{dx}{x^{p}}\\ \\text{converges} \\iff p > 1$$\n\nNear zero. For $p \\ne 1$, $\\int_{\\varepsilon}^{1}x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1 - p}}{1 - p}$. Now $\\varepsilon \\to 0^{+}$, and $\\varepsilon^{1 - p} \\to 0$ exactly when $p < 1$. So\n\n$$\\int_{0}^{1}\\frac{dx}{x^{p}}\\ \\text{converges} \\iff p < 1$$\n\nwith value $\\frac{1}{1 - p}$. For example $\\int_{0}^{1}\\frac{dx}{\\sqrt{x}} = 2$.\n\nThe two tests point in opposite directions, and that is easy to remember with a picture. Near infinity we need the curve to be low, so a big $p$ helps. Near zero we need the spike to be thin, and a big $p$ makes the spike worse. The borderline $p = 1$ fails at both ends: $\\int_{0}^{\\infty}\\frac{dx}{x}$ diverges in two ways at once.\n\nMemory aid: \"at infinity, more than one; at zero, less than one\".\n\nA consequence: $\\int_{0}^{\\infty}\\frac{dx}{x^{p}}$ diverges for every $p$, because no $p$ is both bigger and smaller than $1$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The p-test. Top: the curve $y=\\frac{1}{x^p}$ with the area from $1$ to $B$ shaded. Bottom: that area as $B$ grows (the horizontal axis counts powers of ten, so it reaches $B=1{,}000{,}000$). Try $p=2$: the area levels off at $\\frac{1}{p-1}$ (dashed), so $\\int_1^\\infty x^{-p}dx$ converges. Now try $p=1$ or $p=0.8$: the area keeps creeping upward forever. The dividing line is exactly $p=1$.",
+     "params": [
+      {
+       "id": "p",
+       "label": "power p",
+       "min": 0.5,
+       "max": 2.5,
+       "value": 2,
+       "step": 0.05
+      },
+      {
+       "id": "k",
+       "label": "B = 10ᵏ, k",
+       "min": 0.1,
+       "max": 6,
+       "value": 1,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "B",
+       "10^k"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "y = 1/xᵖ, area from 1 to B",
+       "xmin": 0,
+       "xmax": 12,
+       "ymin": 0,
+       "ymax": 1.5,
+       "xlabel": "x",
+       "curves": [
+        {
+         "kind": "param",
+         "x": "((1)+((min(B,12))-(1))*s)",
+         "y": "(0)+(round(s*100)%2)*(((((1)+((min(B,12))-(1))*s))^(-p))-(0))",
+         "smin": 0,
+         "smax": 1,
+         "samples": 100,
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "x>0.3 ? x^(-p) : 0/0",
+         "color": 0
+        },
+        {
+         "kind": "param",
+         "x": "min(B,12)+0*s",
+         "y": "(0)+((1.5)-(0))*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 1
+        }
+       ]
+      },
+      {
+       "title": "area from 1 to B",
+       "xmin": 0,
+       "xmax": 6,
+       "ymin": 0,
+       "ymax": 12,
+       "xlabel": "log₁₀ B",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(abs(p-1)<1e-9 ? ln(10^x) : ((10^x)^(1-p)-1)/(1-p))",
+         "color": 3
+        },
+        {
+         "kind": "function",
+         "y": "1/(p-1)",
+         "color": 1,
+         "label": "limit 1/(p − 1)",
+         "dash": true,
+         "show": "p>1+1e-9"
+        },
+        {
+         "kind": "marker",
+         "x": "k",
+         "y": "(abs(p-1)<1e-9 ? ln(B) : ((B)^(1-p)-1)/(1-p))",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "B",
+       "expr": "B",
+       "digits": 0
+      },
+      {
+       "label": "area from 1 to B",
+       "expr": "(abs(p-1)<1e-9 ? ln(B) : ((B)^(1-p)-1)/(1-p))",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Evaluate $\\int_{1}^{\\infty}x^{-3/2}\\,dx$.",
      "answer": "2",

@@ -91,6 +91,127 @@
    "body": "Write each balanced string as a path: an opening bracket is a step right, a closing bracket a step up. A string with $n$ pairs becomes a path from $(0, 0)$ to $(n, n)$, and it is balanced exactly when no prefix has more closing brackets than opening ones, that is when the path never goes above the diagonal $y = x$.\n\nThere are $\\binom{2n}{n}$ paths in total. Count the bad ones, which go above the diagonal and so touch the line $y = x + 1$. Take a bad path and, at the first moment it touches $y = x + 1$, reflect the rest of the path in that line (swap every later $R$ with $U$). The reflected path ends at $(n - 1, n + 1)$. This is a one-to-one matching: every path to $(n - 1, n + 1)$ must cross $y = x + 1$, and reflecting back after its first touch recovers a bad path. So the bad paths number $\\binom{2n}{n+1}$, and\n\n$$C_{n} = \\binom{2n}{n} - \\binom{2n}{n+1} = \\frac{1}{n + 1}\\binom{2n}{n}$$\n\nThe last step uses $\\binom{2n}{n+1} = \\binom{2n}{n} \\times \\frac{n}{n + 1}$.\n\nIllustration with $n = 4$: $\\binom{8}{4} - \\binom{8}{5} = 70 - 56 = 14$, and $\\frac{70}{5} = 14$. With $n = 6$: $\\frac{924}{7} = 132$.\n\nHow to remember it: \"all paths minus reflected bad paths\". Common slip: dividing by $n$ instead of $n + 1$ ($\\frac{70}{4}$ is not even a whole number, which is a good warning sign).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to draw a random path of $n$ up-steps and $n$ down-steps. If it ever touches the line $-1$, the dashed copy appears: it flips every step after the first touch, so it ends at $-2$. That flip is a perfect matching between bad paths and all paths ending at $-2$, so the good (never negative) paths number $\\binom{2n}{n}-\\binom{2n}{n+1}$, the Catalan number. Reset and play several times.",
+     "params": [
+      {
+       "id": "n",
+       "label": "pairs n",
+       "min": 2,
+       "max": 10,
+       "value": 6,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "d",
+       "rand()<(n-u)/max(2*n-k,1e-9) ? 1 : -1"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "k",
+        "init": "0"
+       },
+       {
+        "id": "u",
+        "init": "0"
+       },
+       {
+        "id": "hh",
+        "init": "0"
+       },
+       {
+        "id": "tc",
+        "init": "0"
+       },
+       {
+        "id": "rh",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "k": "k+1",
+       "u": "u+(d>0 ? 1 : 0)",
+       "hh": "hh+d",
+       "tc": "max(tc, hh+d<=-1 ? 1 : 0)",
+       "rh": "tc>0.5 ? rh-d : hh+d"
+      },
+      "stop": "k>=2*n"
+     },
+     "time": {
+      "max": 20,
+      "rate": 2.5,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "height of the path",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": -8,
+       "ymax": 8,
+       "xlabel": "steps",
+       "ylabel": "height",
+       "height": 280,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "-1",
+         "dash": true,
+         "color": 1,
+         "label": "line −1"
+        },
+        {
+         "kind": "trace",
+         "x": "k",
+         "y": "rh",
+         "dash": true,
+         "color": 3,
+         "show": "tc",
+         "label": "reflected copy"
+        },
+        {
+         "kind": "trace",
+         "x": "k",
+         "y": "hh",
+         "color": 0,
+         "label": "path"
+        },
+        {
+         "kind": "marker",
+         "x": "k",
+         "y": "hh",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "touched −1? (1 = yes)",
+       "expr": "tc"
+      },
+      {
+       "label": "all paths C(2n, n)",
+       "expr": "choose(2*n,n)"
+      },
+      {
+       "label": "bad paths C(2n, n+1)",
+       "expr": "choose(2*n,n+1)"
+      },
+      {
+       "label": "good paths (Catalan)",
+       "expr": "choose(2*n,n)-choose(2*n,n+1)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Reflection for $n = 3$",
      "prompt": "Use the reflection argument to count paths from $(0, 0)$ to $(3, 3)$ that never go above $y = x$.",

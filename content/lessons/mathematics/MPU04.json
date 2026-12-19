@@ -78,6 +78,115 @@
    "body": "When the objects of size $n$ are built from smaller ones, count them by what happens at one end.\n\nTilings. In how many ways can a $2 \\times n$ strip be tiled by $1 \\times 2$ dominoes? Call it $t_{n}$. Look at the left end. Either one vertical domino covers the first column, leaving a $2 \\times (n - 1)$ strip, or two horizontal dominoes cover the first two columns, leaving a $2 \\times (n - 2)$ strip. So\n\n$$t_{n} = t_{n-1} + t_{n-2}, \\quad t_{1} = 1,\\; t_{2} = 2.$$\n\nThese are Fibonacci numbers: $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $t_{10} = 89$.\n\nBinary strings. How many strings of $n$ zeros and ones have no two adjacent ones? Call it $s_{n}$. A string either starts with $0$ (followed by any good string of length $n - 1$) or starts with $10$ (followed by any good string of length $n - 2$). Again $s_{n} = s_{n-1} + s_{n-2}$ with $s_{1} = 2$, $s_{2} = 3$, giving $s_{10} = 144$. The same count gives the number of subsets of $\\{1, \\dots, n\\}$ with no two consecutive elements.\n\nDerangements. Permutations with no fixed point satisfy $D_{n} = (n - 1)(D_{n-1} + D_{n-2})$, with $D_{1} = 0$, $D_{2} = 1$, so $D_{3} = 2$, $D_{4} = 9$, $D_{5} = 44$.\n\nHow to set up a recurrence:\n1. Name the count $a_{n}$.\n2. Split by the first (or last) piece; each case must leave a smaller object of the same kind.\n3. Check the cases do not overlap and cover everything.\n4. Compute small values by hand and compare.\n\nCommon slip: wrong starting values. The recurrence $s_{n} = s_{n-1} + s_{n-2}$ is the same as for tilings, but the starting values differ, so the answers are shifted Fibonacci numbers. Always verify $n = 1, 2, 3$ directly.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Press Play to build $a_n = p\\,a_{n-1} + q\\,a_{n-2}$ from $a_0 = a_1 = 1$. The graph tracks the ratio $a_n / a_{n-1}$ of neighbouring terms. It settles on the dashed line, the larger root of the characteristic equation $t^2 = pt + q$. With $p = q = 1$ you get Fibonacci and the golden ratio $1.618\\ldots$. Change $p$ and $q$ and press Play again.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "q",
+       "label": "q",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "root",
+       "(p+sqrt(p^2+4*q))/2"
+      ],
+      [
+       "ratio",
+       "w/u"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "n",
+        "init": "1"
+       },
+       {
+        "id": "u",
+        "init": "1"
+       },
+       {
+        "id": "w",
+        "init": "1"
+       }
+      ],
+      "next": {
+       "n": "n+1",
+       "u": "w",
+       "w": "p*w+q*u"
+      }
+     },
+     "time": {
+      "max": 30,
+      "rate": 3,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "ratio of neighbouring terms",
+       "xmin": 1,
+       "xmax": 31,
+       "ymin": 0,
+       "ymax": 4,
+       "xlabel": "n",
+       "ylabel": "aₙ / aₙ₋₁",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "n",
+         "y": "ratio",
+         "color": 0,
+         "label": "ratio"
+        },
+        {
+         "kind": "function",
+         "y": "root",
+         "color": 2,
+         "dash": true,
+         "label": "root of t² = pt + q"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "n",
+       "expr": "n"
+      },
+      {
+       "label": "aₙ",
+       "expr": "w",
+       "digits": 6
+      },
+      {
+       "label": "ratio aₙ / aₙ₋₁",
+       "expr": "ratio",
+       "digits": 5
+      },
+      {
+       "label": "larger root",
+       "expr": "root",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "How many binary strings of length $10$ have no two adjacent ones?",
      "answer": "144",

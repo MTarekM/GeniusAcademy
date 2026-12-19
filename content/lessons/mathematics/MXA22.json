@@ -84,6 +84,163 @@
    "body": "Think of the lists as vectors $\\mathbf{u} = (a_{1}, \\dots, a_{n})$ and $\\mathbf{v} = (b_{1}, \\dots, b_{n})$. The length of $\\mathbf{u}$ is $|\\mathbf{u}| = \\sqrt{a_{1}^{2} + \\dots + a_{n}^{2}}$, by Pythagoras. The dot product is $\\mathbf{u} \\cdot \\mathbf{v} = a_{1}b_{1} + \\dots + a_{n}b_{n}$. Taking square roots, Cauchy-Schwarz says\n\n$$|\\mathbf{u} \\cdot \\mathbf{v}| \\le |\\mathbf{u}|\\,|\\mathbf{v}|$$\n\nIn two and three dimensions there is a formula $\\mathbf{u} \\cdot \\mathbf{v} = |\\mathbf{u}|\\,|\\mathbf{v}| \\cos\\theta$, where $\\theta$ is the angle between the vectors. Since $|\\cos\\theta| \\le 1$, the inequality is immediate. Equality needs $\\cos\\theta = \\pm 1$, which means the vectors lie along the same line: they are proportional. That is the equality case again.\n\nThe shadow picture: $\\frac{\\mathbf{u} \\cdot \\mathbf{v}}{|\\mathbf{v}|}$ is the length of the shadow of $\\mathbf{u}$ on the line of $\\mathbf{v}$. A shadow cast straight down onto a line is never longer than the stick itself.\n\nWhy the picture helps: to make $ax + by$ as large as possible when $(x, y)$ is on the circle $x^{2} + y^{2} = 1$, point $(x, y)$ in the same direction as $(a, b)$. Then the \"shadow\" is the whole length $\\sqrt{a^{2} + b^{2}}$. For $3x + 4y$ the best point is $\\left(\\frac{3}{5}, \\frac{4}{5}\\right)$, giving $\\frac{9}{5} + \\frac{16}{5} = 5$.\n\nA consequence you already know: the triangle inequality $|\\mathbf{u} + \\mathbf{v}| \\le |\\mathbf{u}| + |\\mathbf{v}|$ follows by squaring both sides and using Cauchy-Schwarz on the middle term $2\\,\\mathbf{u} \\cdot \\mathbf{v}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Turn and stretch the arrows $u=(a,b)$ and $v=(c,d)$. The number $ac+bd$ equals $|u|\\,|v|\\cos\\theta$, so its square is at most $(a^2+b^2)(c^2+d^2)$: that is Cauchy-Schwarz. The two readouts are equal only when the arrows lie on one line ($\\cos\\theta=\\pm1$), which is the equality case $a:b=c:d$.",
+     "params": [
+      {
+       "id": "lu",
+       "label": "length of u",
+       "min": 0.5,
+       "max": 4,
+       "value": 3,
+       "step": 0.1
+      },
+      {
+       "id": "au",
+       "label": "direction of u",
+       "min": 0,
+       "max": 360,
+       "value": 30,
+       "step": 1,
+       "unit": "°"
+      },
+      {
+       "id": "lv",
+       "label": "length of v",
+       "min": 0.5,
+       "max": 4,
+       "value": 2.5,
+       "step": 0.1
+      },
+      {
+       "id": "av",
+       "label": "direction of v",
+       "min": 0,
+       "max": 360,
+       "value": 100,
+       "step": 1,
+       "unit": "°"
+      }
+     ],
+     "defs": [
+      [
+       "a",
+       "lu*cos(rad(au))"
+      ],
+      [
+       "b",
+       "lu*sin(rad(au))"
+      ],
+      [
+       "c",
+       "lv*cos(rad(av))"
+      ],
+      [
+       "d",
+       "lv*sin(rad(av))"
+      ],
+      [
+       "vv",
+       "lv^2"
+      ],
+      [
+       "pr",
+       "a*c+b*d"
+      ]
+     ],
+     "scene": {
+      "xmin": -4.6,
+      "xmax": 4.6,
+      "ymin": -4.6,
+      "ymax": 4.6,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-4.4",
+        "y1": "0",
+        "x2": "4.4",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-4.4",
+        "x2": "0",
+        "y2": "4.4",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "a",
+        "dy": "b",
+        "color": 1
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "c",
+        "dy": "d",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "pr/vv*c",
+        "y1": "pr/vv*d",
+        "x2": "a",
+        "y2": "b",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "pr/vv*c",
+        "y2": "pr/vv*d",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "a*1.12",
+        "y": "b*1.12",
+        "text": "u (a, b)",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "c*1.12",
+        "y": "d*1.12",
+        "text": "v (c, d)",
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "(ac + bd)²",
+       "expr": "(a*c+b*d)^2",
+       "digits": 3
+      },
+      {
+       "label": "(a² + b²)(c² + d²)",
+       "expr": "(a^2+b^2)*(c^2+d^2)",
+       "digits": 3
+      },
+      {
+       "label": "cos θ",
+       "expr": "(a*c+b*d)/(lu*lv)",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "The vectors $\\mathbf{u} = (2, -1, 2)$ and $\\mathbf{v} = (4, -2, 4)$. Which is true?",
      "choices": [

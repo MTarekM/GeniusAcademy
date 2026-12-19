@@ -97,6 +97,369 @@
    "body": "Many puzzles have lamps that are on or off and buttons that toggle groups of lamps. Pressing a button twice undoes it, and the order of presses does not matter. So a strategy is just a set of buttons, that is a vector $x \\in \\mathbb{F}_{2}^{n}$, and the effect is $Mx$, where column $j$ of $M$ lists the lamps toggled by button $j$. To turn configuration $b$ into all-off we must solve\n\n$$Mx = b \\quad \\text{over } \\mathbb{F}_{2}.$$\n\nLinear algebra then answers everything: $b$ is reachable exactly when it lies in the column space; the number of reachable configurations is $2^{r}$ where $r$ is the rank; and each solvable $b$ has exactly $2^{n - r}$ solutions.\n\nA row of lamps. Button $j$ toggles lamp $j$ and its neighbours. For $3$ lamps, $M$ has rows $(1, 1, 0)$, $(1, 1, 1)$, $(0, 1, 1)$, and it has full rank $3$: every configuration is solvable in exactly one way. All three lamps on? Press only the middle button. For $5$ lamps the rank is only $4$, so exactly $2^{4} = 16$ of the $32$ configurations can be switched off.\n\nThe $3 \\times 3$ grid (Lights Out). Each button toggles itself and its orthogonal neighbours. A short elimination shows the $9 \\times 9$ matrix has rank $9$, so every pattern has a unique solution. Starting with all lamps on, the solution is to press the four corners and the centre: each corner is toggled by itself only among these, each edge lamp by its two neighbouring corners and the centre, and the centre by itself, so every lamp is toggled an odd number of times.\n\nOn the $4 \\times 4$ and $5 \\times 5$ grids the ranks are $12$ and $23$, so only $2^{12}$ and $2^{23}$ patterns are solvable.\n\nCommon slip: thinking a button pressed twice has some effect. Over $\\mathbb{F}_{2}$, $2 = 0$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Lights Out on a $3\\times3$ grid: each button flips its own lamp and its up, down, left and right neighbours. Tick buttons to press them (a blue dot marks a pressed button). Ticking twice undoes it and the order never matters, so a strategy is just a set of buttons, a vector over $\\mathbb{F}_2$. Starting from all lamps on (pattern 511), find the presses that switch everything off. Other pattern numbers give other starts; every one has exactly one solution.",
+     "params": [
+      {
+       "id": "pat",
+       "label": "starting pattern number (511 = all on)",
+       "min": 0,
+       "max": 511,
+       "value": 511,
+       "step": 1
+      }
+     ],
+     "toggles": [
+      {
+       "id": "b00",
+       "label": "press top left",
+       "value": false
+      },
+      {
+       "id": "b01",
+       "label": "press top centre",
+       "value": false
+      },
+      {
+       "id": "b02",
+       "label": "press top right",
+       "value": false
+      },
+      {
+       "id": "b10",
+       "label": "press middle left",
+       "value": false
+      },
+      {
+       "id": "b11",
+       "label": "press middle centre",
+       "value": false
+      },
+      {
+       "id": "b12",
+       "label": "press middle right",
+       "value": false
+      },
+      {
+       "id": "b20",
+       "label": "press bottom left",
+       "value": false
+      },
+      {
+       "id": "b21",
+       "label": "press bottom centre",
+       "value": false
+      },
+      {
+       "id": "b22",
+       "label": "press bottom right",
+       "value": false
+      }
+     ],
+     "defs": [
+      [
+       "L00",
+       "mod(mod(floor(pat/1),2)+b00+b10+b01,2)"
+      ],
+      [
+       "L01",
+       "mod(mod(floor(pat/2),2)+b01+b11+b02+b00,2)"
+      ],
+      [
+       "L02",
+       "mod(mod(floor(pat/4),2)+b02+b12+b01,2)"
+      ],
+      [
+       "L10",
+       "mod(mod(floor(pat/8),2)+b10+b20+b00+b11,2)"
+      ],
+      [
+       "L11",
+       "mod(mod(floor(pat/16),2)+b11+b21+b01+b12+b10,2)"
+      ],
+      [
+       "L12",
+       "mod(mod(floor(pat/32),2)+b12+b22+b02+b11,2)"
+      ],
+      [
+       "L20",
+       "mod(mod(floor(pat/64),2)+b20+b10+b21,2)"
+      ],
+      [
+       "L21",
+       "mod(mod(floor(pat/128),2)+b21+b11+b22+b20,2)"
+      ],
+      [
+       "L22",
+       "mod(mod(floor(pat/256),2)+b22+b12+b21,2)"
+      ],
+      [
+       "on",
+       "L00+L01+L02+L10+L11+L12+L20+L21+L22"
+      ],
+      [
+       "presses",
+       "b00+b01+b02+b10+b11+b12+b20+b21+b22"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.3,
+      "xmax": 3.5,
+      "ymin": -0.3,
+      "ymax": 3.5,
+      "axes": false,
+      "height": 280,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L00==1"
+       },
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "0.5",
+        "y": "2.7",
+        "r": "0.15",
+        "color": 0,
+        "show": "b00==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L01==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "1.6",
+        "y": "2.7",
+        "r": "0.15",
+        "color": 0,
+        "show": "b01==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L02==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "2.2",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "2.7",
+        "y": "2.7",
+        "r": "0.15",
+        "color": 0,
+        "show": "b02==1"
+       },
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L10==1"
+       },
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "0.5",
+        "y": "1.6",
+        "r": "0.15",
+        "color": 0,
+        "show": "b10==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L11==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "1.6",
+        "y": "1.6",
+        "r": "0.15",
+        "color": 0,
+        "show": "b11==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L12==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "1.1",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "2.7",
+        "y": "1.6",
+        "r": "0.15",
+        "color": 0,
+        "show": "b12==1"
+       },
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L20==1"
+       },
+       {
+        "shape": "rect",
+        "x": "0.0",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "0.5",
+        "y": "0.5",
+        "r": "0.15",
+        "color": 0,
+        "show": "b20==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L21==1"
+       },
+       {
+        "shape": "rect",
+        "x": "1.1",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "1.6",
+        "y": "0.5",
+        "r": "0.15",
+        "color": 0,
+        "show": "b21==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 2,
+        "show": "L22==1"
+       },
+       {
+        "shape": "rect",
+        "x": "2.2",
+        "y": "0.0",
+        "w": "1",
+        "h": "1",
+        "color": 4,
+        "fill": false
+       },
+       {
+        "shape": "circle",
+        "x": "2.7",
+        "y": "0.5",
+        "r": "0.15",
+        "color": 0,
+        "show": "b22==1"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "lamps still on",
+       "expr": "on"
+      },
+      {
+       "label": "buttons pressed",
+       "expr": "presses"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A switching system has $8$ buttons and its matrix has rank $6$ over $\\mathbb{F}_{2}$. How many button sets solve a given solvable configuration?",
      "answer": "4",

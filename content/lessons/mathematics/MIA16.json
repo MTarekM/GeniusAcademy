@@ -104,6 +104,88 @@
    "body": "Functions can be added, subtracted and multiplied like numbers: if $f(x) = x + 3$ and $g(x) = x^{2}$, then $(f + g)(x) = x^{2} + x + 3$ and $(fg)(x) = x^{2}(x + 3)$.\n\nThe more interesting way to combine them is to chain the machines together. Feed $x$ into $g$, then feed the output of $g$ into $f$. The result is called the composition, written $f(g(x))$ or $(f \\circ g)(x)$. Picture two machines stacked on top of each other: the chute of $g$ pours straight into the funnel of $f$.\n\nWork from the inside out. With $f(x) = x + 3$ and $g(x) = x^{2}$:\n\n$f(g(2))$: first $g(2) = 4$, then $f(4) = 7$.\n\n$g(f(2))$: first $f(2) = 5$, then $g(5) = 25$.\n\nThe answers are different. Order matters in composition, just as putting on socks then shoes is different from shoes then socks.\n\nWe can also compose the rules themselves: $f(g(x)) = g(x) + 3 = x^{2} + 3$, while $g(f(x)) = (f(x))^{2} = (x + 3)^{2} = x^{2} + 6x + 9$. Again, different.\n\nA function can also be composed with itself. If $f(x) = 2x + 1$, then $f(f(x)) = 2(2x + 1) + 1 = 4x + 3$. Applying the doubling-and-adding machine twice multiplies by $4$ and adds $3$.\n\nThe common slip is doing the outer function first. In $f(g(x))$, the function written closest to $x$ acts first. Read it from right to left: $g$ first, then $f$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Composition: with $f(x) = x + p$ and $g(x) = x^2$, the blue curve is $f(g(x)) = x^2 + p$ and the yellow curve is $g(f(x)) = (x + p)^2$. Move x and p and follow the numbers through the machines. The two orders give different answers, so composition depends on the order.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p in f(x) = x + p",
+       "min": -4,
+       "max": 4,
+       "value": 3,
+       "step": 0.5
+      },
+      {
+       "id": "x0",
+       "label": "input x",
+       "min": -4,
+       "max": 4,
+       "value": 1,
+       "step": 0.5
+      }
+     ],
+     "plots": [
+      {
+       "title": "f(g(x)) and g(f(x))",
+       "xmin": -6,
+       "xmax": 6,
+       "ymin": -5,
+       "ymax": 20,
+       "xlabel": "x",
+       "ylabel": "output",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^2+p",
+         "label": "f(g(x))"
+        },
+        {
+         "kind": "function",
+         "y": "(x+p)^2",
+         "label": "g(f(x))",
+         "color": 4
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "x0^2+p",
+         "color": 0
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "(x0+p)^2",
+         "color": 4
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "g(x) = x²",
+       "expr": "x0^2",
+       "digits": 2
+      },
+      {
+       "label": "f(g(x))",
+       "expr": "x0^2+p",
+       "digits": 2
+      },
+      {
+       "label": "f(x) = x + p",
+       "expr": "x0+p",
+       "digits": 2
+      },
+      {
+       "label": "g(f(x))",
+       "expr": "(x0+p)^2",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Inside out",
      "prompt": "With $f(x) = 2x - 1$ and $g(x) = x^{2} + 1$, find $f(g(3))$ and $g(f(3))$.",
@@ -128,6 +210,126 @@
    "heading": "6. Inverse functions: running the machine backwards",
    "body": "Suppose $f(x) = 2x + 3$ and someone tells you the output was $11$. What was the input? You undo the steps in reverse order: subtract $3$ (giving $8$), then halve (giving $4$). The machine that does this undoing is called the inverse function, written $f^{-1}$. Here $f^{-1}(x) = \\frac{x - 3}{2}$, and $f^{-1}(11) = 4$.\n\nCareful: the $-1$ is not a power. $f^{-1}(x)$ does not mean $\\frac{1}{f(x)}$. It means the function that undoes $f$.\n\nA reliable recipe for finding an inverse:\n\n1. Write $y = f(x)$.\n2. Solve this equation for $x$ in terms of $y$.\n3. Swap the letters, so the answer reads $f^{-1}(x) = \\dots$\n\nAlways check: $f(f^{-1}(x))$ should give back $x$. For our example, $f\\left(\\frac{x - 3}{2}\\right) = 2 \\cdot \\frac{x - 3}{2} + 3 = x$. It works.\n\nNot every function has an inverse. Take $f(x) = x^{2}$. The output $9$ came from $3$ or from $-3$, and the inverse machine could not know which. A function has an inverse only when different inputs always give different outputs. Contest problems usually fix this by restricting the domain, for example to $x \\ge 0$.\n\nThere is a nice picture too. Since the inverse swaps inputs and outputs, the point $(a, b)$ on the graph of $f$ becomes the point $(b, a)$ on the graph of $f^{-1}$. Swapping coordinates is a reflection in the line $y = x$, so the two graphs are mirror images in that diagonal line.",
    "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A function and its inverse are mirror images in the dashed line $y = x$. Here $f(x) = ax^3 + bx + c$ (always increasing, so it has an inverse). Move the point: the green dot (x, f(x)) on f and the red dot (f(x), x) on the inverse swap their coordinates, so $f^{-1}$ sends the output back to the input.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0,
+       "max": 1,
+       "value": 0.2,
+       "step": 0.05
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.5,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.5
+      },
+      {
+       "id": "x0",
+       "label": "input x",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "fx",
+       "a*x0^3+b*x0+c"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "f, its inverse, and y = x",
+       "xmin": -6,
+       "xmax": 6,
+       "ymin": -6,
+       "ymax": 6,
+       "xlabel": "x",
+       "ylabel": "y",
+       "equal": true,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x",
+         "label": "y = x",
+         "color": 5,
+         "dash": true
+        },
+        {
+         "kind": "function",
+         "y": "a*x^3+b*x+c",
+         "label": "f"
+        },
+        {
+         "kind": "param",
+         "x": "a*s^3+b*s+c",
+         "y": "s",
+         "smin": -8,
+         "smax": 8,
+         "color": 4,
+         "label": "inverse"
+        },
+        {
+         "kind": "param",
+         "x": "x0+(fx-x0)*s",
+         "y": "fx+(x0-fx)*s",
+         "smin": 0,
+         "smax": 1,
+         "color": 3,
+         "dash": true,
+         "label": "mirror"
+        },
+        {
+         "kind": "marker",
+         "x": "x0",
+         "y": "fx",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "fx",
+         "y": "x0",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "x",
+       "expr": "x0",
+       "digits": 2
+      },
+      {
+       "label": "f(x)",
+       "expr": "fx",
+       "digits": 3
+      },
+      {
+       "label": "inverse applied to f(x)",
+       "expr": "x0",
+       "digits": 2
+      }
+     ],
+     "tag": "maths-diagram"
+    },
     {
      "type": "reveal",
      "title": "Finding an inverse",

@@ -134,6 +134,228 @@
    "body": "A monovariant is a quantity that moves in only one direction. The key fact is simple:\n\nA positive integer cannot decrease forever.\n\nSo if every move lowers some positive integer quantity by at least $1$, the process must stop after at most (its starting value) moves.\n\nExample 1 (sorting). A row of cards shows $3, 1, 4, 2, 5$. A move swaps two neighbouring cards that are in the wrong order (bigger on the left). Count the inversions: pairs of cards (not necessarily neighbours) in the wrong order. Here they are $(3,1)$, $(3,2)$, $(4,2)$: three inversions. Each move fixes exactly one inversion and creates none, so the number of inversions drops by exactly $1$. The process stops after exactly $3$ moves, and when it stops the row is sorted.\n\nExample 2 (enemies). In a club each member has at most $3$ enemies (enmity is mutual). Show the club can be split into two rooms so that everyone has at most one enemy in their own room. Start with any split. Let $E$ be the number of enemy pairs in the same room. If someone has $2$ or more enemies in their room, they have at most $1$ in the other room; move them. Then $E$ drops by at least $1$. Since $E \\ge 0$ is an integer, after finitely many moves nobody wants to move, and that split works.\n\nExample 3 (evening out). Piles of stones; a move takes one stone from a pile of size $x$ and adds it to a pile of size $y$ with $x \\ge y + 2$. The sum of squares changes by\n\n$$(x - 1)^{2} + (y + 1)^{2} - x^{2} - y^{2} = 2(y - x) + 2 \\le -2,$$\n\nso it falls by at least $2$ each move. The process stops, and it stops only when all piles differ by at most $1$.\n\nCommon slip: a quantity that decreases but is not an integer can decrease forever ($1, \\frac{1}{2}, \\frac{1}{4}, \\dots$). Make sure your monovariant takes only finitely many values, or drops by a fixed amount each time.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A monovariant at work. A move takes one stone from the tallest pile and puts it on the shortest, as long as they differ by at least 2. Set the starting piles and press Play. The total number of stones never changes (an invariant), while the sum of squares drops by at least 2 at every move (a monovariant), so the process must stop, and it stops only when all piles differ by at most 1.",
+     "params": [
+      {
+       "id": "a0",
+       "label": "pile 1",
+       "min": 0,
+       "max": 20,
+       "value": 18,
+       "step": 1
+      },
+      {
+       "id": "b0",
+       "label": "pile 2",
+       "min": 0,
+       "max": 20,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "c0",
+       "label": "pile 3",
+       "min": 0,
+       "max": 20,
+       "value": 9,
+       "step": 1
+      },
+      {
+       "id": "d0",
+       "label": "pile 4",
+       "min": 0,
+       "max": 20,
+       "value": 0,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "mx",
+       "max(max(u,v),max(w,z))"
+      ],
+      [
+       "mn",
+       "min(min(u,v),min(w,z))"
+      ],
+      [
+       "go",
+       "mx-mn>=2 ? 1 : 0"
+      ],
+      [
+       "im",
+       "u==mx ? 0 : (v==mx ? 1 : (w==mx ? 2 : 3))"
+      ],
+      [
+       "io",
+       "u==mn ? 0 : (v==mn ? 1 : (w==mn ? 2 : 3))"
+      ],
+      [
+       "S",
+       "u+v+w+z"
+      ],
+      [
+       "Q",
+       "u^2+v^2+w^2+z^2"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "u",
+        "init": "a0"
+       },
+       {
+        "id": "v",
+        "init": "b0"
+       },
+       {
+        "id": "w",
+        "init": "c0"
+       },
+       {
+        "id": "z",
+        "init": "d0"
+       },
+       {
+        "id": "n",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "u": "u-go*(im==0 ? 1 : 0)+go*(io==0 ? 1 : 0)",
+       "v": "v-go*(im==1 ? 1 : 0)+go*(io==1 ? 1 : 0)",
+       "w": "w-go*(im==2 ? 1 : 0)+go*(io==2 ? 1 : 0)",
+       "z": "z-go*(im==3 ? 1 : 0)+go*(io==3 ? 1 : 0)",
+       "n": "n+go"
+      }
+     },
+     "time": {
+      "max": 40,
+      "rate": 3,
+      "label": "move"
+     },
+     "scene": {
+      "xmin": 0,
+      "xmax": 8.2,
+      "ymin": -0.5,
+      "ymax": 22,
+      "axes": false,
+      "equal": false,
+      "height": 220,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0.5",
+        "y": "0",
+        "w": "1.2",
+        "h": "u",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "1.1",
+        "y": "u+0.8",
+        "text": "{u}"
+       },
+       {
+        "shape": "rect",
+        "x": "2.5",
+        "y": "0",
+        "w": "1.2",
+        "h": "v",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "3.1",
+        "y": "v+0.8",
+        "text": "{v}"
+       },
+       {
+        "shape": "rect",
+        "x": "4.5",
+        "y": "0",
+        "w": "1.2",
+        "h": "w",
+        "color": 2
+       },
+       {
+        "shape": "text",
+        "x": "5.1",
+        "y": "w+0.8",
+        "text": "{w}"
+       },
+       {
+        "shape": "rect",
+        "x": "6.5",
+        "y": "0",
+        "w": "1.2",
+        "h": "z",
+        "color": 3
+       },
+       {
+        "shape": "text",
+        "x": "7.1",
+        "y": "z+0.8",
+        "text": "{z}"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "sum of squares (falls) and total (stays)",
+       "xmin": 0,
+       "xmax": 40,
+       "ymin": 0,
+       "ymax": 1650,
+       "xlabel": "step",
+       "ylabel": "value",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "Q",
+         "label": "sum of squares"
+        },
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "S",
+         "color": 1,
+         "label": "total stones"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "moves made",
+       "expr": "n",
+       "digits": 0
+      },
+      {
+       "label": "total stones",
+       "expr": "S",
+       "digits": 0
+      },
+      {
+       "label": "sum of squares",
+       "expr": "Q",
+       "digits": 0
+      },
+      {
+       "label": "still moving? (1 = yes)",
+       "expr": "go",
+       "digits": 0
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "A row of cards reads $3, 1, 4, 2, 5$. A move swaps two neighbouring cards that are in the wrong order. How many moves are made before the row is sorted, whatever moves are chosen?",
      "answer": "3",

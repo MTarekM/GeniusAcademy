@@ -104,6 +104,147 @@
    "body": "Most systems of two equations have exactly one solution pair. Two kinds do not, and you should recognise them.\n\nNo solution. Look at $x + y = 5$ and $x + y = 7$. The same quantity $x + y$ cannot be $5$ and $7$ at once. If you subtract the equations you get $0 = 2$, which is false. When the working ends in a false statement like this, the system has no solution. We call it inconsistent.\n\nInfinitely many solutions. Look at $x + y = 5$ and $2x + 2y = 10$. The second equation is just the first one doubled, so it adds no new information. Any pair that fits the first, like $(1, 4)$ or $(2.5, 2.5)$, fits the second too. If you double the first and subtract, you get $0 = 0$, which is always true. When the working ends in a true statement with no letters left, there are infinitely many solutions.\n\nA quick test: compare the numbers in front of $x$ and $y$ in the two equations. If one equation's left side is a multiple of the other's, the system is special. Then compare the right sides. For $2x + 3y = 5$ and $4x + 6y = c$, the left side of the second is double the first. If $c = 10$ the equations say the same thing (infinitely many solutions). If $c$ is anything else, they contradict each other (no solution).\n\nA common slip is to write \"$x = 0$\" when you reach $0 = 0$. That is wrong: no letter is left, so the statement says nothing about $x$. It means every pair on the line works.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each equation $ax + by = c$ is a straight line, and a solution of the system is a point on both lines. Move the sliders. Usually the lines cross at exactly one point. Make the lines parallel (D becomes 0) and they never meet: no solution. Make one equation a multiple of the other and the lines sit on top of each other: endlessly many solutions.",
+     "params": [
+      {
+       "id": "a1",
+       "label": "a₁",
+       "min": -5,
+       "max": 5,
+       "value": 2,
+       "step": 1
+      },
+      {
+       "id": "b1",
+       "label": "b₁",
+       "min": -5,
+       "max": 5,
+       "value": 1,
+       "step": 1
+      },
+      {
+       "id": "c1",
+       "label": "c₁",
+       "min": -10,
+       "max": 10,
+       "value": 7,
+       "step": 1
+      },
+      {
+       "id": "a2",
+       "label": "a₂",
+       "min": -5,
+       "max": 5,
+       "value": 1,
+       "step": 1
+      },
+      {
+       "id": "b2",
+       "label": "b₂",
+       "min": -5,
+       "max": 5,
+       "value": -1,
+       "step": 1
+      },
+      {
+       "id": "c2",
+       "label": "c₂",
+       "min": -10,
+       "max": 10,
+       "value": 2,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "n1",
+       "max(a1^2+b1^2,1e-9)"
+      ],
+      [
+       "n2",
+       "max(a2^2+b2^2,1e-9)"
+      ],
+      [
+       "D",
+       "a1*b2-a2*b1"
+      ],
+      [
+       "xs",
+       "abs(D)>0.5 ? (c1*b2-c2*b1)/D : 0"
+      ],
+      [
+       "ys",
+       "abs(D)>0.5 ? (a1*c2-a2*c1)/D : 0"
+      ],
+      [
+       "same",
+       "(abs(D)<0.5 && abs(a1*c2-a2*c1)<0.5 && abs(b1*c2-b2*c1)<0.5) ? 1 : 0"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "a₁x + b₁y = c₁ and a₂x + b₂y = c₂",
+       "xmin": -10,
+       "xmax": 10,
+       "ymin": -10,
+       "ymax": 10,
+       "xlabel": "x",
+       "ylabel": "y",
+       "equal": true,
+       "curves": [
+        {
+         "kind": "param",
+         "x": "a1*c1/n1-b1*s/sqrt(n1)",
+         "y": "b1*c1/n1+a1*s/sqrt(n1)",
+         "smin": -40,
+         "smax": 40,
+         "label": "first line"
+        },
+        {
+         "kind": "param",
+         "x": "a2*c2/n2-b2*s/sqrt(n2)",
+         "y": "b2*c2/n2+a2*s/sqrt(n2)",
+         "smin": -40,
+         "smax": 40,
+         "label": "second line",
+         "color": 4,
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "xs",
+         "y": "ys",
+         "color": 2,
+         "show": "abs(D)>0.5 ? 1 : 0"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "D = a₁b₂ − a₂b₁ (0 means parallel or the same line)",
+       "expr": "D"
+      },
+      {
+       "label": "x (when D is not 0)",
+       "expr": "xs",
+       "digits": 3
+      },
+      {
+       "label": "y (when D is not 0)",
+       "expr": "ys",
+       "digits": 3
+      },
+      {
+       "label": "same line, endlessly many solutions (1 = yes)",
+       "expr": "same"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "How many solutions does the system $3x - 6y = 9$ and $x - 2y = 4$ have?",
      "choices": [

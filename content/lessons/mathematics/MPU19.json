@@ -147,6 +147,195 @@
    "body": "Every Putnam problem turns on one or two key ideas. Here is the idea behind each mock problem, with the unit that teaches it. If you got stuck, read only the hint for that problem and try again before reading the full solution.\n\nA1: factor a difference of squares after completing the square (MPU06). A2: $-1$ is a quadratic non-residue modulo primes $p \\equiv 3 \\pmod{4}$, so $p \\mid a^{2} + b^{2}$ forces $p \\mid a$ and $p \\mid b$ (MPU07). A3: an integral $\\int_{0}^{1}x^{n}g(x)\\,dx$ concentrates at $x = 1$ and is about $\\frac{g(1)}{n}$; prove it by parts (MPU16). A4: subtract the obvious solution and iterate towards $0$, using continuity there (MPU14). A5: Cauchy-Schwarz with a weight chosen so that $\\int f' = 1$ appears (MPU16). A6: replace $\\frac{1}{2k+1}$ by $\\int_{0}^{1}x^{2k}\\,dx$ and sum the binomial series inside the integral (MPU13, MPU16).\n\nB1: count preimages layer by layer using the shape of a cubic (MPU15). B2: write $M = (x - 1)I + J$ where $J$ is the all-ones matrix, whose eigenvalues are known (MPU10). B3: geometric probability as an area (MPU05). B4: split into independent chains, then use the Fibonacci count for no-two-adjacent subsets (MPU04). B5: cube the recurrence so that it nearly becomes $a_{k+1}^{3} = a_{k}^{3} + 3$ (MPU12). B6: Pell equation and descent: a smaller solution can be built from any solution (MPU07).\n\nPatterns worth remembering from this paper: in a \"find all\" problem, a transformation that produces a smaller solution (B6) or an iteration towards a fixed point (A4) is often the way to prove there are no others. In analysis, look for a quantity that changes by a nearly constant amount at each step (B5) or a weight that makes an inequality sharp (A5).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Hint picture for B3. Each choice of $X$ and $Y$ is a point in the unit square (left). Move the sliders and watch the triangle with sides $X$, $Y$, $1$ on the right. It exists only above the line $X + Y = 1$, and since $1$ is the longest side, the angle opposite it is obtuse exactly when $X^2 + Y^2 < 1$, inside the quarter circle. So the probability is the area of the sliver between the line and the arc; finish the computation yourself.",
+     "params": [
+      {
+       "id": "X",
+       "label": "X",
+       "min": 0.01,
+       "max": 1,
+       "value": 0.6,
+       "step": 0.01
+      },
+      {
+       "id": "Y",
+       "label": "Y",
+       "min": 0.01,
+       "max": 1,
+       "value": 0.65,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "tri",
+       "X+Y>1 ? 1 : 0"
+      ],
+      [
+       "cx",
+       "(X^2-Y^2+1)/2"
+      ],
+      [
+       "cy",
+       "sqrt(max(X^2-cx^2,0))"
+      ],
+      [
+       "angC",
+       "deg(acos(clamp((X^2+Y^2-1)/(2*X*Y),-1,1)))"
+      ],
+      [
+       "obt",
+       "tri==1 && X^2+Y^2<1 ? 1 : 0"
+      ]
+     ],
+     "scene": {
+      "xmin": -0.15,
+      "xmax": 2.65,
+      "ymin": -0.2,
+      "ymax": 1.15,
+      "axes": false,
+      "height": 260,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "1",
+        "h": "1",
+        "color": 5,
+        "fill": false
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "0",
+        "x2": "0",
+        "y2": "1",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "cos(pi/2*s)",
+        "y": "sin(pi/2*s)",
+        "color": 2
+       },
+       {
+        "shape": "circle",
+        "x": "X",
+        "y": "Y",
+        "r": "0.03",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "0.5",
+        "y": "-0.1",
+        "text": "X"
+       },
+       {
+        "shape": "text",
+        "x": "-0.08",
+        "y": "0.5",
+        "text": "Y"
+       },
+       {
+        "shape": "line",
+        "x1": "1.5",
+        "y1": "0",
+        "x2": "1.5+1",
+        "y2": "0",
+        "color": 0,
+        "show": "tri"
+       },
+       {
+        "shape": "line",
+        "x1": "1.5",
+        "y1": "0",
+        "x2": "1.5+cx",
+        "y2": "cy",
+        "color": 0,
+        "show": "tri"
+       },
+       {
+        "shape": "line",
+        "x1": "1.5+1",
+        "y1": "0",
+        "x2": "1.5+cx",
+        "y2": "cy",
+        "color": 0,
+        "show": "tri"
+       },
+       {
+        "shape": "circle",
+        "x": "1.5+cx",
+        "y": "cy",
+        "r": "0.03",
+        "color": 2,
+        "show": "tri"
+       },
+       {
+        "shape": "text",
+        "x": "1.5+0.5",
+        "y": "-0.1",
+        "text": "1",
+        "show": "tri"
+       },
+       {
+        "shape": "text",
+        "x": "1.5+cx/2-0.06",
+        "y": "cy/2+0.06",
+        "text": "X",
+        "show": "tri"
+       },
+       {
+        "shape": "text",
+        "x": "1.5+(1+cx)/2+0.06",
+        "y": "cy/2+0.06",
+        "text": "Y",
+        "show": "tri"
+       },
+       {
+        "shape": "text",
+        "x": "1.5+0.5",
+        "y": "0.6",
+        "text": "no triangle: X + Y ≤ 1",
+        "show": "1-tri"
+       },
+       {
+        "shape": "text",
+        "x": "1.5+cx",
+        "y": "cy+0.1",
+        "text": "{angC:1}°",
+        "show": "tri"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "triangle exists? (1 = yes)",
+       "expr": "tri"
+      },
+      {
+       "label": "X² + Y²",
+       "expr": "X^2+Y^2",
+       "digits": 3
+      },
+      {
+       "label": "angle opposite the side 1",
+       "expr": "tri==1 ? angC : 0",
+       "unit": "°",
+       "digits": 1
+      },
+      {
+       "label": "obtuse? (1 = yes)",
+       "expr": "obt"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Hint ladder for B5",
      "prompt": "Find $\\lfloor a_{2026} \\rfloor$ when $a_{1} = 1$ and $a_{k+1} = a_{k} + a_{k}^{-2}$.",

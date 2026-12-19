@@ -28,6 +28,149 @@
    "body": "For positive numbers $x_{1}, \\dots, x_{n}$ and a real $p \\ne 0$, the power mean of order $p$ is\n\n$$M_{p} = \\left(\\frac{x_{1}^{p} + x_{2}^{p} + \\dots + x_{n}^{p}}{n}\\right)^{1/p}.$$\n\nSpecial cases: $M_{1}$ is the arithmetic mean (AM), $M_{2}$ the quadratic mean (QM, or root mean square), $M_{-1}$ the harmonic mean (HM). We define $M_{0}$ to be the geometric mean $\\sqrt[n]{x_{1}x_{2}\\cdots x_{n}}$, because $M_{p}$ tends to it as $p \\to 0$. As $p \\to \\infty$, $M_{p}$ tends to the largest number, and as $p \\to -\\infty$ to the smallest.\n\nThe power mean inequality: if $p < q$ then $M_{p} \\le M_{q}$, with equality only when all the numbers are equal. So the means form a ladder:\n\n$$\\min \\le \\text{HM} \\le \\text{GM} \\le \\text{AM} \\le \\text{QM} \\le M_{3} \\le \\dots \\le \\max.$$\n\nIllustration with the numbers $2$ and $8$: $\\text{HM} = \\frac{2}{\\frac{1}{2} + \\frac{1}{8}} = \\frac{16}{5} = 3.2$, $\\text{GM} = \\sqrt{16} = 4$, $\\text{AM} = 5$, $\\text{QM} = \\sqrt{\\frac{4 + 64}{2}} = \\sqrt{34} \\approx 5.83$. They increase, as promised, and all lie between $2$ and $8$.\n\nWhy does it hold? For $0 < p < q$, the function $t \\mapsto t^{q/p}$ is convex (the exponent is greater than $1$). Jensen applied to the numbers $x_{i}^{p}$ gives $\\frac{\\sum (x_{i}^{p})^{q/p}}{n} \\ge \\left(\\frac{\\sum x_{i}^{p}}{n}\\right)^{q/p}$, and taking $q$-th roots gives $M_{q} \\ge M_{p}$. The cases with negative exponents follow by applying this to the reciprocals $\\frac{1}{x_{i}}$, and the geometric mean sits in the middle by AM-GM.\n\nHow to remember: \"the higher the power, the more the mean listens to the biggest number\". Common slip: forgetting the outer root $\\frac{1}{p}$ and comparing $\\frac{\\sum x_{i}^{2}}{n}$ with $\\frac{\\sum x_{i}}{n}$ directly; those are not comparable in general (try numbers less than $1$).",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Pick two positive numbers $a$ and $b$ with the sliders. The curve shows the power mean $M_p=\\left(\\frac{a^p+b^p}{2}\\right)^{1/p}$ as the exponent $p$ changes. Notice it only ever climbs: harmonic ($p=-1$) ≤ geometric ($p=0$) ≤ arithmetic ($p=1$) ≤ quadratic ($p=2$). Make $a=b$ and the whole curve goes flat.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0.5,
+       "max": 10,
+       "value": 1,
+       "step": 0.1
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0.5,
+       "max": 10,
+       "value": 6,
+       "step": 0.1
+      },
+      {
+       "id": "p",
+       "label": "exponent p",
+       "min": -5,
+       "max": 5,
+       "value": 1,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "Mp",
+       "abs(p)<1e-6 ? sqrt(a*b) : ((a^p+b^p)/2)^(1/p)"
+      ],
+      [
+       "HM",
+       "2*a*b/(a+b)"
+      ],
+      [
+       "GM",
+       "sqrt(a*b)"
+      ],
+      [
+       "AM",
+       "(a+b)/2"
+      ],
+      [
+       "QM",
+       "sqrt((a*a+b*b)/2)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "power mean M_p(a, b) as p changes",
+       "xmin": -5,
+       "xmax": 5,
+       "ymin": 0,
+       "ymax": 10,
+       "xlabel": "p",
+       "ylabel": "M_p",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "abs(x)<1e-6 ? sqrt(a*b) : ((a^x+b^x)/2)^(1/x)",
+         "label": "M_p"
+        },
+        {
+         "kind": "function",
+         "y": "min(a,b)",
+         "dash": true,
+         "color": 4,
+         "label": "min"
+        },
+        {
+         "kind": "function",
+         "y": "max(a,b)",
+         "dash": true,
+         "color": 5,
+         "label": "max"
+        },
+        {
+         "kind": "marker",
+         "x": "p",
+         "y": "Mp",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "-1",
+         "y": "HM",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "0",
+         "y": "GM",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "1",
+         "y": "AM",
+         "color": 1
+        },
+        {
+         "kind": "marker",
+         "x": "2",
+         "y": "QM",
+         "color": 1
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "M_p at your p",
+       "expr": "Mp",
+       "digits": 3
+      },
+      {
+       "label": "harmonic M_−1",
+       "expr": "HM",
+       "digits": 3
+      },
+      {
+       "label": "geometric M_0",
+       "expr": "GM",
+       "digits": 3
+      },
+      {
+       "label": "arithmetic M_1",
+       "expr": "AM",
+       "digits": 3
+      },
+      {
+       "label": "quadratic M_2",
+       "expr": "QM",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the harmonic mean of $1$, $1$ and $4$ as a fraction.",
      "answer": "4/3",

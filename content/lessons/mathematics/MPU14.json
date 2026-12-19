@@ -54,6 +54,132 @@
    "body": "The intermediate value theorem (IVT): if $f$ is continuous on $[a, b]$ and $y$ is any number between $f(a)$ and $f(b)$, then there is a $c$ in $[a, b]$ with $f(c) = y$.\n\nThe most used special case: if $f(a)$ and $f(b)$ have opposite signs, then $f$ has a zero between $a$ and $b$.\n\nWhy it is true: say $f(a) < 0 < f(b)$. Let $c$ be the supremum of the set of points $x$ in $[a, b]$ with $f(x) < 0$. If $f(c) < 0$, continuity keeps $f$ negative a little to the right of $c$, contradicting that $c$ is an upper bound. If $f(c) > 0$, continuity keeps $f$ positive on a small interval to the left of $c$, so a smaller upper bound exists, contradicting that $c$ is the least one. Hence $f(c) = 0$. Notice that completeness of the reals is essential: over the rationals, $x^{2} - 2$ goes from $-1$ to $2$ on $[1, 2]$ and never hits $0$.\n\nIllustration: $f(x) = x^{3} - x - 1$ has $f(1) = -1$ and $f(2) = 5$, so a root lies in $(1, 2)$.\n\nBisection turns the theorem into an algorithm. Test the midpoint, keep the half where the sign changes, and repeat. For $x^{3} - x - 1$: $f(1.5) = 0.875 > 0$, so the root is in $(1, 1.5)$; $f(1.25) \\approx -0.297 < 0$, so it is in $(1.25, 1.5)$; $f(1.375) \\approx 0.225 > 0$ gives $(1.25, 1.375)$; $f(1.3125) \\approx -0.052$ gives $(1.3125, 1.375)$. The true root is $1.3247\\ldots$. Each step halves the interval, so $n$ steps shrink $[1, 2]$ to length $2^{-n}$.\n\nA classical consequence: every polynomial of odd degree has a real root, because for large $|x|$ the leading term wins and the polynomial takes opposite signs at $x = -M$ and $x = M$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "$f(x) = x^3 - x - c$ is continuous, negative at $x = -2$ and positive at $x = 2$, so the intermediate value theorem promises a root in between. Press Play to hunt it down by bisection: test the midpoint and keep the half where the sign still changes. The orange markers squeeze together, the interval halves every step, and a root is trapped inside. Change $c$ and watch which root it catches when there are three.",
+     "params": [
+      {
+       "id": "c",
+       "label": "c",
+       "min": -3,
+       "max": 3,
+       "value": 0.2,
+       "step": 0.05
+      }
+     ],
+     "defs": [
+      [
+       "m",
+       "(lo+hi)/2"
+      ],
+      [
+       "fl",
+       "((lo)^3-(lo)-c)"
+      ],
+      [
+       "fm",
+       "((m)^3-(m)-c)"
+      ],
+      [
+       "fh",
+       "((hi)^3-(hi)-c)"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "k",
+        "init": "0"
+       },
+       {
+        "id": "lo",
+        "init": "-2"
+       },
+       {
+        "id": "hi",
+        "init": "2"
+       }
+      ],
+      "next": {
+       "k": "k+1",
+       "lo": "fl*fm<=0 ? lo : m",
+       "hi": "fl*fm<=0 ? m : hi"
+      }
+     },
+     "time": {
+      "max": 25,
+      "rate": 1.5,
+      "label": "step"
+     },
+     "plots": [
+      {
+       "title": "f(x) = x³ − x − c",
+       "xmin": -2.2,
+       "xmax": 2.2,
+       "ymin": -6,
+       "ymax": 6,
+       "xlabel": "x",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x^3-x-c",
+         "color": 0
+        },
+        {
+         "kind": "param",
+         "x": "lo",
+         "y": "-6+12*s",
+         "color": 2,
+         "dash": true
+        },
+        {
+         "kind": "param",
+         "x": "hi",
+         "y": "-6+12*s",
+         "color": 2,
+         "dash": true
+        },
+        {
+         "kind": "marker",
+         "x": "lo",
+         "y": "clamp(fl,-6,6)",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "hi",
+         "y": "clamp(fh,-6,6)",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "step",
+       "expr": "k"
+      },
+      {
+       "label": "interval width",
+       "expr": "hi-lo",
+       "digits": 6
+      },
+      {
+       "label": "midpoint",
+       "expr": "m",
+       "digits": 6
+      },
+      {
+       "label": "f(midpoint)",
+       "expr": "fm",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "reveal",
      "title": "Locating a root of cos x = x",
      "prompt": "Show that $\\cos x = x$ has a solution in $\\left[0, \\frac{\\pi}{2}\\right]$.",

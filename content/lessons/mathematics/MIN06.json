@@ -54,6 +54,87 @@
    "body": "How many times does $2$ divide $20!$? Count the factors of $2$ contributed by each number from $1$ to $20$.\n\nEvery even number gives at least one: there are $\\lfloor 20/2 \\rfloor = 10$ of them. Multiples of $4$ give a second $2$: there are $\\lfloor 20/4 \\rfloor = 5$. Multiples of $8$ give a third: $\\lfloor 20/8 \\rfloor = 2$. Multiples of $16$ give a fourth: $\\lfloor 20/16 \\rfloor = 1$. Total $10 + 5 + 2 + 1 = 18$.\n\nThis counts each number exactly as many times as $2$ divides it: $16 = 2^{4}$ is counted in all four rounds. This is Legendre's formula:\n\n$$\\text{exponent of } p \\text{ in } n! = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\n\nStop when $p^{k} > n$, since every later term is $0$.\n\nIllustrations: in $100!$, the exponent of $2$ is $50 + 25 + 12 + 6 + 3 + 1 = 97$; the exponent of $5$ is $20 + 4 = 24$; the exponent of $7$ is $14 + 2 = 16$.\n\nQuick shortcut: each term is the previous term divided by $p$ and rounded down. For $p = 2$, $n = 100$: $50, 25, 12, 6, 3, 1$.\n\nComposite numbers: to find how many times $12 = 2^{2} \\times 3$ divides $30!$, find the exponents of $2$ ($15 + 7 + 3 + 1 = 26$) and $3$ ($10 + 3 + 1 = 14$). Each $12$ needs two $2$s and one $3$: $\\lfloor 26/2 \\rfloor = 13$ copies of $2^{2}$ and $14$ copies of $3$, so $12^{13}$ is the highest power dividing $30!$.\n\nCommon slip: stopping after the first term ($\\lfloor 100/5 \\rfloor = 20$) and missing the extra $5$s in $25, 50, 75, 100$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "How many times does the prime $p$ divide $n!$? Pick a prime and slide $n$. The staircase jumps by 1 at every multiple of $p$, and by an extra 1 at every multiple of $p^2$, $p^3$, … The readouts show the three counts $\\lfloor n/p \\rfloor$, $\\lfloor n/p^2 \\rfloor$, $\\lfloor n/p^3 \\rfloor$ that add up to the answer. Choose $p = 5$: the height is the number of zeros at the end of $n!$.",
+     "params": [
+      {
+       "id": "n",
+       "label": "n",
+       "min": 1,
+       "max": 100,
+       "value": 30,
+       "step": 1
+      }
+     ],
+     "choices": [
+      {
+       "id": "k",
+       "label": "prime p",
+       "options": [
+        "2",
+        "3",
+        "5",
+        "7"
+       ],
+       "value": 2
+      }
+     ],
+     "defs": [
+      [
+       "p",
+       "k==0 ? 2 : (k==1 ? 3 : (k==2 ? 5 : 7))"
+      ],
+      [
+       "E",
+       "floor(n/p^1)+floor(n/p^2)+floor(n/p^3)+floor(n/p^4)+floor(n/p^5)+floor(n/p^6)+floor(n/p^7)+floor(n/p^8)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "power of p inside n!",
+       "xmin": 0,
+       "xmax": 100,
+       "ymin": 0,
+       "ymax": 100,
+       "xlabel": "n",
+       "ylabel": "exponent of p",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "floor(x/p^1)+floor(x/p^2)+floor(x/p^3)+floor(x/p^4)+floor(x/p^5)+floor(x/p^6)+floor(x/p^7)+floor(x/p^8)",
+         "label": "exponent of p in x!"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "E",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "⌊n/p⌋",
+       "expr": "floor(n/p)"
+      },
+      {
+       "label": "⌊n/p²⌋",
+       "expr": "floor(n/p^2)"
+      },
+      {
+       "label": "⌊n/p³⌋",
+       "expr": "floor(n/p^3)"
+      },
+      {
+       "label": "exponent of p in n!",
+       "expr": "E"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "What is the exponent of $3$ in $50!$?",
      "answer": "22",

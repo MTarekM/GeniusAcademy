@@ -108,6 +108,147 @@
    "body": "Not every recursive sequence is monotone. Take $a_{1} = 1$ and $a_{n+1} = 1 + \\frac{1}{a_{n}}$. The terms are $1, 2, 1.5, 1.667, 1.6, 1.625, \\dots$: they jump above and below the limit. These are ratios of consecutive Fibonacci numbers.\n\nContraction argument. The fixed point is $\\varphi = \\frac{1 + \\sqrt{5}}{2}$, the root of $L = 1 + \\frac{1}{L}$. Compare each term with it:\n\n$$a_{n+1} - \\varphi = \\frac{1}{a_{n}} - \\frac{1}{\\varphi} = \\frac{\\varphi - a_{n}}{a_{n}\\varphi}.$$\n\nEvery term is at least $1$, so $|a_{n+1} - \\varphi| \\le \\frac{|a_{n} - \\varphi|}{\\varphi}$. Since $\\varphi > 1$, the distance shrinks by a fixed factor at each step, so it tends to $0$ like $\\varphi^{-n}$. The sequence converges to $\\varphi$.\n\nThe general principle: if $f$ maps an interval $I$ into itself and $|f'(x)| \\le c < 1$ on $I$, then $a_{n+1} = f(a_{n})$ converges to the unique fixed point in $I$, from any start in $I$. By the mean value theorem, $|f(x) - f(y)| \\le c|x - y|$. For $f(x) = \\cos x$ on $[0, 1]$, $|f'(x)| = |\\sin x| \\le \\sin 1 < 1$, so repeatedly pressing cos on a calculator converges to the solution of $\\cos x = x$, about $0.739$.\n\nOdd and even terms. Another route for alternating sequences: show that $a_{1}, a_{3}, a_{5}, \\dots$ and $a_{2}, a_{4}, \\dots$ are each monotone and bounded, so each converges, and then show their limits agree.\n\nA warning example: $a_{n+1} = 4a_{n}(1 - a_{n})$ starting in $(0, 1)$ has fixed point $\\frac{3}{4}$ but $|f'(\\frac{3}{4})| = 2 > 1$, and the sequence behaves chaotically. A fixed point with $|f'| > 1$ repels.\n\nCommon slip: using $|f'| < 1$ only at the fixed point. You need the bound on a whole interval that the sequence never leaves.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A cobweb diagram for $x_{n+1} = f(x_n)$ with $f(x) = r\\,x(1-x)$. Press Play: go up to the curve to get $f(x_n)$, then across to the line $y = x$ to make it the next input. Where the curve meets the line is the fixed point $L$. For $1 < r < 3$ the web spirals in, because $|f'(L)| = |2 - r| < 1$ makes $f$ shrink distances near $L$. Push $r$ past $3$ and the web stops converging; it ends up bouncing between values.",
+     "params": [
+      {
+       "id": "r",
+       "label": "r",
+       "min": 0.5,
+       "max": 3.9,
+       "value": 2.8,
+       "step": 0.05
+      },
+      {
+       "id": "x0",
+       "label": "starting value x₀",
+       "min": 0.02,
+       "max": 0.98,
+       "value": 0.1,
+       "step": 0.01
+      }
+     ],
+     "defs": [
+      [
+       "L",
+       "r>1 ? 1-1/r : 0"
+      ],
+      [
+       "fp",
+       "r>1 ? abs(2-r) : r"
+      ]
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "u",
+        "init": "x0"
+       },
+       {
+        "id": "w",
+        "init": "0"
+       },
+       {
+        "id": "ph",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "u": "ph==0 ? u : w",
+       "w": "ph==0 ? r*u*(1-u) : w",
+       "ph": "1-ph"
+      }
+     },
+     "time": {
+      "max": 120,
+      "rate": 8,
+      "label": "move"
+     },
+     "plots": [
+      {
+       "title": "cobweb: up to the curve, across to y = x",
+       "xmin": 0,
+       "xmax": 1,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "xₙ",
+       "ylabel": "xₙ₊₁",
+       "equal": true,
+       "height": 300,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x",
+         "color": 5
+        },
+        {
+         "kind": "function",
+         "y": "r*x*(1-x)",
+         "color": 0,
+         "label": "f(x)"
+        },
+        {
+         "kind": "trace",
+         "x": "u",
+         "y": "w",
+         "color": 2
+        },
+        {
+         "kind": "marker",
+         "x": "L",
+         "y": "L",
+         "color": 1,
+         "show": "r>1"
+        }
+       ]
+      },
+      {
+       "title": "the sequence xₙ",
+       "xmin": 0,
+       "xmax": 60,
+       "ymin": 0,
+       "ymax": 1,
+       "xlabel": "n",
+       "height": 180,
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t/2",
+         "y": "u",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "L",
+         "color": 1,
+         "dash": true,
+         "show": "r>1"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "current xₙ",
+       "expr": "u",
+       "digits": 4
+      },
+      {
+       "label": "fixed point L = 1 − 1/r",
+       "expr": "L",
+       "digits": 4
+      },
+      {
+       "label": "|f′(L)|",
+       "expr": "fp",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "mcq",
      "q": "For $a_{n+1} = f(a_{n})$, which condition guarantees convergence from any start in the interval $I$?",
      "choices": [

@@ -29,6 +29,144 @@
    "body": "The key observation behind the Euclidean algorithm is that $\\gcd(a, b) = \\gcd(b, a - qb)$ for any integer $q$, because any common divisor of $a$ and $b$ divides $a - qb$, and conversely. Replacing $a$ by its remainder mod $b$ shrinks the numbers fast.\n\nIllustration: $\\gcd(252, 198)$. We have $252 = 1 \\cdot 198 + 54$, $198 = 3 \\cdot 54 + 36$, $54 = 1 \\cdot 36 + 18$, $36 = 2 \\cdot 18$. So the gcd is $18$.\n\nRunning the steps backwards gives Bezout's identity: there are integers $x, y$ with\n\n$$ax + by = \\gcd(a, b).$$\n\nHere $18 = 54 - 36 = 54 - (198 - 3 \\cdot 54) = 4 \\cdot 54 - 198 = 4(252 - 198) - 198 = 4 \\cdot 252 - 5 \\cdot 198$. Bezout's identity has a crucial consequence: if $\\gcd(a, b) = 1$ and $a \\mid bc$, then $a \\mid c$ (multiply $ax + by = 1$ by $c$).\n\nA Putnam favourite is the gcd of numbers of the form $a^{n} - 1$:\n\n$$\\gcd(a^{m} - 1, a^{n} - 1) = a^{\\gcd(m, n)} - 1.$$\n\nWhy: if $m = qn + r$ then $a^{m} - 1 = a^{r}(a^{qn} - 1) + (a^{r} - 1)$, and $a^{n} - 1$ divides $a^{qn} - 1$. So $\\gcd(a^{m} - 1, a^{n} - 1) = \\gcd(a^{n} - 1, a^{r} - 1)$: the exponents follow the Euclidean algorithm. For example $\\gcd(2^{12} - 1, 2^{18} - 1) = 2^{6} - 1 = 63$. Fibonacci numbers obey the same law, $\\gcd(F_{m}, F_{n}) = F_{\\gcd(m, n)}$.\n\nCommon slip: Bezout's coefficients are not unique. From one solution $(x, y)$ all others are $\\left(x + \\frac{b}{g}t, y - \\frac{a}{g}t\\right)$ with $g = \\gcd(a, b)$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An $a$ by $b$ rectangle. Press Play: each step cuts off the biggest square that fits at the left or bottom (orange). That is the subtraction form of the Euclidean algorithm, $\\gcd(a, b) = \\gcd(a - b, b)$. The green part left over keeps the same gcd and shrinks until nothing is left; the last square cut has side $\\gcd(a, b)$, the largest square tile that covers the whole rectangle exactly. Try $a = 21$, $b = 13$ (Fibonacci numbers) for a long run.",
+     "params": [
+      {
+       "id": "a",
+       "label": "a (width)",
+       "min": 1,
+       "max": 30,
+       "value": 24,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "b (height)",
+       "min": 1,
+       "max": 30,
+       "value": 9,
+       "step": 1
+      }
+     ],
+     "state": {
+      "mode": "map",
+      "vars": [
+       {
+        "id": "x",
+        "init": "a"
+       },
+       {
+        "id": "y",
+        "init": "b"
+       },
+       {
+        "id": "ox",
+        "init": "0"
+       },
+       {
+        "id": "oy",
+        "init": "0"
+       },
+       {
+        "id": "sx",
+        "init": "0"
+       },
+       {
+        "id": "sy",
+        "init": "0"
+       },
+       {
+        "id": "ss",
+        "init": "0"
+       },
+       {
+        "id": "k",
+        "init": "0"
+       }
+      ],
+      "next": {
+       "x": "(x==0 || y==0) ? x : (x>=y ? x-y : x)",
+       "y": "(x==0 || y==0) ? y : (x>=y ? y : y-x)",
+       "ox": "(x==0 || y==0) ? ox : (x>=y ? ox+y : ox)",
+       "oy": "(x==0 || y==0) ? oy : (x>=y ? oy : oy+x)",
+       "sx": "(x==0 || y==0) ? sx : (x>=y ? ox : ox)",
+       "sy": "(x==0 || y==0) ? sy : (x>=y ? oy : oy)",
+       "ss": "(x==0 || y==0) ? ss : (x>=y ? y : x)",
+       "k": "(x==0 || y==0) ? k : (x>=y ? k+1 : k+1)"
+      }
+     },
+     "time": {
+      "max": 40,
+      "rate": 2,
+      "label": "step"
+     },
+     "scene": {
+      "xmin": -0.5,
+      "xmax": 30.5,
+      "ymin": -0.5,
+      "ymax": 30.5,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0",
+        "y": "0",
+        "w": "a",
+        "h": "b",
+        "color": 0,
+        "fill": false
+       },
+       {
+        "shape": "rect",
+        "x": "sx",
+        "y": "sy",
+        "w": "ss",
+        "h": "ss",
+        "color": 2,
+        "show": "ss>0"
+       },
+       {
+        "shape": "rect",
+        "x": "ox",
+        "y": "oy",
+        "w": "x",
+        "h": "y",
+        "color": 1,
+        "show": "x>0 && y>0"
+       },
+       {
+        "shape": "text",
+        "x": "ox+x/2",
+        "y": "oy+y/2",
+        "text": "{x}×{y}",
+        "show": "x>0 && y>0"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "squares cut so far",
+       "expr": "k"
+      },
+      {
+       "label": "remaining rectangle width",
+       "expr": "x"
+      },
+      {
+       "label": "remaining rectangle height",
+       "expr": "y"
+      },
+      {
+       "label": "gcd(a, b) (when finished)",
+       "expr": "(x==0 || y==0) ? x+y : 0"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find $\\gcd(2^{12} - 1, 2^{18} - 1)$.",
      "answer": "63",

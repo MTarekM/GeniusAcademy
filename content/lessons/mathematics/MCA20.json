@@ -83,6 +83,109 @@
    "body": "Slicing for polar curves uses thin wedges (sectors) instead of thin rectangles. A sector of radius $r$ and small angle $d\\theta$ has area $\\frac{1}{2}r^{2}\\,d\\theta$ (the fraction $\\frac{d\\theta}{2\\pi}$ of a full disc $\\pi r^{2}$). Adding wedges as $\\theta$ runs from $\\alpha$ to $\\beta$:\n\n$$A = \\frac{1}{2}\\int_{\\alpha}^{\\beta}r^{2}\\,d\\theta$$\n\nThis is the area swept by the ray from the pole to the curve. Check: $r = a$ for $0 \\le \\theta \\le 2\\pi$ gives $\\frac{1}{2}a^{2} \\cdot 2\\pi = \\pi a^{2}$.\n\nCardioid. $r = 1 + \\cos\\theta$, $0 \\le \\theta \\le 2\\pi$:\n\n$$A = \\frac{1}{2}\\int_{0}^{2\\pi}(1 + 2\\cos\\theta + \\cos^{2}\\theta)\\,d\\theta = \\frac{1}{2}(2\\pi + 0 + \\pi) = \\frac{3\\pi}{2}$$\n\nOne petal of $r = \\cos 2\\theta$. The petal runs from $-\\frac{\\pi}{4}$ to $\\frac{\\pi}{4}$:\n\n$$A = \\frac{1}{2}\\int_{-\\pi/4}^{\\pi/4}\\cos^{2}2\\theta\\,d\\theta = \\frac{1}{2} \\cdot \\frac{\\pi}{4} = \\frac{\\pi}{8}$$\n\nThe four petals together have area $\\frac{\\pi}{2}$, half the unit disc.\n\nThe key danger: choosing limits that trace part of the region twice. The circle $r = 2\\cos\\theta$ is traced once for $0 \\le \\theta \\le \\pi$; using $0$ to $2\\pi$ would give $2\\pi$, twice the true area $\\pi$. Similarly, for $r = \\cos 3\\theta$, integrating over $[0, 2\\pi]$ traces each of the three petals twice and gives $\\frac{\\pi}{2}$ instead of the true $\\frac{\\pi}{4}$. Before integrating, find an interval that draws the region exactly once, usually from one zero of $r$ to the next.\n\nWhy $r^{2}$ and not $r$: area scales with the square of length. The formula is not $\\int r\\,d\\theta$, which has the units of length.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The curve is $r=a+b\\cos\\theta$ (a cardioid when $a=b$, a limaçon otherwise). Turn the orange ray with the angle slider: the green fan is the area swept so far. A thin wedge of angle $d\\theta$ is almost a circular sector of radius $r$, with area $\\frac12 r^2\\,d\\theta$, so the swept area is $\\frac12\\int_0^{\\varphi} r^2\\,d\\theta$. Sweep a full turn and compare with $\\pi\\left(a^2+\\frac{b^2}{2}\\right)$. (If $b>a$ the small inner loop gets counted twice.)",
+     "params": [
+      {
+       "id": "ph",
+       "label": "swept angle φ",
+       "min": 0.01,
+       "max": 6.2832,
+       "value": 2,
+       "step": 0.01
+      },
+      {
+       "id": "a",
+       "label": "a",
+       "min": 0.5,
+       "max": 2,
+       "value": 1,
+       "step": 0.05
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": 0,
+       "max": 2,
+       "value": 1,
+       "step": 0.05
+      }
+     ],
+     "scene": {
+      "xmin": -3.2,
+      "xmax": 4.2,
+      "ymin": -3.6,
+      "ymax": 3.6,
+      "axes": false,
+      "height": 340,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "-3.2",
+        "y1": "0",
+        "x2": "4.2",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "-3.6",
+        "x2": "0",
+        "y2": "3.6",
+        "color": 5
+       },
+       {
+        "shape": "path",
+        "x": "(a+b*cos(2*pi*s))*cos(2*pi*s)",
+        "y": "(a+b*cos(2*pi*s))*sin(2*pi*s)",
+        "color": 0
+       },
+       {
+        "shape": "path",
+        "x": "(round(s*160)%2)*(a+b*cos(ph*s))*cos(ph*s)",
+        "y": "(round(s*160)%2)*(a+b*cos(ph*s))*sin(ph*s)",
+        "samples": 160,
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "(a+b*cos(ph))*cos(ph)",
+        "y2": "(a+b*cos(ph))*sin(ph)",
+        "color": 1
+       },
+       {
+        "shape": "circle",
+        "x": "(a+b*cos(ph))*cos(ph)",
+        "y": "(a+b*cos(ph))*sin(ph)",
+        "r": "0.07",
+        "color": 1
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "swept area (measured)",
+       "expr": "((((ph)-(0))/60)/3*(1*(a+b*cos(((0)+0*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+1*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+2*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+3*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+4*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+5*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+6*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+7*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+8*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+9*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+10*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+11*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+12*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+13*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+14*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+15*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+16*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+17*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+18*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+19*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+20*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+21*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+22*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+23*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+24*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+25*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+26*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+27*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+28*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+29*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+30*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+31*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+32*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+33*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+34*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+35*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+36*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+37*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+38*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+39*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+40*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+41*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+42*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+43*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+44*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+45*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+46*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+47*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+48*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+49*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+50*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+51*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+52*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+53*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+54*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+55*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+56*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+57*(((ph)-(0))/60))))^2/2+2*(a+b*cos(((0)+58*(((ph)-(0))/60))))^2/2+4*(a+b*cos(((0)+59*(((ph)-(0))/60))))^2/2+1*(a+b*cos(((0)+60*(((ph)-(0))/60))))^2/2))",
+       "digits": 5
+      },
+      {
+       "label": "formula ½∫r² dθ",
+       "expr": "0.5*(a^2*ph+2*a*b*sin(ph)+b^2*(ph/2+sin(2*ph)/4))",
+       "digits": 5
+      },
+      {
+       "label": "full turn π(a² + b²/2)",
+       "expr": "pi*(a^2+b^2/2)",
+       "digits": 5
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find the area of one petal of $r = \\cos 3\\theta$. Give 4 decimal places.",
      "answer": "0.2618",

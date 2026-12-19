@@ -117,6 +117,154 @@
    "body": "The matrix $M = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sends the unit square (area $1$) to the parallelogram spanned by its columns $(a, c)$ and $(b, d)$. By the cross product from the last unit, that parallelogram has signed area\n\n$$\\det M = ad - bc$$\n\nBecause the map is linear, it stretches every small square by the same factor, so every region has its area multiplied by $|\\det M|$. The sign carries orientation: $\\det M > 0$ means the map keeps anticlockwise as anticlockwise; $\\det M < 0$ means it flips the plane over, like a reflection.\n\nIllustrations: $\\det\\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix} = 5$, so a triangle of area $2$ becomes one of area $10$. Rotations have determinant $\\cos^{2}\\theta + \\sin^{2}\\theta = 1$: area kept, orientation kept. Reflections have determinant $-1$. A shear has determinant $1$: the deck of cards keeps its area. A projection has determinant $0$: the plane is flattened onto a line, and all areas become $0$.\n\nComposition multiplies area factors, so\n\n$$\\det(AB) = \\det A \\cdot \\det B$$\n\nwhich is very hard to see by algebra but obvious from the area picture.\n\nIllustration: a triangle of area $6$ under $\\begin{pmatrix} 3 & 1 \\\\ 1 & -1 \\end{pmatrix}$, whose determinant is $-3 - 1 = -4$, becomes a triangle of area $24$ with its orientation reversed.\n\nCommon slip: computing $ac - bd$ or $ad + bc$. It is \"down-right diagonal minus up-right diagonal\".",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The matrix $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ sends the grey unit square to the orange parallelogram, whose sides are the two columns of $A$. Move the entries: the area of the parallelogram is always $|ad - bc|$. When the columns line up the square is squashed flat and $\\det A = 0$; when they swap sides the determinant turns negative (the picture is flipped).",
+     "params": [
+      {
+       "id": "a",
+       "label": "a",
+       "min": -3,
+       "max": 3,
+       "value": 2,
+       "step": 0.25
+      },
+      {
+       "id": "b",
+       "label": "b",
+       "min": -3,
+       "max": 3,
+       "value": 1,
+       "step": 0.25
+      },
+      {
+       "id": "c",
+       "label": "c",
+       "min": -3,
+       "max": 3,
+       "value": 0.5,
+       "step": 0.25
+      },
+      {
+       "id": "d",
+       "label": "d",
+       "min": -3,
+       "max": 3,
+       "value": 1.5,
+       "step": 0.25
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "a*d-b*c"
+      ]
+     ],
+     "scene": {
+      "xmin": -6,
+      "xmax": 6,
+      "ymin": -6,
+      "ymax": 6,
+      "axes": true,
+      "height": 330,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "0",
+        "x2": "1",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "0",
+        "x2": "1",
+        "y2": "1",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "1",
+        "y1": "1",
+        "x2": "0",
+        "y2": "1",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "0",
+        "y1": "1",
+        "x2": "0",
+        "y2": "0",
+        "color": 5
+       },
+       {
+        "shape": "line",
+        "x1": "a",
+        "y1": "c",
+        "x2": "a+b",
+        "y2": "c+d",
+        "color": 2
+       },
+       {
+        "shape": "line",
+        "x1": "b",
+        "y1": "d",
+        "x2": "a+b",
+        "y2": "c+d",
+        "color": 2
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "a",
+        "dy": "c",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "0",
+        "y": "0",
+        "dx": "b",
+        "dy": "d",
+        "color": 1
+       },
+       {
+        "shape": "text",
+        "x": "a*1.1+0.2",
+        "y": "c*1.1-0.2",
+        "text": "A·(1,0)"
+       },
+       {
+        "shape": "text",
+        "x": "b*1.1-0.2",
+        "y": "d*1.1+0.25",
+        "text": "A·(0,1)"
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "det A = ad − bc",
+       "expr": "D",
+       "digits": 3
+      },
+      {
+       "label": "area of parallelogram",
+       "expr": "abs(D)",
+       "digits": 3
+      },
+      {
+       "label": "orientation kept (1) or flipped (−1), 0 if flat",
+       "expr": "abs(D)<1e-9 ? 0 : sign(D)"
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Find $\\det\\begin{pmatrix} 4 & 7 \\\\ 2 & 5 \\end{pmatrix}$.",
      "answer": "6",

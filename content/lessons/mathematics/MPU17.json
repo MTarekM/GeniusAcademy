@@ -75,6 +75,130 @@
    "body": "Now consider $ay'' + by' + cy = 0$ with constants $a \\ne 0$, $b$, $c$. Try $y = e^{rx}$. Then $y' = re^{rx}$, $y'' = r^{2}e^{rx}$, and the equation becomes\n\n$$(ar^{2} + br + c)e^{rx} = 0.$$\n\nSo $e^{rx}$ is a solution exactly when $r$ is a root of the characteristic equation $ar^{2} + br + c = 0$. The general solution is a combination of two independent solutions, with two constants fixed by two conditions such as $y(0)$ and $y'(0)$. Three cases:\n\nTwo distinct real roots $r_{1}, r_{2}$: $y = Ae^{r_{1}x} + Be^{r_{2}x}$. For $y'' - 3y' + 2y = 0$, the roots of $r^{2} - 3r + 2$ are $1$ and $2$, so $y = Ae^{x} + Be^{2x}$. With $y(0) = 0$, $y'(0) = 1$: $A + B = 0$, $A + 2B = 1$, so $y = e^{2x} - e^{x}$.\n\nA repeated root $r$: $y = (A + Bx)e^{rx}$. The extra factor $x$ supplies the missing second solution. For $y'' - 2y' + y = 0$, $(r - 1)^{2} = 0$ and $y = (A + Bx)e^{x}$.\n\nComplex roots $\\alpha \\pm i\\beta$: $y = e^{\\alpha x}(A\\cos\\beta x + B\\sin\\beta x)$. This comes from $e^{(\\alpha + i\\beta)x} = e^{\\alpha x}(\\cos\\beta x + i\\sin\\beta x)$, whose real and imaginary parts are both real solutions. For $y'' + 4y = 0$, $r = \\pm 2i$ and $y = A\\cos 2x + B\\sin 2x$: simple harmonic motion. For $y'' + 2y' + 5y = 0$, $r = -1 \\pm 2i$ and the motion is a decaying oscillation $e^{-x}(A\\cos 2x + B\\sin 2x)$.\n\nThe parallel with linear recurrences is exact: $a_{n+2} = 3a_{n+1} - 2a_{n}$ has solutions $A + B2^{n}$ from the same quadratic. Sequences use $r^{n}$; functions use $e^{rx}$.\n\nCommon slip: in the repeated-root case writing $Ae^{rx} + Be^{rx}$, which is really only one constant.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Solve $y'' + p\\,y' + q\\,y = 0$ with $y(0) = 1$, $y'(0) = v_0$, and press Play. The shape depends on the roots of $r^2 + pr + q = 0$. If $p^2 - 4q < 0$ the roots are complex and $y$ oscillates inside a shrinking envelope $A e^{-pt/2}$ (dashed). If $p^2 - 4q > 0$ there are two real roots and $y$ just slides to $0$ with no wiggle. Set $p = 0$ for pure oscillation, then raise $p$ until the wiggles disappear at $p^2 = 4q$.",
+     "params": [
+      {
+       "id": "p",
+       "label": "p (damping)",
+       "min": 0,
+       "max": 5,
+       "value": 0.6,
+       "step": 0.1
+      },
+      {
+       "id": "q",
+       "label": "q (stiffness)",
+       "min": 0.2,
+       "max": 6,
+       "value": 4,
+       "step": 0.1
+      },
+      {
+       "id": "v0",
+       "label": "starting slope v₀",
+       "min": -3,
+       "max": 3,
+       "value": 0,
+       "step": 0.1
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "p^2-4*q"
+      ],
+      [
+       "w",
+       "sqrt(max(-D,1e-9))/2"
+      ],
+      [
+       "A",
+       "sqrt(1+((v0+p/2)/w)^2)"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "y",
+        "init": "1"
+       },
+       {
+        "id": "v",
+        "init": "v0"
+       }
+      ],
+      "rate": {
+       "y": "v",
+       "v": "-p*v-q*y"
+      },
+      "dt": 0.02
+     },
+     "time": {
+      "max": 20,
+      "rate": 4,
+      "label": "t"
+     },
+     "plots": [
+      {
+       "title": "y(t)",
+       "xmin": 0,
+       "xmax": 20,
+       "ymin": -2.5,
+       "ymax": 2.5,
+       "xlabel": "t",
+       "ylabel": "y",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "y",
+         "color": 0
+        },
+        {
+         "kind": "function",
+         "y": "A*exp(-p*x/2)",
+         "color": 2,
+         "dash": true,
+         "show": "D<0"
+        },
+        {
+         "kind": "function",
+         "y": "-A*exp(-p*x/2)",
+         "color": 2,
+         "dash": true,
+         "show": "D<0"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "discriminant p² − 4q",
+       "expr": "D",
+       "digits": 3
+      },
+      {
+       "label": "real roots (if D ≥ 0)",
+       "expr": "D>=0 ? (-p+sqrt(max(D,0)))/2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "second real root",
+       "expr": "D>=0 ? (-p-sqrt(max(D,0)))/2 : 0",
+       "digits": 3
+      },
+      {
+       "label": "oscillation frequency √(4q − p²)/2 (if D < 0)",
+       "expr": "D<0 ? sqrt(-D)/2 : 0",
+       "digits": 3
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "Solve $y'' + 4y = 0$ with $y(0) = 1$, $y'(0) = 2$. What is $y\\left(\\frac{\\pi}{8}\\right)$? Give a decimal to $3$ places.",
      "answer": "1.414",

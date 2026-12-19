@@ -29,6 +29,80 @@
    "body": "Rule of products. If an object is built by making independent choices, and choice $i$ contributes an amount recorded by $f_{i}(x) = \\sum_{k}(\\text{number of options of size } k)\\,x^{k}$, then the number of objects of total size $s$ is the coefficient of $x^{s}$ in $f_{1}f_{2}\\cdots f_{m}$. Exponents add when we multiply, exactly as sizes add when we combine choices.\n\nDice. One die is $x + x^{2} + \\dots + x^{6}$. The number of ways three dice show total $10$ is the coefficient of $x^{10}$ in $(x + \\dots + x^{6})^{3}$, which is $27$.\n\nCoins. The number of ways to pay $20$ with coins of value $1, 2, 5$ is the coefficient of $x^{20}$ in\n\n$$(1 + x + x^{2} + \\dots)(1 + x^{2} + x^{4} + \\dots)(1 + x^{5} + x^{10} + \\dots).$$\n\nOrganising by the number $f$ of fives: for $f = 0, 1, 2, 3, 4$ the rest $20 - 5f$ is paid with ones and twos in $\\left\\lfloor\\frac{20 - 5f}{2}\\right\\rfloor + 1$ ways: $11, 8, 6, 3, 1$. Total $29$.\n\nIdentities. Comparing coefficients of $x^{r}$ in $(1 + x)^{m}(1 + x)^{n} = (1 + x)^{m+n}$ gives Vandermonde's identity\n\n$$\\sum_{k}\\binom{m}{k}\\binom{n}{r - k} = \\binom{m + n}{r}.$$\n\nPutting $x = 1$ and $x = -1$ into $(1 + x)^{n}$ gives $\\sum_{k}\\binom{n}{k} = 2^{n}$ and $\\sum_{k}(-1)^{k}\\binom{n}{k} = 0$; adding, the even-$k$ binomials sum to $2^{n-1}$.\n\nA neat surprise: the dice $\\{1, 2, 2, 3, 3, 4\\}$ and $\\{1, 3, 4, 5, 6, 8\\}$ give the same distribution of sums as two ordinary dice, because their polynomials multiply to $(x + \\dots + x^{6})^{2}$. Factoring polynomials can discover such things.\n\nCommon slip: forgetting the zero option. If a choice may contribute nothing, its polynomial must include the term $1 = x^{0}$.",
    "blocks": [
     {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Each bar is a coefficient of $(x+x^2+\\dots+x^6)^k$, which counts the ways $k$ dice can show each total (bars are scaled by $6^k$ so they fit). Add dice with the slider and watch the bars spread into a hill; move the target total to read one coefficient. With 3 dice the total 10 has 27 ways, the coefficient of $x^{10}$.",
+     "params": [
+      {
+       "id": "k",
+       "label": "number of dice k",
+       "min": 1,
+       "max": 5,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "s",
+       "label": "target total",
+       "min": 1,
+       "max": 30,
+       "value": 10,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "ways",
+       "((1)*choose(k,0)*choose(s-0-1,k-1)+(-1)*choose(k,1)*choose(s-6-1,k-1)+(1)*choose(k,2)*choose(s-12-1,k-1)+(-1)*choose(k,3)*choose(s-18-1,k-1)+(1)*choose(k,4)*choose(s-24-1,k-1)+(-1)*choose(k,5)*choose(s-30-1,k-1))"
+      ],
+      [
+       "tot",
+       "6^k"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "coefficients of (x + x² + … + x⁶)^k, divided by 6^k",
+       "xmin": 0,
+       "xmax": 31,
+       "ymin": 0,
+       "ymax": 0.2,
+       "xlabel": "total s (the exponent)",
+       "ylabel": "share of outcomes",
+       "samples": 1550,
+       "curves": [
+        {
+         "kind": "function",
+         "y": "abs(x-round(x))<0.3 ? ((1)*choose(k,0)*choose(round(x)-0-1,k-1)+(-1)*choose(k,1)*choose(round(x)-6-1,k-1)+(1)*choose(k,2)*choose(round(x)-12-1,k-1)+(-1)*choose(k,3)*choose(round(x)-18-1,k-1)+(1)*choose(k,4)*choose(round(x)-24-1,k-1)+(-1)*choose(k,5)*choose(round(x)-30-1,k-1))/6^k : 0",
+         "label": "ways ÷ 6^k"
+        },
+        {
+         "kind": "marker",
+         "x": "s",
+         "y": "ways/tot",
+         "color": 2
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "ways to roll the target total",
+       "expr": "ways"
+      },
+      {
+       "label": "all outcomes 6^k",
+       "expr": "tot"
+      },
+      {
+       "label": "probability",
+       "expr": "ways/tot",
+       "digits": 4
+      }
+     ],
+     "tag": "maths-diagram"
+    },
+    {
      "type": "check",
      "q": "In how many ways can two ordinary dice show a total of $7$?",
      "answer": "6",
