@@ -64,7 +64,7 @@ q(A + "2010-A1", "What is the largest k for which 1, 2, ..., n can be put into k
 q(A + "2010-B2", "A, B, C are non-collinear integer points with integer distances AB, AC, BC. What is the smallest possible AB?",
   "3",
   "AB = 1 or 2 means AB lies along a grid line.",
-  ["AB = 1: |AC - BC| < 1 forces AC = BC, so C is on the line x = 1/2, impossible.", "AB = 2 with A = (0, 0), B = (2, 0): AC = BC puts C on x = 1 and then AC^2 = 1 + y^2 is not a square for y not 0; |AC - BC| = 1 would make AC^2 - BC^2 = 4x - 4 odd, impossible.", "AB = 3 works: (0, 0), (3, 0), (0, 4)."],
+  ["AB = 1: |AC - BC| < 1 forces AC = BC, so C is on the line x = 1/2, impossible.", "AB = 2 with A = (0, 0), B = (2, 0): AC = BC puts C on x = 1 and then AC^2 = 1 + y^2 is not a square for y not 0; |AC - BC| = 1 would give AC + BC = AC^2 - BC^2 = 4x - 4, which is even, yet AC + BC = 2BC + 1 is odd, impossible.", "AB = 3 works: (0, 0), (3, 0), (0, 4)."],
   "3-4-5 triangle with whole-number corners.",
   "Overlooking the parity argument for AB = 2.")
 
