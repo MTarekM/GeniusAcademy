@@ -168,7 +168,7 @@ q(A + "23", "Point A is at latitude 0, longitude 110 E; point B at latitude 45 N
 q(A + "24", "How many real x satisfy x^2 + 10000 floor(x) = 10000 x?",
   "(C) 199",
   "Rearranged: x^2/10000 = x - floor(x), the fractional part, which is in [0, 1).",
-  ["So |x| < 100, and on each interval [n, n + 1) the rising sawtooth meets the slowly growing parabola once.", "That gives one solution for each n from -99 to 99, including x = 0.", "199 solutions."],
+  ["So x^2 < 10000, and on each interval [n, n + 1) the rising sawtooth can meet the slowly growing parabola at most once.", "Checking the ends, there is exactly one solution for each n from -100 to 98 (x = 0 is the one for n = 0); on [99, 100) the parabola stays above the sawtooth.", "199 solutions."],
   "A code count over all integer parts finds 199.",
-  "Counting the interval [99, 100) too: there the parabola reaches 1 only at x = 100, which is excluded.",
+  "Assuming the solutions run symmetrically from -99 to 99 gets the right count by luck but the wrong solutions.",
   ["197", "198", "199", "200", "201"])
