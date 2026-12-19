@@ -160,7 +160,7 @@ q(A + "21", "The smallest angles of three primitive Pythagorean triangles add to
 q(A + "22", "A triangle with whole-number sides has angle B = 2 angle A. What is the smallest perimeter?",
   "(C) 15",
   "Angle B = 2 angle A exactly when b^2 = a(a + c).",
-  ["For a = 1, 2, 3 (and 5, 6, 7), b must be a multiple that forces c <= 0 or breaks the triangle rule.", "a = 4: b = 2k with c = k^2 - 4; the triangle rule needs k < 4, so k = 3: b = 6, c = 5.", "Perimeter 4 + 6 + 5 = 15."],
+  ["For a = 1, 2, 3, 5, 6, 7 (no square factor), a must divide b; writing b = ma gives c = a(m^2 - 1), and the triangle rule a + b > c then forces m = 1, c = 0.", "a = 4: b = 2k with c = k^2 - 4; the triangle rule needs k < 4, so k = 3: b = 6, c = 5.", "Perimeter 4 + 6 + 5 = 15."],
   "36 = 4 x 9, and the angles check: cos A = 3/4, cos B = 1/8 = 2(3/4)^2 - 1.",
   "Trying angles 30 and 60, which give irrational sides.",
   ["13", "14", "15", "16", "17"])
