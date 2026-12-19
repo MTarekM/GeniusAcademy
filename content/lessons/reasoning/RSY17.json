@@ -1,0 +1,232 @@
+{
+ "unit": "RSY17",
+ "title": "Syllogisms and Venn diagrams: testing arguments with sets",
+ "estimatedMinutes": 50,
+ "goals": [
+  "Rewrite everyday sentences as all / no / some / some-not",
+  "Shade and mark Venn diagrams correctly",
+  "Test a conclusion by looking for a counterexample",
+  "Know which conversions are allowed"
+ ],
+ "sections": [
+  {
+   "heading": "1. Four kinds of statement",
+   "body": "Every statement in a syllogism puzzle is one of four forms about two groups A and B:\n\n| Form | Meaning | Venn diagram |\n|---|---|---|\n| **All A are B** | nothing is in A outside B | shade the part of A outside B (empty) |\n| **No A are B** | nothing is in both | shade the overlap |\n| **Some A are B** | at least one thing is in both | cross (×) in the overlap |\n| **Some A are not B** | at least one A outside B | cross in A outside B |\n\n**Shading means empty; a cross means something is definitely there.** In logic, 'some' means 'at least one, possibly all'.\n\n**Turning sentences around.** 'No A are B' = 'No B are A', and 'Some A are B' = 'Some B are A'. But 'All A are B' does **not** give 'All B are A' (all squares are rectangles, not all rectangles are squares).\n\n**Tricky words:** 'Only A are B' and 'None but A are B' both mean 'All B are A'. 'Not all A are B' means 'Some A are not B'. 'Every', 'each' and 'any' mean 'all'."
+  },
+  {
+   "heading": "2. The Venn test",
+   "body": "A syllogism has two premises and a conclusion using three terms. Draw three overlapping circles (S, M, P), then:\n1. **Draw the 'all' and 'no' premises first** (shading).\n2. **Then the 'some' premises** (crosses). If a cross could go in either of two regions, put it **on the line** between them: it means 'somewhere here, we don't know which'.\n3. **Read the conclusion off the diagram.** It follows only if the diagram already shows it: the right region shaded, or a cross that is definitely inside the right region.\n\n**Counterexample thinking.** A conclusion is invalid if you can imagine one situation where both premises are true and the conclusion is false. That is exactly what the program below does.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "A computer can test any syllogism by brute force: draw three overlapping sets, so there are 8 regions, and try every way of making each region empty or non-empty (2⁸ = 256 pictures). The argument is valid if no picture makes both premises true and the conclusion false. Here it tests 'All cats are mammals; all dogs are mammals; so all dogs are cats'.",
+     "code": [
+      "for picture in all_256_pictures():",
+      "    if not premise1(picture): continue",
+      "    if not premise2(picture): continue",
+      "    if not conclusion(picture):",
+      "        print('INVALID, counterexample:', picture)",
+      "        break"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "picture": "all regions empty"
+       },
+       "note": "Start with the first picture."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "picture": "all regions empty"
+       },
+       "note": "Both premises hold (nothing breaks them) and so does the conclusion. Next picture."
+      },
+      {
+       "line": 0,
+       "vars": {
+        "picture": "only 'dog and mammal, not cat' is non-empty"
+       },
+       "note": "Skip ahead to a picture with a dog that is a mammal but not a cat."
+      },
+      {
+       "line": 1,
+       "vars": {
+        "premise1": "true"
+       },
+       "note": "All cats are mammals: there are no cats at all here, so it holds."
+      },
+      {
+       "line": 2,
+       "vars": {
+        "premise2": "true"
+       },
+       "note": "All dogs are mammals: the only dogs are mammals, so it holds."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "conclusion": "false"
+       },
+       "out": "INVALID, counterexample: a dog that is a mammal but not a cat",
+       "note": "'All dogs are cats' fails. One counterexample is enough: the argument is invalid (the middle term 'mammal' is never used for all its members)."
+      }
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "All M are P. All S are M. Which conclusion follows?",
+     "choices": [
+      "All S are P",
+      "All P are S",
+      "Some P are not S",
+      "No conclusion follows"
+     ],
+     "answer": 0,
+     "explain": "S is inside M, which is inside P, so S is inside P. This is the classic valid form (Barbara)."
+    },
+    {
+     "type": "mcq",
+     "q": "All cats are mammals. All dogs are mammals. Which conclusion follows?",
+     "choices": [
+      "No conclusion about cats and dogs follows",
+      "All dogs are cats",
+      "Some dogs are cats",
+      "No dogs are cats"
+     ],
+     "answer": 0,
+     "explain": "Both groups sit inside 'mammals', but the premises say nothing about how they relate to each other. The middle term is undistributed."
+    }
+   ]
+  },
+  {
+   "heading": "3. Which forms are valid?",
+   "body": "Two quick rules catch most invalid arguments:\n- **The middle term must be used for all its members at least once.** 'All A are M; all B are M' uses M only partly both times: invalid (**undistributed middle**).\n- **Two 'some' premises never give a conclusion**, and **two negative premises never give a conclusion**.\n\nValid patterns worth knowing (S subject, P predicate, M middle):\n- All M are P, all S are M ⇒ all S are P.\n- No M are P, all S are M ⇒ no S are P.\n- All M are P, some S are M ⇒ some S are P.\n- No P are M, some S are M ⇒ some S are not P.\n\nInvalid ones that look tempting:\n- All M are P, no S are M ⇒ no S are P (wrong: S could still be inside P outside M).\n- Some M are P, some S are M ⇒ some S are P (wrong: the two 'somes' may be different things).",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "No poets are bankers. Some runners are bankers. Which must be true?",
+     "choices": [
+      "Some runners are not poets",
+      "Some poets are runners",
+      "No runners are poets",
+      "All runners are bankers"
+     ],
+     "answer": 0,
+     "explain": "The runners who are bankers cannot be poets, so at least those runners are not poets."
+    },
+    {
+     "type": "mcq",
+     "q": "All whales are mammals. No fish are whales. Does 'No fish are mammals' follow?",
+     "choices": [
+      "No",
+      "Yes"
+     ],
+     "answer": 0,
+     "explain": "The premises leave room for fish that are mammals outside the whale circle. The conclusion happens to be true in real life, but it does not follow from these premises."
+    },
+    {
+     "type": "check",
+     "q": "Of these four arguments, how many are valid? (1) All M are P, all S are M ⇒ all S are P. (2) Some M are P, some S are M ⇒ some S are P. (3) No M are P, all S are M ⇒ no S are P. (4) All P are M, all S are M ⇒ all S are P.",
+     "answer": 2,
+     "tol": 0,
+     "hint": "Look for the undistributed middle and the two 'somes'.",
+     "explain": "(1) and (3) are valid. (2) has two 'some' premises, and (4) has an undistributed middle."
+    }
+   ]
+  },
+  {
+   "heading": "4. The 'some' trap and existence",
+   "body": "From 'All A are B' alone you cannot conclude 'Some A are B' unless you know A has members. Aptitude tests usually assume the groups are not empty, so they treat 'all A are B' as also giving 'some A are B' and 'some B are A'. Read the instructions: in a formal logic problem, empty groups are allowed and that step is not valid.\n\n**Either-or answers.** Many tests list two conclusions such as 'Some A are B' and 'No A are B', neither of which follows on its own. If the premises force exactly one of them to be true, the answer is 'either I or II follows'.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "An either-or case",
+     "prompt": "Premises: Some books are pens. All pens are cups. Conclusions: I. Some cups are books. II. No cup is a book. Which follows?",
+     "steps": [
+      "The books that are pens are also cups (all pens are cups).",
+      "So some cups are books: conclusion I follows.",
+      "II contradicts I, so II does not follow.",
+      "Answer: only I follows (this is not an either-or case, because I is forced)."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Exam checklist",
+   "body": "1. Rewrite each sentence as all / no / some / some-not.\n2. Draw shading first, crosses second; put an uncertain cross on the line.\n3. Read the conclusion from the drawing only, never from real-world knowledge.\n4. Check the two quick rules: middle term used fully once; not two 'somes' or two negatives.\n5. Watch for either-or pairs and for 'only', which reverses the direction."
+  }
+ ],
+ "traps": [
+  "Using real-world knowledge instead of the premises.",
+  "Reversing 'All A are B' into 'All B are A'.",
+  "Placing a 'some' cross in a definite region when it could be in two.",
+  "Reading 'some' as 'some but not all'.",
+  "Missing that 'only A are B' means all B are A."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "All pilots are trained. Sam is a pilot. What follows?",
+   "solution": "Sam is trained.",
+   "steps": [
+    "Sam is inside the 'pilots' circle.",
+    "The pilots circle is inside 'trained'.",
+    "So Sam is inside 'trained'."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Only members can vote. Lina voted. Is Lina a member?",
+   "solution": "Yes.",
+   "steps": [
+    "'Only members can vote' = 'All voters are members'.",
+    "Lina is a voter.",
+    "So Lina is a member."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Some doctors are runners. No runners smoke. Which follows: I. Some doctors do not smoke. II. No doctors smoke.",
+   "solution": "Only I.",
+   "steps": [
+    "The doctors who are runners do not smoke: I follows.",
+    "Other doctors might smoke, so II does not follow."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Rewrite 'Not every bird can fly' in standard form.",
+   "a": "Some birds are not things that can fly.",
+   "hint": "Not all = some … not."
+  },
+  {
+   "level": "Foundation",
+   "q": "Can 'Some A are B' be turned into 'Some B are A'?",
+   "a": "Yes.",
+   "hint": "Overlap works both ways."
+  },
+  {
+   "level": "Core",
+   "q": "All squares are rhombuses. All rhombuses are parallelograms. What follows?",
+   "a": "All squares are parallelograms.",
+   "hint": "Chain the 'alls'."
+  },
+  {
+   "level": "Core",
+   "q": "Some apples are red. Some red things are cars. Does 'Some apples are cars' follow?",
+   "a": "No: two 'some' premises give no conclusion.",
+   "hint": "The red apples and red cars can be different things."
+  },
+  {
+   "level": "Advanced",
+   "q": "No A are B. All C are B. What follows about A and C?",
+   "a": "No A are C (equivalently, no C are A).",
+   "hint": "C sits inside B, and B is disjoint from A."
+  }
+ ]
+}
