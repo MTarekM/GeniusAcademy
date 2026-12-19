@@ -1,0 +1,422 @@
+{
+ "unit": "MCA11",
+ "title": "Integration I",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Write down antiderivatives of $x^{n}$, $\\frac{1}{x}$, $e^{x}$, $\\sin x$, $\\cos x$ and $\\sec^{2} x$ without thinking",
+  "Rewrite $\\sqrt{x}$, $\\frac{1}{x^{3}}$ and $\\frac{x^{2} + 1}{x}$ as sums of powers before integrating",
+  "Spot the pattern $f(g(x))\\,g'(x)$ and integrate it with the substitution $u = g(x)$",
+  "Evaluate definite integrals by substitution, changing the limits to $u$-values",
+  "Use $\\int_{-a}^{a}$ of an odd function $= 0$ and the reflection $x \\to a + b - x$ to evaluate integrals that resist direct attack"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the last unit, the fundamental theorem of calculus. It says that if $F'(x) = f(x)$, then\n\n$$\\int_{a}^{b} f(x)\\,dx = F(b) - F(a).$$\n\nSo to find an area we do not add up rectangles any more: we look for a function $F$ whose derivative is $f$. Such an $F$ is called an antiderivative of $f$, and the search for it is called integration. You also need the derivatives of the standard functions: powers, $e^{x}$, $\\ln x$, $\\sin x$, $\\cos x$, $\\tan x$, and the chain rule.\n\nIntegration is differentiation run backwards, and that is why it is harder. Differentiation is a machine: follow the rules and you always get an answer. Integration is a puzzle: you must recognise which derivative you are looking at. This unit builds the recognition skills in a sensible order: first the table of basic antiderivatives, then rewriting an expression so that it matches the table, then substitution, which undoes the chain rule, and finally symmetry tricks for definite integrals.\n\nOne small piece of notation. We write $\\int f(x)\\,dx = F(x) + C$ for the whole family of antiderivatives. The $+ C$ is there because adding a constant does not change a derivative: $x^{2}$, $x^{2} + 5$ and $x^{2} - 7$ all have derivative $2x$. In a definite integral the $C$ cancels in $F(b) - F(a)$, so we drop it there.\n\nThe golden rule of this unit: you can always check an antiderivative by differentiating it. If the derivative gives back the integrand, you are right. Make this check a habit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using the fundamental theorem with $F(x) = x^{3}$, find $\\int_{1}^{2} 3x^{2}\\,dx$.",
+     "answer": "7",
+     "hint": "Compute $F(2) - F(1)$.",
+     "explain": "$F(2) - F(1) = 8 - 1 = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The basic table and linearity",
+   "body": "Every derivative you know gives an antiderivative. Read each line of the derivative table from right to left:\n\n$$\\int x^{n}\\,dx = \\frac{x^{n+1}}{n+1} + C \\quad (n \\ne -1)$$\n\n$$\\int \\frac{1}{x}\\,dx = \\ln|x| + C, \\qquad \\int e^{x}\\,dx = e^{x} + C$$\n\n$$\\int \\cos x\\,dx = \\sin x + C, \\qquad \\int \\sin x\\,dx = -\\cos x + C, \\qquad \\int \\sec^{2} x\\,dx = \\tan x + C$$\n\nThe power rule says: raise the power by one, then divide by the new power. Check: the derivative of $\\frac{x^{n+1}}{n+1}$ is $\\frac{(n+1)x^{n}}{n+1} = x^{n}$. It fails only for $n = -1$, because then we would divide by zero. That gap is filled by $\\ln|x|$. The absolute value lets the formula work for negative $x$ too: for $x < 0$, the derivative of $\\ln(-x)$ is $\\frac{-1}{-x} = \\frac{1}{x}$.\n\nWatch the sign on sine: the derivative of $\\cos x$ is $-\\sin x$, so the antiderivative of $\\sin x$ is $-\\cos x$.\n\nIntegration is linear, just like differentiation: constants come outside, and a sum is integrated term by term.\n\n$$\\int \\big(a f(x) + b g(x)\\big)\\,dx = a\\int f(x)\\,dx + b\\int g(x)\\,dx$$\n\nExample: $\\int (4x^{3} - 6x + 2)\\,dx = x^{4} - 3x^{2} + 2x + C$. Check by differentiating: $4x^{3} - 6x + 2$. A definite example: $\\int_{0}^{2} (3x^{2} + 4x)\\,dx = \\big[x^{3} + 2x^{2}\\big]_{0}^{2} = 8 + 8 = 16$.\n\nWarning: there is no product rule for integrals. $\\int x \\cos x\\,dx$ is not $\\frac{x^{2}}{2}\\sin x$. Products need the tools of this unit and the next.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\int_{0}^{\\pi} \\sin x\\,dx$.",
+     "answer": "2",
+     "hint": "An antiderivative of $\\sin x$ is $-\\cos x$.",
+     "explain": "$\\big[-\\cos x\\big]_{0}^{\\pi} = -\\cos\\pi + \\cos 0 = 1 + 1 = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which is an antiderivative of $\\frac{1}{x^{2}}$?",
+     "choices": [
+      "$\\ln(x^{2})$",
+      "$-\\frac{1}{x}$",
+      "$\\frac{1}{x}$",
+      "$-\\frac{1}{3x^{3}}$"
+     ],
+     "answer": 1,
+     "explain": "Write $\\frac{1}{x^{2}} = x^{-2}$. The power rule gives $\\frac{x^{-1}}{-1} = -\\frac{1}{x}$. Check: the derivative of $-x^{-1}$ is $x^{-2}$. The choice $-\\frac{1}{3x^{3}}$ lowers the power instead of raising it."
+    }
+   ]
+  },
+  {
+   "heading": "3. Rewriting before you integrate",
+   "body": "Many integrands are not in the table as written, but become table entries after a little algebra. Three rewrites do most of the work.\n\nRoots become powers. $\\sqrt{x} = x^{1/2}$, so $\\int \\sqrt{x}\\,dx = \\frac{x^{3/2}}{3/2} = \\frac{2}{3}x^{3/2} + C$. Similarly $\\frac{1}{\\sqrt{x}} = x^{-1/2}$ integrates to $2x^{1/2}$. Numerically: $\\int_{1}^{4} \\sqrt{x}\\,dx = \\frac{2}{3}(8 - 1) = \\frac{14}{3}$, because $4^{3/2} = 8$.\n\nFractions with a single term below split into powers. $\\frac{x^{2} + 1}{x} = x + \\frac{1}{x}$, which integrates to $\\frac{x^{2}}{2} + \\ln|x| + C$. And $\\frac{x + 3}{\\sqrt{x}} = x^{1/2} + 3x^{-1/2}$.\n\nProducts and squares expand. $(x + 1)^{2} = x^{2} + 2x + 1$, so $\\int_{0}^{3} (x + 1)^{2}\\,dx = 9 + 9 + 3 = 21$. (Section 5 shows a faster way for this one.)\n\nTrigonometric identities also count as rewriting. $\\tan^{2} x = \\sec^{2} x - 1$ gives $\\int \\tan^{2} x\\,dx = \\tan x - x + C$, and $\\sin x\\cos x = \\frac{1}{2}\\sin 2x$.\n\nWhy bother? Because the table only recognises the standard shapes. Rewriting translates your integrand into that language.\n\nCommon slip: splitting a fraction with a sum on the bottom. $\\frac{1}{x + 1}$ is not $\\frac{1}{x} + 1$. You may split the numerator, never the denominator.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Rewrite, then integrate",
+     "prompt": "Find $\\int_{1}^{4} \\frac{x + 2}{\\sqrt{x}}\\,dx$.",
+     "steps": [
+      "Split the numerator: $\\frac{x}{\\sqrt{x}} + \\frac{2}{\\sqrt{x}} = x^{1/2} + 2x^{-1/2}$.",
+      "Integrate each power: $\\frac{2}{3}x^{3/2} + 4x^{1/2}$.",
+      "At $x = 4$: $\\frac{2}{3}(8) + 4(2) = \\frac{16}{3} + 8 = \\frac{40}{3}$.",
+      "At $x = 1$: $\\frac{2}{3} + 4 = \\frac{14}{3}$.",
+      "Subtract: $\\frac{40}{3} - \\frac{14}{3} = \\frac{26}{3}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Substitution: the chain rule backwards",
+   "body": "The chain rule says that the derivative of $F(g(x))$ is $F'(g(x))\\,g'(x)$. Read it backwards:\n\n$$\\int f(g(x))\\,g'(x)\\,dx = F(g(x)) + C, \\quad \\text{where } F' = f.$$\n\nSo whenever the integrand is a function of an inside expression $g(x)$, multiplied by the derivative of that inside expression, we can integrate at once. The bookkeeping device is the substitution $u = g(x)$, $du = g'(x)\\,dx$. The integral becomes $\\int f(u)\\,du$, which is usually a table entry.\n\nExample: $\\int 2x(x^{2} + 1)^{5}\\,dx$. The inside is $x^{2} + 1$ and its derivative $2x$ sits right there. Put $u = x^{2} + 1$, $du = 2x\\,dx$:\n\n$$\\int u^{5}\\,du = \\frac{u^{6}}{6} + C = \\frac{(x^{2} + 1)^{6}}{6} + C.$$\n\nExpanding $(x^{2} + 1)^{5}$ would also work but takes six terms; substitution takes one line.\n\nThe method in four steps:\n1. Choose $u$ to be the inside expression, usually the thing inside a bracket, a root, an exponent or a trig function.\n2. Compute $du = g'(x)\\,dx$ and check that the rest of the integrand is a constant times $du$.\n3. Rewrite everything in $u$ and integrate.\n4. Put $x$ back and check by differentiating.\n\nConstants are no problem. In $\\int x^{2}e^{x^{3}}\\,dx$, take $u = x^{3}$, $du = 3x^{2}\\,dx$, so $x^{2}\\,dx = \\frac{1}{3}du$ and the answer is $\\frac{1}{3}e^{x^{3}} + C$. But a missing $x$ is a problem: $\\int e^{x^{2}}\\,dx$ has no $x$ to pair with $du = 2x\\,dx$, and in fact it has no elementary antiderivative at all.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A trig substitution",
+     "prompt": "Find $\\int \\cos x \\sin^{4} x\\,dx$.",
+     "steps": [
+      "The inside expression is $\\sin x$, raised to the fourth power.",
+      "Put $u = \\sin x$, so $du = \\cos x\\,dx$: exactly the other factor.",
+      "The integral is $\\int u^{4}\\,du = \\frac{u^{5}}{5} + C$.",
+      "Back in $x$: $\\frac{\\sin^{5} x}{5} + C$. Check: the derivative is $\\sin^{4}x\\cos x$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For $\\int x\\sqrt{x^{2} + 9}\\,dx$, the best substitution is:",
+     "choices": [
+      "$u = x$",
+      "$u = \\sqrt{x}$",
+      "$u = x^{2} + 9$",
+      "$u = 9$"
+     ],
+     "answer": 2,
+     "explain": "The inside of the root is $x^{2} + 9$; its derivative $2x$ matches the factor $x$ up to a constant. Then $x\\,dx = \\frac{1}{2}du$ and the answer is $\\frac{1}{3}(x^{2} + 9)^{3/2} + C$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Linear inside functions and the logarithm pattern",
+   "body": "Two special cases of substitution are so common that you should do them in your head.\n\nLinear inside. If the inside is $ax + b$, then $du = a\\,dx$, so you integrate as usual and divide by $a$:\n\n$$\\int f(ax + b)\\,dx = \\frac{1}{a}F(ax + b) + C.$$\n\nExamples: $\\int (3x + 1)^{4}\\,dx = \\frac{(3x + 1)^{5}}{15} + C$ (divide by the new power $5$ and by $a = 3$). $\\int e^{5x}\\,dx = \\frac{1}{5}e^{5x} + C$. $\\int \\cos 2x\\,dx = \\frac{1}{2}\\sin 2x + C$, so $\\int_{0}^{\\pi/4}\\cos 2x\\,dx = \\frac{1}{2}$. And $\\int_{0}^{3}(x + 1)^{2}\\,dx = \\big[\\frac{(x + 1)^{3}}{3}\\big]_{0}^{3} = \\frac{64 - 1}{3} = 21$, matching section 3.\n\nThe logarithm pattern. If the top is the derivative of the bottom, the answer is a logarithm:\n\n$$\\int \\frac{f'(x)}{f(x)}\\,dx = \\ln|f(x)| + C.$$\n\nThis is substitution with $u = f(x)$, giving $\\int \\frac{du}{u}$. Examples: $\\int \\frac{2x}{x^{2} + 1}\\,dx = \\ln(x^{2} + 1) + C$, so $\\int_{0}^{1}\\frac{2x}{x^{2} + 1}\\,dx = \\ln 2$. And $\\tan x = \\frac{\\sin x}{\\cos x}$; the top is minus the derivative of the bottom, so $\\int \\tan x\\,dx = -\\ln|\\cos x| + C$.\n\nIf the top is only a constant multiple of $f'$, adjust: $\\int \\frac{x}{x^{2} + 4}\\,dx = \\frac{1}{2}\\ln(x^{2} + 4) + C$.\n\nCommon slip: forgetting to divide by $a$. Always differentiate your answer: the chain rule will produce the factor $a$, and you must have divided by it to cancel it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\int_{0}^{1} (2x + 1)^{3}\\,dx$.",
+     "answer": "10",
+     "hint": "Antiderivative $\\frac{(2x + 1)^{4}}{4 \\times 2}$.",
+     "explain": "$\\big[\\frac{(2x + 1)^{4}}{8}\\big]_{0}^{1} = \\frac{81 - 1}{8} = 10$."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\int_{0}^{1} \\frac{1}{2x + 1}\\,dx$ as a decimal to three places.",
+     "answer": "0.549",
+     "hint": "Antiderivative $\\frac{1}{2}\\ln(2x + 1)$.",
+     "explain": "$\\frac{1}{2}(\\ln 3 - \\ln 1) = \\frac{1}{2}\\ln 3 \\approx 0.549$.",
+     "accept": [
+      "0.55"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "6. Substitution in definite integrals",
+   "body": "In a definite integral you have two choices after substituting. Either go back to $x$ at the end and use the old limits, or, better, change the limits to $u$-values and never go back.\n\nExample: $\\int_{0}^{1} x(1 + x^{2})^{3}\\,dx$. Put $u = 1 + x^{2}$, $du = 2x\\,dx$, so $x\\,dx = \\frac{1}{2}du$. When $x = 0$, $u = 1$; when $x = 1$, $u = 2$. So\n\n$$\\int_{0}^{1} x(1 + x^{2})^{3}\\,dx = \\frac{1}{2}\\int_{1}^{2} u^{3}\\,du = \\frac{1}{2}\\cdot\\frac{16 - 1}{4} = \\frac{15}{8}.$$\n\nWhy changing limits is legal: the substitution rule for definite integrals reads\n\n$$\\int_{a}^{b} f(g(x))\\,g'(x)\\,dx = \\int_{g(a)}^{g(b)} f(u)\\,du.$$\n\nBoth sides equal $F(g(b)) - F(g(a))$, so they agree.\n\nAnother example: $\\int_{1}^{e} \\frac{\\ln x}{x}\\,dx$. Put $u = \\ln x$, $du = \\frac{dx}{x}$; the limits become $u = 0$ and $u = 1$, and the integral is $\\int_{0}^{1} u\\,du = \\frac{1}{2}$.\n\nSometimes $x$ must be expressed through $u$. In $\\int_{0}^{3}\\frac{x}{\\sqrt{x + 1}}\\,dx$, put $u = x + 1$, so $x = u - 1$ and the limits are $1$ and $4$:\n\n$$\\int_{1}^{4}\\frac{u - 1}{\\sqrt{u}}\\,du = \\Big[\\tfrac{2}{3}u^{3/2} - 2u^{1/2}\\Big]_{1}^{4} = \\frac{14}{3} - 2 = \\frac{8}{3}.$$\n\nCommon slip: changing the integrand to $u$ but keeping the old $x$-limits. The limits belong to the variable you integrate in.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A student writes $\\int_{0}^{2} 2x\\,e^{x^{2}}\\,dx = \\int_{0}^{2} e^{u}\\,du = e^{2} - 1$. What went wrong?",
+     "choices": [
+      "Nothing: the answer is right",
+      "The limits should be $0$ and $4$, giving $e^{4} - 1$",
+      "The factor $2x$ should stay inside",
+      "The answer should be $e^{4}$"
+     ],
+     "answer": 1,
+     "explain": "With $u = x^{2}$, $x = 2$ gives $u = 4$. So the integral is $\\int_{0}^{4} e^{u}\\,du = e^{4} - 1$. The lower limit $0$ maps to $0$, so $e^{0} = 1$ is still subtracted."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\int_{0}^{\\sqrt{3}} x\\sqrt{x^{2} + 1}\\,dx$. Give a fraction.",
+     "answer": "7/3",
+     "hint": "$u = x^{2} + 1$ runs from $1$ to $4$, and $x\\,dx = \\frac{1}{2}du$.",
+     "explain": "$\\frac{1}{2}\\int_{1}^{4}u^{1/2}\\,du = \\frac{1}{2}\\cdot\\frac{2}{3}(8 - 1) = \\frac{7}{3}$.",
+     "accept": [
+      "2.333"
+     ],
+     "tol": 0.002
+    }
+   ]
+  },
+  {
+   "heading": "7. Symmetry: odd functions and the reflection trick",
+   "body": "Some definite integrals are easy because of symmetry, even when no antiderivative is in sight.\n\nOdd functions. If $f(-x) = -f(x)$ (like $x^{3}$, $\\sin x$, $x^{3}\\cos x$), the area to the left of $0$ cancels the area to the right:\n\n$$\\int_{-a}^{a} f(x)\\,dx = 0.$$\n\nIf $f$ is even, $f(-x) = f(x)$, then $\\int_{-a}^{a} f = 2\\int_{0}^{a} f$. Example: $\\int_{-2}^{2}(x^{3}\\cos x + 4)\\,dx = 0 + 16 = 16$.\n\nThe reflection trick. The substitution $u = a + b - x$ swaps the ends of $[a, b]$, so\n\n$$\\int_{a}^{b} f(x)\\,dx = \\int_{a}^{b} f(a + b - x)\\,dx.$$\n\nCall the integral $I$. Writing $I$ both ways and adding often gives something simple. Classic case:\n\n$$I = \\int_{0}^{\\pi/2}\\frac{\\sin^{n}x}{\\sin^{n}x + \\cos^{n}x}\\,dx.$$\n\nReflecting ($x \\to \\frac{\\pi}{2} - x$) swaps $\\sin$ and $\\cos$, so $I = \\int_{0}^{\\pi/2}\\frac{\\cos^{n}x}{\\sin^{n}x + \\cos^{n}x}\\,dx$. Adding the two forms, the integrand becomes $1$, so $2I = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4}$, for every power $n$.\n\nA cousin pairs $x$ with $-x$: $\\frac{1}{1 + e^{x}} + \\frac{1}{1 + e^{-x}} = 1$, so $\\int_{-1}^{1}\\frac{dx}{1 + e^{x}} = \\frac{1}{2}\\times 2 = 1$.\n\nWhen to try it: the integrand has a part that turns into a matching partner under $x \\to a + b - x$, and adding the two forms collapses into something you can integrate.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Reflection with an x in front",
+     "prompt": "Find $I = \\int_{0}^{\\pi}\\frac{x\\sin x}{1 + \\cos^{2}x}\\,dx$.",
+     "steps": [
+      "Reflect with $x \\to \\pi - x$: $\\sin(\\pi - x) = \\sin x$ and $\\cos^{2}(\\pi - x) = \\cos^{2}x$, so $I = \\int_{0}^{\\pi}\\frac{(\\pi - x)\\sin x}{1 + \\cos^{2}x}\\,dx$.",
+      "Add the two forms: $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{1 + \\cos^{2}x}\\,dx$. The awkward $x$ has gone.",
+      "Substitute $u = \\cos x$, $du = -\\sin x\\,dx$; $u$ runs from $1$ to $-1$: the integral is $\\int_{-1}^{1}\\frac{du}{1 + u^{2}}$.",
+      "That is $\\arctan 1 - \\arctan(-1) = \\frac{\\pi}{2}$.",
+      "So $2I = \\frac{\\pi^{2}}{2}$ and $I = \\frac{\\pi^{2}}{4}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which integral is $0$ by symmetry alone?",
+     "choices": [
+      "$\\int_{-1}^{1} x^{2}\\,dx$",
+      "$\\int_{-3}^{3} x^{5}\\cos x\\,dx$",
+      "$\\int_{0}^{2} x^{3}\\,dx$",
+      "$\\int_{-1}^{1} e^{x}\\,dx$"
+     ],
+     "answer": 1,
+     "explain": "$x^{5}\\cos x$ is odd (odd times even) and the interval is symmetric about $0$. $x^{2}$ is even, the interval $[0, 2]$ is not symmetric, and $e^{x}$ is neither odd nor even."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Integrals appear in Putnam (usually A1, B1 or A2 level when they are this kind), in university integration bees, and in the calculus parts of entrance exams. The ones built for contests almost never yield to a brute-force antiderivative. They are designed around one of the ideas in this unit:\n\n1. A hidden substitution. Look for an inside function whose derivative is present, possibly after rewriting ($\\tan x = \\frac{\\sin x}{\\cos x}$, $\\frac{1}{x}\\,dx = d(\\ln x)$).\n2. Symmetry about the midpoint. Putnam 1980 A3 and Putnam 1987 B1 are both famous reflection integrals: the integrand looks impossible, but $f(x) + f(a + b - x)$ is constant. Our own version: $\\int_{1}^{5}\\frac{\\sqrt{x}}{\\sqrt{x} + \\sqrt{6 - x}}\\,dx$. Reflecting $x \\to 6 - x$ gives the partner fraction, the two add to $1$, so $2I = 4$ and $I = 2$.\n3. Odd parts vanish. Split an integrand into an odd part, which integrates to $0$ on $[-a, a]$, and an even part you can handle.\n\nA strategy checklist for any integral:\n- Can I rewrite it as powers or table entries?\n- Is there an inside function with its derivative nearby? Try $u$ = inside.\n- Is the top the derivative of the bottom? Then it is a logarithm.\n- For a definite integral: is the interval symmetric, or does $x \\to a + b - x$ produce a nice partner?\n\nDifficulty guide: the table and rewriting are routine; substitution is the core skill tested in every calculus course; reflection tricks are the olympiad layer, worth practising until you try them by reflex whenever an integrand looks hopeless. The next unit adds integration by parts, which handles products such as $x\\cos x$ and $x e^{x}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\int_{0}^{\\pi/2}\\frac{1}{1 + \\tan^{3}x}\\,dx$ as a decimal to three places.",
+     "answer": "0.785",
+     "hint": "Write it as $\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}$ and reflect.",
+     "explain": "Reflection gives the partner $\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}$; the two add to $1$, so $2I = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4} \\approx 0.785$.",
+     "accept": [
+      "pi/4"
+     ],
+     "tol": 0.002
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the $+ C$ in an indefinite integral, or adding one inside a definite integral.",
+  "Using the power rule on $\\frac{1}{x}$, which would divide by zero; the answer is $\\ln|x|$.",
+  "Integrating $\\sin x$ to $\\cos x$ instead of $-\\cos x$.",
+  "Forgetting to divide by $a$ when the inside is $ax + b$.",
+  "Changing the integrand to $u$ but keeping the old $x$-limits.",
+  "Splitting a fraction across a sum in the denominator, as in $\\frac{1}{x + 1} = \\frac{1}{x} + 1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int (4x^{3} - 6x + 2)\\,dx$.",
+   "solution": "Term by term with the power rule: $x^{4} - 3x^{2} + 2x + C$. Differentiating gives back $4x^{3} - 6x + 2$.",
+   "steps": [
+    "Integrate $4x^{3}$: $4 \\cdot \\frac{x^{4}}{4} = x^{4}$.",
+    "Integrate $-6x$: $-6 \\cdot \\frac{x^{2}}{2} = -3x^{2}$.",
+    "Integrate $2$: $2x$.",
+    "Add $C$ and check by differentiating."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int_{1}^{4}\\sqrt{x}\\,dx$.",
+   "solution": "$\\sqrt{x} = x^{1/2}$ has antiderivative $\\frac{2}{3}x^{3/2}$. So the integral is $\\frac{2}{3}(4^{3/2} - 1) = \\frac{2}{3}(8 - 1) = \\frac{14}{3}$.",
+   "steps": [
+    "Rewrite: $\\sqrt{x} = x^{1/2}$.",
+    "Power rule: $\\frac{x^{3/2}}{3/2} = \\frac{2}{3}x^{3/2}$.",
+    "$4^{3/2} = (\\sqrt{4})^{3} = 8$ and $1^{3/2} = 1$.",
+    "$\\frac{2}{3}(8 - 1) = \\frac{14}{3}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int_{1}^{e}\\Big(\\frac{1}{x} + 2x\\Big)\\,dx$.",
+   "solution": "Antiderivative $\\ln x + x^{2}$. Value: $(1 + e^{2}) - (0 + 1) = e^{2}$.",
+   "steps": [
+    "$\\int \\frac{1}{x}\\,dx = \\ln x$ (here $x > 0$).",
+    "$\\int 2x\\,dx = x^{2}$.",
+    "At $e$: $\\ln e + e^{2} = 1 + e^{2}$. At $1$: $0 + 1 = 1$.",
+    "Difference: $e^{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\int 2x(x^{2} + 1)^{5}\\,dx$.",
+   "solution": "With $u = x^{2} + 1$, $du = 2x\\,dx$, the integral is $\\int u^{5}\\,du = \\frac{u^{6}}{6} + C = \\frac{(x^{2} + 1)^{6}}{6} + C$.",
+   "steps": [
+    "The inside is $x^{2} + 1$, whose derivative $2x$ is present.",
+    "Put $u = x^{2} + 1$, $du = 2x\\,dx$.",
+    "$\\int u^{5}\\,du = \\frac{u^{6}}{6} + C$.",
+    "Back in $x$: $\\frac{(x^{2} + 1)^{6}}{6} + C$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\int x^{2}e^{x^{3}}\\,dx$.",
+   "solution": "With $u = x^{3}$, $du = 3x^{2}\\,dx$, so $x^{2}\\,dx = \\frac{1}{3}du$ and the integral is $\\frac{1}{3}e^{u} + C = \\frac{1}{3}e^{x^{3}} + C$.",
+   "steps": [
+    "The inside of the exponential is $x^{3}$.",
+    "$du = 3x^{2}\\,dx$, so $x^{2}\\,dx = \\frac{1}{3}du$.",
+    "$\\frac{1}{3}\\int e^{u}\\,du = \\frac{1}{3}e^{u}$.",
+    "Answer $\\frac{1}{3}e^{x^{3}} + C$; differentiate to check."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\int \\frac{2x + 3}{x^{2} + 3x + 5}\\,dx$.",
+   "solution": "The top is exactly the derivative of the bottom, so the answer is $\\ln(x^{2} + 3x + 5) + C$. No absolute value is needed because $x^{2} + 3x + 5 > 0$ always (its discriminant $9 - 20$ is negative).",
+   "steps": [
+    "Differentiate the bottom: $2x + 3$.",
+    "That is the top, so this is the pattern $\\frac{f'}{f}$.",
+    "Answer $\\ln|x^{2} + 3x + 5| + C$.",
+    "The bottom is always positive, so drop the bars."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\int_{0}^{1} x(1 + x^{2})^{3}\\,dx$.",
+   "solution": "$u = 1 + x^{2}$ runs from $1$ to $2$ and $x\\,dx = \\frac{1}{2}du$. So the integral is $\\frac{1}{2}\\int_{1}^{2}u^{3}\\,du = \\frac{1}{2}\\cdot\\frac{2^{4} - 1}{4} = \\frac{15}{8}$.",
+   "steps": [
+    "Put $u = 1 + x^{2}$, $du = 2x\\,dx$.",
+    "New limits: $x = 0 \\to u = 1$; $x = 1 \\to u = 2$.",
+    "$\\frac{1}{2}\\int_{1}^{2}u^{3}\\,du = \\frac{1}{2}\\big[\\frac{u^{4}}{4}\\big]_{1}^{2}$.",
+    "$= \\frac{1}{2}\\cdot\\frac{15}{4} = \\frac{15}{8}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\int_{0}^{\\pi/4}\\tan x\\,dx$.",
+   "solution": "$\\tan x = \\frac{\\sin x}{\\cos x}$ and the top is minus the derivative of the bottom, so an antiderivative is $-\\ln(\\cos x)$. Value: $-\\ln\\frac{\\sqrt{2}}{2} + \\ln 1 = \\ln\\sqrt{2} = \\frac{1}{2}\\ln 2$.",
+   "steps": [
+    "Rewrite: $\\tan x = \\frac{\\sin x}{\\cos x}$.",
+    "With $u = \\cos x$, $du = -\\sin x\\,dx$: antiderivative $-\\ln|\\cos x|$.",
+    "At $\\frac{\\pi}{4}$: $-\\ln\\frac{\\sqrt{2}}{2} = \\frac{1}{2}\\ln 2$. At $0$: $-\\ln 1 = 0$.",
+    "Answer $\\frac{1}{2}\\ln 2 \\approx 0.347$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\int_{0}^{3}\\frac{x}{\\sqrt{x + 1}}\\,dx$.",
+   "solution": "Put $u = x + 1$, so $x = u - 1$, $dx = du$, limits $1$ to $4$. The integrand becomes $u^{1/2} - u^{-1/2}$, with antiderivative $\\frac{2}{3}u^{3/2} - 2u^{1/2}$. Value: $\\big(\\frac{16}{3} - 4\\big) - \\big(\\frac{2}{3} - 2\\big) = \\frac{8}{3}$.",
+   "steps": [
+    "Let $u = x + 1$; then $x = u - 1$ and $dx = du$.",
+    "Limits: $x = 0 \\to u = 1$; $x = 3 \\to u = 4$.",
+    "$\\frac{u - 1}{\\sqrt{u}} = u^{1/2} - u^{-1/2}$.",
+    "Antiderivative $\\frac{2}{3}u^{3/2} - 2u^{1/2}$.",
+    "$\\big(\\frac{16}{3} - 4\\big) - \\big(\\frac{2}{3} - 2\\big) = \\frac{4}{3} + \\frac{4}{3} = \\frac{8}{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\int_{0}^{\\pi/2}\\frac{\\sin^{2026}x}{\\sin^{2026}x + \\cos^{2026}x}\\,dx$.",
+   "solution": "Call it $I$. The reflection $x \\to \\frac{\\pi}{2} - x$ swaps sine and cosine, so $I$ also equals the same integral with $\\cos^{2026}x$ on top. Adding, the integrand becomes $1$, so $2I = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4}$. The power $2026$ is a decoy.",
+   "steps": [
+    "Name the integral $I$.",
+    "Substitute $x \\to \\frac{\\pi}{2} - x$: $\\sin \\leftrightarrow \\cos$, limits unchanged.",
+    "Add the two versions: the integrand is $\\frac{\\sin^{2026}x + \\cos^{2026}x}{\\sin^{2026}x + \\cos^{2026}x} = 1$.",
+    "$2I = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\int_{-1}^{1}\\frac{1}{1 + e^{x}}\\,dx$.",
+   "solution": "Let $f(x) = \\frac{1}{1 + e^{x}}$. Then $f(-x) = \\frac{e^{x}}{e^{x} + 1}$, so $f(x) + f(-x) = 1$. Reflecting $x \\to -x$ keeps the interval, so $2I = \\int_{-1}^{1}1\\,dx = 2$ and $I = 1$.",
+   "steps": [
+    "Compute $f(-x) = \\frac{1}{1 + e^{-x}} = \\frac{e^{x}}{e^{x} + 1}$.",
+    "So $f(x) + f(-x) = 1$.",
+    "$I = \\int_{-1}^{1}f(-x)\\,dx$ too, so $2I = \\int_{-1}^{1}1\\,dx = 2$.",
+    "$I = 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\int_{0}^{\\pi}\\frac{x\\sin x}{1 + \\cos^{2}x}\\,dx$.",
+   "solution": "Reflect $x \\to \\pi - x$ and add: $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{1 + \\cos^{2}x}\\,dx$. With $u = \\cos x$ this is $\\pi\\int_{-1}^{1}\\frac{du}{1 + u^{2}} = \\pi\\cdot\\frac{\\pi}{2}$. So $I = \\frac{\\pi^{2}}{4}$.",
+   "steps": [
+    "Reflection keeps $\\sin x$ and $\\cos^{2}x$ but turns $x$ into $\\pi - x$.",
+    "Adding: $2I = \\pi\\int_{0}^{\\pi}\\frac{\\sin x}{1 + \\cos^{2}x}\\,dx$.",
+    "Substitute $u = \\cos x$: $\\int_{-1}^{1}\\frac{du}{1 + u^{2}} = \\frac{\\pi}{2}$.",
+    "$I = \\frac{\\pi^{2}}{4} \\approx 2.467$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\int (5x^{4} + 3)\\,dx$.",
+   "a": "$x^{5} + 3x + C$. Check: the derivative is $5x^{4} + 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\int_{0}^{1}(x^{2} + x)\\,dx$.",
+   "a": "$\\big[\\frac{x^{3}}{3} + \\frac{x^{2}}{2}\\big]_{0}^{1} = \\frac{1}{3} + \\frac{1}{2} = \\frac{5}{6}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\int \\frac{1}{x^{3}}\\,dx$.",
+   "a": "$\\int x^{-3}\\,dx = \\frac{x^{-2}}{-2} + C = -\\frac{1}{2x^{2}} + C$.",
+   "hint": "Write it as $x^{-3}$ and raise the power by one."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\int_{0}^{\\pi}\\sin x\\,dx$.",
+   "a": "$\\big[-\\cos x\\big]_{0}^{\\pi} = 1 + 1 = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int 3x^{2}\\cos(x^{3})\\,dx$.",
+   "a": "With $u = x^{3}$, $du = 3x^{2}\\,dx$: $\\int\\cos u\\,du = \\sin u$, so the answer is $\\sin(x^{3}) + C$.",
+   "hint": "The inside of cosine is $x^{3}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int_{0}^{1}e^{2x}\\,dx$.",
+   "a": "$\\big[\\frac{1}{2}e^{2x}\\big]_{0}^{1} = \\frac{e^{2} - 1}{2} \\approx 3.19$.",
+   "hint": "Linear inside: divide by $2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int_{0}^{1}\\frac{2x}{x^{2} + 1}\\,dx$.",
+   "a": "The top is the derivative of the bottom: $\\big[\\ln(x^{2} + 1)\\big]_{0}^{1} = \\ln 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\int_{0}^{\\pi/4}\\cos 2x\\,dx$.",
+   "a": "$\\big[\\frac{1}{2}\\sin 2x\\big]_{0}^{\\pi/4} = \\frac{1}{2}\\sin\\frac{\\pi}{2} - 0 = \\frac{1}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\int_{1}^{e}\\frac{\\ln x}{x}\\,dx$.",
+   "a": "With $u = \\ln x$, $du = \\frac{dx}{x}$, limits $0$ to $1$: $\\int_{0}^{1}u\\,du = \\frac{1}{2}$.",
+   "hint": "$\\frac{1}{x}$ is the derivative of $\\ln x$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\int_{-2}^{2}(x^{3}\\cos x + 4)\\,dx$.",
+   "a": "$x^{3}\\cos x$ is odd, so its integral over $[-2, 2]$ is $0$. The constant gives $4 \\times 4 = 16$. Total $16$.",
+   "hint": "Split into an odd part and a constant."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\int \\sin x\\cos x\\,dx$ in two ways, with $u = \\sin x$ and with $u = \\cos x$. Why are the answers different?",
+   "a": "With $u = \\sin x$: $\\frac{\\sin^{2}x}{2} + C$. With $u = \\cos x$: $-\\frac{\\cos^{2}x}{2} + C$. They differ by $\\frac{\\sin^{2}x + \\cos^{2}x}{2} = \\frac{1}{2}$, a constant, so both are correct antiderivatives."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\int_{0}^{\\sqrt{3}}x\\sqrt{x^{2} + 1}\\,dx$.",
+   "a": "$u = x^{2} + 1$ from $1$ to $4$, $x\\,dx = \\frac{1}{2}du$: $\\frac{1}{2}\\cdot\\frac{2}{3}\\big[u^{3/2}\\big]_{1}^{4} = \\frac{1}{3}(8 - 1) = \\frac{7}{3}$.",
+   "hint": "Change the limits to $u$-values."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\int_{0}^{\\pi/2}\\frac{1}{1 + \\tan^{3}x}\\,dx$. (Putnam 1980 A3 is the same idea with the power $\\sqrt{2}$.)",
+   "a": "Write the integrand as $\\frac{\\cos^{3}x}{\\cos^{3}x + \\sin^{3}x}$. Reflecting $x \\to \\frac{\\pi}{2} - x$ gives $\\frac{\\sin^{3}x}{\\sin^{3}x + \\cos^{3}x}$; the two add to $1$, so $2I = \\frac{\\pi}{2}$ and $I = \\frac{\\pi}{4}$.",
+   "hint": "Multiply top and bottom by $\\cos^{3}x$, then reflect."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\int_{1}^{5}\\frac{\\sqrt{x}}{\\sqrt{x} + \\sqrt{6 - x}}\\,dx$.",
+   "a": "Under $x \\to 6 - x$ the interval $[1, 5]$ maps to itself and the integrand becomes $\\frac{\\sqrt{6 - x}}{\\sqrt{6 - x} + \\sqrt{x}}$. Adding, the integrand is $1$, so $2I = 4$ and $I = 2$.",
+   "hint": "Here $a + b = 6$."
+  }
+ ]
+}

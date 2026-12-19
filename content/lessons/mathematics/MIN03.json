@@ -1,0 +1,364 @@
+{
+ "unit": "MIN03",
+ "title": "Multiples, divisors and primes",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use the notation $a \\mid b$ correctly and list the divisors of a number in pairs",
+  "Count multiples of $k$ up to $N$ with $\\lfloor N/k \\rfloor$, and handle overlaps",
+  "Use the rule: if $d \\mid a$ and $d \\mid b$ then $d \\mid (a + b)$ and $d \\mid (a - b)$",
+  "Decide if a number is prime by testing primes up to its square root",
+  "Find the prime factorisation of a number with a factor tree or repeated division",
+  "Follow Euclid's argument that there is no largest prime"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "This unit opens the number theory part of the course. Number theory is the study of the whole numbers: $0, 1, 2, 3, \\dots$ and their negatives. It sounds simple, but it holds some of the most beautiful ideas in mathematics, and it appears in every olympiad.\n\nYou need only multiplication and division with remainders. Recall that dividing $23$ by $5$ gives quotient $4$ and remainder $3$, because $23 = 5 \\times 4 + 3$. The remainder is always at least $0$ and less than the number you divide by.\n\nIn this unit we make three ideas precise. A multiple of $5$ is a number you get by multiplying $5$ by an integer, like $0, 5, 10, 15$ or $-20$. A divisor of $12$ is a number that goes into $12$ with remainder $0$, like $3$ or $4$. A prime is a number bigger than $1$ whose only positive divisors are $1$ and itself, like $2, 3, 5, 7, 11$.\n\nPrimes are the atoms of arithmetic: every whole number bigger than $1$ is built by multiplying primes together, in exactly one way. That single fact powers the next several units (gcd, lcm, counting divisors, factorials).\n\nHow to use this lesson: read each section, try the check questions before opening the hints, and do the worked examples with a pencil before reading the solution.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $47$ is divided by $6$?",
+     "answer": "5",
+     "hint": "Find the largest multiple of $6$ that is at most $47$.",
+     "explain": "$6 \\times 7 = 42$ and $47 - 42 = 5$, so $47 = 6 \\times 7 + 5$ and the remainder is $5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Multiples and divisors",
+   "body": "We say $a$ divides $b$, and write $a \\mid b$, when $b = a \\times k$ for some integer $k$. Then $b$ is a multiple of $a$, and $a$ is a divisor (or factor) of $b$. For example $3 \\mid 12$ because $12 = 3 \\times 4$, but $5 \\nmid 12$ because $12$ divided by $5$ leaves remainder $2$.\n\nCareful: $a \\mid b$ is a statement (true or false), not a number. It is not the fraction $a/b$. The statement $3 \\mid 12$ is true; the fraction $3/12$ is the number $\\tfrac{1}{4}$.\n\nTo list all positive divisors of a number, find them in pairs. If $d$ divides $36$, so does $36/d$. Start with $1$ and go upwards:\n\n$$1 \\times 36,\\quad 2 \\times 18,\\quad 3 \\times 12,\\quad 4 \\times 9,\\quad 6 \\times 6$$\n\nOnce the two numbers in a pair meet, you can stop, because the next pair would repeat an earlier one with the order swapped. So the divisors of $36$ are $1, 2, 3, 4, 6, 9, 12, 18, 36$: nine of them. Notice the middle pair $6 \\times 6$ has only one number, which is why $36$ has an odd count. Only perfect squares have an odd number of divisors.\n\nCounting multiples: the positive multiples of $7$ up to $100$ are $7, 14, \\dots, 98$. Since $98 = 7 \\times 14$, there are $14$ of them. In general the number of multiples of $k$ from $1$ to $N$ is $\\lfloor N/k \\rfloor$, the whole-number part of $N/k$.\n\nCommon slip: forgetting that $1$ and the number itself are always divisors, or listing a square root twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many positive divisors does $28$ have?",
+     "answer": "6",
+     "hint": "Pair them: $1 \\times 28$, $2 \\times 14$, ...",
+     "explain": "$1 \\times 28$, $2 \\times 14$, $4 \\times 7$. So the divisors are $1, 2, 4, 7, 14, 28$: six of them."
+    },
+    {
+     "type": "check",
+     "q": "How many multiples of $6$ are there from $1$ to $200$?",
+     "answer": "33",
+     "hint": "Compute $\\lfloor 200/6 \\rfloor$.",
+     "explain": "$6 \\times 33 = 198 \\le 200$ and $6 \\times 34 = 204 > 200$, so there are $33$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Rules of divisibility",
+   "body": "A few simple rules do most of the work in divisibility problems.\n\nRule 1 (sums and differences). If $d \\mid a$ and $d \\mid b$, then $d \\mid (a + b)$ and $d \\mid (a - b)$. Why: $a = dm$ and $b = dn$, so $a + b = d(m + n)$ and $a - b = d(m - n)$. More generally $d$ divides $xa + yb$ for any integers $x, y$.\n\nRule 2 (chains). If $a \\mid b$ and $b \\mid c$, then $a \\mid c$. For example $3 \\mid 6$ and $6 \\mid 42$, so $3 \\mid 42$.\n\nRule 3 (size). If $a \\mid b$ and $b \\ne 0$, then $|a| \\le |b|$. A non-zero number cannot have a divisor bigger than itself.\n\nRule 1 is the most useful. A typical use: if $d$ divides both $n$ and $n + 6$, then $d$ divides their difference $6$. So any common divisor of $n$ and $n + 6$ is one of $1, 2, 3, 6$.\n\nAnother: $7 \\mid 700$ and $7 \\mid 21$, so $7 \\mid 721$. Splitting a number into pieces you already understand is a fast mental test.\n\nCounting with overlaps: how many numbers from $1$ to $100$ are multiples of $4$ or $6$? There are $25$ multiples of $4$ and $16$ multiples of $6$. But numbers like $12$ and $24$ were counted twice. A number is a multiple of both $4$ and $6$ exactly when it is a multiple of $12$, and there are $8$ of those. So the answer is $25 + 16 - 8 = 33$. This add-then-subtract-the-overlap idea is called inclusion-exclusion.\n\nCommon slip: thinking a multiple of $4$ and $6$ must be a multiple of $24$. It only needs to be a multiple of $12$, the smallest common multiple.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "If $d$ divides both $n + 10$ and $n + 3$, which number must $d$ divide?",
+     "choices": [
+      "$3$",
+      "$7$",
+      "$10$",
+      "$13$"
+     ],
+     "answer": 1,
+     "explain": "By Rule 1, $d$ divides the difference $(n + 10) - (n + 3) = 7$."
+    },
+    {
+     "type": "reveal",
+     "title": "Multiples of 3 or 5",
+     "prompt": "How many numbers from $1$ to $300$ are multiples of $3$ or $5$?",
+     "steps": [
+      "Multiples of $3$: $\\lfloor 300/3 \\rfloor = 100$.",
+      "Multiples of $5$: $\\lfloor 300/5 \\rfloor = 60$.",
+      "Both means multiples of $15$: $\\lfloor 300/15 \\rfloor = 20$. These were counted twice.",
+      "Total: $100 + 60 - 20 = 140$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Prime and composite numbers",
+   "body": "A prime is a whole number greater than $1$ whose only positive divisors are $1$ and itself. A composite is a whole number greater than $1$ that is not prime, so it has some divisor strictly between $1$ and itself. The number $1$ is neither prime nor composite. That is a choice mathematicians made so that prime factorisation is unique (see section 6).\n\nThe primes start $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \\dots$. The number $2$ is the only even prime: every larger even number is divisible by $2$, so it has a divisor other than $1$ and itself.\n\nThe sieve of Eratosthenes finds all primes up to a limit. Write the numbers from $2$ to $100$. Circle $2$ and cross out all its other multiples. The next uncrossed number, $3$, is prime: circle it and cross out its other multiples. Then $5$, then $7$. After $7$ you can stop, because the next prime is $11$ and $11 \\times 11 = 121 > 100$: every composite up to $100$ has a prime factor at most $10$ and has already been crossed out. What remains are the $25$ primes below $100$.\n\nWhy the sieve works: a number that is never crossed out has no smaller prime divisor, so it is prime.\n\nUseful facts to memorise: the primes under $50$ are $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47$. Numbers that look prime but are not: $51 = 3 \\times 17$, $57 = 3 \\times 19$, $91 = 7 \\times 13$.\n\nCommon slip: calling $1$ prime, or calling $9$, $15$ or $91$ prime because they are odd.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which of these numbers is prime?",
+     "choices": [
+      "$51$",
+      "$87$",
+      "$91$",
+      "$97$"
+     ],
+     "answer": 3,
+     "explain": "$51 = 3 \\times 17$, $87 = 3 \\times 29$ and $91 = 7 \\times 13$. Only $97$ has no divisor other than $1$ and itself."
+    },
+    {
+     "type": "check",
+     "q": "How many primes are there below $30$?",
+     "answer": "10",
+     "hint": "List them: $2, 3, 5, \\dots$",
+     "explain": "$2, 3, 5, 7, 11, 13, 17, 19, 23, 29$: ten primes."
+    }
+   ]
+  },
+  {
+   "heading": "5. Testing whether a number is prime",
+   "body": "Is $391$ prime? You do not need to try every number up to $391$. The key fact:\n\n$$\\text{If } n \\text{ is composite, it has a prime divisor } p \\text{ with } p \\le \\sqrt{n}.$$\n\nWhy: if $n = a \\times b$ with both $a, b > 1$, they cannot both exceed $\\sqrt{n}$, since then $a \\times b > \\sqrt{n} \\times \\sqrt{n} = n$. So the smaller one is at most $\\sqrt{n}$, and any prime divisor of it is also at most $\\sqrt{n}$.\n\nSo to test $n$, try dividing by the primes up to $\\sqrt{n}$ only. If none works, $n$ is prime.\n\nIllustration: $\\sqrt{391}$ is about $19.8$, since $19^{2} = 361$ and $20^{2} = 400$. Test $2, 3, 5, 7, 11, 13, 17, 19$. It is odd; its digit sum $13$ is not a multiple of $3$; it does not end in $0$ or $5$; $391 = 7 \\times 55 + 6$; $391 = 11 \\times 35 + 6$; $391 = 13 \\times 30 + 1$; and $391 = 17 \\times 23$. So $391$ is composite.\n\nFor $127$: $\\sqrt{127} < 12$, so test $2, 3, 5, 7, 11$. None divides $127$, so $127$ is prime. Five tests settle it.\n\nA trick for numbers near a square: $391 = 400 - 9 = 20^{2} - 3^{2} = (20 - 3)(20 + 3) = 17 \\times 23$. The difference of two squares $a^{2} - b^{2} = (a - b)(a + b)$ cracks many numbers that look prime, such as $899 = 30^{2} - 1^{2} = 29 \\times 31$.\n\nCommon slip: stopping too early (testing only up to $10$ for a number like $221 = 13 \\times 17$).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Is 437 prime?",
+     "prompt": "Decide whether $437$ is prime.",
+     "steps": [
+      "$\\sqrt{437}$ is a bit less than $21$, since $21^{2} = 441$. So test primes up to $19$.",
+      "Notice $437 = 441 - 4 = 21^{2} - 2^{2}$.",
+      "Difference of squares: $437 = (21 - 2)(21 + 2) = 19 \\times 23$.",
+      "So $437$ is composite."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "To test whether $1{,}009$ is prime, what is the largest prime you need to try?",
+     "answer": "31",
+     "hint": "$31^{2} = 961$ and $32^{2} = 1{,}024$.",
+     "explain": "$\\sqrt{1009}$ is between $31$ and $32$, so the largest prime to try is $31$. (In fact $1{,}009$ is prime.)"
+    }
+   ]
+  },
+  {
+   "heading": "6. Prime factorisation",
+   "body": "Every whole number greater than $1$ can be written as a product of primes, and this can be done in only one way apart from the order of the factors. This is the Fundamental Theorem of Arithmetic.\n\nTo find the factorisation, keep dividing by the smallest prime that works. For $1{,}260$:\n\n$$1260 = 2 \\times 630 = 2 \\times 2 \\times 315 = 2^{2} \\times 3 \\times 105 = 2^{2} \\times 3^{2} \\times 35 = 2^{2} \\times 3^{2} \\times 5 \\times 7$$\n\nA factor tree gives the same result: split $1{,}260 = 36 \\times 35$, then $36 = 4 \\times 9$ and $35 = 5 \\times 7$, and keep splitting until every leaf is prime. Whatever split you start with, the leaves are the same primes. That is what uniqueness promises.\n\nWhy $1$ is not prime: if it were, $6 = 2 \\times 3 = 1 \\times 2 \\times 3 = 1 \\times 1 \\times 2 \\times 3$ would have many factorisations, and the theorem would need a messy exception.\n\nThe factorisation tells you everything about divisors. A number $d$ divides $n$ exactly when every prime in $d$ appears in $n$ at least as many times. For instance $360 = 2^{3} \\times 3^{2} \\times 5$, so $12 = 2^{2} \\times 3$ divides it, but $16 = 2^{4}$ does not (only three $2$s are available), and $7$ does not.\n\nWe always write factorisations with primes in increasing order and with exponents, like $5{,}040 = 2^{4} \\times 3^{2} \\times 5 \\times 7$.\n\nCommon slip: leaving a composite factor in the answer, such as writing $1{,}260 = 4 \\times 9 \\times 35$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $360 = 2^{a} \\times 3^{b} \\times 5$. What is $a + b$?",
+     "answer": "5",
+     "hint": "Divide by $2$ until the result is odd, then by $3$.",
+     "explain": "$360 = 2 \\times 180 = 2^{2} \\times 90 = 2^{3} \\times 45 = 2^{3} \\times 3^{2} \\times 5$, so $a = 3$, $b = 2$ and $a + b = 5$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number does NOT divide $2^{3} \\times 3^{2} \\times 5$?",
+     "choices": [
+      "$18$",
+      "$40$",
+      "$45$",
+      "$27$"
+     ],
+     "answer": 3,
+     "explain": "$27 = 3^{3}$ needs three $3$s, but only two are available. The others: $18 = 2 \\times 3^{2}$, $40 = 2^{3} \\times 5$, $45 = 3^{2} \\times 5$ all fit."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: infinitely many primes",
+   "body": "Do the primes ever stop? Euclid answered this about $2{,}300$ years ago with one of the most famous proofs in mathematics.\n\nSuppose there were only finitely many primes, say $p_{1}, p_{2}, \\dots, p_{k}$. Build the number\n\n$$N = p_{1} \\times p_{2} \\times \\cdots \\times p_{k} + 1.$$\n\n$N$ is bigger than $1$, so it has some prime divisor $q$. But $q$ cannot be any of the $p_{i}$: each $p_{i}$ divides the product, so if it also divided $N$ it would divide the difference $N - p_{1} \\cdots p_{k} = 1$ (Rule 1), which is impossible. So $q$ is a prime not on the list, a contradiction. Hence there are infinitely many primes.\n\nNote that $N$ itself need not be prime. For example $2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1 = 30{,}031 = 59 \\times 509$. The proof only says $N$ has a new prime factor.\n\nThe opposite question: can there be long stretches with no primes? Yes. The numbers $n! + 2, n! + 3, \\dots, n! + n$ are $n - 1$ consecutive composites, because $k \\mid n!$ and $k \\mid k$ give $k \\mid n! + k$.\n\nContest problems in this area often use a remainder argument. Example idea: among $p$, $p + 2$, $p + 4$ one is a multiple of $3$, so all three are prime only when $p = 3$. Another classic: $n^{4} + 4 = (n^{2} + 2n + 2)(n^{2} - 2n + 2)$, so it is prime only for $n = 1$. These appear at AMC 10 and early olympiad level.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A prime triple",
+     "prompt": "Find all primes $p$ such that $p$, $p + 2$ and $p + 4$ are all prime.",
+     "steps": [
+      "Look at remainders on division by $3$. The three numbers leave remainders $r$, $r + 2$, $r + 4$, which are $r$, $r + 2$, $r + 1$ after reducing.",
+      "So one of the three is a multiple of $3$.",
+      "A prime that is a multiple of $3$ must be $3$ itself.",
+      "Since $p \\ge 2$, only $p = 3$ works: $3, 5, 7$ are all prime. ($p = 1$ is not prime.)"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reading $a \\mid b$ as the fraction $a/b$: it is a true-or-false statement meaning $b$ is a multiple of $a$.",
+  "Calling $1$ a prime; it has only one positive divisor, and primes need exactly two.",
+  "Assuming every odd number is prime: $9$, $51$, $91$ and $221$ are all composite.",
+  "Testing divisors beyond $\\sqrt{n}$, or stopping before reaching $\\sqrt{n}$.",
+  "In inclusion-exclusion, using the product $a \\times b$ for the overlap instead of the smallest common multiple.",
+  "Leaving a composite factor such as $4$ or $9$ in a prime factorisation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List all positive divisors of $48$.",
+   "solution": "Pair the divisors: $1 \\times 48$, $2 \\times 24$, $3 \\times 16$, $4 \\times 12$, $6 \\times 8$. The next candidate, $7$, does not divide $48$, and $8$ is already listed, so we stop. The divisors are $1, 2, 3, 4, 6, 8, 12, 16, 24, 48$: ten of them.",
+   "steps": [
+    "Start with $1 \\times 48$.",
+    "Try $2, 3, 4, \\dots$ and record each pair.",
+    "Stop when the pairs meet (after $6 \\times 8$).",
+    "Answer: $1, 2, 3, 4, 6, 8, 12, 16, 24, 48$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many multiples of $7$ lie between $50$ and $150$?",
+   "solution": "Multiples of $7$ up to $150$: $\\lfloor 150/7 \\rfloor = 21$. Multiples up to $49$ (that is, below $50$): $\\lfloor 49/7 \\rfloor = 7$. The ones between $50$ and $150$ number $21 - 7 = 14$: they run from $56 = 7 \\times 8$ to $147 = 7 \\times 21$.",
+   "steps": [
+    "Count multiples up to $150$: $21$.",
+    "Count multiples below $50$: $7$.",
+    "Subtract: $14$.",
+    "Check: from $7 \\times 8$ to $7 \\times 21$ is $21 - 8 + 1 = 14$ numbers."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Is $221$ prime?",
+   "solution": "$\\sqrt{221}$ is just under $15$ ($15^{2} = 225$), so test $2, 3, 5, 7, 11, 13$. It is odd, its digit sum $5$ is not a multiple of $3$, it does not end in $0$ or $5$, $221 = 7 \\times 31 + 4$, $221 = 11 \\times 20 + 1$, and $221 = 13 \\times 17$. So $221$ is composite. (Also $221 = 225 - 4 = 15^{2} - 2^{2} = 13 \\times 17$.)",
+   "steps": [
+    "Find the bound: $\\sqrt{221} < 15$.",
+    "Test $2, 3, 5, 7, 11$: none works.",
+    "Test $13$: $221 = 13 \\times 17$.",
+    "Composite."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the prime factorisation of $2{,}024$.",
+   "solution": "Divide by $2$ three times: $2024 = 2 \\times 1012 = 2^{2} \\times 506 = 2^{3} \\times 253$. Now $253$ is odd, digit sum $10$ (not a multiple of $3$), not a multiple of $5$, $253 = 7 \\times 36 + 1$, and $253 = 11 \\times 23$. So $2{,}024 = 2^{3} \\times 11 \\times 23$.",
+   "steps": [
+    "Halve until odd: $2024 = 2^{3} \\times 253$.",
+    "Test $3, 5, 7$ on $253$: none works.",
+    "$253 = 11 \\times 23$.",
+    "Answer: $2^{3} \\times 11 \\times 23$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many integers from $1$ to $100$ are multiples of $4$ or $6$?",
+   "solution": "Multiples of $4$: $25$. Multiples of $6$: $16$. A number divisible by both $4$ and $6$ is divisible by $12$ (the smallest common multiple), and there are $\\lfloor 100/12 \\rfloor = 8$ of those. By inclusion-exclusion the answer is $25 + 16 - 8 = 33$.",
+   "steps": [
+    "Count multiples of $4$: $25$.",
+    "Count multiples of $6$: $16$.",
+    "Overlap = multiples of $12$: $8$.",
+    "Answer: $25 + 16 - 8 = 33$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that if $d$ divides both $3n + 5$ and $n + 1$, then $d$ divides $2$.",
+   "solution": "Since $d \\mid n + 1$, it divides $3(n + 1) = 3n + 3$. It also divides $3n + 5$. By Rule 1 it divides the difference $(3n + 5) - (3n + 3) = 2$. So any common divisor is $1$ or $2$.",
+   "steps": [
+    "Multiply the simpler expression: $d \\mid 3n + 3$.",
+    "Subtract from $3n + 5$.",
+    "The difference is $2$.",
+    "So $d \\mid 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Factor $899$ and $9{,}991$ quickly.",
+   "solution": "Both sit just below a perfect square. $899 = 900 - 1 = 30^{2} - 1^{2} = 29 \\times 31$. And $9991 = 10000 - 9 = 100^{2} - 3^{2} = 97 \\times 103$. The difference of squares turns a search into one line.",
+   "steps": [
+    "Spot the nearby square: $900$ and $10{,}000$.",
+    "Write each as $a^{2} - b^{2}$.",
+    "Use $a^{2} - b^{2} = (a - b)(a + b)$.",
+    "$899 = 29 \\times 31$ and $9991 = 97 \\times 103$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that if $n$ is odd, then $8 \\mid n^{2} - 1$.",
+   "solution": "Write $n^{2} - 1 = (n - 1)(n + 1)$. When $n$ is odd, $n - 1$ and $n + 1$ are consecutive even numbers. Of two consecutive even numbers, one is a multiple of $4$. So the product contains a factor $2$ from one and a factor $4$ from the other, giving $8$. For example $7^{2} - 1 = 48 = 8 \\times 6$.",
+   "steps": [
+    "Factor: $n^{2} - 1 = (n - 1)(n + 1)$.",
+    "Both factors are even.",
+    "One of two consecutive evens is a multiple of $4$.",
+    "So the product has a factor $2 \\times 4 = 8$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ for which $n^{4} + 4$ is prime.",
+   "solution": "Add and subtract $4n^{2}$: $n^{4} + 4 = (n^{2} + 2)^{2} - (2n)^{2} = (n^{2} + 2n + 2)(n^{2} - 2n + 2)$. The second factor equals $(n - 1)^{2} + 1$, which is $1$ only when $n = 1$. For $n \\ge 2$ both factors exceed $1$, so the number is composite. For $n = 1$ we get $5$, which is prime. So $n = 1$ only.",
+   "steps": [
+    "Complete the square: $n^{4} + 4 = (n^{2} + 2)^{2} - 4n^{2}$.",
+    "Difference of squares gives two factors.",
+    "The smaller factor is $(n - 1)^{2} + 1$.",
+    "It is $1$ only at $n = 1$; there the value is $5$.",
+    "Answer: $n = 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $9$ consecutive positive integers that are all composite.",
+   "solution": "Take $10! + 2, 10! + 3, \\dots, 10! + 10$. For each $k$ from $2$ to $10$, $k$ divides $10!$ and $k$ divides $k$, so $k$ divides $10! + k$, and $10! + k > k$. So all nine are composite. (Smaller examples exist, such as $90, 91, \\dots, 96$ which is only seven; the factorial trick guarantees any length.)",
+   "steps": [
+    "Use $10! = 3{,}628{,}800$, which every $k \\le 10$ divides.",
+    "Consider $10! + k$ for $k = 2, \\dots, 10$.",
+    "$k \\mid 10! + k$ by Rule 1.",
+    "Each is bigger than $k$, so composite."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List all positive divisors of $30$.",
+   "a": "$1 \\times 30$, $2 \\times 15$, $3 \\times 10$, $5 \\times 6$: divisors $1, 2, 3, 5, 6, 10, 15, 30$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many multiples of $9$ are there from $1$ to $200$?",
+   "a": "$\\lfloor 200/9 \\rfloor = 22$, since $9 \\times 22 = 198$.",
+   "hint": "Divide and drop the remainder."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $143$ prime?",
+   "a": "No: $143 = 11 \\times 13$ (also $144 - 1 = 12^{2} - 1^{2}$).",
+   "hint": "Try $11$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which of $57$, $59$, $63$ is prime?",
+   "a": "$57 = 3 \\times 19$ and $63 = 7 \\times 9$; $59$ is prime (no prime up to $7$ divides it)."
+  },
+  {
+   "level": "Core",
+   "q": "Find the prime factorisation of $5{,}040$.",
+   "a": "$5040 = 2^{4} \\times 3^{2} \\times 5 \\times 7$.",
+   "hint": "Divide by $2$ four times."
+  },
+  {
+   "level": "Core",
+   "q": "Find the prime factorisation of $2{,}025$.",
+   "a": "$2025 = 45^{2} = (3^{2} \\times 5)^{2} = 3^{4} \\times 5^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers from $1$ to $120$ are multiples of $6$ or $8$?",
+   "a": "$20 + 15 - 5 = 30$, where the overlap is the multiples of $24$.",
+   "hint": "The overlap is multiples of $24$, not $48$."
+  },
+  {
+   "level": "Core",
+   "q": "If $d$ divides both $n$ and $n + 12$, what are the possible positive values of $d$?",
+   "a": "$d$ divides the difference $12$, so $d \\in \\{1, 2, 3, 4, 6, 12\\}$; each happens (take $n = d$)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Is $10{,}001$ prime?",
+   "a": "No: $10001 = 73 \\times 137$.",
+   "hint": "Test primes up to $100$; the culprit is in the seventies."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that the product of three consecutive integers is divisible by $6$.",
+   "a": "Among three consecutive integers one is even and one is a multiple of $3$, so $2$ and $3$ both divide the product, and since they share no factor, $6$ does.",
+   "hint": "Look for a multiple of $2$ and a multiple of $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many primes are there between $80$ and $100$?",
+   "a": "Three: $83, 89, 97$ ($81, 85, 87, 91, 93, 95, 99$ are composite)."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all primes $p$ for which $p^{2} + 2$ is also prime.",
+   "a": "If $p \\ne 3$, then $p$ leaves remainder $1$ or $2$ on division by $3$, so $p^{2}$ leaves remainder $1$ and $p^{2} + 2$ is a multiple of $3$ bigger than $3$. So only $p = 3$ can work, and $3^{2} + 2 = 11$ is prime. Answer: $p = 3$.",
+   "hint": "Look at remainders on division by $3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1$ is not prime, and explain why this does not break Euclid's proof.",
+   "a": "It equals $30{,}031 = 59 \\times 509$. Euclid's proof only claims the number has a prime factor not in the list; $59$ and $509$ are both new primes, so the argument still works.",
+   "hint": "Try dividing by $59$."
+  }
+ ]
+}

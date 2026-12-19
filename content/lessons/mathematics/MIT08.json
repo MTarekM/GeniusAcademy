@@ -1,0 +1,397 @@
+{
+ "unit": "MIT08",
+ "title": "Invariants and monovariants",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Explain why replacing $a, b$ by $a + b$ keeps the total sum fixed, and use it to predict the last number",
+  "Use parity (odd or even) to show that a coin or number position can never be reached",
+  "Prove that an $8 \\times 8$ board with two opposite corners removed cannot be tiled by dominoes",
+  "Find hidden invariants such as the product $\\prod (x + 1)$ or the sum $\\sum \\frac{1}{x}$",
+  "Prove that a process stops by finding a positive integer quantity that strictly decreases",
+  "Combine an invariant with a monovariant to describe where a process ends"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: parity (odd and even numbers), remainders and congruences ($a \\equiv b \\pmod{m}$ means $m$ divides $a - b$), and the habit of trying small cases. The previous units on olympiad number theory and Diophantine equations used these tools; here we use them on a new kind of problem.\n\nMany olympiad problems describe a process. Numbers on a board are erased and replaced, coins are flipped, stones move between piles, people move between rooms. Then the problem asks one of two questions:\n\n1. Can a certain final state be reached?\n2. Does the process always stop, and if so, where?\n\nFor question 1, a \"yes\" is usually shown by giving the moves. A \"no\" cannot be shown by trying moves, because there may be millions of move sequences. Instead we find an invariant: a quantity that every move leaves unchanged. If the starting state and the target state have different values of the invariant, the target is unreachable. Full stop.\n\nFor question 2, we find a monovariant: a quantity that changes in only one direction (for example, it goes down by at least $1$ with every move) and cannot go on forever (for example, it is a nonnegative integer). Then the process must stop.\n\nThe plan: simple invariants (sums), parity and remainders, colourings, hidden invariants, monovariants and termination, final states, and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The numbers $1, 2, 3, \\dots, 10$ are on a board. A move erases two numbers $a$ and $b$ and writes $a + b$. After $9$ moves one number is left. What is it?",
+     "answer": "55",
+     "hint": "What happens to the total of all the numbers on the board after one move?",
+     "explain": "The total never changes: $a$ and $b$ leave, $a + b$ arrives. The starting total is $1 + 2 + \\dots + 10 = 55$, so the last number is $55$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Your first invariant: a sum that never changes",
+   "body": "Look again at the warm-up. A move removes $a$ and $b$ and adds $a + b$. The total of all numbers on the board goes down by $a + b$ and up by $a + b$: it does not change. We say the sum is invariant.\n\nOnce you know the sum is invariant, the final answer is forced. It does not matter which pairs you choose or in what order. For $1, 2, \\dots, 10$ the sum is\n\n$$1 + 2 + \\dots + 10 = \\frac{10 \\times 11}{2} = 55,$$\n\nso the last number is always $55$.\n\nNow change the rule: a move erases $a$ and $b$ and writes $|a - b|$. The sum is no longer invariant; it drops by $2 \\min(a, b)$. But something survives: the change is an even number, so the parity of the sum (odd or even) never changes. Starting from $1, 2, \\dots, 10$ with sum $55$ (odd), the last number must be odd. So the last number can never be $0$, however clever you are.\n\nHow to look for an invariant:\n1. Do two or three moves by hand on a small example.\n2. Write down the sum, the parity of the sum, the product, the number of objects, and so on, before and after.\n3. Keep whatever did not change, and then prove it for a general move using letters.\n\nWhy it works: an invariant turns a question about all possible move sequences (too many to check) into a question about one number (easy to check).\n\nCommon slip: an invariant only proves \"no\". If the start and the target agree on your invariant, you have proved nothing; you then need either a different invariant or actual moves that reach the target.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The numbers $1, 2, \\dots, 20$ are on a board. A move erases $a$ and $b$ and writes $|a - b|$. Which statement is true about the last number?",
+     "choices": [
+      "It must be $0$",
+      "It must be even",
+      "It must be odd",
+      "It must be $210$"
+     ],
+     "answer": 1,
+     "explain": "Each move lowers the sum by $2\\min(a, b)$, an even number, so the parity of the sum is invariant. The starting sum is $\\frac{20 \\times 21}{2} = 210$, which is even, so the last number is even. (It need not be $0$: for example it can be $2$.)"
+    },
+    {
+     "type": "check",
+     "q": "Numbers $1, 2, \\dots, 8$ are on a board. A move erases $a$ and $b$ and writes $a + b - 1$. What is the last number?",
+     "answer": "29",
+     "hint": "Each move lowers the sum by $1$ and lowers the count by $1$. Which combination stays fixed?",
+     "explain": "Sum minus count is invariant. At the start it is $36 - 8 = 28$. At the end it is $x - 1$, so $x - 1 = 28$ and $x = 29$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Parity and remainders",
+   "body": "Parity is the most common invariant in competitions. A typical setting: seven coins lie heads up, and a move turns over exactly two coins. Can all seven show tails?\n\nCount the heads. Turning two coins changes the number of heads by $+2$ (two tails become heads), $-2$ (two heads become tails) or $0$ (one of each). So the number of heads always keeps its parity. It starts at $7$ (odd). All tails means $0$ heads (even). Impossible.\n\nThe same idea works with any modulus. Suppose a frog starts at $0$ on the number line and each jump is $+3$ or $-6$. Every position is a multiple of $3$, because both jumps are multiples of $3$. So the frog can never land on $2027$, which leaves remainder $2$ on division by $3$.\n\nA harder example uses three quantities. On an island there are $10$ red, $14$ green and $21$ blue lizards. When two lizards of different colours meet, both change to the third colour. Can all lizards end up the same colour?\n\nA meeting of a red and a green lizard changes the counts $(R, G, B)$ by $(-1, -1, +2)$. Look at the differences: $R - G$ does not change, while $G - B$ and $R - B$ change by $-3$. Every kind of meeting changes every difference by $0$ or $\\pm 3$. So the differences modulo $3$ are invariant.\n\nAt the start: $R - G = -4 \\equiv 2$, $G - B = -7 \\equiv 2$, $R - B = -11 \\equiv 1 \\pmod{3}$. If all $45$ lizards became one colour, the other two counts would both be $0$, and their difference would be $0 \\equiv 0 \\pmod{3}$. No difference is $0$ modulo $3$, so it is impossible.\n\nHow to remember it: when a move adds and subtracts fixed amounts, look at remainders modulo the gcd of those amounts, or at differences between the quantities.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why the remainders of the differences never change",
+     "prompt": "Counts are $(R, G, B)$. Show that every meeting changes $R - G$ by $0$ or $\\pm 3$.",
+     "steps": [
+      "A red-green meeting: $(R, G, B) \\to (R - 1, G - 1, B + 2)$. Then $R - G$ is unchanged.",
+      "A red-blue meeting: $(R - 1, G + 2, B - 1)$. Then $R - G$ changes by $-1 - 2 = -3$.",
+      "A green-blue meeting: $(R + 2, G - 1, B - 1)$. Then $R - G$ changes by $2 + 1 = +3$.",
+      "So $R - G$ modulo $3$ never changes. The same check works for $G - B$ and $R - B$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Seven coins show heads. A move turns over exactly two coins. After many moves, can the number of heads be $4$? Type yes or no.",
+     "answer": "no",
+     "hint": "What does each move do to the parity of the number of heads?",
+     "explain": "The number of heads changes by $-2$, $0$ or $+2$, so it stays odd. $4$ is even, so no.",
+     "accept": [
+      "No",
+      "NO"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Colouring arguments",
+   "body": "A colouring is an invariant drawn on the board. Classic question: remove two opposite corners from an $8 \\times 8$ chessboard. Can the remaining $62$ squares be covered by $31$ dominoes ($1 \\times 2$ tiles)?\n\nColour the board like a chessboard. Every domino covers two neighbouring squares, and neighbouring squares have different colours, so every domino covers exactly one black and one white square. Thirty-one dominoes cover $31$ black and $31$ white squares. But two opposite corners have the same colour, so after removing them the board has $30$ squares of one colour and $32$ of the other. Impossible.\n\nThe skill is to choose a colouring that matches the tile. For $1 \\times 4$ tiles on a $10 \\times 10$ board, colour the square in row $i$ and column $j$ with colour $(i + j) \\bmod 4$, so four colours run along diagonals. Any four squares in a line, horizontal or vertical, get four different colours. So $25$ tiles would cover exactly $25$ squares of each colour. Count the board: the colours appear $25, 26, 25, 24$ times. Not all equal, so no tiling exists, even though $100$ is divisible by $4$.\n\nColourings also control movement. A knight always jumps from a light square to a dark one or back. So after an odd number of jumps it stands on the opposite colour, and after an even number on the same colour.\n\nWhy it works: the colour count covered by each tile (or the colour change made by each jump) is the invariant. The colouring simply makes it visible.\n\nCommon slip: when the colour counts match, you have not proved a tiling exists. With two corners on the same side removed ($a1$ and $h1$, opposite colours), the counts match and indeed a tiling exists, but you must show it.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A knight starts on $a1$ and makes exactly $63$ jumps. On which colour does it finish?",
+     "choices": [
+      "the same colour as $a1$",
+      "the opposite colour to $a1$",
+      "it depends on the jumps",
+      "it cannot make $63$ jumps"
+     ],
+     "answer": 1,
+     "explain": "Each jump changes the colour. After an odd number of jumps ($63$) the knight is on the opposite colour. This is why a knight cannot visit all $64$ squares once each starting on $a1$ and ending on $h8$: those two corners have the same colour."
+    },
+    {
+     "type": "check",
+     "q": "Colour a $10 \\times 10$ board with colour $(i + j) \\bmod 4$ for row $i$ and column $j$ (rows and columns numbered $0$ to $9$). How many squares get colour $1$?",
+     "answer": "26",
+     "hint": "Count the pairs $(i, j)$ with $i + j \\equiv 1 \\pmod{4}$.",
+     "explain": "Counting gives colours $0, 1, 2, 3$ appearing $25, 26, 25, 24$ times. Colour $1$ appears $26$ times, so twenty-five $1 \\times 4$ tiles (which need exactly $25$ of each colour) cannot fit."
+    }
+   ]
+  },
+  {
+   "heading": "5. Hidden invariants: products and reciprocals",
+   "body": "Sometimes the invariant is not visible at once. Suppose the move is: erase $a$ and $b$, write $a + b + ab$. The sum grows, the parity changes in strange ways. Try adding $1$:\n\n$$a + b + ab + 1 = (a + 1)(b + 1).$$\n\nSo if we write every number $x$ as $x + 1$, the move multiplies two of them. The product of all the numbers $x + 1$ on the board is invariant. Starting from $1, 2, 3, 4, 5$, the product is $2 \\times 3 \\times 4 \\times 5 \\times 6 = 720$. At the end there is one number $z$ with $z + 1 = 720$, so $z = 719$.\n\nAnother example: erase $a$ and $b$, write $\\frac{ab}{a + b}$. Take reciprocals:\n\n$$\\frac{a + b}{ab} = \\frac{1}{a} + \\frac{1}{b}.$$\n\nSo the sum of the reciprocals is invariant. Starting from $1, 2, 3, 4$, the reciprocal sum is $1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} = \\frac{25}{12}$, so the last number is $\\frac{12}{25}$.\n\nInvariants also come from squares. If a move replaces $x, y$ by $\\frac{x + y}{\\sqrt{2}}$ and $\\frac{x - y}{\\sqrt{2}}$, then\n\n$$\\left(\\frac{x + y}{\\sqrt{2}}\\right)^{2} + \\left(\\frac{x - y}{\\sqrt{2}}\\right)^{2} = x^{2} + y^{2},$$\n\nso the sum of squares of all numbers is invariant.\n\nHow to find a hidden invariant: write the move as a formula $f(a, b)$ and try to make it look like \"addition\" or \"multiplication\" of something. Shift by a constant ($x + 1$, $1 - 2x$), take reciprocals, or square. The aim is to find a function $g$ with $g(\\text{new}) = g(a) + g(b)$ or $g(\\text{new}) = g(a) \\cdot g(b)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Numbers $1, 2, 3, 4$ are on a board. A move erases $a, b$ and writes $\\frac{ab}{a + b}$. What is the last number? Type a fraction.",
+     "answer": "12/25",
+     "hint": "Look at the sum of reciprocals.",
+     "explain": "$\\frac{1}{\\text{new}} = \\frac{1}{a} + \\frac{1}{b}$, so the sum of reciprocals stays $\\frac{25}{12}$. The last number is $\\frac{12}{25}$.",
+     "accept": [
+      "0.48"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Find the invariant for $a + b - 2ab$",
+     "prompt": "A move replaces $a, b$ by $a + b - 2ab$. Find an invariant.",
+     "steps": [
+      "Try to factor something with a shift. Compute $1 - 2(a + b - 2ab) = 1 - 2a - 2b + 4ab$.",
+      "Notice $(1 - 2a)(1 - 2b) = 1 - 2a - 2b + 4ab$. They are equal.",
+      "So the product of all the numbers $1 - 2x$ on the board is invariant.",
+      "If $\\frac{1}{2}$ is ever on the board, the product is $0$ forever, so the last number $z$ has $1 - 2z = 0$, that is $z = \\frac{1}{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Monovariants: proving a process stops",
+   "body": "A monovariant is a quantity that moves in only one direction. The key fact is simple:\n\nA positive integer cannot decrease forever.\n\nSo if every move lowers some positive integer quantity by at least $1$, the process must stop after at most (its starting value) moves.\n\nExample 1 (sorting). A row of cards shows $3, 1, 4, 2, 5$. A move swaps two neighbouring cards that are in the wrong order (bigger on the left). Count the inversions: pairs of cards (not necessarily neighbours) in the wrong order. Here they are $(3,1)$, $(3,2)$, $(4,2)$: three inversions. Each move fixes exactly one inversion and creates none, so the number of inversions drops by exactly $1$. The process stops after exactly $3$ moves, and when it stops the row is sorted.\n\nExample 2 (enemies). In a club each member has at most $3$ enemies (enmity is mutual). Show the club can be split into two rooms so that everyone has at most one enemy in their own room. Start with any split. Let $E$ be the number of enemy pairs in the same room. If someone has $2$ or more enemies in their room, they have at most $1$ in the other room; move them. Then $E$ drops by at least $1$. Since $E \\ge 0$ is an integer, after finitely many moves nobody wants to move, and that split works.\n\nExample 3 (evening out). Piles of stones; a move takes one stone from a pile of size $x$ and adds it to a pile of size $y$ with $x \\ge y + 2$. The sum of squares changes by\n\n$$(x - 1)^{2} + (y + 1)^{2} - x^{2} - y^{2} = 2(y - x) + 2 \\le -2,$$\n\nso it falls by at least $2$ each move. The process stops, and it stops only when all piles differ by at most $1$.\n\nCommon slip: a quantity that decreases but is not an integer can decrease forever ($1, \\frac{1}{2}, \\frac{1}{4}, \\dots$). Make sure your monovariant takes only finitely many values, or drops by a fixed amount each time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A row of cards reads $3, 1, 4, 2, 5$. A move swaps two neighbouring cards that are in the wrong order. How many moves are made before the row is sorted, whatever moves are chosen?",
+     "answer": "3",
+     "hint": "Count the pairs that are in the wrong order.",
+     "explain": "The inversions are $(3,1)$, $(3,2)$, $(4,2)$. Each move removes exactly one, so exactly $3$ moves are made."
+    },
+    {
+     "type": "mcq",
+     "q": "In the enemies argument, why does the process stop?",
+     "choices": [
+      "Because each person moves at most once",
+      "Because the number of enemy pairs inside rooms is a nonnegative integer that strictly decreases",
+      "Because the rooms always have equal size",
+      "Because enmity is mutual"
+     ],
+     "answer": 1,
+     "explain": "Each move lowers the number of same-room enemy pairs by at least $1$, and a nonnegative integer cannot decrease forever. A person may move many times, so the first choice is wrong."
+    }
+   ]
+  },
+  {
+   "heading": "7. Where does it end? Combining invariants and monovariants",
+   "body": "Once a monovariant shows that a process stops, an invariant often tells you exactly where.\n\nTake piles $1, 5, 9, 13$ with the evening-out move from section 6. The sum of squares falls each time, so the process stops. It stops only when no two piles differ by $2$ or more. The total $28$ is invariant. Four piles with total $28$ all within $1$ of each other must be $7, 7, 7, 7$. So the end is forced, even though the number of moves depends on your choices.\n\nA subtler example: positive integers on a board, and a move picks two numbers $a, b$, neither dividing the other, and replaces them by $\\gcd(a, b)$ and $\\operatorname{lcm}(a, b)$. Does it stop?\n\nInvariant: $\\gcd(a, b) \\cdot \\operatorname{lcm}(a, b) = ab$, so the product $P$ of all numbers never changes. Every number on the board divides $P$, so each number is at most $P$, and the sum is at most $nP$ for $n$ numbers.\n\nMonovariant: write $g = \\gcd(a, b)$ and $l = \\operatorname{lcm}(a, b)$. Since neither divides the other, $g < \\min(a, b)$ and $l > \\max(a, b)$. With $gl = ab$ we get\n\n$$(g + l) - (a + b) = \\frac{(a - g)(b - g)}{g} > 0,$$\n\nbecause $l = \\frac{ab}{g}$. So the sum strictly increases, by at least $1$ (it is an integer). An integer that increases and stays at most $nP$ cannot do so forever. The process stops, and at the end every pair divides one way or the other: the numbers form a chain under divisibility.\n\nThe pattern: invariant gives a bound, monovariant moves towards it, the process stops, and the stopping condition plus the invariant describe the end.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Check the identity $(g + l) - (a + b) = \\frac{(a - g)(b - g)}{g}$",
+     "prompt": "Use $l = \\frac{ab}{g}$.",
+     "steps": [
+      "Multiply both sides by $g$: we need $g^{2} + ab - ag - bg = (a - g)(b - g)$.",
+      "Expand the right side: $(a - g)(b - g) = ab - ag - bg + g^{2}$.",
+      "The two sides agree, so the identity holds.",
+      "Since $g < a$ and $g < b$, the right side is positive: the sum really increases."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Piles of sizes $2, 6, 10$ undergo the evening-out move (take one stone from a pile that is at least $2$ bigger than another pile and add it to the smaller one). Where does the process end?",
+     "choices": [
+      "$6, 6, 6$",
+      "$5, 6, 7$",
+      "$4, 6, 8$",
+      "It may never end"
+     ],
+     "answer": 0,
+     "explain": "The total $18$ is invariant and the sum of squares falls each move, so it ends when all piles are within $1$ of each other. Three piles totalling $18$ within $1$ of each other must be $6, 6, 6$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Invariants and monovariants are among the most frequent ideas in olympiad combinatorics. Some well-known appearances (look them up by name after you finish this lesson):\n\nIMO 1986 Problem 3: integers on the vertices of a pentagon, with a move that flips the sign of a negative number. The task is to show the process always stops; the official-style solutions find a clever quadratic monovariant.\n\nIMO 2011 Problem 2 (the windmill): a rotating line through points of a set. A key step is an invariant about how many points lie on each side of the line.\n\nIMO shortlist combinatorics often has a problem C1 or C2 that falls to a parity or colouring invariant, and a harder problem where the monovariant must be invented (sums of squares, sums of distances, or weighted sums like $\\sum 2^{-k}$).\n\nDifficulty guide:\n- National olympiad / IMO P1 or P4 level: the invariant is a sum, a parity or a chessboard colouring, found by trying small cases.\n- IMO P2 or P5 level: a hidden invariant (shifted product, weighted colouring with $3$ or $4$ colours) or a monovariant with a twist.\n- IMO P3 or P6 level: you must design the quantity, often a weighted sum, and also prove the end state is unique.\n\nA checklist for a process problem:\n1. Play with a small case for five minutes. Record everything you can measure.\n2. Ask: which quantity never changes? Which only goes up or down?\n3. For \"impossible\": compare the invariant at start and target.\n4. For \"it stops\": show a bounded integer moves strictly one way.\n5. For \"find the end\": combine the stopping condition with the invariant.\n6. For \"possible\": give explicit moves; an invariant cannot prove possibility.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A $3 \\times 3$ grid starts with all zeros. A move adds $1$ to each of the four cells of some $2 \\times 2$ block. After some moves, the centre cell shows $9$. What must the sum of the four corner cells be?",
+     "answer": "9",
+     "hint": "How many $2 \\times 2$ blocks contain the centre? How many contain each corner?",
+     "explain": "Every $2 \\times 2$ block contains the centre and exactly one corner. So each move adds $1$ to the centre and $1$ to the corner total. They stay equal: the corner sum is $9$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using an invariant to claim a target is reachable; an invariant can only prove impossibility.",
+  "Checking the invariant on one example move instead of proving it for every kind of move.",
+  "Choosing a monovariant that decreases but is not an integer, so it could decrease forever.",
+  "Forgetting that opposite corners of a chessboard have the same colour, which is the whole point of the domino argument.",
+  "Assuming the number of moves is fixed when only the final state is forced.",
+  "Stopping at 'the process ends' when the question also asks where it ends."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "The numbers $1, 2, \\dots, 10$ are on a board. A move erases $a$ and $b$ and writes $a + b$. Find the last number.",
+   "solution": "The sum of all numbers is invariant, since $a$ and $b$ are replaced by their sum. The sum starts at $\\frac{10 \\times 11}{2} = 55$, so the last number is $55$, whatever the order of moves.",
+   "steps": [
+    "Test a move: the total loses $a + b$ and gains $a + b$.",
+    "So the total is invariant.",
+    "Starting total: $\\frac{10 \\times 11}{2} = 55$.",
+    "At the end the total is the single number: $55$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Seven coins show heads. A move turns over exactly two coins. Can all coins show tails?",
+   "solution": "The number of heads changes by $+2$, $0$ or $-2$, so its parity is invariant. It starts odd ($7$) and all tails would need $0$ (even). So it is impossible.",
+   "steps": [
+    "List the cases: two heads flipped ($-2$), two tails flipped ($+2$), one of each ($0$).",
+    "In all cases the parity of the number of heads stays the same.",
+    "Start: $7$ heads, odd. Target: $0$ heads, even.",
+    "Different parity, so the target is unreachable."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two opposite corners of an $8 \\times 8$ board are removed. Can dominoes tile the rest?",
+   "solution": "Colour the board like a chessboard. Each domino covers one black and one white square, so $31$ dominoes cover $31$ of each. Opposite corners share a colour, so the board has $30$ of one colour and $32$ of the other. No tiling exists.",
+   "steps": [
+    "Colour in the chessboard pattern.",
+    "Each domino covers one square of each colour.",
+    "Opposite corners are the same colour, say both white.",
+    "Remaining: $30$ white, $32$ black.",
+    "$31$ dominoes would need $31$ of each colour: contradiction."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "An island has $10$ red, $14$ green and $21$ blue lizards. When two lizards of different colours meet, both take the third colour. Can all lizards become one colour?",
+   "solution": "Every meeting changes each difference $R - G$, $G - B$, $R - B$ by $0$ or $\\pm 3$, so the differences modulo $3$ are invariant. They start as $2, 2, 1 \\pmod{3}$. A single-colour state has two counts equal to $0$, whose difference is $0 \\pmod{3}$. No difference is $0$ modulo $3$, so it is impossible.",
+   "steps": [
+    "A meeting changes counts by $(-1, -1, +2)$ in some order.",
+    "Each pairwise difference changes by $0$ or $\\pm 3$.",
+    "Start: $R - G = -4$, $G - B = -7$, $R - B = -11$, i.e. $2, 2, 1 \\pmod{3}$.",
+    "Target: two counts are $0$, so one difference is $0$.",
+    "No difference is $\\equiv 0 \\pmod{3}$: impossible."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Can a $10 \\times 10$ board be tiled by $1 \\times 4$ tiles?",
+   "solution": "Colour square $(i, j)$ with $(i + j) \\bmod 4$, rows and columns numbered $0$ to $9$. Four squares in a row or column get four different colours, so $25$ tiles would cover $25$ squares of each colour. But the colours appear $25, 26, 25, 24$ times. So no tiling exists.",
+   "steps": [
+    "Pick a colouring that matches a $1 \\times 4$ tile: colour $(i + j) \\bmod 4$.",
+    "Each tile, horizontal or vertical, covers each colour exactly once.",
+    "So a tiling needs exactly $25$ squares of each colour.",
+    "Count: colours $0, 1, 2, 3$ occur $25, 26, 25, 24$ times.",
+    "Unequal counts: no tiling."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Can a knight start on $a1$, visit every square of the chessboard exactly once, and finish on $h8$?",
+   "solution": "A knight changes colour with every jump. Visiting $64$ squares takes $63$ jumps, an odd number, so the last square has the opposite colour to $a1$. But $a1$ and $h8$ are both dark. So it is impossible.",
+   "steps": [
+    "Each knight jump goes from one colour to the other.",
+    "A tour of $64$ squares uses $63$ jumps.",
+    "After an odd number of jumps the colour has changed.",
+    "$a1$ and $h8$ have the same colour, so the tour cannot end on $h8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The numbers $1, 2, 3, 4, 5$ are on a board. A move erases $a, b$ and writes $a + b + ab$. Find the last number.",
+   "solution": "Since $a + b + ab + 1 = (a + 1)(b + 1)$, the product of all numbers $x + 1$ is invariant. It starts at $2 \\times 3 \\times 4 \\times 5 \\times 6 = 720$. The last number $z$ satisfies $z + 1 = 720$, so $z = 719$.",
+   "steps": [
+    "Notice $a + b + ab + 1 = (a + 1)(b + 1)$.",
+    "So the product of the numbers $x + 1$ is invariant.",
+    "Start: $2 \\times 3 \\times 4 \\times 5 \\times 6 = 720$.",
+    "End: $z + 1 = 720$, so $z = 719$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Start with the triple $(3, 4, 5)$. A move picks two entries $x, y$ and replaces them by $\\frac{x + y}{\\sqrt{2}}$ and $\\frac{x - y}{\\sqrt{2}}$. Can you reach $(2, 6, 1 + \\sqrt{2})$?",
+   "solution": "The sum of squares is invariant, because $\\left(\\frac{x + y}{\\sqrt{2}}\\right)^{2} + \\left(\\frac{x - y}{\\sqrt{2}}\\right)^{2} = x^{2} + y^{2}$. It starts at $9 + 16 + 25 = 50$. For the target it is $4 + 36 + (3 + 2\\sqrt{2}) = 43 + 2\\sqrt{2}$, which is irrational, so not $50$. Unreachable.",
+   "steps": [
+    "Expand: $\\frac{(x + y)^{2} + (x - y)^{2}}{2} = x^{2} + y^{2}$.",
+    "So the sum of squares of the three entries never changes.",
+    "Start: $3^{2} + 4^{2} + 5^{2} = 50$.",
+    "Target: $4 + 36 + (1 + \\sqrt{2})^{2} = 43 + 2\\sqrt{2} \\ne 50$.",
+    "Different invariant values: impossible."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Positive integers are on a board. A move picks $a, b$ with neither dividing the other and replaces them by $\\gcd(a, b)$ and $\\operatorname{lcm}(a, b)$. Prove the process stops.",
+   "solution": "Let $g = \\gcd(a, b)$ and $l = \\operatorname{lcm}(a, b)$. Since $gl = ab$, the product $P$ of all numbers is invariant, so each number divides $P$ and the sum of the $n$ numbers is at most $nP$. Also $(g + l) - (a + b) = \\frac{(a - g)(b - g)}{g} > 0$ because $g < a$ and $g < b$. So the integer sum strictly increases yet stays at most $nP$. It cannot increase forever, so the process stops.",
+   "steps": [
+    "Invariant: $\\gcd \\cdot \\operatorname{lcm} = ab$, so the total product $P$ is fixed.",
+    "Bound: every number divides $P$, so the sum is at most $nP$.",
+    "Since neither divides the other, $g < \\min(a, b)$.",
+    "Monovariant: the sum rises by $\\frac{(a - g)(b - g)}{g} > 0$.",
+    "A bounded, strictly increasing integer stops: the process ends."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "In a club every member has at most $3$ enemies. Prove the members can be split into two rooms so that each person has at most $1$ enemy in their own room.",
+   "solution": "Start with any split and let $E$ be the number of enemy pairs sharing a room. If some person has at least $2$ enemies in their room, they have at most $1$ in the other room, so moving them lowers $E$ by at least $1$. As $E$ is a nonnegative integer, this can happen only finitely often. When no one can be moved, everyone has at most $1$ enemy in their room.",
+   "steps": [
+    "Start with any split; define $E$ = number of same-room enemy pairs.",
+    "A person with $\\ge 2$ room-enemies has $\\le 1$ enemy in the other room.",
+    "Moving that person changes $E$ by at most $1 - 2 = -1$.",
+    "$E \\ge 0$ is an integer, so the moves stop.",
+    "At the end nobody has $2$ or more enemies in their room."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Numbers $1, 2, \\dots, 8$ are on a board. A move erases $a, b$ and writes $a + b - 1$. Find the last number.",
+   "a": "Sum minus count is invariant: it starts at $36 - 8 = 28$. At the end it is $x - 1$, so $x = 29$.",
+   "hint": "What happens to the sum and to the number of numbers?"
+  },
+  {
+   "level": "Foundation",
+   "q": "A frog starts at $0$ and jumps $+3$ or $-6$ each time. Can it reach $2027$?",
+   "a": "Every position is a multiple of $3$. $2027 = 3 \\times 675 + 2$ is not, so no."
+  },
+  {
+   "level": "Foundation",
+   "q": "Nine coins show heads. A move turns over exactly four coins. Can all show tails?",
+   "a": "Flipping four coins changes the number of heads by $-4, -2, 0, 2$ or $4$: always even. So the parity of heads stays odd ($9$), and $0$ heads is impossible.",
+   "hint": "Look at the parity of the number of heads."
+  },
+  {
+   "level": "Core",
+   "q": "Squares $a1$ and $h1$ (two corners on the same side) are removed from a chessboard. Does the colouring argument rule out a domino tiling? Is there a tiling?",
+   "a": "The two corners have opposite colours, so $31$ black and $31$ white remain: the colouring argument says nothing. A tiling exists: cover the six remaining squares of row $1$ by three horizontal dominoes and each of the other seven full rows by four horizontal dominoes."
+  },
+  {
+   "level": "Core",
+   "q": "The numbers $1, 2, \\dots, 2026$ are on a board. A move erases $a, b$ and writes $|a - b|$. Can the last number be $0$? Can it be $1$?",
+   "a": "The sum $\\frac{2026 \\times 2027}{2} = 2{,}053{,}351$ is odd and its parity is invariant, so the last number is odd: never $0$. It can be $1$: pair $(1,2), (3,4), \\dots, (2025, 2026)$ to get $1013$ ones; two ones give $0$, and $0$ with $x$ gives $x$, so $1013$ ones end as $1$.",
+   "hint": "Parity of the sum; for $1$, find explicit moves."
+  },
+  {
+   "level": "Core",
+   "q": "Three piles hold $5, 7$ and $9$ stones. A move takes one stone from each of two piles and puts both on the third. Can all $21$ stones end in one pile?",
+   "a": "Each move changes every pairwise difference by $0$ or $\\pm 3$. The differences start at $-2, -2, -4$, none divisible by $3$. A single pile needs the other two to be $0$ and $0$, difference $0$. Impossible.",
+   "hint": "Work with differences modulo $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Piles $1, 5, 9, 13$: a move takes one stone from a pile $x$ and gives it to a pile $y$ with $x \\ge y + 2$. Prove the process stops and find the final piles.",
+   "a": "The sum of squares falls by $2(x - y) - 2 \\ge 2$ each move, so it stops. It stops only when all piles are within $1$ of each other; the total $28$ is invariant, so the end is $7, 7, 7, 7$.",
+   "hint": "Use the sum of squares as a monovariant and the total as an invariant."
+  },
+  {
+   "level": "Advanced",
+   "q": "The numbers $\\frac{1}{2}, \\frac{1}{3}, \\dots, \\frac{1}{10}$ are on a board. A move erases $a, b$ and writes $a + b - 2ab$. Find the last number.",
+   "a": "$(1 - 2a)(1 - 2b) = 1 - 2(a + b - 2ab)$, so the product of all $1 - 2x$ is invariant. It contains the factor $1 - 2 \\times \\frac{1}{2} = 0$, so it is $0$ forever. The last number $z$ has $1 - 2z = 0$: $z = \\frac{1}{2}$.",
+   "hint": "Look at $1 - 2x$ for each number."
+  },
+  {
+   "level": "Advanced",
+   "q": "A $3 \\times 3$ grid starts with zeros. A move adds $1$ to the four cells of a $2 \\times 2$ block. Can you reach a grid whose corners are $1, 2, 3, 4$ (in some order) and whose centre is $9$?",
+   "a": "Every block contains the centre and exactly one corner, so (sum of corners) $-$ (centre) is invariant and equal to $0$. The target has $10 - 9 = 1$. Impossible.",
+   "hint": "Compare the corner total with the centre."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Every member of a club has at most $5$ enemies. Prove the club can be split into two rooms so that each person has at most $2$ enemies in their own room.",
+   "a": "Let $E$ be the number of same-room enemy pairs. A person with at least $3$ room-enemies has at most $2$ in the other room; moving them lowers $E$ by at least $1$. $E$ is a nonnegative integer, so the moves stop, and then everyone has at most $2$ room-enemies.",
+   "hint": "Same monovariant as the lesson."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Each square of a chessboard keeps its usual colour. A move swaps the colours of every square in one whole row or one whole column. Can you reach a board with exactly one black square?",
+   "a": "In any $2 \\times 2$ block, a move changes $0$ or $2$ of its squares, so the parity of the number of black squares in each block is invariant. At the start each block has $2$ black squares (even). A board with exactly one black square has a $2 \\times 2$ block containing it with $1$ black square (odd). Impossible.",
+   "hint": "Look at a $2 \\times 2$ block."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Positive integers $a_{1}, \\dots, a_{n}$ stand in a row. A move picks two neighbours with the left one larger and swaps them. Prove the process stops and find the exact number of moves in terms of the starting row.",
+   "a": "Each move fixes exactly one inversion (the swapped pair) and does not change the order of any other pair, so the number of inversions drops by exactly $1$. The process stops when there are no inversions, i.e. the row is sorted, after exactly as many moves as there were inversions at the start."
+  }
+ ]
+}

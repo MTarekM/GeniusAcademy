@@ -1,0 +1,354 @@
+{
+ "unit": "MAT02",
+ "title": "Titu's lemma and Cauchy-Schwarz tricks",
+ "estimatedMinutes": 140,
+ "goals": [
+  "State $(a_{1}^{2} + \\dots + a_{n}^{2})(b_{1}^{2} + \\dots + b_{n}^{2}) \\ge (a_{1}b_{1} + \\dots + a_{n}b_{n})^{2}$ and when equality holds",
+  "Find the largest value of $px + qy + rz$ when $x^{2} + y^{2} + z^{2}$ is fixed, and the smallest value of $x^{2} + y^{2} + z^{2}$ when $px + qy + rz$ is fixed",
+  "Apply Titu's lemma $\\sum \\frac{a_{i}^{2}}{b_{i}} \\ge \\frac{(\\sum a_{i})^{2}}{\\sum b_{i}}$ to sums of fractions",
+  "Rewrite $\\frac{a}{b + c}$ as $\\frac{a^{2}}{a(b + c)}$ and similar moves",
+  "Choose numerators such as $\\frac{1}{x} + \\frac{4}{y} = \\frac{1^{2}}{x} + \\frac{2^{2}}{y}$ to get sharp bounds"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basic inequalities from the previous unit: squares are never negative, AM-GM, and the habit of looking for the equality case. You also need comfort with sums written out, such as $a_{1}b_{1} + a_{2}b_{2} + a_{3}b_{3}$, and with the cyclic sum notation $\\sum \\frac{a}{b + c}$, which means $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b}$.\n\nThe Cauchy-Schwarz inequality (CS for short) is the single most used inequality in olympiads after AM-GM. It compares a sum of products with the product of two sums of squares. In geometry it says that the dot product of two vectors is at most the product of their lengths, which is why the angle between vectors makes sense.\n\nIts fraction form, usually called Titu's lemma or the Engel form, is the real workhorse for olympiad inequalities: whenever you see a sum of fractions and want a lower bound, it is the first thing to try. Much of the skill is not in the lemma itself but in tricks that bend a sum into the right shape: multiplying top and bottom by the same thing, and choosing numerators so that equality can actually happen.\n\nThe plan: the statement and proof, maximum and minimum problems, Titu's lemma, the classic tricks, numerator engineering, and the contest corner.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In cyclic notation, $\\sum \\frac{a^{2}}{b}$ for three variables means:",
+     "choices": [
+      "$\\frac{a^{2}}{b} + \\frac{b^{2}}{c} + \\frac{c^{2}}{a}$",
+      "$\\frac{a^{2} + b^{2} + c^{2}}{a + b + c}$",
+      "$\\frac{a^{2}}{b} + \\frac{a^{2}}{c}$",
+      "$3 \\cdot \\frac{a^{2}}{b}$"
+     ],
+     "answer": 0,
+     "explain": "A cyclic sum replaces $a \\to b \\to c \\to a$ term by term: $\\frac{a^{2}}{b}$, then $\\frac{b^{2}}{c}$, then $\\frac{c^{2}}{a}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The Cauchy-Schwarz inequality",
+   "body": "For real numbers $a_{1}, \\dots, a_{n}$ and $b_{1}, \\dots, b_{n}$:\n\n$$(a_{1}^{2} + a_{2}^{2} + \\dots + a_{n}^{2})(b_{1}^{2} + b_{2}^{2} + \\dots + b_{n}^{2}) \\ge (a_{1}b_{1} + a_{2}b_{2} + \\dots + a_{n}b_{n})^{2}.$$\n\nEquality holds exactly when the two lists are proportional: there is a number $t$ with $a_{i} = t b_{i}$ for every $i$ (or all $b_{i}$ are zero).\n\nProof by a quadratic. For any real $x$, the sum $(a_{1}x - b_{1})^{2} + \\dots + (a_{n}x - b_{n})^{2}$ is never negative. Expanded, it is $Ax^{2} - 2Cx + B$, where $A = \\sum a_{i}^{2}$, $B = \\sum b_{i}^{2}$, $C = \\sum a_{i}b_{i}$. A quadratic that is never negative cannot have two real roots, so its discriminant is at most zero: $4C^{2} - 4AB \\le 0$, that is $AB \\ge C^{2}$. Equality means the quadratic has a double root $x = t$, and then every bracket $a_{i}t - b_{i}$ is zero: the lists are proportional.\n\nFor two terms there is an even cleaner proof, Lagrange's identity: $(a^{2} + b^{2})(c^{2} + d^{2}) - (ac + bd)^{2} = (ad - bc)^{2} \\ge 0$.\n\nIllustration: $(1, 2, 3)$ and $(4, 5, 6)$. Left side: $(1 + 4 + 9)(16 + 25 + 36) = 14 \\cdot 77 = 1{,}078$. Right side: $(4 + 10 + 18)^{2} = 32^{2} = 1{,}024$. Indeed $1{,}078 \\ge 1{,}024$; not equal, because the lists are not proportional.\n\nHow to remember it: \"sum of squares times sum of squares beats the square of the dot product\". Common slip: forgetting the squares on the right, writing $\\ge a_{1}b_{1} + \\dots$ instead of $\\ge (a_{1}b_{1} + \\dots)^{2}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $(1^{2} + 1^{2})(2^{2} + 3^{2}) - (1 \\cdot 2 + 1 \\cdot 3)^{2}$.",
+     "answer": "1",
+     "hint": "Lagrange's identity says the answer is $(ad - bc)^{2}$.",
+     "explain": "$2 \\cdot 13 - 25 = 1$, and $(1 \\cdot 3 - 1 \\cdot 2)^{2} = 1$. It is positive, as CS promises."
+    }
+   ]
+  },
+  {
+   "heading": "3. Maximum and minimum problems",
+   "body": "CS gives the exact maximum of a linear expression when a sum of squares is fixed. Suppose $x^{2} + y^{2} = 25$ and we want the largest value of $3x + 4y$. By CS with the lists $(3, 4)$ and $(x, y)$:\n\n$$(3x + 4y)^{2} \\le (3^{2} + 4^{2})(x^{2} + y^{2}) = 25 \\cdot 25 = 625,$$\n\nso $3x + 4y \\le 25$. Is $25$ reached? Equality needs $(x, y)$ proportional to $(3, 4)$: $(x, y) = (3t, 4t)$ with $9t^{2} + 16t^{2} = 25$, so $t = 1$ and $(x, y) = (3, 4)$, giving $9 + 16 = 25$. So the maximum is $25$ (and the minimum is $-25$ at $(-3, -4)$).\n\nThe same tool gives minima the other way round. If $x + 2y + 2z = 9$, the smallest value of $x^{2} + y^{2} + z^{2}$ comes from\n\n$$81 = (x + 2y + 2z)^{2} \\le (1 + 4 + 4)(x^{2} + y^{2} + z^{2}),$$\n\nso $x^{2} + y^{2} + z^{2} \\ge 9$, with equality at $(x, y, z) = t(1, 2, 2)$, and the condition forces $t = 1$.\n\nGeometric picture: the plane $x + 2y + 2z = 9$ is at distance $\\frac{9}{\\sqrt{1 + 4 + 4}} = 3$ from the origin, so the closest point has $x^{2} + y^{2} + z^{2} = 9$. CS is the algebra behind the distance formula.\n\nAlways finish with the equality case. A bound from CS that cannot be reached is a true inequality but not the answer to a \"find the maximum\" question.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Real $x, y, z$ satisfy $x^{2} + y^{2} + z^{2} = 1$. Find the maximum of $x + 2y + 2z$.",
+     "answer": "3",
+     "hint": "$(x + 2y + 2z)^{2} \\le (1 + 4 + 4)(x^{2} + y^{2} + z^{2})$.",
+     "explain": "The square is at most $9$, so the expression is at most $3$, reached at $(x, y, z) = (\\frac{1}{3}, \\frac{2}{3}, \\frac{2}{3})$."
+    },
+    {
+     "type": "reveal",
+     "title": "Distance from a point to a line",
+     "prompt": "Find the smallest value of $x^{2} + y^{2}$ on the line $3x + 4y = 10$.",
+     "steps": [
+      "CS: $(3x + 4y)^{2} \\le (9 + 16)(x^{2} + y^{2})$.",
+      "So $100 \\le 25(x^{2} + y^{2})$, giving $x^{2} + y^{2} \\ge 4$.",
+      "Equality: $(x, y) = t(3, 4)$ with $9t + 16t = 10$, so $t = \\frac{2}{5}$ and the point is $(\\frac{6}{5}, \\frac{8}{5})$.",
+      "Check: $\\frac{36}{25} + \\frac{64}{25} = 4$. The distance from the origin to the line is $\\sqrt{4} = 2$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Titu's lemma",
+   "body": "For real $a_{1}, \\dots, a_{n}$ and positive $b_{1}, \\dots, b_{n}$:\n\n$$\\frac{a_{1}^{2}}{b_{1}} + \\frac{a_{2}^{2}}{b_{2}} + \\dots + \\frac{a_{n}^{2}}{b_{n}} \\ge \\frac{(a_{1} + a_{2} + \\dots + a_{n})^{2}}{b_{1} + b_{2} + \\dots + b_{n}}.$$\n\nEquality holds when $\\frac{a_{1}}{b_{1}} = \\frac{a_{2}}{b_{2}} = \\dots = \\frac{a_{n}}{b_{n}}$.\n\nProof: apply CS to the lists $\\left(\\frac{a_{i}}{\\sqrt{b_{i}}}\\right)$ and $\\left(\\sqrt{b_{i}}\\right)$. Their products are just $a_{i}$, so\n\n$$\\left(\\sum \\frac{a_{i}^{2}}{b_{i}}\\right)\\left(\\sum b_{i}\\right) \\ge \\left(\\sum a_{i}\\right)^{2},$$\n\nand dividing by $\\sum b_{i}$ gives the lemma.\n\nHow to read it: \"add the tops (before squaring) and add the bottoms\". You can collapse a whole sum of fractions into one fraction, losing a little, and exactly nothing when the ratios are equal.\n\nIllustration: $\\frac{1^{2}}{2} + \\frac{2^{2}}{3} = \\frac{1}{2} + \\frac{4}{3} = \\frac{11}{6} \\approx 1.83$, while $\\frac{(1 + 2)^{2}}{2 + 3} = \\frac{9}{5} = 1.8$. And $\\frac{1}{1} + \\frac{4}{2} + \\frac{9}{3} = 6 = \\frac{36}{6}$: equal, since $\\frac{1}{1} = \\frac{2}{2} = \\frac{3}{3}$.\n\nA first use: positive $x, y, z$ with $x + y + z = 3$. Then $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = \\frac{1^{2}}{x} + \\frac{1^{2}}{y} + \\frac{1^{2}}{z} \\ge \\frac{(1 + 1 + 1)^{2}}{x + y + z} = 3$.\n\nCommon slip: using Titu's lemma when some denominator might be negative or zero. The $b_{i}$ must be positive.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $x, y, z$ satisfy $x + y + z = 1$. Find the minimum of $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}$.",
+     "answer": "9",
+     "hint": "Write each $1$ as $1^{2}$ and apply Titu's lemma.",
+     "explain": "$\\sum \\frac{1^{2}}{x} \\ge \\frac{3^{2}}{1} = 9$, at $x = y = z = \\frac{1}{3}$."
+    },
+    {
+     "type": "mcq",
+     "q": "When does $\\frac{a^{2}}{x} + \\frac{b^{2}}{y} = \\frac{(a + b)^{2}}{x + y}$ hold (with $x, y > 0$)?",
+     "choices": [
+      "when $a = b$",
+      "when $x = y$",
+      "when $\\frac{a}{x} = \\frac{b}{y}$",
+      "never"
+     ],
+     "answer": 2,
+     "explain": "Equality in Titu's lemma needs the ratios $\\frac{a_{i}}{b_{i}}$ to be equal. With $a = b$ but $x \\ne y$, equality fails."
+    }
+   ]
+  },
+  {
+   "heading": "5. Making squares: the classic tricks",
+   "body": "Titu's lemma needs squares on top. When a numerator is not a square, make it one by multiplying top and bottom by the same thing.\n\nTrick 1: multiply by the numerator. $\\frac{a}{b + c} = \\frac{a^{2}}{a(b + c)}$. Then Nesbitt's inequality for positive $a, b, c$ falls out:\n\n$$\\sum \\frac{a}{b + c} = \\sum \\frac{a^{2}}{ab + ac} \\ge \\frac{(a + b + c)^{2}}{2(ab + bc + ca)} \\ge \\frac{3}{2}.$$\n\nThe last step is $(a + b + c)^{2} \\ge 3(ab + bc + ca)$, which is $a^{2} + b^{2} + c^{2} \\ge ab + bc + ca$ in disguise.\n\nTrick 2: numerators that are already squares. $\\frac{a^{2}}{b} + \\frac{b^{2}}{c} + \\frac{c^{2}}{a} \\ge \\frac{(a + b + c)^{2}}{a + b + c} = a + b + c$ for positive $a, b, c$. One line.\n\nTrick 3: products of sums. Titu with numerators $1$ gives $(a + b + c)\\left(\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}\\right) \\ge 9$. More generally $(x_{1} + \\dots + x_{n})\\left(\\frac{1}{x_{1}} + \\dots + \\frac{1}{x_{n}}\\right) \\ge n^{2}$.\n\nTrick 4: rewrite the target with a complement. Sometimes you want an upper bound such as $\\sum \\frac{a}{2a + b} \\le 1$. Titu only gives lower bounds, so turn it around: $\\frac{1}{2} - \\frac{a}{2a + b} = \\frac{b}{2(2a + b)}$, and the claim becomes $\\sum \\frac{b}{2a + b} \\ge 1$, which Titu handles after multiplying top and bottom by $b$.\n\nWhich multiplier to choose? Aim for a denominator sum you can compare with the square of the numerator sum. After the lemma you usually need one more classical step, most often $(a + b + c)^{2} \\ge 3(ab + bc + ca)$ or AM-GM. Check numerically with $a = b = c = 1$ that the final bound is still true; if it fails there, you multiplied by the wrong thing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Nesbitt's inequality step by step",
+     "prompt": "Prove $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b} \\ge \\frac{3}{2}$ for positive $a, b, c$.",
+     "steps": [
+      "Multiply top and bottom by the numerator: $\\frac{a}{b + c} = \\frac{a^{2}}{ab + ac}$, and so on.",
+      "Titu: the sum is at least $\\frac{(a + b + c)^{2}}{(ab + ac) + (bc + ba) + (ca + cb)} = \\frac{(a + b + c)^{2}}{2(ab + bc + ca)}$.",
+      "Use $(a + b + c)^{2} \\ge 3(ab + bc + ca)$, which follows from $\\frac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right] \\ge 0$.",
+      "So the sum is at least $\\frac{3}{2}$, with equality at $a = b = c$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ satisfy $a + b + c = 3$. Find the minimum of $\\frac{a^{2}}{b + c} + \\frac{b^{2}}{c + a} + \\frac{c^{2}}{a + b}$.",
+     "answer": "1.5",
+     "hint": "The denominators add up to $2(a + b + c)$.",
+     "explain": "Titu: at least $\\frac{(a + b + c)^{2}}{2(a + b + c)} = \\frac{9}{6} = \\frac{3}{2}$, at $a = b = c = 1$.",
+     "accept": [
+      "3/2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Engineering the numerators",
+   "body": "When the weights are unequal, the equality case is not at equal variables, and you must choose the numerators to match.\n\nExample: positive $x, y$ with $x + y = 1$; find the minimum of $\\frac{1}{x} + \\frac{4}{y}$. Writing $4 = 2^{2}$ gives\n\n$$\\frac{1^{2}}{x} + \\frac{2^{2}}{y} \\ge \\frac{(1 + 2)^{2}}{x + y} = 9.$$\n\nEquality needs $\\frac{1}{x} = \\frac{2}{y}$, so $y = 2x$; with $x + y = 1$ this is $x = \\frac{1}{3}$, $y = \\frac{2}{3}$, and indeed $3 + 6 = 9$. The minimum is $9$.\n\nCompare with a careless attempt: AM-GM on $\\frac{1}{x} + \\frac{4}{y}$ alone gives $2\\sqrt{\\frac{4}{xy}}$, which still depends on $x$ and $y$. Titu wins because it uses the constraint directly.\n\nThe same idea with CS in product form: minimise $x + y + z$ for positive numbers with $\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z} = 1$. CS gives $(x + y + z)\\left(\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z}\\right) \\ge (1 + 2 + 3)^{2} = 36$, so $x + y + z \\ge 36$. Equality needs $x : y : z = 1 : 2 : 3$, so $(x, y, z) = (6, 12, 18)$, and indeed $\\frac{1}{6} + \\frac{4}{12} + \\frac{9}{18} = 1$.\n\nWhen the square roots are not whole numbers, the method still works: with $\\frac{1}{x} + \\frac{8}{y} = 1$, the minimum of $x + y$ is $(1 + \\sqrt{8})^{2} = 9 + 4\\sqrt{2}$.\n\nThe rule: every coefficient $k$ in a numerator becomes $(\\sqrt{k})^{2}$, and the equality case puts each variable in proportion to $\\sqrt{k}$. Always confirm that the equality point satisfies the constraint and is allowed (positive, inside the given range).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $x, y$ satisfy $x + y = 1$. Find the minimum of $\\frac{4}{x} + \\frac{9}{y}$.",
+     "answer": "25",
+     "hint": "Write $4 = 2^{2}$ and $9 = 3^{2}$.",
+     "explain": "Titu: at least $\\frac{(2 + 3)^{2}}{1} = 25$, with $x : y = 2 : 3$, so $x = \\frac{2}{5}$, $y = \\frac{3}{5}$: $10 + 15 = 25$."
+    },
+    {
+     "type": "mcq",
+     "q": "Positive $x, y, z$ satisfy $\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z} = 1$. At the minimum of $x + y + z$, the ratio $x : y : z$ is:",
+     "choices": [
+      "$1 : 1 : 1$",
+      "$1 : 4 : 9$",
+      "$1 : 2 : 3$",
+      "$9 : 4 : 1$"
+     ],
+     "answer": 2,
+     "explain": "Apply CS to $(\\sqrt{x}, \\sqrt{y}, \\sqrt{z})$ and $(\\frac{1}{\\sqrt{x}}, \\frac{2}{\\sqrt{y}}, \\frac{3}{\\sqrt{z}})$. Proportional lists means $\\frac{x}{1} = \\frac{y}{2} = \\frac{z}{3}$, so $x : y : z = 1 : 2 : 3$; then $(6, 12, 18)$ and the sum is $36$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Titu's lemma and CS appear at every level. In the AMC and AIME, they solve maximum and minimum problems in one line (a linear expression on a sphere, or a sum of reciprocals with a fixed total). In olympiads they are the first weapon against sums of fractions.\n\nSigns that Titu's lemma will help:\n1. A sum of fractions and a lower bound is wanted.\n2. Numerators are squares, or become squares after multiplying by the numerator or by another variable.\n3. After the lemma, the remaining inequality is a classical one: $(a + b + c)^{2} \\ge 3(ab + bc + ca)$, AM-GM, or a constraint such as $abc = 1$.\n\nA famous example: IMO 1995 Problem 2, with the condition $abc = 1$, becomes a direct application of Titu's lemma after the substitution $x = \\frac{1}{a}$, $y = \\frac{1}{b}$, $z = \\frac{1}{c}$. Try it once you finish this unit.\n\nChecklist for writing up:\n1. Say which lists you apply CS to, or show the rewritten fractions with square numerators.\n2. Check that every denominator is positive.\n3. Prove the remaining step separately.\n4. State the equality case, and check it is consistent with the constraints.\n\nDifficulty guide: max and min problems with CS are AMC 12 and AIME level. Nesbitt-type proofs with Titu are national-olympiad warm-ups. Problems where you must find a clever multiplier (or combine Titu with substitution) are IMO Problem 2 level.\n\nA final warning: Titu's lemma can lose too much. If after the lemma you need an inequality that is false at some admissible point, the multiplier was wrong; try another, or a different tool such as the tangent-line trick.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "An upper bound turned around",
+     "prompt": "Prove $\\frac{a}{2a + b} + \\frac{b}{2b + c} + \\frac{c}{2c + a} \\le 1$ for positive $a, b, c$.",
+     "steps": [
+      "Subtract each fraction from $\\frac{1}{2}$: $\\frac{1}{2} - \\frac{a}{2a + b} = \\frac{b}{2(2a + b)}$, and so on. The claim becomes $\\sum \\frac{b}{2a + b} \\ge 1$.",
+      "Make squares: $\\frac{b}{2a + b} = \\frac{b^{2}}{2ab + b^{2}}$.",
+      "Titu: $\\sum \\frac{b^{2}}{2ab + b^{2}} \\ge \\frac{(a + b + c)^{2}}{(a^{2} + b^{2} + c^{2}) + 2(ab + bc + ca)}$.",
+      "The denominator is exactly $(a + b + c)^{2}$, so the bound is $1$. Equality at $a = b = c$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the square on the right side of Cauchy-Schwarz.",
+  "Using Titu's lemma with a denominator that can be zero or negative.",
+  "Stopping at the bound without checking that the equality case can actually happen under the constraint.",
+  "Choosing numerators that make the equality case $a = b = c$ when the true extreme point has unequal variables.",
+  "Trying to get an upper bound directly from Titu's lemma, which only gives lower bounds for sums of fractions.",
+  "Not checking with $a = b = c$ that the inequality left after Titu's lemma is still true."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Check the Cauchy-Schwarz inequality for the lists $(1, 2, 3)$ and $(4, 5, 6)$.",
+   "solution": "Sum of squares: $1 + 4 + 9 = 14$ and $16 + 25 + 36 = 77$; their product is $1{,}078$. Dot product: $4 + 10 + 18 = 32$, squared $1{,}024$. Since $1{,}078 \\ge 1{,}024$, CS holds; it is strict because the lists are not proportional.",
+   "steps": [
+    "$1 + 4 + 9 = 14$.",
+    "$16 + 25 + 36 = 77$, product $1{,}078$.",
+    "Dot product $32$, square $1{,}024$.",
+    "$1{,}078 > 1{,}024$: not proportional, so strict."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Positive $x, y$ satisfy $x + y = 2$. Prove $\\frac{1}{x} + \\frac{1}{y} \\ge 2$.",
+   "solution": "Write the numerators as squares: $\\frac{1^{2}}{x} + \\frac{1^{2}}{y} \\ge \\frac{(1 + 1)^{2}}{x + y} = \\frac{4}{2} = 2$, by Titu's lemma. Equality when $\\frac{1}{x} = \\frac{1}{y}$, that is $x = y = 1$.",
+   "steps": [
+    "$1 = 1^{2}$ in each numerator.",
+    "Titu: $\\ge \\frac{(1 + 1)^{2}}{x + y}$.",
+    "$= \\frac{4}{2} = 2$.",
+    "Equality at $x = y = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Real $x, y$ satisfy $x^{2} + y^{2} = 25$. Find the maximum of $3x + 4y$.",
+   "solution": "CS: $(3x + 4y)^{2} \\le (9 + 16)(x^{2} + y^{2}) = 625$, so $3x + 4y \\le 25$. Equality needs $(x, y) = t(3, 4)$; then $25t^{2} = 25$ and $t = 1$, so $(x, y) = (3, 4)$ gives $3x + 4y = 25$. The maximum is $25$.",
+   "steps": [
+    "Apply CS to $(3, 4)$ and $(x, y)$.",
+    "$(3x + 4y)^{2} \\le 25 \\cdot 25$.",
+    "So $3x + 4y \\le 25$.",
+    "Equality at $(3, 4)$, which lies on the circle."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Real $x, y, z$ satisfy $x + 2y + 2z = 9$. Find the minimum of $x^{2} + y^{2} + z^{2}$.",
+   "solution": "CS: $81 = (x + 2y + 2z)^{2} \\le (1 + 4 + 4)(x^{2} + y^{2} + z^{2})$, so $x^{2} + y^{2} + z^{2} \\ge 9$. Equality at $(x, y, z) = t(1, 2, 2)$ with $t + 4t + 4t = 9$, so $t = 1$, giving $(1, 2, 2)$ and $1 + 4 + 4 = 9$.",
+   "steps": [
+    "Apply CS to $(1, 2, 2)$ and $(x, y, z)$.",
+    "$81 \\le 9(x^{2} + y^{2} + z^{2})$.",
+    "So the minimum is at least $9$.",
+    "Equality at $(1, 2, 2)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Positive $x, y$ satisfy $x + y = 1$. Find the minimum of $\\frac{1}{x} + \\frac{4}{y}$.",
+   "solution": "$\\frac{1^{2}}{x} + \\frac{2^{2}}{y} \\ge \\frac{(1 + 2)^{2}}{x + y} = 9$. Equality when $\\frac{1}{x} = \\frac{2}{y}$, so $y = 2x$, and with $x + y = 1$: $x = \\frac{1}{3}$, $y = \\frac{2}{3}$. Check: $3 + 6 = 9$. The minimum is $9$.",
+   "steps": [
+    "Write $4 = 2^{2}$.",
+    "Titu: $\\ge \\frac{9}{x + y} = 9$.",
+    "Equality: $y = 2x$.",
+    "$x = \\frac{1}{3}$, $y = \\frac{2}{3}$; value $9$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove Nesbitt's inequality: $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b} \\ge \\frac{3}{2}$ for positive $a, b, c$.",
+   "solution": "Rewrite each term as $\\frac{a^{2}}{ab + ac}$. Titu gives at least $\\frac{(a + b + c)^{2}}{2(ab + bc + ca)}$. Since $(a + b + c)^{2} - 3(ab + bc + ca) = \\frac{1}{2}\\left[(a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\right] \\ge 0$, the bound is at least $\\frac{3}{2}$.",
+   "steps": [
+    "Multiply top and bottom by the numerator.",
+    "Denominators add up to $2(ab + bc + ca)$.",
+    "Titu: $\\ge \\frac{(a + b + c)^{2}}{2(ab + bc + ca)}$.",
+    "Use $(a + b + c)^{2} \\ge 3(ab + bc + ca)$.",
+    "Equality at $a = b = c$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $\\frac{a^{2}}{b} + \\frac{b^{2}}{c} + \\frac{c^{2}}{a} \\ge a + b + c$ for positive $a, b, c$.",
+   "solution": "The numerators are already squares. Titu: the sum is at least $\\frac{(a + b + c)^{2}}{b + c + a} = a + b + c$. Equality when $\\frac{a}{b} = \\frac{b}{c} = \\frac{c}{a}$; these three ratios multiply to $1$, so each is $1$ and $a = b = c$.",
+   "steps": [
+    "Numerators are squares already.",
+    "Titu: $\\ge \\frac{(a + b + c)^{2}}{a + b + c}$.",
+    "Simplify to $a + b + c$.",
+    "Equality forces $a = b = c$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive $x, y, z$ satisfy $\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z} = 1$. Find the minimum of $x + y + z$.",
+   "solution": "CS with the lists $(\\sqrt{x}, \\sqrt{y}, \\sqrt{z})$ and $\\left(\\frac{1}{\\sqrt{x}}, \\frac{2}{\\sqrt{y}}, \\frac{3}{\\sqrt{z}}\\right)$: $(x + y + z)\\left(\\frac{1}{x} + \\frac{4}{y} + \\frac{9}{z}\\right) \\ge (1 + 2 + 3)^{2} = 36$. So $x + y + z \\ge 36$. Equality when $x : y : z = 1 : 2 : 3$, i.e. $(6, 12, 18)$, which satisfies $\\frac{1}{6} + \\frac{1}{3} + \\frac{1}{2} = 1$.",
+   "steps": [
+    "Choose the lists so that the products are $1, 2, 3$.",
+    "CS: product $\\ge 36$.",
+    "Constraint makes the second factor $1$.",
+    "Equality: $x : y : z = 1 : 2 : 3$, so $(6, 12, 18)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Positive $x, y, z$ satisfy $xyz = 1$. Prove $\\frac{x^{2}}{y + z} + \\frac{y^{2}}{z + x} + \\frac{z^{2}}{x + y} \\ge \\frac{3}{2}$.",
+   "solution": "Titu: the sum is at least $\\frac{(x + y + z)^{2}}{2(x + y + z)} = \\frac{x + y + z}{2}$. By AM-GM, $x + y + z \\ge 3\\sqrt[3]{xyz} = 3$. So the sum is at least $\\frac{3}{2}$, with equality at $x = y = z = 1$.",
+   "steps": [
+    "Numerators are squares; denominators add to $2(x + y + z)$.",
+    "Titu: $\\ge \\frac{x + y + z}{2}$.",
+    "AM-GM with $xyz = 1$: $x + y + z \\ge 3$.",
+    "Conclude $\\ge \\frac{3}{2}$, equality at $(1, 1, 1)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove $\\frac{a}{b + 2c} + \\frac{b}{c + 2a} + \\frac{c}{a + 2b} \\ge 1$ for positive $a, b, c$.",
+   "solution": "Multiply by the numerators: the sum is $\\sum \\frac{a^{2}}{ab + 2ac}$. The denominators add up to $(ab + 2ac) + (bc + 2ab) + (ca + 2bc) = 3(ab + bc + ca)$. Titu gives at least $\\frac{(a + b + c)^{2}}{3(ab + bc + ca)}$, which is at least $1$ because $(a + b + c)^{2} \\ge 3(ab + bc + ca)$. Equality at $a = b = c$.",
+   "steps": [
+    "Rewrite as $\\frac{a^{2}}{ab + 2ac}$, and so on.",
+    "Denominator sum: $3(ab + bc + ca)$.",
+    "Titu: $\\ge \\frac{(a + b + c)^{2}}{3(ab + bc + ca)}$.",
+    "Classical step: this is at least $1$.",
+    "Equality when $a = b = c$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Check CS for the lists $(1, 1)$ and $(2, 3)$.",
+   "a": "$(1 + 1)(4 + 9) = 26$ and $(2 + 3)^{2} = 25$; $26 \\ge 25$, and the difference is $(1 \\cdot 3 - 1 \\cdot 2)^{2} = 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Positive $x, y, z$ satisfy $x + y + z = 3$. Find the minimum of $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}$.",
+   "a": "Titu: at least $\\frac{9}{3} = 3$, at $x = y = z = 1$.",
+   "hint": "Write each numerator as $1^{2}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Real $x, y$ satisfy $x^{2} + y^{2} = 8$. Find the maximum of $x + y$.",
+   "a": "$(x + y)^{2} \\le 2(x^{2} + y^{2}) = 16$, so $x + y \\le 4$, at $x = y = 2$."
+  },
+  {
+   "level": "Core",
+   "q": "Real $x, y, z$ satisfy $x^{2} + y^{2} + z^{2} = 1$. Find the maximum of $2x + 3y + 6z$.",
+   "a": "$(2x + 3y + 6z)^{2} \\le (4 + 9 + 36) \\cdot 1 = 49$, so the maximum is $7$, at $(x, y, z) = \\frac{1}{7}(2, 3, 6)$.",
+   "hint": "$4 + 9 + 36$ is a perfect square."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $x, y$ satisfy $x + y = 1$. Find the minimum of $\\frac{4}{x} + \\frac{9}{y}$.",
+   "a": "Titu: at least $(2 + 3)^{2} = 25$, at $x = \\frac{2}{5}$, $y = \\frac{3}{5}$ (check: $10 + 15 = 25$).",
+   "hint": "Equality when $x : y = 2 : 3$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $(a + b + c)\\left(\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c}\\right) \\ge 9$ for positive $a, b, c$.",
+   "a": "Titu: $\\frac{1}{a} + \\frac{1}{b} + \\frac{1}{c} \\ge \\frac{9}{a + b + c}$; multiply by $a + b + c$. Equality at $a = b = c$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $\\frac{a^{2}}{a + b} + \\frac{b^{2}}{b + c} + \\frac{c^{2}}{c + a} \\ge \\frac{a + b + c}{2}$ for positive $a, b, c$.",
+   "a": "Titu: at least $\\frac{(a + b + c)^{2}}{2(a + b + c)} = \\frac{a + b + c}{2}$.",
+   "hint": "The denominators add up to $2(a + b + c)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Real $x, y, z$ satisfy $2x - y + 2z = 6$. Find the minimum of $x^{2} + y^{2} + z^{2}$ and where it happens.",
+   "a": "$36 \\le (4 + 1 + 4)(x^{2} + y^{2} + z^{2})$, so the minimum is $4$, at $(x, y, z) = \\frac{2}{3}(2, -1, 2) = (\\frac{4}{3}, -\\frac{2}{3}, \\frac{4}{3})$.",
+   "hint": "Signs in the coefficients are fine: they are squared."
+  },
+  {
+   "level": "Advanced",
+   "q": "Positive $a, b, c$ satisfy $a + b + c = 1$. Prove $\\frac{1}{1 + a} + \\frac{1}{1 + b} + \\frac{1}{1 + c} \\ge \\frac{9}{4}$.",
+   "a": "Titu: at least $\\frac{9}{3 + (a + b + c)} = \\frac{9}{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Positive $x, y, z$ satisfy $x + y + z = 6$. Find the minimum of $\\frac{x^{2}}{y + z} + \\frac{y^{2}}{z + x} + \\frac{z^{2}}{x + y}$.",
+   "a": "Titu: at least $\\frac{36}{12} = 3$, at $x = y = z = 2$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Positive $x, y$ satisfy $\\frac{1}{x} + \\frac{8}{y} = 1$. Find the minimum of $x + y$.",
+   "a": "CS: $(x + y)\\left(\\frac{1}{x} + \\frac{8}{y}\\right) \\ge (1 + \\sqrt{8})^{2} = 9 + 4\\sqrt{2}$. Equality when $y = \\sqrt{8}\\,x$, i.e. $x = 1 + 2\\sqrt{2}$, $y = 8 + 2\\sqrt{2}$, which satisfies the constraint. Minimum $9 + 4\\sqrt{2}$.",
+   "hint": "Write $8 = (\\sqrt{8})^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $\\frac{a}{2a + b} + \\frac{b}{2b + c} + \\frac{c}{2c + a} \\le 1$ for positive $a, b, c$.",
+   "a": "Rewrite $\\frac{1}{2} - \\frac{a}{2a + b} = \\frac{b}{2(2a + b)}$, so the claim is $\\sum \\frac{b}{2a + b} \\ge 1$. Titu on $\\sum \\frac{b^{2}}{2ab + b^{2}}$ gives $\\frac{(a + b + c)^{2}}{a^{2} + b^{2} + c^{2} + 2(ab + bc + ca)} = 1$.",
+   "hint": "Titu cannot give an upper bound directly: turn the inequality around first."
+  }
+ ]
+}

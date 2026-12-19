@@ -1,0 +1,351 @@
+{
+ "unit": "MIN10",
+ "title": "Solving linear congruences",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Solve $5x \\equiv 3 \\pmod{7}$ in three different ways",
+  "Use the test: $a x \\equiv b \\pmod{m}$ is solvable exactly when $\\gcd(a, m)$ divides $b$",
+  "Know that a solvable congruence has exactly $\\gcd(a, m)$ solutions modulo $m$",
+  "Simplify $12x \\equiv 18 \\pmod{30}$ to $2x \\equiv 3 \\pmod{5}$ by dividing everything by $6$",
+  "Find all integer solutions of equations like $7x + 11y = 100$",
+  "Write answers as $x \\equiv r \\pmod{m}$ or $x = r + k m$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "A linear congruence is a statement like\n\n$$5x \\equiv 3 \\pmod{7},$$\n\nwhere $x$ is an unknown whole number. It is the modular cousin of the equation $5x = 3$. Solving it means finding all integers $x$ that make it true.\n\nYou already have the tools. From the last unit: an inverse $a^{-1}$ modulo $m$ exists exactly when $\\gcd(a, m) = 1$, and it can be found by trial or by the Euclidean algorithm. From the unit before: you may add, subtract and multiply both sides of a congruence, but you may cancel a factor only when it is coprime to the modulus.\n\nThe big new questions in this unit are: When does a linear congruence have NO solution? When does it have more than one? How do we write down ALL solutions?\n\nWhy care? Linear congruences answer practical puzzles (\"eggs in a basket\", \"how many stamps of each value\"), solve integer equations like $7x + 11y = 100$, and are the building block of the Chinese remainder theorem in the next unit.\n\nWarm-up idea: if $x$ is a solution of a congruence modulo $m$, so is $x + m$, $x + 2m$, $x - m$, and so on. Solutions come in whole families spaced $m$ apart. So we only ever need to look for solutions among $0, 1, \\dots, m - 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Is $x = 2$ a solution of $5x \\equiv 3 \\pmod{7}$? Type yes or no.",
+     "answer": "yes",
+     "hint": "Compute $5 \\times 2$ and reduce modulo $7$.",
+     "explain": "$5 \\times 2 = 10 = 7 + 3 \\equiv 3$. Yes.",
+     "accept": [
+      "Yes",
+      "YES",
+      "y"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Solving by trial and by adding multiples",
+   "body": "Method 1: trial. Since solutions repeat every $m$, just test $x = 0, 1, \\dots, m - 1$. For $5x \\equiv 3 \\pmod{7}$: $5 \\times 0 = 0$, $5 \\times 1 = 5$, $5 \\times 2 = 10 \\equiv 3$. Found it: $x \\equiv 2 \\pmod{7}$. This is fine for small moduli and is a good way to check answers.\n\nMethod 2: add multiples of $m$ to the right side. The number $3$ can be replaced by any number congruent to it: $3, 10, 17, 24, \\dots$ Keep going until you reach a multiple of $5$: $10 = 5 \\times 2$. So $5x \\equiv 10$, and since $\\gcd(5, 7) = 1$ we may cancel $5$: $x \\equiv 2$.\n\nAnother example: $7x \\equiv 3 \\pmod{10}$. List $3, 13, 23, 33, 43, 53, 63$. The first multiple of $7$ is $63 = 7 \\times 9$. So $x \\equiv 9 \\pmod{10}$. Check: $7 \\times 9 = 63$ ends in $3$.\n\nWriting the answer. \"$x \\equiv 9 \\pmod{10}$\" means all the numbers $\\dots, -1, 9, 19, 29, \\dots$, that is $x = 9 + 10k$ for every integer $k$. Both ways of writing are standard; contest answers often ask for \"the smallest positive solution\", which here is $9$.\n\nWhy method 2 always ends: among $m$ consecutive numbers $b, b + m, \\dots, b + (a - 1)m$ there is a multiple of $a$ whenever $\\gcd(a, m) = 1$ (each step changes the remainder modulo $a$ by $m$, and these steps visit every remainder). You will see the exact condition in Section 4.\n\nCommon slip: forgetting to check. Always multiply back: it takes five seconds and catches most errors.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $7x \\equiv 3 \\pmod{10}$: give $x$ from $0$ to $9$.",
+     "answer": "9",
+     "hint": "Try $3, 13, 23, \\dots$ until you hit a multiple of $7$.",
+     "explain": "$63 = 7 \\times 9$, so $x \\equiv 9$; check $7 \\times 9 = 63 \\equiv 3$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which set describes all solutions of $5x \\equiv 3 \\pmod{7}$?",
+     "choices": [
+      "$x = 2$ only",
+      "$x = 2 + 7k$ for all integers $k$",
+      "$x = 2 + 5k$ for all integers $k$",
+      "$x = 3 + 7k$ for all integers $k$"
+     ],
+     "answer": 1,
+     "explain": "One solution is $2$, and adding any multiple of the modulus $7$ keeps the congruence true. So all solutions are $2 + 7k$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Solving with an inverse (the coprime case)",
+   "body": "When $\\gcd(a, m) = 1$, the cleanest method is to multiply both sides by $a^{-1}$:\n\n$$a x \\equiv b \\pmod{m} \\;\\Longrightarrow\\; x \\equiv a^{-1} b \\pmod{m}.$$\n\nThis gives exactly one solution modulo $m$. Why exactly one? If $a x \\equiv a y$, multiply by $a^{-1}$ to get $x \\equiv y$. So two solutions are always congruent: there is only one family.\n\nExample: $5x \\equiv 3 \\pmod{7}$. Since $5 \\times 3 = 15 \\equiv 1$, $5^{-1} \\equiv 3$. So $x \\equiv 3 \\times 3 = 9 \\equiv 2 \\pmod{7}$, as before.\n\nExample with a bigger modulus: $17x \\equiv 5 \\pmod{43}$. In the last unit we found $17^{-1} \\equiv 38 \\pmod{43}$ by the Euclidean algorithm. So $x \\equiv 38 \\times 5 = 190 = 4 \\times 43 + 18 \\equiv 18$. Check: $17 \\times 18 = 306 = 7 \\times 43 + 5$. Correct.\n\nDisguised congruences. \"Find $n$ such that $5n + 3$ is divisible by $17$\" means $5n + 3 \\equiv 0$, that is $5n \\equiv -3 \\equiv 14 \\pmod{17}$. Since $5 \\times 7 = 35 \\equiv 1$, $5^{-1} \\equiv 7$ and $n \\equiv 7 \\times 14 = 98 \\equiv 13 \\pmod{17}$. Check: $5 \\times 13 + 3 = 68 = 4 \\times 17$.\n\nThe inverse method is worth it when you must solve several congruences with the same $a$ and $m$, or when $m$ is large and trial is slow.\n\nCommon slip: multiplying $b$ by $a$ instead of by $a^{-1}$. In the first example, $5 \\times 3 = 15 \\equiv 1$, which is wrong; the correct move multiplies $3$ by $5^{-1} = 3$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A disguised congruence",
+     "prompt": "Find the smallest positive $n$ such that $17$ divides $5n + 3$.",
+     "steps": [
+      "Write it as $5n + 3 \\equiv 0$, i.e. $5n \\equiv -3 \\equiv 14 \\pmod{17}$.",
+      "Find $5^{-1}$: $5 \\times 7 = 35 = 34 + 1$, so $5^{-1} \\equiv 7$.",
+      "$n \\equiv 7 \\times 14 = 98 = 5 \\times 17 + 13 \\equiv 13$.",
+      "Check: $5 \\times 13 + 3 = 68 = 4 \\times 17$. Answer $n = 13$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Solve $17x \\equiv 5 \\pmod{43}$ (use $17^{-1} \\equiv 38$). Give $x$ from $0$ to $42$.",
+     "answer": "18",
+     "hint": "Compute $38 \\times 5$ and reduce.",
+     "explain": "$190 = 4 \\times 43 + 18$, so $x \\equiv 18$."
+    }
+   ]
+  },
+  {
+   "heading": "4. When gcd is bigger than one",
+   "body": "Now let $g = \\gcd(a, m) > 1$. Every number $a x$ is a multiple of $g$, and so is every number differing from it by a multiple of $m$. So $a x \\equiv b \\pmod{m}$ forces $g$ to divide $b$. This gives the solvability test:\n\n$$a x \\equiv b \\pmod{m} \\text{ has a solution} \\iff \\gcd(a, m) \\text{ divides } b.$$\n\nNo solution example: $6x \\equiv 5 \\pmod{9}$. Here $g = 3$, and $3$ does not divide $5$. Indeed $6x$ modulo $9$ is always $0$, $6$ or $3$, never $5$.\n\nSolvable example: $12x \\equiv 18 \\pmod{30}$. Here $g = 6$ divides $18$. Divide EVERYTHING (both sides and the modulus) by $6$:\n\n$$2x \\equiv 3 \\pmod{5}.$$\n\nThis is legal because $30$ divides $12x - 18$ exactly when $5$ divides $2x - 3$ (divide the whole statement by $6$). Now $2^{-1} \\equiv 3 \\pmod{5}$, so $x \\equiv 9 \\equiv 4 \\pmod{5}$.\n\nCounting solutions modulo the original modulus: $x \\equiv 4 \\pmod{5}$ gives, modulo $30$, the six values $4, 9, 14, 19, 24, 29$. In general a solvable congruence has exactly $g$ solutions modulo $m$, spaced $m / g$ apart.\n\nSummary of the method:\n1. Compute $g = \\gcd(a, m)$.\n2. If $g$ does not divide $b$: no solutions.\n3. Otherwise divide $a$, $b$, $m$ by $g$ and solve the coprime congruence.\n4. If asked modulo the original $m$, list the $g$ solutions.\n\nCommon slip: dividing $a$ and $b$ by $g$ but keeping the old modulus. $2x \\equiv 3 \\pmod{30}$ has no solution at all, because $2x - 3$ is odd and so is never a multiple of $30$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many solutions modulo $30$ does $12x \\equiv 18 \\pmod{30}$ have?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$5$",
+      "$6$"
+     ],
+     "answer": 3,
+     "explain": "$\\gcd(12, 30) = 6$ divides $18$, so there are $6$ solutions: $4, 9, 14, 19, 24, 29$."
+    },
+    {
+     "type": "check",
+     "q": "How many solutions modulo $9$ does $6x \\equiv 5 \\pmod{9}$ have?",
+     "answer": "0",
+     "hint": "Compute $\\gcd(6, 9)$ and see whether it divides $5$.",
+     "explain": "$\\gcd(6, 9) = 3$ does not divide $5$, so there are none."
+    }
+   ]
+  },
+  {
+   "heading": "5. Bigger numbers: reduce first",
+   "body": "Before solving, tidy the congruence. Three moves are always allowed:\n- reduce $a$ and $b$ modulo $m$;\n- replace $b$ by $b + km$ for any $k$;\n- multiply both sides by a number coprime to $m$.\n\nExample: $123x \\equiv 45 \\pmod{456}$. Step 1: $g = \\gcd(123, 456)$. Euclid: $456 = 3 \\times 123 + 87$, $123 = 87 + 36$, $87 = 2 \\times 36 + 15$, $36 = 2 \\times 15 + 6$, $15 = 2 \\times 6 + 3$, $6 = 2 \\times 3$. So $g = 3$, and $3$ divides $45$.\n\nStep 2: divide by $3$: $41x \\equiv 15 \\pmod{152}$.\n\nStep 3: find $41^{-1} \\pmod{152}$ by Euclid and back-substitution: $152 = 3 \\times 41 + 29$, $41 = 29 + 12$, $29 = 2 \\times 12 + 5$, $12 = 2 \\times 5 + 2$, $5 = 2 \\times 2 + 1$. Working back gives $1 = 17 \\times 152 - 63 \\times 41$, so $41^{-1} \\equiv -63 \\equiv 89$.\n\nStep 4: $x \\equiv 89 \\times 15 = 1335 = 8 \\times 152 + 119 \\equiv 119 \\pmod{152}$. Modulo $456$ the three solutions are $119$, $271$, $423$.\n\nCheck: $123 \\times 119 = 14{,}637$ and $14{,}637 - 45 = 14{,}592 = 32 \\times 456$.\n\nA smaller trick often avoids Euclid: make the coefficient $\\pm 1$ or small by multiplying cleverly. For $11x \\equiv 7 \\pmod{24}$: multiply by $11$: $121x \\equiv 77$, and $121 = 5 \\times 24 + 1 \\equiv 1$, $77 \\equiv 5$. So $x \\equiv 5$. (Here $11$ happened to be its own inverse.)\n\nCommon slip: arithmetic errors in back-substitution. Always check your inverse by multiplying before using it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $11x \\equiv 7 \\pmod{24}$: give $x$ from $0$ to $23$.",
+     "answer": "5",
+     "hint": "$11 \\times 11 = 121 \\equiv 1 \\pmod{24}$.",
+     "explain": "Multiply by $11$: $x \\equiv 77 \\equiv 5$; check $11 \\times 5 = 55 = 48 + 7$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Integer equations ax + by = c",
+   "body": "An equation like $7x + 11y = 100$ with integer unknowns is called a linear Diophantine equation. Reading it modulo one coefficient turns it into a linear congruence.\n\nModulo $7$: $11y \\equiv 100$, that is $4y \\equiv 2 \\pmod{7}$. Since $4^{-1} \\equiv 2$, $y \\equiv 4 \\pmod{7}$. So $y = 4 + 7t$. Substitute back: $7x = 100 - 11(4 + 7t) = 56 - 77t$, so $x = 8 - 11t$.\n\nAll integer solutions: $x = 8 - 11t$, $y = 4 + 7t$ for integer $t$. Notice $x$ changes by $11$ and $y$ by $7$, the other coefficient each time, so that $7x + 11y$ stays the same.\n\nIf we want positive solutions: $8 - 11t > 0$ needs $t \\le 0$, and $4 + 7t > 0$ needs $t \\ge 0$. Only $t = 0$: $(x, y) = (8, 4)$. Check: $56 + 44 = 100$.\n\nSame solvability rule: $a x + b y = c$ has integer solutions exactly when $\\gcd(a, b)$ divides $c$. For instance $6x + 9y = 20$ has none, since $3$ does not divide $20$.\n\nWord problem: stamps of $5$ and $8$ units make $99$ units in total. Modulo $5$: $8y \\equiv 99$, i.e. $3y \\equiv 4 \\pmod{5}$, so $y \\equiv 3 \\pmod{5}$: $y = 3$ or $8$ (as $8y \\le 99$). Then $x = (99 - 24)/5 = 15$ or $x = (99 - 64)/5 = 7$. Two ways: $(15, 3)$ and $(7, 8)$.\n\nCommon slip: finding one solution and stopping. The question usually wants all of them, or all positive ones.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Stamps",
+     "prompt": "In how many ways can $99$ units be paid with stamps worth $5$ and $8$ units?",
+     "steps": [
+      "Equation: $5x + 8y = 99$ with $x, y \\ge 0$.",
+      "Modulo $5$: $3y \\equiv 4$, so $y \\equiv 3 \\pmod{5}$ (since $3 \\times 3 = 9 \\equiv 4$).",
+      "$8y \\le 99$ gives $y \\le 12$, so $y = 3$ or $y = 8$.",
+      "Then $x = 15$ or $x = 7$: two ways."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which equation has NO integer solutions?",
+     "choices": [
+      "$4x + 6y = 10$",
+      "$6x + 10y = 14$",
+      "$9x + 15y = 21$",
+      "$10x + 15y = 32$"
+     ],
+     "answer": 3,
+     "explain": "$\\gcd(10, 15) = 5$ does not divide $32$. In the others the gcd ($2$, $2$, $3$) divides the right side."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Linear congruences show up at every level. AMC 8 and AMC 10 problems hide them in word problems (\"a number leaves remainder ... when multiplied by ...\"); AMC 12 and AIME problems use them inside bigger computations; olympiads use them to prove existence and to count.\n\nA classic olympiad-flavoured result is the \"coin problem\" for two coprime values $a$ and $b$: the largest amount that cannot be made from coins of $a$ and $b$ is $a b - a - b$. For $a = 5$, $b = 8$ this is $27$. A linear-congruence proof: for each remainder $r$ modulo $5$, the smallest amount with that remainder that can be paid is a multiple of $8$, namely $8y$ with $8y \\equiv r$; these are $0, 16, 32, 8, 24$ for $r = 0, 1, 2, 3, 4$. Once you can pay $8y$, you can pay $8y + 5, 8y + 10, \\dots$ So every amount from $33 - 5 + 1 = 29$... more simply: the largest impossible amount is $32 - 5 = 27$, just below the hardest residue class.\n\nCounting problems: \"how many $x$ between $1$ and $1000$ satisfy $14x \\equiv 21 \\pmod{35}$?\" Divide by $7$: $2x \\equiv 3 \\pmod{5}$, so $x \\equiv 4 \\pmod{5}$: $x = 4, 9, \\dots, 999$, which is $200$ numbers.\n\nRoutine for any linear congruence:\n1. Reduce coefficients; compute $g = \\gcd(a, m)$.\n2. If $g$ does not divide $b$, stop: no solution.\n3. Divide through by $g$; find the inverse or add multiples of the modulus.\n4. Write the full family $x = r + k \\cdot (m / g)$.\n5. Multiply back to check.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many $x$ with $1 \\le x \\le 1000$ satisfy $14x \\equiv 21 \\pmod{35}$?",
+     "answer": "200",
+     "hint": "Divide by $\\gcd(14, 35) = 7$.",
+     "explain": "$2x \\equiv 3 \\pmod{5}$ gives $x \\equiv 4 \\pmod{5}$: $4, 9, \\dots, 999$, which is $200$ numbers."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Dividing $a$ and $b$ by $g$ but keeping the old modulus $m$ instead of $m / g$.",
+  "Declaring 'no solution' without testing whether $\\gcd(a, m)$ divides $b$.",
+  "Multiplying by $a$ instead of by $a^{-1}$.",
+  "Giving one solution when there are $g$ solutions modulo $m$.",
+  "In $a x + b y = c$, stopping at one solution instead of writing the whole family.",
+  "Skipping the check by multiplying back."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Solve $5x \\equiv 3 \\pmod{7}$.",
+   "solution": "Add multiples of $7$ to $3$: $3, 10$. Since $10 = 5 \\times 2$, we get $5x \\equiv 5 \\times 2$, and as $\\gcd(5, 7) = 1$, $x \\equiv 2 \\pmod{7}$. Check: $10 \\equiv 3$.",
+   "steps": [
+    "Replace $3$ by $10$ (same remainder).",
+    "$5x \\equiv 10$.",
+    "Cancel $5$ (coprime to $7$).",
+    "$x \\equiv 2 \\pmod{7}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Solve $3x \\equiv 2 \\pmod{4}$.",
+   "solution": "Try $x = 0, 1, 2, 3$: $3x = 0, 3, 6, 9 \\equiv 0, 3, 2, 1$. Only $x = 2$ works. So $x \\equiv 2 \\pmod{4}$, i.e. $x = 2 + 4k$.",
+   "steps": [
+    "Test the four remainders.",
+    "$3 \\times 2 = 6 \\equiv 2$.",
+    "Only $x = 2$ works.",
+    "$x \\equiv 2 \\pmod{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $6x \\equiv 4 \\pmod{10}$ and list the solutions modulo $10$.",
+   "solution": "$g = \\gcd(6, 10) = 2$ divides $4$. Divide by $2$: $3x \\equiv 2 \\pmod{5}$. $3^{-1} \\equiv 2$, so $x \\equiv 4 \\pmod{5}$. Modulo $10$: $x \\equiv 4$ or $9$.",
+   "steps": [
+    "$\\gcd(6, 10) = 2$ divides $4$: solvable.",
+    "Divide all by $2$: $3x \\equiv 2 \\pmod{5}$.",
+    "$x \\equiv 2 \\times 2 = 4 \\pmod{5}$.",
+    "Modulo $10$: $4$ and $9$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $6x \\equiv 5 \\pmod{9}$ has no solution.",
+   "solution": "$6x - 5$ would have to be a multiple of $9$, hence of $3$. But $6x$ is a multiple of $3$ and $5$ is not, so $6x - 5$ is never a multiple of $3$. No solution.",
+   "steps": [
+    "$\\gcd(6, 9) = 3$.",
+    "$3$ divides $6x$ but not $5$.",
+    "So $3$ never divides $6x - 5$.",
+    "No solution."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the smallest positive $n$ such that $5n + 3$ is divisible by $17$.",
+   "solution": "$5n \\equiv -3 \\equiv 14 \\pmod{17}$. $5^{-1} \\equiv 7$ (as $35 \\equiv 1$). So $n \\equiv 98 \\equiv 13$. Check: $5 \\times 13 + 3 = 68 = 4 \\times 17$.",
+   "steps": [
+    "Write $5n \\equiv 14 \\pmod{17}$.",
+    "$5^{-1} \\equiv 7$.",
+    "$n \\equiv 7 \\times 14 = 98 \\equiv 13$.",
+    "Answer: $13$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $12x \\equiv 18 \\pmod{30}$ completely.",
+   "solution": "$g = 6$ divides $18$. Divide: $2x \\equiv 3 \\pmod{5}$. $2^{-1} \\equiv 3$, so $x \\equiv 9 \\equiv 4 \\pmod{5}$. Modulo $30$ there are $6$ solutions: $4, 9, 14, 19, 24, 29$.",
+   "steps": [
+    "$\\gcd(12, 30) = 6$, and $6$ divides $18$.",
+    "Reduce to $2x \\equiv 3 \\pmod{5}$.",
+    "$x \\equiv 4 \\pmod{5}$.",
+    "Six solutions modulo $30$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integer solutions of $7x + 11y = 100$.",
+   "solution": "Modulo $7$: $4y \\equiv 2$, so $y \\equiv 2 \\times 2 = 4 \\pmod{7}$. With $y = 4 + 7t$, $x = 8 - 11t$. Positivity forces $t = 0$, giving $(8, 4)$. Check: $56 + 44 = 100$.",
+   "steps": [
+    "Reduce modulo $7$: $4y \\equiv 2$.",
+    "$y = 4 + 7t$.",
+    "$x = 8 - 11t$.",
+    "Only $t = 0$ is positive: $(8, 4)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $123x \\equiv 45 \\pmod{456}$.",
+   "solution": "$\\gcd(123, 456) = 3$ divides $45$, so divide: $41x \\equiv 15 \\pmod{152}$. Euclid gives $41^{-1} \\equiv 89$. Then $x \\equiv 89 \\times 15 = 1335 \\equiv 119 \\pmod{152}$. Modulo $456$: $119, 271, 423$.",
+   "steps": [
+    "$\\gcd = 3$ divides $45$.",
+    "Reduce to $41x \\equiv 15 \\pmod{152}$.",
+    "$41^{-1} \\equiv 89$ (check $41 \\times 89 = 3649 = 24 \\times 152 + 1$).",
+    "$x \\equiv 119$; modulo $456$: $119, 271, 423$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that every amount of at least $28$ units can be paid with $5$- and $8$-unit coins, but $27$ cannot.",
+   "solution": "Group amounts by remainder modulo $5$. To reach remainder $r$ we need $8y \\equiv r \\pmod{5}$, i.e. $3y \\equiv r$. The least such $y$ is $0, 2, 4, 1, 3$ for $r = 0, 1, 2, 3, 4$, giving smallest payable amounts $0, 16, 32, 8, 24$. Adding $5$s then pays everything above these in each class. So the largest unpayable amount is $32 - 5 = 27$ (remainder $2$), and $28, 29, 30, 31, 32$ (and hence all larger amounts) are payable.",
+   "steps": [
+    "Split amounts by remainder modulo $5$.",
+    "Solve $8y \\equiv r \\pmod{5}$ for the least $y$.",
+    "Smallest payable per class: $0, 16, 32, 8, 24$.",
+    "Largest gap: $32 - 5 = 27$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that if $\\gcd(a, m) = g$ and $g$ divides $b$, then $a x \\equiv b \\pmod{m}$ has exactly $g$ solutions modulo $m$.",
+   "solution": "Write $a = g a'$, $b = g b'$, $m = g m'$ with $\\gcd(a', m') = 1$. Then $m$ divides $a x - b$ exactly when $m'$ divides $a' x - b'$. This has one solution $r$ modulo $m'$ (multiply by the inverse of $a'$). Modulo $m = g m'$ the numbers $\\equiv r \\pmod{m'}$ are $r, r + m', \\dots, r + (g - 1) m'$: exactly $g$ of them.",
+   "steps": [
+    "Factor out $g$: $a = g a'$, $b = g b'$, $m = g m'$.",
+    "Equivalent to $a' x \\equiv b' \\pmod{m'}$ with $a'$ coprime to $m'$.",
+    "Unique solution $r$ modulo $m'$.",
+    "It splits into $g$ classes modulo $m$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Solve $2x \\equiv 3 \\pmod{5}$.",
+   "a": "$2^{-1} \\equiv 3$, so $x \\equiv 9 \\equiv 4 \\pmod{5}$. Check $2 \\times 4 = 8 \\equiv 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $3x \\equiv 4 \\pmod{10}$.",
+   "a": "Add $10$s to $4$: $4, 14, 24$; $24 = 3 \\times 8$, so $x \\equiv 8 \\pmod{10}$.",
+   "hint": "Look for a multiple of $3$ among $4, 14, 24, \\dots$"
+  },
+  {
+   "level": "Foundation",
+   "q": "Does $4x \\equiv 6 \\pmod{8}$ have a solution?",
+   "a": "No: $\\gcd(4, 8) = 4$ does not divide $6$. (Indeed $4x \\bmod 8$ is only $0$ or $4$.)"
+  },
+  {
+   "level": "Core",
+   "q": "Solve $9x \\equiv 6 \\pmod{15}$ and list the solutions modulo $15$.",
+   "a": "$\\gcd = 3$ divides $6$. $3x \\equiv 2 \\pmod{5}$ gives $x \\equiv 4 \\pmod{5}$. Modulo $15$: $4, 9, 14$.",
+   "hint": "Divide everything by $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $4x \\equiv 6 \\pmod{22}$.",
+   "a": "$\\gcd(4, 22) = 2$ divides $6$. $2x \\equiv 3 \\pmod{11}$, $2^{-1} \\equiv 6$, so $x \\equiv 18 \\equiv 7 \\pmod{11}$. Modulo $22$: $7$ and $18$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the smallest positive $x$ with $7x \\equiv 1 \\pmod{100}$, i.e. a number that when multiplied by $7$ ends in $01$.",
+   "a": "$7 \\times 43 = 301$, so $x = 43$.",
+   "hint": "Try numbers whose product with $7$ ends in $1$: $x$ ends in $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $25x \\equiv 15 \\pmod{35}$.",
+   "a": "$\\gcd = 5$ divides $15$. $5x \\equiv 3 \\pmod{7}$; $5^{-1} \\equiv 3$, so $x \\equiv 9 \\equiv 2 \\pmod{7}$. Modulo $35$: $2, 9, 16, 23, 30$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all non-negative integer solutions of $5x + 8y = 99$.",
+   "a": "Modulo $5$: $3y \\equiv 4$, so $y \\equiv 3 \\pmod{5}$; with $8y \\le 99$, $y = 3$ or $8$, giving $x = 15$ or $7$. Solutions $(15, 3)$ and $(7, 8)$.",
+   "hint": "Work modulo $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the smallest positive $x$ with $19x \\equiv 1 \\pmod{100}$.",
+   "a": "Euclid: $100 = 5 \\times 19 + 5$, $19 = 3 \\times 5 + 4$, $5 = 4 + 1$. Back: $1 = 5 - 4 = 4 \\times 5 - 19 = 4 \\times 100 - 21 \\times 19$. So $x \\equiv -21 \\equiv 79$. Check $19 \\times 79 = 1501$.",
+   "hint": "Use the Euclidean algorithm."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $6x + 10y = 15$ has no integer solutions.",
+   "a": "The left side is always even (both $6x$ and $10y$ are even), but $15$ is odd. Equivalently $\\gcd(6, 10) = 2$ does not divide $15$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "For which values of $b$ between $0$ and $11$ does $8x \\equiv b \\pmod{12}$ have a solution, and how many solutions does each have?",
+   "a": "$\\gcd(8, 12) = 4$, so solvable exactly when $4$ divides $b$: $b = 0, 4, 8$. Each has $4$ solutions modulo $12$ (for $b = 4$: $2x \\equiv 1 \\pmod{3}$ gives $x \\equiv 2 \\pmod{3}$, i.e. $2, 5, 8, 11$).",
+   "hint": "Use the gcd test and the count $g$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A basket holds fewer than $100$ eggs. Taking them out $7$ at a time leaves $2$; it is also true that $3$ times the number of eggs is $1$ more than a multiple of $11$. How many eggs are there?",
+   "a": "Let $n$ be the number. $3n \\equiv 1 \\pmod{11}$ gives $n \\equiv 4 \\pmod{11}$ ($3 \\times 4 = 12$). So $n \\in \\{4, 15, 26, 37, 48, 59, 70, 81, 92\\}$. The one $\\equiv 2 \\pmod{7}$ is $37$. Check: $37 = 35 + 2$ and $111 = 110 + 1$.",
+   "hint": "Solve the congruence modulo $11$ first, then test."
+  }
+ ]
+}

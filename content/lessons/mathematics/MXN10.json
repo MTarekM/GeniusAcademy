@@ -1,0 +1,352 @@
+{
+ "unit": "MXN10",
+ "title": "Orders and primitive roots",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Find the order $\\operatorname{ord}_{n}(a)$, the smallest $d \\ge 1$ with $a^{d} \\equiv 1 \\pmod n$",
+  "Prove and use: $a^{k} \\equiv 1 \\pmod n$ if and only if $\\operatorname{ord}_{n}(a) \\mid k$",
+  "Know that the order divides $\\varphi(n)$, and $p - 1$ for a prime $p$",
+  "Decide whether $g$ is a primitive root modulo $p$ by checking $g^{(p-1)/q} \\not\\equiv 1$ for each prime $q \\mid p - 1$",
+  "Count solutions of $x^{k} \\equiv a \\pmod p$ and apply Euler's criterion for squares",
+  "Show that every prime factor of $2^{p} - 1$ is $\\equiv 1 \\pmod p$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need Fermat's little theorem and Euler's theorem from the last unit: if $p$ is prime and $p \\nmid a$ then $a^{p-1} \\equiv 1 \\pmod p$, and more generally $a^{\\varphi(n)} \\equiv 1 \\pmod n$ when $\\gcd(a, n) = 1$.\n\nFermat tells us that $p - 1$ is one exponent that sends $a$ back to $1$. But it is often not the first. Look at powers of $2$ modulo $7$: $2, 4, 1, 2, 4, 1, \\dots$ The cycle has length $3$, not $6$. Powers of $3$ modulo $7$ are $3, 2, 6, 4, 5, 1$: here the cycle really has length $6$, and on the way $3$ visits every non-zero remainder.\n\nThese two observations give the two ideas of this unit. The exact cycle length is called the order. A number like $3$ modulo $7$ whose powers visit every non-zero remainder is called a primitive root. Orders explain why certain primes must divide certain numbers (for example every prime factor of $2^{11} - 1 = 2{,}047$ is $1$ more than a multiple of $11$), and primitive roots turn multiplication modulo $p$ into addition of exponents, much as logarithms do for real numbers.\n\nPlan: definition of order, the divisibility lemma, computing orders fast, primitive roots, using them to solve power congruences, and the contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Powers of $2$ modulo $7$ repeat with what cycle length?",
+     "answer": "3",
+     "hint": "List $2^{1}, 2^{2}, 2^{3}$ modulo $7$.",
+     "explain": "$2, 4, 8 \\equiv 1$. After $3$ steps we are back at $1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The order of a number",
+   "body": "Definition. Let $\\gcd(a, n) = 1$. The order of $a$ modulo $n$, written $\\operatorname{ord}_{n}(a)$, is the smallest positive integer $d$ with $a^{d} \\equiv 1 \\pmod n$. Euler's theorem guarantees that such a $d$ exists, because $a^{\\varphi(n)} \\equiv 1$.\n\nExamples modulo $13$. Powers of $3$: $3, 9, 27 \\equiv 1$, so $\\operatorname{ord}_{13}(3) = 3$. Powers of $5$: $5, 25 \\equiv 12, 60 \\equiv 8, 40 \\equiv 1$, so $\\operatorname{ord}_{13}(5) = 4$. The number $12 \\equiv -1$ has order $2$, and $1$ has order $1$.\n\nAn order also exists for composite moduli: $7^{4} = 2{,}401 \\equiv 1 \\pmod{100}$ and no smaller power works, so $\\operatorname{ord}_{100}(7) = 4$. That is why the last two digits of powers of $7$ repeat as $07, 49, 43, 01$.\n\nWhy we need $\\gcd(a, n) = 1$: if $a$ shares a factor with $n$, every power $a^{k}$ also shares it, so $a^{k} \\equiv 1$ is impossible. For example powers of $2$ modulo $10$ end in $2, 4, 8, 6$ and never in $1$.\n\nA picture: the powers of $a$ modulo $n$ walk around a circle of $d$ stops and come back to the start, where $d$ is the order. After that, the walk repeats forever.\n\nCommon slip: confusing the order with $\\varphi(n)$ or $p - 1$. Fermat gives an upper bound and a multiple of the order, not the order itself. $\\operatorname{ord}_{13}(3)$ is $3$, not $12$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\operatorname{ord}_{13}(5)$.",
+     "answer": "4",
+     "hint": "Compute $5^{2}$, $5^{3}$, $5^{4}$ modulo $13$.",
+     "explain": "$5^{2} = 25 \\equiv 12$, $5^{3} \\equiv 60 \\equiv 8$, $5^{4} \\equiv 40 \\equiv 1$. So the order is $4$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\operatorname{ord}_{11}(5)$?",
+     "choices": [
+      "$2$",
+      "$5$",
+      "$10$",
+      "$11$"
+     ],
+     "answer": 1,
+     "explain": "$5^{2} = 25 \\equiv 3$, $5^{4} \\equiv 9$, $5^{5} \\equiv 45 \\equiv 1 \\pmod{11}$, and $5^{1}, 5^{2}$ are not $1$. So the order is $5$. (It must divide $10$, so only $1, 2, 5, 10$ were possible.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. The key lemma: the order divides every exponent that works",
+   "body": "Lemma. Let $d = \\operatorname{ord}_{n}(a)$. Then for any positive integer $k$:\n\n$$a^{k} \\equiv 1 \\pmod n \\iff d \\mid k.$$\n\nProof. If $k = dm$ then $a^{k} = (a^{d})^{m} \\equiv 1$. Conversely, divide $k$ by $d$: $k = qd + r$ with $0 \\le r < d$. Then $1 \\equiv a^{k} = (a^{d})^{q} a^{r} \\equiv a^{r}$. Since $d$ is the smallest positive exponent giving $1$ and $r < d$, the only option is $r = 0$. So $d \\mid k$.\n\nImmediate consequences:\n1. The order divides $\\varphi(n)$; modulo a prime $p$ it divides $p - 1$. So modulo $13$ the only possible orders are $1, 2, 3, 4, 6, 12$.\n2. $a^{i} \\equiv a^{j} \\pmod n$ exactly when $i \\equiv j \\pmod d$. Exponents live modulo the order.\n3. If $a^{k} \\equiv 1$ and $a^{m} \\equiv 1$ then $a^{\\gcd(k, m)} \\equiv 1$, because $d$ divides both $k$ and $m$, hence their gcd.\n\nOrder of a power. If $\\operatorname{ord}_{n}(a) = d$, then\n\n$$\\operatorname{ord}_{n}(a^{k}) = \\frac{d}{\\gcd(d, k)}.$$\n\nFor instance $\\operatorname{ord}_{13}(2) = 12$, so $8 = 2^{3}$ has order $\\frac{12}{3} = 4$ and $4 = 2^{2}$ has order $6$.\n\nCommon slip: concluding $d = k$ from $a^{k} \\equiv 1$. You only learn $d \\mid k$. From $2^{6} \\equiv 1 \\pmod 7$ we only know the order of $2$ divides $6$; it is in fact $3$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Use the lemma to get a gcd",
+     "prompt": "Suppose $a^{12} \\equiv 1$ and $a^{20} \\equiv 1 \\pmod n$. What can you say?",
+     "steps": [
+      "Let $d = \\operatorname{ord}_{n}(a)$. By the lemma $d \\mid 12$ and $d \\mid 20$.",
+      "So $d \\mid \\gcd(12, 20) = 4$.",
+      "Hence $a^{4} \\equiv 1 \\pmod n$.",
+      "This gcd trick appears again and again in contest proofs."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$\\operatorname{ord}_{13}(2) = 12$. What is the order of $2^{9}$ modulo $13$?",
+     "answer": "4",
+     "hint": "Use $\\frac{d}{\\gcd(d, k)}$.",
+     "explain": "$\\frac{12}{\\gcd(12, 9)} = \\frac{12}{3} = 4$. Indeed $2^{9} \\equiv 5$ and $5^{4} \\equiv 1 \\pmod{13}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Computing orders quickly",
+   "body": "Because the order divides $p - 1$ (or $\\varphi(n)$), we never need to list every power. Test only the divisors, and use this sharper test:\n\n$d = \\operatorname{ord}_{p}(a)$ equals $p - 1$ exactly when $a^{(p-1)/q} \\not\\equiv 1 \\pmod p$ for every prime $q$ dividing $p - 1$.\n\nWhy: if the order $d$ were a proper divisor of $p - 1$, then $\\frac{p-1}{d}$ would have some prime factor $q$, and $d$ would divide $\\frac{p-1}{q}$, making $a^{(p-1)/q} \\equiv 1$.\n\nExample: is the order of $2$ modulo $13$ equal to $12$? The primes dividing $12$ are $2$ and $3$. Check $2^{12/2} = 2^{6} = 64 \\equiv 12 \\ne 1$ and $2^{12/3} = 2^{4} = 16 \\equiv 3 \\ne 1$. Both fail to be $1$, so the order is $12$.\n\nExample: order of $10$ modulo $41$. $40 = 2^{3} \\times 5$, so the order is one of $1, 2, 4, 5, 8, 10, 20, 40$. $10^{2} = 100 \\equiv 18$, $10^{4} \\equiv 18^{2} = 324 \\equiv 37$, $10^{5} \\equiv 370 \\equiv 1$. So $\\operatorname{ord}_{41}(10) = 5$. This explains why $\\frac{1}{41} = 0.\\overline{02439}$ has a repeating block of length $5$: the decimal period of $\\frac{1}{p}$ (for $p \\ne 2, 5$) is exactly $\\operatorname{ord}_{p}(10)$.\n\nHow to organise the work: factor $p - 1$, then compute the needed powers by repeated squaring, keeping each result reduced.\n\nCommon slip: testing $a^{q}$ instead of $a^{(p-1)/q}$. The test exponents are $p - 1$ divided by each prime, not the primes themselves.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "To show $3$ is a primitive root modulo $31$, which powers must you check are not $1$?",
+     "choices": [
+      "$3^{2}$, $3^{3}$ and $3^{5}$",
+      "$3^{15}$, $3^{10}$ and $3^{6}$",
+      "every power from $3^{1}$ to $3^{29}$",
+      "only $3^{30}$"
+     ],
+     "answer": 1,
+     "explain": "$30 = 2 \\times 3 \\times 5$, so the test exponents are $\\frac{30}{2} = 15$, $\\frac{30}{3} = 10$ and $\\frac{30}{5} = 6$. Here $3^{15} \\equiv 30$, $3^{10} \\equiv 25$, $3^{6} \\equiv 16 \\pmod{31}$, none is $1$, so the order is $30$. Checking every power works but is slow, and $3^{30} \\equiv 1$ is true for every $a$ by Fermat."
+    },
+    {
+     "type": "check",
+     "q": "What is the length of the repeating block in the decimal of $\\frac{1}{13}$?",
+     "answer": "6",
+     "hint": "Find $\\operatorname{ord}_{13}(10)$; it divides $12$.",
+     "explain": "$10^{2} \\equiv 9$, $10^{3} \\equiv 90 \\equiv 12$, $10^{6} \\equiv 144 \\equiv 1$, and $10^{4} \\equiv 3$. So the order is $6$: $\\frac{1}{13} = 0.\\overline{076923}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Primitive roots",
+   "body": "Definition. $g$ is a primitive root modulo $n$ if $\\operatorname{ord}_{n}(g) = \\varphi(n)$. For a prime $p$ this means the powers $g, g^{2}, \\dots, g^{p-1}$ are all different, so they are exactly the non-zero remainders $1, 2, \\dots, p - 1$ in some order.\n\nExample: $2$ modulo $13$. The powers $2^{0}, \\dots, 2^{11}$ are\n\n$$1, 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7,$$\n\nevery non-zero remainder exactly once.\n\nExistence theorem (Gauss). Every prime $p$ has a primitive root. More precisely, primitive roots exist exactly for $n = 1, 2, 4, p^{k}$ and $2p^{k}$ with $p$ an odd prime. Modulo $8$ there is none: every odd square is $\\equiv 1 \\pmod 8$, so every odd number has order $1$ or $2$, never $\\varphi(8) = 4$.\n\nHow many? If $g$ is one primitive root modulo $p$, the others are $g^{k}$ with $\\gcd(k, p - 1) = 1$ (by the order-of-a-power formula). So there are exactly $\\varphi(p - 1)$ of them. Modulo $13$ there are $\\varphi(12) = 4$: namely $2, 6, 7, 11$.\n\nSmall primitive roots to know: $3$ mod $7$, $2$ mod $11$, $2$ mod $13$, $3$ mod $17$, $2$ mod $19$, $5$ mod $23$.\n\nIdea behind existence, in one line: the polynomial $x^{d} - 1$ has at most $d$ roots modulo a prime, which forces exactly $\\varphi(d)$ elements of each order $d \\mid p - 1$; in particular $\\varphi(p - 1) \\ge 1$ elements of order $p - 1$. (Count modulo $13$: orders $1, 2, 3, 4, 6, 12$ occur $1, 1, 2, 2, 2, 4$ times, adding to $12$.)\n\nCommon slip: assuming $2$ is always a primitive root. It is not modulo $7$ (order $3$) or modulo $17$ (order $8$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many primitive roots does the prime $17$ have?",
+     "answer": "8",
+     "hint": "The count is $\\varphi(p - 1)$.",
+     "explain": "$\\varphi(16) = 8$. They are $3, 5, 6, 7, 10, 11, 12, 14$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is a primitive root modulo $13$?",
+     "choices": [
+      "$3$",
+      "$4$",
+      "$6$",
+      "$12$"
+     ],
+     "answer": 2,
+     "explain": "Test $a^{6}$ and $a^{4}$. For $6$: $6^{2} \\equiv 10$, $6^{4} \\equiv 9$, $6^{6} \\equiv 12$, neither is $1$, so order $12$. $3$ has order $3$, $4$ has order $6$, $12$ has order $2$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Working with a primitive root: discrete logarithms",
+   "body": "If $g$ is a primitive root modulo $p$, every non-zero $x$ can be written as $x \\equiv g^{i}$ with a unique $i$ modulo $p - 1$, called the index (or discrete logarithm) of $x$. Multiplication becomes addition of indices: $g^{i} g^{j} = g^{i+j}$, and exponents are read modulo $p - 1$.\n\nSolving power congruences. To solve $x^{k} \\equiv a \\pmod p$, write $x = g^{t}$ and $a = g^{s}$. The congruence becomes $kt \\equiv s \\pmod{p - 1}$, a linear congruence. It has a solution exactly when $\\gcd(k, p - 1) \\mid s$, and then it has exactly $\\gcd(k, p - 1)$ solutions. Equivalently, $x^{k} \\equiv a$ is solvable exactly when $a^{(p-1)/e} \\equiv 1$ where $e = \\gcd(k, p - 1)$.\n\nExample: $x^{3} \\equiv 5 \\pmod{13}$. Here $e = \\gcd(3, 12) = 3$ and $5^{4} = 625 \\equiv 1 \\pmod{13}$, so there are exactly $3$ solutions; they are $7, 8, 11$.\n\nExample: $x^{5} \\equiv 3 \\pmod{11}$. Here $e = \\gcd(5, 10) = 5$, and $3^{2} = 9 \\ne 1$, so no solutions. In fact every fifth power modulo $11$ is $0$, $1$ or $-1$.\n\nSquares (quadratic residues). With $k = 2$ and odd $p$: exactly half of the non-zero remainders are squares, namely the even powers of $g$. Euler's criterion:\n\n$$a^{(p-1)/2} \\equiv \\begin{cases} 1 & a \\text{ is a non-zero square mod } p \\\\ -1 & \\text{otherwise.} \\end{cases}$$\n\nFor $p = 11$: $3^{5} = 243 \\equiv 1$, so $3$ is a square ($5^{2} = 25 \\equiv 3$); $2^{5} = 32 \\equiv -1$, so $2$ is not.\n\nCommon slip: forgetting that indices live modulo $p - 1$, not modulo $p$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Solve x^3 = 8 modulo 13 with the index table",
+     "prompt": "Use $g = 2$, whose powers mod $13$ are $1, 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7$.",
+     "steps": [
+      "$8 = 2^{3}$, so its index is $3$. Write $x = 2^{t}$.",
+      "The equation is $3t \\equiv 3 \\pmod{12}$, i.e. $t \\equiv 1 \\pmod 4$.",
+      "So $t = 1, 5, 9$, giving $x = 2^{1}, 2^{5}, 2^{9} \\equiv 2, 6, 5$.",
+      "Check: $6^{3} = 216 = 16 \\times 13 + 8$ and $5^{3} = 125 = 9 \\times 13 + 8$. Three solutions, as $\\gcd(3, 12) = 3$ predicts."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: orders as a weapon",
+   "body": "Orders are the standard tool when a prime divides something of the form $a^{n} - 1$.\n\nPrime divisors of $2^{p} - 1$. Let $p$ be prime and $q$ a prime dividing $2^{p} - 1$. Then $2^{p} \\equiv 1 \\pmod q$, so $\\operatorname{ord}_{q}(2)$ divides $p$; it is not $1$ (as $2 \\not\\equiv 1$), so it equals $p$. But the order divides $q - 1$, so $q \\equiv 1 \\pmod p$. Check: $2^{11} - 1 = 2{,}047 = 23 \\times 89$, and $23 = 2 \\times 11 + 1$, $89 = 8 \\times 11 + 1$.\n\nPrime divisors of $n^{2} + 1$. If an odd prime $q$ divides $n^{2} + 1$, then $n^{2} \\equiv -1$, so $n^{4} \\equiv 1$ and $n^{2} \\not\\equiv 1$; hence $\\operatorname{ord}_{q}(n) = 4$, and $4 \\mid q - 1$. So every odd prime factor of $n^{2} + 1$ is $\\equiv 1 \\pmod 4$. This also shows there are infinitely many primes $\\equiv 1 \\pmod 4$: given a finite list, apply this to $(2 \\times \\text{product})^{2} + 1$.\n\nFermat numbers. Any prime factor of $2^{2^{m}} + 1$ is $\\equiv 1 \\pmod{2^{m+1}}$, because the order of $2$ is exactly $2^{m+1}$. This is how Euler found $641 \\mid 2^{32} + 1$: he only had to test primes of the form $64k + 1$.\n\nSums of powers. For a prime $p$, $1^{k} + 2^{k} + \\dots + (p - 1)^{k} \\equiv 0 \\pmod p$ unless $(p - 1) \\mid k$, in which case it is $\\equiv -1$. Proof: the terms are $g^{0 \\cdot k}, g^{1 \\cdot k}, \\dots$, a geometric series with ratio $g^{k} \\ne 1$.\n\nLevel: orders appear from AIME (repeating decimals, last digits) up to IMO shortlist problems on $a^{n} - 1$ and $n \\mid 2^{n} + 1$ (IMO 1990 Problem 3 is the classic, by name only). The key habit: whenever you see $a^{n} \\equiv 1$, introduce the order and ask what it divides.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Every prime factor of $2^{13} - 1$ is $\\equiv 1$ modulo what number (greater than $1$)?",
+     "answer": "13",
+     "hint": "The order of $2$ modulo such a prime is $13$.",
+     "explain": "If $q \\mid 2^{13} - 1$ then $\\operatorname{ord}_{q}(2) = 13$ divides $q - 1$. (In fact $2^{13} - 1 = 8{,}191$ is itself prime, and $8{,}190 = 630 \\times 13$.)"
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Taking the order to be p - 1 (or phi(n)) without checking smaller divisors.",
+  "Concluding that the order equals k from a^k = 1; you only learn that the order divides k.",
+  "Testing a to the power q instead of a to the power (p - 1)/q when checking for a primitive root.",
+  "Assuming every modulus has a primitive root; modulo 8, 12 or 15 there is none.",
+  "Reading discrete logarithms modulo p instead of modulo p - 1.",
+  "Talking about the order of a number that shares a factor with the modulus, where no power is ever 1."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\operatorname{ord}_{7}(2)$ and $\\operatorname{ord}_{7}(3)$.",
+   "solution": "Powers of $2$: $2, 4, 1$, so the order is $3$. Powers of $3$: $3, 2, 6, 4, 5, 1$, so the order is $6$ and $3$ is a primitive root modulo $7$.",
+   "steps": [
+    "List powers of $2$ mod $7$: $2, 4, 8 \\equiv 1$.",
+    "So $\\operatorname{ord}_{7}(2) = 3$.",
+    "List powers of $3$: $3, 2, 6, 4, 5, 1$.",
+    "So $\\operatorname{ord}_{7}(3) = 6$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\operatorname{ord}_{13}(3)$.",
+   "solution": "$3^{1} = 3$, $3^{2} = 9$, $3^{3} = 27 \\equiv 1$. The order is $3$.",
+   "steps": [
+    "The order divides $12$.",
+    "$3^{2} = 9 \\ne 1$.",
+    "$3^{3} = 27 = 2 \\times 13 + 1$.",
+    "So $\\operatorname{ord}_{13}(3) = 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $2$ is a primitive root modulo $13$.",
+   "solution": "$12 = 2^{2} \\times 3$, so check $2^{6}$ and $2^{4}$. $2^{6} = 64 \\equiv 12$ and $2^{4} = 16 \\equiv 3$; neither is $1$, so the order is $12$.",
+   "steps": [
+    "Factor $p - 1 = 12 = 2^{2} \\times 3$.",
+    "Test exponents $\\frac{12}{2} = 6$ and $\\frac{12}{3} = 4$.",
+    "$2^{6} \\equiv 12$, $2^{4} \\equiv 3$.",
+    "Neither is $1$, so $\\operatorname{ord}_{13}(2) = 12$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\operatorname{ord}_{100}(7)$ and use it to find the last two digits of $7^{2026}$.",
+   "solution": "$7^{2} = 49$, $7^{3} = 343 \\equiv 43$, $7^{4} \\equiv 301 \\equiv 1 \\pmod{100}$. Order $4$. $2026 \\equiv 2 \\pmod 4$, so the last two digits are $49$.",
+   "steps": [
+    "Compute $7^{2}, 7^{3}, 7^{4}$ modulo $100$.",
+    "$7^{4} = 2{,}401 \\equiv 1$.",
+    "$2026 = 506 \\times 4 + 2$.",
+    "$7^{2026} \\equiv 7^{2} = 49$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the length of the repeating block of $\\frac{1}{41}$.",
+   "solution": "It equals $\\operatorname{ord}_{41}(10)$. $10^{2} \\equiv 18$, $10^{4} \\equiv 37$, $10^{5} \\equiv 370 = 9 \\times 41 + 1 \\equiv 1$. Since $5$ is prime and $10 \\not\\equiv 1$, the order is $5$.",
+   "steps": [
+    "Decimal period of $\\frac{1}{p}$ equals $\\operatorname{ord}_{p}(10)$.",
+    "$10^{2} = 100 \\equiv 18 \\pmod{41}$.",
+    "$10^{4} \\equiv 324 \\equiv 37$, $10^{5} \\equiv 370 \\equiv 1$.",
+    "Order $5$: $\\frac{1}{41} = 0.\\overline{02439}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all primitive roots modulo $13$, given that $2$ is one.",
+   "solution": "They are $2^{k}$ with $\\gcd(k, 12) = 1$, i.e. $k = 1, 5, 7, 11$: $2, 2^{5} \\equiv 6, 2^{7} \\equiv 11, 2^{11} \\equiv 7$. So $2, 6, 7, 11$.",
+   "steps": [
+    "$\\operatorname{ord}(2^{k}) = \\frac{12}{\\gcd(12, k)}$.",
+    "This equals $12$ exactly when $\\gcd(k, 12) = 1$.",
+    "$k \\in \\{1, 5, 7, 11\\}$.",
+    "Compute: $2, 6, 11, 7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many solutions does $x^{3} \\equiv 5 \\pmod{13}$ have? Find them.",
+   "solution": "$\\gcd(3, 12) = 3$ and $5^{12/3} = 5^{4} = 625 \\equiv 1$, so there are $3$ solutions. Index of $5$ for $g = 2$ is $9$; solve $3t \\equiv 9 \\pmod{12}$: $t \\equiv 3 \\pmod 4$, so $t = 3, 7, 11$ and $x = 8, 11, 7$.",
+   "steps": [
+    "Solvability: $5^{4} \\equiv 1 \\pmod{13}$.",
+    "Number of solutions $= \\gcd(3, 12) = 3$.",
+    "$5 = 2^{9}$; write $x = 2^{t}$: $3t \\equiv 9 \\pmod{12}$.",
+    "$t = 3, 7, 11$ give $x = 8, 11, 7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Use Euler's criterion to decide whether $3$ and $2$ are squares modulo $11$.",
+   "solution": "$3^{5} = 243 = 22 \\times 11 + 1 \\equiv 1$, so $3$ is a square (indeed $5^{2} \\equiv 3$). $2^{5} = 32 \\equiv -1$, so $2$ is not a square modulo $11$.",
+   "steps": [
+    "For $p = 11$, compute $a^{5}$.",
+    "$3^{5} \\equiv 1$: square.",
+    "$2^{5} \\equiv -1$: not a square.",
+    "Check: the squares mod $11$ are $1, 3, 4, 5, 9$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $p$ be prime and $q$ a prime dividing $2^{p} - 1$. Prove $q \\equiv 1 \\pmod p$, and check it for $p = 11$.",
+   "solution": "$2^{p} \\equiv 1 \\pmod q$, so $\\operatorname{ord}_{q}(2) \\mid p$; it is not $1$, so it is $p$. The order divides $q - 1$ by Fermat, so $p \\mid q - 1$. For $p = 11$: $2{,}047 = 23 \\times 89$ and both are $1 \\pmod{11}$.",
+   "steps": [
+    "Let $d = \\operatorname{ord}_{q}(2)$; then $d \\mid p$.",
+    "$d \\ne 1$ since $2 \\not\\equiv 1 \\pmod q$, so $d = p$.",
+    "By Fermat, $d \\mid q - 1$.",
+    "Hence $q \\equiv 1 \\pmod p$; check $23, 89$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every odd prime divisor $q$ of $n^{2} + 1$ satisfies $q \\equiv 1 \\pmod 4$.",
+   "solution": "$n^{2} \\equiv -1 \\pmod q$ gives $n^{4} \\equiv 1$, while $n^{2} \\equiv -1 \\not\\equiv 1$ (as $q$ is odd). So $\\operatorname{ord}_{q}(n) = 4$, and $4 \\mid q - 1$.",
+   "steps": [
+    "From $q \\mid n^{2} + 1$: $n^{2} \\equiv -1$.",
+    "Square: $n^{4} \\equiv 1$, so the order divides $4$.",
+    "$n^{2} \\not\\equiv 1$ because $-1 \\not\\equiv 1$ for odd $q$; so the order is $4$.",
+    "The order divides $q - 1$, so $q \\equiv 1 \\pmod 4$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\operatorname{ord}_{11}(2)$.",
+   "a": "$2^{2} = 4$, $2^{5} = 32 \\equiv 10$, neither is $1$, so the order is $10$ ($2$ is a primitive root mod $11$).",
+   "hint": "The order divides $10$: test $2^{2}$ and $2^{5}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\operatorname{ord}_{17}(2)$.",
+   "a": "$2^{4} = 16 \\equiv -1$, so $2^{8} \\equiv 1$ and $2^{4} \\ne 1$. The order divides $16$, so it is $8$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\operatorname{ord}_{9}(2)$.",
+   "a": "$2, 4, 8, 7, 5, 1$: the order is $6 = \\varphi(9)$, so $2$ is a primitive root modulo $9$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\operatorname{ord}_{100}(3)$.",
+   "a": "$3^{10} = 59{,}049 \\equiv 49$, $3^{20} \\equiv 49^{2} \\equiv 1$. Divisors of $20$: $3^{4} = 81$, $3^{5} \\equiv 43$, $3^{10} \\equiv 49$, none is $1$, so the order is $20$.",
+   "hint": "The order divides $\\varphi(100) = 40$; try $20$ first."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $5$ is a primitive root modulo $23$.",
+   "a": "$22 = 2 \\times 11$. $5^{2} = 25 \\equiv 2 \\ne 1$; $5^{11} \\equiv 22 \\equiv -1 \\ne 1$. So the order is $22$.",
+   "hint": "Test $5^{11}$ and $5^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the length of the repeating block of $\\frac{1}{17}$.",
+   "a": "$\\operatorname{ord}_{17}(10)$: $10^{2} \\equiv 15$, $10^{4} \\equiv 225 \\equiv 4$, $10^{8} \\equiv 16 \\equiv -1$. So the order is $16$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\operatorname{ord}_{13}(4)$ and $\\operatorname{ord}_{13}(8)$ using $\\operatorname{ord}_{13}(2) = 12$.",
+   "a": "$4 = 2^{2}$: $\\frac{12}{2} = 6$. $8 = 2^{3}$: $\\frac{12}{3} = 4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why there is no primitive root modulo $8$.",
+   "a": "$\\varphi(8) = 4$, but $1^{2}, 3^{2}, 5^{2}, 7^{2}$ are all $\\equiv 1 \\pmod 8$, so every odd number has order at most $2$.",
+   "hint": "Square each odd remainder."
+  },
+  {
+   "level": "Advanced",
+   "q": "Solve $x^{2} \\equiv -1 \\pmod{13}$.",
+   "a": "$x = 5$ and $x = 8$: $25 = 26 - 1$ and $64 = 65 - 1$. Two solutions, as $13 \\equiv 1 \\pmod 4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{5} \\equiv 3 \\pmod{11}$ has no solution.",
+   "a": "For $x \\not\\equiv 0$, $(x^{5})^{2} = x^{10} \\equiv 1$, so $x^{5} \\equiv \\pm 1$. And $3 \\not\\equiv \\pm 1$; $x \\equiv 0$ gives $0$.",
+   "hint": "What can $x^{5}$ be modulo $11$?"
+  },
+  {
+   "level": "Advanced",
+   "q": "Compute $1^{3} + 2^{3} + \\dots + 6^{3} \\bmod 7$ and $1^{6} + \\dots + 6^{6} \\bmod 7$.",
+   "a": "$(7 - 1) = 6$ does not divide $3$, so the first sum is $\\equiv 0$ (it is $441 = 63 \\times 7$). For exponent $6$, each term is $1$, so the sum is $6 \\equiv -1$.",
+   "hint": "Use the sums-of-powers rule."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that any prime factor $q$ of $2^{32} + 1$ satisfies $q \\equiv 1 \\pmod{64}$.",
+   "a": "$2^{32} \\equiv -1$, so $2^{64} \\equiv 1$; the order divides $64$ but not $32$, so it is $64$. Then $64 \\mid q - 1$. (Indeed $641 = 10 \\times 64 + 1$ divides $2^{32} + 1$.)",
+   "hint": "Find the exact order of $2$ modulo $q$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that if $a^{m} \\equiv 1$ and $a^{n} \\equiv 1 \\pmod q$, then $a^{\\gcd(m, n)} \\equiv 1 \\pmod q$, and deduce $\\gcd(2^{m} - 1, 2^{n} - 1) = 2^{\\gcd(m, n)} - 1$.",
+   "a": "The order divides $m$ and $n$, hence $\\gcd(m, n)$. For the identity: any prime power $q^{e}$ dividing both $2^{m} - 1$ and $2^{n} - 1$ has $2^{m} \\equiv 2^{n} \\equiv 1 \\pmod{q^{e}}$, so $2^{\\gcd(m, n)} \\equiv 1$; thus the gcd divides $2^{\\gcd(m, n)} - 1$. Conversely $2^{d} - 1$ divides $2^{kd} - 1$ for any $k$.",
+   "hint": "Apply the lemma modulo each prime power."
+  }
+ ]
+}

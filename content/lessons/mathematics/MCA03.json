@@ -1,0 +1,419 @@
+{
+ "unit": "MCA03",
+ "title": "Limits and continuity",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Read $\\lim_{x \\to a} f(x) = L$ correctly and estimate a limit from a table of values",
+  "Remove a $\\frac{0}{0}$ form by factoring, rationalising or combining fractions",
+  "Find limits at infinity of rational and root expressions by dividing by the highest power",
+  "Use the squeeze theorem and the fact $\\lim_{x \\to 0}\\frac{\\sin x}{x} = 1$",
+  "Test continuity at a point and choose a constant to make a piecewise function continuous",
+  "Use the intermediate value theorem to locate roots and prove existence results"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: factoring (difference of squares, $a^{3} - b^{3}$), working with surds, the graphs of $\\sin$, $\\cos$, $e^{x}$ and $\\ln x$, and the language of functions and domains from the last unit.\n\nCalculus answers two old questions: how fast is something changing at one instant, and how much has accumulated in total? Both answers need the same tool, the limit. A speed \"at an instant\" is the average speed over a shorter and shorter time interval; an area under a curve is the total of thinner and thinner rectangles. In each case we never use a time of zero or a width of zero (that would mean dividing by zero), but we ask what value the answers are heading towards. That target value is the limit.\n\nSo this unit is the engine room of everything that follows: the derivative (next unit) is defined as a limit, and so is the integral. We also meet continuity, the precise version of \"the graph has no breaks\", and the intermediate value theorem, a favourite tool in Putnam problems.\n\nPlan: the idea of a limit, limit laws, algebraic tricks for $\\frac{0}{0}$, the squeeze theorem, limits involving infinity, continuity, and finally the precise epsilon-delta definition.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Factor $x^{2} - 9$ and use it to simplify $\\frac{x^{2} - 9}{x - 3}$ for $x \\ne 3$. What is the simplified expression at $x = 3$?",
+     "answer": "6",
+     "hint": "$x^{2} - 9 = (x - 3)(x + 3)$.",
+     "explain": "The fraction equals $x + 3$ whenever $x \\ne 3$; the value of $x + 3$ at $x = 3$ is $6$. This number, $6$, is exactly the limit of the fraction as $x \\to 3$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The idea of a limit",
+   "body": "Look at $f(x) = \\frac{x^{2} - 4}{x - 2}$. At $x = 2$ it is $\\frac{0}{0}$, which is meaningless, so $f(2)$ does not exist. But try numbers near $2$: $f(1.9) = 3.9$, $f(1.99) = 3.99$, $f(2.01) = 4.01$, $f(2.001) = 4.001$. The outputs crowd around $4$. We write\n\n$$\\lim_{x \\to 2}\\frac{x^{2} - 4}{x - 2} = 4$$\n\nand read it \"the limit of $f(x)$ as $x$ tends to $2$ is $4$\". The meaning: we can make $f(x)$ as close to $4$ as we like by taking $x$ close enough to $2$ (but not equal to $2$).\n\nTwo things to notice. First, the value at the point itself plays no part; the limit only looks at nearby points. A function can have a limit at a point where it is undefined, or where its value is something else entirely. Second, the outputs must approach the same number from both sides. If they approach one number from the left and another from the right, the limit does not exist.\n\nWhy it works here: for $x \\ne 2$ we may cancel, $\\frac{(x - 2)(x + 2)}{x - 2} = x + 2$, and $x + 2$ is near $4$ when $x$ is near $2$. The graph of $f$ is the line $y = x + 2$ with a single hole at $(2, 4)$.\n\nA table is a good first guess but not a proof: tables can fool you (try $\\sin\\frac{\\pi}{x}$ at $x = 0.1, 0.01, 0.001$, which all give $0$, yet that limit does not exist). Algebra gives certainty.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "From the table $g(2.9) = 5.81$, $g(2.99) = 5.98$, $g(3.01) = 6.02$, $g(3.1) = 6.21$, the best guess for $\\lim_{x \\to 3} g(x)$ is:",
+     "choices": [
+      "$5.98$",
+      "$6$",
+      "$6.02$",
+      "It must equal $g(3)$"
+     ],
+     "answer": 1,
+     "explain": "The values on both sides crowd around $6$. The limit does not depend on $g(3)$, which may not even exist."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to 2}\\frac{x^{3} - 8}{x - 2}$.",
+     "answer": "12",
+     "hint": "$x^{3} - 8 = (x - 2)(x^{2} + 2x + 4)$.",
+     "explain": "Cancel $x - 2$ to get $x^{2} + 2x + 4$, which is $4 + 4 + 4 = 12$ at $x = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Limit laws and one-sided limits",
+   "body": "Limits behave well with arithmetic. If $\\lim f = A$ and $\\lim g = B$ as $x \\to a$, then the limit of $f + g$ is $A + B$, of $f - g$ is $A - B$, of $fg$ is $AB$, of $kf$ is $kA$, and of $\\frac{f}{g}$ is $\\frac{A}{B}$ provided $B \\ne 0$. Since $\\lim_{x \\to a} x = a$, these laws show that for any polynomial $p$, $\\lim_{x \\to a} p(x) = p(a)$, and the same holds for a rational function wherever its denominator is not zero.\n\nSo the first move is always direct substitution: $\\lim_{x \\to 1}(x^{2} + 3x) = 4$. Only when substitution produces something like $\\frac{0}{0}$ do we need more work.\n\nOne-sided limits look from one side only. $\\lim_{x \\to a^{-}}$ uses $x < a$ (from the left) and $\\lim_{x \\to a^{+}}$ uses $x > a$ (from the right). The two-sided limit exists exactly when both one-sided limits exist and are equal.\n\nIllustration: $\\frac{|x|}{x}$ equals $-1$ for $x < 0$ and $1$ for $x > 0$. So its left limit at $0$ is $-1$, its right limit is $1$, and the two-sided limit does not exist. Another: the floor function $\\lfloor x\\rfloor$ at $x = 2$ has left limit $1$ (just below $2$ the floor is $1$) and right limit $2$.\n\nCommon slip: saying \"the limit is $\\frac{0}{0}$\" or \"the limit is undefined\" after substituting. A $\\frac{0}{0}$ result means only \"this method failed; simplify and try again\".",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "One-sided limits of a piecewise function",
+     "prompt": "Let $f(x) = x^{2}$ for $x < 1$ and $f(x) = 3 - x$ for $x \\ge 1$. Does $\\lim_{x \\to 1} f(x)$ exist?",
+     "steps": [
+      "From the left ($x < 1$) we use $x^{2}$: the left limit is $1^{2} = 1$.",
+      "From the right ($x > 1$) we use $3 - x$: the right limit is $3 - 1 = 2$.",
+      "The one-sided limits are $1$ and $2$, which differ.",
+      "So the two-sided limit does not exist: the graph jumps at $x = 1$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement about $\\lim_{x \\to 0}\\frac{|x|}{x}$ is true?",
+     "choices": [
+      "It equals $1$",
+      "It equals $0$",
+      "It does not exist because the one-sided limits differ",
+      "It equals $-1$"
+     ],
+     "answer": 2,
+     "explain": "For $x > 0$ the fraction is $1$, for $x < 0$ it is $-1$. Different one-sided limits, so no two-sided limit."
+    }
+   ]
+  },
+  {
+   "heading": "4. Removing a 0/0: factor, rationalise, combine",
+   "body": "When substitution gives $\\frac{0}{0}$, the top and bottom share a hidden factor that vanishes at the point. Our job is to expose it and cancel it. Three tools cover most cases.\n\nFactor. If a polynomial is $0$ at $x = a$, then $x - a$ is a factor (factor theorem). Example: $\\frac{x^{2} + x - 6}{x^{2} - 4} = \\frac{(x - 2)(x + 3)}{(x - 2)(x + 2)} = \\frac{x + 3}{x + 2}$, so the limit at $x = 2$ is $\\frac{5}{4}$.\n\nRationalise. When a square root is involved, multiply top and bottom by the conjugate, using $(\\sqrt{A} - B)(\\sqrt{A} + B) = A - B^{2}$. Example:\n\n$$\\frac{\\sqrt{x + 9} - 3}{x} = \\frac{(x + 9) - 9}{x(\\sqrt{x + 9} + 3)} = \\frac{1}{\\sqrt{x + 9} + 3}$$\n\nso the limit as $x \\to 0$ is $\\frac{1}{6}$.\n\nCombine fractions. With fractions inside fractions, put everything over one denominator. Example: $\\frac{1}{x} - \\frac{1}{3} = \\frac{3 - x}{3x}$, so $\\frac{\\frac{1}{x} - \\frac{1}{3}}{x - 3} = \\frac{-(x - 3)}{3x(x - 3)} = -\\frac{1}{3x}$, and the limit at $x = 3$ is $-\\frac{1}{9}$.\n\nWhy cancelling is allowed: the limit ignores the point $x = a$ itself, so on the nearby points we look at, $x - a \\ne 0$ and division by it is legal.\n\nHow to remember: \"zero over zero means a common factor is hiding\". If substitution gives a nonzero number over $0$, there is no hidden factor; the function blows up (section 6).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to 4}\\frac{\\sqrt{x} - 2}{x - 4}$. Give a fraction.",
+     "answer": "1/4",
+     "hint": "$x - 4 = (\\sqrt{x} - 2)(\\sqrt{x} + 2)$.",
+     "explain": "Cancel to get $\\frac{1}{\\sqrt{x} + 2}$, which is $\\frac{1}{4}$ at $x = 4$.",
+     "accept": [
+      "0.25"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Rationalising a difference of roots",
+     "prompt": "Find $\\lim_{x \\to 0}\\frac{\\sqrt{1 + x} - \\sqrt{1 - x}}{x}$.",
+     "steps": [
+      "Substitution gives $\\frac{0}{0}$, so simplify.",
+      "Multiply top and bottom by $\\sqrt{1 + x} + \\sqrt{1 - x}$.",
+      "The top becomes $(1 + x) - (1 - x) = 2x$.",
+      "The fraction is $\\frac{2x}{x(\\sqrt{1 + x} + \\sqrt{1 - x})} = \\frac{2}{\\sqrt{1 + x} + \\sqrt{1 - x}}$.",
+      "At $x = 0$ this is $\\frac{2}{2} = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The squeeze theorem and sin x over x",
+   "body": "Some limits cannot be simplified algebraically. The squeeze (sandwich) theorem says: if $g(x) \\le f(x) \\le h(x)$ near $a$, and $g$ and $h$ both tend to the same limit $L$, then $f$ is trapped and also tends to $L$.\n\nIllustration: $x^{2}\\cos\\frac{1}{x}$ as $x \\to 0$. The cosine wobbles wildly, but it always lies between $-1$ and $1$, so $-x^{2} \\le x^{2}\\cos\\frac{1}{x} \\le x^{2}$. Both outer functions tend to $0$, so the limit is $0$.\n\nThe most important squeezed limit is\n\n$$\\lim_{x \\to 0}\\frac{\\sin x}{x} = 1 \\quad (x \\text{ in radians})$$\n\nWhy: on the unit circle, for a small positive angle $x$, compare three areas: a triangle inside the sector, the sector of area $\\frac{x}{2}$, and a larger triangle of area $\\frac{\\tan x}{2}$. This gives $\\sin x \\le x \\le \\tan x$, which rearranges to $\\cos x \\le \\frac{\\sin x}{x} \\le 1$. As $x \\to 0$, $\\cos x \\to 1$, so the middle is squeezed to $1$.\n\nUseful consequences. Scale the angle: $\\frac{\\sin 3x}{x} = 3 \\cdot \\frac{\\sin 3x}{3x} \\to 3$. And $\\frac{1 - \\cos x}{x^{2}} = \\frac{\\sin^{2} x}{x^{2}(1 + \\cos x)} \\to \\frac{1}{2}$, by multiplying top and bottom by $1 + \\cos x$. Also $\\frac{\\tan x}{x} \\to 1$.\n\nCommon slip: using degrees. In degrees the limit is $\\frac{\\pi}{180}$, not $1$; calculus always uses radians.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to 0}\\frac{\\sin 5x}{\\sin 2x}$. Give a fraction.",
+     "answer": "5/2",
+     "hint": "Write it as $\\frac{\\sin 5x}{5x} \\cdot \\frac{2x}{\\sin 2x} \\cdot \\frac{5}{2}$.",
+     "explain": "The first two factors tend to $1$, leaving $\\frac{5}{2}$.",
+     "accept": [
+      "2.5"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which inequality proves $\\lim_{x \\to 0} x\\sin\\frac{1}{x} = 0$ by squeezing?",
+     "choices": [
+      "$0 \\le x\\sin\\frac{1}{x} \\le 1$",
+      "$-|x| \\le x\\sin\\frac{1}{x} \\le |x|$",
+      "$-1 \\le x\\sin\\frac{1}{x} \\le 1$",
+      "$x \\le x\\sin\\frac{1}{x} \\le 2x$"
+     ],
+     "answer": 1,
+     "explain": "Since $|\\sin\\frac{1}{x}| \\le 1$, the product lies between $-|x|$ and $|x|$, and both tend to $0$. The other bounds do not both tend to $0$ (or are false)."
+    }
+   ]
+  },
+  {
+   "heading": "6. Limits involving infinity",
+   "body": "Limits at infinity ask what happens as $x$ grows without bound. Key fact: $\\frac{1}{x} \\to 0$ as $x \\to \\infty$, and so does $\\frac{1}{x^{k}}$ for any $k > 0$.\n\nFor a rational function, divide top and bottom by the highest power of $x$ in the denominator:\n\n$$\\frac{3x^{2} + 2x}{5x^{2} - 1} = \\frac{3 + \\frac{2}{x}}{5 - \\frac{1}{x^{2}}} \\to \\frac{3}{5}$$\n\nThe rule this gives: equal degrees, the limit is the ratio of leading coefficients; bottom degree bigger, the limit is $0$; top degree bigger, no finite limit. The line $y = \\frac{3}{5}$ is a horizontal asymptote.\n\nRoots need care with signs. For $\\frac{2x + 1}{\\sqrt{4x^{2} + 3}}$, as $x \\to \\infty$ we have $\\sqrt{4x^{2} + 3} \\approx 2x$, giving limit $1$; but as $x \\to -\\infty$, $\\sqrt{x^{2}} = |x| = -x$, and the limit is $-1$.\n\nA difference of large terms, $\\infty - \\infty$, needs the conjugate: $\\sqrt{x^{2} + 4x} - x = \\frac{4x}{\\sqrt{x^{2} + 4x} + x} = \\frac{4}{\\sqrt{1 + \\frac{4}{x}} + 1} \\to 2$.\n\nInfinite limits describe blow-up near a point. $\\frac{1}{x - 1}$ tends to $+\\infty$ as $x \\to 1^{+}$ and to $-\\infty$ as $x \\to 1^{-}$: the line $x = 1$ is a vertical asymptote. Writing \"$= \\infty$\" is a description of how the limit fails to exist, not a number.\n\nCommon slip: thinking $\\infty - \\infty = 0$ or $\\frac{\\infty}{\\infty} = 1$. These are indeterminate; the answer depends on the details.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty}\\frac{5x^{3} - x}{2x^{3} + 7x^{2}}$. Give a fraction.",
+     "answer": "5/2",
+     "hint": "Equal degrees: compare leading coefficients.",
+     "explain": "Dividing by $x^{3}$ gives $\\frac{5 - x^{-2}}{2 + 7x^{-1}} \\to \\frac{5}{2}$.",
+     "accept": [
+      "2.5"
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $\\lim_{x \\to \\infty} x\\left(\\sqrt{x^{2} + 1} - x\\right)$. Give a fraction.",
+     "answer": "1/2",
+     "hint": "Multiply by the conjugate $\\sqrt{x^{2} + 1} + x$.",
+     "explain": "The expression becomes $\\frac{x}{\\sqrt{x^{2} + 1} + x} = \\frac{1}{\\sqrt{1 + x^{-2}} + 1} \\to \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Continuity and the intermediate value theorem",
+   "body": "A function $f$ is continuous at $a$ when three things hold: $f(a)$ is defined, $\\lim_{x \\to a} f(x)$ exists, and the two are equal:\n\n$$\\lim_{x \\to a} f(x) = f(a)$$\n\nInformally, you can draw the graph near $a$ without lifting your pen. Polynomials, $\\sin$, $\\cos$, $e^{x}$, and roots and logs on their domains are continuous, and sums, products, quotients (where the denominator is nonzero) and compositions of continuous functions are continuous.\n\nDiscontinuities come in three kinds. Removable: the limit exists but $f(a)$ is missing or wrong, like the hole in $\\frac{x^{2} - 4}{x - 2}$ at $2$; redefining one value repairs it. Jump: the one-sided limits exist but differ, like $\\lfloor x\\rfloor$ at integers. Infinite: the function blows up, like $\\frac{1}{x}$ at $0$.\n\nMatching pieces. To make $f(x) = x^{2} + k$ for $x < 1$ and $f(x) = 3x - 1$ for $x \\ge 1$ continuous, the left limit $1 + k$ must equal $f(1) = 2$, so $k = 1$.\n\nThe intermediate value theorem (IVT): if $f$ is continuous on $[a, b]$ and $N$ lies between $f(a)$ and $f(b)$, then $f(c) = N$ for some $c$ in $[a, b]$. A continuous graph cannot get from below a line to above it without crossing it. The most used case: if $f(a)$ and $f(b)$ have opposite signs, $f$ has a root between them. For $p(x) = x^{3} - x - 1$, $p(1) = -1 < 0$ and $p(2) = 5 > 0$, so there is a root in $(1, 2)$ (it is about $1.3247$). Halving the interval repeatedly (bisection) pins it down to any accuracy.\n\nCommon slip: using IVT on a function with a break; $\\frac{1}{x}$ changes sign on $[-1, 1]$ but has no root.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $f(x) = \\frac{x^{2} - 9}{x - 3}$ for $x \\ne 3$ and $f(3) = c$. Which value of $c$ makes $f$ continuous at $3$?",
+     "answer": "6",
+     "hint": "Find the limit at $3$.",
+     "explain": "The limit is $\\lim (x + 3) = 6$, so $c = 6$ removes the hole."
+    },
+    {
+     "type": "mcq",
+     "q": "The IVT guarantees a root of which function on $[0, 1]$?",
+     "choices": [
+      "$\\frac{1}{x - 0.5}$",
+      "$x^{2} + 1$",
+      "$\\cos(\\pi x)$",
+      "$\\lfloor 2x\\rfloor - 0.5$"
+     ],
+     "answer": 2,
+     "explain": "$\\cos(\\pi x)$ is continuous with $\\cos 0 = 1 > 0$ and $\\cos\\pi = -1 < 0$. The first and last have breaks; $x^{2} + 1$ never changes sign."
+    }
+   ]
+  },
+  {
+   "heading": "8. The precise definition and contest corner",
+   "body": "Our phrase \"as close as we like\" has a precise form. We say $\\lim_{x \\to a} f(x) = L$ when: for every $\\varepsilon > 0$ there is a $\\delta > 0$ such that\n\n$$0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon$$\n\nRead it as a game. Your opponent names a tolerance $\\varepsilon$ (how close to $L$ the output must be). You must reply with a $\\delta$ (how close to $a$ the input must be) that guarantees it. If you can always win, the limit is $L$.\n\nIllustration: $\\lim_{x \\to 2}(3x + 1) = 7$. We need $|3x + 1 - 7| = 3|x - 2| < \\varepsilon$, which holds when $|x - 2| < \\frac{\\varepsilon}{3}$. So $\\delta = \\frac{\\varepsilon}{3}$ wins; for $\\varepsilon = 0.03$ take $\\delta = 0.01$.\n\nContest corner. Putnam and university olympiads rarely ask for a routine limit; they use continuity as a tool. Typical patterns, from moderate to hard:\n- Fixed points: every continuous $f: [0, 1] \\to [0, 1]$ has $f(c) = c$ (apply IVT to $f(x) - x$). This is a standard first-day Putnam idea.\n- Chord results: if $f$ is continuous on $[0, 1]$ with $f(0) = f(1)$, a horizontal chord of length $\\frac{1}{2}$ exists (apply IVT to $f(x + \\frac{1}{2}) - f(x)$).\n- Limits of sequences and series defined by recursions, which return in the real analysis unit of the Putnam course.\nThe trick in each is to invent the right auxiliary function and check its signs at two points.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $\\lim_{x \\to 1}(5x - 2) = 3$, the largest $\\delta$ that works for $\\varepsilon = 0.1$ is $\\frac{\\varepsilon}{5}$. Type it as a decimal.",
+     "answer": "0.02",
+     "hint": "$|5x - 2 - 3| = 5|x - 1|$.",
+     "explain": "We need $5|x - 1| < 0.1$, i.e. $|x - 1| < 0.02$.",
+     "accept": [
+      "1/50"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Concluding that a limit is undefined because substitution gives $\\frac{0}{0}$; that form only means 'simplify first'.",
+  "Thinking $\\lim_{x \\to a} f(x)$ must equal $f(a)$; that is true only for continuous functions.",
+  "Using $\\lim_{x \\to 0}\\frac{\\sin x}{x} = 1$ with degrees, or with an argument that does not match, such as $\\frac{\\sin 3x}{x}$ treated as $1$.",
+  "Treating $\\infty - \\infty$ as $0$ or $\\frac{\\infty}{\\infty}$ as $1$ instead of simplifying.",
+  "Forgetting that $\\sqrt{x^{2}} = |x|$, which is $-x$ when $x \\to -\\infty$.",
+  "Applying the intermediate value theorem to a function with a break in the interval."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim_{x \\to 3}(2x^{2} - 5x + 1)$.",
+   "solution": "A polynomial is continuous, so substitute: $2 \\cdot 9 - 15 + 1 = 4$.",
+   "steps": [
+    "Check the type: a polynomial, no division.",
+    "Polynomials are continuous, so direct substitution works.",
+    "$2(3)^{2} - 5(3) + 1 = 18 - 15 + 1$.",
+    "The limit is $4$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim_{x \\to 2}\\frac{x^{2} + 3x - 10}{x - 2}$.",
+   "solution": "Substitution gives $\\frac{0}{0}$. Factor: $x^{2} + 3x - 10 = (x - 2)(x + 5)$. Cancel to get $x + 5$, so the limit is $7$.",
+   "steps": [
+    "Substitute: $\\frac{4 + 6 - 10}{0} = \\frac{0}{0}$.",
+    "Since the top is $0$ at $x = 2$, $x - 2$ is a factor.",
+    "$x^{2} + 3x - 10 = (x - 2)(x + 5)$.",
+    "Cancel: $x + 5 \\to 7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "For $f(x) = \\lfloor x\\rfloor$, find the left and right limits at $x = 2$ and decide whether $\\lim_{x \\to 2} f(x)$ exists.",
+   "solution": "Just below $2$ (say $1.99$) the floor is $1$, so the left limit is $1$. Just above $2$ the floor is $2$, so the right limit is $2$. They differ, so the two-sided limit does not exist; there is a jump.",
+   "steps": [
+    "Left of $2$: values like $1.9, 1.99$ have floor $1$.",
+    "Right of $2$: values like $2.01$ have floor $2$.",
+    "Left limit $1$, right limit $2$.",
+    "Unequal, so no two-sided limit."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to 0}\\frac{\\sqrt{x + 9} - 3}{x}$.",
+   "solution": "Multiply by the conjugate: $\\frac{(x + 9) - 9}{x(\\sqrt{x + 9} + 3)} = \\frac{1}{\\sqrt{x + 9} + 3}$, which tends to $\\frac{1}{6}$.",
+   "steps": [
+    "Substitution gives $\\frac{0}{0}$.",
+    "Multiply top and bottom by $\\sqrt{x + 9} + 3$.",
+    "Top becomes $x$; cancel with the bottom $x$.",
+    "Limit $\\frac{1}{3 + 3} = \\frac{1}{6}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to 0}\\frac{\\sin 3x}{x}$ and $\\lim_{x \\to 0}\\frac{1 - \\cos x}{x^{2}}$.",
+   "solution": "$\\frac{\\sin 3x}{x} = 3\\frac{\\sin 3x}{3x} \\to 3$. For the second, multiply by $1 + \\cos x$: $\\frac{\\sin^{2}x}{x^{2}(1 + \\cos x)} = \\left(\\frac{\\sin x}{x}\\right)^{2}\\frac{1}{1 + \\cos x} \\to 1 \\cdot \\frac{1}{2} = \\frac{1}{2}$.",
+   "steps": [
+    "Match the angle: write $\\frac{\\sin 3x}{x} = 3 \\cdot \\frac{\\sin 3x}{3x}$.",
+    "As $x \\to 0$, $3x \\to 0$, so the fraction tends to $1$: answer $3$.",
+    "For the cosine limit multiply by $1 + \\cos x$.",
+    "Use $1 - \\cos^{2}x = \\sin^{2}x$; the limit is $\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\frac{3x^{2} + 2x}{5x^{2} - 1}$ and the horizontal asymptote.",
+   "solution": "Divide by $x^{2}$: $\\frac{3 + 2/x}{5 - 1/x^{2}} \\to \\frac{3}{5}$. The horizontal asymptote is $y = \\frac{3}{5}$.",
+   "steps": [
+    "Highest power in the denominator: $x^{2}$.",
+    "Divide every term by $x^{2}$.",
+    "Terms with $x$ in a denominator tend to $0$.",
+    "Limit $\\frac{3}{5}$; asymptote $y = \\frac{3}{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim_{x \\to \\infty}\\left(\\sqrt{x^{2} + 4x} - x\\right)$.",
+   "solution": "Multiply by the conjugate: $\\frac{4x}{\\sqrt{x^{2} + 4x} + x}$. Divide by $x$: $\\frac{4}{\\sqrt{1 + 4/x} + 1} \\to \\frac{4}{2} = 2$.",
+   "steps": [
+    "This is $\\infty - \\infty$: indeterminate.",
+    "Multiply and divide by $\\sqrt{x^{2} + 4x} + x$.",
+    "Top: $(x^{2} + 4x) - x^{2} = 4x$.",
+    "Divide top and bottom by $x$ (positive).",
+    "Limit $\\frac{4}{1 + 1} = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim_{x \\to -\\infty}\\frac{2x + 1}{\\sqrt{4x^{2} + 3}}$.",
+   "solution": "For $x < 0$, $\\sqrt{4x^{2} + 3} = |x|\\sqrt{4 + 3/x^{2}} = -x\\sqrt{4 + 3/x^{2}}$. So the fraction is $\\frac{2 + 1/x}{-\\sqrt{4 + 3/x^{2}}} \\to \\frac{2}{-2} = -1$. (As $x \\to +\\infty$ the limit is $+1$.)",
+   "steps": [
+    "Pull $x^{2}$ out of the root: $\\sqrt{x^{2}} = |x|$.",
+    "Since $x \\to -\\infty$, $|x| = -x$.",
+    "Divide top and bottom by $x$; the minus sign stays in the denominator.",
+    "Limit $-1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all $a$ making $f$ continuous, where $f(x) = ax + 3$ for $x < 2$ and $f(x) = x^{2} + a$ for $x \\ge 2$.",
+   "solution": "Left limit at $2$: $2a + 3$. Value and right limit: $4 + a$. Continuity needs $2a + 3 = 4 + a$, so $a = 1$. Each piece is a polynomial, so $f$ is continuous everywhere else automatically.",
+   "steps": [
+    "Only the joining point $x = 2$ can fail.",
+    "Left limit: $2a + 3$.",
+    "Right limit and $f(2)$: $4 + a$.",
+    "Solve $2a + 3 = 4 + a$: $a = 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every continuous $f: [0, 1] \\to [0, 1]$ has a fixed point, a $c$ with $f(c) = c$.",
+   "solution": "Let $g(x) = f(x) - x$, continuous on $[0, 1]$. Since $f(0) \\ge 0$, $g(0) \\ge 0$; since $f(1) \\le 1$, $g(1) \\le 0$. If either is $0$ we are done. Otherwise $g(0) > 0 > g(1)$ and the IVT gives $c$ in $(0, 1)$ with $g(c) = 0$, i.e. $f(c) = c$.",
+   "steps": [
+    "Turn 'fixed point' into 'root': let $g(x) = f(x) - x$.",
+    "$g$ is continuous as a difference of continuous functions.",
+    "Signs: $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$.",
+    "IVT gives a root $c$; then $f(c) = c$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $f$ be continuous on $[0, 1]$ with $f(0) = f(1)$. Prove there is $x$ in $[0, \\frac{1}{2}]$ with $f(x + \\frac{1}{2}) = f(x)$.",
+   "solution": "Let $g(x) = f(x + \\frac{1}{2}) - f(x)$ on $[0, \\frac{1}{2}]$, which is continuous. Then $g(0) + g(\\frac{1}{2}) = f(\\frac{1}{2}) - f(0) + f(1) - f(\\frac{1}{2}) = f(1) - f(0) = 0$. So $g(0)$ and $g(\\frac{1}{2})$ are negatives of each other: either one is $0$, or they have opposite signs and the IVT gives a root. At that root, $f(x + \\frac{1}{2}) = f(x)$.",
+   "steps": [
+    "Define $g(x) = f(x + \\frac{1}{2}) - f(x)$ on $[0, \\frac{1}{2}]$.",
+    "Add the end values: the sum telescopes to $f(1) - f(0) = 0$.",
+    "So the end values are $0$ or have opposite signs.",
+    "IVT gives the required $x$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to -1}(x^{3} + 4x)$.",
+   "a": "Substitute: $-1 - 4 = -5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to -1}\\frac{x^{2} - 1}{x + 1}$.",
+   "a": "Factor the top as $(x - 1)(x + 1)$ and cancel: $x - 1 \\to -2$.",
+   "hint": "Difference of squares."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim_{x \\to 1}\\frac{x^{4} - 1}{x - 1}$.",
+   "a": "$x^{4} - 1 = (x - 1)(x + 1)(x^{2} + 1)$, so the fraction is $(x + 1)(x^{2} + 1) \\to 2 \\cdot 2 = 4$.",
+   "hint": "Factor $x^{4} - 1$ twice."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to 2}\\frac{x^{2} + x - 6}{x^{2} - 4}$.",
+   "a": "$\\frac{(x - 2)(x + 3)}{(x - 2)(x + 2)} = \\frac{x + 3}{x + 2} \\to \\frac{5}{4}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to 3}\\frac{\\frac{1}{x} - \\frac{1}{3}}{x - 3}$.",
+   "a": "Combine: $\\frac{1}{x} - \\frac{1}{3} = \\frac{3 - x}{3x}$. Dividing by $x - 3$ gives $-\\frac{1}{3x} \\to -\\frac{1}{9}$.",
+   "hint": "Put the top over a common denominator."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to 0}\\frac{\\tan x}{x}$.",
+   "a": "$\\frac{\\tan x}{x} = \\frac{\\sin x}{x} \\cdot \\frac{1}{\\cos x} \\to 1 \\cdot 1 = 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim_{x \\to 0} x^{2}\\cos\\frac{1}{x}$.",
+   "a": "$-x^{2} \\le x^{2}\\cos\\frac{1}{x} \\le x^{2}$ and both bounds tend to $0$, so the limit is $0$ by the squeeze theorem.",
+   "hint": "Bound the cosine by $\\pm 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Describe the behaviour of $\\frac{1}{x - 1}$ as $x \\to 1^{+}$ and $x \\to 1^{-}$.",
+   "a": "For $x$ slightly above $1$ the denominator is a tiny positive number, so the fraction tends to $+\\infty$; slightly below, it tends to $-\\infty$. $x = 1$ is a vertical asymptote and there is no limit."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim_{x \\to 0}\\frac{1 - \\cos 2x}{x\\sin x}$.",
+   "a": "$1 - \\cos 2x = 2\\sin^{2}x$, so the fraction is $\\frac{2\\sin x}{x} \\to 2$.",
+   "hint": "Use the double-angle formula."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim_{x \\to 0}\\frac{\\sin(x^{2})}{x}$.",
+   "a": "Write it as $\\frac{\\sin(x^{2})}{x^{2}} \\cdot x \\to 1 \\cdot 0 = 0$.",
+   "hint": "Make the denominator match the angle $x^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{5} - 3x + 1 = 0$ has a root between $0$ and $1$.",
+   "a": "Let $p(x) = x^{5} - 3x + 1$, a continuous polynomial. $p(0) = 1 > 0$ and $p(1) = -1 < 0$, so by the IVT there is a root in $(0, 1)$.",
+   "hint": "Check the signs at the ends."
+  },
+  {
+   "level": "Advanced",
+   "q": "Using the epsilon-delta definition, prove $\\lim_{x \\to 4}(2x - 3) = 5$.",
+   "a": "Given $\\varepsilon > 0$, choose $\\delta = \\frac{\\varepsilon}{2}$. If $0 < |x - 4| < \\delta$ then $|(2x - 3) - 5| = 2|x - 4| < 2\\delta = \\varepsilon$.",
+   "hint": "Rewrite $|f(x) - L|$ in terms of $|x - 4|$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that a polynomial of odd degree with real coefficients has at least one real root.",
+   "a": "Divide by the leading coefficient so it is $1$: $p(x) = x^{n} + \\dots$ with $n$ odd. Then $\\frac{p(x)}{x^{n}} \\to 1$ as $x \\to \\pm\\infty$, so $p(x)$ has the sign of $x^{n}$ for large $|x|$: negative for very negative $x$, positive for very large $x$. By the IVT, $p$ has a root in between.",
+   "hint": "Look at the sign of $p$ far to the left and far to the right."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A hiker walks up a mountain from 7 am to 7 pm on Monday and walks down the same path from 7 am to 7 pm on Tuesday. Prove there is a time of day at which the hiker is at the same place on both days.",
+   "a": "Let $u(t)$ and $d(t)$ be the height above the start on Monday and Tuesday at time $t$; both are continuous. $h(t) = u(t) - d(t)$ is negative at 7 am ($u = 0$, $d$ = summit height) and positive at 7 pm. By the IVT, $h(t) = 0$ for some $t$; since the path is the same, equal height on the path means the same place.",
+   "hint": "Compare the two journeys as two functions of the time of day."
+  }
+ ]
+}

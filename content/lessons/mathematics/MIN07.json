@@ -1,0 +1,391 @@
+{
+ "unit": "MIN07",
+ "title": "Units digits and first modular arithmetic",
+ "estimatedMinutes": 110,
+ "goals": [
+  "Find the units digit of a product like $47 \\times 58$ by multiplying only $7 \\times 8$",
+  "Find the units digit of a huge power like $7^{2026}$ using the cycle $7, 9, 3, 1$",
+  "Find the remainder of any whole number, positive or negative, on division by $m$",
+  "Read and write the congruence $a \\equiv b \\pmod{m}$ and test it with divisibility",
+  "Replace numbers by their remainders when adding and multiplying",
+  "Solve day-of-the-week and clock problems with remainders"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need only two skills for this unit: ordinary long division with a remainder, and multiplying small numbers. For example, $47 \\div 5$ gives quotient $9$ and remainder $2$, because $47 = 5 \\times 9 + 2$.\n\nThis lesson is the doorway to modular arithmetic, which is sometimes called \"clock arithmetic\". The big idea is simple: very often a question only cares about the remainder of a number, not the number itself. What is the last digit of $3^{100}$? What day of the week will it be $1{,}000$ days from today? Is $2^{50} + 1$ divisible by $5$? None of these needs the full number. We can throw away almost everything and keep only a small remainder.\n\nWe start with the most familiar remainder of all: the units digit, which is just the remainder on division by $10$. Then we look at the beautiful repeating patterns in the last digits of powers. Finally we meet remainders for any divisor and the special sign $\\equiv$ that mathematicians use for \"has the same remainder as\".\n\nThe next units (calculating with congruences, divisibility rules and inverses, linear congruences, the Chinese remainder theorem) all build on what you learn here, so take your time.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $47$ is divided by $5$?",
+     "answer": "2",
+     "hint": "Find the largest multiple of $5$ that is at most $47$.",
+     "explain": "$47 = 5 \\times 9 + 2$, so the remainder is $2$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Units digits of sums and products",
+   "body": "Look at $47 \\times 58 = 2{,}726$. Its units digit is $6$. Now look at just the units digits: $7 \\times 8 = 56$, whose units digit is also $6$. That is not luck.\n\nWhy it works: write $47 = 40 + 7$ and $58 = 50 + 8$. Multiplying out,\n\n$$47 \\times 58 = 40 \\times 50 + 40 \\times 8 + 7 \\times 50 + 7 \\times 8.$$\n\nThe first three products are multiples of $10$, so they end in $0$ and cannot change the units digit. Only $7 \\times 8$ matters. The same reasoning works for addition: $47 + 58$ ends in the same digit as $7 + 8 = 15$, namely $5$ (indeed $47 + 58 = 105$).\n\nRule: to find the units digit of a sum or product, use only the units digits of the numbers, and keep only the units digit of each partial result as you go.\n\nIllustration: units digit of $123 \\times 456 \\times 789$. Keep only last digits: $3 \\times 6 = 18 \\to 8$, then $8 \\times 9 = 72 \\to 2$. The answer is $2$. You never needed the full product.\n\nCommon slip: subtraction needs care. The units digit of $52 - 17$ is not $2 - 7$. Borrow: $12 - 7 = 5$, and indeed $52 - 17 = 35$. In remainder language, add $10$ when the difference of digits is negative.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the units digit of $123 \\times 456 \\times 789$?",
+     "answer": "2",
+     "hint": "Multiply only last digits: $3 \\times 6$, then by $9$.",
+     "explain": "$3 \\times 6 = 18 \\to 8$; $8 \\times 9 = 72 \\to 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the units digit of $2{,}026 + 3{,}579 + 8{,}888$?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$5$",
+      "$7$"
+     ],
+     "answer": 1,
+     "explain": "Add the last digits: $6 + 9 + 8 = 23$, so the units digit is $3$. (The sum is $14{,}493$.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. Units digits of powers repeat in cycles",
+   "body": "Write the last digits of the powers of $2$: $2^{1} = 2$, $2^{2} = 4$, $2^{3} = 8$, $2^{4} = 16$, $2^{5} = 32$, $2^{6} = 64$. The last digits run $2, 4, 8, 6, 2, 4, \\dots$. As soon as a last digit repeats, the pattern must repeat forever, because each new last digit is found only from the previous last digit (multiply it by $2$ and keep the units digit).\n\nHere are all the cycles, for each possible last digit of the base:\n\n$0$: always $0$. $\\quad 1$: always $1$. $\\quad 5$: always $5$. $\\quad 6$: always $6$.\n\n$2$: $2, 4, 8, 6$. $\\quad 3$: $3, 9, 7, 1$. $\\quad 7$: $7, 9, 3, 1$. $\\quad 8$: $8, 4, 2, 6$.\n\n$4$: $4, 6$. $\\quad 9$: $9, 1$.\n\nEvery cycle has length $1$, $2$ or $4$, and $1$ and $2$ both divide $4$. So for every base, the last digit of $a^{n}$ depends only on the remainder of $n$ on division by $4$, with one rule to remember: remainder $0$ means \"the fourth term of the cycle\", not \"the zeroth\".\n\nIllustration: units digit of $7^{2026}$. Divide the exponent by $4$: $2026 = 4 \\times 506 + 2$. So we want the second term of the cycle $7, 9, 3, 1$, which is $9$.\n\nOnly the last digit of the base matters: $13^{13}$ ends like $3^{13}$; $13 = 4 \\times 3 + 1$, so take the first term of $3, 9, 7, 1$: the answer is $3$.\n\nCommon slip: using remainder $0$ as \"position $0$\". For $3^{100}$, $100$ leaves remainder $0$, so take the last term of $3, 9, 7, 1$, which is $1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the units digit of $2^{2026}$?",
+     "answer": "4",
+     "hint": "$2026$ leaves remainder $2$ on division by $4$.",
+     "explain": "Cycle $2, 4, 8, 6$; position $2$ gives $4$."
+    },
+    {
+     "type": "reveal",
+     "title": "Units digit of a sum of powers",
+     "prompt": "Find the units digit of $3^{2026} + 7^{2026}$.",
+     "steps": [
+      "$2026 = 4 \\times 506 + 2$, so we need position $2$ in each cycle.",
+      "Cycle of $3$: $3, 9, 7, 1$, position $2$ is $9$.",
+      "Cycle of $7$: $7, 9, 3, 1$, position $2$ is $9$.",
+      "Add: $9 + 9 = 18$, so the units digit is $8$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "What is the units digit of $9^{9}$?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$7$",
+      "$9$"
+     ],
+     "answer": 3,
+     "explain": "The cycle of $9$ is $9, 1$: odd powers end in $9$, even powers end in $1$. Since $9$ is odd, the answer is $9$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Remainders for any divisor",
+   "body": "The units digit is the remainder on division by $10$. Now we let the divisor be any whole number $m \\ge 2$, called the modulus.\n\nDivision with remainder: for any whole number $a$ and modulus $m$ there is exactly one way to write\n\n$$a = m q + r \\quad \\text{with } 0 \\le r < m.$$\n\nThe number $r$ is the remainder. For example, with $m = 7$: $50 = 7 \\times 7 + 1$, so $50$ leaves remainder $1$; $63 = 7 \\times 9 + 0$, so $63$ leaves remainder $0$, which means $7$ divides $63$.\n\nNegative numbers have remainders too, and the rule $0 \\le r < m$ still holds. To find the remainder of $-13$ on division by $4$, go DOWN to the multiple of $4$ just below: $-13 = 4 \\times (-4) + 3$. The remainder is $3$, not $-1$. A quick way: add copies of $m$ until you reach the range $0$ to $m - 1$: $-13 + 4 + 4 + 4 + 4 = 3$.\n\nA picture helps: think of a clock with $m$ positions numbered $0$ to $m - 1$. Every whole number lands on one position. Walking forward $m$ steps brings you back to the same position, which is why numbers that differ by a multiple of $m$ share a remainder.\n\nRemainders on division by $2$ sort numbers into even (remainder $0$) and odd (remainder $1$). Remainders on division by $3$ sort numbers into three families, and so on: modular arithmetic is the study of these families.\n\nCommon slip: giving a negative remainder such as $-1$. A remainder must lie between $0$ and $m - 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $-7$ is divided by $5$?",
+     "answer": "3",
+     "hint": "Add $5$ until you land in $0, 1, 2, 3, 4$.",
+     "explain": "$-7 + 5 + 5 = 3$, and indeed $-7 = 5 \\times (-2) + 3$."
+    },
+    {
+     "type": "check",
+     "q": "What is the remainder when $2{,}026$ is divided by $7$?",
+     "answer": "3",
+     "hint": "$7 \\times 289 = 2{,}023$.",
+     "explain": "$2026 = 7 \\times 289 + 3$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The congruence sign",
+   "body": "Mathematicians write\n\n$$a \\equiv b \\pmod{m}$$\n\nand read it \"$a$ is congruent to $b$ modulo $m$\". It means that $a$ and $b$ leave the same remainder on division by $m$. For example $17 \\equiv 2 \\pmod{5}$, since both leave remainder $2$, and $38 \\equiv 3 \\pmod{7}$.\n\nThere is an equivalent test that is often easier: $a \\equiv b \\pmod{m}$ exactly when $m$ divides $a - b$. Check: $17 - 2 = 15$ is a multiple of $5$. Why are the two tests the same? If $a = mq + r$ and $b = ms + r$ have the same remainder $r$, then $a - b = m(q - s)$, a multiple of $m$. Conversely, if $a - b$ is a multiple of $m$, moving $a$ by that many full turns of the clock lands on $b$'s position.\n\nUseful facts that follow at once:\n- every number is congruent to its own remainder: $2026 \\equiv 3 \\pmod{7}$;\n- $a \\equiv 0 \\pmod{m}$ means exactly that $m$ divides $a$;\n- $-1 \\equiv m - 1 \\pmod{m}$, for instance $-1 \\equiv 9 \\pmod{10}$. This one is surprisingly handy: $9 \\equiv -1 \\pmod{10}$ explains why powers of $9$ end in $9, 1, 9, 1$, because $(-1)^{n}$ alternates.\n\nUnits digits in this language: \"the units digit of $N$ is $d$\" means $N \\equiv d \\pmod{10}$.\n\nCommon slip: writing $\\equiv$ without the modulus. The statement $17 \\equiv 2$ means nothing until you say modulo what.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is true?",
+     "choices": [
+      "$23 \\equiv 3 \\pmod{6}$",
+      "$41 \\equiv 3 \\pmod{8}$",
+      "$-4 \\equiv 4 \\pmod{9}$",
+      "$100 \\equiv 2 \\pmod{7}$"
+     ],
+     "answer": 3,
+     "explain": "$100 - 2 = 98 = 7 \\times 14$, so $100 \\equiv 2 \\pmod{7}$. The others fail: $23 - 3 = 20$ is not a multiple of $6$, $41 - 3 = 38$ is not a multiple of $8$, and $-4 - 4 = -8$ is not a multiple of $9$."
+    },
+    {
+     "type": "check",
+     "q": "Find the remainder $r$ with $0 \\le r < 11$ and $-1 \\equiv r \\pmod{11}$.",
+     "answer": "10",
+     "hint": "Add $11$ once.",
+     "explain": "$-1 + 11 = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Adding and multiplying remainders",
+   "body": "The units-digit trick works for every modulus. If you only want a remainder mod $m$, you may replace each number by its remainder before adding or multiplying, and reduce again whenever a result gets big.\n\nWhy: if $a = mq + r$ and $b = ms + t$, then\n\n$$a b = m(\\text{something}) + r t,$$\n\nbecause every term of the expansion except $r t$ contains a factor $m$. So $a b$ has the same remainder as $r t$. The same is true for $a + b$ and $r + t$.\n\nIllustration: the remainder of $1{,}234 \\times 5{,}678$ on division by $9$. Find each remainder first: $1234 = 9 \\times 137 + 1$ and $5678 = 9 \\times 630 + 8$. So the product leaves the same remainder as $1 \\times 8 = 8$.\n\nPowers are repeated multiplication, so they work too. Remainder of $2^{10}$ on division by $7$: $2^{3} = 8 \\equiv 1 \\pmod{7}$, so $2^{9} = (2^{3})^{3} \\equiv 1$ and $2^{10} \\equiv 2$. Check: $1024 = 7 \\times 146 + 2$.\n\nSpotting a power that is congruent to $1$ (or to $-1$) is the key move in almost every remainder-of-a-power problem. For instance $2^{100} = 2 \\times (2^{3})^{33} \\equiv 2 \\times 1 = 2 \\pmod{7}$.\n\nCommon slip: you may NOT reduce an exponent by the modulus. $2^{10}$ mod $7$ is not $2^{3}$ mod $7$. Exponents follow the length of the cycle (here $3$, since $2^{3} \\equiv 1$), not the modulus. The next unit says more about this.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Remainder of a large power",
+     "prompt": "Find the remainder when $2^{100}$ is divided by $7$.",
+     "steps": [
+      "Look for a small power of $2$ that is $\\equiv 1 \\pmod{7}$: $2^{3} = 8 = 7 + 1$.",
+      "Divide the exponent by $3$: $100 = 3 \\times 33 + 1$.",
+      "$2^{100} = (2^{3})^{33} \\times 2 \\equiv 1^{33} \\times 2 = 2 \\pmod{7}$.",
+      "The remainder is $2$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the remainder when $1{,}234 \\times 5{,}678$ is divided by $9$?",
+     "answer": "8",
+     "hint": "Reduce each factor mod $9$ first.",
+     "explain": "$1234 \\equiv 1$ and $5678 \\equiv 8 \\pmod{9}$, so the product is $\\equiv 8$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Calendars, clocks and last two digits",
+   "body": "Days of the week repeat every $7$ days, so calendar questions are remainder questions modulo $7$. If today is Monday, then in $100$ days it is $100 = 7 \\times 14 + 2$ days ahead, which is the same as $2$ days ahead: Wednesday. Number the days Monday $= 0$, Tuesday $= 1$, up to Sunday $= 6$, and simply add modulo $7$.\n\nGoing back works with negative numbers: $30$ days before a Friday ($4$) is $4 - 30 = -26 \\equiv 2 \\pmod{7}$, a Wednesday. Check by adding $28$: $-26 + 28 = 2$.\n\nA $12$-hour clock is arithmetic modulo $12$ (with $12$ written instead of $0$). Five hundred hours after $3$ o'clock: $500 = 12 \\times 41 + 8$, so it is $3 + 8 = 11$ o'clock.\n\nLast two digits are remainders modulo $100$. The powers of $7$ end in $07, 49, 43, 01$, and then repeat, because $7^{4} = 2401 \\equiv 1 \\pmod{100}$. So the last two digits of $7^{2026}$ come from $2026 = 4 \\times 506 + 2$: they are $49$.\n\nNot every base gives such a short cycle modulo $100$, but the method is always the same: keep only the last two digits at every step, and look for a power that brings you back to $01$ (or to a number you have already seen).\n\nCommon slip in calendar problems: counting \"from Monday to Wednesday\" as $3$ days. Two days pass, and adding remainders counts the days that pass.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Today is Monday. What day is it $100$ days from today? (Type the day name.)",
+     "answer": "Wednesday",
+     "hint": "$100 = 7 \\times 14 + 2$.",
+     "explain": "$14$ full weeks bring you back to Monday; $2$ more days give Wednesday.",
+     "accept": [
+      "wednesday",
+      "Wed",
+      "wed"
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What are the last two digits of $7^{2026}$? (Type a two-digit number.)",
+     "answer": "49",
+     "hint": "$7^{4} = 2401$ ends in $01$.",
+     "explain": "$2026 = 4 \\times 506 + 2$, so $7^{2026}$ ends like $7^{2} = 49$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Units digits and simple remainders appear in nearly every school contest. At MATHCOUNTS and AMC 8 level the typical question is the units digit of one large power or of a sum like $1^{1} + 2^{2} + \\cdots + 10^{10}$; these are worth one or two minutes once the cycles are familiar. At AMC 10 level you may meet towers such as $7^{7^{7}}$, which need two layers of thinking: first the exponent modulo $4$, then the cycle. At olympiad level the same ideas become proofs: \"show that $n^{2} + 1$ is never divisible by $3$\" is a remainder argument over the three families $n \\equiv 0, 1, 2 \\pmod{3}$.\n\nA reliable routine:\n1. Decide which remainder the question really asks for (units digit means mod $10$, last two digits mean mod $100$, weekdays mean mod $7$).\n2. Replace every number by its remainder.\n3. For powers, find the cycle, or a power congruent to $1$ or $-1$.\n4. Reduce the exponent by the cycle length, remembering that remainder $0$ means the end of the cycle.\n5. Check with a small case you can compute by hand.\n\nChecking a few cases by hand is not a waste of time: it catches the off-by-one error in step 4, which is the most common mistake in this whole topic.\n\nTower example: units digit of $7^{7^{7}}$. We need $7^{7}$ modulo $4$. Since $7 \\equiv -1 \\pmod{4}$, $7^{7} \\equiv (-1)^{7} = -1 \\equiv 3$. So we want position $3$ of $7, 9, 3, 1$: the answer is $3$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the units digit of $2^{3^{4}}$?",
+     "choices": [
+      "$2$",
+      "$4$",
+      "$6$",
+      "$8$"
+     ],
+     "answer": 0,
+     "explain": "$3^{4} = 81 = 4 \\times 20 + 1$, so we need position $1$ of the cycle $2, 4, 8, 6$, which is $2$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating exponent remainder $0$ as 'position $0$'; it means the LAST term of the cycle, as in $3^{100}$ ending in $1$.",
+  "Reducing the exponent by the modulus, e.g. thinking $2^{10} \\equiv 2^{3} \\pmod{7}$; reduce by the cycle length instead.",
+  "Giving a negative remainder like $-1$; remainders mod $m$ lie between $0$ and $m - 1$.",
+  "Using the whole base when only its last digit matters: $13^{13}$ ends like $3^{13}$.",
+  "Writing $a \\equiv b$ without saying the modulus.",
+  "Counting the starting day in calendar problems; add the number of days that pass."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the units digit of $47 \\times 58 \\times 69$.",
+   "solution": "Only the units digits matter. $7 \\times 8 = 56$, keep $6$. Then $6 \\times 9 = 54$, keep $4$. The units digit is $4$ (indeed $47 \\times 58 \\times 69 = 188{,}094$).",
+   "steps": [
+    "Keep only last digits: $7, 8, 9$.",
+    "$7 \\times 8 = 56 \\to 6$.",
+    "$6 \\times 9 = 54 \\to 4$.",
+    "Answer: $4$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the units digit of $3^{100}$.",
+   "solution": "The last digits of powers of $3$ cycle $3, 9, 7, 1$ with length $4$. Since $100 = 4 \\times 25$ leaves remainder $0$, we take the last term of the cycle: $1$.",
+   "steps": [
+    "Cycle of $3$: $3, 9, 7, 1$.",
+    "$100 \\div 4$ leaves remainder $0$.",
+    "Remainder $0$ means the fourth term.",
+    "Answer: $1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder when $-20$ is divided by $6$.",
+   "solution": "Go down to the multiple of $6$ just below $-20$, which is $-24$. Then $-20 = 6 \\times (-4) + 4$, so the remainder is $4$. Equivalently, $-20 + 24 = 4$.",
+   "steps": [
+    "Multiples of $6$ near $-20$: $-18$ and $-24$.",
+    "Use the one BELOW: $-24$.",
+    "$-20 - (-24) = 4$.",
+    "Remainder: $4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the units digit of $17^{17} \\times 23^{23}$.",
+   "solution": "$17^{17}$ ends like $7^{17}$; $17 = 4 \\times 4 + 1$, so position $1$ of $7, 9, 3, 1$: $7$. $23^{23}$ ends like $3^{23}$; $23 = 4 \\times 5 + 3$, so position $3$ of $3, 9, 7, 1$: $7$. The product ends like $7 \\times 7 = 49$: units digit $9$.",
+   "steps": [
+    "$17^{17}$ ends like $7^{17}$; $17 \\equiv 1 \\pmod{4}$ gives $7$.",
+    "$23^{23}$ ends like $3^{23}$; $23 \\equiv 3 \\pmod{4}$ gives $7$.",
+    "$7 \\times 7 = 49$.",
+    "Answer: $9$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the units digit of $2^{1} + 2^{2} + 2^{3} + \\cdots + 2^{100}$.",
+   "solution": "The last digits run $2, 4, 8, 6$ and repeat. One full cycle adds to $2 + 4 + 8 + 6 = 20$, which ends in $0$. There are $100 / 4 = 25$ full cycles, so the units digit of the sum is that of $25 \\times 20 = 500$: $0$.",
+   "steps": [
+    "Last digits repeat $2, 4, 8, 6$.",
+    "Each block of four adds to $20$.",
+    "$100$ terms make $25$ blocks.",
+    "$25 \\times 20 = 500$ ends in $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Today is Friday. What day of the week was it $30$ days ago?",
+   "solution": "Number Monday $= 0, \\dots$, Sunday $= 6$, so Friday is $4$. Then $4 - 30 = -26$. Add $28$ (four weeks): $-26 + 28 = 2$, which is Wednesday.",
+   "steps": [
+    "Friday is day $4$.",
+    "Go back $30$: $4 - 30 = -26$.",
+    "$-26 \\equiv 2 \\pmod{7}$.",
+    "Day $2$ is Wednesday."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the remainder when $2^{100}$ is divided by $7$.",
+   "solution": "$2^{3} = 8 \\equiv 1 \\pmod{7}$. Write $100 = 3 \\times 33 + 1$. Then $2^{100} = (2^{3})^{33} \\times 2 \\equiv 1 \\times 2 = 2 \\pmod{7}$.",
+   "steps": [
+    "Find a power $\\equiv 1$: $2^{3} = 8 \\equiv 1 \\pmod{7}$.",
+    "$100 = 3 \\times 33 + 1$.",
+    "$2^{100} \\equiv 1^{33} \\times 2$.",
+    "Remainder: $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the last two digits of $7^{2026}$.",
+   "solution": "Working modulo $100$: $7^{1} = 07$, $7^{2} = 49$, $7^{3} \\equiv 343 \\equiv 43$, $7^{4} \\equiv 43 \\times 7 = 301 \\equiv 01$. The cycle has length $4$. Since $2026 = 4 \\times 506 + 2$, $7^{2026} \\equiv 7^{2} = 49 \\pmod{100}$. The last two digits are $49$.",
+   "steps": [
+    "Keep only the last two digits of each power.",
+    "$07, 49, 43, 01$.",
+    "$7^{4} \\equiv 1 \\pmod{100}$.",
+    "$2026 \\equiv 2 \\pmod{4}$, answer $49$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the units digit of $7^{7^{7}}$.",
+   "solution": "The units digit of $7^{N}$ depends on $N$ modulo $4$. Here $N = 7^{7}$. Since $7 \\equiv -1 \\pmod{4}$, $7^{7} \\equiv (-1)^{7} = -1 \\equiv 3 \\pmod{4}$. Position $3$ of the cycle $7, 9, 3, 1$ is $3$. Answer: $3$.",
+   "steps": [
+    "Units digit of $7^{N}$ depends on $N \\bmod 4$.",
+    "$7 \\equiv -1 \\pmod{4}$.",
+    "$7^{7} \\equiv -1 \\equiv 3 \\pmod{4}$.",
+    "Position $3$ of $7, 9, 3, 1$: answer $3$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $n^{2} + 1$ is never divisible by $3$.",
+   "solution": "Every whole number $n$ is congruent to $0$, $1$ or $2$ modulo $3$. Then $n^{2} \\equiv 0, 1, 4 \\equiv 1$, so $n^{2}$ is always $\\equiv 0$ or $1$. Hence $n^{2} + 1 \\equiv 1$ or $2 \\pmod{3}$, never $0$. So $3$ never divides $n^{2} + 1$.",
+   "steps": [
+    "Split into the three cases $n \\equiv 0, 1, 2 \\pmod{3}$.",
+    "Squares: $0, 1, 4 \\equiv 1$.",
+    "So $n^{2} + 1 \\equiv 1$ or $2$.",
+    "Never $0$: $3$ never divides it."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the units digit of $38 \\times 77$.",
+   "a": "$8 \\times 7 = 56$, so the units digit is $6$ (indeed $38 \\times 77 = 2{,}926$)."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the units digit of $4^{2027}$.",
+   "a": "Powers of $4$ end in $4, 6, 4, 6, \\dots$: odd exponents give $4$. Since $2027$ is odd, the answer is $4$.",
+   "hint": "The cycle of $4$ has length $2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the remainder when $-13$ is divided by $4$.",
+   "a": "$-13 = 4 \\times (-4) + 3$, so the remainder is $3$.",
+   "hint": "Add $4$ until you land in $0$ to $3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Is $45 \\equiv 9 \\pmod{12}$ true?",
+   "a": "Yes: $45 - 9 = 36 = 12 \\times 3$. Both leave remainder $9$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the units digit of $1^{2} + 2^{2} + 3^{2} + \\cdots + 10^{2}$.",
+   "a": "The squares end in $1, 4, 9, 6, 5, 6, 9, 4, 1, 0$, which add to $45$. Units digit $5$ (the sum is $385$).",
+   "hint": "List the last digits of the ten squares."
+  },
+  {
+   "level": "Core",
+   "q": "Find the units digit of $13^{2026}$.",
+   "a": "It ends like $3^{2026}$; $2026 \\equiv 2 \\pmod{4}$, so position $2$ of $3, 9, 7, 1$: $9$."
+  },
+  {
+   "level": "Core",
+   "q": "A clock shows $3$ o'clock. What does it show $500$ hours later?",
+   "a": "$500 = 12 \\times 41 + 8$, so it is $8$ hours later on the dial: $11$ o'clock.",
+   "hint": "Work modulo $12$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder when $1{,}234{,}567$ is divided by $9$.",
+   "a": "$1234567 = 9 \\times 137{,}174 + 1$, remainder $1$. (The next unit shows a faster way: add the digits, $28$, then $2 + 8 = 10$, then $1$.)"
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the units digit of $1^{1} + 2^{2} + 3^{3} + \\cdots + 10^{10}$.",
+   "a": "The last digits are $1, 4, 7, 6, 5, 6, 3, 6, 9, 0$ (for example $3^{3} = 27$, $7^{7}$ ends like position $3$ of $7, 9, 3, 1$, which is $3$). Their sum is $47$, so the units digit is $7$.",
+   "hint": "Do each term with its own cycle."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the last two digits of $2^{1000}$.",
+   "a": "Modulo $100$ the powers of $2$ from $2^{2}$ on repeat with period $20$ (check $2^{22} \\equiv 2^{2} = 4 \\pmod{100}$, since $2^{22} = 4{,}194{,}304$). Since $1000 = 2 + 20 \\times 49 + 18$, $2^{1000} \\equiv 2^{20} = 1{,}048{,}576 \\equiv 76 \\pmod{100}$. The last two digits are $76$.",
+   "hint": "Find when the last two digits start repeating."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the units digit of $2^{3^{4}}$.",
+   "a": "$3^{4} = 81 \\equiv 1 \\pmod{4}$, so position $1$ of $2, 4, 8, 6$: the units digit is $2$.",
+   "hint": "First find the exponent modulo $4$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that a perfect square never leaves remainder $2$ or $3$ on division by $4$.",
+   "a": "If $n$ is even, $n = 2k$ and $n^{2} = 4k^{2} \\equiv 0 \\pmod{4}$. If $n$ is odd, $n = 2k + 1$ and $n^{2} = 4k^{2} + 4k + 1 \\equiv 1 \\pmod{4}$. So squares leave only $0$ or $1$.",
+   "hint": "Split into even and odd $n$."
+  }
+ ]
+}

@@ -1,0 +1,336 @@
+{
+ "unit": "MXC05",
+ "title": "Bijections",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Check that a matching is a bijection by describing the map in both directions",
+  "See subsets as binary strings and lattice paths as words in R and U",
+  "Count rectangles, diagonal crossings and other figures by the choices that build them",
+  "Remove spacing conditions by shifting, as in $a < b < c \\mapsto a,\\ b - 1,\\ c - 2$",
+  "Match partitions into odd parts with partitions into distinct parts",
+  "Count paths that never cross a diagonal using reflection"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the basic counting tools from the earlier units: the multiplication principle, $\\binom{n}{k}$, and the fact that an up-right lattice path from $(0,0)$ to $(a,b)$ is a word with $a$ letters R and $b$ letters U, so there are $\\binom{a+b}{a}$ of them. Constructive counting (the unit before this one) taught you to build each object step by step. Here we learn a different idea.\n\nThe idea is matching. Imagine a hall full of chairs and a crowd of people. You do not need to count either group: ask everyone to sit down. If every person has a chair and no chair is empty, the two numbers are equal. In counting, the \"crowd\" is a set we cannot count easily, and the \"chairs\" are a set we can. If we can pair them off perfectly, we know the hard number.\n\nThis is one of the most powerful moves in all of combinatorics. Many famous formulas, such as $\\binom{n}{k} = \\binom{n}{n-k}$ or the Catalan numbers, have proofs that are just a clever matching. Contest problems often hide a simple count inside an awkward-looking condition, and the right matching makes the condition disappear.\n\nThe plan: what exactly a bijection is; subsets and strings; paths and figures; spacing conditions; stars and bars as a matching; partitions; and a contest corner with the reflection trick.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many up-right lattice paths go from $(0,0)$ to $(4,3)$?",
+     "answer": "35",
+     "hint": "A path is a word with $4$ R's and $3$ U's.",
+     "explain": "Choose the positions of the $3$ U's among $7$ steps: $\\binom{7}{3} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "2. What a bijection is",
+   "body": "A map $f$ from a set $A$ to a set $B$ is a rule that sends each element of $A$ to one element of $B$. It is a bijection when two things are true:\n- one-to-one: different elements of $A$ go to different elements of $B$ (no chair gets two people);\n- onto: every element of $B$ is hit by some element of $A$ (no chair is empty).\n\nWhen both hold, $|A| = |B|$. That is the whole principle.\n\nThe cleanest way to check both conditions at once is to describe the map backwards. If you have a rule $g$ from $B$ to $A$ such that doing $f$ then $g$ gets you back where you started, and doing $g$ then $f$ does too, then $f$ is a bijection. You do not have to check \"one-to-one\" and \"onto\" separately: the reverse rule does it for you.\n\nA first example. Why is $\\binom{10}{3} = \\binom{10}{7}$? Let $A$ be the $3$-person teams chosen from $10$ people and $B$ the groups of $7$. Send each team to the group of people left out. Going back, send each group of $7$ to the people not in it. The two rules undo each other, so the sets are the same size. No arithmetic needed.\n\nHow to remember: a bijection is a dictionary that translates in both directions without losing anything.\n\nCommon slip: a map that is only one-to-one shows $|A| \\le |B|$, and a map that is only onto shows $|A| \\ge |B|$. To get equality, make sure you can always go back, and that going back gives a legal object.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which description proves most directly that a map $f : A \\to B$ is a bijection?",
+     "choices": [
+      "Every element of $A$ has an image in $B$",
+      "There is a rule $g : B \\to A$ that undoes $f$, and $f$ undoes $g$",
+      "$A$ and $B$ are both finite",
+      "Two different elements of $B$ come from different elements of $A$"
+     ],
+     "answer": 1,
+     "explain": "A two-sided inverse shows both one-to-one and onto at once. The first choice only says $f$ is a map; the others say too little."
+    }
+   ]
+  },
+  {
+   "heading": "3. Subsets and binary strings",
+   "body": "Take the set $\\{1, 2, \\dots, n\\}$. Every subset can be written as a string of $n$ zeros and ones: put $1$ in position $i$ if $i$ is in the subset and $0$ if not. For $n = 5$, the subset $\\{1, 3, 4\\}$ becomes $10110$. Going back, read off the positions of the ones. This is a bijection, and strings of length $n$ are easy to count: $2$ choices per position gives $2^{n}$. So a set with $n$ elements has $2^{n}$ subsets.\n\nEven and odd subsets. How many subsets of $\\{1, \\dots, 10\\}$ have an even number of elements? Here is a matching between the even subsets and the odd ones: toggle the element $1$. If $1$ is in the subset, remove it; if not, add it. This changes the size by exactly one, so it turns even into odd and odd into even. Doing it twice gives back the original subset, so it is a bijection. Hence there are as many even subsets as odd ones, and each kind is half of $2^{10}$:\n\n$$\\frac{2^{10}}{2} = 512.$$\n\nCheck by formula: $\\binom{10}{0} + \\binom{10}{2} + \\dots + \\binom{10}{10} = 1 + 45 + 210 + 210 + 45 + 1 = 512$.\n\nWhy the toggle works for any $n \\ge 1$: it only needs one fixed element to switch. For $n = 0$ there is nothing to toggle, and indeed the only subset (the empty set) is even.\n\nCommon slip: forgetting that the empty set and the full set are subsets too. Both count.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many subsets of $\\{1, 2, \\dots, 9\\}$ have an odd number of elements?",
+     "answer": "256",
+     "hint": "Toggle the element $1$.",
+     "explain": "Toggling $1$ matches odd subsets with even subsets, so each is half of $2^{9} = 512$: $256$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Paths, words and figures",
+   "body": "Lattice paths. A path from $(0,0)$ to $(a,b)$ using unit steps right and up is the same thing as a word with $a$ R's and $b$ U's: read the steps in order. Choosing which $b$ of the $a + b$ steps are U's fixes the word, so there are $\\binom{a+b}{b}$ paths.\n\nRectangles in a grid. How many rectangles (of any size) are drawn in a $5 \\times 5$ grid of unit squares? The grid has $6$ vertical and $6$ horizontal lines. A rectangle is fixed by its left and right sides (two of the vertical lines) and its top and bottom (two of the horizontal lines). Every pair of vertical lines with every pair of horizontal lines makes exactly one rectangle, and each rectangle gives back its four lines. So the count is\n\n$$\\binom{6}{2} \\times \\binom{6}{2} = 15 \\times 15 = 225.$$\n\nDiagonal crossings. In a convex polygon with $n$ vertices where no three diagonals meet at one point, how many points inside are crossings of two diagonals? Each crossing comes from two diagonals that cross, and those two diagonals have four endpoints. Conversely, any $4$ vertices form a convex quadrilateral whose two diagonals cross at exactly one inside point. So crossings match $4$-element sets of vertices, and there are $\\binom{n}{4}$ of them. For an octagon that is $\\binom{8}{4} = 70$.\n\nThe pattern: look for the smallest list of choices that completely fixes the object, then check that every such list gives exactly one object.\n\nCommon slip: in the rectangle problem, counting squares of the grid ($25$) or counting lines ($5$ instead of $6$). Draw a tiny case: a $1 \\times 1$ grid has $2$ lines each way and $\\binom{2}{2}^{2} = 1$ rectangle.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Crossings in a hexagon",
+     "prompt": "How many crossing points do the diagonals of a convex hexagon have inside, if no three diagonals meet at a point?",
+     "steps": [
+      "Each crossing is made by two diagonals that cross.",
+      "Those two diagonals have four different endpoints among the vertices.",
+      "Any four vertices give one convex quadrilateral, whose diagonals cross once.",
+      "So crossings match $4$-sets of vertices: $\\binom{6}{4} = 15$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "How many rectangles are drawn in a $3 \\times 4$ grid of unit squares ($3$ rows, $4$ columns)?",
+     "choices": [
+      "$12$",
+      "$60$",
+      "$30$",
+      "$100$"
+     ],
+     "answer": 1,
+     "explain": "There are $5$ vertical lines and $4$ horizontal lines: $\\binom{5}{2} \\times \\binom{4}{2} = 10 \\times 6 = 60$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Squeezing out the gaps",
+   "body": "Spacing conditions look awkward, but a shift turns them into a plain choice.\n\nNo two consecutive. How many $3$-element subsets of $\\{1, 2, \\dots, 12\\}$ contain no two consecutive numbers? Write the subset as $a < b < c$ with $b \\ge a + 2$ and $c \\ge b + 2$. Now send it to $a,\\ b - 1,\\ c - 2$. These are still increasing, because $b - 1 \\ge a + 1 > a$ and $c - 2 \\ge b > b - 1$. The largest is $c - 2 \\le 10$. So we get a $3$-element subset of $\\{1, \\dots, 10\\}$ with no condition at all. Going back, add $0$, $1$, $2$; the gaps become at least $2$. That is a bijection, so the answer is\n\n$$\\binom{10}{3} = 120.$$\n\nBigger gaps. If the gaps must be at least $3$ (for $a < b < c$ in $\\{1, \\dots, 20\\}$), subtract $0$, $2$, $4$ instead, landing in $\\{1, \\dots, 16\\}$: $\\binom{16}{3} = 560$.\n\nNon-decreasing sequences. How many sequences $1 \\le a \\le b \\le c \\le 6$ are there? Repeats are allowed, which seems to need cases. Shift the other way: send $(a, b, c)$ to $(a,\\ b + 1,\\ c + 2)$. Now the terms are strictly increasing and lie in $\\{1, \\dots, 8\\}$. Going back subtracts $0, 1, 2$. So the count is $\\binom{8}{3} = 56$.\n\nGeneral rule: $k$-element subsets of $\\{1, \\dots, n\\}$ with no two consecutive number $\\binom{n - k + 1}{k}$, and non-decreasing sequences of length $k$ from $\\{1, \\dots, n\\}$ number $\\binom{n + k - 1}{k}$.\n\nCommon slip: shifting the largest number by the wrong amount and so getting the new range wrong. Always check the largest possible value after the shift.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many $4$-element subsets of $\\{1, 2, \\dots, 10\\}$ contain no two consecutive numbers?",
+     "answer": "35",
+     "hint": "Subtract $0, 1, 2, 3$; the new largest value is at most $7$.",
+     "explain": "The shift gives any $4$-element subset of $\\{1, \\dots, 7\\}$: $\\binom{7}{4} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Stars and bars as a matching",
+   "body": "Compositions. In how many ways can $10$ be written as an ordered sum of positive integers, such as $3 + 1 + 6$ or $10$ itself? Write $10$ as a row of ten stars. Between neighbouring stars there are $9$ gaps. Choosing any set of gaps and putting a bar in each cuts the row into blocks, and the block sizes form a sum. For example, bars after stars $3$ and $4$ give $3 + 1 + 6$. Going back, a sum tells you exactly where to cut. So compositions of $10$ match subsets of the $9$ gaps:\n\n$$2^{9} = 512.$$\n\nPositive solutions. The solutions of $a + b + c = 10$ in positive integers are the compositions of $10$ into exactly $3$ parts, which use exactly $2$ bars: $\\binom{9}{2} = 36$.\n\nNon-negative solutions. For $x + y + z + w = 7$ with each variable at least $0$, empty blocks are allowed, so bars may sit side by side. Write a row of $7$ stars and $3$ bars in any order: the stars before the first bar give $x$, between the first two bars $y$, and so on. Every row gives one solution and every solution gives one row. A row of $10$ symbols with $3$ bars can be chosen in $\\binom{10}{3} = 120$ ways.\n\nThis is the same as the non-decreasing sequences of section 5, seen from another side: both count \"choices with repetition\". The full theory of distributions comes in the stars and bars unit; here notice that it is just a bijection with a row of symbols.\n\nCommon slip: using $\\binom{n-1}{k-1}$ (positive parts) when zero is allowed, or the other way round. Ask: may a block be empty?",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In how many ways can $6$ be written as an ordered sum of positive integers?",
+     "answer": "32",
+     "hint": "There are $5$ gaps between $6$ stars.",
+     "explain": "Each subset of the $5$ gaps gives one sum: $2^{5} = 32$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Partitions and their pictures",
+   "body": "A partition of $n$ is a way to write $n$ as a sum where order does not matter, so $3 + 1 + 1$ and $1 + 3 + 1$ are the same. We write the parts from largest to smallest.\n\nPictures. Draw a partition as rows of dots: $4 + 2 + 1$ is a row of $4$ dots, under it a row of $2$, under that a row of $1$, all lined up on the left. Now read the picture by columns instead of rows. The columns have $3, 2, 1, 1$ dots, so we get the partition $3 + 2 + 1 + 1$, called the conjugate. Flipping the picture over its diagonal is its own reverse, so it is a bijection from partitions of $n$ to partitions of $n$.\n\nWhat does it do? The number of rows becomes the size of the largest column. So partitions of $n$ into at most $k$ parts match partitions of $n$ whose parts are all at most $k$. For $n = 8$ and $k = 3$ there are $10$ of each.\n\nOdd parts and distinct parts. A famous result of Euler: the number of partitions of $n$ into odd parts equals the number into distinct parts. Here is a matching. Start with distinct parts. Write each part as a power of two times an odd number, such as $6 = 2 \\times 3$ or $4 = 4 \\times 1$, and split it into that many copies of the odd number: $6$ becomes $3 + 3$ and $4$ becomes $1 + 1 + 1 + 1$. So $6 + 4$ becomes $3 + 3 + 1 + 1 + 1 + 1$, all odd. Going back, gather equal odd parts: if $m$ appears $r$ times, write $r$ as a sum of different powers of two (its binary form) and merge accordingly. For $n = 7$ both kinds number $5$.\n\nCommon slip: in the splitting map, splitting $6$ into $1$'s. Always split into copies of the odd part of the number.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Splitting distinct parts into odd parts",
+     "prompt": "Turn the distinct partition $12 + 5 + 2$ of $19$ into a partition with odd parts.",
+     "steps": [
+      "Write each part as a power of two times an odd number: $12 = 4 \\times 3$, $5 = 1 \\times 5$, $2 = 2 \\times 1$.",
+      "Split $12$ into four $3$'s, keep $5$, and split $2$ into two $1$'s.",
+      "Result: $5 + 3 + 3 + 3 + 3 + 1 + 1$.",
+      "Check the total: $5 + 12 + 2 = 19$, and every part is odd."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: reflection and Catalan numbers",
+   "body": "Paths below the diagonal. How many up-right paths from $(0,0)$ to $(n,n)$ never go above the line $y = x$? Count the bad ones and subtract. A bad path touches the line $y = x + 1$ somewhere. Take the first touching point and reflect the rest of the path in that line: every R after it becomes U and every U becomes R. The reflected path ends at $(n - 1, n + 1)$. Conversely, every path to $(n - 1, n + 1)$ must cross $y = x + 1$, and reflecting after its first touch gives a bad path to $(n, n)$. So bad paths match all paths to $(n - 1, n + 1)$, which number $\\binom{2n}{n+1}$. Hence the good paths number\n\n$$\\binom{2n}{n} - \\binom{2n}{n+1} = \\frac{1}{n+1}\\binom{2n}{n},$$\n\nthe Catalan number. For $n = 4$: $70 - 56 = 14$.\n\nCatalan numbers count many things through further bijections: balanced strings of brackets (R for an open bracket, U for a close bracket), ways to cut a polygon into triangles, and more. The recursion unit develops them further.\n\nHow bijections show up in contests: an AMC or AIME question with a spacing rule, a \"non-decreasing\" condition, or a geometric count usually wants a shift or a \"what choices fix this object\" matching. At olympiad level, a problem may ask you to prove two counts are equal; the expected proof is an explicit bijection, written with its reverse map. Make your maps concrete, test them on a small case, and always state the inverse.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many up-right paths go from $(0,0)$ to $(5,5)$ and never go above the line $y = x$?",
+     "answer": "42",
+     "hint": "Use $\\binom{10}{5} - \\binom{10}{6}$.",
+     "explain": "$252 - 210 = 42$, the fifth Catalan number $\\frac{1}{6}\\binom{10}{5}$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling a map a bijection without checking that the reverse map always gives a legal object.",
+  "Forgetting the empty set and the full set when counting subsets.",
+  "Counting grid squares instead of grid lines when counting rectangles.",
+  "Shifting by the wrong amounts in a spacing problem, so that the new range is off by one.",
+  "Mixing up positive parts (blocks may not be empty) with non-negative parts (blocks may be empty) in stars and bars.",
+  "Treating partitions as ordered: in a partition $3 + 1$ and $1 + 3$ are the same."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many subsets of $\\{1, 2, \\dots, 10\\}$ have an even number of elements?",
+   "solution": "Toggling the element $1$ is a bijection between even and odd subsets, so each kind is half of $2^{10}$: $512$.",
+   "steps": [
+    "There are $2^{10} = 1{,}024$ subsets in all.",
+    "Toggle $1$: add it if missing, remove it if present.",
+    "This changes the size by one, swapping even and odd, and undoes itself.",
+    "So even subsets are half: $512$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many rectangles are drawn in a $5 \\times 5$ grid of unit squares?",
+   "solution": "A rectangle is fixed by two of the $6$ vertical lines and two of the $6$ horizontal lines: $\\binom{6}{2}^{2} = 225$.",
+   "steps": [
+    "The grid has $6$ vertical and $6$ horizontal lines.",
+    "A rectangle's sides lie on $2$ vertical and $2$ horizontal lines.",
+    "Every such choice gives exactly one rectangle.",
+    "Count: $15 \\times 15 = 225$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many sequences $1 \\le a \\le b \\le c \\le 6$ of whole numbers are there?",
+   "solution": "Send $(a, b, c)$ to $(a, b + 1, c + 2)$, a strictly increasing triple in $\\{1, \\dots, 8\\}$. So there are $\\binom{8}{3} = 56$.",
+   "steps": [
+    "Repeats are allowed, so add $0$, $1$, $2$ to separate equal terms.",
+    "Now $a < b + 1 < c + 2$, and $c + 2 \\le 8$.",
+    "Subtracting $0, 1, 2$ goes back.",
+    "Count $3$-subsets of $\\{1, \\dots, 8\\}$: $56$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many $3$-element subsets of $\\{1, \\dots, 12\\}$ contain no two consecutive numbers?",
+   "solution": "Send $a < b < c$ to $a, b - 1, c - 2$, any $3$-subset of $\\{1, \\dots, 10\\}$: $\\binom{10}{3} = 120$.",
+   "steps": [
+    "Gaps are at least $2$: $b \\ge a + 2$, $c \\ge b + 2$.",
+    "Subtract $0, 1, 2$; the triple stays increasing.",
+    "The largest is now at most $10$, with no condition left.",
+    "Answer $\\binom{10}{3} = 120$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can $10$ be written as an ordered sum of positive integers?",
+   "solution": "Place bars in any of the $9$ gaps between $10$ stars: $2^{9} = 512$.",
+   "steps": [
+    "Draw $10$ stars in a row.",
+    "There are $9$ gaps between neighbours.",
+    "Any set of gaps with bars cuts the row into a sum, and each sum gives one set.",
+    "Count: $2^{9} = 512$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The diagonals of a convex octagon are drawn, and no three meet at one point. How many crossing points are inside?",
+   "solution": "Crossings match $4$-sets of vertices, so there are $\\binom{8}{4} = 70$.",
+   "steps": [
+    "A crossing is made by two crossing diagonals.",
+    "Their four endpoints are four vertices.",
+    "Four vertices form a convex quadrilateral whose diagonals cross exactly once.",
+    "Answer: $\\binom{8}{4} = 70$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many triples $a < b < c$ from $\\{1, \\dots, 20\\}$ have $b - a \\ge 3$ and $c - b \\ge 3$?",
+   "solution": "Send them to $a,\\ b - 2,\\ c - 4$: any $3$-subset of $\\{1, \\dots, 16\\}$. Answer $\\binom{16}{3} = 560$.",
+   "steps": [
+    "Each gap must lose $2$ to become at least $1$.",
+    "Subtract $0$, $2$, $4$.",
+    "The largest value becomes at most $16$.",
+    "Count: $\\binom{16}{3} = 560$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that the number of partitions of $8$ into at most $3$ parts equals the number of partitions of $8$ into parts of size at most $3$, and find it.",
+   "solution": "Conjugating the dot picture turns the number of rows into the length of the longest row, so the two kinds match. Listing gives $10$ of each, for example $8$, $7 + 1$, $6 + 2$, $6 + 1 + 1$, $5 + 3$, $5 + 2 + 1$, $4 + 4$, $4 + 3 + 1$, $4 + 2 + 2$, $3 + 3 + 2$.",
+   "steps": [
+    "Draw a partition as left-aligned rows of dots.",
+    "Reading columns instead of rows gives the conjugate partition.",
+    "At most $3$ rows becomes columns of at most $3$, i.e. every part at most $3$.",
+    "List the partitions with at most $3$ parts: there are $10$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that the number of partitions of $n$ into distinct parts equals the number into odd parts, and check it for $n = 7$.",
+   "solution": "Split each distinct part $2^{a} m$ ($m$ odd) into $2^{a}$ copies of $m$. To go back, if the odd part $m$ appears $r$ times, write $r$ in binary as a sum of different powers of two and merge the copies of $m$ in those group sizes; this gives distinct parts because different (power, odd) pairs give different numbers. For $n = 7$: distinct $7, 6 + 1, 5 + 2, 4 + 3, 4 + 2 + 1$; odd $7, 5 + 1 + 1, 3 + 3 + 1, 3 + 1 + 1 + 1 + 1, 1 + \\dots + 1$. Five each.",
+   "steps": [
+    "Every positive integer is uniquely a power of two times an odd number.",
+    "Forward: split $2^{a} m$ into $2^{a}$ copies of $m$; all parts become odd.",
+    "Backward: for each odd $m$ appearing $r$ times, use the binary form of $r$ to merge.",
+    "Binary forms are unique, so the two maps undo each other.",
+    "For $n = 7$ both lists have $5$ partitions."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many up-right paths from $(0,0)$ to $(4,4)$ never go above $y = x$?",
+   "solution": "Bad paths reflect to paths ending at $(3,5)$, of which there are $\\binom{8}{3} = 56$. Good paths: $\\binom{8}{4} - 56 = 14$.",
+   "steps": [
+    "All paths: $\\binom{8}{4} = 70$.",
+    "A bad path touches $y = x + 1$; reflect it after the first touch.",
+    "The image ends at $(3, 5)$, and the map can be reversed.",
+    "Bad paths: $\\binom{8}{5} = 56$.",
+    "Good paths: $70 - 56 = 14$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many subsets of $\\{1, \\dots, 9\\}$ have an odd number of elements?",
+   "a": "Toggling $1$ matches odd and even subsets, so the answer is $\\frac{2^{9}}{2} = 256$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Use a bijection to explain why $\\binom{12}{5} = \\binom{12}{7}$.",
+   "a": "Send each $5$-element choice to the $7$ elements not chosen. Taking complements twice gives back the original, so it is a bijection.",
+   "hint": "Think of who is left out."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many solutions does $x + y + z + w = 7$ have in non-negative integers?",
+   "a": "A row of $7$ stars and $3$ bars: $\\binom{10}{3} = 120$.",
+   "hint": "Blocks may be empty."
+  },
+  {
+   "level": "Core",
+   "q": "How many $4$-element subsets of $\\{1, \\dots, 10\\}$ have no two consecutive numbers?",
+   "a": "Subtract $0, 1, 2, 3$ to land in $\\{1, \\dots, 7\\}$: $\\binom{7}{4} = 35$."
+  },
+  {
+   "level": "Core",
+   "q": "The diagonals of a convex heptagon are drawn with no three through one point. How many crossing points lie inside?",
+   "a": "Each crossing matches a set of $4$ vertices: $\\binom{7}{4} = 35$."
+  },
+  {
+   "level": "Core",
+   "q": "How many ordered sums of positive integers add to $6$?",
+   "a": "Bars in any of the $5$ gaps: $2^{5} = 32$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many solutions does $a + b + c = 10$ have in positive integers?",
+   "a": "Exactly $2$ bars in the $9$ gaps: $\\binom{9}{2} = 36$.",
+   "hint": "Positive parts: bars go in gaps, at most one per gap."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many sequences $5 \\ge a \\ge b \\ge c \\ge d \\ge 1$ are there?",
+   "a": "Reversing the order gives a non-decreasing sequence of length $4$ from $\\{1, \\dots, 5\\}$; shifting by $0, 1, 2, 3$ makes it a $4$-subset of $\\{1, \\dots, 8\\}$: $\\binom{8}{4} = 70$.",
+   "hint": "Shift to make it strictly increasing."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many partitions of $10$ into distinct parts are there? How many into odd parts?",
+   "a": "Distinct: $10, 9 + 1, 8 + 2, 7 + 3, 7 + 2 + 1, 6 + 4, 6 + 3 + 1, 5 + 4 + 1, 5 + 3 + 2, 4 + 3 + 2 + 1$, ten of them. By Euler's bijection there are also $10$ into odd parts.",
+   "hint": "List the distinct ones by largest part."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the number of $k$-element subsets of $\\{1, \\dots, n\\}$ with no two consecutive numbers is $\\binom{n-k+1}{k}$, and evaluate it for $n = 12$, $k = 5$.",
+   "a": "Map $a_{1} < a_{2} < \\dots < a_{k}$ to $a_{i} - (i - 1)$. The images are increasing and lie in $\\{1, \\dots, n - k + 1\\}$; adding $i - 1$ back restores gaps of at least $2$. So the count is $\\binom{n-k+1}{k}$; for $n = 12$, $k = 5$ it is $\\binom{8}{5} = 56$.",
+   "hint": "Subtract $i - 1$ from the $i$-th smallest element."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many up-right paths from $(0,0)$ to $(6,6)$ never go above $y = x$?",
+   "a": "By reflection, $\\binom{12}{6} - \\binom{12}{7} = 924 - 792 = 132$.",
+   "hint": "Reflect after the first touch of $y = x + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many strings of $5$ opening and $5$ closing brackets are balanced (every prefix has at least as many opening as closing brackets)?",
+   "a": "Read an opening bracket as R and a closing one as U; balanced strings become paths to $(5,5)$ that never go above $y = x$. There are $\\binom{10}{5} - \\binom{10}{6} = 42$.",
+   "hint": "Translate brackets into a path."
+  }
+ ]
+}

@@ -1,0 +1,334 @@
+{
+ "unit": "MIC05",
+ "title": "More with combinations",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Count the arrangements of BANANA as $\\binom{6}{3}\\binom{3}{2} = 60$ by placing one letter at a time",
+  "Count ways to put $9$ people into rooms of sizes $2$, $3$ and $4$",
+  "Explain $\\binom{n}{k} = \\binom{n - 1}{k - 1} + \\binom{n - 1}{k}$ with a committee story",
+  "Count ways to share $10$ identical sweets among $4$ children as $\\binom{13}{3}$",
+  "Count choices with no two consecutive numbers by squeezing out the gaps"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the last unit: $\\binom{n}{k}$ counts the ways to choose $k$ things from $n$ when order does not matter, you compute it by cancelling, and $\\binom{n}{k} = \\binom{n}{n - k}$. You also need grid paths: a path of $4$ right steps and $3$ up steps is a word in R and U, counted by $\\binom{7}{3}$.\n\nThat grid idea is the seed of this whole unit. Choosing which positions in a word get a certain letter is a committee choice: the positions are the people, and the letter is the badge. Once you see that, many problems that do not look like committees turn out to be exactly that.\n\nWe will meet five new uses:\n1. Words with repeated letters.\n2. Splitting people into groups of given sizes.\n3. Pascal's rule, a way to build combinations from smaller ones.\n4. Sharing identical objects (sweets, coins, votes) among different people: the famous stars and bars.\n5. Choosing with no two neighbours: the gaps method.\n\nThe habit from earlier units still holds: try a tiny case and list it by hand to check your method.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{7}{3}$.",
+     "answer": "35",
+     "hint": "$\\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1}$.",
+     "explain": "$\\frac{210}{6} = 35$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Words with repeated letters",
+   "body": "How many different arrangements are there of the letters $AABBB$? Think of $5$ empty slots. Choose which $2$ slots get the $A$'s: $\\binom{5}{2} = 10$ ways. The $B$'s fill the rest, with no further choice. So $10$ words. (List them to check: AABBB, ABABB, ABBAB, ABBBA, BAABB, BABAB, BABBA, BBAAB, BBABA, BBBAA.)\n\nWith more kinds of letters, place them one kind at a time. BANANA has $6$ letters: three $A$'s, two $N$'s, one $B$. Choose slots for the $A$'s: $\\binom{6}{3} = 20$. From the $3$ remaining slots choose $2$ for the $N$'s: $\\binom{3}{2} = 3$. The $B$ goes in the last slot. Total $20 \\times 3 = 60$.\n\nThe overcounting view gives the same thing. If all six letters were different there would be $6! = 720$ orders. Swapping the three $A$'s among themselves ($3! = 6$ ways) or the two $N$'s ($2! = 2$ ways) does not change the word, so each word was counted $6 \\times 2 = 12$ times: $\\frac{720}{12} = 60$.\n\nIn general, a word of length $n$ with $a$ copies of one letter, $b$ of another, $c$ of a third, and so on, has\n\n$$\\frac{n!}{a!\\,b!\\,c!\\cdots}$$\n\narrangements. For MISSISSIPPI (one M, four I, four S, two P) that is $\\frac{11!}{1!\\,4!\\,4!\\,2!} = 34{,}650$.\n\nCommon slip: dividing only by the repeats of one letter. Every repeated letter needs its own factorial on the bottom.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many different arrangements are there of the letters of LEVEL?",
+     "answer": "30",
+     "hint": "Two $L$'s, two $E$'s, one $V$.",
+     "explain": "$\\frac{5!}{2!\\,2!} = \\frac{120}{4} = 30$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many arrangements of BANANA are there?",
+     "choices": [
+      "$720$",
+      "$120$",
+      "$60$",
+      "$20$"
+     ],
+     "answer": 2,
+     "explain": "$\\binom{6}{3}$ for the $A$'s times $\\binom{3}{2}$ for the $N$'s: $20 \\times 3 = 60$. $720 = 6!$ ignores the repeats; $120$ divides only by the $A$'s."
+    }
+   ]
+  },
+  {
+   "heading": "3. Splitting people into groups",
+   "body": "Nine students go to three rooms: room 1 holds $2$, room 2 holds $3$, room 3 holds $4$. How many ways?\n\nFill the rooms in turn. Choose $2$ of the $9$ for room 1: $\\binom{9}{2} = 36$. Choose $3$ of the remaining $7$ for room 2: $\\binom{7}{3} = 35$. The last $4$ go to room 3: $\\binom{4}{4} = 1$. Total $36 \\times 35 = 1{,}260$.\n\nThis is the same as the word count: give each student a label 1, 2 or 3 for their room. The labels form a word with two 1's, three 2's and four 3's, and the answer is $\\frac{9!}{2!\\,3!\\,4!} = 1{,}260$. Groups and words are the same problem.\n\nCareful when groups are NOT labelled. Split $6$ people into two teams of $3$ with no names on the teams. Choosing team A as $\\binom{6}{3} = 20$ counts each split twice (team A $= \\{1, 2, 3\\}$ and team A $= \\{4, 5, 6\\}$ are the same split once labels are removed), so the answer is $10$. You met this in the overcounting unit: divide by the number of ways to swap groups of equal size.\n\nWhen groups have different sizes, they are automatically told apart by their size, so no division is needed: splitting $9$ people into groups of $2$, $3$ and $4$ gives $1{,}260$ whether or not the rooms are named.\n\nCommon slip: dividing by $2!$ or $3!$ when the groups already have different sizes or different labels.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Rooms of given sizes",
+     "prompt": "Seven people are put into a room for $3$, a room for $2$ and a room for $2$ (the rooms are named). How many ways?",
+     "steps": [
+      "Room for $3$: $\\binom{7}{3} = 35$.",
+      "First room for $2$: choose $2$ of the remaining $4$: $\\binom{4}{2} = 6$.",
+      "Second room for $2$: the last $2$ people, $1$ way.",
+      "Total $35 \\times 6 = 210$, which equals $\\frac{7!}{3!\\,2!\\,2!}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Pascal's rule and the sum of a row",
+   "body": "Here is a fact with a lovely reason. In a club of $n$ people one member is called Zara. A committee of $k$ either includes Zara or it does not.\n- Committees with Zara: choose the other $k - 1$ from the remaining $n - 1$: $\\binom{n - 1}{k - 1}$.\n- Committees without Zara: choose all $k$ from the other $n - 1$: $\\binom{n - 1}{k}$.\n\nEvery committee is in exactly one case, so\n\n$$\\binom{n}{k} = \\binom{n - 1}{k - 1} + \\binom{n - 1}{k}.$$\n\nThis is Pascal's rule. Check with numbers: $\\binom{5}{2} = 10$ and $\\binom{4}{1} + \\binom{4}{2} = 4 + 6 = 10$. It is why each number in Pascal's triangle is the sum of the two above it, and why grid path counts add the way they do (the last step came from the left or from below).\n\nThe sum of a row. How many committees of ANY size can a club of $n$ people make, counting the empty committee? Add up $\\binom{n}{0} + \\binom{n}{1} + \\dots + \\binom{n}{n}$. But we can also count directly: each person is in or out, two choices each, so $2^{n}$ committees. Therefore\n\n$$\\binom{n}{0} + \\binom{n}{1} + \\dots + \\binom{n}{n} = 2^{n}.$$\n\nFor $n = 6$: $1 + 6 + 15 + 20 + 15 + 6 + 1 = 64 = 2^{6}$.\n\nUse: how many subsets of a $10$-member set have at least $2$ members? All subsets $2^{10} = 1{,}024$, minus the empty set and the $10$ singletons: $1{,}013$.\n\nCounting the same thing two ways to prove an equation is called a combinatorial proof. It is one of the most beautiful ideas in counting, and the Intermediate course develops it much further.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many subsets of a $10$-member set have at least $2$ members?",
+     "answer": "1013",
+     "hint": "Start from all $2^{10}$ subsets.",
+     "explain": "$1{,}024 - 1 - 10 = 1{,}013$.",
+     "accept": [
+      "1,013"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Identical objects into boxes: stars and bars",
+   "body": "Share $10$ identical sweets among $4$ children (some may get none). How many ways?\n\nThe sweets are identical, so only the AMOUNTS matter: for example $(3, 0, 5, 2)$. Draw the sweets as stars and use $3$ bars to cut the row into $4$ parts:\n\n$$\\star\\star\\star \\mid \\; \\mid \\star\\star\\star\\star\\star \\mid \\star\\star$$\n\nmeans child 1 gets $3$, child 2 gets $0$, child 3 gets $5$, child 4 gets $2$. Every sharing gives exactly one picture, and every picture with $10$ stars and $3$ bars gives exactly one sharing. A picture is a row of $13$ symbols; choose which $3$ are bars:\n\n$$\\binom{13}{3} = 286.$$\n\nIn general, $n$ identical objects into $k$ different boxes, empty boxes allowed, can be done in $\\binom{n + k - 1}{k - 1}$ ways: $n$ stars and $k - 1$ bars.\n\nThe same count answers \"how many solutions in whole numbers $\\ge 0$ does $a + b + c = 12$ have?\": $12$ stars, $2$ bars, $\\binom{14}{2} = 91$.\n\nEverybody gets at least one. Give each child one sweet first. Then share the remaining $10 - 4 = 6$ freely: $\\binom{6 + 3}{3} = \\binom{9}{3} = 84$. Equivalently, put the $3$ bars into $3$ of the $9$ gaps between the $10$ stars, at most one bar per gap.\n\nEverybody gets at least two: hand out $8$ first, then share $2$ freely: $\\binom{5}{3} = 10$.\n\nCommon slip: using $\\binom{13}{4}$ (counting the boxes instead of the bars) or forgetting to pre-hand the minimum amounts.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Positive solutions",
+     "prompt": "How many solutions in positive whole numbers does $a + b + c = 12$ have?",
+     "steps": [
+      "Positive means each of $a, b, c$ is at least $1$.",
+      "Set $a = a' + 1$ and so on; then $a' + b' + c' = 9$ with each at least $0$.",
+      "Stars and bars: $9$ stars and $2$ bars, so $\\binom{11}{2}$.",
+      "$\\binom{11}{2} = 55$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can $10$ identical sweets be shared among $4$ children if each child gets at least one?",
+     "answer": "84",
+     "hint": "Give one to each child first.",
+     "explain": "Share the remaining $6$ freely: $\\binom{6 + 3}{3} = \\binom{9}{3} = 84$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Choosing with repetition, and upper limits",
+   "body": "Stars and bars is also the tool for choosing when repeats are allowed and order does not matter.\n\nIce cream. A cup has $3$ scoops chosen from $5$ flavours, repeats allowed, order not important. A cup is described by how many scoops of each flavour: $5$ numbers adding to $3$. Stars and bars: $3$ stars, $4$ bars, $\\binom{7}{4} = \\binom{7}{3} = 35$ cups.\n\nIdentical dice. Rolling three identical dice, how many different outcomes (as unordered collections of faces) are there? It is choosing $3$ faces from $6$ with repetition: $\\binom{3 + 5}{5} = \\binom{8}{3} = 56$.\n\nDigits that never go down. How many four-digit numbers have digits that never decrease, like $1{,}229$? Once we know how many of each digit $1$ to $9$ are used, the order is forced. (Zero cannot appear, since it would have to come first.) So we choose $4$ digits from $9$ with repetition: $\\binom{4 + 8}{8} = \\binom{12}{4} = 495$.\n\nUpper limits. How many solutions in whole numbers $\\ge 0$ does $x_{1} + x_{2} + x_{3} + x_{4} = 20$ have with $x_{1} \\le 5$? Count the complement. Without the limit: $\\binom{23}{3} = 1{,}771$. With $x_{1} \\ge 6$: hand $6$ to $x_{1}$ first and share $14$ freely: $\\binom{17}{3} = 680$. So $1{,}771 - 680 = 1{,}091$.\n\nSeveral upper limits at once need inclusion-exclusion, which the Intermediate course teaches.\n\nA memory aid: order matters and no repeats, use $n \\times (n - 1) \\times \\dots$; order does not matter and no repeats, use $\\binom{n}{k}$; order does not matter and repeats allowed, use stars and bars $\\binom{n + k - 1}{k}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A cup has $3$ scoops from $5$ flavours, repeats allowed, order not important. How many cups?",
+     "choices": [
+      "$10$",
+      "$125$",
+      "$35$",
+      "$60$"
+     ],
+     "answer": 2,
+     "explain": "Stars and bars: $3$ scoops (stars) and $4$ bars between $5$ flavours: $\\binom{7}{3} = 35$. $10 = \\binom{5}{3}$ forbids repeats; $125 = 5^{3}$ treats order as important."
+    }
+   ]
+  },
+  {
+   "heading": "7. No two neighbours: the gaps method, and contest corner",
+   "body": "How many ways can we choose $3$ numbers from $1$ to $10$ with no two consecutive?\n\nSqueeze trick. Write the chosen numbers in order as $a < b < c$, with gaps of at least $2$. Replace them by $a$, $b - 1$, $c - 2$. Now the gaps are at least $1$, so we have three DIFFERENT numbers from $1$ to $8$, with no other rule. And any three different numbers from $1$ to $8$ can be stretched back. So the count is $\\binom{8}{3} = 56$. In general, choosing $k$ non-consecutive numbers from $1$ to $n$ gives $\\binom{n - k + 1}{k}$.\n\nSeating version. Seat $4$ boys and $3$ girls in a row so that no two girls are neighbours. First seat the boys: $4! = 24$. They create $5$ gaps (before, between, after): $\\_B\\_B\\_B\\_B\\_$. Put the girls in $3$ different gaps, one each: choose the gaps, $\\binom{5}{3} = 10$, and order the girls, $3! = 6$. Total $24 \\times 10 \\times 6 = 1{,}440$.\n\nLetters version. Words of five $A$'s and three $B$'s with no two $B$'s together: the $A$'s make $6$ gaps and we choose $3$: $\\binom{6}{3} = 20$.\n\nContest corner. Stars and bars and the gaps method appear constantly in AMC 10 and AMC 12, often hidden: \"how many ways to pay $20$ with coins\", \"how many non-decreasing sequences\", \"how many ways to park cars with no two adjacent\". AIME problems combine them with complements and casework. The skill to train is translation: turn the story into stars and bars, or a word in two letters, or a committee, and then the counting is one line.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many ways can $4$ numbers be chosen from $1$ to $15$ with no two consecutive?",
+     "answer": "495",
+     "hint": "Squeeze: subtract $0, 1, 2, 3$ from the chosen numbers in order.",
+     "explain": "The squeezed numbers are $4$ different numbers from $1$ to $12$: $\\binom{12}{4} = 495$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Dividing only by the repeats of one letter when several letters repeat.",
+  "Dividing by the number of ways to swap groups when the groups have different sizes or names.",
+  "In stars and bars, using the number of boxes instead of the number of bars ($k - 1$).",
+  "Forgetting to hand out the minimum amounts first when each box must get at least one.",
+  "Treating identical objects as different, or different objects as identical.",
+  "In the gaps method, forgetting the gaps at the two ends of the row."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many arrangements of $AABBB$ are there?",
+   "solution": "Choose the $2$ slots for the $A$'s out of $5$: $\\binom{5}{2} = 10$.",
+   "steps": [
+    "There are $5$ slots.",
+    "Choose $2$ of them for the $A$'s.",
+    "The $B$'s fill the others automatically.",
+    "$\\binom{5}{2} = 10$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many arrangements of BANANA are there?",
+   "solution": "$\\binom{6}{3}$ for the $A$'s, $\\binom{3}{2}$ for the $N$'s: $60$.",
+   "steps": [
+    "Letters: $3$ A, $2$ N, $1$ B.",
+    "Slots for A: $\\binom{6}{3} = 20$.",
+    "Slots for N among the $3$ left: $\\binom{3}{2} = 3$.",
+    "Total $60$, which matches $\\frac{6!}{3!\\,2!}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "In how many ways can $9$ students fill rooms for $2$, $3$ and $4$?",
+   "solution": "$\\binom{9}{2}\\binom{7}{3}\\binom{4}{4} = 36 \\times 35 = 1{,}260$.",
+   "steps": [
+    "Room for $2$: $\\binom{9}{2} = 36$.",
+    "Room for $3$: $\\binom{7}{3} = 35$.",
+    "Room for $4$: the rest, $1$ way.",
+    "Total $1{,}260 = \\frac{9!}{2!\\,3!\\,4!}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\binom{5}{2} = \\binom{4}{1} + \\binom{4}{2}$ using a committee story.",
+   "solution": "Committees of $2$ from $5$ either include a chosen person ($\\binom{4}{1} = 4$) or not ($\\binom{4}{2} = 6$). So $10 = 4 + 6$.",
+   "steps": [
+    "Pick one club member, Zara.",
+    "With Zara: choose $1$ more from $4$: $4$.",
+    "Without Zara: choose $2$ from $4$: $6$.",
+    "Total $10 = \\binom{5}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many solutions in whole numbers $\\ge 0$ does $a + b + c = 12$ have?",
+   "solution": "$12$ stars and $2$ bars: $\\binom{14}{2} = 91$.",
+   "steps": [
+    "Each solution is a row of $12$ stars cut by $2$ bars.",
+    "The row has $14$ symbols.",
+    "Choose positions of the bars: $\\binom{14}{2}$.",
+    "$\\frac{14 \\times 13}{2} = 91$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Share $10$ identical sweets among $4$ children so that each gets at least one.",
+   "solution": "Hand out one each, then share $6$ freely: $\\binom{9}{3} = 84$.",
+   "steps": [
+    "Give each child $1$ sweet: $6$ remain.",
+    "Share $6$ among $4$ with zeros allowed.",
+    "Stars and bars: $6$ stars, $3$ bars, $\\binom{9}{3}$.",
+    "Answer $84$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many four-digit numbers have digits that never decrease from left to right?",
+   "solution": "Zero cannot appear. Choose $4$ digits from $1$ to $9$ with repetition: $\\binom{12}{4} = 495$.",
+   "steps": [
+    "If $0$ appeared it would be first, which is not allowed.",
+    "The multiset of digits fixes the number.",
+    "Multisets of size $4$ from $9$ digits: $\\binom{4 + 8}{8}$.",
+    "$\\binom{12}{4} = 495$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Seat $4$ boys and $3$ girls in a row with no two girls next to each other.",
+   "solution": "Boys first ($24$), choose $3$ of the $5$ gaps ($10$), order the girls ($6$): $1{,}440$.",
+   "steps": [
+    "Seat the boys: $4! = 24$.",
+    "They create $5$ gaps including both ends.",
+    "Choose $3$ gaps: $\\binom{5}{3} = 10$.",
+    "Order the girls: $3! = 6$. Total $1{,}440$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many solutions in whole numbers $\\ge 0$ does $x_{1} + x_{2} + x_{3} + x_{4} = 20$ have with $x_{1} \\le 5$?",
+   "solution": "All: $\\binom{23}{3} = 1{,}771$. With $x_{1} \\ge 6$: $\\binom{17}{3} = 680$. Answer $1{,}091$.",
+   "steps": [
+    "Count without the limit: $\\binom{23}{3} = 1{,}771$.",
+    "Bad solutions have $x_{1} \\ge 6$.",
+    "Hand $6$ to $x_{1}$, share $14$: $\\binom{17}{3} = 680$.",
+    "Good: $1{,}771 - 680 = 1{,}091$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many ways can $3$ numbers be chosen from $1$ to $10$ with no two consecutive?",
+   "solution": "Squeeze $a < b < c$ to $a, b - 1, c - 2$: three different numbers from $1$ to $8$. So $\\binom{8}{3} = 56$.",
+   "steps": [
+    "Order the choice: $a < b < c$ with gaps at least $2$.",
+    "Map to $a, b - 1, c - 2$: gaps at least $1$.",
+    "These are any $3$ different numbers from $1$ to $8$, and the map reverses.",
+    "$\\binom{8}{3} = 56$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many arrangements of the letters of LEVEL are there?",
+   "a": "$\\frac{5!}{2!\\,2!} = 30$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many arrangements of the letters of MISSISSIPPI are there?",
+   "a": "$\\frac{11!}{1!\\,4!\\,4!\\,2!} = 34{,}650$.",
+   "hint": "Four I's, four S's, two P's."
+  },
+  {
+   "level": "Foundation",
+   "q": "Check that $1 + 6 + 15 + 20 + 15 + 6 + 1$ is a power of $2$ and explain why.",
+   "a": "It is $64 = 2^{6}$: it counts all subsets of a $6$-member set, each member in or out."
+  },
+  {
+   "level": "Core",
+   "q": "Split $6$ people into two unnamed teams of $3$. How many ways?",
+   "a": "$\\frac{\\binom{6}{3}}{2} = 10$, since naming either team as the first counts each split twice.",
+   "hint": "Would swapping the two teams give a new split?"
+  },
+  {
+   "level": "Core",
+   "q": "In how many ways can $10$ identical sweets be shared among $4$ children (zeros allowed)?",
+   "a": "$\\binom{13}{3} = 286$."
+  },
+  {
+   "level": "Core",
+   "q": "How many solutions in positive whole numbers does $a + b + c = 12$ have?",
+   "a": "$\\binom{11}{2} = 55$.",
+   "hint": "Subtract $1$ from each variable first."
+  },
+  {
+   "level": "Core",
+   "q": "Three scoops are chosen from $5$ flavours, repeats allowed, order unimportant. How many cups?",
+   "a": "$\\binom{7}{3} = 35$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Rolling three identical dice, how many different unordered outcomes are possible?",
+   "a": "Choose $3$ faces from $6$ with repetition: $\\binom{8}{3} = 56$.",
+   "hint": "This is stars and bars with $6$ boxes."
+  },
+  {
+   "level": "Advanced",
+   "q": "Share $10$ identical sweets among $4$ children so each gets at least two.",
+   "a": "Hand out $8$, share $2$: $\\binom{5}{3} = 10$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many words of five $A$'s and three $B$'s have no two $B$'s together?",
+   "a": "The $A$'s make $6$ gaps; choose $3$: $\\binom{6}{3} = 20$.",
+   "hint": "Place the $A$'s first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Seven people go to named rooms for $3$, $2$ and $2$. How many ways?",
+   "a": "$\\frac{7!}{3!\\,2!\\,2!} = 210$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ways can $4$ numbers be chosen from $1$ to $15$ with no two consecutive?",
+   "a": "$\\binom{15 - 4 + 1}{4} = \\binom{12}{4} = 495$.",
+   "hint": "Squeeze the chosen numbers together."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many solutions in whole numbers $\\ge 0$ does $x_{1} + x_{2} + x_{3} + x_{4} = 20$ have with $x_{1} \\le 5$?",
+   "a": "$\\binom{23}{3} - \\binom{17}{3} = 1{,}771 - 680 = 1{,}091$.",
+   "hint": "Count the solutions with $x_{1} \\ge 6$ and subtract."
+  }
+ ]
+}

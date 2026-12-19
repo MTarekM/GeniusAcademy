@@ -1,0 +1,356 @@
+{
+ "unit": "MXN05",
+ "title": "Prime factorisations and valuations",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Write numbers as products of prime powers, such as $360 = 2^{3} \\cdot 3^{2} \\cdot 5$",
+  "Read off $\\gcd$ and $\\operatorname{lcm}$ from the exponents",
+  "Use $v_{p}(ab) = v_{p}(a) + v_{p}(b)$ and the rule for $v_{p}(a + b)$",
+  "Compute $v_{p}(n!)$ with Legendre's formula and count the zeros at the end of $n!$",
+  "Make a number into a perfect square or cube by multiplying by the smallest possible factor",
+  "Prove that numbers like $\\sqrt{2}$ are irrational using valuations"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need divisibility and the Euclidean algorithm (unit on divisibility) and divisor functions (last unit). Recall that a prime is a whole number bigger than $1$ whose only positive divisors are $1$ and itself: $2, 3, 5, 7, 11, 13, \\dots$. The number $1$ is not prime.\n\nPrimes are the atoms of multiplication. Just as every molecule is built from atoms, every whole number bigger than $1$ is built by multiplying primes: $60 = 2 \\times 2 \\times 3 \\times 5$. The deep fact, the fundamental theorem of arithmetic, is that the atoms are always the same: however you break $60$ down, you end with two $2$s, one $3$ and one $5$.\n\nIn this unit we turn that into a powerful tool. For each prime $p$ we ask: how many times does $p$ go into $n$? That count is called the valuation $v_{p}(n)$. Valuations turn multiplication into addition, which is much easier to handle. With them, gcd and lcm become 'minimum' and 'maximum', perfect squares become 'all exponents even', and questions about huge numbers like $100!$ become short calculations.\n\nPlan: Section 2 states the theorem and why uniqueness needs proof. Section 3 is gcd and lcm from exponents. Section 4 defines valuations and their rules. Section 5 is perfect powers. Section 6 is Legendre's formula for factorials. Section 7 uses valuations in proofs, and Section 8 is the contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $360$ as a product of prime powers. What is the exponent of $2$?",
+     "answer": "3",
+     "hint": "Keep halving: $360, 180, 90, 45$.",
+     "explain": "$360 = 2^{3} \\cdot 3^{2} \\cdot 5$: we can halve three times before reaching the odd number $45 = 3^{2} \\cdot 5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The fundamental theorem of arithmetic",
+   "body": "The theorem: every whole number $n > 1$ can be written as a product of primes, and this product is unique apart from the order of the factors. We usually group equal primes and write\n\n$$n = p_{1}^{a_{1}} p_{2}^{a_{2}} \\cdots p_{k}^{a_{k}}, \\qquad p_{1} < p_{2} < \\dots < p_{k}.$$\n\nFor example $1{,}260 = 2^{2} \\cdot 3^{2} \\cdot 5 \\cdot 7$ and $9{,}999 = 3^{2} \\cdot 11 \\cdot 101$.\n\nExistence is easy. If $n$ is prime, we are done. If not, $n = ab$ with both factors smaller than $n$; break each of them down in the same way. The numbers keep shrinking, so the process must stop, and when it stops every piece is prime.\n\nUniqueness is the subtle part, and it is not obvious. To see that it really needs proof, imagine a world with only the even numbers $2, 4, 6, 8, \\dots$. Call an even number 'atomic' if it is not a product of two smaller even numbers: $2, 6, 10, 18, 30$ are atomic. Then $180 = 6 \\times 30 = 10 \\times 18$: two different breakdowns into atoms. So uniqueness is a special property of the ordinary integers.\n\nThe proof uses Euclid's lemma from the divisibility unit: if a prime $p$ divides $ab$, then $p \\mid a$ or $p \\mid b$. Suppose $n$ had two factorisations $p_{1} p_{2} \\cdots = q_{1} q_{2} \\cdots$. The prime $p_{1}$ divides the right side, so by Euclid's lemma (used repeatedly) it divides some $q_{j}$; since $q_{j}$ is prime, $p_{1} = q_{j}$. Cancel it from both sides and repeat. In the end the two lists are the same.\n\nHow to factor in practice: divide by $2$ as often as possible, then by $3$, then $5$, and so on. You only need to try primes up to $\\sqrt{n}$: if none divides, what is left is prime.\n\nCommon slip: calling $1$ a prime. If $1$ were prime, uniqueness would fail, since $6 = 2 \\cdot 3 = 1 \\cdot 2 \\cdot 3$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "To check whether $221$ is prime, the largest prime you need to try dividing by is:",
+     "choices": [
+      "$7$",
+      "$13$",
+      "$17$",
+      "$110$"
+     ],
+     "answer": 1,
+     "explain": "$\\sqrt{221} \\approx 14.9$, so trying primes up to $13$ is enough. In fact $221 = 13 \\times 17$."
+    }
+   ]
+  },
+  {
+   "heading": "3. gcd and lcm from the exponents",
+   "body": "Once two numbers are factored, the gcd and lcm can be read off immediately. Write both numbers using the same list of primes, allowing exponent $0$ for a prime that is missing:\n\n$360 = 2^{3} \\cdot 3^{2} \\cdot 5^{1} \\cdot 7^{0}$\n$1{,}260 = 2^{2} \\cdot 3^{2} \\cdot 5^{1} \\cdot 7^{1}$\n\nA number $d$ divides $n$ exactly when each prime's exponent in $d$ is at most its exponent in $n$. So a common divisor can use at most the smaller exponent of each prime, and the greatest common divisor uses exactly that:\n\n$$\\gcd = 2^{\\min(3,2)} 3^{\\min(2,2)} 5^{\\min(1,1)} 7^{\\min(0,1)} = 2^{2} \\cdot 3^{2} \\cdot 5 = 180.$$\n\nA common multiple needs at least the larger exponent of each prime, so\n\n$$\\operatorname{lcm} = 2^{3} \\cdot 3^{2} \\cdot 5 \\cdot 7 = 2{,}520.$$\n\nNow the product rule $\\gcd(a, b) \\cdot \\operatorname{lcm}(a, b) = ab$ from the divisibility unit is clear: for each prime, $\\min(x, y) + \\max(x, y) = x + y$. Check: $180 \\times 2{,}520 = 453{,}600 = 360 \\times 1{,}260$.\n\nThis method also works for three or more numbers. For example $\\operatorname{lcm}(1, 2, \\dots, 10)$ takes the largest power of each prime that is at most $10$: $2^{3} \\cdot 3^{2} \\cdot 5 \\cdot 7 = 2{,}520$.\n\nWhen to use which method: for huge numbers that are hard to factor, the Euclidean algorithm is faster. For numbers that are already factored, or have small prime factors, use exponents.\n\nCommon slip: taking the larger exponents for the gcd. Remember: the gcd must divide both, so it can only afford the smaller amount of each prime.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\gcd(2^{5} \\cdot 3^{2} \\cdot 7, \\; 2^{3} \\cdot 3^{4} \\cdot 5)$ as a number.",
+     "answer": "72",
+     "hint": "Take the smaller exponent of each prime; $5$ and $7$ appear in only one number.",
+     "explain": "$2^{3} \\cdot 3^{2} = 8 \\times 9 = 72$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Valuations",
+   "body": "For a prime $p$ and a non-zero integer $n$, the valuation $v_{p}(n)$ is the exponent of $p$ in the factorisation of $n$; in other words, the largest $k$ with $p^{k} \\mid n$. Examples: $v_{2}(360) = 3$, $v_{3}(360) = 2$, $v_{5}(360) = 1$, $v_{7}(360) = 0$. By convention $v_{p}$ of a negative number is the same as for its absolute value.\n\nThe rules:\n\n1. Products add: $v_{p}(ab) = v_{p}(a) + v_{p}(b)$. Proof: the factorisation of $ab$ is the two factorisations put together.\n2. Powers multiply: $v_{p}(a^{k}) = k \\, v_{p}(a)$.\n3. Divisibility: $a \\mid b$ exactly when $v_{p}(a) \\le v_{p}(b)$ for every prime $p$.\n4. Sums: $v_{p}(a + b) \\ge \\min(v_{p}(a), v_{p}(b))$, with equality when $v_{p}(a) \\ne v_{p}(b)$.\n\nRule 4 needs explanation. If $p^{k}$ divides both $a$ and $b$, it divides $a + b$, which gives the inequality. Now suppose $v_{3}(a) = 2$ and $v_{3}(b) = 1$, like $a = 9$, $b = 6$. Then $a + b = 15$ has $v_{3} = 1$. In general, write $a = p^{m} A$ and $b = p^{m} B$ where $m$ is the smaller valuation; exactly one of $A, B$ is a multiple of $p$, so $A + B$ is not, and $v_{p}(a + b) = m$ exactly.\n\nWhen the valuations are equal, the sum can jump up: $v_{2}(12) = v_{2}(20) = 2$, but $12 + 20 = 32$ has $v_{2} = 5$.\n\nWhy valuations are useful: they turn questions about multiplication into questions about adding exponents, one prime at a time. To show $a \\mid b$, you just compare exponents prime by prime.\n\nMemory hook: 'the weakest link wins in a sum, unless there is a tie'. Common slip: thinking $v_{p}(a + b) = v_{p}(a) + v_{p}(b)$. Addition of valuations belongs to products, not sums.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "If $v_{2}(a) = 3$ and $v_{2}(b) = 5$, what is $v_{2}(a + b)$?",
+     "choices": [
+      "$8$",
+      "$3$",
+      "$5$",
+      "it cannot be determined"
+     ],
+     "answer": 1,
+     "explain": "The valuations differ, so $v_{2}(a + b) = \\min(3, 5) = 3$. Example: $8 + 32 = 40 = 2^{3} \\cdot 5$."
+    },
+    {
+     "type": "check",
+     "q": "What is $v_{3}(12^{5} \\cdot 45)$?",
+     "answer": "7",
+     "hint": "$v_{3}(12) = 1$ and $v_{3}(45) = 2$.",
+     "explain": "$v_{3}(12^{5}) = 5 \\times 1 = 5$, and $v_{3}(45) = 2$; products add, so $5 + 2 = 7$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Perfect squares, cubes and k-th powers",
+   "body": "A number is a perfect square exactly when every exponent in its factorisation is even. Why: if $n = m^{2}$, then $v_{p}(n) = 2v_{p}(m)$ is even; conversely, if every exponent is even, halve them all to get $m$. For example $3{,}600 = 2^{4} \\cdot 3^{2} \\cdot 5^{2}$ is a square ($60^{2}$), but $360 = 2^{3} \\cdot 3^{2} \\cdot 5$ is not.\n\nIn the same way, $n$ is a perfect $k$-th power exactly when every exponent is a multiple of $k$.\n\nA classic question: what is the smallest positive $m$ such that $360m$ is a perfect cube? We need every exponent to become a multiple of $3$. The exponent of $2$ is $3$, already fine. The exponent of $3$ is $2$, so we need one more $3$. The exponent of $5$ is $1$, so we need two more $5$s. So $m = 3 \\cdot 5^{2} = 75$, and $360 \\times 75 = 27{,}000 = 30^{3}$.\n\nCounting square divisors: a divisor of $720 = 2^{4} \\cdot 3^{2} \\cdot 5$ is a square when its exponents are even. The exponent of $2$ can be $0, 2, 4$ (three choices), of $3$ can be $0, 2$ (two choices), of $5$ only $0$ (one choice). So there are $3 \\times 2 \\times 1 = 6$ square divisors: $1, 4, 9, 16, 36, 144$.\n\nA useful consequence: if $ab$ is a perfect square and $\\gcd(a, b) = 1$, then $a$ and $b$ are each perfect squares. Reason: each prime lives entirely in $a$ or entirely in $b$, so its even exponent in $ab$ is its exponent in one of them. This fact is used constantly in olympiad Diophantine equations. It is false without coprimality: $2 \\times 8 = 16$ is a square, but neither $2$ nor $8$ is.\n\nCommon slip: multiplying by the missing primes only once, e.g. thinking $360 \\times 15$ is a cube. Count how far each exponent is from the next multiple of $k$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Smallest multiplier for a square",
+     "prompt": "Find the smallest positive $m$ such that $2^{10} \\cdot 3^{5} \\cdot 7^{3} \\cdot m$ is a perfect square.",
+     "steps": [
+      "For a square, every exponent must be even.",
+      "$2^{10}$: exponent $10$ is even, nothing needed.",
+      "$3^{5}$ and $7^{3}$: odd exponents, each needs one more factor.",
+      "So $m = 3 \\times 7 = 21$, giving $2^{10} \\cdot 3^{6} \\cdot 7^{4} = (2^{5} \\cdot 3^{3} \\cdot 7^{2})^{2}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Legendre's formula: primes in n!",
+   "body": "How many times does $5$ divide $100! = 1 \\times 2 \\times \\dots \\times 100$? Multiplying it out is hopeless, but valuations add over products, so we just add up $v_{5}$ of each factor.\n\nCount in layers. Every multiple of $5$ up to $100$ gives at least one $5$: there are $\\lfloor 100/5 \\rfloor = 20$ of them. Multiples of $25$ give a second $5$: there are $\\lfloor 100/25 \\rfloor = 4$. Multiples of $125$ would give a third, but there are none. Total: $20 + 4 = 24$. Here $\\lfloor x \\rfloor$ means 'round down to a whole number'.\n\nThis is Legendre's formula:\n\n$$v_{p}(n!) = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\n\nThe sum stops once $p^{k} > n$. Each multiple of $p^{j}$ is counted once in each of the first $j$ terms, which is exactly its valuation.\n\nTrailing zeros: the number of zeros at the end of $n!$ is the number of factors $10 = 2 \\times 5$. There are always more $2$s than $5$s, so it equals $v_{5}(n!)$. So $100!$ ends in $24$ zeros, and $2{,}026!$ ends in $405 + 81 + 16 + 3 = 505$ zeros.\n\nAnother example: $v_{2}(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97$. A neat shortcut: $v_{p}(n!) = \\frac{n - s_{p}(n)}{p - 1}$, where $s_{p}(n)$ is the sum of the digits of $n$ in base $p$. In base $2$, $100 = 1100100_{2}$ has digit sum $3$, so $v_{2}(100!) = 100 - 3 = 97$. This links back to the unit on number bases.\n\nCommon slip: counting only $\\lfloor n/p \\rfloor$ and forgetting the higher powers; $25$, $50$, $75$ and $100$ each contribute two $5$s.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many zeros are at the end of $1{,}000!$?",
+     "answer": "249",
+     "hint": "Add $\\lfloor 1000/5 \\rfloor + \\lfloor 1000/25 \\rfloor + \\lfloor 1000/125 \\rfloor + \\lfloor 1000/625 \\rfloor$.",
+     "explain": "$200 + 40 + 8 + 1 = 249$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is the largest $k$ such that $6^{k}$ divides $30!$?",
+     "choices": [
+      "$26$",
+      "$14$",
+      "$5$",
+      "$10$"
+     ],
+     "answer": 1,
+     "explain": "$6^{k} = 2^{k} 3^{k}$. $v_{2}(30!) = 15 + 7 + 3 + 1 = 26$ and $v_{3}(30!) = 10 + 3 + 1 = 14$. The scarcer prime limits us: $k = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Valuations in proofs",
+   "body": "Valuations make some famous proofs very short.\n\n$\\sqrt{2}$ is irrational. Suppose $\\sqrt{2} = \\frac{a}{b}$ with whole numbers $a, b$. Then $a^{2} = 2b^{2}$. Look at $v_{2}$ of both sides. On the left, $v_{2}(a^{2}) = 2v_{2}(a)$ is even. On the right, $v_{2}(2b^{2}) = 1 + 2v_{2}(b)$ is odd. An even number cannot equal an odd number, so no such $a, b$ exist. The same argument shows $\\sqrt{n}$ is irrational unless $n$ is a perfect square: some prime has an odd exponent in $n$.\n\nPowers of $2$ and $3$ never meet. If $2^{a} = 3^{b}$ with $a, b \\ge 1$, then $v_{2}$ of the left is $a \\ge 1$ but $v_{2}$ of the right is $0$. Impossible. In general, $\\log_{2} 3$ is irrational for this reason.\n\nA harmonic-sum fact: $1 + \\frac{1}{2} + \\frac{1}{3} + \\dots + \\frac{1}{n}$ is never a whole number for $n \\ge 2$. Sketch: let $2^{k}$ be the largest power of $2$ up to $n$. Put all fractions over the common denominator $L = \\operatorname{lcm}(1, \\dots, n)$, which has $v_{2}(L) = k$. The numerator of the $\\frac{1}{2^{k}}$ term is $\\frac{L}{2^{k}}$, which is odd; every other numerator $\\frac{L}{m}$ is even, because $v_{2}(m) < k$. So the total numerator is odd while the denominator is even: not a whole number. This uses the sum rule from Section 4 in disguise.\n\nKummer's theorem (a preview): $v_{p}\\binom{m + n}{m}$ equals the number of carries when adding $m$ and $n$ in base $p$. For example $50 = 110010_{2}$; adding $50 + 50$ in base $2$ gives $3$ carries, and indeed $v_{2}\\binom{100}{50} = 3$.\n\nThe general method: pick a prime, compare valuations on both sides of an equation, and look for a contradiction in parity or size.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Irrationality of a cube root",
+     "prompt": "Prove that $\\sqrt[3]{4}$ is irrational.",
+     "steps": [
+      "Suppose $\\sqrt[3]{4} = \\frac{a}{b}$ with positive integers $a, b$. Then $a^{3} = 4b^{3}$.",
+      "Take $v_{2}$: the left side has $v_{2} = 3v_{2}(a)$, a multiple of $3$.",
+      "The right side has $v_{2} = 2 + 3v_{2}(b)$, which leaves remainder $2$ when divided by $3$.",
+      "A multiple of $3$ cannot leave remainder $2$, so no such fraction exists."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Valuations appear at every contest level.\n\nAMC level: trailing zeros of $n!$, the largest power of a prime dividing a factorial, smallest multipliers to make perfect squares or cubes, counting square divisors. These are usually quick if you know Legendre's formula and the 'even exponents' test.\n\nAIME level: trickier factorial questions, such as 'for how many $n$ does $n!$ end in exactly $k$ zeros?' (note that $v_{5}(n!)$ jumps by $2$ at $n = 25$, so no factorial ends in exactly $5$ zeros), or products of many terms where you track each prime separately.\n\nOlympiad level: valuations are a language. Typical moves are 'compare $v_{2}$ of both sides', 'if $ab$ is a square and $\\gcd(a, b) = 1$ then both are squares', and lifting-the-exponent results such as $v_{2}(3^{8} - 1) = 5$, which you will meet in the olympiad units. Many olympiad shortlist problems hinge on looking at one prime at a time.\n\nA checklist:\n1. Factor everything into primes; write exponents.\n2. Handle each prime separately.\n3. Use 'products add, powers multiply, sums take the minimum unless tied'.\n4. For factorials, use Legendre.\n5. For squares and powers, check the exponents modulo $2$ or $k$.\n\nModel mini-proof: 'Show that $\\operatorname{lcm}(1, 2, \\dots, 2n)$ is a multiple of $2^{k}$, where $2^{k} \\le 2n < 2^{k + 1}$.' The number $2^{k}$ itself lies in the range $1, \\dots, 2n$, so the lcm is a multiple of it. And no number up to $2n$ has a higher power of $2$, so $v_{2}$ of the lcm is exactly $k$. Two sentences, each with a reason.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest $n$ such that $n!$ is divisible by $10^{10}$?",
+     "answer": "45",
+     "hint": "You need $v_{5}(n!) \\ge 10$; there are always enough $2$s.",
+     "explain": "$v_{5}(40!) = 8 + 1 = 9$, $v_{5}(45!) = 9 + 1 = 10$. So $n = 45$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Calling $1$ a prime; it is not, and uniqueness of factorisation would fail if it were.",
+  "Taking the larger exponents for the gcd; the gcd takes the smaller ones.",
+  "Writing $v_{p}(a + b) = v_{p}(a) + v_{p}(b)$; adding valuations is for products.",
+  "Forgetting the $\\lfloor n/p^{2} \\rfloor$, $\\lfloor n/p^{3} \\rfloor$ terms in Legendre's formula.",
+  "Counting factors of $2$ for trailing zeros; the $5$s are scarcer and decide the answer.",
+  "Concluding $a$ and $b$ are squares from $ab$ square without checking $\\gcd(a, b) = 1$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Factorise $1{,}260$ into prime powers.",
+   "solution": "$1{,}260 = 2 \\times 630 = 2^{2} \\times 315 = 2^{2} \\times 3^{2} \\times 35 = 2^{2} \\cdot 3^{2} \\cdot 5 \\cdot 7$.",
+   "steps": [
+    "Halve: $1{,}260 \\to 630 \\to 315$ (odd), so $2^{2}$.",
+    "Divide by $3$: $315 \\to 105 \\to 35$, so $3^{2}$.",
+    "$35 = 5 \\times 7$.",
+    "$1{,}260 = 2^{2} \\cdot 3^{2} \\cdot 5 \\cdot 7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\gcd$ and $\\operatorname{lcm}$ of $360$ and $1{,}260$ using exponents.",
+   "solution": "$360 = 2^{3} 3^{2} 5$ and $1{,}260 = 2^{2} 3^{2} 5 \\cdot 7$. Gcd: $2^{2} 3^{2} 5 = 180$. Lcm: $2^{3} 3^{2} 5 \\cdot 7 = 2{,}520$.",
+   "steps": [
+    "Line up the primes $2, 3, 5, 7$ with exponents $(3,2,1,0)$ and $(2,2,1,1)$.",
+    "Gcd: minima $(2,2,1,0)$ give $180$.",
+    "Lcm: maxima $(3,2,1,1)$ give $2{,}520$.",
+    "Check: $180 \\times 2{,}520 = 360 \\times 1{,}260$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many zeros are at the end of $100!$?",
+   "solution": "$v_{5}(100!) = 20 + 4 = 24$, and there are more $2$s than $5$s, so $100!$ ends in $24$ zeros.",
+   "steps": [
+    "Each trailing zero is a factor $10 = 2 \\times 5$.",
+    "Count $5$s: $\\lfloor 100/5 \\rfloor = 20$.",
+    "Extra $5$s from multiples of $25$: $\\lfloor 100/25 \\rfloor = 4$.",
+    "$125 > 100$, so stop: $24$ zeros."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the smallest positive $m$ such that $360m$ is a perfect cube.",
+   "solution": "$360 = 2^{3} 3^{2} 5$. To make every exponent a multiple of $3$ we need one more $3$ and two more $5$s: $m = 3 \\cdot 25 = 75$, and $360 \\times 75 = 27{,}000 = 30^{3}$.",
+   "steps": [
+    "Factor: $360 = 2^{3} \\cdot 3^{2} \\cdot 5^{1}$.",
+    "Exponent of $2$: $3$, fine.",
+    "Exponent of $3$: needs $+1$; exponent of $5$: needs $+2$.",
+    "$m = 3 \\cdot 5^{2} = 75$; $27{,}000 = 30^{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many divisors of $720$ are perfect squares?",
+   "solution": "$720 = 2^{4} 3^{2} 5$. A square divisor has even exponents: $2$-exponent in $\\{0, 2, 4\\}$, $3$-exponent in $\\{0, 2\\}$, $5$-exponent $0$. That gives $3 \\times 2 \\times 1 = 6$.",
+   "steps": [
+    "Factor: $720 = 2^{4} \\cdot 3^{2} \\cdot 5$.",
+    "Square divisors need even exponents, each at most the exponent in $720$.",
+    "Choices: $3$ for the $2$s, $2$ for the $3$s, $1$ for the $5$.",
+    "$6$ square divisors: $1, 4, 9, 16, 36, 144$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $v_{2}(100!)$ in two ways.",
+   "solution": "Legendre: $50 + 25 + 12 + 6 + 3 + 1 = 97$. Digit sum: $100 = 1100100_{2}$ has digit sum $3$, and $\\frac{100 - 3}{2 - 1} = 97$.",
+   "steps": [
+    "Legendre terms: $\\lfloor 100/2 \\rfloor, \\lfloor 100/4 \\rfloor, \\dots, \\lfloor 100/64 \\rfloor$.",
+    "These are $50, 25, 12, 6, 3, 1$, total $97$.",
+    "In base $2$: $100 = 64 + 32 + 4$, three ones.",
+    "$(100 - 3)/1 = 97$: the two methods agree."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What is the largest $k$ with $6^{k} \\mid 30!$?",
+   "solution": "$v_{2}(30!) = 15 + 7 + 3 + 1 = 26$, $v_{3}(30!) = 10 + 3 + 1 = 14$. Since $6^{k} = 2^{k}3^{k}$ we need $k \\le 26$ and $k \\le 14$, so $k = 14$.",
+   "steps": [
+    "$6^{k} = 2^{k} \\cdot 3^{k}$, so both primes must have enough copies.",
+    "$v_{2}(30!) = 26$.",
+    "$v_{3}(30!) = 14$.",
+    "The scarcer prime decides: $k = 14$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which $n$ does $n!$ end in exactly $6$ zeros? Is there any $n$ for which it ends in exactly $5$?",
+   "solution": "$v_{5}(24!) = 4$ and $v_{5}(25!) = 5 + 1 = 6$, staying $6$ until $29!$; at $30!$ it is $7$. So $n = 25, 26, 27, 28, 29$. The count jumps from $4$ to $6$ at $n = 25$, so no factorial ends in exactly $5$ zeros.",
+   "steps": [
+    "Zeros $= v_{5}(n!)$ increases only at multiples of $5$.",
+    "At $n = 20$: $4$ zeros; it stays $4$ through $24$.",
+    "At $n = 25$: $25$ adds two $5$s, giving $6$.",
+    "So $n \\in \\{25, \\dots, 29\\}$, and the value $5$ is skipped."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $\\sqrt{2}$ is irrational using valuations.",
+   "solution": "If $\\sqrt{2} = \\frac{a}{b}$ then $a^{2} = 2b^{2}$. The left side has even $v_{2}$, namely $2v_{2}(a)$; the right side has odd $v_{2}$, namely $1 + 2v_{2}(b)$. Contradiction.",
+   "steps": [
+    "Assume $\\sqrt{2} = \\frac{a}{b}$, positive integers.",
+    "Square: $a^{2} = 2b^{2}$.",
+    "$v_{2}$ of the left is even.",
+    "$v_{2}$ of the right is odd, a contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that if $a, b$ are coprime positive integers and $ab$ is a perfect square, then $a$ and $b$ are perfect squares. Use it to solve $x(x + 1) = y^{2}$ in positive integers.",
+   "solution": "Each prime appears in only one of $a, b$, so its exponent in that number equals its (even) exponent in $ab$; all exponents of $a$ and $b$ are even. For $x(x + 1) = y^{2}$: $\\gcd(x, x + 1) = 1$, so $x = s^{2}$ and $x + 1 = t^{2}$, two positive squares differing by $1$. But consecutive positive squares differ by $2s + 1 \\ge 3$. So there are no solutions.",
+   "steps": [
+    "Coprime means no prime divides both.",
+    "So $v_{p}(a)$ is $0$ or $v_{p}(ab)$, which is even.",
+    "For $x(x + 1)$: consecutive integers are coprime, so both are squares.",
+    "$t^{2} - s^{2} = 1$ with $s \\ge 1$ is impossible since $(s + 1)^{2} - s^{2} = 2s + 1 \\ge 3$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $v_{2}\\binom{100}{50}$ using Legendre's formula.",
+   "solution": "$v_{2}\\binom{100}{50} = v_{2}(100!) - 2v_{2}(50!) = 97 - 2 \\times 47 = 3$, since $v_{2}(50!) = 25 + 12 + 6 + 3 + 1 = 47$.",
+   "steps": [
+    "$\\binom{100}{50} = \\frac{100!}{50! \\, 50!}$, so valuations subtract.",
+    "$v_{2}(100!) = 97$.",
+    "$v_{2}(50!) = 47$.",
+    "$97 - 94 = 3$, matching the $3$ carries when adding $50 + 50$ in base $2$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Factorise $9{,}999$.",
+   "a": "$9{,}999 = 9 \\times 1{,}111 = 3^{2} \\times 11 \\times 101$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\gcd(2^{5} 3^{2} 7, 2^{3} 3^{4} 5)$ and the lcm.",
+   "a": "Gcd $= 2^{3} 3^{2} = 72$; lcm $= 2^{5} 3^{4} 5 \\cdot 7 = 90{,}720$.",
+   "hint": "Minima for the gcd, maxima for the lcm."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many zeros are at the end of $2{,}026!$?",
+   "a": "$405 + 81 + 16 + 3 = 505$.",
+   "hint": "Divide by $5, 25, 125, 625$ and round down."
+  },
+  {
+   "level": "Core",
+   "q": "Find $v_{3}(50!)$.",
+   "a": "$\\lfloor 50/3 \\rfloor + \\lfloor 50/9 \\rfloor + \\lfloor 50/27 \\rfloor = 16 + 5 + 1 = 22$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the smallest $m$ with $2^{10} 3^{5} 7^{3} m$ a perfect square.",
+   "a": "The exponents of $3$ and $7$ are odd, so $m = 3 \\times 7 = 21$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\operatorname{lcm}(1, 2, \\dots, 10)$.",
+   "a": "Largest prime powers up to $10$: $2^{3}, 3^{2}, 5, 7$. Product $2{,}520$.",
+   "hint": "Take the largest power of each prime that is at most $10$."
+  },
+  {
+   "level": "Core",
+   "q": "If $v_{2}(a) = 3$ and $v_{2}(b) = 3$, can $v_{2}(a + b)$ be bigger than $3$? Give an example.",
+   "a": "Yes: $a = 8$, $b = 24$ gives $a + b = 32$ with $v_{2} = 5$. When the valuations tie, the sum can gain more factors."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $v_{7}(1{,}000!)$.",
+   "a": "$142 + 20 + 2 = 164$.",
+   "hint": "$7^{3} = 343 \\le 1{,}000 < 7^{4}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the smallest $n$ with $3^{20} \\mid n!$?",
+   "a": "$v_{3}(42!) = 14 + 4 + 1 = 19$ and $v_{3}(45!) = 15 + 5 + 1 = 21$; $43!, 44!$ still give $19$. So $n = 45$.",
+   "hint": "$v_{3}(n!)$ only changes at multiples of $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sqrt{12}$ is irrational.",
+   "a": "If $\\sqrt{12} = \\frac{a}{b}$ then $a^{2} = 12b^{2}$. Compare $v_{3}$: left is even, right is $1 + 2v_{3}(b)$, odd. Contradiction.",
+   "hint": "Use the prime $3$, which has odd exponent in $12$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $v_{2}(2^{10}!) = 2^{10} - 1$.",
+   "a": "Legendre: $2^{9} + 2^{8} + \\dots + 1 = 2^{10} - 1 = 1{,}023$ (geometric series). Equivalently, $2^{10}$ has binary digit sum $1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\frac{1}{5} + \\frac{1}{6}$ is not an integer using $v_{2}$.",
+   "a": "The common denominator $60$ has $v_{2} = 2$. The numerators are $60, 30, 20, 15, 12, 10$; only $15$ (from $\\frac{1}{4}$) is odd, so the numerator total $147$ is odd while $60$ is even. The sum $\\frac{147}{60}$ is not an integer.",
+   "hint": "Only the $\\frac{1}{4}$ term has the largest power of $2$."
+  }
+ ]
+}

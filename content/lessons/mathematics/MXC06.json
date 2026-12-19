@@ -1,0 +1,366 @@
+{
+ "unit": "MXC06",
+ "title": "Pigeonhole principle",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Use the basic principle: $n + 1$ objects in $n$ boxes force two into one box",
+  "Use the general form: $n$ objects in $k$ boxes force a box with at least $\\lceil \\frac{n}{k} \\rceil$",
+  "Prove a number is the smallest that works by showing a worst case one smaller",
+  "Design boxes from pairs that add to a constant, from remainders, or from pieces of a shape",
+  "Prove that some block of consecutive terms has a sum divisible by $n$",
+  "Prove the monotone subsequence theorem and the six-people theorem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need very little background: whole-number division, remainders (for example $17$ leaves remainder $2$ when divided by $5$), and the idea of a proof. The unit before this one showed how matching proves two counts are equal. Pigeonhole is a cousin of that idea: it compares two counts and draws a conclusion when one is bigger.\n\nThe principle is almost too simple to state. If $10$ pigeons fly into $9$ holes, some hole holds at least two pigeons. Why? If every hole held at most one, there would be at most $9$ pigeons. That is the whole proof.\n\nSo why does a whole unit exist? Because the art is not in the principle but in choosing the pigeons and the holes. A problem about numbers, points or people rarely mentions boxes. You must invent boxes so that \"two objects in the same box\" gives exactly what you want to prove. With the right boxes, a problem that seems to need a long search becomes a two-line proof.\n\nPigeonhole proves existence: it tells you that two people share a birthday month, but not which two. That is typical of olympiad combinatorics, where many problems say \"prove that there exist\".\n\nThe plan: the basic form and worst cases; the general form; choosing boxes; geometry; prefix sums and remainders; sequences and friendship; and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $47$ is divided by $6$?",
+     "answer": "5",
+     "hint": "$6 \\times 7 = 42$.",
+     "explain": "$47 = 6 \\times 7 + 5$, so the remainder is $5$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The basic principle and the worst case",
+   "body": "Basic pigeonhole principle: if $n + 1$ or more objects are placed in $n$ boxes, at least one box contains at least two objects.\n\nA drawer holds socks in $3$ colours, all mixed up, and the room is dark. How many socks must you take to be sure of a matching pair? Think of the colours as boxes. With $4$ socks in $3$ colour-boxes, two socks share a colour. So $4$ is enough.\n\nBut is $4$ the smallest number that works? To show that, describe the worst case with one sock fewer: with $3$ socks you might get one of each colour, and then there is no pair. So $3$ is not enough, and the answer is exactly $4$.\n\nThis two-part reasoning is the shape of every \"how many to be sure\" question:\n1. Pigeonhole shows that the number works.\n2. A worst case shows that one fewer does not.\n\nWithout the second part you have only proved an upper bound. Contest answers need both.\n\nA second example. In any group of $13$ people, two were born in the same month: $13$ people, $12$ month-boxes. With $12$ people it can fail, since each could have a different month.\n\nHow to remember: imagine an enemy who hands you objects as badly as possible. The enemy fills each box with one object, and only when the boxes are all full does the next object create a pair.\n\nCommon slip: answering with the number of boxes instead of one more. With $3$ colours, $3$ socks may all differ.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A bag holds marbles of $5$ colours. How many marbles must you take, without looking, to be sure of two of the same colour?",
+     "answer": "6",
+     "hint": "Worst case: one of each colour first.",
+     "explain": "With $5$ marbles you could have one of each colour. The sixth must repeat a colour, so $6$ is the answer."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number of people is the smallest that guarantees two with the same birthday (in a year with $366$ possible days)?",
+     "choices": [
+      "$365$",
+      "$366$",
+      "$367$",
+      "$183$"
+     ],
+     "answer": 2,
+     "explain": "With $366$ people each could have a different day; with $367$ people, two must share. So $367$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The general form",
+   "body": "General pigeonhole principle: if $n$ objects are placed in $k$ boxes, some box contains at least\n\n$$\\left\\lceil \\frac{n}{k} \\right\\rceil$$\n\nobjects. Here $\\lceil x \\rceil$ means \"round up\": $\\lceil 4.2 \\rceil = 5$ and $\\lceil 3 \\rceil = 3$.\n\nWhy: if every box had at most $\\lceil \\frac{n}{k} \\rceil - 1$ objects, the total would be less than $k \\times \\frac{n}{k} = n$, which is impossible. Another way to see it: the average box holds $\\frac{n}{k}$ objects, and some box must hold at least the average. Since box counts are whole numbers, \"at least the average\" means at least the average rounded up.\n\nExamples:\n- $50$ students and $12$ months: some month has at least $\\lceil \\frac{50}{12} \\rceil = \\lceil 4.17 \\rceil = 5$ birthdays.\n- $100$ people and $7$ days of the week: at least $\\lceil \\frac{100}{7} \\rceil = 15$ were born on the same weekday.\n\nThe worst-case version. With socks in $4$ colours, how many to be sure of $3$ of the same colour? The enemy gives you $2$ of each colour, $8$ socks, with no three alike. The ninth sock makes three. So the answer is $2 \\times 4 + 1 = 9$. In general, to force $r$ objects in one of $k$ boxes you need $(r - 1)k + 1$ objects.\n\nThe averaging idea is useful beyond boxes: if ten numbers add to $100$, at least one of them is at least $10$, and at least one is at most $10$.\n\nCommon slip: rounding down instead of up. $\\frac{50}{12}$ is more than $4$, so some month has more than $4$ birthdays, that is at least $5$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$40$ letters are sorted into $9$ pigeonholes. At least how many letters must some pigeonhole contain?",
+     "answer": "5",
+     "hint": "Compute $\\lceil \\frac{40}{9} \\rceil$.",
+     "explain": "$\\frac{40}{9} \\approx 4.44$, rounded up is $5$. Indeed $9 \\times 4 = 36 < 40$, so not every hole can have $4$ or fewer."
+    }
+   ]
+  },
+  {
+   "heading": "4. Choosing the boxes",
+   "body": "The real skill is inventing boxes. Three common kinds:\n\nPairs that add to a constant. Choose numbers from $\\{1, 2, \\dots, 12\\}$. How many must you choose to be sure two of them add to $13$? Make the boxes $\\{1, 12\\}, \\{2, 11\\}, \\{3, 10\\}, \\{4, 9\\}, \\{5, 8\\}, \\{6, 7\\}$: six boxes, each a pair adding to $13$. With $7$ numbers, two land in the same box, and those two add to $13$. With $6$ numbers, such as $1, 2, 3, 4, 5, 6$, no two add to $13$. So the answer is $7$.\n\nRemainders. Among any $5$ integers, two have a difference divisible by $4$. The boxes are the remainders $0, 1, 2, 3$ on division by $4$. Five integers, four remainders: two share a remainder, and then their difference is a multiple of $4$. The same idea shows that among any $n + 1$ integers, two differ by a multiple of $n$.\n\nConsecutive pairs. From $\\{1, 2, \\dots, 2n\\}$ choose $n + 1$ numbers. Use the boxes $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{2n - 1, 2n\\}$. Two chosen numbers share a box, so they are consecutive, and consecutive numbers have no common factor bigger than $1$. So two of the chosen numbers are coprime.\n\nHow to design boxes: start from the conclusion. If you want \"two that add to $13$\", make boxes in which any two members add to $13$. If you want \"two whose difference is a multiple of $4$\", make boxes in which any two members have that property. Then count the boxes and add one.\n\nCommon slip: making boxes that overlap or that miss some numbers. Every possible object must lie in exactly one box.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Two numbers that add to 21",
+     "prompt": "How many numbers must be chosen from $\\{1, 2, \\dots, 20\\}$ to be sure that two of them add to $21$?",
+     "steps": [
+      "Make boxes of pairs that add to $21$: $\\{1, 20\\}, \\{2, 19\\}, \\dots, \\{10, 11\\}$.",
+      "That is $10$ boxes, and every number from $1$ to $20$ is in exactly one.",
+      "With $11$ numbers, two share a box and so add to $21$.",
+      "With $10$ numbers, such as $1, \\dots, 10$, no two add to $21$. So the answer is $11$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "What is the smallest $k$ such that among any $k$ integers, two have a difference divisible by $7$?",
+     "choices": [
+      "$7$",
+      "$8$",
+      "$14$",
+      "$6$"
+     ],
+     "answer": 1,
+     "explain": "There are $7$ remainders on division by $7$. With $8$ integers two share a remainder. The integers $0, 1, \\dots, 6$ show that $7$ is not enough."
+    }
+   ]
+  },
+  {
+   "heading": "5. Pigeonhole in geometry",
+   "body": "For points in a shape, the boxes are pieces of the shape.\n\nFive points in a square. Five points are placed in a square of side $1$. Prove that two of them are at most $\\frac{\\sqrt{2}}{2}$ apart. Cut the square into four small squares of side $\\frac{1}{2}$ by joining the midpoints of opposite sides. Five points, four small squares: two points lie in the same small square (a point on a cutting line can be put in either square). The farthest apart two points in a small square can be is its diagonal:\n\n$$\\sqrt{\\left(\\tfrac{1}{2}\\right)^{2} + \\left(\\tfrac{1}{2}\\right)^{2}} = \\frac{\\sqrt{2}}{2} \\approx 0.71.$$\n\nMany points, many pieces. If $51$ points lie in a unit square, cut it into $25$ squares of side $\\frac{1}{5}$. Some small square holds at least $\\lceil \\frac{51}{25} \\rceil = 3$ points.\n\nTriangles. If $10$ points lie in an equilateral triangle of side $3$, cut it into $9$ equilateral triangles of side $1$ (draw lines parallel to the sides through the points that divide each side into thirds). Two points share a small triangle, and in a triangle of side $1$ no two points are more than $1$ apart. So two of the points are at most $1$ apart.\n\nWhy it works: the size of the pieces controls the distance. Choose the number of pieces to be one less than the number of points, and choose their shape so that the largest distance inside a piece is the bound you want.\n\nCommon slip: cutting into pieces whose largest distance is bigger than the bound, for example using strips instead of squares. Always compute the diameter of a piece.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Ten points lie inside an equilateral triangle of side $3$. Into how many small triangles of side $1$ do we cut it, to show two points are at most $1$ apart?",
+     "answer": "9",
+     "hint": "The number of small triangles is the square of the scale factor.",
+     "explain": "Dividing each side into $3$ parts gives $3^{2} = 9$ small triangles. Ten points in $9$ pieces put two in one piece."
+    }
+   ]
+  },
+  {
+   "heading": "6. Prefix sums and remainders",
+   "body": "A deeper pattern: the objects are not the given numbers but sums built from them.\n\nBlocks with sum divisible by $n$. Given any $n$ integers $a_{1}, a_{2}, \\dots, a_{n}$, prove that some block of consecutive ones has a sum divisible by $n$. Look at the prefix sums\n\n$$S_{1} = a_{1},\\quad S_{2} = a_{1} + a_{2},\\quad \\dots,\\quad S_{n} = a_{1} + \\dots + a_{n}.$$\n\nIf some $S_{j}$ is divisible by $n$, we are done: the block is $a_{1}, \\dots, a_{j}$. If not, the $n$ prefix sums have remainders in $\\{1, 2, \\dots, n - 1\\}$, only $n - 1$ boxes. So two of them, say $S_{i}$ and $S_{j}$ with $i < j$, have the same remainder. Then $S_{j} - S_{i} = a_{i+1} + \\dots + a_{j}$ is divisible by $n$.\n\nTry it with $3, 8, 4, 7, 9$ and $n = 5$. The prefix sums are $3, 11, 15, 22, 31$. Already $15$ is divisible by $5$, giving the block $3 + 8 + 4$. Also $11$ and $31$ share remainder $1$, giving the block $4 + 7 + 9 = 20$.\n\nPowers with a given ending. Some power of $3$ ends in the digits $001$. Look at $3^{1}, 3^{2}, \\dots, 3^{1001}$ modulo $1{,}000$: there are only $1{,}000$ remainders, so two powers $3^{i}$ and $3^{j}$ with $i < j$ share one. Then $1{,}000$ divides $3^{i}(3^{j-i} - 1)$. Since $3^{i}$ has no factor $2$ or $5$, $1{,}000$ divides $3^{j-i} - 1$, so $3^{j-i}$ ends in $001$. (The smallest such exponent is $100$.)\n\nCommon slip: forgetting the case where a single prefix sum is already divisible by $n$, or using $n$ boxes for $n$ objects, which proves nothing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A block divisible by 6",
+     "prompt": "Show that the list $5, 2, 7, 3, 1, 4$ has a block of consecutive terms whose sum is divisible by $6$, by using prefix sums.",
+     "steps": [
+      "Prefix sums: $5, 7, 14, 17, 18, 22$.",
+      "Their remainders mod $6$: $5, 1, 2, 5, 0, 4$.",
+      "The sum $18$ is already divisible by $6$: block $5 + 2 + 7 + 3 + 1$.",
+      "Also $5$ and $17$ share remainder $5$, giving the block $2 + 7 + 3 = 12$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Sequences and friendships",
+   "body": "Two famous results show pigeonhole at olympiad strength.\n\nMonotone subsequences (Erdős and Szekeres). Any list of $10$ different numbers contains an increasing subsequence of length $4$ or a decreasing one of length $4$. A subsequence keeps the order of the list but may skip terms. Proof: to each term $x$, attach the pair $(i_{x}, d_{x})$, where $i_{x}$ is the length of the longest increasing subsequence ending at $x$ and $d_{x}$ the longest decreasing one ending at $x$. If no monotone subsequence has length $4$, each of $i_{x}, d_{x}$ is in $\\{1, 2, 3\\}$, so there are only $9$ possible pairs. With $10$ terms, two terms $x$ (earlier) and $y$ (later) get the same pair. But if $x < y$, then $y$ extends the longest increasing subsequence ending at $x$, so $i_{y} > i_{x}$; and if $x > y$, then $d_{y} > d_{x}$. Either way the pairs differ: a contradiction. The list $7, 8, 9, 4, 5, 6, 1, 2, 3$ shows that $9$ terms are not enough.\n\nSix people. Among any $6$ people, some $3$ all know each other or some $3$ are all strangers. Pick one person, $P$. The other $5$ fall into two boxes, \"knows $P$\" and \"does not know $P$\", so one box has at least $\\lceil \\frac{5}{2} \\rceil = 3$ people. Say $A, B, C$ all know $P$. If any two of $A, B, C$ know each other, they and $P$ are three friends. If none do, $A, B, C$ are three strangers. The other box works the same way. Five people are not enough: seat them round a table where each knows only the two neighbours.\n\nSame number of friends. In any group of $n \\ge 2$ people, two have the same number of friends inside the group. The counts lie in $\\{0, \\dots, n - 1\\}$, but $0$ and $n - 1$ cannot both occur (someone who knows everybody would know the person who knows nobody). So only $n - 1$ values are possible for $n$ people.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest length of a list of different numbers that is sure to contain an increasing or a decreasing subsequence of length $4$?",
+     "answer": "10",
+     "hint": "The pairs $(i, d)$ have $3 \\times 3$ possible values when both are at most $3$.",
+     "explain": "There are $9$ possible pairs, so $10$ terms force a repeat and hence a contradiction; the list $7, 8, 9, 4, 5, 6, 1, 2, 3$ shows $9$ terms are not enough."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Pigeonhole appears at every level. In AMC 8 and AMC 10 it is usually a \"how many to be sure\" question: find the boxes, add one, and check the worst case. In AIME it often hides inside a remainder argument. In olympiads (national rounds, the Balkan and the IMO) it is a tool inside a longer proof, frequently with prefix sums, remainders or a geometric cutting.\n\nA checklist when a problem says \"prove that there exist two ...\" or \"show that some ...\":\n1. What are the objects? Sometimes the given items, sometimes sums, pairs or differences built from them.\n2. What property should two objects in one box share? Design the boxes from that.\n3. Count: do you have more objects than boxes? If not, refine the boxes or change the objects.\n4. If the question asks for a smallest number, build the worst case to show one fewer fails.\n\nA harder example of box design: among any $7$ different integers, two have a sum or a difference divisible by $10$. Use the boxes $\\{0\\}, \\{5\\}, \\{1, 9\\}, \\{2, 8\\}, \\{3, 7\\}, \\{4, 6\\}$ for the remainders mod $10$: six boxes. Two of the seven integers fall in one box. If their remainders are equal, their difference is divisible by $10$; if they are a pair like $3$ and $7$, their sum is. The integers $0, 1, 2, 3, 4, 5$ show that $6$ are not enough.\n\nFamous competition problems that use pigeonhole include the classic result that among $n + 1$ numbers from $\\{1, \\dots, 2n\\}$ one divides another (box each number by its largest odd factor). Difficulty guide: the basic form is early AMC; remainder and geometric boxes are mid AMC and AIME; sequence and graph arguments are olympiad.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "One divides another",
+     "prompt": "From $\\{1, 2, \\dots, 100\\}$, $51$ numbers are chosen. Prove that one of them divides another.",
+     "steps": [
+      "Write each number as $2^{a} \\times m$ with $m$ odd. The odd part $m$ is one of $1, 3, 5, \\dots, 99$: $50$ boxes.",
+      "With $51$ numbers, two have the same odd part $m$, say $2^{a}m$ and $2^{b}m$ with $a < b$.",
+      "Then $2^{a}m$ divides $2^{b}m$, since the quotient is $2^{b-a}$.",
+      "The $50$ numbers $51, 52, \\dots, 100$ show that $50$ are not enough: no one of them divides another."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Answering with the number of boxes instead of one more than it.",
+  "Proving that a number works without giving a worst case to show that one fewer fails.",
+  "Rounding $\\frac{n}{k}$ down instead of up in the general form.",
+  "Using boxes that overlap or leave some possible objects out.",
+  "Cutting a shape into pieces whose largest inside distance is bigger than the bound you need.",
+  "In prefix-sum arguments, forgetting that one prefix sum may already be divisible."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Socks in $3$ colours are mixed in a drawer. How many must you take in the dark to be sure of a matching pair?",
+   "solution": "Four socks in three colour-boxes force a pair; three socks could all differ. Answer $4$.",
+   "steps": [
+    "Boxes are the $3$ colours.",
+    "$4$ socks in $3$ boxes: two share a colour.",
+    "Worst case with $3$: one of each colour.",
+    "So exactly $4$ are needed."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "There are $50$ students in a year group. Show that at least $5$ share a birth month.",
+   "solution": "Some month has at least $\\lceil \\frac{50}{12} \\rceil = 5$ birthdays, since $12 \\times 4 = 48 < 50$.",
+   "steps": [
+    "Boxes: $12$ months; objects: $50$ students.",
+    "If every month had at most $4$, there would be at most $48$ students.",
+    "$48 < 50$, a contradiction.",
+    "So some month has at least $5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many numbers must be chosen from $\\{1, \\dots, 12\\}$ to be sure two of them add to $13$?",
+   "solution": "Six pair-boxes $\\{1,12\\}, \\dots, \\{6,7\\}$: $7$ numbers force a pair adding to $13$, while $1, \\dots, 6$ show $6$ fail. Answer $7$.",
+   "steps": [
+    "Pair numbers that add to $13$: six boxes.",
+    "Seven numbers put two in one box.",
+    "Two numbers in a box add to $13$.",
+    "$1, 2, 3, 4, 5, 6$ is a worst case of size $6$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that among any $5$ integers, two have a difference divisible by $4$.",
+   "solution": "There are $4$ remainders mod $4$, so two of the $5$ integers share a remainder, and their difference is a multiple of $4$.",
+   "steps": [
+    "Boxes: remainders $0, 1, 2, 3$ on division by $4$.",
+    "Five integers, four boxes.",
+    "Two integers $a, b$ have the same remainder $r$.",
+    "Then $a - b = 4q + r - (4p + r) = 4(q - p)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Five points lie in a square of side $1$. Prove that two are at most $\\frac{\\sqrt{2}}{2}$ apart.",
+   "solution": "Cut into four squares of side $\\frac{1}{2}$; two points share one, and its diagonal is $\\frac{\\sqrt{2}}{2}$.",
+   "steps": [
+    "Join midpoints of opposite sides: four small squares.",
+    "Five points, four squares: two in one.",
+    "The largest distance in a small square is its diagonal.",
+    "Diagonal $= \\sqrt{\\frac{1}{4} + \\frac{1}{4}} = \\frac{\\sqrt{2}}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that any $n$ integers contain a block of consecutive terms whose sum is divisible by $n$.",
+   "solution": "If a prefix sum is divisible by $n$, done. Otherwise the $n$ prefix sums take at most $n - 1$ non-zero remainders, two share one, and the block between them has sum divisible by $n$.",
+   "steps": [
+    "Form prefix sums $S_{1}, \\dots, S_{n}$.",
+    "Case 1: some $S_{j} \\equiv 0 \\pmod{n}$; take $a_{1}, \\dots, a_{j}$.",
+    "Case 2: all remainders lie in $\\{1, \\dots, n - 1\\}$.",
+    "Two prefix sums $S_{i}, S_{j}$ ($i < j$) share a remainder.",
+    "Then $n$ divides $S_{j} - S_{i} = a_{i+1} + \\dots + a_{j}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that some power of $3$ ends in the digits $001$.",
+   "solution": "Among $3^{1}, \\dots, 3^{1001}$ two share a remainder mod $1{,}000$; cancelling the power of $3$ (coprime to $1{,}000$) shows $3^{j-i} \\equiv 1 \\pmod{1000}$.",
+   "steps": [
+    "There are $1{,}000$ possible remainders mod $1{,}000$.",
+    "Among $1{,}001$ powers, $3^{i} \\equiv 3^{j}$ for some $i < j$.",
+    "So $1{,}000 \\mid 3^{i}(3^{j-i} - 1)$.",
+    "$\\gcd(3^{i}, 1000) = 1$, so $1{,}000 \\mid 3^{j-i} - 1$.",
+    "Hence $3^{j-i}$ ends in $001$ (in fact $3^{100}$ is the first)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "From $\\{1, \\dots, 100\\}$, $51$ numbers are chosen. Prove two of them are consecutive.",
+   "solution": "Use the $50$ boxes $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{99, 100\\}$; two chosen numbers share a box and so are consecutive.",
+   "steps": [
+    "Make $50$ boxes of consecutive pairs.",
+    "Every number from $1$ to $100$ is in exactly one box.",
+    "$51$ numbers put two in one box.",
+    "The odd numbers $1, 3, \\dots, 99$ show $50$ are not enough."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that any list of $10$ different numbers has an increasing or a decreasing subsequence of length $4$.",
+   "solution": "Label each term with $(i, d)$, the longest increasing and decreasing subsequences ending there. If both were at most $3$, two of the $10$ terms would share a label, but for an earlier $x$ and later $y$, $x < y$ forces $i_{y} > i_{x}$ and $x > y$ forces $d_{y} > d_{x}$. Contradiction.",
+   "steps": [
+    "Attach $(i_{x}, d_{x})$ to each term $x$.",
+    "If no monotone subsequence of length $4$ exists, labels lie in $\\{1,2,3\\}^{2}$: $9$ values.",
+    "Ten terms: two share a label, $x$ before $y$.",
+    "$x < y$ gives $i_{y} \\ge i_{x} + 1$; $x > y$ gives $d_{y} \\ge d_{x} + 1$.",
+    "Contradiction, so a subsequence of length $4$ exists."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that among any $6$ people there are $3$ mutual friends or $3$ mutual strangers.",
+   "solution": "Fix $P$; of the other $5$, at least $3$ are on the same side (friends or strangers of $P$). Among those $3$, one pair on that side forms a triangle with $P$; otherwise they form a triangle of the opposite kind.",
+   "steps": [
+    "Fix one person $P$; split the other $5$ into friends and strangers of $P$.",
+    "One group has at least $\\lceil \\frac{5}{2} \\rceil = 3$ people, say friends $A, B, C$.",
+    "If two of $A, B, C$ are friends, with $P$ they make $3$ mutual friends.",
+    "If not, $A, B, C$ are $3$ mutual strangers.",
+    "Five people in a ring, each knowing only neighbours, show $6$ is needed."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that among any $7$ different integers, two have a sum or a difference divisible by $10$.",
+   "solution": "Group remainders mod $10$ as $\\{0\\}, \\{5\\}, \\{1,9\\}, \\{2,8\\}, \\{3,7\\}, \\{4,6\\}$. Two integers share a group: equal remainders give a difference divisible by $10$, paired remainders give a sum divisible by $10$.",
+   "steps": [
+    "Six boxes made of remainders that are equal or add to $10$.",
+    "Seven integers: two in one box.",
+    "Same remainder: $10$ divides the difference.",
+    "Remainders $r$ and $10 - r$: $10$ divides the sum.",
+    "The integers $0, 1, 2, 3, 4, 5$ show $6$ are not enough."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Socks come in $4$ colours. How many must you take to be sure of a pair?",
+   "a": "Worst case: one of each colour ($4$ socks). The fifth makes a pair, so $5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Socks come in $4$ colours. How many must you take to be sure of $3$ of the same colour?",
+   "a": "Worst case: $2$ of each colour, $8$ socks. The ninth gives three alike: $9$.",
+   "hint": "Give the enemy $2$ per colour."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that among $100$ people at least $15$ were born on the same day of the week.",
+   "a": "$\\lceil \\frac{100}{7} \\rceil = 15$, because $7 \\times 14 = 98 < 100$."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers must be chosen from $\\{1, \\dots, 20\\}$ to be sure that two add to $21$?",
+   "a": "Ten boxes $\\{1, 20\\}, \\dots, \\{10, 11\\}$: $11$ numbers are needed, and $1, \\dots, 10$ show $10$ fail."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that among any $6$ integers, two have a difference divisible by $5$.",
+   "a": "There are $5$ remainders mod $5$; six integers put two in the same remainder class, and their difference is a multiple of $5$.",
+   "hint": "Use remainders as boxes."
+  },
+  {
+   "level": "Core",
+   "q": "Ten points lie in an equilateral triangle of side $3$. Prove that two are at most $1$ apart.",
+   "a": "Cut it into $9$ equilateral triangles of side $1$. Two points share one, and no two points of a side-$1$ triangle are more than $1$ apart.",
+   "hint": "Divide each side into thirds."
+  },
+  {
+   "level": "Advanced",
+   "q": "Check that $7, 8, 9, 4, 5, 6, 1, 2, 3$ has no increasing or decreasing subsequence of length $4$.",
+   "a": "An increasing subsequence stays inside one block of three ($7,8,9$ or $4,5,6$ or $1,2,3$), since every later block is smaller: length at most $3$. A decreasing one takes at most one term from each block: length at most $3$.",
+   "hint": "Think in blocks of three."
+  },
+  {
+   "level": "Advanced",
+   "q": "From $\\{1, \\dots, 2n\\}$, $n + 1$ numbers are chosen. Prove that two of them are coprime.",
+   "a": "Use the $n$ boxes $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{2n - 1, 2n\\}$. Two chosen numbers are consecutive, and consecutive integers have greatest common divisor $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Fifty-one points lie in a unit square. Prove that some $3$ of them lie in a square of side $\\frac{1}{5}$.",
+   "a": "Cut the square into $25$ squares of side $\\frac{1}{5}$; some piece holds at least $\\lceil \\frac{51}{25} \\rceil = 3$ points.",
+   "hint": "Use the general form."
+  },
+  {
+   "level": "Advanced",
+   "q": "Using prefix sums, find a block of consecutive terms of $5, 2, 7, 3, 1, 4$ whose sum is divisible by $6$.",
+   "a": "Prefix sums $5, 7, 14, 17, 18, 22$. Since $18$ is divisible by $6$, the block $5 + 2 + 7 + 3 + 1$ works; also $5$ and $17$ have equal remainders, giving $2 + 7 + 3 = 12$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that in any group of $n \\ge 2$ people, two have the same number of friends within the group.",
+   "a": "Friend counts lie in $\\{0, \\dots, n - 1\\}$. If someone has $n - 1$ friends, nobody has $0$, and vice versa, so at most $n - 1$ values occur among $n$ people. Two share a value.",
+   "hint": "Can $0$ and $n - 1$ both occur?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "What is the least $k$ such that any $k$ numbers from $\\{1, \\dots, 2n\\}$ include one that divides another?",
+   "a": "$k = n + 1$. Boxes by odd part ($n$ odd numbers up to $2n$) show $n + 1$ suffice: two numbers with the same odd part, the smaller divides the larger. The set $\\{n + 1, \\dots, 2n\\}$ has $n$ numbers and no divisibility, since twice the smallest exceeds $2n$.",
+   "hint": "Box each number by its largest odd factor."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that some power of $7$ ends in the digits $01$.",
+   "a": "Among $7^{1}, \\dots, 7^{101}$, two share a remainder mod $100$, say $7^{i} \\equiv 7^{j}$ with $i < j$. As $\\gcd(7, 100) = 1$, we get $100 \\mid 7^{j-i} - 1$. (Indeed $7^{4} = 2401$.)",
+   "hint": "Copy the argument for $3$ and $001$."
+  }
+ ]
+}

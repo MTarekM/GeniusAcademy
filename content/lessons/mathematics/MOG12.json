@@ -1,0 +1,360 @@
+{
+ "unit": "MOG12",
+ "title": "Inversion",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Find the image $P'$ of a point $P$ from $OP \\cdot OP' = r^{2}$, by lengths and by coordinates",
+  "Use $P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ}$ to compute and to prove inequalities such as Ptolemy's",
+  "Say at once what a line or circle becomes, depending on whether it passes through the centre $O$",
+  "Use preserved angles and tangency: circles tangent at $O$ become parallel lines",
+  "Solve chain-of-tangent-circles problems by inverting them into stacks of equal circles"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need power of a point from the previous unit: for a point $O$ and a circle with centre $C$ and radius $\\rho$, the power is $OC^{2} - \\rho^{2}$, and every line through $O$ meeting the circle at $X$ and $Y$ gives $OX \\cdot OY$ equal to the size of that power. You also need similar triangles (SAS similarity) and the equation of a circle in coordinates, $(x - a)^{2} + (y - b)^{2} = \\rho^{2}$.\n\nInversion is a transformation of the plane, like a reflection or a rotation, but it is not rigid: it bends lines into circles and circles into lines. That sounds like it makes pictures worse. The trick is the opposite: a figure full of circles that all pass through one point becomes a figure of straight lines, and straight lines are easy.\n\nMany olympiad problems have three or four circles touching one another at awkward places. Ordinary angle chasing gets lost. With inversion we pick one special point (usually where many circles meet or touch), invert about it, and the problem turns into one about parallel lines, or equal circles in a strip, or a triangle inequality.\n\nThe plan: the definition and coordinates, the distance formula, what happens to lines and circles, angles and tangency, how to choose the centre, and the contest corner. Keep a calculator or Python nearby; every number in this lesson can be checked by hand.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A point $O$ lies at distance $5$ from the centre of a circle of radius $3$. What is the power of $O$ with respect to the circle?",
+     "choices": [
+      "$2$",
+      "$8$",
+      "$16$",
+      "$34$"
+     ],
+     "answer": 2,
+     "explain": "Power $= 5^{2} - 3^{2} = 25 - 9 = 16$. So any line through $O$ meeting the circle at $X, Y$ has $OX \\cdot OY = 16$; this number will matter a lot below."
+    }
+   ]
+  },
+  {
+   "heading": "2. The definition and first images",
+   "body": "Fix a centre $O$ and a radius $r > 0$. The inversion in the circle $\\omega$ with centre $O$ and radius $r$ sends each point $P \\ne O$ to the point $P'$ on the ray $OP$ such that\n\n$$OP \\cdot OP' = r^{2}.$$\n\nSo $P'$ is on the same side of $O$ as $P$, and its distance is $OP' = \\frac{r^{2}}{OP}$.\n\nA small illustration with $r = 6$: if $OP = 4$ then $OP' = \\frac{36}{4} = 9$; if $OP = 9$ then $OP' = 4$. Doing it twice brings you back, so inversion is its own inverse. Points inside $\\omega$ go outside, points outside come inside, and points on $\\omega$ stay where they are ($OP = 6$ gives $OP' = 6$).\n\nWhat about $O$ itself? Points very close to $O$ are sent very far away. We add one extra point, the point at infinity, and say that $O$ and infinity swap. You will see why this is natural: lines are circles that pass through infinity.\n\nCoordinates. Put $O$ at the origin. The point $P = (x, y)$ has distance $\\sqrt{x^{2} + y^{2}}$, and $P'$ is a positive multiple of the same vector, so\n\n$$P' = \\frac{r^{2}}{x^{2} + y^{2}} (x, y).$$\n\nExample: $r = 2$, $P = (1, 1)$. Then $x^{2} + y^{2} = 2$ and $P' = \\frac{4}{2}(1, 1) = (2, 2)$. Check: $OP \\cdot OP' = \\sqrt{2} \\cdot 2\\sqrt{2} = 4 = r^{2}$.\n\nHow to remember it: inversion keeps the direction from $O$ and flips the distance, small to large and large to small, with $r$ as the mirror distance. Common slip: putting $P'$ on the opposite side of $O$. That is a different map (inversion followed by a half turn), sometimes used on purpose, but not the basic one.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $O$ at the origin and $r = 3$, find the $y$-coordinate of the image of $P = (0, 1)$.",
+     "answer": "9",
+     "hint": "$OP' = \\frac{r^{2}}{OP}$ and $P'$ is on the positive $y$-axis.",
+     "explain": "$OP = 1$, so $OP' = \\frac{9}{1} = 9$ and $P' = (0, 9)$.",
+     "accept": [
+      "(0,9)",
+      "y=9"
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With $r = 5$, a point has $OP = 2$. Find $OP'$.",
+     "answer": "12.5",
+     "hint": "Divide $r^{2}$ by $OP$.",
+     "explain": "$OP' = \\frac{25}{2} = 12.5$.",
+     "accept": [
+      "25/2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The distance formula",
+   "body": "Inversion does not keep distances, but it changes them in a fully predictable way. Take two points $P$ and $Q$ and their images $P'$ and $Q'$. From $OP \\cdot OP' = r^{2} = OQ \\cdot OQ'$ we get\n\n$$\\frac{OP}{OQ} = \\frac{OQ'}{OP'}.$$\n\nThe triangles $OPQ$ and $OQ'P'$ share the angle at $O$, and the sides around that angle are in the same ratio. By SAS similarity, $\\triangle OPQ \\sim \\triangle OQ'P'$ (notice the order: $P$ matches $Q'$ and $Q$ matches $P'$). The ratio of similarity is $\\frac{OQ'}{OP} = \\frac{r^{2}}{OP \\cdot OQ}$, so\n\n$$P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ}.$$\n\nIllustration: $r = 6$, $OP = 3$, $OQ = 4$, $PQ = 5$ (so the angle at $O$ is a right angle). Then $P'Q' = \\frac{36 \\cdot 5}{12} = 15$. Check directly: $OP' = 12$, $OQ' = 9$, still at a right angle, so $P'Q' = \\sqrt{144 + 81} = 15$. It works.\n\nThe similarity also gives angles: $\\angle OPQ = \\angle OQ'P'$ and $\\angle OQP = \\angle OP'Q'$. These angle swaps are the engine behind many inversion proofs.\n\nWhy the formula is useful: it changes a statement about $PQ$, $QR$, $PR$ into one about $P'Q'$, $Q'R'$, $P'R'$ with extra factors. A triangle inequality for the images becomes a much less obvious inequality for the original points. That is exactly how Ptolemy's inequality is proved in the examples.\n\nCommon slip: writing $\\frac{r^{2}}{PQ}$ for $P'Q'$. Only distances from $O$ simply flip; every other distance needs the full formula.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Check the formula on a $60^\\circ$ angle",
+     "prompt": "Let $OA = 2$, $OB = 3$, $\\angle AOB = 60^\\circ$ and $r = 6$. Find $A'B'$ two ways.",
+     "steps": [
+      "Law of cosines: $AB^{2} = 4 + 9 - 2 \\cdot 2 \\cdot 3 \\cdot \\frac{1}{2} = 7$, so $AB = \\sqrt{7}$.",
+      "Formula: $A'B' = \\frac{36 \\sqrt{7}}{2 \\cdot 3} = 6\\sqrt{7}$.",
+      "Directly: $OA' = 18$, $OB' = 12$, same $60^\\circ$ angle, so $A'B'^{2} = 324 + 144 - 216 = 252 = 36 \\cdot 7$.",
+      "Both ways give $A'B' = 6\\sqrt{7}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "With $r = 4$: $OP = 2$, $OQ = 8$ and $PQ = 7$. Find $P'Q'$.",
+     "answer": "7",
+     "hint": "Use $P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ}$.",
+     "explain": "$P'Q' = \\frac{16 \\cdot 7}{16} = 7$. (Here $OP \\cdot OQ = r^{2}$, so this one distance happens to be kept.)"
+    }
+   ]
+  },
+  {
+   "heading": "4. Images of lines and circles",
+   "body": "There are four cases, and you should know them by heart.\n\n(a) A line through $O$ goes to itself (each point slides along the line, though only the points at distance $r$ stay put).\n\n(b) A line not through $O$ goes to a circle through $O$. Let $A$ be the foot of the perpendicular from $O$ to the line, with $OA = d$. Its image $A'$ has $OA' = \\frac{r^{2}}{d}$. For any other point $P$ on the line, the similarity $\\triangle OAP \\sim \\triangle OP'A'$ gives $\\angle OP'A' = \\angle OAP = 90^\\circ$. So $P'$ sees $OA'$ at a right angle: it lies on the circle with diameter $OA'$. That circle passes through $O$ and has diameter $\\frac{r^{2}}{d}$.\n\n(c) A circle through $O$ goes to a line not through $O$, by reading (b) backwards. The line is perpendicular to the diameter through $O$.\n\n(d) A circle not through $O$ goes to a circle not through $O$. If the circle has centre $C$ and radius $\\rho$, with $OC = d$, the image circle has radius\n\n$$\\rho' = \\frac{r^{2} \\rho}{\\left| d^{2} - \\rho^{2} \\right|}.$$\n\nTo see it, put $O$ at the origin and $C$ on the positive $x$-axis. The circle meets the axis at distances $d - \\rho$ and $d + \\rho$; these go to $\\frac{r^{2}}{d - \\rho}$ and $\\frac{r^{2}}{d + \\rho}$, and by symmetry they are the ends of a diameter of the image. Half their difference is the formula above.\n\nA warning that catches everyone: the centre of a circle does not go to the centre of the image circle. Example: $r = 2$, circle with centre $(4, 0)$ and radius $2$. Its axis points $(2, 0)$ and $(6, 0)$ go to $(2, 0)$ and $(\\frac{2}{3}, 0)$, so the image has centre $(\\frac{4}{3}, 0)$ and radius $\\frac{2}{3}$. But the old centre $(4, 0)$ goes to $(1, 0)$, not $(\\frac{4}{3}, 0)$.\n\nFixed circles. When $d^{2} - \\rho^{2} = r^{2}$, the formula gives $\\rho' = \\rho$, and the circle goes to itself. This happens exactly when the circle is orthogonal to $\\omega$ (they cross at right angles), because then the tangent from $O$ has length $r$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Under inversion about $O$, what does a circle passing through $O$ become?",
+     "choices": [
+      "A circle through $O$",
+      "A line through $O$",
+      "A line not through $O$",
+      "A circle not through $O$"
+     ],
+     "answer": 2,
+     "explain": "Case (c): the point $O$ on the circle goes to infinity, so the image is a line, and it cannot pass through $O$ (only infinity goes to $O$)."
+    },
+    {
+     "type": "check",
+     "q": "Inversion with centre the origin and $r = 4$. The circle with centre $(6, 0)$ and radius $2$ goes to a circle. Find its radius.",
+     "answer": "1",
+     "hint": "Use $\\rho' = \\frac{r^{2}\\rho}{|d^{2} - \\rho^{2}|}$ with $d = 6$, $\\rho = 2$.",
+     "explain": "$\\rho' = \\frac{16 \\cdot 2}{36 - 4} = 1$. Check: the axis points $(4, 0)$ and $(8, 0)$ go to $(4, 0)$ and $(2, 0)$, a diameter of length $2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Angles and tangency are preserved",
+   "body": "Inversion keeps the size of the angle at which two curves cross. For two lines this follows from the angle swaps in the similarity of section 3; for curves, look at their tangent lines at the crossing point. We use this without proof in contests: it is a standard fact.\n\nTwo consequences do most of the work.\n\nTangency is kept. Two circles that touch at a point $T \\ne O$ meet at one point and cross at angle $0$; their images also meet at one point, $T'$, so they touch at $T'$. A circle tangent to a line becomes a circle (or line) tangent to the image.\n\nTangency at $O$ becomes parallel. If two circles touch each other at $O$ itself, both images are lines, and they share no finite point (their only common point was $O$, which went to infinity). So the images are parallel lines. Both are also parallel to the common tangent line at $O$, which is a line through $O$ and so maps to itself.\n\nIllustration: two circles touch internally at $O$, with centres $(1, 0)$ and $(2, 0)$ and radii $1$ and $2$. Invert with $r = 2$. The far points $(2, 0)$ and $(4, 0)$ go to $(2, 0)$ and $(1, 0)$. So the images are the vertical lines $x = 2$ and $x = 1$, distance $1$ apart, and both parallel to the $y$-axis, which is the common tangent at $O$.\n\nOrthogonality is kept as well: two circles crossing at right angles have images crossing at right angles. That is another way to see why a circle orthogonal to $\\omega$ is fixed: it is orthogonal to $\\omega$ before and after, it meets $\\omega$ at the same two points, and it is symmetric under the swap of inside and outside.\n\nCommon slip: thinking that a circle tangent to $\\omega$ stays the same. It keeps its point of contact with $\\omega$, but its size changes unless it is orthogonal to $\\omega$, which a tangent circle never is.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Two circles $\\alpha$ and $\\beta$ touch each other at the point $O$. After inversion centred at $O$ they become:",
+     "choices": [
+      "two circles touching at a new point",
+      "two parallel lines",
+      "two perpendicular lines",
+      "a line and a circle"
+     ],
+     "answer": 1,
+     "explain": "Both pass through $O$, so both become lines. Their only common point was $O$, which goes to infinity, so the lines never meet: they are parallel."
+    },
+    {
+     "type": "reveal",
+     "title": "Distance between the image lines",
+     "prompt": "Circles with centres $(-1, 0)$ and $(2, 0)$ and radii $1$ and $2$ touch externally at $O$. Invert with $r = 2$. How far apart are the image lines?",
+     "steps": [
+      "The far point of the first circle is $(-2, 0)$, at distance $2$; it goes to distance $\\frac{4}{2} = 2$, so the image is the line $x = -2$.",
+      "The far point of the second circle is $(4, 0)$; it goes to distance $\\frac{4}{4} = 1$, so the image is $x = 1$.",
+      "The two vertical lines are $3$ apart, on opposite sides of $O$ because the circles were on opposite sides.",
+      "In general a circle through $O$ with diameter $D$ becomes a line at distance $\\frac{r^{2}}{D}$ from $O$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Choosing the centre and radius",
+   "body": "Inversion is a strategy, not just a map. The art is choosing the centre.\n\nRule 1: invert about a point where many circles pass or touch. Each circle through the centre becomes a line, and two circles touching there become parallel lines. Points of tangency between several circles are the best centres of all.\n\nRule 2: choose the radius to keep something fixed, or just to make numbers nice. The radius only scales the picture (two inversions with the same centre and different radii differ by a dilation), so it never changes the shape of the answer. Pick $r^{2}$ equal to the power of $O$ with respect to an important circle, and that circle stays fixed. Pick $r^{2} = OA \\cdot OB$ for two points on a line through $O$, and $A$ and $B$ swap.\n\nRule 3: decide what you need to carry back. Lengths come back through the distance formula; angles come back unchanged; \"lies on a circle\" comes back as \"lies on a circle or a line\".\n\nA quick illustration of Rule 2. Circle with centre $(5, 0)$ and radius $3$; the power of the origin is $25 - 9 = 16$. Invert with $r = 4$: the axis points $(2, 0)$ and $(8, 0)$ go to $(8, 0)$ and $(2, 0)$. The circle maps onto itself, with its points swapped in pairs along each line through $O$. This is often the cleanest set-up: an important circle stays put while the other objects simplify.\n\nThe rough checklist: 1. Find the point with the most circles through it. 2. Invert there and draw the new picture, mostly lines. 3. Solve the easy problem. 4. Translate the answer back. Common slip: forgetting that the centre of a circle is not carried to the centre of its image, so \"the centre lies on a line\" does not survive the trip.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The circle with centre $(10, 0)$ and radius $\\rho$ is fixed by the inversion with centre the origin and $r = 6$. Find $\\rho$.",
+     "answer": "8",
+     "hint": "The circle is fixed when its power from $O$ equals $r^{2}$: $d^{2} - \\rho^{2} = r^{2}$.",
+     "explain": "$100 - \\rho^{2} = 36$, so $\\rho^{2} = 64$ and $\\rho = 8$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Inversion is an olympiad-level tool. It almost never appears in AMC or AIME solutions, but it is common in national olympiads, the IMO Shortlist and the IMO itself. Typical signs that it will help:\n\n1. Several circles touching one another, especially at a common point. Inverting at that point gives parallel lines.\n\n2. Chains of tangent circles (the arbelos, Pappus chains, Steiner chains). After inversion the chain becomes equal circles in a strip or a ring.\n\n3. Products of lengths from one point, such as $AB \\cdot AC$, or statements like $AB \\cdot CD + AD \\cdot BC = AC \\cdot BD$. The distance formula turns products into sums.\n\n4. A point with many circles through it, such as the orthocentre with the circles on the sides, or a point where three circumcircles meet.\n\nFamous results with inversion proofs include Ptolemy's theorem and inequality, Feuerbach's theorem (the nine-point circle touches the incircle and the excircles), and Pappus's theorem on the arbelos chain. In recent years, a popular solution of IMO 2015 Problem 3 starts with an inversion about the orthocentre. You will not need that here; the aim is to have the reflex.\n\nDifficulty guide: computing images and using the four cases is Core olympiad work. Proving Ptolemy's inequality or the Pappus chain theorem by inversion is solid national-olympiad level. Choosing an inversion combined with a reflection (the so-called $\\sqrt{bc}$ inversion in a triangle) is shortlist level.\n\nA last piece of advice: after inverting, draw a fresh, large diagram of the new figure. Most failed inversion attempts are just messy pictures.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The $\\sqrt{bc}$ idea, in three moves",
+     "prompt": "In triangle $ABC$ with $AB = c$ and $AC = b$, consider inversion at $A$ with $r^{2} = bc$, followed by reflection in the bisector of angle $A$. Where do $B$ and $C$ go?",
+     "steps": [
+      "Inversion with $r^{2} = bc$ sends $B$ (at distance $c$) to the point on ray $AB$ at distance $\\frac{bc}{c} = b$.",
+      "Reflecting in the bisector of angle $A$ swaps the rays $AB$ and $AC$, so that point lands on ray $AC$ at distance $b$: it is $C$.",
+      "In the same way $C$ goes to $B$. So the combined map swaps $B$ and $C$.",
+      "Since the circle $ABC$ passes through $A$ and contains $B$ and $C$, it goes to a line through $B$ and $C$: the line $BC$. This swap is what makes the trick so powerful."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Putting the image $P'$ on the opposite side of $O$: it lies on the same ray $OP$.",
+  "Assuming the centre of a circle goes to the centre of its image circle; it does not.",
+  "Using $P'Q' = \\frac{r^{2}}{PQ}$; the correct formula is $P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ}$.",
+  "Forgetting that a line through $O$ stays a line, while a line not through $O$ becomes a circle through $O$.",
+  "Thinking that circles tangent at $O$ become tangent circles; they become parallel lines.",
+  "Carrying a statement about centres or midpoints across an inversion; only angles, tangency and lines-or-circles survive."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Inversion with centre $O$ and radius $6$. Points $P$ and $Q$ have $OP = 4$ and $OQ = 12$. Find $OP'$ and $OQ'$.",
+   "solution": "Use $OP' = \\frac{r^{2}}{OP}$. Here $r^{2} = 36$, so $OP' = \\frac{36}{4} = 9$ and $OQ' = \\frac{36}{12} = 3$. The inside point went outside and the outside point came inside, each staying on its own ray from $O$.",
+   "steps": [
+    "$r^{2} = 36$.",
+    "$OP' = \\frac{36}{4} = 9$.",
+    "$OQ' = \\frac{36}{12} = 3$.",
+    "Check: $4 \\cdot 9 = 36$ and $12 \\cdot 3 = 36$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "With $O$ at the origin and $r = 2$, find the images of $(1, 1)$ and $(4, 4)$.",
+   "solution": "Use $P' = \\frac{r^{2}}{x^{2} + y^{2}}(x, y)$. For $(1, 1)$: $x^{2} + y^{2} = 2$, so the image is $2(1, 1) = (2, 2)$. For $(4, 4)$: $x^{2} + y^{2} = 32$, so the image is $\\frac{4}{32}(4, 4) = (\\frac{1}{2}, \\frac{1}{2})$. Both stay on the line $y = x$, as they must.",
+   "steps": [
+    "$r^{2} = 4$.",
+    "$(1, 1)$: factor $\\frac{4}{2} = 2$, image $(2, 2)$.",
+    "$(4, 4)$: factor $\\frac{4}{32} = \\frac{1}{8}$, image $(\\frac{1}{2}, \\frac{1}{2})$.",
+    "Check one: $OP \\cdot OP' = \\sqrt{2} \\cdot 2\\sqrt{2} = 4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "With $r = 6$, points $P, Q$ satisfy $OP = 3$, $OQ = 4$, $PQ = 5$. Find $P'Q'$.",
+   "solution": "By the distance formula, $P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ} = \\frac{36 \\cdot 5}{12} = 15$. As a check, the sides $3, 4, 5$ mean $\\angle POQ = 90^\\circ$; the images are at distances $12$ and $9$ on the same perpendicular rays, so $P'Q' = \\sqrt{144 + 81} = 15$.",
+   "steps": [
+    "Write $P'Q' = \\frac{r^{2} \\cdot PQ}{OP \\cdot OQ}$.",
+    "Substitute: $\\frac{36 \\cdot 5}{3 \\cdot 4} = 15$.",
+    "Check with $OP' = 12$, $OQ' = 9$ and a right angle at $O$.",
+    "$\\sqrt{144 + 81} = 15$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "With $O$ at the origin and $r = 2$, find the image of the line $x = 4$.",
+   "solution": "The line does not pass through $O$, so its image is a circle through $O$. The foot of the perpendicular is $A = (4, 0)$, which goes to $A' = (1, 0)$. The image is the circle with diameter $OA'$: centre $(\\frac{1}{2}, 0)$ and radius $\\frac{1}{2}$. Check with $(4, 4)$: its image is $(\\frac{1}{2}, \\frac{1}{2})$, at distance $\\frac{1}{2}$ from $(\\frac{1}{2}, 0)$.",
+   "steps": [
+    "Line not through $O$, so the image is a circle through $O$.",
+    "Foot $A = (4, 0)$ goes to $A' = (\\frac{4}{4}, 0) = (1, 0)$.",
+    "Image: circle on diameter $OA'$, centre $(\\frac{1}{2}, 0)$, radius $\\frac{1}{2}$.",
+    "Check with the point $(4, 4)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two circles touch internally at $O$: centres $(1, 0)$ and $(2, 0)$, radii $1$ and $2$. Invert about $O$ with $r = 2$. Describe the images.",
+   "solution": "Both circles pass through $O$, so both become lines, and since they touch at $O$ the lines are parallel to the common tangent at $O$, the $y$-axis. The far points $(2, 0)$ and $(4, 0)$ go to $(2, 0)$ and $(1, 0)$. So the images are the lines $x = 2$ and $x = 1$.",
+   "steps": [
+    "Circles through $O$ become lines.",
+    "Tangent at $O$ means the lines are parallel (to the $y$-axis).",
+    "$(2, 0) \\mapsto (2, 0)$ and $(4, 0) \\mapsto (1, 0)$.",
+    "Images: $x = 2$ and $x = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Inversion with centre the origin and $r = 2$. Find the image of the circle with centre $(4, 0)$ and radius $2$, and show that the old centre does not go to the new centre.",
+   "solution": "The circle meets the $x$-axis at $(2, 0)$ and $(6, 0)$. These go to $(2, 0)$ and $(\\frac{4}{6}, 0) = (\\frac{2}{3}, 0)$, the ends of a diameter of the image. So the image has centre $(\\frac{4}{3}, 0)$ and radius $\\frac{2}{3}$, matching $\\frac{r^{2}\\rho}{d^{2} - \\rho^{2}} = \\frac{8}{12}$. The old centre $(4, 0)$ goes to $(1, 0)$, which is not $(\\frac{4}{3}, 0)$.",
+   "steps": [
+    "Axis points: $(2, 0)$ and $(6, 0)$.",
+    "Images: $(2, 0)$ and $(\\frac{2}{3}, 0)$.",
+    "Image circle: centre $(\\frac{4}{3}, 0)$, radius $\\frac{2}{3}$.",
+    "Formula check: $\\frac{4 \\cdot 2}{16 - 4} = \\frac{2}{3}$.",
+    "Old centre $(4, 0) \\mapsto (1, 0) \\ne (\\frac{4}{3}, 0)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that the circle with centre $(5, 0)$ and radius $3$ is fixed by the inversion with centre the origin and radius $4$.",
+   "solution": "The power of $O$ is $5^{2} - 3^{2} = 16 = r^{2}$. Every line through $O$ meeting the circle at $X$ and $Y$ has $OX \\cdot OY = 16$, so $X$ and $Y$ are images of each other. Hence the circle maps onto itself. On the axis, $(2, 0)$ and $(8, 0)$ swap.",
+   "steps": [
+    "Power of $O$: $25 - 9 = 16$.",
+    "This equals $r^{2} = 16$.",
+    "So $OX \\cdot OY = r^{2}$ on every line through $O$: $X$ and $Y$ swap.",
+    "The circle is fixed (it is orthogonal to the circle of inversion)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove Ptolemy's inequality: for any four points $A, B, C, D$, $AC \\cdot BD \\le AB \\cdot CD + AD \\cdot BC$.",
+   "solution": "Invert about $A$ with radius $1$. By the distance formula, $B'C' = \\frac{BC}{AB \\cdot AC}$, $C'D' = \\frac{CD}{AC \\cdot AD}$ and $B'D' = \\frac{BD}{AB \\cdot AD}$. The triangle inequality gives $B'D' \\le B'C' + C'D'$. Multiply through by $AB \\cdot AC \\cdot AD$ to get $BD \\cdot AC \\le BC \\cdot AD + CD \\cdot AB$, which is the claim. Equality holds when $C'$ lies on segment $B'D'$, that is, when $A, B, C, D$ lie on one circle in that order: this is Ptolemy's theorem.",
+   "steps": [
+    "Invert about $A$ with $r = 1$.",
+    "Write $B'C'$, $C'D'$, $B'D'$ with the distance formula.",
+    "Apply $B'D' \\le B'C' + C'D'$.",
+    "Multiply by $AB \\cdot AC \\cdot AD$.",
+    "Equality: $B', C', D'$ collinear, so $A, B, C, D$ concyclic."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Circles $\\alpha$ (radius $1$) and $\\beta$ (radius $2$) touch externally at $O$, and $\\ell$ is the line through their centres. Find the radius of a circle that touches $\\alpha$ and $\\beta$ externally and touches $\\ell$.",
+   "solution": "Put $O$ at the origin, $\\alpha$ with centre $(-1, 0)$ and $\\beta$ with centre $(2, 0)$; $\\ell$ is the $x$-axis. Invert about $O$ with $r = 2$. As in section 5, $\\alpha$ and $\\beta$ become the lines $x = -2$ and $x = 1$, and $\\ell$ goes to itself. The wanted circle becomes a circle touching both vertical lines and the $x$-axis: diameter $3$, so centre $(-\\frac{1}{2}, \\frac{3}{2})$, radius $\\frac{3}{2}$. Its power from $O$ is $\\frac{1}{4} + \\frac{9}{4} - \\frac{9}{4} = \\frac{1}{4}$, so inverting back gives radius $\\frac{4 \\cdot \\frac{3}{2}}{\\frac{1}{4}} = 24$ and centre $(-8, 24)$. Check: the distances from $(-8, 24)$ to $(-1, 0)$ and $(2, 0)$ are $25$ and $26$, which are $24 + 1$ and $24 + 2$, and the height $24$ equals the radius.",
+   "steps": [
+    "Invert at the tangency point $O$ with $r = 2$.",
+    "$\\alpha \\to x = -2$, $\\beta \\to x = 1$, $\\ell \\to \\ell$.",
+    "New circle: in the strip of width $3$, touching the $x$-axis: centre $(-\\frac{1}{2}, \\frac{3}{2})$, radius $\\frac{3}{2}$.",
+    "Power from $O$: $\\frac{1}{4}$; new radius $\\frac{4 \\cdot 3/2}{1/4} = 24$.",
+    "Check the tangencies: $25 = 24 + 1$, $26 = 24 + 2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "(Pappus chain.) A circle $\\Gamma$ has diameter $AB$, and $C$ lies on $AB$. Circle $\\gamma$ has diameter $AC$ and circle $\\omega_{0}$ has diameter $CB$. A chain $\\omega_{1}, \\omega_{2}, \\dots$ is built in the region inside $\\Gamma$ and outside $\\gamma$: each $\\omega_{n}$ touches $\\Gamma$, $\\gamma$ and $\\omega_{n-1}$. Prove that the centre of $\\omega_{n}$ is at height $n \\cdot d_{n}$ above $AB$, where $d_{n}$ is the diameter of $\\omega_{n}$.",
+   "solution": "Fix $n$ and invert about $A$ with $r^{2}$ equal to the power of $A$ with respect to $\\omega_{n}$, so $\\omega_{n}$ is fixed. The circles $\\Gamma$ and $\\gamma$ pass through $A$ and touch there, so they become two parallel lines, both perpendicular to line $AB$ (which passes through $A$ and is fixed). Tangency is kept, so $\\omega_{n}$ still touches both lines: the strip has width $d_{n}$. Every chain circle touches both lines, so all images are circles of diameter $d_{n}$ in the strip, stacked one on another down to the image of $\\omega_{0}$. The circle $\\omega_{0}$ is symmetric about line $AB$, so its image is too: it sits centred on $AB$. Climbing $n$ equal circles from there, the centre of $\\omega_{n}$ is $n \\cdot d_{n}$ above $AB$; and $\\omega_{n}$ is its own image.",
+   "steps": [
+    "Invert at $A$ with $r^{2}$ = power of $A$ for $\\omega_{n}$, so $\\omega_{n}$ is fixed.",
+    "$\\Gamma, \\gamma$ touch at $A$, so they become parallel lines perpendicular to $AB$.",
+    "All chain circles become equal circles of diameter $d_{n}$ stacked in the strip.",
+    "$\\omega_{0}$ is symmetric about $AB$, so its image is centred on $AB$.",
+    "Count $n$ diameters up: height $n \\cdot d_{n}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Inversion with radius $5$: a point has $OP = 2$. Find $OP'$.",
+   "a": "$OP' = \\frac{25}{2} = 12.5$, on the same ray as $P$."
+  },
+  {
+   "level": "Foundation",
+   "q": "With $O$ at the origin and $r^{2} = 10$, find the image of $(2, 1)$.",
+   "a": "$x^{2} + y^{2} = 5$, so the image is $\\frac{10}{5}(2, 1) = (4, 2)$. Check: $OP \\cdot OP' = \\sqrt{5} \\cdot 2\\sqrt{5} = 10$.",
+   "hint": "Multiply the vector by $\\frac{r^{2}}{x^{2} + y^{2}}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which points are fixed by an inversion?",
+   "a": "Exactly the points on the circle of inversion, since $OP' = OP$ forces $OP^{2} = r^{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "With $r = 4$: $OP = 2$, $OQ = 8$, $PQ = 7$. Find $P'Q'$.",
+   "a": "$P'Q' = \\frac{16 \\cdot 7}{2 \\cdot 8} = 7$.",
+   "hint": "Use the distance formula."
+  },
+  {
+   "level": "Core",
+   "q": "With $O$ at the origin and $r = 3$, find the image of the line $y = 3$.",
+   "a": "The foot $(0, 3)$ is on the circle of inversion, so it is fixed. The image is the circle through $O$ with diameter from $(0, 0)$ to $(0, 3)$: centre $(0, \\frac{3}{2})$, radius $\\frac{3}{2}$."
+  },
+  {
+   "level": "Core",
+   "q": "With $O$ at the origin and $r = 2$, find the image of the circle with centre $(0, 4)$ and radius $4$.",
+   "a": "It passes through $O$, so the image is a line perpendicular to the diameter through $O$. The far point $(0, 8)$ goes to $(0, \\frac{4}{8}) = (0, \\frac{1}{2})$. The image is the line $y = \\frac{1}{2}$.",
+   "hint": "Invert the point of the circle farthest from $O$."
+  },
+  {
+   "level": "Advanced",
+   "q": "With $O$ at the origin and $r = 4$, find the image of the circle with centre $(6, 0)$ and radius $2$.",
+   "a": "Axis points $(4, 0)$ and $(8, 0)$ go to $(4, 0)$ and $(2, 0)$, so the image has centre $(3, 0)$ and radius $1$. Formula: $\\frac{16 \\cdot 2}{36 - 4} = 1$.",
+   "hint": "Invert the two points where the circle meets the $x$-axis."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the radius of the circle centred at $(10, 0)$ that is fixed by the inversion with centre the origin and $r = 6$.",
+   "a": "We need $d^{2} - \\rho^{2} = r^{2}$: $100 - \\rho^{2} = 36$, so $\\rho = 8$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$OA = 2$, $OB = 3$, $\\angle AOB = 60^\\circ$. Under inversion about $O$ with $r = 6$, find $A'B'$.",
+   "a": "$AB = \\sqrt{4 + 9 - 6} = \\sqrt{7}$, so $A'B' = \\frac{36\\sqrt{7}}{6} = 6\\sqrt{7}$. Direct check: $OA' = 18$, $OB' = 12$, $A'B'^{2} = 324 + 144 - 216 = 252$.",
+   "hint": "Find $AB$ with the law of cosines first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Two circles pass through $O$ and cross again at $P$ at an angle of $40^\\circ$. Invert about $O$. What are the images, and at what angle do they meet?",
+   "a": "Both become lines (they pass through $O$). They meet at $P'$, and inversion keeps angles, so they meet at $40^\\circ$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Circles of radii $1$ and $3$ touch externally at $O$, and $\\ell$ is their line of centres. Find the radius of the circle (above $\\ell$) touching both circles externally and touching $\\ell$.",
+   "a": "Invert at $O$ with $r = 2$: the circles become $x = -2$ and $x = \\frac{2}{3}$, a strip of width $\\frac{8}{3}$. The new circle has centre $(-\\frac{2}{3}, \\frac{4}{3})$ and radius $\\frac{4}{3}$; its power from $O$ is $\\frac{4}{9}$, so the original radius is $\\frac{4 \\cdot 4/3}{4/9} = 12$, with centre $(-6, 12)$. Check: distances to $(-1, 0)$ and $(3, 0)$ are $13$ and $15$.",
+   "hint": "Copy the method of the Olympiad example; general answer $\\frac{4ab(a + b)}{(a - b)^{2}}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Two concentric circles have radii $1$ and $R$. Six equal circles fit in the ring between them, each touching both circles and its two neighbours. Find $R$, and explain why inversion matters for non-concentric versions.",
+   "a": "The six small circles have radius $\\frac{R - 1}{2}$ and centres on the circle of radius $\\frac{R + 1}{2}$, at angle $60^\\circ$ apart, so $\\sin 30^\\circ = \\frac{(R - 1)/2}{(R + 1)/2}$. Then $\\frac{1}{2} = \\frac{R - 1}{R + 1}$ gives $R = 3$. Any two nested non-concentric circles can be inverted into concentric ones, so whether such a closed chain (a Steiner chain) exists does not depend on where the first circle starts.",
+   "hint": "Join the common centre to two neighbouring small centres."
+  }
+ ]
+}

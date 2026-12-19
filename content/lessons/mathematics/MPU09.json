@@ -1,0 +1,338 @@
+{
+ "unit": "MPU09",
+ "title": "Linear algebra I: vector spaces and maps",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Check the subspace test for sets such as $\\{(x, y, z) : x + y + z = 0\\}$ and spaces of polynomials or matrices",
+  "Decide whether vectors are linearly independent by solving $c_{1}v_{1} + \\dots + c_{k}v_{k} = 0$",
+  "Find the dimension of spaces such as polynomials of degree at most $n$ or symmetric $n \\times n$ matrices",
+  "Write the matrix of a linear map, for example differentiation on polynomials",
+  "Apply $\\dim\\ker T + \\dim\\operatorname{im} T = \\dim V$",
+  "Prove existence results by counting unknowns against conditions"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need matrices and their multiplication, solving linear systems by elimination, and from the previous unit the idea of a field: a number system where you can add, subtract, multiply and divide by anything nonzero. The real numbers $\\mathbb{R}$, the rationals $\\mathbb{Q}$, the complex numbers $\\mathbb{C}$ and the integers mod a prime $p$, written $\\mathbb{F}_{p}$, are all fields.\n\nLinear algebra studies one pattern that appears everywhere: objects you can add and multiply by numbers, with the usual rules. Arrows in the plane, lists of numbers, polynomials, matrices, solutions of a recurrence, functions: all of these can be added and scaled. Once you see the common pattern, one theory handles them all, and the key number attached to such a space is its dimension.\n\nWhy this matters for contests: many Putnam problems that look like algebra, combinatorics or number theory are solved in two lines by a dimension count. For example: there are more unknowns than equations, so a nonzero solution exists; or there are more vectors than the dimension, so they are dependent. The skill is to spot the hidden vector space.\n\nThe plan: vector spaces and subspaces; span and independence; basis and dimension; linear maps and matrices; kernel, image and rank-nullity; dimension counting; and a Putnam corner with the famous Oddtown problem. The next unit adds determinants and eigenvalues.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve the system $x + y = 5$, $x - y = 7$ and give $x$.",
+     "answer": "6",
+     "hint": "Add the equations.",
+     "explain": "Adding gives $2x = 12$, so $x = 6$ (and $y = -1$).",
+     "accept": [
+      "x=6"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Vector spaces and subspaces",
+   "body": "A vector space over a field $F$ is a set $V$ with an addition and a scalar multiplication by elements of $F$ that obey the familiar rules: addition is commutative and associative, there is a zero vector, every vector has a negative, and $a(u + v) = au + av$, $(a + b)v = av + bv$, $a(bv) = (ab)v$, $1v = v$.\n\nMain examples:\n- $F^{n}$, lists $(x_{1}, \\dots, x_{n})$, added entry by entry.\n- $P_{n}$, polynomials of degree at most $n$.\n- $M_{m \\times n}$, all $m \\times n$ matrices.\n- Real functions on an interval, added pointwise.\n- Real sequences satisfying $a_{n+2} = a_{n+1} + a_{n}$: the sum of two such sequences satisfies it too.\n\nA subspace is a subset $W$ that is a vector space itself with the same operations. You do not need to recheck all the rules. The subspace test: $W$ is a subspace when\n\n1. $0 \\in W$,\n2. $u, v \\in W$ implies $u + v \\in W$,\n3. $v \\in W$ and $a \\in F$ imply $av \\in W$.\n\nExample: $W = \\{(x, y, z) : x + y + z = 0\\}$. It contains $0$; if both vectors have coordinate sum $0$, so does their sum and any multiple. So it is a subspace: a plane through the origin.\n\nNon-examples: $\\{(x, y) : x + y = 1\\}$ fails rule 1 (the zero vector has sum $0$). $\\{(x, y) : xy = 0\\}$, the two axes, fails rule 2: $(1, 0) + (0, 1) = (1, 1)$ is not on an axis. Polynomials of degree exactly $3$ fail too: $x^{3} + (-x^{3} + x) = x$ has degree $1$.\n\nA quick rule: solution sets of homogeneous linear conditions (right-hand side $0$) are always subspaces; anything with a constant term or a product of variables usually is not.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which set is a subspace of $\\mathbb{R}^{3}$?",
+     "choices": [
+      "$\\{(x, y, z) : x + 2y = 3\\}$",
+      "$\\{(x, y, z) : x = 2z \\text{ and } y = 0\\}$",
+      "$\\{(x, y, z) : x \\ge 0\\}$",
+      "$\\{(x, y, z) : x^{2} = y^{2}\\}$"
+     ],
+     "answer": 1,
+     "explain": "The conditions $x - 2z = 0$ and $y = 0$ are homogeneous and linear, so their solution set (a line through the origin) is a subspace. The first misses $0$, the third is not closed under multiplying by $-1$, and the fourth contains $(1, 1, 0)$ and $(1, -1, 0)$ but not their sum $(2, 0, 0)$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Span and linear independence",
+   "body": "A linear combination of $v_{1}, \\dots, v_{k}$ is any $c_{1}v_{1} + \\dots + c_{k}v_{k}$. The span of the vectors is the set of all their linear combinations; it is always a subspace. In $\\mathbb{R}^{3}$ the span of one nonzero vector is a line, the span of two non-parallel vectors is a plane.\n\nThe vectors are linearly independent if the only way to make $0$ is the trivial way:\n\n$$c_{1}v_{1} + \\dots + c_{k}v_{k} = 0 \\implies c_{1} = \\dots = c_{k} = 0.$$\n\nOtherwise they are dependent, which means one of them is a combination of the others and adds nothing new to the span.\n\nHow to test: write the equation $c_{1}v_{1} + \\dots + c_{k}v_{k} = 0$ as a linear system and solve it. Example: $(1, 2, 3)$, $(4, 5, 6)$, $(7, 8, 9)$. Row-reducing the system gives a free variable, and indeed\n\n$$(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = (0, 0, 0).$$\n\nSo the three vectors are dependent; they lie in one plane.\n\nAnother example: $1$, $x - 1$, $(x - 1)^{2}$ in $P_{2}$. If $a + b(x - 1) + c(x - 1)^{2} = 0$ as a polynomial, the $x^{2}$ coefficient gives $c = 0$, then the $x$ coefficient gives $b = 0$, then $a = 0$. Independent.\n\nThe field matters. Over $\\mathbb{R}$, the vectors $(1, 1, 0)$, $(0, 1, 1)$, $(1, 0, 1)$ are independent. Over $\\mathbb{F}_{2}$, where $1 + 1 = 0$, their sum is $(2, 2, 2) = (0, 0, 0)$, so they are dependent. Contest problems about parity live in $\\mathbb{F}_{2}$, so keep this in mind.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Testing independence",
+     "prompt": "Are $(1, 0, 2)$, $(0, 1, 1)$, $(1, 1, 3)$ independent in $\\mathbb{R}^{3}$?",
+     "steps": [
+      "Solve $a(1, 0, 2) + b(0, 1, 1) + c(1, 1, 3) = 0$.",
+      "First coordinate: $a + c = 0$. Second: $b + c = 0$.",
+      "Third: $2a + b + 3c = 0$. Substitute $a = -c$, $b = -c$: $-2c - c + 3c = 0$, true for every $c$.",
+      "So $c = 1$, $a = -1$, $b = -1$ works: $-(1, 0, 2) - (0, 1, 1) + (1, 1, 3) = 0$.",
+      "Dependent: the third vector is the sum of the first two."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $c$ so that $(1, 2, 3) - 2(4, 5, 6) + c(7, 8, 9) = (0, 0, 0)$.",
+     "answer": "1",
+     "hint": "Look at the first coordinate.",
+     "explain": "First coordinate: $1 - 8 + 7c = 0$, so $c = 1$. The other coordinates check: $2 - 10 + 8 = 0$, $3 - 12 + 9 = 0$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Basis and dimension",
+   "body": "A basis of $V$ is a list of vectors that is independent and spans $V$. Then every vector of $V$ can be written as a combination of the basis vectors in exactly one way; the coefficients are its coordinates.\n\nThe central theorem: in a finite-dimensional space, every basis has the same number of vectors. That number is the dimension, $\\dim V$. The engine behind it is the exchange lemma: if $k$ vectors span $V$, then any independent list in $V$ has at most $k$ vectors. So in a space of dimension $n$:\n- any $n + 1$ vectors are dependent;\n- any $n - 1$ vectors fail to span;\n- $n$ independent vectors automatically span, and $n$ spanning vectors are automatically independent.\n\nThe last point halves the work of checking a basis.\n\nStandard dimensions:\n\n$$\\dim F^{n} = n, \\quad \\dim P_{n} = n + 1, \\quad \\dim M_{m \\times n} = mn.$$\n\nThe basis of $P_{n}$ is $1, x, \\dots, x^{n}$; notice the $n + 1$. Symmetric $n \\times n$ matrices are fixed by their entries on and above the diagonal, so their dimension is $\\frac{n(n + 1)}{2}$; antisymmetric ones have zeros on the diagonal, giving $\\frac{n(n - 1)}{2}$. Matrices with trace $0$ form a space of dimension $n^{2} - 1$, since one linear condition cuts the dimension by one.\n\nCoordinates depend on the basis. In the basis $(1, 1)$, $(1, -1)$ of $\\mathbb{R}^{2}$, the vector $(5, 7)$ is $6(1, 1) - (1, -1)$, so its coordinates are $(6, -1)$.\n\nThe plane $x + y + z = 0$ has basis $(1, -1, 0)$, $(0, 1, -1)$, so its dimension is $2$: three coordinates minus one condition.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the dimension of the space of real polynomials of degree at most $5$ with $p(1) = 0$?",
+     "choices": [
+      "$4$",
+      "$5$",
+      "$6$",
+      "$1$"
+     ],
+     "answer": 1,
+     "explain": "$P_{5}$ has dimension $6$. The condition $p(1) = 0$ is one nontrivial linear condition, so it removes one dimension, leaving $5$. A basis is $(x - 1), (x - 1)^{2}, \\dots, (x - 1)^{5}$."
+    },
+    {
+     "type": "check",
+     "q": "What is the dimension of the space of symmetric $4 \\times 4$ real matrices?",
+     "answer": "10",
+     "hint": "Count entries on and above the diagonal.",
+     "explain": "$4 + 3 + 2 + 1 = 10 = \\frac{4 \\times 5}{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Linear maps and their matrices",
+   "body": "A map $T : V \\to W$ between vector spaces is linear if\n\n$$T(u + v) = T(u) + T(v), \\qquad T(av) = aT(v).$$\n\nExamples: rotation of the plane, differentiation $D(p) = p'$ on polynomials, evaluation $p \\mapsto p(2)$, the trace of a matrix, the integral $f \\mapsto \\int_{0}^{1} f$. Non-examples: $x \\mapsto x + 1$ (it moves $0$), $x \\mapsto x^{2}$.\n\nA linear map is fixed by what it does to a basis, because $T(c_{1}v_{1} + \\dots + c_{n}v_{n}) = c_{1}T(v_{1}) + \\dots + c_{n}T(v_{n})$. So we record $T$ as a matrix: column $j$ holds the coordinates of $T(v_{j})$.\n\nExample: $D$ on $P_{2}$ with basis $1, x, x^{2}$. $D(1) = 0$, $D(x) = 1$, $D(x^{2}) = 2x$. Columns:\n\n$$[D] = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.$$\n\nCheck: $p = 3 + 5x + 4x^{2}$ has coordinates $(3, 5, 4)$, and $[D](3, 5, 4)^{T} = (5, 8, 0)^{T}$, which is $5 + 8x = p'$.\n\nRotation by $90^{\\circ}$ sends $(1, 0) \\to (0, 1)$ and $(0, 1) \\to (-1, 0)$, so its matrix is $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$.\n\nComposition of maps corresponds to multiplying matrices: $[S \\circ T] = [S][T]$. That is the real reason matrix multiplication is defined the way it is. For instance $[D]^{3} = 0$, because differentiating a quadratic three times gives $0$.\n\nCommon slip: putting images in rows instead of columns. Remember: column $j$ is where basis vector $j$ goes.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Matrix of a map on polynomials",
+     "prompt": "Find the matrix of $T(p) = p(x + 1)$ on $P_{2}$ in the basis $1, x, x^{2}$.",
+     "steps": [
+      "$T(1) = 1$: column $(1, 0, 0)$.",
+      "$T(x) = x + 1$: column $(1, 1, 0)$.",
+      "$T(x^{2}) = (x + 1)^{2} = 1 + 2x + x^{2}$: column $(1, 2, 1)$.",
+      "So $[T] = \\begin{pmatrix} 1 & 1 & 1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 1 \\end{pmatrix}$: Pascal's triangle appears."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Kernel, image and rank-nullity",
+   "body": "For a linear map $T : V \\to W$:\n- the kernel $\\ker T = \\{v : T(v) = 0\\}$ is a subspace of $V$;\n- the image $\\operatorname{im} T = \\{T(v)\\}$ is a subspace of $W$.\n\nThe dimension of the image is the rank; the dimension of the kernel is the nullity. The rank-nullity theorem says\n\n$$\\dim\\ker T + \\dim\\operatorname{im} T = \\dim V.$$\n\nIdea of the proof: take a basis $u_{1}, \\dots, u_{k}$ of the kernel and extend it to a basis $u_{1}, \\dots, u_{k}, w_{1}, \\dots, w_{r}$ of $V$. Then $T(w_{1}), \\dots, T(w_{r})$ form a basis of the image. So $k + r = \\dim V$.\n\nExamples:\n- $D$ on $P_{3}$: the kernel is the constants (dimension $1$), the image is $P_{2}$ (dimension $3$), and $1 + 3 = 4 = \\dim P_{3}$.\n- $T(x, y) = (x + 2y, 2x + 4y)$: the second output is twice the first, so the image is a line (rank $1$) and the kernel is the line spanned by $(2, -1)$ (nullity $1$).\n- A $3 \\times 5$ matrix of rank $2$ has a null space of dimension $5 - 2 = 3$.\n\nConsequences that win contest points:\n1. $T$ is injective exactly when $\\ker T = \\{0\\}$.\n2. If $\\dim V = \\dim W$, then $T$ is injective if and only if it is surjective. So to show an equation $T(v) = w$ always has a solution, it is enough to show that $T(v) = 0$ only for $v = 0$.\n3. If $\\dim V > \\dim W$, then $T$ has a nonzero kernel: there is $v \\ne 0$ with $T(v) = 0$. This is the statement \"more unknowns than equations gives a nonzero solution\".\n\nThe rank of a matrix also equals the number of independent rows: row rank equals column rank.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A linear map $T : \\mathbb{R}^{7} \\to \\mathbb{R}^{4}$ has rank $4$. What is $\\dim\\ker T$?",
+     "answer": "3",
+     "hint": "Rank-nullity.",
+     "explain": "$\\dim\\ker T = 7 - 4 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Putnam corner: dimension counting",
+   "body": "Here is the pattern that turns linear algebra into a contest weapon. You want to show that some object exists, or that there cannot be too many of something. Find a vector space in the background and count dimensions.\n\nExistence by counting. Is there a nonzero polynomial $p$ of degree at most $3$ with $p(0) = 0$, $p(1) = 0$ and $\\int_{0}^{1}p(x)\\,dx = 0$? The map $p \\mapsto \\big(p(0), p(1), \\int_{0}^{1}p\\big)$ is linear from $P_{3}$ (dimension $4$) to $\\mathbb{R}^{3}$. Its kernel has dimension at least $4 - 3 = 1$, so yes. You can find one: $p = x(x - 1)(1 - 2x)$.\n\nUpper bounds by independence. To show there are at most $n$ objects, attach to each a vector in an $n$-dimensional space and prove the vectors independent.\n\nOddtown. A town of $n$ people forms clubs so that each club has an odd number of members and any two clubs share an even number of members. Then there are at most $n$ clubs. Proof: give each club its membership vector in $\\mathbb{F}_{2}^{n}$ (a $1$ for each member). The dot product of a vector with itself is the club size, which is $1$ in $\\mathbb{F}_{2}$; the dot product of two different clubs is $0$. If $\\sum c_{i}v_{i} = 0$, dot with $v_{j}$: every term vanishes except $c_{j}\\cdot 1$, so $c_{j} = 0$. The vectors are independent in an $n$-dimensional space, so there are at most $n$ of them.\n\nPolynomial spaces. Any $n + 2$ polynomials of degree at most $n$ are dependent; so are $1, \\cos x, \\cos 2x, \\dots$ restricted to finitely many sample points, and so on.\n\nDifficulty: Putnam linear algebra problems run from A1 (a direct rank-nullity count) to A6 or B6 (clever choice of space and field). Typical problems that use these ideas include Putnam 1991 A2 and many Oddtown-style combinatorics problems; the next two units add determinants, eigenvalues and matrix tricks.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "In a $3$-dimensional space, which statement is always true?",
+     "choices": [
+      "any $3$ vectors form a basis",
+      "any $4$ vectors are dependent",
+      "any $2$ vectors span the space",
+      "any $3$ independent vectors are orthogonal"
+     ],
+     "answer": 1,
+     "explain": "More vectors than the dimension are always dependent. Three vectors need not be independent, two vectors span at most a plane, and independence has nothing to do with orthogonality."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting that a subspace must contain the zero vector, so $\\{x + y = 1\\}$ is not one.",
+  "Saying $\\dim P_{n} = n$; the basis $1, x, \\dots, x^{n}$ has $n + 1$ elements.",
+  "Writing the images of basis vectors as rows instead of columns of the matrix.",
+  "Assuming vectors independent over $\\mathbb{R}$ stay independent over $\\mathbb{F}_{2}$.",
+  "Doing two checks for a basis when one is enough: $\\dim V$ independent vectors automatically span.",
+  "Mixing up kernel (inputs sent to $0$) and image (all outputs)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Is $W = \\{(x, y, z) : x + y + z = 0\\}$ a subspace of $\\mathbb{R}^{3}$? Find a basis and its dimension.",
+   "solution": "It contains $0$ and is closed under addition and scaling, so it is a subspace. Every vector is $(x, y, -x - y) = x(1, 0, -1) + y(0, 1, -1)$, and these two vectors are independent. So $\\dim W = 2$.",
+   "steps": [
+    "$0 + 0 + 0 = 0$, so $0 \\in W$.",
+    "Sums and multiples of vectors with coordinate sum $0$ still have coordinate sum $0$.",
+    "Solve for $z$: $(x, y, -x - y) = x(1, 0, -1) + y(0, 1, -1)$.",
+    "The two vectors are independent, so $\\dim W = 2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the coordinates of $(5, 7)$ in the basis $(1, 1)$, $(1, -1)$.",
+   "solution": "Solve $a(1, 1) + b(1, -1) = (5, 7)$: $a + b = 5$, $a - b = 7$, so $a = 6$, $b = -1$.",
+   "steps": [
+    "Write $(5, 7) = a(1, 1) + b(1, -1)$.",
+    "$a + b = 5$ and $a - b = 7$.",
+    "Add: $2a = 12$, so $a = 6$; then $b = -1$.",
+    "Coordinates $(6, -1)$. Check: $(6 - 1, 6 + 1) = (5, 7)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $(1, 2, 3)$, $(4, 5, 6)$, $(7, 8, 9)$ are dependent and find the dependence.",
+   "solution": "Solving $a(1, 2, 3) + b(4, 5, 6) + c(7, 8, 9) = 0$ gives one free variable; with $c = 1$ we find $a = 1$, $b = -2$. So $(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = 0$.",
+   "steps": [
+    "Set up $a + 4b + 7c = 0$, $2a + 5b + 8c = 0$, $3a + 6b + 9c = 0$.",
+    "Subtract the first from the second: $a + b + c = 0$.",
+    "Combine with the first: $3b + 6c = 0$, so $b = -2c$, $a = c$.",
+    "With $c = 1$: $(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $1$, $x - 1$, $(x - 1)^{2}$ is a basis of $P_{2}$, and write $x^{2}$ in it.",
+   "solution": "They are independent (compare the top coefficients one at a time), and there are $3 = \\dim P_{2}$ of them, so they form a basis. Since $x = (x - 1) + 1$, we get $x^{2} = (x - 1)^{2} + 2(x - 1) + 1$.",
+   "steps": [
+    "Independence: $a + b(x - 1) + c(x - 1)^{2} = 0$ forces $c = 0$, then $b = 0$, then $a = 0$.",
+    "Three independent vectors in a $3$-dimensional space form a basis.",
+    "Write $x = (x - 1) + 1$ and square.",
+    "$x^{2} = 1 + 2(x - 1) + (x - 1)^{2}$: coordinates $(1, 2, 1)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Write the matrix of $D(p) = p'$ on $P_{2}$ in the basis $1, x, x^{2}$ and use it to differentiate $3 + 5x + 4x^{2}$.",
+   "solution": "$D(1) = 0$, $D(x) = 1$, $D(x^{2}) = 2x$ give the columns $(0, 0, 0)$, $(1, 0, 0)$, $(0, 2, 0)$. Multiplying by $(3, 5, 4)$ gives $(5, 8, 0)$, that is $5 + 8x$.",
+   "steps": [
+    "Column $j$ = coordinates of $D(\\text{basis vector } j)$.",
+    "Columns $(0, 0, 0)$, $(1, 0, 0)$, $(0, 2, 0)$.",
+    "Coordinates of $p$: $(3, 5, 4)$.",
+    "Product $(5, 8, 0)$: $p' = 5 + 8x$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the kernel and image of $T(x, y) = (x + 2y, 2x + 4y)$ and check rank-nullity.",
+   "solution": "$T(x, y) = (x + 2y)(1, 2)$, so the image is the line spanned by $(1, 2)$ (rank $1$). The kernel is $x + 2y = 0$, the line spanned by $(2, -1)$ (nullity $1$). And $1 + 1 = 2 = \\dim\\mathbb{R}^{2}$.",
+   "steps": [
+    "Factor: $T(x, y) = (x + 2y)(1, 2)$.",
+    "Image: multiples of $(1, 2)$; rank $1$.",
+    "Kernel: $x + 2y = 0$, spanned by $(2, -1)$.",
+    "Rank-nullity: $1 + 1 = 2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the rank and nullity of $A = \\begin{pmatrix} 1 & 2 & 0 & 1 \\\\ 2 & 4 & 1 & 3 \\\\ 3 & 6 & 1 & 4 \\end{pmatrix}$.",
+   "solution": "Row three is row one plus row two, and rows one and two are independent, so the rank is $2$. The matrix has $4$ columns, so the nullity is $4 - 2 = 2$; the null space is spanned by $(-2, 1, 0, 0)$ and $(-1, 0, -1, 1)$.",
+   "steps": [
+    "Notice $R_{3} = R_{1} + R_{2}$.",
+    "$R_{1}$ and $R_{2}$ are not multiples of each other: rank $2$.",
+    "Nullity $= 4 - 2 = 2$.",
+    "Check: $A(-2, 1, 0, 0)^{T} = 0$ and $A(-1, 0, -1, 1)^{T} = 0$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that the real sequences with $a_{n+2} = a_{n+1} + a_{n}$ form a vector space of dimension $2$.",
+   "solution": "Sums and multiples of solutions are solutions, so they form a subspace of all sequences. The map sending a solution to $(a_{0}, a_{1})$ is linear, injective (the recursion determines the rest) and surjective (any start works), so the space has dimension $2$.",
+   "steps": [
+    "Closure: if $a$ and $b$ satisfy the recursion, so does $\\lambda a + \\mu b$.",
+    "Map $T(a) = (a_{0}, a_{1}) \\in \\mathbb{R}^{2}$, which is linear.",
+    "Kernel: $a_{0} = a_{1} = 0$ forces every term $0$.",
+    "Every pair $(a_{0}, a_{1})$ starts a solution, so $T$ is onto; dimension $2$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that there is a nonzero polynomial $p$ of degree at most $3$ with $p(0) = p(1) = 0$ and $\\int_{0}^{1}p(x)\\,dx = 0$, and find one.",
+   "solution": "The map $p \\mapsto \\big(p(0), p(1), \\int_{0}^{1}p\\big)$ is linear from the $4$-dimensional $P_{3}$ to $\\mathbb{R}^{3}$, so its kernel has dimension at least $1$. To find one, write $p = x(x - 1)(ax + b)$; the integral condition gives $-\\frac{a}{12} - \\frac{b}{6} = 0$, so $a = -2b$, and $p = x(x - 1)(1 - 2x)$ works.",
+   "steps": [
+    "Linear map $P_{3} \\to \\mathbb{R}^{3}$.",
+    "Rank-nullity: $\\dim\\ker \\ge 4 - 3 = 1$.",
+    "The first two conditions give $p = x(x - 1)(ax + b)$.",
+    "$\\int_{0}^{1}x(x - 1)(ax + b)\\,dx = -\\frac{a}{12} - \\frac{b}{6}$.",
+    "Take $b = 1$, $a = -2$: $p = x(x - 1)(1 - 2x)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Oddtown: $n$ people form clubs; every club has an odd number of members and every two clubs share an even number. Prove there are at most $n$ clubs.",
+   "solution": "Represent each club by its $0$-$1$ membership vector in $\\mathbb{F}_{2}^{n}$. Then $v_{i}\\cdot v_{i} = 1$ and $v_{i}\\cdot v_{j} = 0$ for $i \\ne j$. If $\\sum c_{i}v_{i} = 0$, dotting with $v_{j}$ gives $c_{j} = 0$. The vectors are independent in an $n$-dimensional space, so there are at most $n$ clubs.",
+   "steps": [
+    "Work over $\\mathbb{F}_{2}$, where even means $0$ and odd means $1$.",
+    "$v_{i}\\cdot v_{j}$ counts common members mod $2$.",
+    "Self dot products are $1$; cross dot products are $0$.",
+    "A dependence $\\sum c_{i}v_{i} = 0$ dotted with $v_{j}$ gives $c_{j} = 0$.",
+    "Independent vectors in $\\mathbb{F}_{2}^{n}$: at most $n$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Is $\\{(x, y) : y = 3x\\}$ a subspace of $\\mathbb{R}^{2}$? Is $\\{(x, y) : y = 3x + 1\\}$?",
+   "a": "The first is a line through the origin, closed under sums and multiples: yes. The second does not contain $(0, 0)$: no."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the dimension of the space of $2 \\times 3$ real matrices?",
+   "a": "$2 \\times 3 = 6$; a basis is the six matrices with a single $1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Are $(1, 2)$ and $(2, 4)$ independent?",
+   "a": "No: $(2, 4) = 2(1, 2)$, so $2(1, 2) - (2, 4) = 0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the dimension of the space of $3 \\times 3$ antisymmetric matrices ($A^{T} = -A$).",
+   "a": "The diagonal must be $0$, and entries below the diagonal are minus those above, so only the $3$ entries above the diagonal are free: dimension $3$.",
+   "hint": "What happens to diagonal entries when $a_{ii} = -a_{ii}$?"
+  },
+  {
+   "level": "Core",
+   "q": "Find the dimension of the space of $n \\times n$ matrices with trace $0$.",
+   "a": "The trace is a nonzero linear map onto $\\mathbb{R}$, so by rank-nullity its kernel has dimension $n^{2} - 1$.",
+   "hint": "Rank-nullity with the trace map."
+  },
+  {
+   "level": "Core",
+   "q": "Find the kernel and the image of $D$ on $P_{3}$.",
+   "a": "Kernel: constants (dimension $1$). Image: all of $P_{2}$ (dimension $3$). Check $1 + 3 = 4$."
+  },
+  {
+   "level": "Core",
+   "q": "Write the matrix of rotation by $90^{\\circ}$ anticlockwise, and its square. What map is the square?",
+   "a": "$R = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ and $R^{2} = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}$, which is rotation by $180^{\\circ}$, the map $v \\mapsto -v$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Are $(1, 1, 0)$, $(0, 1, 1)$, $(1, 0, 1)$ independent over $\\mathbb{R}$? Over $\\mathbb{F}_{2}$?",
+   "a": "Over $\\mathbb{R}$: the matrix with these rows has determinant $2 \\ne 0$, so they are independent. Over $\\mathbb{F}_{2}$: their sum is $(2, 2, 2) = (0, 0, 0)$, so they are dependent.",
+   "hint": "Add all three."
+  },
+  {
+   "level": "Advanced",
+   "q": "A $5 \\times 8$ matrix has rank $5$. What is the dimension of its null space, and does $Ax = b$ always have a solution?",
+   "a": "Nullity $8 - 5 = 3$. The image has dimension $5$, so it is all of $\\mathbb{R}^{5}$: yes, $Ax = b$ is always solvable (with a $3$-dimensional family of solutions).",
+   "hint": "Rank-nullity, and compare the rank with $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the matrix of $T(p) = p(x + 1)$ on $P_{2}$ in the basis $1, x, x^{2}$, and explain why $T$ is invertible.",
+   "a": "Columns $(1, 0, 0)$, $(1, 1, 0)$, $(1, 2, 1)$. The matrix is upper triangular with $1$'s on the diagonal, and $T$ has inverse $p \\mapsto p(x - 1)$.",
+   "hint": "Expand $(x + 1)^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that for any $5$ polynomials $p_{1}, \\dots, p_{5}$ of degree at most $3$ there are reals $c_{1}, \\dots, c_{5}$, not all zero, with $\\sum c_{i}p_{i} = 0$.",
+   "a": "$P_{3}$ has dimension $4$, and any $5$ vectors in a $4$-dimensional space are dependent.",
+   "hint": "Compare $5$ with $\\dim P_{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the Oddtown bound is sharp: for every $n$, find $n$ clubs among $n$ people with odd sizes and even pairwise intersections.",
+   "a": "Take the $n$ one-person clubs $\\{1\\}, \\{2\\}, \\dots, \\{n\\}$. Each has $1$ member (odd) and any two share $0$ members (even). So exactly $n$ clubs is possible, and the bound cannot be improved.",
+   "hint": "Try clubs with a single member."
+  }
+ ]
+}
