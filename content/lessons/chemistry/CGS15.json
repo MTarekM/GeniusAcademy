@@ -1,0 +1,429 @@
+{
+ "unit": "CGS15",
+ "title": "Gases in depth: gas laws, kinetic theory, molecular speeds and real gases",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Solve gas-law problems with consistent units",
+  "Explain pressure and temperature at the molecular level",
+  "Compare molecular speeds and effusion rates",
+  "Judge when the ideal gas law fails and correct it"
+ ],
+ "sections": [
+  {
+   "heading": "1. The ideal gas law",
+   "body": "$$PV=nRT,\\qquad R=8.314\\ \\text{J mol}^{-1}\\text{K}^{-1}=0.08206\\ \\text{L atm mol}^{-1}\\text{K}^{-1}=0.08314\\ \\text{L bar mol}^{-1}\\text{K}^{-1}.$$\nAlways use kelvin. Pick the value of $R$ that matches your units (with pascals and m³, use 8.314).\n\nUseful forms: density $\\rho=\\dfrac{PM}{RT}$, and molar mass $M=\\dfrac{\\rho RT}{P}$.\n\n**Dalton's law.** In a mixture each gas exerts its own **partial pressure** as if it were alone: $P_{\\text{total}}=P_A+P_B+\\dots$ and $P_A=x_AP_{\\text{total}}$, where $x_A$ is the mole fraction.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What volume do 2.00 mol of an ideal gas occupy at 300 K and 1.00 atm, in litres?",
+     "answer": 49.2,
+     "tol": 0.1,
+     "hint": "V = nRT/P with R = 0.08206 L atm/(mol K).",
+     "explain": "V = 2.00 × 0.08206 × 300 / 1.00 = 49.2 L."
+    },
+    {
+     "type": "check",
+     "q": "A flask holds 4.0 g of helium and 32 g of oxygen at a total pressure of 3.0 atm. What is the partial pressure of helium, in atm?",
+     "answer": 1.5,
+     "tol": 0.01,
+     "hint": "Find the moles of each gas first.",
+     "explain": "He: 4.0/4.0 = 1.0 mol; O₂: 32/32 = 1.0 mol. x(He) = 0.5, so P(He) = 0.5 × 3.0 = 1.5 atm."
+    }
+   ]
+  },
+  {
+   "heading": "2. Kinetic theory",
+   "body": "Model a gas as many tiny molecules in random motion, colliding elastically with the walls and each other, with no forces between collisions.\n\nA molecule of mass $m$ hitting a wall changes its momentum by $2mv_x$. Adding up all the hits on a wall of a box gives\n$$PV=\\tfrac13 Nm\\overline{v^2}.$$\nComparing with $PV=NkT$:\n$$\\tfrac12 m\\overline{v^2}=\\tfrac32 kT.$$\nSo **temperature measures the average kinetic energy of the molecules**. At the same temperature, all gases have the same average kinetic energy, so lighter molecules move faster. The **root-mean-square speed** is\n$$v_{\\text{rms}}=\\sqrt{\\frac{3RT}{M}}\\quad(M\\ \\text{in kg/mol}).$$\nMolecules do not all move at this speed: they follow the **Maxwell–Boltzmann distribution**, with most probable speed $\\sqrt{2RT/M}$, mean speed $\\sqrt{8RT/(\\pi M)}$ and rms speed $\\sqrt{3RT/M}$ (in the ratio 1 : 1.128 : 1.225).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The Maxwell–Boltzmann distribution: how the molecules of a gas share out their speeds. Heating the gas, or choosing lighter molecules, spreads the curve to higher speeds and flattens it; the area under each curve is always 1. The three marked speeds always come in the same order: most probable < mean < root-mean-square.",
+     "params": [
+      {
+       "id": "T",
+       "label": "temperature T",
+       "min": 100,
+       "max": 1500,
+       "value": 300,
+       "step": 10,
+       "unit": "K"
+      },
+      {
+       "id": "M1",
+       "label": "molar mass of gas 1",
+       "min": 2,
+       "max": 200,
+       "value": 28,
+       "step": 1,
+       "unit": "g/mol"
+      },
+      {
+       "id": "M2",
+       "label": "molar mass of gas 2",
+       "min": 2,
+       "max": 200,
+       "value": 4,
+       "step": 1,
+       "unit": "g/mol"
+      }
+     ],
+     "defs": [
+      [
+       "R",
+       "8.314"
+      ],
+      [
+       "m1",
+       "M1/1000"
+      ],
+      [
+       "m2",
+       "M2/1000"
+      ],
+      [
+       "vp",
+       "sqrt(2*R*T/m1)"
+      ],
+      [
+       "va",
+       "sqrt(8*R*T/(3.14159*m1))"
+      ],
+      [
+       "vr",
+       "sqrt(3*R*T/m1)"
+      ],
+      [
+       "vr2",
+       "sqrt(3*R*T/m2)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Fraction of molecules per unit speed",
+       "xmin": 0,
+       "xmax": 3000,
+       "ymin": 0,
+       "ymax": 2.5,
+       "xlabel": "speed v (m/s)",
+       "ylabel": "f(v) (per km/s)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "1000*4*3.14159*pow(m1/(2*3.14159*R*T),1.5)*x*x*exp(-m1*x*x/(2*R*T))",
+         "label": "gas 1"
+        },
+        {
+         "kind": "function",
+         "y": "1000*4*3.14159*pow(m2/(2*3.14159*R*T),1.5)*x*x*exp(-m2*x*x/(2*R*T))",
+         "label": "gas 2"
+        },
+        {
+         "kind": "marker",
+         "x": "vp",
+         "y": "1000*4*3.14159*pow(m1/(2*3.14159*R*T),1.5)*vp*vp*exp(-m1*vp*vp/(2*R*T))",
+         "label": "most probable speed of gas 1"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "gas 1: most probable speed √(2RT/M)",
+       "expr": "vp",
+       "unit": "m/s",
+       "digits": 0
+      },
+      {
+       "label": "gas 1: mean speed √(8RT/πM)",
+       "expr": "va",
+       "unit": "m/s",
+       "digits": 0
+      },
+      {
+       "label": "gas 1: rms speed √(3RT/M)",
+       "expr": "vr",
+       "unit": "m/s",
+       "digits": 0
+      },
+      {
+       "label": "gas 2: rms speed",
+       "expr": "vr2",
+       "unit": "m/s",
+       "digits": 0
+      },
+      {
+       "label": "ratio of rms speeds, gas 2 / gas 1",
+       "expr": "vr2/vr",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the rms speed of nitrogen molecules (M = 28 g/mol) at 300 K, in m/s?",
+     "answer": 517,
+     "tol": 2,
+     "hint": "Use M = 0.028 kg/mol.",
+     "explain": "v_rms = √(3 × 8.314 × 300 / 0.028) = √267,000 ≈ 517 m/s. Check it in the simulation."
+    },
+    {
+     "type": "mcq",
+     "q": "If the kelvin temperature of a gas is multiplied by 4, its rms speed",
+     "choices": [
+      "doubles",
+      "quadruples",
+      "stays the same",
+      "is multiplied by 16"
+     ],
+     "answer": 0,
+     "explain": "v_rms is proportional to √T, and √4 = 2."
+    }
+   ]
+  },
+  {
+   "heading": "3. Graham's law of effusion",
+   "body": "**Effusion** is the escape of gas through a tiny hole. The rate is proportional to the average speed, so at the same temperature and pressure\n$$\\frac{\\text{rate}_A}{\\text{rate}_B}=\\sqrt{\\frac{M_B}{M_A}}.$$\nThe time for the same amount to escape is the inverse ratio. This was used to separate uranium-235 from uranium-238 as gaseous UF₆: the masses differ so little (349 and 352 g/mol) that thousands of stages were needed.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many times faster does hydrogen (M = 2) effuse than oxygen (M = 32) under the same conditions?",
+     "answer": 4,
+     "tol": 0.01,
+     "hint": "√(32/2).",
+     "explain": "Rate ratio = √(32/2) = √16 = 4."
+    },
+    {
+     "type": "check",
+     "q": "An unknown gas takes 2.0 times as long as oxygen to effuse through the same hole. What is its molar mass, in g/mol?",
+     "answer": 128,
+     "tol": 0.5,
+     "hint": "Time ratio = √(M/32).",
+     "explain": "2.0 = √(M/32), so M = 4 × 32 = 128 g/mol."
+    }
+   ]
+  },
+  {
+   "heading": "4. Real gases",
+   "body": "Real molecules attract each other and take up space. Both effects matter most when the gas is dense (high pressure) or slow (low temperature).\n\nThe **compression factor** $Z=\\dfrac{PV_m}{RT}$ is 1 for an ideal gas. Attractions make $Z<1$; the molecules' own volume makes $Z>1$ at very high pressure.\n\nThe **van der Waals equation** corrects both:\n$$\\left(P+\\frac{a}{V_m^2}\\right)(V_m-b)=RT.$$\n- $a$: attraction. It reduces the pressure, since molecules about to hit the wall are pulled back. Large for polar or large molecules.\n- $b$: excluded volume, roughly the volume of a mole of molecules.\n\nBelow the **critical temperature** $T_c=\\dfrac{8a}{27Rb}$ the gas can be liquefied by pressure; above it, it cannot. The critical pressure is $P_c=\\dfrac{a}{27b^2}$. For CO₂ these give about 304 K and 74 bar, close to the measured 304 K and 73.8 bar.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Real gases. The van der Waals equation (P + a/V²)(V − b) = RT corrects the ideal gas law for attraction between molecules (a) and their own volume (b). Defaults are for carbon dioxide. Below the critical temperature the isotherm develops a wiggle: in reality the gas condenses to liquid there. Above it, no amount of squeezing makes a liquid.",
+     "params": [
+      {
+       "id": "T",
+       "label": "temperature T",
+       "min": 250,
+       "max": 450,
+       "value": 300,
+       "step": 1,
+       "unit": "K"
+      },
+      {
+       "id": "a",
+       "label": "attraction a",
+       "min": 0,
+       "max": 8,
+       "value": 3.64,
+       "step": 0.01,
+       "unit": "L² bar/mol²"
+      },
+      {
+       "id": "b",
+       "label": "molecular volume b",
+       "min": 0.01,
+       "max": 0.1,
+       "value": 0.0427,
+       "step": 0.0001,
+       "unit": "L/mol"
+      },
+      {
+       "id": "V",
+       "label": "molar volume V",
+       "min": 0.1,
+       "max": 1.5,
+       "value": 0.5,
+       "step": 0.01,
+       "unit": "L/mol"
+      }
+     ],
+     "defs": [
+      [
+       "R",
+       "0.08314"
+      ],
+      [
+       "Pv",
+       "R*T/(V-b)-a/(V*V)"
+      ],
+      [
+       "Pi",
+       "R*T/V"
+      ],
+      [
+       "Tc",
+       "8*a/(27*R*b)"
+      ],
+      [
+       "Pc",
+       "a/(27*b*b)"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Pressure against molar volume",
+       "xmin": 0,
+       "xmax": 1.5,
+       "ymin": 0,
+       "ymax": 150,
+       "xlabel": "molar volume V (L/mol)",
+       "ylabel": "P (bar)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x>b ? R*T/(x-b)-a/(x*x) : 0",
+         "label": "van der Waals"
+        },
+        {
+         "kind": "function",
+         "y": "R*T/x",
+         "dash": true,
+         "label": "ideal gas"
+        },
+        {
+         "kind": "marker",
+         "x": "V",
+         "y": "Pv",
+         "label": "your state"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "van der Waals pressure",
+       "expr": "Pv",
+       "unit": "bar",
+       "digits": 1
+      },
+      {
+       "label": "ideal-gas pressure",
+       "expr": "Pi",
+       "unit": "bar",
+       "digits": 1
+      },
+      {
+       "label": "compression factor Z = PV/RT",
+       "expr": "Pv*V/(R*T)",
+       "digits": 3
+      },
+      {
+       "label": "critical temperature 8a/(27Rb)",
+       "expr": "Tc",
+       "unit": "K",
+       "digits": 0
+      },
+      {
+       "label": "critical pressure a/(27b²)",
+       "expr": "Pc",
+       "unit": "bar",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Use the van der Waals equation for 1.00 mol of CO₂ in 0.500 L at 300 K (a = 3.64 L² bar/mol², b = 0.0427 L/mol, R = 0.08314 L bar/(mol K)). What is the pressure, in bar?",
+     "answer": 40.0,
+     "tol": 0.3,
+     "hint": "P = RT/(V − b) − a/V².",
+     "explain": "RT/(V − b) = 24.94/0.4573 = 54.5 bar; a/V² = 3.64/0.25 = 14.6 bar. P ≈ 40.0 bar, against 49.9 bar for an ideal gas. The attractions lower the pressure by about 20%."
+    },
+    {
+     "type": "check",
+     "q": "Using the same a and b, what critical temperature does the van der Waals equation predict for CO₂, in K?",
+     "answer": 304,
+     "tol": 1,
+     "hint": "T_c = 8a/(27Rb).",
+     "explain": "T_c = 8 × 3.64 / (27 × 0.08314 × 0.0427) ≈ 304 K, about 31 °C."
+    }
+   ]
+  },
+  {
+   "heading": "5. Problem-solving checklist",
+   "body": "1. Convert to kelvin, and match the units of R.\n2. For mixtures, work with moles and mole fractions.\n3. For speeds use M in kg/mol.\n4. Effusion: rate ∝ 1/√M, time ∝ √M.\n5. Decide whether ideal behaviour is reasonable: high T and low P, yes; near condensation, use van der Waals."
+  }
+ ],
+ "traps": [
+  "Using °C in PV = nRT.",
+  "Using M in g/mol in √(3RT/M).",
+  "Inverting Graham's law (lighter gases are faster).",
+  "Thinking all molecules in a gas have the same speed.",
+  "Using the wrong value of R for the units."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "A balloon holds 2.0 L of gas at 27 °C. What is its volume at 127 °C at the same pressure?",
+   "solution": "2.67 L",
+   "steps": [
+    "Charles's law: V/T is constant (in kelvin).",
+    "T₁ = 300 K, T₂ = 400 K.",
+    "V₂ = 2.0 × 400/300 = 2.67 L."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A gas has density 1.25 g/L at 0 °C and 1.00 atm. Find its molar mass and suggest what it is.",
+   "solution": "28 g/mol: N₂ or CO.",
+   "steps": [
+    "M = ρRT/P.",
+    "M = 1.25 × 0.08206 × 273 / 1.00 = 28.0 g/mol.",
+    "Both N₂ and CO have M = 28."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "At what temperature does helium have the same rms speed as nitrogen at 300 K?",
+   "solution": "About 43 K.",
+   "steps": [
+    "v_rms depends on T/M, so we need T/4 = 300/28.",
+    "T = 300 × 4/28 ≈ 42.9 K."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What is the volume of 1 mol of ideal gas at 273 K and 1 atm?",
+   "a": "22.4 L",
+   "hint": "nRT/P."
+  },
+  {
+   "level": "Foundation",
+   "q": "Which effuses faster, CH₄ or SO₂?",
+   "a": "CH₄ (M = 16) is lighter, so faster: by √(64/16) = 2 times.",
+   "hint": "Graham's law."
+  },
+  {
+   "level": "Core",
+   "q": "What is the average kinetic energy of a gas molecule at 300 K?",
+   "a": "(3/2)kT = 6.21 × 10⁻²¹ J",
+   "hint": "k = 1.381 × 10⁻²³ J/K."
+  },
+  {
+   "level": "Core",
+   "q": "For a real gas at moderate pressure, Z < 1. Which effect dominates?",
+   "a": "The attractions between molecules (the a term).",
+   "hint": "Attraction lowers the pressure."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the van der Waals b for a gas of spheres of radius r is about 4 times the actual volume of the molecules.",
+   "a": "Two spheres cannot get closer than 2r between centres, so each pair excludes a sphere of radius 2r: volume (4/3)π(2r)³ per pair, which is 4 × (4/3)πr³ per molecule.",
+   "hint": "Think of the excluded sphere around one molecule's centre."
+  }
+ ]
+}

@@ -1,0 +1,562 @@
+{
+ "unit": "PQM22",
+ "title": "Quantum physics: photons, the photoelectric effect, atomic spectra and matter waves",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Switch between joules, electronvolts, frequency and wavelength quickly",
+  "Explain each photoelectric observation with photons",
+  "Read work function and Planck's constant from a V₀–f graph",
+  "Predict hydrogen spectral lines",
+  "Use λ = h/p for particles"
+ ],
+ "sections": [
+  {
+   "heading": "1. Light comes in photons",
+   "body": "In 1900 Planck found that hot-body radiation could only be explained if energy is exchanged in packets, and in 1905 Einstein proposed that light itself is made of packets, **photons**, each with\n$$E=hf=\\frac{hc}{\\lambda},\\qquad h=6.626\\times10^{-34}\\ \\text{J s}.$$\nIn atomic physics energies are measured in **electronvolts**: $1\\ \\text{eV}=1.602\\times10^{-19}$ J, the energy an electron gains across 1 volt. A handy shortcut:\n$$hc\\approx1240\\ \\text{eV·nm},\\qquad E\\,[\\text{eV}]\\approx\\frac{1240}{\\lambda\\,[\\text{nm}]}.$$\nVisible light (400–700 nm) has photons of about 1.8–3.1 eV. A photon also carries **momentum** $p=E/c=h/\\lambda$, which is why light exerts pressure.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the energy of a photon of green light, λ = 500 nm, in eV?",
+     "answer": 2.48,
+     "tol": 0.01,
+     "hint": "1240/500.",
+     "explain": "E = 1240/500 = 2.48 eV (3.97 × 10⁻¹⁹ J)."
+    },
+    {
+     "type": "check",
+     "q": "A 1.0 mW laser emits light of wavelength 633 nm. How many photons does it emit per second? Give the answer in units of 10¹⁵.",
+     "answer": 3.19,
+     "tol": 0.02,
+     "hint": "Photon energy = hc/λ, then divide the power by it.",
+     "explain": "E = (6.626 × 10⁻³⁴ × 2.998 × 10⁸)/(633 × 10⁻⁹) = 3.14 × 10⁻¹⁹ J. N = 10⁻³ / 3.14 × 10⁻¹⁹ = 3.19 × 10¹⁵ photons per second."
+    }
+   ]
+  },
+  {
+   "heading": "2. The photoelectric effect",
+   "body": "Shine light on a clean metal and electrons may be knocked out. The experiments showed four facts that waves could not explain:\n1. Below a **threshold frequency** $f_0$ no electrons come out, however bright the light.\n2. Above it, electrons come out **instantly**, even in dim light.\n3. The **maximum kinetic energy** of the electrons depends on frequency, not on intensity.\n4. The **number** of electrons (the current) is proportional to intensity.\n\n**Einstein's explanation.** One photon gives all its energy to one electron. The electron needs at least the **work function** $\\varphi$ to escape, so\n$$K_{\\max}=hf-\\varphi=eV_0,$$\nwhere $V_0$ is the **stopping voltage** that turns back the fastest electrons. The threshold is $hf_0=\\varphi$. A graph of $V_0$ against $f$ is a straight line with slope $h/e$ and $f$-intercept $f_0$, the same slope for every metal. Millikan used this to measure $h$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "The photoelectric effect. Light of frequency f falls on a metal with work function φ. Each photon carries energy hf; if hf is larger than φ, an electron can escape with kinetic energy up to hf − φ, and a reverse voltage V₀ = (hf − φ)/e stops even the fastest ones. Turning up the intensity gives more electrons (more current) but not faster ones; below the threshold frequency no electrons come out at all, however bright the light.",
+     "params": [
+      {
+       "id": "f",
+       "label": "frequency f (×10¹⁴ Hz)",
+       "min": 3,
+       "max": 15,
+       "value": 7.5,
+       "step": 0.1
+      },
+      {
+       "id": "phi",
+       "label": "work function φ",
+       "min": 1.5,
+       "max": 5.5,
+       "value": 2.28,
+       "step": 0.01,
+       "unit": "eV"
+      },
+      {
+       "id": "I",
+       "label": "light intensity",
+       "min": 0,
+       "max": 10,
+       "value": 5,
+       "step": 0.5,
+       "unit": "arbitrary"
+      }
+     ],
+     "defs": [
+      [
+       "E",
+       "0.41357*f"
+      ],
+      [
+       "K",
+       "max(E-phi,0)"
+      ],
+      [
+       "f0",
+       "phi/0.41357"
+      ],
+      [
+       "lam",
+       "2998/f"
+      ],
+      [
+       "cur",
+       "E>phi ? I : 0"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 10,
+      "ymin": 0,
+      "ymax": 6,
+      "axes": false,
+      "height": 200,
+      "items": [
+       {
+        "shape": "rect",
+        "x": "0.5",
+        "y": "0.5",
+        "w": "1",
+        "h": "5",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "5",
+        "y": "5",
+        "dx": "-3",
+        "dy": "-1.5",
+        "color": 2
+       },
+       {
+        "shape": "arrow",
+        "x": "5.5",
+        "y": "3.5",
+        "dx": "-3",
+        "dy": "-1.5",
+        "color": 2
+       },
+       {
+        "shape": "arrow",
+        "x": "1.6",
+        "y": "2.5",
+        "dx": "1.2+1.2*K",
+        "dy": "0",
+        "color": 1,
+        "show": "cur>0"
+       },
+       {
+        "shape": "arrow",
+        "x": "1.6",
+        "y": "1.5",
+        "dx": "1.2+1.2*K",
+        "dy": "0",
+        "color": 1,
+        "show": "cur>4"
+       },
+       {
+        "shape": "arrow",
+        "x": "1.6",
+        "y": "3.5",
+        "dx": "1.2+1.2*K",
+        "dy": "0",
+        "color": 1,
+        "show": "cur>7"
+       },
+       {
+        "shape": "text",
+        "x": "6",
+        "y": "1",
+        "text": "{lam:0} nm"
+       }
+      ]
+     },
+     "plots": [
+      {
+       "title": "Stopping voltage against frequency",
+       "xmin": 0,
+       "xmax": 15,
+       "ymin": 0,
+       "ymax": 4.5,
+       "xlabel": "f (×10¹⁴ Hz)",
+       "ylabel": "V₀ (V)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "max(0.41357*x-phi,0)",
+         "label": "V₀ = (hf − φ)/e"
+        },
+        {
+         "kind": "marker",
+         "x": "f",
+         "y": "K",
+         "label": "your light"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "wavelength",
+       "expr": "lam",
+       "unit": "nm",
+       "digits": 0
+      },
+      {
+       "label": "photon energy hf",
+       "expr": "E",
+       "unit": "eV",
+       "digits": 2
+      },
+      {
+       "label": "maximum kinetic energy",
+       "expr": "K",
+       "unit": "eV",
+       "digits": 2
+      },
+      {
+       "label": "stopping voltage V₀",
+       "expr": "K",
+       "unit": "V",
+       "digits": 2
+      },
+      {
+       "label": "threshold frequency f₀",
+       "expr": "f0",
+       "unit": "×10¹⁴ Hz",
+       "digits": 2
+      },
+      {
+       "label": "photocurrent",
+       "expr": "cur",
+       "unit": "arbitrary",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Sodium has work function 2.28 eV. Light of wavelength 400 nm falls on it. What is the maximum kinetic energy of the electrons, in eV?",
+     "answer": 0.82,
+     "tol": 0.01,
+     "hint": "Photon energy 1240/400 eV, minus φ.",
+     "explain": "hf = 3.10 eV, so K_max = 3.10 − 2.28 = 0.82 eV, and V₀ = 0.82 V. Try it in the simulation: 400 nm is f = 7.5 × 10¹⁴ Hz."
+    },
+    {
+     "type": "check",
+     "q": "A metal has work function 4.5 eV. What is its threshold wavelength, in nm?",
+     "answer": 275.5,
+     "tol": 1,
+     "hint": "λ₀ = hc/φ.",
+     "explain": "λ₀ = 1240/4.5 ≈ 275.5 nm, in the ultraviolet. Visible light cannot free electrons from this metal."
+    },
+    {
+     "type": "mcq",
+     "q": "On a graph of stopping voltage V₀ against frequency f for several metals, the lines",
+     "choices": [
+      "are parallel, with slope h/e",
+      "all pass through the origin",
+      "have slopes equal to the work functions",
+      "are curves"
+     ],
+     "answer": 0,
+     "explain": "V₀ = (h/e)f − φ/e: same slope, different intercepts."
+    }
+   ]
+  },
+  {
+   "heading": "3. Atomic spectra and the Bohr model",
+   "body": "A hot gas of hydrogen does not glow with all colours: it emits sharp lines at particular wavelengths. Bohr (1913) explained this with **quantised energy levels**:\n$$E_n=-\\frac{13.6\\ \\text{eV}}{n^2},\\qquad n=1,2,3,\\dots$$\nThe electron can only have these energies. Dropping from level $n_i$ to $n_f$ emits one photon with\n$$hf=E_{n_i}-E_{n_f}=13.6\\left(\\frac1{n_f^2}-\\frac1{n_i^2}\\right)\\text{eV}.$$\nLines ending on $n_f=1$ form the **Lyman** series (ultraviolet), on $n_f=2$ the **Balmer** series (visible: 656, 486, 434, 410 nm), on $n_f=3$ the **Paschen** series (infrared). Absorption is the reverse: an atom only absorbs photons whose energy matches a gap, which gives dark lines in the spectra of stars.\n\nThe **ionisation energy** from level $n$ is $13.6/n^2$ eV: 13.6 eV from the ground state. For a one-electron ion with nuclear charge $Z$ (He⁺, Li²⁺) all energies are multiplied by $Z^2$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Energy levels of the hydrogen atom, Eₙ = −13.6 eV / n². When the electron drops from level a to a lower level b, it emits one photon carrying the energy difference, so λ = hc/ΔE. Drops to level 2 (the Balmer series) give the visible lines; drops to level 1 (Lyman) are ultraviolet. Choose b above a to see absorption instead.",
+     "params": [
+      {
+       "id": "a",
+       "label": "start level a",
+       "min": 1,
+       "max": 6,
+       "value": 3,
+       "step": 1
+      },
+      {
+       "id": "b",
+       "label": "end level b",
+       "min": 1,
+       "max": 6,
+       "value": 2,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "dE",
+       "abs(13.6/(b*b)-13.6/(a*a))"
+      ],
+      [
+       "lam",
+       "dE>0 ? 1239.84/dE : 0"
+      ]
+     ],
+     "scene": {
+      "xmin": 0,
+      "xmax": 7,
+      "ymin": -14.5,
+      "ymax": 1,
+      "axes": false,
+      "height": 320,
+      "items": [
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/1",
+        "x2": "6",
+        "y2": "-13.6/1",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/1-0.2",
+        "text": "{1:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/4",
+        "x2": "6",
+        "y2": "-13.6/4",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/4-0.2",
+        "text": "{2:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/9",
+        "x2": "6",
+        "y2": "-13.6/9",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/9-0.2",
+        "text": "{3:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/16",
+        "x2": "6",
+        "y2": "-13.6/16",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/16-0.2",
+        "text": "{4:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/25",
+        "x2": "6",
+        "y2": "-13.6/25",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/25-0.2",
+        "text": "{5:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "-13.6/36",
+        "x2": "6",
+        "y2": "-13.6/36",
+        "color": 0
+       },
+       {
+        "shape": "text",
+        "x": "6.2",
+        "y": "-13.6/36-0.2",
+        "text": "{6:0}"
+       },
+       {
+        "shape": "line",
+        "x1": "0.5",
+        "y1": "0",
+        "x2": "6",
+        "y2": "0",
+        "color": 0
+       },
+       {
+        "shape": "arrow",
+        "x": "3",
+        "y": "-13.6/(a*a)",
+        "dx": "0",
+        "dy": "-13.6/(b*b)+13.6/(a*a)",
+        "color": 2
+       }
+      ]
+     },
+     "readouts": [
+      {
+       "label": "energy of level a",
+       "expr": "-13.6/(a*a)",
+       "unit": "eV",
+       "digits": 3
+      },
+      {
+       "label": "energy of level b",
+       "expr": "-13.6/(b*b)",
+       "unit": "eV",
+       "digits": 3
+      },
+      {
+       "label": "photon energy |ΔE|",
+       "expr": "dE",
+       "unit": "eV",
+       "digits": 3
+      },
+      {
+       "label": "wavelength",
+       "expr": "lam",
+       "unit": "nm",
+       "digits": 1
+      },
+      {
+       "label": "emitted (1) or absorbed (0)",
+       "expr": "a>b ? 1 : 0",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What wavelength (in nm) does hydrogen emit when the electron drops from n = 3 to n = 2?",
+     "answer": 656.4,
+     "tol": 1,
+     "hint": "ΔE = 13.6 (1/4 − 1/9) eV.",
+     "explain": "ΔE = 13.6 × 5/36 = 1.889 eV, λ = 1240/1.889 ≈ 656 nm: the red H-α line."
+    },
+    {
+     "type": "check",
+     "q": "What is the shortest wavelength in the Lyman series of hydrogen, in nm?",
+     "answer": 91.2,
+     "tol": 0.5,
+     "hint": "The largest energy drop to n = 1 is from n = ∞.",
+     "explain": "ΔE = 13.6 eV, so λ = 1240/13.6 ≈ 91.2 nm."
+    },
+    {
+     "type": "reveal",
+     "title": "How many lines?",
+     "prompt": "Hydrogen atoms are excited to n = 4. How many different emission lines can they produce as they fall back to n = 1?",
+     "steps": [
+      "Every pair of levels among 1, 2, 3, 4 gives one line.",
+      "Number of pairs = C(4, 2) = 6.",
+      "They are 4→3, 4→2, 4→1, 3→2, 3→1 and 2→1."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Matter waves",
+   "body": "De Broglie (1924) proposed that particles also behave as waves, with\n$$\\lambda=\\frac{h}{p}=\\frac{h}{mv}.$$\nFor an electron accelerated from rest through voltage $V$: $eV=p^2/2m$, so $p=\\sqrt{2meV}$ and\n$$\\lambda=\\frac{h}{\\sqrt{2meV}}\\approx\\frac{1.226}{\\sqrt{V}}\\ \\text{nm}.$$\nAt 100 V this is 0.12 nm, about the spacing of atoms in a crystal, which is why Davisson and Germer saw electrons **diffract** from nickel (1927). Electron microscopes use such short wavelengths to see far smaller details than light microscopes.\n\nBohr's rule fits this picture: a stable orbit holds a whole number of wavelengths, $2\\pi r=n\\lambda$, which gives $mvr=n\\hbar$.\n\n**Uncertainty principle.** Because a particle is a wave, its position and momentum cannot both be sharp: $\\Delta x\\,\\Delta p\\ge\\hbar/2$. Squeezing an electron into a smaller space makes its momentum, and so its kinetic energy, larger: this is why atoms do not collapse.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An electron is accelerated from rest through 100 V. What is its de Broglie wavelength, in nm?",
+     "answer": 0.1226,
+     "tol": 0.001,
+     "hint": "λ = h/√(2meV).",
+     "explain": "p = √(2 × 9.11 × 10⁻³¹ × 1.602 × 10⁻¹⁹ × 100) = 5.40 × 10⁻²⁴ kg m/s; λ = 6.626 × 10⁻³⁴ / 5.40 × 10⁻²⁴ = 1.23 × 10⁻¹⁰ m = 0.123 nm."
+    },
+    {
+     "type": "mcq",
+     "q": "An electron and a proton have the same kinetic energy. Which has the shorter de Broglie wavelength?",
+     "choices": [
+      "the proton",
+      "the electron",
+      "they are equal",
+      "it depends on the charge"
+     ],
+     "answer": 0,
+     "explain": "p = √(2mK): at the same K, the heavier proton has more momentum, so a shorter wavelength."
+    }
+   ]
+  },
+  {
+   "heading": "5. Problem-solving checklist",
+   "body": "1. **Work in eV and nm** with $hc=1240$ eV·nm; convert to joules only for power or momentum.\n2. **Photoelectric:** $K_{\\max}=hf-\\varphi=eV_0$. Intensity changes current only.\n3. **Spectra:** draw the level diagram; each arrow down is one photon.\n4. **Matter waves:** find the momentum first ($p=\\sqrt{2mK}$ for slow particles), then $\\lambda=h/p$.\n5. **Photon momentum and force:** absorbed light of power $P$ pushes with $F=P/c$ (twice that if reflected)."
+  }
+ ],
+ "traps": [
+  "Thinking brighter light gives faster photoelectrons.",
+  "Using 13.6/n instead of 13.6/n².",
+  "Forgetting that the photon energy is the difference between two levels, not one level's energy.",
+  "Using λ = h/(mv) with relativistic electrons at very high voltages.",
+  "Mixing eV and J in the same equation."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Which photon has more energy, red (700 nm) or violet (400 nm), and by how much?",
+   "solution": "Violet: 3.10 eV against 1.77 eV, a difference of 1.33 eV.",
+   "steps": [
+    "E = 1240/λ.",
+    "Red: 1240/700 = 1.77 eV.",
+    "Violet: 1240/400 = 3.10 eV.",
+    "Shorter wavelength means more energy per photon."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Stopping voltages: 0.50 V at f = 6.0 × 10¹⁴ Hz and 1.32 V at f = 8.0 × 10¹⁴ Hz. Find h and the work function.",
+   "solution": "h ≈ 6.6 × 10⁻³⁴ J s; φ ≈ 1.98 eV.",
+   "steps": [
+    "Slope = ΔV₀/Δf = 0.82/(2.0 × 10¹⁴) = 4.1 × 10⁻¹⁵ V s.",
+    "h = e × slope = 1.602 × 10⁻¹⁹ × 4.1 × 10⁻¹⁵ = 6.57 × 10⁻³⁴ J s.",
+    "φ = hf − eV₀ = (4.1 × 10⁻¹⁵ × 6.0 × 10¹⁴) − 0.50 = 2.46 − 0.50 = 1.96 eV (about 2.0 eV)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What wavelength of light ionises a He⁺ ion from its ground state?",
+   "solution": "About 22.8 nm.",
+   "steps": [
+    "For a one-electron ion, E₁ = −13.6 Z² eV; for He⁺, Z = 2, so E₁ = −54.4 eV.",
+    "Ionisation energy = 54.4 eV.",
+    "λ = 1240/54.4 ≈ 22.8 nm (extreme ultraviolet)."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Convert 2.0 eV to joules.",
+   "a": "3.2 × 10⁻¹⁹ J",
+   "hint": "1 eV = 1.602 × 10⁻¹⁹ J."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the ionisation energy of hydrogen from n = 2?",
+   "a": "3.4 eV",
+   "hint": "13.6/2²."
+  },
+  {
+   "level": "Core",
+   "q": "Light of 250 nm frees electrons with K_max = 1.5 eV. What is the work function?",
+   "a": "About 3.46 eV",
+   "hint": "1240/250 − 1.5."
+  },
+  {
+   "level": "Core",
+   "q": "Which Balmer line has the shortest wavelength, and what is the series limit?",
+   "a": "The series limit, from n = ∞ to 2: about 365 nm.",
+   "hint": "ΔE = 13.6/4 eV."
+  },
+  {
+   "level": "Advanced",
+   "q": "A 1 kW beam of light is completely absorbed by a surface. What force does it exert?",
+   "a": "F = P/c ≈ 3.3 × 10⁻⁶ N",
+   "hint": "Momentum per second = power / c."
+  }
+ ]
+}
