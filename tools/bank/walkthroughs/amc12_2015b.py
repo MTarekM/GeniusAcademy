@@ -72,7 +72,7 @@ q(A + "8", "Compute (625^(log_5 2015))^(1/4).",
 q(A + "9", "Two players take turns throwing at a bottle; the first to knock it off wins, each throw succeeding with probability 1/2. What is the chance the first thrower wins?",
   "(C) 2/3",
   "The first player wins on throws 1, 3, 5, ...",
-  ["P = 1/2 + 1/8 + 1/32 + ... = (1/2)/(1 - 1/4) = 2/3."],
+  ["The first player wins on throw 1 (1/2), on throw 3 after two misses (1/8), on throw 5 (1/32), and so on.", "P = 1/2 + 1/8 + 1/32 + ... = (1/2)/(1 - 1/4) = 2/3."],
   "The second player then wins with 1/3.",
   "Answering 1/2 ignores the first-mover advantage.",
   ["1/2", "3/5", "2/3", "3/4", "4/5"])
