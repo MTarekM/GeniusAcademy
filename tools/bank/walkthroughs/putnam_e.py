@@ -114,7 +114,7 @@ q(A + "1998-A1", "A cone has base radius 1 and height 3. A cube stands on the ba
   "(9 sqrt 2 - 6)/7",
   "At the cube's top, the cone's radius equals half the diagonal of the top face.",
   ["At height s the cone's radius is 1 - s/3.", "The top face's corners are s sqrt 2/2 from the axis, so s sqrt 2/2 = 1 - s/3.", "s = 6/(3 sqrt 2 + 2) = (9 sqrt 2 - 6)/7."],
-  "s = 0.6796; both sides of the equation then equal 0.4806.",
+  "s = 0.9611; both sides of the equation then equal 0.6796.",
   "Using half the side, s/2, instead of half the diagonal.")
 
 q(A + "1998-B5", "N is the 1998-digit number 111...1. Find the 1000th digit after the decimal point of sqrt N.",
