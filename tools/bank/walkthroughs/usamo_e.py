@@ -44,14 +44,14 @@ q(A + "1990-P1", "Licence plates have six digits, and any two plates must differ
   "100000",
   "The first five digits must already tell the plates apart.",
   ["Two plates with the same first five digits differ in at most one place, so all plates have different first five digits: at most 10^5 plates.", "Make the sixth digit the sum of the first five, mod 10.", "Two plates differing in exactly one of the first five digits then differ in the last digit too, so every pair differs in at least two places: 10^5 plates."],
-  "027592 and 020592 differ only in the third digit; with the check digit their last digits would be 5 and 8.",
+  "The starts 02759 and 02059 get check digits 3 and 6, so the plates 027593 and 020596 differ in two places.",
   "Answering 10^6/2 by guessing a halving argument.")
 
 q(A + "1990-P2", "f_1(x) = sqrt(x^2 + 48) and f_(n+1)(x) = sqrt(x^2 + 6 f_n(x)). For each n, solve f_n(x) = 2x.",
   "x = 4 only, for every n",
   "Check x = 4, then show f_n(x) is below 2x for x > 4 and above it for x < 4.",
   ["f_1(4) = sqrt 64 = 8, and if f_n(4) = 8 then f_(n+1)(4) = sqrt(16 + 48) = 8. So x = 4 works.", "For x > 4: f_1(x) < 2x since 48 < 3x^2, and if f_n(x) < 2x then f_(n+1)(x) < sqrt(x^2 + 12x) < 2x since 12x < 3x^2.", "For 0 <= x < 4 the same steps reverse, and for x < 0, 2x < 0 < f_n(x). So 4 is the only solution."],
-  "f_2(5) = sqrt(25 + 6 sqrt 73) = 8.4 < 10.",
+  "f_2(5) = sqrt(25 + 6 sqrt 73) = 8.73 < 10.",
   "Squaring repeatedly and solving a huge polynomial.")
 
 q(A + "1990-P4", "Count the positive integers whose base-n digits are all different and where every digit after the first differs by 1 from some digit to its left.",
