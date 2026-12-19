@@ -1,0 +1,338 @@
+{
+ "unit": "MIN05",
+ "title": "Divisor problems",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use $d(n) = (a + 1)(b + 1)(c + 1)\\cdots$ for $n = p^{a} q^{b} r^{c} \\cdots$",
+  "Explain the formula as a choice of exponents for each prime",
+  "Compute the sum of divisors $\\sigma(n)$ prime by prime",
+  "Use the pairing idea to show the product of the divisors is $n^{d(n)/2}$",
+  "Count only the divisors that are even, odd, squares or multiples of a given number",
+  "Solve reverse problems: which numbers have exactly 3, 6 or 12 divisors?"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You can already write a number as a product of primes, such as $360 = 2^{3} \\times 3^{2} \\times 5$, and you know that a number divides $360$ exactly when it uses each prime no more often than $360$ does. This unit turns that fact into counting.\n\nListing the divisors of $360$ by hand is slow and error-prone: there are $24$ of them. We will find a formula that counts them in one line, then extend it to add up all the divisors and multiply them, and to count only the divisors with some special property.\n\nNotation used in this unit:\n\n$d(n)$ = the number of positive divisors of $n$ (some books write $\\tau(n)$).\n\n$\\sigma(n)$ = the sum of the positive divisors of $n$.\n\nFor example, the divisors of $12$ are $1, 2, 3, 4, 6, 12$, so $d(12) = 6$ and $\\sigma(12) = 28$.\n\nThese questions appear constantly in contests from AMC 8 to AIME, because they test whether you really understand prime factorisation. Keep a pencil ready: every formula in this unit comes with a small example to check by listing.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $d(18)$, the number of positive divisors of $18$.",
+     "answer": "6",
+     "hint": "Pair them: $1 \\times 18$, $2 \\times 9$, ...",
+     "explain": "$1, 2, 3, 6, 9, 18$: six divisors."
+    }
+   ]
+  },
+  {
+   "heading": "2. Counting divisors",
+   "body": "Take $72 = 2^{3} \\times 3^{2}$. Every divisor has the form $2^{i} \\times 3^{j}$ where $i$ is one of $0, 1, 2, 3$ and $j$ is one of $0, 1, 2$. Different choices give different numbers (by uniqueness of factorisation), and every choice gives a divisor. So counting divisors is counting choices:\n\n$$d(72) = 4 \\times 3 = 12.$$\n\nThere are $4$ choices for the power of $2$ (one more than the exponent $3$, because $0$ is allowed) and $3$ choices for the power of $3$. In general:\n\n$$n = p^{a} q^{b} r^{c} \\cdots \\implies d(n) = (a + 1)(b + 1)(c + 1)\\cdots$$\n\nIllustration: $360 = 2^{3} \\times 3^{2} \\times 5^{1}$, so $d(360) = 4 \\times 3 \\times 2 = 24$.\n\nA prime $p$ has $d(p) = 2$. A prime power $p^{k}$ has $k + 1$ divisors: $1, p, p^{2}, \\dots, p^{k}$.\n\nPicture it as a table: for $72$, write powers of $2$ across the top ($1, 2, 4, 8$) and powers of $3$ down the side ($1, 3, 9$). Each cell, a product, is a divisor, and there are $4 \\times 3 = 12$ cells.\n\nCommon slips: forgetting the $+1$ (writing $3 \\times 2 = 6$ for $72$), or using the formula before the number is fully factorised. For $2^{2} \\times 6$, first rewrite as $2^{3} \\times 3$ to get $d = 4 \\times 2 = 8$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $d(2{,}024)$. (Recall $2024 = 2^{3} \\times 11 \\times 23$.)",
+     "answer": "16",
+     "hint": "Add $1$ to each exponent and multiply.",
+     "explain": "$(3 + 1)(1 + 1)(1 + 1) = 16$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many positive divisors does $10^{6}$ have?",
+     "choices": [
+      "$7$",
+      "$12$",
+      "$36$",
+      "$49$"
+     ],
+     "answer": 3,
+     "explain": "$10^{6} = 2^{6} \\times 5^{6}$, so $d = 7 \\times 7 = 49$. The choice $7$ forgets that there are two primes."
+    }
+   ]
+  },
+  {
+   "heading": "3. Squares and reverse problems",
+   "body": "When is $d(n)$ odd? A product $(a + 1)(b + 1)\\cdots$ is odd only when every factor is odd, that is when every exponent $a, b, \\dots$ is even. That is exactly when $n$ is a perfect square.\n\nThe pairing picture explains it too: divisors come in pairs $d$ and $n/d$, and a pair collapses into one number only when $d = n/d$, meaning $d^{2} = n$. So non-squares have an even count and squares an odd count.\n\nThe locker puzzle: $100$ lockers start closed. Student $k$ toggles every locker whose number is a multiple of $k$, for $k = 1$ to $100$. Locker $n$ is toggled once for each divisor of $n$, so it ends open exactly when $d(n)$ is odd, that is when $n$ is a square. Ten lockers end open: $1, 4, 9, \\dots, 100$.\n\nReverse problems ask which numbers have a given count. Factor the count:\n\nExactly $2$ divisors: $p$ (the primes).\n\nExactly $3$ divisors: $3$ is prime, so we need a single prime with $a + 1 = 3$, giving $n = p^{2}$. Up to $100$: $4, 9, 25, 49$.\n\nExactly $6$ divisors: $6 = 6$ or $6 = 2 \\times 3$, so $n = p^{5}$ or $n = p^{2} q$. The smallest is $2^{2} \\times 3 = 12$.\n\nTo make a number with many divisors small, give the largest exponents to the smallest primes. For $12$ divisors try $12 = 3 \\times 2 \\times 2$, giving $2^{2} \\times 3 \\times 5 = 60$; the other patterns ($2^{11}$, $2^{5} \\times 3$, $2^{3} \\times 3^{2}$) are all bigger.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number has an odd number of divisors?",
+     "choices": [
+      "$48$",
+      "$50$",
+      "$64$",
+      "$72$"
+     ],
+     "answer": 2,
+     "explain": "Only perfect squares have an odd count. $64 = 2^{6}$ has $7$ divisors."
+    },
+    {
+     "type": "reveal",
+     "title": "Smallest number with 10 divisors",
+     "prompt": "Find the smallest positive integer with exactly $10$ divisors.",
+     "steps": [
+      "Write $10$ as a product of factors each at least $2$: $10$ or $5 \\times 2$.",
+      "Pattern $p^{9}$: smallest is $2^{9} = 512$.",
+      "Pattern $p^{4} q$: put the bigger exponent on the smaller prime: $2^{4} \\times 3 = 48$.",
+      "Compare: $48 < 512$. Answer: $48$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The sum of the divisors",
+   "body": "Look at $72 = 2^{3} \\times 3^{2}$ again. Expand the product\n\n$$(1 + 2 + 4 + 8)(1 + 3 + 9).$$\n\nMultiplying out gives one term for each pair: $1 \\times 1, 1 \\times 3, 1 \\times 9, 2 \\times 1, \\dots, 8 \\times 9$. Those are exactly the twelve divisors of $72$, each once. So the sum of all divisors is\n\n$$\\sigma(72) = 15 \\times 13 = 195.$$\n\nIn general, for $n = p^{a} q^{b} \\cdots$,\n\n$$\\sigma(n) = (1 + p + \\dots + p^{a})(1 + q + \\dots + q^{b})\\cdots$$\n\nIllustration: $\\sigma(12) = (1 + 2 + 4)(1 + 3) = 7 \\times 4 = 28$. Listing: $1 + 2 + 3 + 4 + 6 + 12 = 28$. They agree.\n\nA shortcut for each bracket: $1 + p + \\dots + p^{a} = \\dfrac{p^{a + 1} - 1}{p - 1}$. For powers of $2$ this is simply $2^{a + 1} - 1$, so $1 + 2 + 4 + 8 = 15$.\n\nPerfect numbers. A number is perfect if it equals the sum of its divisors other than itself, that is $\\sigma(n) = 2n$. The first ones are $6 = 1 + 2 + 3$ and $28 = 1 + 2 + 4 + 7 + 14$. Check $28 = 2^{2} \\times 7$: $\\sigma = 7 \\times 8 = 56 = 2 \\times 28$. The next is $496$.\n\nCommon slip: adding the brackets instead of multiplying them, or forgetting the $1$ at the start of each bracket.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\sigma(100)$, the sum of all positive divisors of $100$.",
+     "answer": "217",
+     "hint": "$100 = 2^{2} \\times 5^{2}$.",
+     "explain": "$(1 + 2 + 4)(1 + 5 + 25) = 7 \\times 31 = 217$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The product of the divisors",
+   "body": "Multiply all the divisors of $12$: $1 \\times 2 \\times 3 \\times 4 \\times 6 \\times 12 = 1{,}728$. Is there a shortcut?\n\nUse pairing. Group the divisors into pairs that multiply to $12$: $(1, 12)$, $(2, 6)$, $(3, 4)$. There are $d(12)/2 = 3$ pairs, each with product $12$, so the total is $12^{3} = 1{,}728$.\n\nIn general,\n\n$$\\text{product of the divisors of } n = n^{d(n)/2}.$$\n\nFor a perfect square, the middle divisor $\\sqrt{n}$ pairs with itself, but the formula still works: $d(n)$ is odd and $n^{d(n)/2}$ includes a factor $n^{1/2} = \\sqrt{n}$ for it. For $36$, with $9$ divisors, the product is $36^{9/2} = 6^{9} = 10{,}077{,}696$.\n\nA tidy way to see this: write the divisors in increasing order $d_{1} < d_{2} < \\dots < d_{k}$ and again in decreasing order. The divisors in the same position multiply to $n$ ($d_{1} d_{k} = n$, $d_{2} d_{k-1} = n$, and so on). Multiplying both lists gives $(\\text{product})^{2} = n^{k}$.\n\nWhy it matters: problems sometimes give you the product of the divisors and ask for the number, or ask for the number of digits, the last digit or the exponent of a prime in such a product. For instance, the exponent of $2$ in the product of the divisors of $2^{3} \\times 3$ (which has $8$ divisors) is $3 \\times 8 / 2 = 12$.\n\nCommon slip: using $n^{d(n)}$ instead of $n^{d(n)/2}$: that counts every pair twice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the product of all the positive divisors of $10$?",
+     "answer": "100",
+     "hint": "$10$ has $4$ divisors.",
+     "explain": "$10^{4/2} = 100$. Check: $1 \\times 2 \\times 5 \\times 10 = 100$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Divisors with conditions",
+   "body": "Many problems count only some divisors. The trick is to restrict the choices of exponents.\n\nEven divisors of $360 = 2^{3} \\times 3^{2} \\times 5$: the power of $2$ must be at least $1$, so it has $3$ choices ($1, 2, 3$) instead of $4$. Count: $3 \\times 3 \\times 2 = 18$.\n\nOdd divisors: the power of $2$ must be $0$, so $1 \\times 3 \\times 2 = 6$. Check: $18 + 6 = 24 = d(360)$.\n\nSquare divisors: every exponent must be even. Powers of $2$: $0$ or $2$ ($2$ choices). Powers of $3$: $0$ or $2$ ($2$ choices). Power of $5$: only $0$ ($1$ choice). So $4$ square divisors: $1, 4, 9, 36$.\n\nDivisors that are multiples of $10$: a divisor of $10^{6} = 2^{6} \\times 5^{6}$ is a multiple of $10$ when both exponents are at least $1$: $6 \\times 6 = 36$ choices. Another way: such divisors are $10 \\times$ (a divisor of $10^{5}$), and $d(10^{5}) = 36$.\n\nDivisors of $n^{2}$ that are smaller than $n$: the divisors of $n^{2}$ pair up as $d$ and $n^{2}/d$ around $n$, so exactly $\\dfrac{d(n^{2}) - 1}{2}$ of them are less than $n$. For $n = 12$: $d(144) = 15$, so $7$ divisors of $144$ are below $12$. Five of these ($1, 2, 3, 4, 6$) divide $12$; the other two, $8$ and $9$, do not. This is the idea behind AIME 1995 Problem 6.\n\nCommon slip: counting with the full formula and then forgetting to remove the excluded exponents.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Even divisors of 720",
+     "prompt": "How many even divisors does $720$ have?",
+     "steps": [
+      "Factor: $720 = 2^{4} \\times 3^{2} \\times 5$.",
+      "Even means the exponent of $2$ is $1, 2, 3$ or $4$: $4$ choices.",
+      "Exponent of $3$: $3$ choices; exponent of $5$: $2$ choices.",
+      "Total: $4 \\times 3 \\times 2 = 24$. (All divisors: $30$; odd: $6$.)"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "How many divisors of $360$ are perfect squares?",
+     "choices": [
+      "$2$",
+      "$3$",
+      "$4$",
+      "$6$"
+     ],
+     "answer": 2,
+     "explain": "Even exponents only: $2$ choices for $2$, $2$ for $3$, $1$ for $5$, giving $4$: $1, 4, 9, 36$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Divisor counting is a favourite in contests because it rewards understanding over calculation. Typical forms:\n\n1. Direct count. \"How many positive divisors does $2^{3} \\times 3^{2} \\times 5^{2}$ have?\" Answer $4 \\times 3 \\times 3 = 36$. (AMC 8 level.)\n\n2. Conditions. Even, odd, square, cube or multiple-of-$k$ divisors, done by restricting exponents. (AMC 10 level.)\n\n3. Reverse problems. Smallest number with exactly $k$ divisors: factor $k$ in every way, assign the largest exponents to the smallest primes, and compare. For $24$ divisors the winner is $2^{3} \\times 3^{2} \\times 5 = 360$. (AMC 10 to AMC 12.)\n\n4. Squares. Anything about an odd number of divisors, toggling lockers or switches, or $d(n)$ odd, is really about perfect squares.\n\n5. Sum of divisors and perfect numbers. Even perfect numbers all have the form $2^{p - 1}(2^{p} - 1)$ with $2^{p} - 1$ prime: $6, 28, 496, 8{,}128$. Whether an odd perfect number exists is still unknown, one of the oldest open problems in mathematics.\n\n6. Pairing arguments. Divisors pair as $d$ and $n/d$; this gives the product formula and the count of divisors of $n^{2}$ below $n$ (AIME level).\n\nA habit for all of these: factor first, then think about choices of exponents. Draw the exponent table if you get lost.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many positive integers up to $100$ have exactly $3$ positive divisors?",
+     "answer": "4",
+     "hint": "Such numbers are squares of primes.",
+     "explain": "$n = p^{2}$ with $p^{2} \\le 100$: $4, 9, 25, 49$. Four numbers."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the $+1$ in $d(n) = (a + 1)(b + 1)\\cdots$: the exponent $0$ is also a choice.",
+  "Applying the divisor formula before the number is completely factorised into primes.",
+  "Adding the brackets in the sum-of-divisors formula instead of multiplying them.",
+  "Using $n^{d(n)}$ for the product of divisors; each pair multiplies to $n$, so it is $n^{d(n)/2}$.",
+  "For the smallest number with k divisors, putting big exponents on big primes; the largest exponent goes on 2.",
+  "Forgetting that an odd number of divisors means a perfect square, and nothing else."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many positive divisors does $72$ have?",
+   "solution": "$72 = 2^{3} \\times 3^{2}$. A divisor is $2^{i} 3^{j}$ with $i \\in \\{0,1,2,3\\}$ and $j \\in \\{0,1,2\\}$: $4 \\times 3 = 12$ choices. So $d(72) = 12$.",
+   "steps": [
+    "Factor: $72 = 2^{3} \\times 3^{2}$.",
+    "Choices for the power of $2$: $4$.",
+    "Choices for the power of $3$: $3$.",
+    "$d(72) = 12$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many positive divisors does $360$ have?",
+   "solution": "$360 = 2^{3} \\times 3^{2} \\times 5$, so $d(360) = (3 + 1)(2 + 1)(1 + 1) = 24$.",
+   "steps": [
+    "Factor $360$.",
+    "Add $1$ to each exponent: $4, 3, 2$.",
+    "Multiply: $24$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the sum of the divisors of $12$, by listing and by formula.",
+   "solution": "Listing: $1 + 2 + 3 + 4 + 6 + 12 = 28$. Formula: $12 = 2^{2} \\times 3$, so $\\sigma(12) = (1 + 2 + 4)(1 + 3) = 7 \\times 4 = 28$.",
+   "steps": [
+    "List: $1, 2, 3, 4, 6, 12$.",
+    "Add: $28$.",
+    "Formula: $(1 + 2 + 4)(1 + 3)$.",
+    "Same answer, $28$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all positive integers up to $100$ with exactly $6$ divisors. How many are there?",
+   "solution": "$6 = 6$ or $2 \\times 3$, so $n = p^{5}$ or $n = p^{2} q$ with distinct primes. $p^{5} \\le 100$ gives $32$. $p^{2} q$: with $p = 2$, $q \\in \\{3,5,7,11,13,17,19,23\\}$ gives $12, 20, 28, 44, 52, 68, 76, 92$; with $p = 3$, $q \\in \\{2,5,7,11\\}$ gives $18, 45, 63, 99$; with $p = 5$, $q \\in \\{2,3\\}$ gives $50, 75$; with $p = 7$, $q = 2$ gives $98$. In total $1 + 8 + 4 + 2 + 1 = 16$ numbers.",
+   "steps": [
+    "Patterns: $p^{5}$ and $p^{2} q$.",
+    "$p^{5}$: only $32$.",
+    "$p = 2$: $8$ numbers; $p = 3$: $4$.",
+    "$p = 5$: $2$; $p = 7$: $1$.",
+    "Total $16$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "What is the smallest positive integer with exactly $12$ divisors?",
+   "solution": "Factorisations of $12$: $12$, $6 \\times 2$, $4 \\times 3$, $3 \\times 2 \\times 2$. Candidates with big exponents on small primes: $2^{11} = 2048$, $2^{5} \\times 3 = 96$, $2^{3} \\times 3^{2} = 72$, $2^{2} \\times 3 \\times 5 = 60$. The smallest is $60$.",
+   "steps": [
+    "List the ways to write $12$ as a product.",
+    "Turn each into a number, biggest exponent on $2$.",
+    "Compare $2048, 96, 72, 60$.",
+    "Answer: $60$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$100$ lockers start closed. For $k = 1, 2, \\dots, 100$, student $k$ toggles every locker numbered by a multiple of $k$. How many lockers end open?",
+   "solution": "Locker $n$ is toggled once for each divisor of $n$. It ends open when it is toggled an odd number of times, so when $d(n)$ is odd, that is when $n$ is a perfect square. The squares from $1$ to $100$ are $1^{2}, \\dots, 10^{2}$, so $10$ lockers end open.",
+   "steps": [
+    "Locker $n$ is toggled $d(n)$ times.",
+    "Open means $d(n)$ is odd.",
+    "$d(n)$ odd means $n$ is a square.",
+    "$10$ squares up to $100$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many divisors of $10^{6}$ are multiples of $10$?",
+   "solution": "$10^{6} = 2^{6} \\times 5^{6}$. A divisor $2^{i} 5^{j}$ is a multiple of $10$ when $i \\ge 1$ and $j \\ge 1$: $6$ choices each, so $36$.",
+   "steps": [
+    "Factor: $2^{6} \\times 5^{6}$.",
+    "Need $i \\ge 1$: $6$ choices.",
+    "Need $j \\ge 1$: $6$ choices.",
+    "Answer: $36$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the product of all the positive divisors of $72$, as a power of $2$ times a power of $3$.",
+   "solution": "$d(72) = 12$, so the product is $72^{6} = (2^{3} \\times 3^{2})^{6} = 2^{18} \\times 3^{12}$.",
+   "steps": [
+    "$d(72) = 12$.",
+    "Product $= 72^{12/2} = 72^{6}$.",
+    "Expand: $2^{18} \\times 3^{12}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $n = 12$. How many divisors of $n^{2}$ are less than $n$ but do not divide $n$?",
+   "solution": "$n^{2} = 144 = 2^{4} \\times 3^{2}$ has $5 \\times 3 = 15$ divisors. They pair up as $d$ and $144/d$, with $12$ in the middle, so $(15 - 1)/2 = 7$ are below $12$. Of these, the divisors of $12$ below $12$ are $1, 2, 3, 4, 6$: five. So $7 - 5 = 2$ work: $8$ and $9$.",
+   "steps": [
+    "$d(144) = 15$.",
+    "Pairing: $7$ divisors are below $12$.",
+    "Divisors of $12$ below $12$: $5$.",
+    "Answer: $2$ (namely $8$ and $9$)."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $\\sigma(n)$ is odd if and only if $n$ is a square or twice a square.",
+   "solution": "Write $n = 2^{a} m$ with $m$ odd. The bracket for $2$ is $1 + 2 + \\dots + 2^{a}$, always odd. For an odd prime $p$ with exponent $e$, the bracket $1 + p + \\dots + p^{e}$ has $e + 1$ odd terms, so it is odd exactly when $e$ is even. Hence $\\sigma(n)$ is odd exactly when every odd prime has even exponent, that is when $m$ is a square. Then $n = 2^{a} m$ is a square (if $a$ is even) or twice a square (if $a$ is odd).",
+   "steps": [
+    "Write $n = 2^{a} m$, $m$ odd.",
+    "The bracket for $2$ is always odd.",
+    "An odd-prime bracket is odd iff its exponent is even.",
+    "So $m$ must be a square.",
+    "Hence $n$ is a square or twice a square."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $d(100)$.",
+   "a": "$100 = 2^{2} \\times 5^{2}$, so $d = 3 \\times 3 = 9$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $d(1{,}000)$.",
+   "a": "$1000 = 2^{3} \\times 5^{3}$, so $d = 4 \\times 4 = 16$.",
+   "hint": "Factor into $2$s and $5$s."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\sigma(28)$ and check that $28$ is perfect.",
+   "a": "$28 = 2^{2} \\times 7$: $\\sigma = 7 \\times 8 = 56 = 2 \\times 28$, so the proper divisors sum to $28$."
+  },
+  {
+   "level": "Core",
+   "q": "How many divisors does $2^{3} \\times 3^{2} \\times 5^{2}$ have?",
+   "a": "$4 \\times 3 \\times 3 = 36$."
+  },
+  {
+   "level": "Core",
+   "q": "How many odd divisors does $360$ have?",
+   "a": "Exponent of $2$ must be $0$: $1 \\times 3 \\times 2 = 6$ (they are $1, 3, 5, 9, 15, 45$).",
+   "hint": "Force the exponent of $2$ to be $0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\sigma(72)$.",
+   "a": "$(1 + 2 + 4 + 8)(1 + 3 + 9) = 15 \\times 13 = 195$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the smallest number with exactly $8$ divisors?",
+   "a": "Patterns $p^{7}$, $p^{3} q$, $pqr$: $128$, $24$, $30$. Smallest is $24$.",
+   "hint": "Write $8$ as $8$, $4 \\times 2$, $2 \\times 2 \\times 2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the product of all divisors of $36$? Give it as a power of $6$.",
+   "a": "$d(36) = 9$, so the product is $36^{9/2} = 6^{9}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many divisors of $720$ are perfect squares?",
+   "a": "$720 = 2^{4} \\times 3^{2} \\times 5$. Even exponents: $3$ choices for $2$ ($0, 2, 4$), $2$ for $3$, $1$ for $5$: $6$.",
+   "hint": "Only even exponents are allowed."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many positive integers below $100$ have exactly $3$ divisors?",
+   "a": "Squares of primes: $4, 9, 25, 49$. Four."
+  },
+  {
+   "level": "Olympiad",
+   "q": "What is the smallest positive integer with exactly $24$ divisors?",
+   "a": "Try the patterns with big exponents on small primes: $2^{3} \\times 3^{2} \\times 5 = 360$ is the smallest (others such as $2^{5} \\times 3 \\times 5 = 480$ or $2^{2} \\times 3 \\times 5 \\times 7 = 420$ are bigger).",
+   "hint": "Compare $2^{3} 3^{2} 5$, $2^{2} 3 \\cdot 5 \\cdot 7$, $2^{5} 3 \\cdot 5$ and others."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that the product of the divisors of $n$ equals $n^{3}$ if and only if $d(n) = 6$, and give the smallest such $n$.",
+   "a": "The product is $n^{d(n)/2}$, which equals $n^{3}$ (for $n > 1$) exactly when $d(n) = 6$. The smallest number with $6$ divisors is $12$, and indeed $1 \\times 2 \\times 3 \\times 4 \\times 6 \\times 12 = 1728 = 12^{3}$.",
+   "hint": "Use the product formula."
+  }
+ ]
+}

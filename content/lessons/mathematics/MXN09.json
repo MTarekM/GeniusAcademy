@@ -1,0 +1,357 @@
+{
+ "unit": "MXN09",
+ "title": "Fermat's little theorem and Euler's theorem",
+ "estimatedMinutes": 130,
+ "goals": [
+  "State Fermat's little theorem: $a^{p-1} \\equiv 1 \\pmod p$ when $p$ is prime and $p \\nmid a$",
+  "Prove it by multiplying all non-zero remainders by $a$",
+  "Find remainders like $5^{2026} \\bmod 11$ by reducing the exponent modulo $p - 1$",
+  "Compute $\\varphi(n)$ with the formula $n \\prod (1 - \\frac{1}{p})$",
+  "Use Euler's theorem $a^{\\varphi(n)} \\equiv 1 \\pmod n$ for last two digits, only when $\\gcd(a, n) = 1$",
+  "Prove divisibility facts such as $30 \\mid n^{5} - n$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need congruences and modular inverses from the earlier units: $a \\equiv b \\pmod m$ means $m$ divides $a - b$, and you can add, subtract, multiply and raise congruences to powers. You also need to know that if $p$ is prime and $p \\nmid a$, then $a$ has an inverse modulo $p$.\n\nLet us start with an experiment. Write the powers of $3$ modulo $7$:\n\n$$3^{1} \\equiv 3,\\ 3^{2} \\equiv 2,\\ 3^{3} \\equiv 6,\\ 3^{4} \\equiv 4,\\ 3^{5} \\equiv 5,\\ 3^{6} \\equiv 1 \\pmod 7.$$\n\nAfter six steps we are back at $1$, and from then on the pattern repeats. Try $2$ modulo $7$: $2, 4, 1, 2, 4, 1, \\dots$ so $2^{3} \\equiv 1$, and therefore also $2^{6} \\equiv 1$. Try any number not divisible by $7$ and you will find $a^{6} \\equiv 1 \\pmod 7$. The exponent $6$ is one less than the prime $7$.\n\nThat is not a coincidence. It is Fermat's little theorem, one of the most used facts in olympiad number theory. Euler later found the right version for any modulus, prime or not. With these two theorems, questions like \"what is the remainder of $7^{2026}$ on division by $13$?\" or \"what are the last two digits of $3^{2026}$?\" take a few lines instead of being impossible.\n\nPlan: Fermat's theorem, its proof, computing with it, Euler's totient, Euler's theorem, and the contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is $3^{6} \\bmod 7$?",
+     "answer": "1",
+     "hint": "$3^{3} = 27 \\equiv 6$, then square.",
+     "explain": "$3^{6} = 729 = 104 \\times 7 + 1$, so the remainder is $1$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Fermat's little theorem",
+   "body": "Fermat's little theorem. Let $p$ be a prime and $a$ an integer not divisible by $p$. Then\n\n$$a^{p-1} \\equiv 1 \\pmod p.$$\n\nMultiplying both sides by $a$ gives a second form that holds for every integer $a$, including multiples of $p$:\n\n$$a^{p} \\equiv a \\pmod p.$$\n\n(If $p \\mid a$, both sides are $\\equiv 0$.) The first form is handier for computing; the second is handier for proofs because it has no condition.\n\nSmall checks: $p = 5$: $2^{4} = 16 \\equiv 1$, $3^{4} = 81 \\equiv 1$, $4^{4} = 256 \\equiv 1 \\pmod 5$. $p = 11$: $2^{10} = 1{,}024 = 93 \\times 11 + 1$.\n\nWhy it matters: the powers of $a$ modulo $p$ repeat with a cycle whose length divides $p - 1$. So in a power $a^{N}$, only the remainder of $N$ modulo $p - 1$ matters (when $p \\nmid a$).\n\nAn immediate use is inverses: from $a \\cdot a^{p-2} = a^{p-1} \\equiv 1$, the inverse of $a$ modulo $p$ is $a^{p-2}$. For example the inverse of $3$ modulo $11$ is $3^{9} \\equiv 4$, and indeed $3 \\times 4 = 12 \\equiv 1 \\pmod{11}$.\n\nCommon slip: using $a^{p-1} \\equiv 1$ when $p \\mid a$. For $a = 7$, $p = 7$ we get $7^{6} \\equiv 0$, not $1$. Another slip is using it for a modulus that is not prime: $2^{8} = 256 \\equiv 4 \\pmod 9$, not $1$. For composite moduli we need Euler's version.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which statement is a correct use of Fermat's little theorem?",
+     "choices": [
+      "$4^{8} \\equiv 1 \\pmod 9$",
+      "$5^{12} \\equiv 1 \\pmod{13}$",
+      "$13^{12} \\equiv 1 \\pmod{13}$",
+      "$2^{14} \\equiv 1 \\pmod{14}$"
+     ],
+     "answer": 1,
+     "explain": "$13$ is prime and does not divide $5$, so $5^{12} \\equiv 1 \\pmod{13}$. The modulus $9$ and $14$ are not prime, and $13$ divides $13$."
+    },
+    {
+     "type": "check",
+     "q": "Use $a^{p-2}$ to find the inverse of $5$ modulo $13$ (a number from $1$ to $12$).",
+     "answer": "8",
+     "hint": "Compute $5^{11} \\bmod 13$, or test: which $x$ makes $5x \\equiv 1$?",
+     "explain": "$5 \\times 8 = 40 = 3 \\times 13 + 1$, so the inverse is $8$, which equals $5^{11} \\bmod 13$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Why it is true: the reshuffling proof",
+   "body": "Take $p = 7$ and $a = 3$. Multiply each of the non-zero remainders $1, 2, 3, 4, 5, 6$ by $3$ and reduce modulo $7$:\n\n$$3, 6, 9, 12, 15, 18 \\ \\equiv\\ 3, 6, 2, 5, 1, 4 \\pmod 7.$$\n\nWe get the same six remainders in a new order. That is the whole idea.\n\nThe general proof. Let $p \\nmid a$ and look at the numbers $a, 2a, 3a, \\dots, (p - 1)a$.\n1. None is $\\equiv 0$, because $p$ divides neither $a$ nor any $k < p$, and $p$ is prime.\n2. No two are congruent: if $ia \\equiv ja$, multiply by the inverse of $a$ to get $i \\equiv j$, so $i = j$.\nSo they are $p - 1$ different non-zero remainders, which means they are exactly $1, 2, \\dots, p - 1$ in some order. Multiply all of them together:\n\n$$a \\cdot 2a \\cdots (p - 1)a \\equiv 1 \\cdot 2 \\cdots (p - 1) \\pmod p,$$\n\nthat is $a^{p-1} (p - 1)! \\equiv (p - 1)! \\pmod p$. The number $(p - 1)!$ is not divisible by $p$, so we may cancel it, leaving $a^{p-1} \\equiv 1$.\n\nWhy we needed $p$ prime: twice. To know that $ka$ is never $0$, and to cancel $(p - 1)!$. For a composite modulus such as $9$, the list $1, \\dots, 8$ contains $3$ and $6$, which have no inverses, and the argument breaks. Euler's fix (section 6) is to keep only the remainders coprime to the modulus.\n\nA second proof by induction on $a$ uses the binomial theorem: $(a + 1)^{p} \\equiv a^{p} + 1 \\pmod p$, because every middle coefficient $\\binom{p}{k}$ with $0 < k < p$ is divisible by $p$. Starting from $1^{p} = 1$, this gives $a^{p} \\equiv a$ for all $a \\ge 1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Watch the reshuffle for p = 5, a = 2",
+     "prompt": "Multiply $1, 2, 3, 4$ by $2$ modulo $5$ and finish the proof.",
+     "steps": [
+      "$2, 4, 6, 8 \\equiv 2, 4, 1, 3 \\pmod 5$: the same four remainders.",
+      "Multiply them: $2 \\cdot 4 \\cdot 6 \\cdot 8 = 2^{4} \\times 4!$.",
+      "So $2^{4} \\times 24 \\equiv 24 \\pmod 5$.",
+      "$24 \\equiv 4$ is not $0$ modulo $5$, so cancel it: $2^{4} \\equiv 1 \\pmod 5$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Computing huge powers modulo a prime",
+   "body": "Recipe for $a^{N} \\bmod p$ with $p$ prime and $p \\nmid a$:\n1. Reduce the base: replace $a$ by its remainder modulo $p$.\n2. Reduce the exponent modulo $p - 1$: write $N = q(p - 1) + r$.\n3. Then $a^{N} = (a^{p-1})^{q} a^{r} \\equiv a^{r} \\pmod p$. Compute $a^{r}$ by repeated squaring.\n\nExample: $5^{2026} \\bmod 11$. Here $p - 1 = 10$ and $2026 = 202 \\times 10 + 6$, so $5^{2026} \\equiv 5^{6}$. Now $5^{2} = 25 \\equiv 3$, $5^{4} \\equiv 9$, $5^{6} \\equiv 27 \\equiv 5$. Answer: $5$.\n\nExample: $1234^{2026} \\bmod 7$. Base: $1234 = 176 \\times 7 + 2$, so $1234 \\equiv 2$. Exponent: $2026 = 337 \\times 6 + 4$, so we need $2^{4} = 16 \\equiv 2$. Answer: $2$.\n\nExample with a tower: $2^{3^{100}} \\bmod 7$. We need $3^{100} \\bmod 6$. Since $3^{100}$ is odd and a multiple of $3$, it is $\\equiv 3 \\pmod 6$. So the answer is $2^{3} = 8 \\equiv 1$. Towers are handled from the top down: the exponent is reduced modulo $p - 1$, which may need another reduction of its own.\n\nSometimes the cycle is even shorter than $p - 1$, like $2^{3} \\equiv 1 \\pmod 7$; that is fine, Fermat still gives a correct answer, just with a longer cycle. (The exact cycle length is called the order; it is the topic of the next unit.)\n\nCommon slip: reducing the exponent modulo $p$ instead of $p - 1$. For $5^{2026} \\bmod 11$, using $2026 \\bmod 11 = 2$ would wrongly give $25 \\equiv 3$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $7^{2026} \\bmod 13$.",
+     "answer": "4",
+     "hint": "Reduce $2026$ modulo $12$.",
+     "explain": "$2026 = 168 \\times 12 + 10$, so we need $7^{10}$. $7^{2} \\equiv 10$, $7^{4} \\equiv 100 \\equiv 9$, $7^{8} \\equiv 81 \\equiv 3$, $7^{10} \\equiv 3 \\times 10 = 30 \\equiv 4$."
+    },
+    {
+     "type": "mcq",
+     "q": "To compute $3^{1000} \\bmod 7$ you should first reduce $1000$ modulo:",
+     "choices": [
+      "$7$",
+      "$6$",
+      "$3$",
+      "$1000$"
+     ],
+     "answer": 1,
+     "explain": "For the prime $7$, powers of $3$ repeat with a cycle dividing $6$. $1000 = 166 \\times 6 + 4$, so $3^{1000} \\equiv 3^{4} = 81 \\equiv 4 \\pmod 7$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Euler's totient function",
+   "body": "For a positive integer $n$, Euler's totient $\\varphi(n)$ counts the numbers from $1$ to $n$ that are coprime to $n$. For example, the numbers up to $12$ coprime to $12$ are $1, 5, 7, 11$, so $\\varphi(12) = 4$. For a prime $p$, every number $1, \\dots, p - 1$ is coprime to $p$, so $\\varphi(p) = p - 1$.\n\nPrime powers: among $1, \\dots, p^{k}$, the ones NOT coprime to $p^{k}$ are the multiples of $p$, and there are $p^{k-1}$ of them. So\n\n$$\\varphi(p^{k}) = p^{k} - p^{k-1} = p^{k}\\left(1 - \\frac{1}{p}\\right).$$\n\nFor example $\\varphi(49) = 49 - 7 = 42$ and $\\varphi(8) = 4$.\n\nMultiplicativity: if $\\gcd(m, n) = 1$ then $\\varphi(mn) = \\varphi(m)\\varphi(n)$. (By the Chinese remainder theorem, a number is coprime to $mn$ exactly when its remainders mod $m$ and mod $n$ are coprime to $m$ and $n$, and every pair of remainders occurs exactly once.) Combining, for $n = p_{1}^{k_{1}} \\cdots p_{r}^{k_{r}}$:\n\n$$\\varphi(n) = n\\left(1 - \\frac{1}{p_{1}}\\right)\\cdots\\left(1 - \\frac{1}{p_{r}}\\right).$$\n\nExamples: $\\varphi(100) = 100 \\times \\frac{1}{2} \\times \\frac{4}{5} = 40$; $\\varphi(72) = 72 \\times \\frac{1}{2} \\times \\frac{2}{3} = 24$; $\\varphi(1{,}000) = 400$.\n\nHow to remember: start with $n$ and, for each different prime factor, knock off the fraction of numbers it divides. Only the different primes matter, not how often they repeat.\n\nCommon slip: writing $\\varphi(mn) = \\varphi(m)\\varphi(n)$ when $m$, $n$ share a factor. $\\varphi(4) = 2$ but $\\varphi(2)\\varphi(2) = 1$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\varphi(100)$.",
+     "answer": "40",
+     "hint": "$100 = 2^{2} \\times 5^{2}$.",
+     "explain": "$100 \\times \\frac{1}{2} \\times \\frac{4}{5} = 40$."
+    },
+    {
+     "type": "check",
+     "q": "Compute $\\varphi(60)$.",
+     "answer": "16",
+     "hint": "$60 = 2^{2} \\times 3 \\times 5$.",
+     "explain": "$60 \\times \\frac{1}{2} \\times \\frac{2}{3} \\times \\frac{4}{5} = 16$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Euler's theorem",
+   "body": "Euler's theorem. If $\\gcd(a, n) = 1$, then\n\n$$a^{\\varphi(n)} \\equiv 1 \\pmod n.$$\n\nWhen $n = p$ is prime, $\\varphi(p) = p - 1$ and we get Fermat back. The proof is the same reshuffling: let $r_{1}, \\dots, r_{\\varphi(n)}$ be the remainders coprime to $n$. Multiplying each by $a$ gives remainders that are still coprime to $n$ and all different (cancel $a$, which is invertible), so they are the same list reordered. Multiply everything and cancel the product of the $r_{i}$, which is invertible modulo $n$.\n\nLast two digits. The last two digits of $N$ are $N \\bmod 100$, and $\\varphi(100) = 40$. So for $a$ coprime to $10$, only the exponent modulo $40$ matters.\n\nExample: last two digits of $13^{402}$. $402 = 10 \\times 40 + 2$, so $13^{402} \\equiv 13^{2} = 169 \\equiv 69$. Answer: $69$.\n\nExample: $7^{222} \\bmod 100$. Euler gives $222 \\equiv 22 \\pmod{40}$. But notice $7^{4} = 2{,}401 \\equiv 1 \\pmod{100}$, a shorter cycle, so $7^{22} = (7^{4})^{5} \\times 7^{2} \\equiv 49$. Always watch for short cycles.\n\nWhen $\\gcd(a, n) \\ne 1$, Euler does not apply directly. Split the modulus into coprime parts and use the Chinese remainder theorem. Example: $2^{2026} \\bmod 1{,}000$. Modulo $8$: $2^{2026} \\equiv 0$. Modulo $125$: $\\varphi(125) = 100$, so $2^{2026} \\equiv 2^{26}$; since $2^{7} = 128 \\equiv 3$, $2^{26} = 2^{21} \\times 2^{5} \\equiv 27 \\times 32 = 864 \\equiv 114$. The number below $1{,}000$ that is $\\equiv 0 \\pmod 8$ and $\\equiv 114 \\pmod{125}$ is $864$.\n\nCommon slip: reducing the exponent modulo $\\varphi(n)$ when the base shares a factor with $n$: $2^{40} \\bmod 100$ is $76$, not $1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Last two digits of 3 to the 2026",
+     "prompt": "Find $3^{2026} \\bmod 100$.",
+     "steps": [
+      "$\\gcd(3, 100) = 1$ and $\\varphi(100) = 40$.",
+      "$2026 = 50 \\times 40 + 26$, so we need $3^{26} \\bmod 100$.",
+      "Shortcut: $3^{10} = 59{,}049 \\equiv 49$, so $3^{20} \\equiv 49^{2} = 2{,}401 \\equiv 1$.",
+      "Then $3^{26} \\equiv 3^{6} = 729 \\equiv 29$. The last two digits are $29$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Euler's theorem lets us conclude $a^{40} \\equiv 1 \\pmod{100}$ for which $a$?",
+     "choices": [
+      "$a = 2$",
+      "$a = 15$",
+      "$a = 21$",
+      "$a = 50$"
+     ],
+     "answer": 2,
+     "explain": "We need $\\gcd(a, 100) = 1$. Only $21$ is coprime to $100$; $2$, $15$ and $50$ share a factor $2$ or $5$ with $100$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: divisibility proofs and the limits of Fermat",
+   "body": "Polynomial divisibility. To show $30 \\mid n^{5} - n$ for every integer $n$, split $30 = 2 \\times 3 \\times 5$ into primes and show each divides. Modulo $5$: $n^{5} \\equiv n$ by Fermat's second form. Modulo $3$: $n^{3} \\equiv n$, so $n^{5} = n^{3} n^{2} \\equiv n^{3} \\equiv n$. Modulo $2$: $n^{2} \\equiv n$, so every power of $n$ is $\\equiv n$. Since $2$, $3$, $5$ are different primes each dividing $n^{5} - n$, so does their product. The same idea shows $42 \\mid n^{7} - n$ and $2{,}730 \\mid n^{13} - n$. The pattern: a prime $p$ divides $n^{k} - n$ for all $n$ whenever $(p - 1) \\mid (k - 1)$.\n\nThe converse is false. If $p$ is prime then $2^{p-1} \\equiv 1 \\pmod p$, but the reverse fails: $2^{340} \\equiv 1 \\pmod{341}$ although $341 = 11 \\times 31$. Such numbers are called pseudoprimes. Worse, $561 = 3 \\times 11 \\times 17$ satisfies $a^{560} \\equiv 1 \\pmod{561}$ for every $a$ coprime to $561$; it is the smallest Carmichael number. So Fermat's theorem gives a fast test that can prove a number composite (if $a^{n-1} \\not\\equiv 1$) but can never prove it prime by itself.\n\nWhere it appears: AMC and AIME questions about remainders of large powers and last digits; olympiad problems that need $p \\mid a^{p-1} - 1$ as one step, such as showing $p$ divides a sum of powers, finding primes $p$ with $p \\mid 2^{p} + 1$, or sequences like $2^{n} - n$. Named examples to look up later: IMO 2005 Problem 4 and IMO 2006 Problem 5 use these ideas as key steps.\n\nSummary card: Fermat for prime moduli ($p - 1$), Euler for any modulus ($\\varphi(n)$), always check coprimality, and look for shorter cycles.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why 341 fools the Fermat test",
+     "prompt": "Show $2^{340} \\equiv 1 \\pmod{341}$ even though $341 = 11 \\times 31$.",
+     "steps": [
+      "Modulo $11$: $2^{10} \\equiv 1$ by Fermat, and $340 = 34 \\times 10$, so $2^{340} \\equiv 1$.",
+      "Modulo $31$: $2^{5} = 32 \\equiv 1$, and $5 \\mid 340$, so $2^{340} \\equiv 1$.",
+      "$11$ and $31$ are coprime and both divide $2^{340} - 1$, so $341$ does.",
+      "Thus the converse of Fermat's theorem is false: $341$ is a pseudoprime to base $2$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Applying Fermat's theorem when the base is a multiple of p: then the power is 0, not 1.",
+  "Using Fermat's theorem with a composite modulus instead of Euler's theorem.",
+  "Reducing the exponent modulo p instead of modulo p - 1 (or modulo n instead of phi(n)).",
+  "Using Euler's theorem when gcd(a, n) is not 1, for example claiming that 2 to the power 40 leaves remainder 1 modulo 100.",
+  "Treating phi as multiplicative for numbers that share a factor, such as phi(4) = phi(2) phi(2).",
+  "Believing that a^(n-1) = 1 mod n proves n is prime (pseudoprimes and Carmichael numbers break this)."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $2^{100} \\bmod 7$.",
+   "solution": "By Fermat, $2^{6} \\equiv 1 \\pmod 7$. $100 = 16 \\times 6 + 4$, so $2^{100} \\equiv 2^{4} = 16 \\equiv 2$.",
+   "steps": [
+    "$7$ is prime and $7 \\nmid 2$, so $2^{6} \\equiv 1$.",
+    "Divide: $100 = 16 \\times 6 + 4$.",
+    "$2^{100} \\equiv 2^{4} = 16$.",
+    "$16 \\equiv 2 \\pmod 7$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $3^{100} \\bmod 13$.",
+   "solution": "$3^{12} \\equiv 1 \\pmod{13}$ and $100 = 8 \\times 12 + 4$, so $3^{100} \\equiv 3^{4} = 81 = 6 \\times 13 + 3 \\equiv 3$.",
+   "steps": [
+    "Fermat: $3^{12} \\equiv 1 \\pmod{13}$.",
+    "$100 = 8 \\times 12 + 4$.",
+    "$3^{4} = 81$.",
+    "$81 \\equiv 3 \\pmod{13}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $5^{2026} \\bmod 11$.",
+   "solution": "$5^{10} \\equiv 1$ and $2026 \\equiv 6 \\pmod{10}$, so we need $5^{6}$: $5^{2} \\equiv 3$, $5^{4} \\equiv 9$, $5^{6} \\equiv 27 \\equiv 5$.",
+   "steps": [
+    "Fermat with $p = 11$: cycle length divides $10$.",
+    "$2026 = 202 \\times 10 + 6$.",
+    "$5^{2} = 25 \\equiv 3$, $5^{4} \\equiv 9$.",
+    "$5^{6} \\equiv 9 \\times 3 = 27 \\equiv 5$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Compute $\\varphi(72)$ and $\\varphi(1{,}000)$.",
+   "solution": "$72 = 2^{3} \\times 3^{2}$: $\\varphi = 72 \\times \\frac{1}{2} \\times \\frac{2}{3} = 24$. $1{,}000 = 2^{3} \\times 5^{3}$: $\\varphi = 1{,}000 \\times \\frac{1}{2} \\times \\frac{4}{5} = 400$.",
+   "steps": [
+    "Factor $72 = 2^{3} \\times 3^{2}$.",
+    "$\\varphi(72) = 72 \\times \\frac{1}{2} \\times \\frac{2}{3} = 24$.",
+    "Factor $1{,}000 = 2^{3} \\times 5^{3}$.",
+    "$\\varphi(1{,}000) = 400$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the last two digits of $13^{402}$.",
+   "solution": "$\\gcd(13, 100) = 1$ and $\\varphi(100) = 40$. $402 \\equiv 2 \\pmod{40}$, so $13^{402} \\equiv 169 \\equiv 69 \\pmod{100}$.",
+   "steps": [
+    "Check coprimality: $\\gcd(13, 100) = 1$.",
+    "$\\varphi(100) = 40$.",
+    "$402 = 10 \\times 40 + 2$.",
+    "$13^{2} = 169$, last two digits $69$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $2^{3^{100}} \\bmod 7$.",
+   "solution": "We need $3^{100} \\bmod 6$. It is odd and divisible by $3$, so $\\equiv 3 \\pmod 6$. Hence $2^{3^{100}} \\equiv 2^{3} = 8 \\equiv 1 \\pmod 7$.",
+   "steps": [
+    "Fermat: exponents of $2$ matter modulo $6$.",
+    "$3^{100}$ is a multiple of $3$ and odd.",
+    "So $3^{100} \\equiv 3 \\pmod 6$.",
+    "Answer: $2^{3} \\equiv 1 \\pmod 7$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $2^{2026} \\bmod 1{,}000$.",
+   "solution": "Modulo $8$ the power is $0$. Modulo $125$: $2^{2026} \\equiv 2^{26} \\equiv 114$. The number in $0, \\dots, 999$ that is $0 \\bmod 8$ and $114 \\bmod 125$ is $864$.",
+   "steps": [
+    "$\\gcd(2, 1{,}000) \\ne 1$, so split $1{,}000 = 8 \\times 125$.",
+    "Mod $8$: $2^{2026} \\equiv 0$.",
+    "Mod $125$: $\\varphi = 100$, so $2^{2026} \\equiv 2^{26}$; $2^{7} \\equiv 3$ gives $2^{26} \\equiv 27 \\times 32 \\equiv 114$.",
+    "Try $114, 239, 364, 489, 614, 739, 864$: $864$ is the first divisible by $8$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $30 \\mid n^{5} - n$ for every integer $n$.",
+   "solution": "Modulo $5$: $n^{5} \\equiv n$ (Fermat). Modulo $3$: $n^{3} \\equiv n$, so $n^{5} \\equiv n^{3} \\equiv n$. Modulo $2$: $n^{2} \\equiv n$, so $n^{5} \\equiv n$. As $2$, $3$, $5$ are distinct primes, $30 \\mid n^{5} - n$.",
+   "steps": [
+    "Split $30 = 2 \\times 3 \\times 5$.",
+    "Use $n^{p} \\equiv n \\pmod p$ for each prime.",
+    "Reduce $n^{5}$ to $n$ modulo $2$, $3$ and $5$.",
+    "Coprime divisors multiply: $30 \\mid n^{5} - n$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $2^{340} \\equiv 1 \\pmod{341}$, although $341$ is not prime.",
+   "solution": "$341 = 11 \\times 31$. Modulo $11$, $2^{10} \\equiv 1$ and $10 \\mid 340$. Modulo $31$, $2^{5} \\equiv 1$ and $5 \\mid 340$. So $11$ and $31$ both divide $2^{340} - 1$, hence so does $341$.",
+   "steps": [
+    "Factor $341 = 11 \\times 31$.",
+    "Mod $11$: $2^{340} = (2^{10})^{34} \\equiv 1$.",
+    "Mod $31$: $2^{340} = (2^{5})^{68} \\equiv 1$.",
+    "Combine: $341 \\mid 2^{340} - 1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $2{,}730 \\mid n^{13} - n$ for every integer $n$.",
+   "solution": "$2{,}730 = 2 \\times 3 \\times 5 \\times 7 \\times 13$. For each of these primes $p$, $p - 1$ divides $12$, so $n^{13} = n \\cdot (n^{p-1})^{12/(p-1)} \\equiv n$ when $p \\nmid n$, and both sides are $0$ when $p \\mid n$. Distinct primes multiply.",
+   "steps": [
+    "Factor $2{,}730 = 2 \\times 3 \\times 5 \\times 7 \\times 13$.",
+    "$p - 1 \\in \\{1, 2, 4, 6, 12\\}$, each dividing $12$.",
+    "If $p \\nmid n$: $n^{12} \\equiv 1$, so $n^{13} \\equiv n$.",
+    "If $p \\mid n$: both sides are $0$.",
+    "So each prime divides $n^{13} - n$, hence their product does."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $2^{1000} \\bmod 13$.",
+   "a": "$2^{12} \\equiv 1$ and $1000 = 83 \\times 12 + 4$, so $2^{1000} \\equiv 16 \\equiv 3$.",
+   "hint": "Reduce the exponent modulo $12$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $3^{1000} \\bmod 7$.",
+   "a": "$1000 \\equiv 4 \\pmod 6$, so $3^{1000} \\equiv 3^{4} = 81 \\equiv 4$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Compute $\\varphi(36)$ and $\\varphi(49)$.",
+   "a": "$\\varphi(36) = 36 \\times \\frac{1}{2} \\times \\frac{2}{3} = 12$; $\\varphi(49) = 49 - 7 = 42$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $1234^{2026} \\bmod 7$.",
+   "a": "$1234 \\equiv 2 \\pmod 7$ and $2026 \\equiv 4 \\pmod 6$, so the answer is $2^{4} = 16 \\equiv 2$.",
+   "hint": "Reduce the base first, then the exponent."
+  },
+  {
+   "level": "Core",
+   "q": "Find the inverse of $3$ modulo $11$ using Fermat.",
+   "a": "The inverse is $3^{9} \\bmod 11$. $3^{5} = 243 \\equiv 1$, so $3^{9} = 3^{5} \\times 3^{4} \\equiv 81 \\equiv 4$. Check: $3 \\times 4 = 12 \\equiv 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the last digit of $2^{2026}$.",
+   "a": "Powers of $2$ end in $2, 4, 8, 6$ repeating with period $4$. $2026 \\equiv 2 \\pmod 4$, so the last digit is $4$.",
+   "hint": "Euler cannot be used directly since $\\gcd(2, 10) \\ne 1$; list the cycle."
+  },
+  {
+   "level": "Core",
+   "q": "Find the last two digits of $7^{222}$.",
+   "a": "$7^{4} = 2{,}401 \\equiv 1 \\pmod{100}$ and $222 = 55 \\times 4 + 2$, so the answer is $49$.",
+   "hint": "Look for a short cycle first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $3^{2026} \\bmod 100$.",
+   "a": "$3^{20} \\equiv 1 \\pmod{100}$ and $2026 \\equiv 6 \\pmod{20}$, so $3^{6} = 729 \\equiv 29$.",
+   "hint": "$3^{10} \\equiv 49 \\pmod{100}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $42 \\mid n^{7} - n$ for all integers $n$.",
+   "a": "$42 = 2 \\times 3 \\times 7$. Mod $7$: Fermat. Mod $3$: $n^{3} \\equiv n$ gives $n^{7} = n^{3} n^{3} n \\equiv n^{3} \\equiv n$. Mod $2$: $n^{2} \\equiv n$. Distinct primes multiply.",
+   "hint": "Treat each prime factor separately."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $4^{99} \\bmod 9$.",
+   "a": "$\\varphi(9) = 6$ and $\\gcd(4, 9) = 1$. $99 \\equiv 3 \\pmod 6$, so $4^{99} \\equiv 4^{3} = 64 \\equiv 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that if $p$ is an odd prime then $p \\mid 2^{p} - 2$, and deduce that $2^{p} + 1$ is divisible by $3$ when $p$ is odd.",
+   "a": "Fermat's second form gives $2^{p} \\equiv 2 \\pmod p$. For the second part, $2 \\equiv -1 \\pmod 3$, so $2^{p} \\equiv (-1)^{p} = -1$ for odd $p$, i.e. $3 \\mid 2^{p} + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all primes $p$ such that $p \\mid 2^{p} + 1$.",
+   "a": "By Fermat $2^{p} \\equiv 2 \\pmod p$, so $p \\mid 2^{p} + 1$ means $p \\mid 3$. So $p = 3$, and indeed $2^{3} + 1 = 9$ is divisible by $3$.",
+   "hint": "Replace $2^{p}$ by $2$ modulo $p$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $p$ be a prime greater than $5$. Show that $p^{4} - 1$ is divisible by $240$.",
+   "a": "$240 = 16 \\times 3 \\times 5$. Mod $5$ and mod $3$: Fermat gives $p^{4} \\equiv 1$ and $p^{2} \\equiv 1$. Mod $16$: $p$ is odd, $p^{4} - 1 = (p - 1)(p + 1)(p^{2} + 1)$; $(p - 1)(p + 1)$ is a product of consecutive even numbers, so divisible by $8$, and $p^{2} + 1$ is even. So $16 \\mid p^{4} - 1$.",
+   "hint": "Split $240$ into $16$, $3$ and $5$."
+  }
+ ]
+}

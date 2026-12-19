@@ -1,0 +1,366 @@
+{
+ "unit": "MXN07",
+ "title": "Linear Diophantine equations",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Know that $ax + by = c$ has integer solutions exactly when $\\gcd(a, b)$ divides $c$",
+  "Run the extended Euclidean algorithm to write $\\gcd(a, b)$ as $ax + by$",
+  "From one solution $(x_{0}, y_{0})$, write all solutions as $x = x_{0} + \\frac{b}{d}t$, $y = y_{0} - \\frac{a}{d}t$",
+  "Count positive solutions by turning the conditions $x > 0$, $y > 0$ into a range for $t$",
+  "Use the fact that $ab - a - b$ is the largest amount that cannot be paid with coins of coprime values $a$ and $b$",
+  "Reduce a three-variable word problem to a two-variable equation"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need divisibility, the greatest common divisor (gcd), the Euclidean algorithm and congruences from the earlier number theory units. Quick recap: $\\gcd(a, b)$ is the largest whole number dividing both $a$ and $b$, and the Euclidean algorithm finds it by repeated division with remainder, for example $\\gcd(84, 60)$: $84 = 1 \\times 60 + 24$, $60 = 2 \\times 24 + 12$, $24 = 2 \\times 12 + 0$, so the gcd is $12$.\n\nA Diophantine equation is an equation where we only accept whole-number (integer) answers. The name honours Diophantus of Alexandria, who studied such problems about 1{,}800 years ago. The simplest kind is the linear one:\n\n$$ax + by = c$$\n\nwhere $a$, $b$, $c$ are given integers and we want integers $x$, $y$. Over the real numbers this is a straight line with infinitely many points. We ask a sharper question: which points of the line have both coordinates whole numbers? Think of the grid of lattice points on squared paper and ask which ones the line passes through.\n\nSuch equations appear everywhere: paying an amount with two kinds of coins, mixing two pack sizes to get an exact total, or meeting times of two repeating events. In this unit you learn a complete answer: when solutions exist, how to find one, how to find all, and how to count the positive ones.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\gcd(84, 60)$.",
+     "answer": "12",
+     "hint": "Run the Euclidean algorithm: $84 = 1 \\times 60 + 24$.",
+     "explain": "$84 = 60 + 24$, $60 = 2 \\times 24 + 12$, $24 = 2 \\times 12$. The last non-zero remainder is $12$."
+    }
+   ]
+  },
+  {
+   "heading": "2. When are there solutions? The gcd test",
+   "body": "Let $d = \\gcd(a, b)$. Since $d$ divides $a$ and $b$, it divides $ax$ and $by$ for any integers $x$, $y$, so it divides $ax + by$. Therefore, if $ax + by = c$ has an integer solution, $d$ must divide $c$.\n\nExample: $6x + 9y = 20$. The left side is always a multiple of $3$ (because $6x + 9y = 3(2x + 3y)$), while $20$ is not. So there is no integer solution at all, and we can stop immediately.\n\nThe surprising part is the converse: if $d$ divides $c$, there always is a solution. This rests on Bezout's identity, which says that $d$ itself can be written as $ax + by$ for some integers $x$, $y$. If $ax_{1} + by_{1} = d$ and $c = kd$, multiply by $k$: $a(kx_{1}) + b(ky_{1}) = c$.\n\nSo the full test is:\n\n$$ax + by = c \\text{ has integer solutions} \\iff \\gcd(a, b) \\mid c.$$\n\nBefore solving, always divide the whole equation by $d$. For example $84x + 60y = 36$: here $d = 12$ and $12 \\mid 36$, so solutions exist, and dividing by $12$ gives the simpler $7x + 5y = 3$, with coprime coefficients. One solution is $x = -1$, $y = 2$, since $-7 + 10 = 3$.\n\nCommon slip: testing whether $a$ or $b$ divides $c$. That is not needed. In $4x + 6y = 10$ neither $4$ nor $6$ divides $10$, but $\\gcd(4, 6) = 2$ does, and $x = 1$, $y = 1$ works.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which equation has NO integer solutions?",
+     "choices": [
+      "$4x + 6y = 10$",
+      "$15x + 25y = 35$",
+      "$12x + 18y = 21$",
+      "$7x + 11y = 1$"
+     ],
+     "answer": 2,
+     "explain": "$\\gcd(12, 18) = 6$ and $6$ does not divide $21$. The others: $\\gcd(4, 6) = 2 \\mid 10$, $\\gcd(15, 25) = 5 \\mid 35$, $\\gcd(7, 11) = 1 \\mid 1$."
+    },
+    {
+     "type": "check",
+     "q": "After dividing $84x + 60y = 36$ by the gcd, the equation becomes $7x + 5y = k$. What is $k$?",
+     "answer": "3",
+     "hint": "$\\gcd(84, 60) = 12$.",
+     "explain": "$36 \\div 12 = 3$, so the equation is $7x + 5y = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Finding one solution: the extended Euclidean algorithm",
+   "body": "For small numbers you can often spot a solution by trial: for $3x + 5y = 7$ try $y = -1$, then $3x = 12$, $x = 4$. For larger numbers we need a method. The extended Euclidean algorithm runs Euclid forwards, then walks backwards to write the gcd as a combination.\n\nExample: solve $47x + 30y = 1$. Forwards:\n\n$47 = 1 \\times 30 + 17$\n$30 = 1 \\times 17 + 13$\n$17 = 1 \\times 13 + 4$\n$13 = 3 \\times 4 + 1$\n\nThe gcd is $1$. Now go backwards, each time replacing the smaller remainder using the line above it:\n\n$1 = 13 - 3 \\times 4$\n$\\phantom{1} = 13 - 3(17 - 13) = 4 \\times 13 - 3 \\times 17$\n$\\phantom{1} = 4(30 - 17) - 3 \\times 17 = 4 \\times 30 - 7 \\times 17$\n$\\phantom{1} = 4 \\times 30 - 7(47 - 30) = 11 \\times 30 - 7 \\times 47$\n\nSo $x = -7$, $y = 11$: indeed $47 \\times (-7) + 30 \\times 11 = -329 + 330 = 1$.\n\nTo solve $47x + 30y = 5$, multiply by $5$: $x = -35$, $y = 55$.\n\nWhy it works: every remainder in Euclid's chain is itself a combination of $47$ and $30$, so the last one, the gcd, is too. Back-substitution just keeps track of the coefficients.\n\nHow to avoid slips: at each backward step keep exactly two numbers from the chain, and simplify (collect the coefficients) before the next substitution. Always check the final answer by multiplying out.\n\nA second route uses congruences: $47x + 30y = 1$ means $47x \\equiv 1 \\pmod{30}$, that is $17x \\equiv 1 \\pmod{30}$, and $x = -7$ (or $23$) is the inverse of $17$ modulo $30$. For small moduli this is sometimes faster.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Extended Euclid for 37 and 13",
+     "prompt": "Find integers with $37x + 13y = 1$.",
+     "steps": [
+      "Forwards: $37 = 2 \\times 13 + 11$, $13 = 1 \\times 11 + 2$, $11 = 5 \\times 2 + 1$.",
+      "Backwards: $1 = 11 - 5 \\times 2 = 11 - 5(13 - 11) = 6 \\times 11 - 5 \\times 13$.",
+      "Replace $11 = 37 - 2 \\times 13$: $1 = 6 \\times 37 - 12 \\times 13 - 5 \\times 13 = 6 \\times 37 - 17 \\times 13$.",
+      "So $x = 6$, $y = -17$. Check: $222 - 221 = 1$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find the integer $y$ with $5 \\times 3 + 7y = 1$.",
+     "answer": "-2",
+     "hint": "$15 + 7y = 1$.",
+     "explain": "$7y = -14$, so $y = -2$. So $(3, -2)$ solves $5x + 7y = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "4. All the solutions",
+   "body": "Once one solution is known, all the others follow. Suppose $\\gcd(a, b) = 1$ and $(x_{0}, y_{0})$ solves $ax + by = c$. Take any other solution $(x, y)$ and subtract the two equations:\n\n$$a(x - x_{0}) = -b(y - y_{0}).$$\n\nSo $b$ divides $a(x - x_{0})$. Because $a$ and $b$ share no factor, $b$ must divide $x - x_{0}$; write $x - x_{0} = bt$. Putting this back gives $abt = -b(y - y_{0})$, so $y - y_{0} = -at$. Hence every solution is\n\n$$x = x_{0} + bt, \\qquad y = y_{0} - at, \\qquad t \\in \\mathbb{Z},$$\n\nand every such pair really is a solution, since $a(bt) - b(at) = 0$. If the gcd is $d > 1$, first divide by $d$; in the original letters the steps are $\\frac{b}{d}$ and $\\frac{a}{d}$.\n\nPicture: the solutions are equally spaced lattice points on the line. Moving one step along, $x$ goes up by $b$ and $y$ goes down by $a$, so the total $ax + by$ is unchanged: you gain $ab$ and lose $ab$.\n\nExample: $3x + 5y = 7$ with $(4, -1)$ gives $x = 4 + 5t$, $y = -1 - 3t$. For $t = -1$: $(-1, 2)$, and $-3 + 10 = 7$. Correct.\n\nExample: $9x + 12y = 33$. Divide by $3$: $3x + 4y = 11$. One solution is $(1, 2)$. All: $x = 1 + 4t$, $y = 2 - 3t$.\n\nCommon slip: swapping the steps, writing $x = x_{0} + at$. Remember the cross rule: the step for $x$ is the coefficient of $y$, and the step for $y$ is minus the coefficient of $x$. Another slip is forgetting to divide by the gcd first; then you miss half (or more) of the solutions.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "One solution of $7x + 5y = 100$ is $(5, 13)$. Which formula gives all solutions?",
+     "choices": [
+      "$x = 5 + 7t$, $y = 13 - 5t$",
+      "$x = 5 + 5t$, $y = 13 - 7t$",
+      "$x = 5 + 5t$, $y = 13 + 7t$",
+      "$x = 5t$, $y = 13t$"
+     ],
+     "answer": 1,
+     "explain": "The step for $x$ is the coefficient of $y$ ($5$), and $y$ changes by minus the coefficient of $x$ ($-7$). Check $t = 1$: $(10, 6)$ gives $70 + 30 = 100$."
+    },
+    {
+     "type": "check",
+     "q": "All solutions of $3x + 4y = 11$ are $x = 1 + 4t$, $y = 2 - 3t$. What is $y$ when $x = 9$?",
+     "answer": "-4",
+     "hint": "$x = 9$ means $t = 2$.",
+     "explain": "$t = 2$ gives $y = 2 - 6 = -4$. Check: $27 - 16 = 11$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Positive and non-negative solutions",
+   "body": "Word problems usually need $x > 0$ and $y > 0$ (or $\\ge 0$). Turn each condition into an inequality for $t$ and count the whole numbers $t$ that satisfy both.\n\nExample: how many positive solutions does $3x + 4y = 1000$ have? Look modulo $4$: $3x \\equiv 0 \\pmod{4}$, so $x$ is a multiple of $4$. Write $x = 4k$; then $4y = 1000 - 12k$, so $y = 250 - 3k$. We need $4k > 0$, so $k \\ge 1$, and $250 - 3k > 0$, so $k \\le 83$ (since $3 \\times 83 = 249$). That gives $83$ positive solutions.\n\nExample: $7x + 5y = 100$ in positive integers. All solutions: $x = 5 + 5t$, $y = 13 - 7t$. We need $5 + 5t \\ge 1$, so $t \\ge 0$, and $13 - 7t \\ge 1$, so $t \\le 1$. Two solutions: $(5, 13)$ and $(10, 6)$.\n\nA useful quick estimate: for coprime positive $a$, $b$, the number of non-negative solutions of $ax + by = c$ is close to $\\frac{c}{ab}$, because consecutive solutions are $ab$ apart in the amount $ax$. For $3x + 4y = 1000$ that estimate is about $83$, which matches.\n\nSometimes the inequalities leave no $t$ at all. For $5x + 8y = 27$ the general solution is $x = 7 + 8t$, $y = -1 - 5t$ (since $35 - 8 = 27$). For $y \\ge 0$ we need $t \\le -1$, and then $x \\le -1$. So $27$ cannot be written as $5x + 8y$ with non-negative $x$, $y$.\n\nCommon slip: mixing up strict and non-strict inequalities. \"Positive\" means $\\ge 1$; \"non-negative\" means $\\ge 0$. Read the problem twice.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Counting non-negative solutions",
+     "prompt": "How many non-negative solutions does $4x + 9y = 150$ have?",
+     "steps": [
+      "One solution: $y = 2$ gives $4x = 132$, $x = 33$.",
+      "All solutions: $x = 33 - 9t$, $y = 2 + 4t$.",
+      "$y \\ge 0$ needs $t \\ge 0$ (as $t = -1$ gives $y = -2$); $x \\ge 0$ needs $9t \\le 33$, so $t \\le 3$.",
+      "$t = 0, 1, 2, 3$ give $(33, 2), (24, 6), (15, 10), (6, 14)$: four solutions."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many positive solutions does $3x + 4y = 1000$ have?",
+     "answer": "83",
+     "hint": "$x$ must be a multiple of $4$; write $x = 4k$.",
+     "explain": "$y = 250 - 3k$, and $1 \\le k \\le 83$, so $83$ solutions."
+    }
+   ]
+  },
+  {
+   "heading": "6. Coin problems and the Frobenius number",
+   "body": "Suppose a country has only $5$-coin and $8$-coin pieces. Which amounts can you pay exactly? Amounts like $13 = 5 + 8$ and $16 = 8 + 8$ are fine, but $27$ is impossible (we showed it in section 5). In fact every amount from $28$ upwards can be paid. Check the five amounts $28 = 4 \\times 5 + 8$, $29 = 5 + 3 \\times 8$, $30 = 6 \\times 5$, $31 = 3 \\times 5 + 2 \\times 8$, $32 = 4 \\times 8$; adding more $5$-coins then reaches everything larger.\n\nThe general fact (often called the Chicken McNugget theorem, first studied by Sylvester): if $a$ and $b$ are coprime positive integers, the largest amount that cannot be written as $ax + by$ with $x, y \\ge 0$ is\n\n$$ab - a - b,$$\n\nand exactly $\\frac{(a - 1)(b - 1)}{2}$ amounts cannot be made. For $5$ and $8$: $40 - 13 = 27$, and $\\frac{4 \\times 7}{2} = 14$ amounts are impossible.\n\nWhy $ab - a - b$ fails: if $5x + 8y = 27$, then modulo $5$ we need $8y \\equiv 2$, that is $3y \\equiv 2 \\pmod 5$, so $y \\equiv 4 \\pmod 5$; the smallest such $y$ is $4$, but $8 \\times 4 = 32 > 27$. In general $y \\equiv -1 \\pmod a$ forces $y \\ge a - 1$, and then $by \\ge ab - b > ab - a - b$.\n\nWhy everything bigger works: for $n > ab - a - b$, choose $y$ in $0, 1, \\dots, a - 1$ with $by \\equiv n \\pmod a$ (possible since $b$ is invertible mod $a$). Then $n - by \\ge n - b(a - 1) > -a$, and it is a multiple of $a$, so it is $\\ge 0$ and equals $ax$ for some $x \\ge 0$.\n\nCommon slip: using the formula when $a$ and $b$ share a factor. With $6$ and $9$ coins, every amount that is not a multiple of $3$ is impossible, so there is no largest impossible amount.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Coins worth $4$ and $7$ only. What is the largest amount that cannot be paid exactly?",
+     "choices": [
+      "$11$",
+      "$17$",
+      "$27$",
+      "$28$"
+     ],
+     "answer": 1,
+     "explain": "$\\gcd(4, 7) = 1$, so the answer is $4 \\times 7 - 4 - 7 = 17$. Check: $18 = 4 + 2 \\times 7$, $19 = 3 \\times 4 + 7$, $20 = 5 \\times 4$, $21 = 3 \\times 7$, and $17$ is not of the form $4x + 7y$."
+    },
+    {
+     "type": "check",
+     "q": "How many amounts cannot be paid with coins of $5$ and $8$?",
+     "answer": "14",
+     "hint": "Use $\\frac{(a - 1)(b - 1)}{2}$.",
+     "explain": "$\\frac{4 \\times 7}{2} = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: three unknowns and disguised equations",
+   "body": "Contest problems rarely say \"solve $ax + by = c$\". The equation hides inside a story, or there are three unknowns tied by two equations. The method: use one equation to remove a variable, then solve the two-variable equation.\n\nExample (an old style of puzzle, our own numbers): $30$ items are bought for exactly $30$ coins. Pens cost $3$ coins, pencils $2$ coins, and erasers cost half a coin each. At least one of each is bought. How many of each? Let there be $x$ pens, $y$ pencils, $z$ erasers. Then $x + y + z = 30$ and $3x + 2y + \\frac{z}{2} = 30$. Double the second: $6x + 4y + z = 60$. Subtract the first: $5x + 3y = 30$. Positive solutions: $x$ must be a multiple of $3$ and $y$ a multiple of $5$, so $(x, y) = (3, 5)$ only (the others, $(0, 10)$ and $(6, 0)$, have a zero). Then $z = 22$. Check: $9 + 10 + 11 = 30$ coins.\n\nSingle equations in three unknowns, $ax + by + cz = n$, are solved by fixing one variable and solving the rest, or by counting with a loop over one variable. For instance $2x + 3y + 5z = 20$ has $11$ non-negative solutions: for $z = 0, 1, 2, 3, 4$ the counts are $4, 3, 2, 1, 1$.\n\nLinear Diophantine equations also appear inside harder problems: in the Chinese remainder theorem, in finding when two arithmetic sequences share terms, and in lattice-point counting. The level ranges from AMC 10 (coin and stamp counts) to AIME (counting solutions with conditions) to olympiad problems where the Frobenius bound is one step of a longer argument.\n\nHow to remember the whole unit: test the gcd, divide it out, find one solution, add multiples of the cross steps, then fence in $t$ with inequalities.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Common terms of two sequences",
+     "prompt": "Which numbers lie in both $4, 11, 18, 25, \\dots$ and $3, 8, 13, 18, \\dots$?",
+     "steps": [
+      "The terms are $7m + 4$ and $5n + 3$ for $m, n \\ge 0$.",
+      "Set them equal: $7m - 5n = -1$. One solution: $m = 2$, $n = 3$ (both give $18$).",
+      "All solutions: $m = 2 + 5t$, $n = 3 + 7t$.",
+      "So the common terms are $7(2 + 5t) + 4 = 18 + 35t$: $18, 53, 88, \\dots$"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to check that the gcd divides the constant before hunting for solutions.",
+  "Not dividing the equation by the gcd first, which makes the general formula skip solutions.",
+  "Swapping the steps: in ax + by = c, x moves by b and y moves by minus a (after dividing by the gcd).",
+  "Mixing up positive (at least 1) and non-negative (at least 0) when counting solutions.",
+  "Using the Frobenius formula ab - a - b when a and b are not coprime.",
+  "Making a sign error in back-substitution and never checking the final pair by multiplying out."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Does $6x + 9y = 20$ have integer solutions?",
+   "solution": "No. The left side is $3(2x + 3y)$, always a multiple of $3$, but $20$ is not a multiple of $3$.",
+   "steps": [
+    "Compute $\\gcd(6, 9) = 3$.",
+    "Any $6x + 9y$ is a multiple of $3$.",
+    "$20$ leaves remainder $2$ on division by $3$.",
+    "So no integer solutions exist."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find one integer solution of $3x + 5y = 7$.",
+   "solution": "Try small values of $y$: $y = -1$ gives $3x = 12$, so $x = 4$. Check: $12 - 5 = 7$.",
+   "steps": [
+    "Since $\\gcd(3, 5) = 1$, solutions exist.",
+    "Try $y = 0$: $3x = 7$, no.",
+    "Try $y = -1$: $3x = 12$, $x = 4$.",
+    "Check: $3 \\times 4 + 5 \\times (-1) = 7$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $47x + 30y = 1$ in integers (one solution).",
+   "solution": "Euclid: $47 = 30 + 17$, $30 = 17 + 13$, $17 = 13 + 4$, $13 = 3 \\times 4 + 1$. Back-substituting gives $1 = 11 \\times 30 - 7 \\times 47$, so $x = -7$, $y = 11$.",
+   "steps": [
+    "Run Euclid forwards down to remainder $1$.",
+    "$1 = 13 - 3 \\times 4 = 4 \\times 13 - 3 \\times 17$.",
+    "$= 4 \\times 30 - 7 \\times 17 = 11 \\times 30 - 7 \\times 47$.",
+    "Check: $-329 + 330 = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all integer solutions of $9x + 12y = 33$.",
+   "solution": "Divide by $3$: $3x + 4y = 11$. One solution is $(1, 2)$. All solutions: $x = 1 + 4t$, $y = 2 - 3t$ for integers $t$.",
+   "steps": [
+    "$\\gcd(9, 12) = 3$ divides $33$, so solutions exist.",
+    "Divide: $3x + 4y = 11$.",
+    "Spot $(1, 2)$: $3 + 8 = 11$.",
+    "General: $x = 1 + 4t$, $y = 2 - 3t$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all positive solutions of $7x + 5y = 100$.",
+   "solution": "$x$ must make $100 - 7x$ a multiple of $5$, so $x$ is a multiple of $5$. $x = 5$ gives $y = 13$; $x = 10$ gives $y = 6$; $x = 15$ gives a negative $y$. So $(5, 13)$ and $(10, 6)$.",
+   "steps": [
+    "Modulo $5$: $7x \\equiv 0$, so $5 \\mid x$.",
+    "General: $x = 5 + 5t$, $y = 13 - 7t$.",
+    "Need $t \\ge 0$ and $13 - 7t \\ge 1$, so $t \\in \\{0, 1\\}$.",
+    "Answer: $(5, 13)$ and $(10, 6)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Tickets cost $7$ coins (child) and $11$ coins (adult). A group paid exactly $200$ coins. List all possible numbers of children and adults.",
+   "solution": "$7c + 11a = 200$. One solution: $c = 5$, $a = 15$ ($35 + 165 = 200$). All: $c = 5 + 11t$, $a = 15 - 7t$. Non-negative for $t = 0, 1, 2$: $(5, 15), (16, 8), (27, 1)$.",
+   "steps": [
+    "Equation: $7c + 11a = 200$.",
+    "Find one solution: $(5, 15)$.",
+    "General: $c = 5 + 11t$, $a = 15 - 7t$.",
+    "$a \\ge 0$ gives $t \\le 2$; $c \\ge 0$ gives $t \\ge 0$.",
+    "Three possibilities: $(5, 15), (16, 8), (27, 1)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many positive integer solutions does $3x + 4y = 1000$ have?",
+   "solution": "$x$ must be a multiple of $4$, say $x = 4k$, then $y = 250 - 3k$. We need $k \\ge 1$ and $3k \\le 249$, so $k = 1, \\dots, 83$: $83$ solutions.",
+   "steps": [
+    "Modulo $4$: $3x \\equiv 0$, so $4 \\mid x$.",
+    "Write $x = 4k$, $y = 250 - 3k$.",
+    "$x \\ge 1$ gives $k \\ge 1$.",
+    "$y \\ge 1$ gives $k \\le 83$.",
+    "Total: $83$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "With coins of $5$ and $8$ only, what is the largest amount that cannot be paid exactly?",
+   "solution": "By the Frobenius result, $5 \\times 8 - 5 - 8 = 27$. Directly: $5x + 8y = 27$ needs $y \\equiv 4 \\pmod 5$, but $8 \\times 4 = 32 > 27$. And $28$ to $32$ can all be paid, so everything larger can.",
+   "steps": [
+    "$\\gcd(5, 8) = 1$, so the formula $ab - a - b$ applies.",
+    "$40 - 5 - 8 = 27$.",
+    "Check $27$ is impossible: $y$ would need to be $4$ or more.",
+    "Check $28, \\dots, 32$ are possible; add $5$s for the rest."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$30$ items cost exactly $30$ coins: pens $3$ coins, pencils $2$ coins, erasers half a coin each, at least one of each. How many of each?",
+   "solution": "$x + y + z = 30$ and $6x + 4y + z = 60$. Subtracting gives $5x + 3y = 30$, whose only positive solution is $(3, 5)$. So $3$ pens, $5$ pencils, $22$ erasers.",
+   "steps": [
+    "Write the two equations and double the cost equation.",
+    "Subtract to remove $z$: $5x + 3y = 30$.",
+    "$3 \\mid x$ and $5 \\mid y$; positive options: only $(3, 5)$.",
+    "$z = 30 - 8 = 22$; cost $9 + 10 + 11 = 30$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for coprime positive $a$, $b$, the number $ab - a - b$ cannot be written as $ax + by$ with $x, y \\ge 0$.",
+   "solution": "Suppose $ax + by = ab - a - b$. Then $a(x + 1) + b(y + 1) = ab$. So $a \\mid b(y + 1)$, hence $a \\mid y + 1$, so $y + 1 \\ge a$. Similarly $b \\mid x + 1$, so $x + 1 \\ge b$. Then $a(x + 1) + b(y + 1) \\ge 2ab > ab$, a contradiction.",
+   "steps": [
+    "Add $a + b$ to both sides: $a(x + 1) + b(y + 1) = ab$.",
+    "Reduce modulo $a$: $a \\mid b(y + 1)$, so $a \\mid y + 1$.",
+    "Since $y + 1 \\ge 1$, this forces $y + 1 \\ge a$; likewise $x + 1 \\ge b$.",
+    "Then the left side is at least $2ab$, contradiction."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Does $15x + 25y = 35$ have integer solutions? If so, find one.",
+   "a": "$\\gcd(15, 25) = 5$ divides $35$. Divide: $3x + 5y = 7$, solved by $(4, -1)$. Check: $60 - 25 = 35$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show $12x + 18y = 21$ has no integer solutions.",
+   "a": "$12x + 18y = 6(2x + 3y)$ is a multiple of $6$, but $21$ is not.",
+   "hint": "Find the gcd of $12$ and $18$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find one solution of $5x + 7y = 1$.",
+   "a": "$x = 3$, $y = -2$: $15 - 14 = 1$.",
+   "hint": "Try small $x$ until $1 - 5x$ is a multiple of $7$."
+  },
+  {
+   "level": "Core",
+   "q": "Find one solution of $11x + 7y = 1$ using the Euclidean algorithm.",
+   "a": "$11 = 7 + 4$, $7 = 4 + 3$, $4 = 3 + 1$. Then $1 = 4 - 3 = 4 - (7 - 4) = 2 \\times 4 - 7 = 2(11 - 7) - 7 = 2 \\times 11 - 3 \\times 7$. So $(2, -3)$."
+  },
+  {
+   "level": "Core",
+   "q": "Write all integer solutions of $11x + 7y = 1$.",
+   "a": "From $(2, -3)$: $x = 2 + 7t$, $y = -3 - 11t$.",
+   "hint": "The step for $x$ is $7$ and for $y$ is $-11$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all positive solutions of $13x + 8y = 200$.",
+   "a": "$200 - 13x$ must be a multiple of $8$, so $13x \\equiv 0 \\pmod 8$, i.e. $x \\equiv 0 \\pmod 8$. $x = 8$ gives $y = 12$; $x = 16$ gives a negative $y$. Only $(8, 12)$.",
+   "hint": "Work modulo $8$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all positive solutions of $19x + 4y = 100$.",
+   "a": "Modulo $4$: $3x \\equiv 0$, so $4 \\mid x$. $x = 4$ gives $y = 6$; $x = 8$ gives $y < 0$. Only $(4, 6)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many non-negative solutions does $3x + 5y = 47$ have?",
+   "a": "Modulo $3$: $5y \\equiv 2$, so $y \\equiv 1 \\pmod 3$: $y = 1, 4, 7$ give $x = 14, 9, 4$; $y = 10$ is too big. Three solutions.",
+   "hint": "Find which remainders $y$ can have modulo $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Coins of $4$ and $7$ only. Find the largest amount that cannot be paid, and how many amounts cannot be paid.",
+   "a": "Largest: $28 - 4 - 7 = 17$. Number: $\\frac{3 \\times 6}{2} = 9$ (they are $1, 2, 3, 5, 6, 9, 10, 13, 17$)."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the smallest positive number that is $4$ more than a multiple of $7$ and $3$ more than a multiple of $5$.",
+   "a": "$7m + 4 = 5n + 3$ gives $7m - 5n = -1$, solved by $m = 2$, $n = 3$. The number is $18$; all such numbers are $18 + 35t$.",
+   "hint": "Set $7m + 4 = 5n + 3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many non-negative solutions does $2x + 3y + 5z = 20$ have?",
+   "a": "Fix $z$: $z = 0$: $2x + 3y = 20$ has $y = 0, 2, 4, 6$: $4$. $z = 1$: $2x + 3y = 15$, $y = 1, 3, 5$: $3$. $z = 2$: $2x + 3y = 10$, $y = 0, 2$: $2$. $z = 3$: $2x + 3y = 5$, $y = 1$: $1$. $z = 4$: $x = y = 0$: $1$. Total $11$.",
+   "hint": "Loop over $z$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that every integer $n \\ge 28$ can be written as $5x + 8y$ with $x, y \\ge 0$.",
+   "a": "$28 = 4 \\times 5 + 8$, $29 = 5 + 3 \\times 8$, $30 = 6 \\times 5$, $31 = 3 \\times 5 + 2 \\times 8$, $32 = 4 \\times 8$. These cover all five remainders modulo $5$, and any larger $n$ is one of them plus a multiple of $5$, so add more $5$-coins.",
+   "hint": "Five consecutive amounts suffice."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find integers $x, y, z$ with $15x + 21y + 35z = 1$.",
+   "a": "$\\gcd(15, 21) = 3$ and $\\gcd(3, 35) = 1$. Write $15x + 21y = 3w$ with $5x + 7y = w$, and solve $3w + 35z = 1$: $w = 12$, $z = -1$. Then $5x + 7y = 12$: $x = 1$, $y = 1$. Check: $15 + 21 - 35 = 1$.",
+   "hint": "First combine $15$ and $21$ into their gcd $3$."
+  }
+ ]
+}

@@ -1,0 +1,344 @@
+{
+ "unit": "MIC01",
+ "title": "Counting is arithmetic: counting lists",
+ "estimatedMinutes": 100,
+ "goals": [
+  "Know why the numbers from $a$ to $b$ number $b - a + 1$, not $b - a$",
+  "Count lists like $7, 11, 15, \\dots, 99$ by shifting and shrinking them to $1, 2, 3, \\dots, n$",
+  "Count the multiples of $k$ between two numbers with $\\lfloor \\frac{b}{k} \\rfloor$",
+  "Count the digits used to number the pages of a book",
+  "Count numbers that are in one list or another without counting any twice"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "All you need is whole-number arithmetic: adding, subtracting, multiplying and dividing, plus negative numbers and simple decimals. Nothing else.\n\nCounting sounds like the easiest thing in maths. You learned it before you could read. But the moment the list gets long, counting one by one stops working. Nobody wants to count the numbers from $14$ to $97$ on their fingers, and nobody can count the numbers from $1$ to $1{,}000{,}000$ that way at all. The goal of this unit is to replace finger counting with a little arithmetic, so that the length of any tidy list can be found in a few seconds.\n\nThe single most important idea is this: the list $1, 2, 3, \\dots, n$ has exactly $n$ members. That is the one list we can count without thinking. Every trick in this unit turns a harder list into that one, by adding, subtracting, multiplying or dividing every member by the same number. Doing the same thing to every member never changes how many members there are, so the length is safe.\n\nAlong the way you will meet the most common counting mistake in all of mathematics, the off-by-one slip, and learn the simple check that kills it.\n\nThe plan: consecutive numbers, evenly spaced lists, awkward lists, multiples in a range, counting digits and posts, and lists that overlap.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many members does the list $1, 2, 3, \\dots, 57$ have?",
+     "answer": "57",
+     "hint": "This is the one list we can count at once.",
+     "explain": "The list $1, 2, \\dots, n$ has $n$ members, so this one has $57$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Consecutive numbers: the plus-one rule",
+   "body": "How many whole numbers are there from $5$ to $50$, counting both ends? Many people say $50 - 5 = 45$. That is wrong, and here is why.\n\nSubtract $4$ from every number in the list. The list $5, 6, 7, \\dots, 50$ becomes $1, 2, 3, \\dots, 46$. Subtracting $4$ from every member does not add or remove anyone, so the two lists are the same length. The second list clearly has $46$ members. So the answer is $46$, not $45$.\n\nIn general, the numbers from $a$ to $b$ (both included) are\n\n$$b - a + 1$$\n\nin number. The subtraction $b - a$ counts the steps between the ends, and there is always one more number than steps. Picture a row of $4$ people: there are only $3$ gaps between them.\n\nA quick sanity check whenever you use this rule: try a tiny case you can count by hand. From $3$ to $5$ we have $3, 4, 5$, which is three numbers, and $5 - 3 + 1 = 3$. Good. If the rule ever seems doubtful, a tiny case settles it.\n\nIf an end is NOT included, adjust. The numbers strictly between $5$ and $50$ are $6, \\dots, 49$, so there are $49 - 6 + 1 = 44$ of them, two fewer than before.\n\nCommon slip: forgetting the $+1$, or adding it when one end is excluded. Always write down the first and last members actually in the list before you subtract.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many whole numbers are there from $14$ to $97$, including both?",
+     "answer": "84",
+     "hint": "Use $b - a + 1$.",
+     "explain": "$97 - 14 + 1 = 84$. Shifting down by $13$ gives the list $1, \\dots, 84$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many whole numbers lie strictly between $20$ and $60$?",
+     "choices": [
+      "$40$",
+      "$41$",
+      "$39$",
+      "$38$"
+     ],
+     "answer": 2,
+     "explain": "The list is $21, 22, \\dots, 59$. Its length is $59 - 21 + 1 = 39$. Choice $40$ is the gap $60 - 20$ and $41$ counts both ends."
+    }
+   ]
+  },
+  {
+   "heading": "3. Evenly spaced lists: shift, then shrink",
+   "body": "Now try $7, 11, 15, 19, \\dots, 99$. Each member is $4$ more than the one before. Lists like this, with a fixed gap, are called arithmetic sequences.\n\nWe want to turn it into $1, 2, 3, \\dots$. Two moves do it.\n\nFirst shift: subtract $3$ from every member, so the list starts at a multiple of the gap. We get $4, 8, 12, 16, \\dots, 96$.\n\nThen shrink: divide every member by $4$. We get $1, 2, 3, 4, \\dots, 24$.\n\nThe final list has $24$ members, so the original did too. Neither move changed the length.\n\nThere is also a formula. If a list starts at $a$, ends at $l$, and goes up by $d$ each time, the number of members is\n\n$$\\frac{l - a}{d} + 1$$\n\nbecause $\\frac{l - a}{d}$ counts the jumps, and there is one more member than jumps. For our list, $\\frac{99 - 7}{4} + 1 = 23 + 1 = 24$.\n\nWhy bother with the shift-and-shrink method when there is a formula? Because the method works on strange lists where you might misuse a formula, and because it makes you see WHY the answer is right. Once you understand it, use whichever is quicker.\n\nA useful check: $\\frac{l - a}{d}$ must be a whole number. If it is not, then $l$ is not really in the list, and you have mis-read where the list ends.\n\nCommon slip: dividing first and shifting second without care. If you divide $7, 11, \\dots, 99$ by $4$ first you get fractions; that is fine as long as you then shift correctly, but it is easier to shift first.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Shift and shrink",
+     "prompt": "How many members does $12, 15, 18, \\dots, 345$ have?",
+     "steps": [
+      "The gap is $3$. The first member $12$ is already a multiple of $3$, so no shift is needed.",
+      "Divide by $3$: the list becomes $4, 5, 6, \\dots, 115$.",
+      "Count with the plus-one rule: $115 - 4 + 1 = 112$.",
+      "Check with the formula: $\\frac{345 - 12}{3} + 1 = 111 + 1 = 112$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many members does $7, 11, 15, \\dots, 99$ have?",
+     "answer": "24",
+     "hint": "Subtract $3$ from every member, then divide by $4$.",
+     "explain": "Shift: $4, 8, \\dots, 96$. Shrink: $1, 2, \\dots, 24$. So $24$ members."
+    }
+   ]
+  },
+  {
+   "heading": "4. Awkward lists: negatives, decimals, going down, squares",
+   "body": "The same idea handles lists that look scary.\n\nNegatives. How long is $-33, -28, -23, \\dots, 57$? Add $38$ to everything to make the list start at $5$: $5, 10, 15, \\dots, 95$. Divide by $5$: $1, 2, \\dots, 19$. So there are $19$ members. With the formula: $\\frac{57 - (-33)}{5} + 1 = \\frac{90}{5} + 1 = 19$. Be careful that subtracting a negative means adding.\n\nDecimals. How long is $2.5, 3.5, 4.5, \\dots, 83.5$? Add $0.5$: $3, 4, 5, \\dots, 84$. That list has $84 - 3 + 1 = 82$ members.\n\nGoing down. How long is $1000, 993, 986, \\dots$ if we stop at the last positive number? A list that goes down is just a list going up read backwards, so its length is the same. Members are $1000 - 7k$ for $k = 0, 1, 2, \\dots$, and we need $1000 - 7k > 0$. The largest such $k$ is $142$ (giving $6$), so $k$ runs over $0, 1, \\dots, 142$: that is $143$ members.\n\nSquares. How many perfect squares lie between $50$ and $500$? The squares are not evenly spaced, but their square roots are. We need $50 \\le m^{2} \\le 500$. Since $7^{2} = 49$ is too small and $8^{2} = 64$ works, and $22^{2} = 484$ works but $23^{2} = 529$ is too big, $m$ runs from $8$ to $22$. That is $22 - 8 + 1 = 15$ squares.\n\nThe lesson: when a list is not evenly spaced, look for something attached to each member (here the square root) that IS a simple list. Matching each member to a number in a simple list is the seed of a big idea later on, called a bijection.\n\nCommon slip: with negatives, writing $57 - 33$ instead of $57 - (-33)$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many perfect squares are between $100$ and $1000$ (inclusive)?",
+     "choices": [
+      "$21$",
+      "$22$",
+      "$23$",
+      "$31$"
+     ],
+     "answer": 1,
+     "explain": "We need $10 \\le m \\le 31$, because $10^{2} = 100$ and $31^{2} = 961$ while $32^{2} = 1024$. That is $31 - 10 + 1 = 22$ squares."
+    }
+   ]
+  },
+  {
+   "heading": "5. Multiples in a range: round down",
+   "body": "How many multiples of $6$ are there from $1$ to $200$? The multiples are $6, 12, 18, \\dots$, which is $6 \\times 1, 6 \\times 2, 6 \\times 3, \\dots$. So we just ask how far the multiplier can go: $6 \\times 33 = 198$ is in range, $6 \\times 34 = 204$ is not. There are $33$ multiples.\n\nNotice $200 \\div 6 = 33.33\\dots$, and we rounded down to $33$. Rounding down is written with floor brackets:\n\n$$\\left\\lfloor \\frac{200}{6} \\right\\rfloor = 33$$\n\nIn general, the number of multiples of $k$ from $1$ to $n$ is $\\lfloor \\frac{n}{k} \\rfloor$.\n\nWhat about a range that does not start at $1$? How many multiples of $7$ lie between $100$ and $500$? Find the smallest and largest. $7 \\times 14 = 98$ is too small, so the first is $7 \\times 15 = 105$. $7 \\times 71 = 497$ and $7 \\times 72 = 504$, so the last is $497$. The multipliers run from $15$ to $71$, giving $71 - 15 + 1 = 57$ multiples.\n\nAnother way: (multiples of $7$ up to $500$) minus (multiples of $7$ up to $99$) $= 71 - 14 = 57$. Same answer. This \"count up to the top, subtract the count below the bottom\" trick is very handy.\n\nNumbers that leave a remainder work too. The numbers from $1$ to $200$ that leave remainder $1$ when divided by $4$ are $1, 5, 9, \\dots, 197$. Subtract $1$ and divide by $4$: $0, 1, 2, \\dots, 49$. That is $50$ numbers (remember $0$ counts).\n\nCommon slip: in the subtraction trick, subtracting the count up to $100$ instead of up to $99$, which wrongly removes $100$ itself whenever $100$ is a multiple.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many multiples of $7$ are there from $100$ to $500$?",
+     "answer": "57",
+     "hint": "First multiple $105 = 7 \\times 15$, last $497 = 7 \\times 71$.",
+     "explain": "The multipliers $15, 16, \\dots, 71$ number $71 - 15 + 1 = 57$."
+    },
+    {
+     "type": "reveal",
+     "title": "Count up to the top, subtract below the bottom",
+     "prompt": "How many multiples of $9$ lie between $250$ and $800$?",
+     "steps": [
+      "Multiples of $9$ up to $800$: $\\lfloor \\frac{800}{9} \\rfloor = 88$.",
+      "Multiples of $9$ up to $249$: $\\lfloor \\frac{249}{9} \\rfloor = 27$.",
+      "Those between $250$ and $800$: $88 - 27 = 61$.",
+      "Check the ends: $9 \\times 28 = 252$ is the first and $9 \\times 88 = 792$ the last, and $88 - 28 + 1 = 61$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Counting digits, posts and gaps",
+   "body": "Some counting questions ask about the symbols used, not the numbers themselves. The trick is to split the list into blocks where every member behaves the same.\n\nHow many digits are used to number the pages of a $150$-page book? Split by the number of digits:\n- pages $1$ to $9$: $9$ pages, $1$ digit each, so $9$ digits;\n- pages $10$ to $99$: $90$ pages, $2$ digits each, so $180$ digits;\n- pages $100$ to $150$: $51$ pages, $3$ digits each, so $153$ digits.\n\nTotal: $9 + 180 + 153 = 342$ digits.\n\nWe can also run this backwards. A book uses $1{,}002$ digits. Pages $1$ to $99$ use $189$ digits, leaving $813$ for three-digit pages. That is $813 \\div 3 = 271$ three-digit pages, which are pages $100$ to $370$. So the book has $370$ pages.\n\nFence posts. A straight fence is $100$ metres long, with a post every $5$ metres including both ends. The posts stand at $0, 5, 10, \\dots, 100$, and dividing by $5$ gives $0, 1, \\dots, 20$: that is $21$ posts, but only $20$ gaps. This is the plus-one rule in disguise. If the fence goes all the way round a closed field, the last post IS the first post, so posts and gaps are equal in number.\n\nCounting a single digit. How many times is the digit $7$ written when we write $1$ to $100$? Count by place. Units digit $7$: $7, 17, \\dots, 97$, which is $10$ times. Tens digit $7$: $70$ to $79$, which is $10$ times. The number $77$ is counted in both, but that is correct because it really does contain two $7$s. Total $20$.\n\nCommon slip: in the posts problem, answering $20$. Draw a tiny fence of $10$ metres with posts every $5$: three posts, two gaps.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many digits are needed to write all the page numbers of a $150$-page book?",
+     "answer": "342",
+     "hint": "Split into pages with $1$, $2$ and $3$ digits.",
+     "explain": "$9 \\times 1 + 90 \\times 2 + 51 \\times 3 = 9 + 180 + 153 = 342$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Lists that overlap, and contest corner",
+   "body": "How many numbers from $1$ to $100$ are multiples of $3$ or of $5$? There are $\\lfloor \\frac{100}{3} \\rfloor = 33$ multiples of $3$ and $\\lfloor \\frac{100}{5} \\rfloor = 20$ multiples of $5$. But $33 + 20 = 53$ is too many: numbers like $15, 30, 45$ are in BOTH lists and were counted twice.\n\nThe numbers in both lists are the multiples of $15$, and there are $\\lfloor \\frac{100}{15} \\rfloor = 6$ of them. Each was counted twice, so subtract them once:\n\n$$33 + 20 - 6 = 47$$\n\nA Venn diagram (two overlapping circles) makes this picture clear: adding the two circles counts the middle part twice, so subtract it once. Later, in the Intermediate course, this grows into a full method called inclusion-exclusion.\n\nTwo lists can also be matched. Which numbers are in both $2, 5, 8, \\dots, 2024$ (gap $3$) and $3, 7, 11, \\dots, 2023$ (gap $4$)? The first common member is $11$. After that, common members repeat every $12$ steps, because $12$ is the smallest number that is a multiple of both gaps. So the common members are $11, 23, 35, \\dots$, up to the largest that fits under $2023$, which is $2015$. Count: $\\frac{2015 - 11}{12} + 1 = 167 + 1 = 168$.\n\nIn contests. Counting lists appears in nearly every MATHCOUNTS and AMC 8 paper, usually as an early, quick question: how many numbers in a list, how many digits, how many multiples. The traps are always the same: the plus-one and the double count. Harder AMC 10 problems hide a list inside a word problem, for example \"how many terms of one sequence also appear in another\". The habit to build now: write the first and last members, transform to $1, 2, \\dots, n$, and test a tiny case.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many numbers from $1$ to $300$ are multiples of $4$ or of $6$?",
+     "choices": [
+      "$125$",
+      "$100$",
+      "$75$",
+      "$50$"
+     ],
+     "answer": 1,
+     "explain": "Multiples of $4$: $75$. Multiples of $6$: $50$. Both means multiples of $12$ (not $24$): $25$. So $75 + 50 - 25 = 100$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Answering $b - a$ for the numbers from $a$ to $b$; the correct count is $b - a + 1$.",
+  "Adding the $+1$ even when one or both ends are excluded from the list.",
+  "Writing $57 - 33$ instead of $57 - (-33)$ when a list starts at a negative number.",
+  "Counting fence posts as equal to gaps on a straight fence; there is one more post than gaps.",
+  "Adding two overlapping lists without subtracting the members that are in both.",
+  "Thinking numbers in both the multiples of $4$ and of $6$ are the multiples of $24$; they are the multiples of $12$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many whole numbers are there from $23$ to $81$, inclusive?",
+   "solution": "Subtract $22$ from every member to get $1, 2, \\dots, 59$. So there are $59$ numbers, which matches $81 - 23 + 1 = 59$.",
+   "steps": [
+    "Write the first and last members: $23$ and $81$.",
+    "Shift down by $22$: the list becomes $1, \\dots, 59$.",
+    "So the count is $59$.",
+    "Formula check: $81 - 23 + 1 = 59$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many odd numbers are there between $20$ and $120$?",
+   "solution": "The odd numbers are $21, 23, \\dots, 119$. Add $1$ to get $22, 24, \\dots, 120$, divide by $2$ to get $11, \\dots, 60$, which has $60 - 11 + 1 = 50$ members.",
+   "steps": [
+    "First odd number: $21$. Last: $119$.",
+    "Add $1$: $22, 24, \\dots, 120$.",
+    "Divide by $2$: $11, 12, \\dots, 60$.",
+    "Count: $60 - 11 + 1 = 50$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many numbers are in the list $7, 11, 15, \\dots, 99$?",
+   "solution": "Subtract $3$ to get $4, 8, \\dots, 96$, then divide by $4$ to get $1, \\dots, 24$. There are $24$ numbers.",
+   "steps": [
+    "The gap is $4$.",
+    "Shift: subtract $3$ to get $4, 8, \\dots, 96$.",
+    "Shrink: divide by $4$ to get $1, 2, \\dots, 24$.",
+    "Answer: $24$. Formula: $\\frac{99 - 7}{4} + 1 = 24$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many numbers are in the list $-33, -28, -23, \\dots, 57$?",
+   "solution": "The gap is $5$. Using the formula, $\\frac{57 - (-33)}{5} + 1 = \\frac{90}{5} + 1 = 19$.",
+   "steps": [
+    "Gap $d = 5$, first $a = -33$, last $l = 57$.",
+    "Jumps: $\\frac{57 - (-33)}{5} = \\frac{90}{5} = 18$.",
+    "Members: $18 + 1 = 19$.",
+    "Check by adding $38$ and dividing by $5$: $1, \\dots, 19$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many even three-digit numbers are there?",
+   "solution": "They are $100, 102, \\dots, 998$. Divide by $2$: $50, 51, \\dots, 499$, which has $499 - 50 + 1 = 450$ members.",
+   "steps": [
+    "First: $100$. Last: $998$.",
+    "Divide by $2$: $50, \\dots, 499$.",
+    "Count: $499 - 50 + 1 = 450$.",
+    "Sense check: half of the $900$ three-digit numbers are even."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many multiples of $7$ are between $100$ and $500$?",
+   "solution": "The multiples are $7 \\times 15 = 105$ up to $7 \\times 71 = 497$, so the multipliers run from $15$ to $71$: $57$ multiples.",
+   "steps": [
+    "Smallest multiple in range: $105 = 7 \\times 15$.",
+    "Largest: $497 = 7 \\times 71$.",
+    "Multipliers: $15, \\dots, 71$.",
+    "Count: $71 - 15 + 1 = 57$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many digits are used to number the pages of a $150$-page book?",
+   "solution": "Pages $1$ to $9$ use $9$ digits, pages $10$ to $99$ use $180$, pages $100$ to $150$ use $153$. Total $342$.",
+   "steps": [
+    "Block 1: $9$ one-digit pages give $9$ digits.",
+    "Block 2: $90$ two-digit pages give $180$ digits.",
+    "Block 3: $150 - 100 + 1 = 51$ three-digit pages give $153$ digits.",
+    "Total: $9 + 180 + 153 = 342$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A book's pages are numbered with $1{,}002$ digits in all. How many pages does it have?",
+   "solution": "Pages $1$ to $99$ use $189$ digits. The remaining $813$ digits make $271$ three-digit pages, namely $100$ to $370$. The book has $370$ pages.",
+   "steps": [
+    "Digits for pages $1$ to $99$: $9 + 180 = 189$.",
+    "Left over: $1{,}002 - 189 = 813$.",
+    "Three-digit pages: $813 \\div 3 = 271$.",
+    "These are pages $100$ to $100 + 271 - 1 = 370$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many numbers from $1$ to $100$ are multiples of $3$ or $5$?",
+   "solution": "There are $33$ multiples of $3$, $20$ of $5$, and $6$ of $15$ which were counted twice. So $33 + 20 - 6 = 47$.",
+   "steps": [
+    "Multiples of $3$: $\\lfloor \\frac{100}{3} \\rfloor = 33$.",
+    "Multiples of $5$: $20$.",
+    "In both lists: multiples of $15$, which number $6$.",
+    "Subtract the double count: $33 + 20 - 6 = 47$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many numbers appear in both $2, 5, 8, \\dots, 2024$ and $3, 7, 11, \\dots, 2023$?",
+   "solution": "The first common member is $11$, and common members repeat every $12$. They are $11, 23, \\dots, 2015$, and there are $\\frac{2015 - 11}{12} + 1 = 168$ of them.",
+   "steps": [
+    "List the starts: $2, 5, 8, 11$ and $3, 7, 11$: first common member $11$.",
+    "Common members repeat every lowest common multiple of $3$ and $4$, which is $12$.",
+    "Largest $11 + 12k$ not above $2023$: $2015$.",
+    "Count: $\\frac{2015 - 11}{12} + 1 = 168$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many whole numbers are there from $39$ to $150$, inclusive?",
+   "a": "$150 - 39 + 1 = 112$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many whole numbers lie strictly between $-5$ and $7$?",
+   "a": "They are $-4, -3, \\dots, 6$, so $6 - (-4) + 1 = 11$.",
+   "hint": "Write the first and last numbers actually included."
+  },
+  {
+   "level": "Foundation",
+   "q": "A straight path $60$ metres long has a lamp every $4$ metres, including both ends. How many lamps?",
+   "a": "Lamps at $0, 4, \\dots, 60$; divide by $4$: $0, \\dots, 15$, so $16$ lamps.",
+   "hint": "There is one more lamp than gaps."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers are in the list $4, 9, 14, \\dots, 249$?",
+   "a": "$\\frac{249 - 4}{5} + 1 = 49 + 1 = 50$."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers are in the list $1.5, 2, 2.5, 3, \\dots, 40$?",
+   "a": "Multiply by $2$: $3, 4, 5, \\dots, 80$, which has $80 - 3 + 1 = 78$ members.",
+   "hint": "Doubling every member removes the decimals."
+  },
+  {
+   "level": "Core",
+   "q": "How many multiples of $13$ are there from $1$ to $500$?",
+   "a": "$\\lfloor \\frac{500}{13} \\rfloor = 38$, since $13 \\times 38 = 494$ and $13 \\times 39 = 507$."
+  },
+  {
+   "level": "Core",
+   "q": "How many numbers in $1000, 993, 986, \\dots$ are positive?",
+   "a": "The members are $1000 - 7k$; we need $1000 - 7k > 0$, so $k \\le 142$. With $k = 0, \\dots, 142$ that is $143$ numbers.",
+   "hint": "A list read backwards has the same length."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many numbers from $1$ to $1000$ are neither even nor multiples of $5$?",
+   "a": "Odd numbers: $500$. Odd multiples of $5$ are $5, 15, \\dots, 995$: $100$ of them. So $500 - 100 = 400$.",
+   "hint": "First take the odd numbers, then remove the odd multiples of $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many perfect squares are between $50$ and $500$?",
+   "a": "$8^{2} = 64$ up to $22^{2} = 484$, so $22 - 8 + 1 = 15$ squares."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many digits are used in writing the numbers $1$ to $999$?",
+   "a": "$9 \\times 1 + 90 \\times 2 + 900 \\times 3 = 9 + 180 + 2{,}700 = 2{,}889$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many multiples of $4$ from $1$ to $500$ are NOT multiples of $6$?",
+   "a": "Multiples of $4$: $125$. Multiples of both $4$ and $6$ are multiples of $12$: $41$. So $125 - 41 = 84$.",
+   "hint": "Being a multiple of $4$ and of $6$ means being a multiple of $12$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many times is the digit $7$ written when listing the numbers $1$ to $100$?",
+   "a": "Units place: $7, 17, \\dots, 97$ gives $10$. Tens place: $70$ to $79$ gives $10$. Total $20$ (the number $77$ correctly gives two).",
+   "hint": "Count the units place and the tens place separately."
+  },
+  {
+   "level": "Olympiad",
+   "q": "The list $5, 12, 19, \\dots$ (gap $7$) has its $n$-th member equal to $2{,}021$. Find $n$.",
+   "a": "The $n$-th member is $5 + 7(n - 1)$. Then $7(n - 1) = 2{,}016$, so $n - 1 = 288$ and $n = 289$.",
+   "hint": "The $n$-th member is the first plus $n - 1$ jumps."
+  }
+ ]
+}

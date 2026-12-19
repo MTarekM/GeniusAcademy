@@ -1,0 +1,379 @@
+{
+ "unit": "MIT01",
+ "title": "Problem-solving method and writing proofs",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Use small cases to guess a pattern such as $1 + 3 + \\dots + (2n - 1) = n^{2}$, then prove it",
+  "Prove that $\\sqrt{2}$ is irrational by contradiction, and state the contrapositive of a statement correctly",
+  "Prove $2^{n} > n^{2}$ for all $n \\ge 5$ by induction, choosing the right base case",
+  "Prove that the only positive $n$ with $n \\mid 2^{n} - 1$ is $n = 1$ using a smallest prime divisor",
+  "Write 'find all' answers in two parts: every listed answer works, and nothing else works",
+  "Recognise and fix gaps such as a missing base case or an unproved 'without loss of generality'"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: basic algebra, divisibility and primes, congruences, and a feel for what a proof is (a chain of statements, each following from earlier ones or from known facts). The geometry course you finished before this one already asked for written proofs; here we make the method explicit for every subject.\n\nOlympiad problems differ from school exercises in two ways. First, you usually do not know in advance which method to use; you must find the idea. Second, the answer alone is worth little. At the International Mathematical Olympiad each problem is marked out of $7$, and a correct final answer with no justification typically earns at most $1$ point. The marks are for the argument.\n\nSo this lesson has two halves:\n\n1. Finding a solution: understanding the problem, experimenting, making and testing conjectures, and choosing a technique (direct proof, contradiction, contrapositive, induction, extremal principle, pigeonhole).\n2. Writing it: structure, precise claims, handling every case, and checking the edge cases graders look at first.\n\nNone of this replaces knowledge of algebra, combinatorics, geometry and number theory. But students with the same knowledge score very differently, and the difference is mostly method. Treat this unit as the habits you will use in every later unit.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $1 + 3 + 5 + \\dots + 19$ (the first ten odd numbers).",
+     "answer": "100",
+     "hint": "Try the first $1, 2, 3, 4$ odd numbers and look for a pattern.",
+     "explain": "The partial sums are $1, 4, 9, 16, \\dots$, squares. Ten odd numbers sum to $10^{2} = 100$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Understand, experiment, conjecture",
+   "body": "A dependable working method has four stages.\n\nUnderstand. Read the problem twice. Name the unknowns and the conditions. Ask: what exactly must I show or find? Are the numbers positive, nonnegative or any integers? Is it \"find all\" (needs a complete list plus a proof that nothing else works) or \"prove\" (needs only the proof)?\n\nExperiment. Try small cases, by hand, carefully. If the problem is about $n$, do $n = 1, 2, 3, 4, 5$. If it is about a triangle, draw a large accurate figure and a special case (equilateral, right-angled). Write results in a table. For example, for $1 + 3 + \\dots + (2n - 1)$ the table gives $1, 4, 9, 16, 25$, which shouts $n^{2}$.\n\nConjecture. Guess the answer or the key statement from the data. Then test the guess on one more case you have not used. A conjecture that survives a fresh test is worth trying to prove.\n\nPlan and prove. Ask which technique fits. A statement for all $n$ suggests induction. A \"cannot\" or \"there is no\" statement suggests contradiction or an invariant. An \"exists\" statement suggests construction, pigeonhole or an extremal object. A divisibility statement suggests congruences or a smallest prime divisor.\n\nWhen stuck: solve a special case, drop one condition, work backwards from the goal, or look for a quantity that does not change. Write down everything you know, even small facts; ideas often come from combining two of them.\n\nCommon slip: proving the conjecture from the pattern alone. Five cases do not prove a statement for all $n$; the classic warning is that $n^{2} + n + 41$ is prime for $n = 0, 1, \\dots, 39$ but not for $n = 40$, where it equals $41^{2}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "A problem says: 'Find all positive integers $n$ such that $n + 1$ divides $n^{2} + 1$.' What must a complete solution contain?",
+     "choices": [
+      "Only the value $n = 1$",
+      "A proof that $n = 1$ works and a proof that no other $n$ works",
+      "A check of $n = 1$ to $n = 100$",
+      "A proof that infinitely many $n$ work"
+     ],
+     "answer": 1,
+     "explain": "'Find all' needs both parts. Here $n^{2} + 1 = (n + 1)(n - 1) + 2$, so $n + 1 \\mid 2$, giving only $n = 1$, which indeed works since $2 \\mid 2$."
+    },
+    {
+     "type": "check",
+     "q": "For which value of $n$ does $n^{2} + n + 41$ first fail to be prime (starting from $n = 0$)?",
+     "answer": "40",
+     "hint": "Try to factor $n^{2} + n + 41$ when $n$ is a multiple of $41$ or one less.",
+     "explain": "For $n = 40$: $1600 + 40 + 41 = 1681 = 41^{2}$. All values for $n = 0$ to $39$ are prime, a famous warning against trusting patterns."
+    }
+   ]
+  },
+  {
+   "heading": "3. Direct proof, contradiction and contrapositive",
+   "body": "Direct proof: start from what you know and reach the goal by a chain of steps. Example: $n^{3} - n$ is divisible by $6$ for every integer $n$. Factor: $n^{3} - n = (n - 1)n(n + 1)$, three consecutive integers. Among them one is even and one is a multiple of $3$, so the product is divisible by $2 \\times 3 = 6$.\n\nContradiction: assume the statement is false and derive something impossible. Example: $\\sqrt{2}$ is irrational. Suppose $\\sqrt{2} = \\frac{p}{q}$ in lowest terms. Then $p^{2} = 2q^{2}$, so $p^{2}$ is even, so $p$ is even, $p = 2r$. Then $4r^{2} = 2q^{2}$, so $q^{2} = 2r^{2}$ and $q$ is even too. Both even contradicts lowest terms.\n\nContrapositive: \"if $A$ then $B$\" is logically the same as \"if not $B$ then not $A$\". In the proof above we used \"if $p^{2}$ is even then $p$ is even\". Its contrapositive is \"if $p$ is odd then $p^{2}$ is odd\", which is easy: $(2k + 1)^{2} = 4k^{2} + 4k + 1$ is odd. Proving the contrapositive proves the original.\n\nDo not confuse the contrapositive with the converse. The converse of \"if $A$ then $B$\" is \"if $B$ then $A$\", a different statement that may be false. \"If $n$ is divisible by $4$ then $n$ is even\" is true; its converse \"if $n$ is even then $n$ is divisible by $4$\" is false ($n = 6$).\n\nWhen to use which: try direct first. If the statement says something is impossible, or that some object does not exist, contradiction is natural. If the hypothesis is awkward but the negation of the conclusion is concrete, use the contrapositive.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the contrapositive of 'If $n^{2}$ is odd, then $n$ is odd'?",
+     "choices": [
+      "If $n$ is odd, then $n^{2}$ is odd",
+      "If $n$ is even, then $n^{2}$ is even",
+      "If $n^{2}$ is even, then $n$ is even",
+      "If $n$ is even, then $n^{2}$ is odd"
+     ],
+     "answer": 1,
+     "explain": "Negate both parts and swap them: 'not ($n$ odd)' implies 'not ($n^{2}$ odd)', that is, if $n$ is even then $n^{2}$ is even. The first choice is the converse."
+    },
+    {
+     "type": "reveal",
+     "title": "Prove $\\sqrt{3}$ is irrational",
+     "prompt": "Suppose $\\sqrt{3} = \\frac{p}{q}$ in lowest terms.",
+     "steps": [
+      "Square: $p^{2} = 3q^{2}$, so $3 \\mid p^{2}$.",
+      "If $3 \\nmid p$ then $p \\equiv \\pm 1 \\pmod{3}$ and $p^{2} \\equiv 1 \\pmod{3}$. So $3 \\mid p$; write $p = 3r$.",
+      "Then $9r^{2} = 3q^{2}$, so $q^{2} = 3r^{2}$, and the same argument gives $3 \\mid q$.",
+      "Now $3$ divides both $p$ and $q$, contradicting lowest terms. So $\\sqrt{3}$ is irrational."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Induction, ordinary and strong",
+   "body": "Induction proves a statement $P(n)$ for all $n \\ge n_{0}$ in two steps:\n1. Base case: prove $P(n_{0})$.\n2. Inductive step: assuming $P(k)$ for some $k \\ge n_{0}$, prove $P(k + 1)$.\n\nExample: $2^{n} > n^{2}$ for all $n \\ge 5$. Small cases first: $n = 1$ gives $2 > 1$, but $n = 2, 3, 4$ give $4 = 4$, $8 < 9$, $16 = 16$. So the statement starts at $n = 5$ ($32 > 25$). Step: assume $2^{k} > k^{2}$ with $k \\ge 5$. Then\n\n$$2^{k+1} = 2 \\cdot 2^{k} > 2k^{2} = k^{2} + k^{2} \\ge k^{2} + 5k > k^{2} + 2k + 1 = (k + 1)^{2},$$\n\nusing $k^{2} \\ge 5k$ (because $k \\ge 5$) and $5k > 2k + 1$.\n\nNotice that the inductive step used $k \\ge 5$. That is why the base case must be $n = 5$, not $n = 1$.\n\nStrong induction: in the step you may assume $P(m)$ for all $m$ from $n_{0}$ up to $k$, not only $P(k)$. Example: every integer $n \\ge 2$ is a product of primes. If $n$ is prime, done. If not, $n = ab$ with $2 \\le a, b < n$, and by the strong hypothesis $a$ and $b$ are products of primes, so $n$ is too.\n\nAnother strong-induction example: every integer $n \\ge 8$ can be written as $3a + 5b$ with $a, b \\ge 0$. Base cases $8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$. For $n \\ge 11$, $n - 3 \\ge 8$ is already expressible; add one more $3$. Three base cases are needed because the step jumps back by $3$.\n\nCommon slips: a base case that does not match the step, and a step that secretly fails for the first value (as in the \"all horses are the same colour\" joke, where the step from $1$ to $2$ is broken).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest $n_{0}$ such that $2^{n} > n^{2}$ holds for every $n \\ge n_{0}$?",
+     "answer": "5",
+     "hint": "Check $n = 1, 2, 3, 4, 5$.",
+     "explain": "$n = 2$: $4 = 4$; $n = 3$: $8 < 9$; $n = 4$: $16 = 16$; $n = 5$: $32 > 25$, and induction carries it on. So $n_{0} = 5$."
+    },
+    {
+     "type": "check",
+     "q": "Which positive integers cannot be written as $3a + 5b$ with $a, b \\ge 0$? Type the largest one.",
+     "answer": "7",
+     "hint": "Try $1$ to $10$.",
+     "explain": "$1, 2, 4, 7$ are impossible; $8 = 3 + 5$, $9 = 3 \\times 3$, $10 = 5 + 5$, and from then on add threes. The largest impossible value is $7$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Extremal principle, pigeonhole and the smallest counterexample",
+   "body": "Three more tools that appear in every subject.\n\nExtremal principle: look at the largest, smallest, first or last object of some kind. Example: the only positive integer $n$ with $n \\mid 2^{n} - 1$ is $n = 1$. Suppose $n > 1$ and let $p$ be the smallest prime dividing $n$; $p$ is odd since $2^{n} - 1$ is odd. Let $d$ be the order of $2$ modulo $p$ (the smallest $d \\ge 1$ with $2^{d} \\equiv 1 \\pmod{p}$). Then $d \\mid n$ and, by Fermat, $d \\mid p - 1$. Every prime factor of $d$ divides $n$ and is less than $p$, which is impossible because $p$ is the smallest prime of $n$. So $d = 1$, meaning $2 \\equiv 1 \\pmod{p}$, a contradiction.\n\nSmallest counterexample: to prove a statement for all $n$, suppose it fails and take the smallest $n$ where it fails. Then it holds for all smaller values, and you try to build a smaller counterexample. This is induction in disguise and is often easier to write.\n\nPigeonhole: if $n + 1$ objects go into $n$ boxes, two share a box. Example: among any $5$ integers, some $3$ have a sum divisible by $3$. Sort by remainder modulo $3$. If all three remainders $0, 1, 2$ occur, pick one of each: $0 + 1 + 2 = 3$. Otherwise the $5$ numbers use at most $2$ remainders, so one remainder is used at least $3$ times; three numbers with the same remainder $r$ sum to $3r \\equiv 0$.\n\nInfinitely many primes (a contradiction with an extremal flavour): if $p_{1}, \\dots, p_{k}$ were all the primes, then $p_{1}p_{2}\\cdots p_{k} + 1$ would have a prime factor not on the list, because it leaves remainder $1$ on division by each $p_{i}$.\n\nHow to remember: when a problem has a natural size or order, ask \"what about the biggest or smallest one?\" When it says \"among any ... there are two\", ask \"what are the boxes?\" before anything else.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why does the order $d$ of $2$ modulo $p$ divide $n$?",
+     "prompt": "We know $2^{n} \\equiv 1 \\pmod{p}$ and $d$ is the least positive exponent with $2^{d} \\equiv 1$.",
+     "steps": [
+      "Divide: $n = qd + r$ with $0 \\le r < d$.",
+      "Then $2^{n} = (2^{d})^{q} \\cdot 2^{r} \\equiv 2^{r} \\pmod{p}$.",
+      "So $2^{r} \\equiv 1 \\pmod{p}$ with $r < d$.",
+      "By minimality of $d$, $r = 0$, so $d \\mid n$. The same argument with Fermat's $2^{p-1} \\equiv 1$ gives $d \\mid p - 1$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Among any $5$ integers there are $3$ whose sum is divisible by $3$. In the pigeonhole proof, what are the boxes?",
+     "choices": [
+      "The integers $1$ to $5$",
+      "The remainders $0, 1, 2$ modulo $3$",
+      "The even and odd numbers",
+      "The possible sums"
+     ],
+     "answer": 1,
+     "explain": "Sorting by remainder modulo $3$ gives $3$ boxes. Either all three remainders appear, or some remainder appears at least $3$ times."
+    }
+   ]
+  },
+  {
+   "heading": "6. Writing the solution",
+   "body": "A grader reads your solution once, looking for a complete argument. Make it easy to follow.\n\nStructure:\n1. Answer first (for \"find all\" or \"determine\"): state it clearly.\n2. Notation: define every letter you use.\n3. Claims: break the proof into numbered claims, each with its own proof. A claim is a sentence you could check on its own, such as \"Claim 1: $p$ divides $a$.\"\n4. Conclusion: say how the claims finish the problem.\n\n\"Find all\" problems have two directions. Show every value in your answer works (substitute and check), and show nothing else works. Forgetting the check is a frequent loss of a point.\n\n\"If and only if\" statements also have two directions. Label them: \"($\\Rightarrow$)\" and \"($\\Leftarrow$)\".\n\nCases: if you split into cases, say at the start what the cases are and why they cover everything (\"either $n$ is even or $n$ is odd\").\n\n\"Without loss of generality\": only use it when the situation is truly symmetric, and say why (\"the equation is symmetric in $a$ and $b$, so assume $a \\ge b$\").\n\nEquality: in inequality problems state when equality holds; in \"maximum\" or \"minimum\" problems you need both a bound and an example that reaches it.\n\nLevel of detail: give every step that is not routine. You may quote well-known theorems (Fermat's little theorem, AM-GM, Ptolemy) by name, but not the problem itself or a close variant.\n\nA model write-up for \"find all positive $n$ with $n + 2 \\mid n^{2} + 10$\":\nAnswer: $n = 5$ and $n = 12$. Since $n^{2} + 10 = (n + 2)(n - 2) + 14$, we have $n + 2 \\mid n^{2} + 10$ if and only if $n + 2 \\mid 14$. As $n + 2 \\ge 3$, we need $n + 2 \\in \\{7, 14\\}$, so $n \\in \\{5, 12\\}$. Check: $7 \\mid 35$ and $14 \\mid 154$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the sum of all positive integers $n$ such that $n + 2$ divides $n^{2} + 10$.",
+     "answer": "17",
+     "hint": "Write $n^{2} + 10 = (n + 2)(n - 2) + 14$.",
+     "explain": "$n + 2 \\mid 14$ with $n + 2 \\ge 3$ gives $n + 2 = 7$ or $14$, so $n = 5$ or $12$. Their sum is $17$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Common gaps and how to catch them",
+   "body": "Before you hand in, read your own solution as a strict grader. These are the gaps that cost the most marks.\n\n1. Pattern instead of proof: \"it works for $n = 1$ to $10$, so it is true\". Fix: give a general argument.\n2. Only one direction: in \"find all\", showing the answer works but not that it is the only one (or the reverse).\n3. Dividing by something that may be zero: from $ab = ac$ concluding $b = c$ without $a \\ne 0$.\n4. Squaring and losing information: from $x^{2} = 4$ concluding $x = 2$; or squaring both sides of an equation and not checking for extra roots.\n5. Unjustified \"without loss of generality\", when the problem is not symmetric.\n6. Base case mismatch in induction, or a step that fails for the first value.\n7. Using the claim to prove itself (circular reasoning), often hidden inside a long computation.\n8. Quantifier confusion: \"for every $x$ there is $y$\" is not the same as \"there is $y$ for every $x$\".\n\nA useful self-check: for each line, ask \"why is this true?\" If the answer is not on the page and is not a well-known fact, add it.\n\nAlso check the edge cases: $n = 0$ or $n = 1$, negative values if allowed, degenerate triangles, equal variables. Graders often check these first because they are where wrong solutions break.\n\nFinally, a partial solution is worth writing up well. If you solved a special case or proved a key lemma, state it clearly as a claim with a proof. A clear partial result can earn points; a page of unorganised calculations usually earns none.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find the flaw: 'all horses are the same colour'",
+     "prompt": "The 'proof': any $1$ horse is one colour. If any $k$ horses are one colour, take $k + 1$ horses; the first $k$ share a colour and the last $k$ share a colour, and the groups overlap, so all $k + 1$ share a colour.",
+     "steps": [
+      "The base case is fine: one horse has one colour.",
+      "The step needs the first $k$ and the last $k$ horses to share at least one horse.",
+      "For $k = 1$ (going from $1$ to $2$ horses) the groups are $\\{1\\}$ and $\\{2\\}$, which do not overlap.",
+      "So the step fails at $k = 1$, and the whole chain breaks. The lesson: test the inductive step at the first value."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "A solution says: 'From $x(x - 3) = 2(x - 3)$ we get $x = 2$.' What is wrong?",
+     "choices": [
+      "Nothing",
+      "It divided by $x - 3$, which may be $0$, losing the solution $x = 3$",
+      "It should be $x = -2$",
+      "The equation has no solutions"
+     ],
+     "answer": 1,
+     "explain": "Rewrite as $(x - 3)(x - 2) = 0$: both $x = 3$ and $x = 2$ are solutions. Dividing by $x - 3$ silently assumed $x \\ne 3$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "How the method plays out in a real paper (four and a half hours, three problems, at the IMO):\n\n- First $20$ to $30$ minutes: read all problems, try small cases on each, note first ideas. Pick the problem that looks most approachable.\n- Main work: alternate between experimenting and trying to prove. Every $30$ to $40$ minutes ask whether you are making progress; if not, switch problems and come back later with fresh eyes.\n- Last $30$ to $45$ minutes: write up. Do not start writing a full solution only in the last five minutes; a careful write-up of one problem is worth more than rushed notes on three.\n\nProblems that reward method more than knowledge (look them up by name): IMO 1988 Problem 6 (Vieta jumping, found by extremal choice of a smallest solution), IMO 2006 Problem 4 (an exponential Diophantine equation needing careful case analysis), and many IMO Problem 1s and 4s, where small cases point straight to the answer and the marks go to a clean, complete write-up.\n\nDifficulty guide:\n- Easy olympiad problems: the method alone (small cases, one standard technique) is enough; marks are lost through incomplete write-ups.\n- Medium: one idea beyond the standard techniques, often found by experimenting with a well-chosen special case.\n- Hard: several ideas and a long, carefully organised write-up with lemmas.\n\nHabits to build from today: keep a notebook of ideas that worked; after each practice problem, write a full solution as if for a grader, then compare with an official solution and note what you left out. Over a year, this does more for your score than any single trick.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An IMO paper has $3$ problems marked out of $7$ each. What is the maximum score for one day?",
+     "answer": "21",
+     "hint": "Multiply.",
+     "explain": "$3 \\times 7 = 21$; over two days the maximum is $42$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Treating a pattern in small cases as a proof.",
+  "Proving only one direction of a 'find all' or 'if and only if' problem.",
+  "Choosing an induction base case that does not match the values the inductive step needs.",
+  "Confusing the converse with the contrapositive.",
+  "Dividing by an expression that may be zero, or squaring without checking for extra roots.",
+  "Writing 'without loss of generality' when the problem is not symmetric."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $1 + 3 + 5 + \\dots + (2n - 1) = n^{2}$ for all $n \\ge 1$.",
+   "solution": "Base case $n = 1$: $1 = 1^{2}$. Step: if the sum of the first $k$ odd numbers is $k^{2}$, adding the next odd number $2k + 1$ gives $k^{2} + 2k + 1 = (k + 1)^{2}$. By induction the formula holds for all $n \\ge 1$.",
+   "steps": [
+    "Experiment: $1, 4, 9, 16$ suggests $n^{2}$.",
+    "Base case: $n = 1$ gives $1 = 1$.",
+    "Step: add $2k + 1$ to $k^{2}$.",
+    "$k^{2} + 2k + 1 = (k + 1)^{2}$, so the formula passes on."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove that $n^{3} - n$ is divisible by $6$ for every integer $n$.",
+   "solution": "$n^{3} - n = (n - 1)n(n + 1)$ is a product of three consecutive integers. At least one is even and exactly one is a multiple of $3$. Since $2$ and $3$ are coprime, $6$ divides the product.",
+   "steps": [
+    "Factor: $n^{3} - n = n(n^{2} - 1) = (n - 1)n(n + 1)$.",
+    "Among two consecutive integers one is even.",
+    "Among three consecutive integers one is a multiple of $3$.",
+    "$2$ and $3$ coprime, so $6$ divides the product."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $\\sqrt{2}$ is irrational.",
+   "solution": "Suppose $\\sqrt{2} = \\frac{p}{q}$ in lowest terms. Then $p^{2} = 2q^{2}$ is even, so $p$ is even (an odd number has an odd square). Write $p = 2r$: then $q^{2} = 2r^{2}$, so $q$ is even too. This contradicts lowest terms, so $\\sqrt{2}$ is irrational.",
+   "steps": [
+    "Assume $\\sqrt{2} = \\frac{p}{q}$, fraction in lowest terms.",
+    "Square: $p^{2} = 2q^{2}$, so $p$ is even.",
+    "Put $p = 2r$: $q^{2} = 2r^{2}$, so $q$ is even.",
+    "Both even contradicts lowest terms."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove: if $n^{2}$ is a multiple of $3$, then $n$ is a multiple of $3$.",
+   "solution": "Prove the contrapositive: if $3 \\nmid n$ then $3 \\nmid n^{2}$. If $3 \\nmid n$ then $n \\equiv 1$ or $2 \\pmod{3}$, so $n^{2} \\equiv 1$ or $4 \\equiv 1 \\pmod{3}$. Either way $n^{2}$ is not a multiple of $3$.",
+   "steps": [
+    "State the contrapositive: $3 \\nmid n \\Rightarrow 3 \\nmid n^{2}$.",
+    "Cases: $n \\equiv 1$ or $n \\equiv 2 \\pmod{3}$.",
+    "Squares: $1$ and $4 \\equiv 1$.",
+    "So $n^{2} \\equiv 1 \\pmod{3}$, not a multiple of $3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $2^{n} > n^{2}$ for every integer $n \\ge 5$.",
+   "solution": "Base: $2^{5} = 32 > 25$. Step: if $2^{k} > k^{2}$ with $k \\ge 5$, then $2^{k+1} > 2k^{2} = k^{2} + k^{2} \\ge k^{2} + 5k > k^{2} + 2k + 1 = (k + 1)^{2}$. So the statement holds for all $n \\ge 5$. (It fails for $n = 2, 3, 4$, which is why we start at $5$.)",
+   "steps": [
+    "Small cases show failures at $n = 3$ and equality at $2$ and $4$.",
+    "Base case $n = 5$: $32 > 25$.",
+    "Step: $2^{k+1} > 2k^{2}$.",
+    "Use $k^{2} \\ge 5k > 2k + 1$ for $k \\ge 5$.",
+    "Conclude $2^{k+1} > (k + 1)^{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that every integer $n \\ge 8$ is of the form $3a + 5b$ with $a, b \\ge 0$.",
+   "solution": "Strong induction with three base cases: $8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$. For $n \\ge 11$, $n - 3 \\ge 8$ is of the required form by hypothesis, and adding one more $3$ gives $n$.",
+   "steps": [
+    "The step goes back by $3$, so three base cases are needed.",
+    "$8 = 3 + 5$, $9 = 3 \\cdot 3$, $10 = 2 \\cdot 5$.",
+    "For $n \\ge 11$ use the hypothesis for $n - 3$.",
+    "Add a $3$ to get $n$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive integers $n$ such that $n + 2$ divides $n^{2} + 10$.",
+   "solution": "Answer: $n = 5$ and $n = 12$. Since $n^{2} + 10 = (n + 2)(n - 2) + 14$, the condition is equivalent to $n + 2 \\mid 14$. With $n + 2 \\ge 3$, this means $n + 2 \\in \\{7, 14\\}$. Check: $n = 5$ gives $7 \\mid 35$; $n = 12$ gives $14 \\mid 154$.",
+   "steps": [
+    "Divide: $n^{2} + 10 = (n + 2)(n - 2) + 14$.",
+    "So $n + 2 \\mid n^{2} + 10 \\iff n + 2 \\mid 14$.",
+    "Divisors of $14$ that are at least $3$: $7, 14$.",
+    "So $n = 5$ or $12$; check both."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all positive integers $n$ with $n \\mid 2^{n} - 1$.",
+   "solution": "Answer: $n = 1$ only. Suppose $n > 1$ and let $p$ be its smallest prime factor; $p$ is odd because $2^{n} - 1$ is odd. Let $d$ be the order of $2$ modulo $p$. Then $d \\mid n$ and $d \\mid p - 1$. Any prime factor of $d$ would divide $n$ and be smaller than $p$, impossible, so $d = 1$ and $p \\mid 2 - 1 = 1$, a contradiction.",
+   "steps": [
+    "Check $n = 1$ works.",
+    "For $n > 1$ take the smallest prime $p \\mid n$; $p$ is odd.",
+    "Let $d = \\operatorname{ord}_{p}(2)$: $d \\mid n$ and $d \\mid p - 1$.",
+    "Prime factors of $d$ would be primes of $n$ below $p$: none, so $d = 1$.",
+    "$2 \\equiv 1 \\pmod{p}$ is impossible."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that among any $5$ integers there are $3$ whose sum is divisible by $3$.",
+   "solution": "Sort by remainder modulo $3$. If all of $0, 1, 2$ occur, one of each gives a sum $\\equiv 0 + 1 + 2 = 3 \\equiv 0$. Otherwise the $5$ numbers lie in at most $2$ remainder classes, so one class contains at least $3$ of them, and three numbers with remainder $r$ have sum $\\equiv 3r \\equiv 0$.",
+   "steps": [
+    "Boxes: remainders $0, 1, 2$ modulo $3$.",
+    "Case 1: all three boxes used; take one from each.",
+    "Case 2: at most two boxes used; one has $\\ge 3$ numbers.",
+    "Three in one box sum to $3r \\equiv 0 \\pmod{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove there are infinitely many primes of the form $4k + 3$.",
+   "solution": "Suppose $p_{1}, \\dots, p_{m}$ are all of them. Let $N = 4p_{1}\\cdots p_{m} - 1$, so $N \\equiv 3 \\pmod{4}$ and $N$ is odd. If every prime factor of $N$ were $\\equiv 1 \\pmod{4}$, then $N \\equiv 1 \\pmod{4}$. So some prime $q \\equiv 3 \\pmod{4}$ divides $N$. But $q$ is not any $p_{i}$, because $N \\equiv -1 \\pmod{p_{i}}$. Contradiction.",
+   "steps": [
+    "Assume a finite list $p_{1}, \\dots, p_{m}$.",
+    "Build $N = 4p_{1}\\cdots p_{m} - 1 \\equiv 3 \\pmod{4}$.",
+    "A product of primes $\\equiv 1 \\pmod{4}$ is $\\equiv 1$, so some prime factor $q \\equiv 3 \\pmod{4}$.",
+    "$q$ cannot be on the list since each $p_{i}$ leaves remainder $-1$.",
+    "Contradiction: the list was not complete."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Prove $1 + 2 + \\dots + n = \\frac{n(n + 1)}{2}$ by pairing terms.",
+   "a": "Write the sum forwards and backwards and add: each of the $n$ columns gives $n + 1$, so twice the sum is $n(n + 1)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prove that the product of two odd numbers is odd.",
+   "a": "$(2a + 1)(2b + 1) = 4ab + 2a + 2b + 1 = 2(2ab + a + b) + 1$, which is odd.",
+   "hint": "Write each odd number as $2k + 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "State the converse and the contrapositive of 'If a number is divisible by $6$, it is even.' Which is true?",
+   "a": "Converse: if a number is even, it is divisible by $6$ (false, e.g. $4$). Contrapositive: if a number is odd, it is not divisible by $6$ (true, equivalent to the original)."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $\\sqrt{3}$ is irrational.",
+   "a": "If $\\sqrt{3} = \\frac{p}{q}$ in lowest terms then $p^{2} = 3q^{2}$; since squares not divisible by $3$ are $\\equiv 1 \\pmod{3}$, $3 \\mid p$. Then $3 \\mid q$ as well, contradicting lowest terms.",
+   "hint": "Use the fact proved in this lesson about multiples of $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $3^{n} \\ge 2^{n} + n$ for all $n \\ge 1$.",
+   "a": "Base: $3 \\ge 3$. Step: $3^{k+1} = 3 \\cdot 3^{k} \\ge 3 \\cdot 2^{k} + 3k = 2^{k+1} + 2^{k} + 3k \\ge 2^{k+1} + k + 1$, since $2^{k} + 3k \\ge k + 1$.",
+   "hint": "Multiply the hypothesis by $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that $n^{5} - n$ is divisible by $5$ for every integer $n$.",
+   "a": "Check residues: $n \\equiv 0, 1, 2, 3, 4 \\pmod{5}$ give $n^{5} \\equiv 0, 1, 32, 243, 1024 \\equiv 0, 1, 2, 3, 4$, so $n^{5} \\equiv n$. (This is Fermat's little theorem for $p = 5$.)",
+   "hint": "Five cases modulo $5$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all positive integers $n$ such that $n + 1$ divides $n^{2} + 1$.",
+   "a": "$n^{2} + 1 = (n + 1)(n - 1) + 2$, so $n + 1 \\mid 2$. With $n + 1 \\ge 2$ we need $n + 1 = 2$, $n = 1$, and $2 \\mid 2$ checks. Answer: $n = 1$.",
+   "hint": "Divide $n^{2} + 1$ by $n + 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that among any $7$ integers there are two whose sum or difference is divisible by $10$.",
+   "a": "Boxes by last digit: $\\{0\\}$, $\\{5\\}$, $\\{1, 9\\}$, $\\{2, 8\\}$, $\\{3, 7\\}$, $\\{4, 6\\}$. Seven integers in six boxes: two share a box. Equal last digits give a difference divisible by $10$; last digits $r$ and $10 - r$ give a sum divisible by $10$.",
+   "hint": "Six boxes made from pairs of last digits."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove by strong induction that every integer $n \\ge 2$ is a product of primes.",
+   "a": "If $n$ is prime, done. Otherwise $n = ab$ with $2 \\le a, b < n$; by the hypothesis both are products of primes, hence so is $n$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove there are infinitely many primes of the form $6k + 5$.",
+   "a": "If $p_{1}, \\dots, p_{m}$ were all, take $N = 6p_{1}\\cdots p_{m} - 1 \\equiv 5 \\pmod{6}$. Its prime factors are not $2$ or $3$, so each is $\\equiv 1$ or $5 \\pmod{6}$. If all were $\\equiv 1$, then $N \\equiv 1$. So some prime factor is $\\equiv 5 \\pmod{6}$, and it is not on the list since $N \\equiv -1 \\pmod{p_{i}}$.",
+   "hint": "Copy the $4k + 3$ argument."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that any $n$ integers contain a nonempty group whose sum is divisible by $n$.",
+   "a": "Let $S_{j}$ be the sum of the first $j$ numbers, $j = 1, \\dots, n$. If some $S_{j} \\equiv 0 \\pmod{n}$, done. Otherwise the $n$ sums take at most $n - 1$ nonzero remainders, so $S_{i} \\equiv S_{j}$ for some $i < j$, and the numbers in positions $i + 1, \\dots, j$ have sum $S_{j} - S_{i} \\equiv 0$.",
+   "hint": "Pigeonhole on the partial sums."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A student proves '$\\sqrt{n}$ is irrational for every positive integer $n$' by copying the $\\sqrt{2}$ argument. Find the error and state the correct theorem.",
+   "a": "The step '$p^{2} = nq^{2}$ forces $n \\mid p$' fails when $n$ is not prime or squarefree: for $n = 4$, $\\sqrt{4} = 2$ is rational. Correct statement: $\\sqrt{n}$ is irrational unless $n$ is a perfect square."
+  }
+ ]
+}

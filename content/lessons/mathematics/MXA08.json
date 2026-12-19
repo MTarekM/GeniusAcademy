@@ -1,0 +1,358 @@
+{
+ "unit": "MXA08",
+ "title": "Integer and rational roots",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Explain why an integer root of $x^{3} - 2x^{2} - 5x + 6$ must divide $6$",
+  "List the rational root candidates $\\frac{p}{q}$ of any integer polynomial",
+  "Find all rational roots of cubics like $2x^{3} + 3x^{2} - 11x - 6$ and factorise completely",
+  "Prove that $\\sqrt{2}$, $\\sqrt[3]{2} + 1$ and $\\sqrt{2} + \\sqrt{3}$ are irrational",
+  "Use $p(0)$ and $p(1)$ to show a polynomial has no integer roots"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "From the last unit you need the factor theorem: $x - a$ is a factor of $p(x)$ exactly when $p(a) = 0$. Once you know one root you can divide (synthetic division is quickest) and reduce the degree by one. You also need to factorise quadratics, and to know what divides what: $3$ divides $12$, written $3 \\mid 12$.\n\nThe factor theorem has one weakness: it does not tell you where to look for a root. For a cubic like $x^{3} - 2x^{2} - 5x + 6$ you could try $x = 1, 2, 3, \\dots$ forever. This unit fixes that. When all the coefficients are integers, the rational roots (whole numbers and fractions) must come from a short, finite list that we can write down in advance.\n\nWords we use. A polynomial has integer coefficients if every coefficient is a whole number (positive, negative or zero). It is monic if its leading coefficient is $1$. The constant term is the coefficient of $x^{0}$, which equals $p(0)$.\n\nThe plan: integer roots of monic polynomials, the full rational root theorem, how to test candidates efficiently, proving numbers irrational, ruling out integer roots with parity, and the contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "The polynomial $x^{3} - 2x^{2} - 5x + 6$ has $x = 1$ as a root. After dividing by $x - 1$, what is the constant term of the quotient?",
+     "answer": "-6",
+     "hint": "Synthetic division: $1, -2, -5, 6$ with $a = 1$.",
+     "explain": "Bottom row $1, -1, -6, 0$, so the quotient is $x^{2} - x - 6 = (x - 3)(x + 2)$, with constant term $-6$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The integer root theorem",
+   "body": "Theorem. If $p(x) = x^{n} + c_{n-1}x^{n-1} + \\dots + c_{1}x + c_{0}$ is monic with integer coefficients and the integer $r$ is a root, then $r$ divides $c_{0}$.\n\nWhy. Put $r$ in: $r^{n} + c_{n-1}r^{n-1} + \\dots + c_{1}r + c_{0} = 0$. Move $c_{0}$ to the other side and take out the common factor $r$:\n\n$$r\\left(r^{n-1} + c_{n-1}r^{n-2} + \\dots + c_{1}\\right) = -c_{0}.$$\n\nThe bracket is an integer, so $-c_{0}$ is $r$ times an integer. That is exactly what \"$r$ divides $c_{0}$\" means.\n\nExample. For $x^{3} - 2x^{2} - 5x + 6$ the constant is $6$, so the only possible integer roots are $\\pm 1, \\pm 2, \\pm 3, \\pm 6$: eight candidates. Testing: $p(1) = 0$, $p(-2) = 0$ and $p(3) = 0$, and the others are not roots. A cubic has at most three roots, so we have them all:\n\n$$x^{3} - 2x^{2} - 5x + 6 = (x - 1)(x + 2)(x - 3).$$\n\nNotice the theorem says \"must divide\", not \"will be a root\". It shrinks the search; it does not promise success. The monic cubic $x^{3} - x - 1$ has candidates $\\pm 1$ only, and $p(1) = -1$, $p(-1) = -1$, so it has no integer roots at all.\n\nCommon slip: forgetting the negative divisors. Always test $\\pm$ each divisor.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many integer candidates does the integer root theorem give for $x^{4} - 5x^{2} + 4$?",
+     "answer": "6",
+     "hint": "List the positive divisors of $4$ and double for signs.",
+     "explain": "Divisors $1, 2, 4$ with both signs: $6$ candidates. In fact $\\pm 1, \\pm 2$ are all roots: $x^{4} - 5x^{2} + 4 = (x - 1)(x + 1)(x - 2)(x + 2)$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these can NOT be an integer root of $x^{3} + 4x^{2} - 7x + 10$?",
+     "choices": [
+      "$-1$",
+      "$2$",
+      "$-5$",
+      "$3$"
+     ],
+     "answer": 3,
+     "explain": "Integer roots must divide $10$, whose divisors are $\\pm 1, \\pm 2, \\pm 5, \\pm 10$. $3$ is not on the list. (The theorem only says the others are allowed; you still have to test them.)"
+    }
+   ]
+  },
+  {
+   "heading": "3. The rational root theorem",
+   "body": "Now let the leading coefficient be any integer: $p(x) = a_{n}x^{n} + \\dots + a_{1}x + a_{0}$ with integer $a_{i}$ and $a_{n} \\ne 0$.\n\nTheorem. If $\\frac{s}{t}$ is a root written in lowest terms (so $s$ and $t$ share no common factor, and $t > 0$), then $s$ divides the constant $a_{0}$ and $t$ divides the leading coefficient $a_{n}$.\n\nWhy. Substitute and multiply through by $t^{n}$:\n\n$$a_{n}s^{n} + a_{n-1}s^{n-1}t + \\dots + a_{1}st^{n-1} + a_{0}t^{n} = 0.$$\n\nEvery term except the last contains $s$, so $s$ divides $a_{0}t^{n}$. Since $s$ shares no factor with $t$, it shares none with $t^{n}$, so $s$ divides $a_{0}$. In the same way every term except the first contains $t$, so $t$ divides $a_{n}s^{n}$, and hence $t$ divides $a_{n}$.\n\nExample: $2x^{3} + 3x^{2} - 11x - 6$. Numerators divide $6$: $1, 2, 3, 6$. Denominators divide $2$: $1, 2$. Candidates:\n\n$$\\pm 1, \\ \\pm 2, \\ \\pm 3, \\ \\pm 6, \\ \\pm \\tfrac{1}{2}, \\ \\pm \\tfrac{3}{2}.$$\n\nTesting gives $p(2) = 0$. Dividing by $x - 2$ leaves $2x^{2} + 7x + 3 = (2x + 1)(x + 3)$, so the roots are $2$, $-3$ and $-\\frac{1}{2}$, and $2x^{3} + 3x^{2} - 11x - 6 = (x - 2)(x + 3)(2x + 1)$.\n\nNote that the integer root theorem is the special case $a_{n} = 1$: then $t = 1$ and the root is an integer. A monic integer polynomial cannot have a fraction like $\\frac{1}{2}$ as a root.\n\nCommon slip: putting the constant's divisors on the bottom. Memory aid: the constant term goes on top, the leading coefficient goes underneath, the same way they sit as last and first.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which is a possible rational root of $3x^{3} - x^{2} - 12x + 4$ according to the theorem?",
+     "choices": [
+      "$\\frac{3}{4}$",
+      "$\\frac{1}{3}$",
+      "$\\frac{2}{5}$",
+      "$6$"
+     ],
+     "answer": 1,
+     "explain": "Numerators divide $4$, denominators divide $3$. Only $\\frac{1}{3}$ fits, and it is in fact a root: $3x^{3} - x^{2} - 12x + 4 = (3x - 1)(x - 2)(x + 2)$."
+    },
+    {
+     "type": "reveal",
+     "title": "Proof step by step",
+     "prompt": "Why must $t$ divide $a_{n}$ if $\\frac{s}{t}$ in lowest terms is a root?",
+     "steps": [
+      "Multiply $p\\left(\\frac{s}{t}\\right) = 0$ by $t^{n}$ to clear all fractions.",
+      "Move the first term over: $a_{n}s^{n} = -t\\left(a_{n-1}s^{n-1} + \\dots + a_{0}t^{n-1}\\right)$.",
+      "So $t$ divides $a_{n}s^{n}$.",
+      "Because $\\gcd(s, t) = 1$, $t$ shares no prime with $s^{n}$, so all of $t$ must go into $a_{n}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Testing candidates efficiently",
+   "body": "The candidate list can be long: $12x^{3} - 8x^{2} - 3x + 2$ allows numerators $1, 2$ and denominators $1, 2, 3, 4, 6, 12$, which gives $24$ candidates with signs. Some tricks cut the work.\n\n1. Test $x = 1$ and $x = -1$ first, using the sum and the alternating sum of the coefficients.\n2. Use synthetic division to test: the last number is $p(a)$, and if it is $0$ the other numbers are already the quotient, ready for the next step.\n3. After finding one root, work with the quotient. Its candidates are a sub-list of the old ones, and once you reach a quadratic, factorise it or use the quadratic formula.\n4. Look at signs. If all coefficients are positive, no positive number is a root, since every term is then positive.\n5. Use the size of the values. If $p(1) < 0 < p(2)$ there is a root between $1$ and $2$; the only candidates there are fractions such as $\\frac{3}{2}$.\n\nExample: $12x^{3} - 8x^{2} - 3x + 2$. $p(1) = 3$ and $p(-1) = -15$, not roots. Try $\\frac{1}{2}$: $\\frac{12}{8} - \\frac{8}{4} - \\frac{3}{2} + 2 = 0$. So $2x - 1$ is a factor; dividing gives $6x^{2} - x - 2 = (2x + 1)(3x - 2)$, so\n\n$$12x^{3} - 8x^{2} - 3x + 2 = (2x - 1)(2x + 1)(3x - 2).$$\n\nRepeated roots are allowed. $x^{3} + 3x^{2} - 4$ has $p(1) = 0$; the quotient is $x^{2} + 4x + 4 = (x + 2)^{2}$, so $x = -2$ is a double root.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the only rational root of $2x^{3} - x^{2} + 2x - 1$. Give it as a fraction.",
+     "answer": "1/2",
+     "hint": "Group: $x^{2}(2x - 1) + (2x - 1)$.",
+     "explain": "$2x^{3} - x^{2} + 2x - 1 = (2x - 1)(x^{2} + 1)$, and $x^{2} + 1$ has no real roots, so the only rational root is $\\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Proving numbers irrational",
+   "body": "The theorem turns \"is this number irrational?\" into a finite check.\n\n$\\sqrt{2}$ is irrational. It is a root of $x^{2} - 2$, which is monic, so any rational root would be an integer dividing $2$: one of $\\pm 1, \\pm 2$. Their squares are $1$ and $4$, not $2$. So $x^{2} - 2$ has no rational root, and $\\sqrt{2}$ is irrational. The same argument shows $\\sqrt{n}$ is irrational whenever $n$ is not a perfect square.\n\n$\\sqrt[3]{2} + 1$ is irrational. Let $x = \\sqrt[3]{2} + 1$. Then $x - 1 = \\sqrt[3]{2}$, so $(x - 1)^{3} = 2$, that is\n\n$$x^{3} - 3x^{2} + 3x - 3 = 0.$$\n\nCandidates: $\\pm 1, \\pm 3$. Values: $p(1) = -2$, $p(-1) = -10$, $p(3) = 6$, $p(-3) = -66$. None is $0$, so $x$ is irrational.\n\n$\\sqrt{2} + \\sqrt{3}$ is irrational. Let $x = \\sqrt{2} + \\sqrt{3}$. Square: $x^{2} = 5 + 2\\sqrt{6}$. Isolate the root and square again: $(x^{2} - 5)^{2} = 24$, i.e. $x^{4} - 10x^{2} + 1 = 0$. The only candidates are $\\pm 1$, and $p(\\pm 1) = -8$. So $x$ is irrational.\n\nThe recipe: (1) let $x$ be the number; (2) isolate a root and raise to a power, repeating until no roots are left; (3) you get an integer polynomial with $x$ as a root; (4) check every rational candidate fails.\n\nWhy it is valid: if the number were rational it would be a rational root of that polynomial, and we have checked every possible rational root.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Is the cube root of 5 rational?",
+     "prompt": "Use the theorem to decide whether $\\sqrt[3]{5}$ is rational.",
+     "steps": [
+      "$x = \\sqrt[3]{5}$ satisfies $x^{3} - 5 = 0$, a monic integer polynomial.",
+      "Rational roots must be integers dividing $5$: $\\pm 1, \\pm 5$.",
+      "Cubes: $\\pm 1$ and $\\pm 125$, none equal to $5$.",
+      "So $\\sqrt[3]{5}$ is irrational."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "$x = \\sqrt{2} + \\sqrt{3}$ satisfies $x^{4} + bx^{2} + 1 = 0$. Find $b$.",
+     "answer": "-10",
+     "hint": "Square twice: first $x^{2} = 5 + 2\\sqrt{6}$.",
+     "explain": "$(x^{2} - 5)^{2} = 24$ gives $x^{4} - 10x^{2} + 25 = 24$, so $x^{4} - 10x^{2} + 1 = 0$ and $b = -10$."
+    }
+   ]
+  },
+  {
+   "heading": "6. No integer roots: parity and divisibility",
+   "body": "Sometimes the constant term is huge or unknown and we cannot list its divisors. A different idea then works: look at the polynomial modulo $2$ (even or odd).\n\nFact. If $p$ has integer coefficients and $a$, $b$ are integers, then $a - b$ divides $p(a) - p(b)$. (Each term $c_{k}(a^{k} - b^{k})$ is a multiple of $a - b$.)\n\nTake $a$ any integer and $b = 0$ or $b = 1$ with the same parity as $a$. Then $a - b$ is even, so $p(a)$ and $p(b)$ have the same parity. So:\n\n$$\\text{if } p(0) \\text{ and } p(1) \\text{ are both odd, then } p(a) \\text{ is odd for every integer } a.$$\n\nAn odd number is never $0$, so $p$ has no integer roots.\n\nExample: $p(x) = x^{2026} + 3x + 5$. $p(0) = 5$ is odd and $p(1) = 9$ is odd. So no integer solves $x^{2026} + 3x + 5 = 0$, with no need to factor anything.\n\nAnother use: a polynomial with integer coefficients and $p(2) = 5$, $p(7) = 13$ cannot exist, since $7 - 2 = 5$ would have to divide $13 - 5 = 8$.\n\nWhy this matters in contests: questions about integer roots of polynomials with unknown coefficients (\"show that $p$ has no integer root\") are almost always solved by this divisibility fact, not by finding roots.\n\nCommon slip: concluding from \"$p(0)$ odd\" alone. You need both an even input and an odd input to cover all integers.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For which polynomial does the parity test prove there is no integer root?",
+     "choices": [
+      "$x^{3} + x + 2$",
+      "$x^{4} + x^{2} + 1$",
+      "$x^{5} + 2x + 4$",
+      "$x^{2} + x$"
+     ],
+     "answer": 1,
+     "explain": "For $x^{4} + x^{2} + 1$: $p(0) = 1$ and $p(1) = 3$, both odd. The others have $p(0)$ even."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Where it shows up. The rational root theorem appears in AMC 10/12 as a factorising tool (easy to medium), and in AIME and national olympiads as the key step of irrationality proofs and of problems about polynomials with integer coefficients (medium to hard). The divisibility fact \"$a - b$ divides $p(a) - p(b)$\" is one of the most used tools in olympiad polynomial problems.\n\nA classic: prove that $\\cos 20^{\\circ}$ is irrational. The triple angle formula $\\cos 3\\theta = 4\\cos^{3}\\theta - 3\\cos\\theta$ with $\\theta = 20^{\\circ}$ gives $4c^{3} - 3c = \\frac{1}{2}$, so $c = \\cos 20^{\\circ}$ is a root of\n\n$$8x^{3} - 6x - 1 = 0.$$\n\nCandidates: $\\pm 1, \\pm \\frac{1}{2}, \\pm \\frac{1}{4}, \\pm \\frac{1}{8}$. Checking all eight, the values are $1, -3, -\\frac{19}{8}, -\\frac{111}{64}$ for the positive ones and $-3, 1, \\frac{3}{8}, -\\frac{17}{64}$ for the negative ones. None is $0$, so $\\cos 20^{\\circ}$ is irrational.\n\nA second classic shape: \"Find all integers $n$ such that $n^{3} + n - 10 = 0$\". Candidates divide $10$; $n = 2$ works and the quotient $x^{2} + 2x + 5$ has no real roots, so $n = 2$ only.\n\nStrategy summary:\n1. Integer coefficients? Write the candidate list.\n2. Test cheaply ($\\pm 1$ first, signs, sizes).\n3. Divide out each root found and repeat on the quotient.\n4. To prove irrationality, build the polynomial and show no candidate works.\n5. With unknown coefficients, use $a - b \\mid p(a) - p(b)$ and parity.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many rational candidates does the theorem give for $8x^{3} - 6x - 1$?",
+     "answer": "8",
+     "hint": "Numerators divide $1$; denominators divide $8$.",
+     "explain": "$\\pm 1, \\pm \\frac{1}{2}, \\pm \\frac{1}{4}, \\pm \\frac{1}{8}$: $8$ candidates."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting the negative candidates such as $-2$ when listing divisors.",
+  "Swapping the roles: the numerator divides the constant term and the denominator divides the leading coefficient, not the other way round.",
+  "Thinking the theorem guarantees a rational root; it only lists the possibilities, and there may be none.",
+  "Applying the theorem to a polynomial with non-integer coefficients without first clearing fractions.",
+  "Using only $p(0)$ odd to rule out integer roots; you also need $p(1)$ odd.",
+  "Missing a repeated root: after dividing, test the same candidate again."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "List the possible integer roots of $x^{3} - 7x + 6$ and find them.",
+   "solution": "It is monic with constant $6$, so candidates are $\\pm 1, \\pm 2, \\pm 3, \\pm 6$. Testing: $p(1) = 0$, $p(2) = 8 - 14 + 6 = 0$, $p(-3) = -27 + 21 + 6 = 0$. Three roots for a cubic, so $x^{3} - 7x + 6 = (x - 1)(x - 2)(x + 3)$.",
+   "steps": [
+    "Monic with constant term $6$.",
+    "Candidates $\\pm 1, \\pm 2, \\pm 3, \\pm 6$.",
+    "Roots found: $1$, $2$, $-3$.",
+    "Factorised: $(x - 1)(x - 2)(x + 3)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that $x^{3} - x - 1$ has no integer roots.",
+   "solution": "Candidates divide $-1$: only $\\pm 1$. $p(1) = 1 - 1 - 1 = -1$ and $p(-1) = -1 + 1 - 1 = -1$. Neither is $0$, so there is no integer root (and since it is monic, no rational root either).",
+   "steps": [
+    "It is monic, constant term $-1$.",
+    "Candidates $\\pm 1$.",
+    "$p(1) = -1$, $p(-1) = -1$.",
+    "No integer roots."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all rational roots of $2x^{3} + 3x^{2} - 11x - 6$.",
+   "solution": "Candidates $\\pm 1, \\pm 2, \\pm 3, \\pm 6, \\pm \\frac{1}{2}, \\pm \\frac{3}{2}$. $p(1) = -12$, $p(-1) = 6$, $p(2) = 16 + 12 - 22 - 6 = 0$. Dividing by $x - 2$ gives $2x^{2} + 7x + 3 = (2x + 1)(x + 3)$. Roots: $2$, $-3$, $-\\frac{1}{2}$.",
+   "steps": [
+    "List candidates from $6$ (top) and $2$ (bottom).",
+    "Test $\\pm 1$: not roots. Test $2$: root.",
+    "Synthetic division: $2, 3, -11, -6$ by $a = 2$ gives $2, 7, 3, 0$.",
+    "Factor $2x^{2} + 7x + 3 = (2x + 1)(x + 3)$.",
+    "Roots $2$, $-3$, $-\\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $6x^{3} - 11x^{2} + 6x - 1 = 0$.",
+   "solution": "Coefficient sum $6 - 11 + 6 - 1 = 0$, so $x = 1$ is a root. Dividing gives $6x^{2} - 5x + 1 = (2x - 1)(3x - 1)$. The roots are $1$, $\\frac{1}{2}$, $\\frac{1}{3}$.",
+   "steps": [
+    "Sum of coefficients is $0$, so $x = 1$ is a root.",
+    "Divide: $6, -11, 6, -1$ by $a = 1$ gives $6, -5, 1, 0$.",
+    "$6x^{2} - 5x + 1 = (2x - 1)(3x - 1)$.",
+    "Roots $1, \\frac{1}{2}, \\frac{1}{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Factorise $x^{4} - x^{3} - 7x^{2} + x + 6$ completely.",
+   "solution": "$p(1) = 1 - 1 - 7 + 1 + 6 = 0$ and $p(-1) = 1 + 1 - 7 - 1 + 6 = 0$. So $(x - 1)(x + 1) = x^{2} - 1$ divides it; dividing gives $x^{2} - x - 6 = (x - 3)(x + 2)$. Answer: $(x - 1)(x + 1)(x - 3)(x + 2)$.",
+   "steps": [
+    "Test $\\pm 1$ with the sum and alternating sum: both $0$.",
+    "Divide by $x^{2} - 1$: quotient $x^{2} - x - 6$.",
+    "Factor the quotient: $(x - 3)(x + 2)$.",
+    "Answer: $(x - 1)(x + 1)(x - 3)(x + 2)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Factorise $12x^{3} - 8x^{2} - 3x + 2$ completely.",
+   "solution": "$p(1) = 3$, $p(-1) = -15$. Try $x = \\frac{1}{2}$: $\\frac{3}{2} - 2 - \\frac{3}{2} + 2 = 0$. Synthetic division by $\\frac{1}{2}$: $12, -8, -3, 2$ gives $12, -2, -4, 0$, so $p(x) = (x - \\frac{1}{2})(12x^{2} - 2x - 4) = (2x - 1)(6x^{2} - x - 2) = (2x - 1)(2x + 1)(3x - 2)$.",
+   "steps": [
+    "$\\pm 1$ fail.",
+    "$\\frac{1}{2}$ works.",
+    "Divide to get $12x^{2} - 2x - 4$, i.e. $(2x - 1)(6x^{2} - x - 2)$.",
+    "$6x^{2} - x - 2 = (2x + 1)(3x - 2)$.",
+    "Answer: $(2x - 1)(2x + 1)(3x - 2)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $\\sqrt[3]{2} + 1$ is irrational.",
+   "solution": "Let $x = \\sqrt[3]{2} + 1$. Then $(x - 1)^{3} = 2$, so $x^{3} - 3x^{2} + 3x - 3 = 0$. A rational root would be an integer dividing $3$. But $p(1) = -2$, $p(-1) = -10$, $p(3) = 6$, $p(-3) = -66$. So $x$ is irrational.",
+   "steps": [
+    "Isolate the cube root: $x - 1 = \\sqrt[3]{2}$.",
+    "Cube: $x^{3} - 3x^{2} + 3x - 1 = 2$.",
+    "Monic integer polynomial, candidates $\\pm 1, \\pm 3$.",
+    "None is a root, so $x$ is irrational."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Show that $x^{2026} + 3x + 5 = 0$ has no integer solution.",
+   "solution": "$p(0) = 5$ and $p(1) = 9$ are odd. For any integer $a$, $a - 0$ or $a - 1$ is even, and $a - b$ divides $p(a) - p(b)$, so $p(a)$ has the same parity as $p(0)$ or $p(1)$: odd. An odd number is not $0$.",
+   "steps": [
+    "Compute $p(0) = 5$ and $p(1) = 9$: both odd.",
+    "For integer $a$ pick $b \\in \\{0, 1\\}$ with $a - b$ even.",
+    "$a - b \\mid p(a) - p(b)$, so $p(a) \\equiv p(b) \\pmod 2$.",
+    "So $p(a)$ is odd, never $0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\cos 20^{\\circ}$ is irrational.",
+   "solution": "From $\\cos 3\\theta = 4\\cos^{3}\\theta - 3\\cos\\theta$ with $\\theta = 20^{\\circ}$ and $\\cos 60^{\\circ} = \\frac{1}{2}$, the number $c = \\cos 20^{\\circ}$ satisfies $8c^{3} - 6c - 1 = 0$. Rational candidates are $\\pm 1, \\pm \\frac{1}{2}, \\pm \\frac{1}{4}, \\pm \\frac{1}{8}$, and direct substitution shows none is a root. So $c$ is irrational.",
+   "steps": [
+    "Use the triple angle formula.",
+    "Get $8c^{3} - 6c - 1 = 0$.",
+    "Candidates: $\\pm 1, \\pm \\frac{1}{2}, \\pm \\frac{1}{4}, \\pm \\frac{1}{8}$.",
+    "Check all eight: none gives $0$.",
+    "So $\\cos 20^{\\circ}$ is irrational."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "A polynomial $p$ with integer coefficients has $p(3) = 4$. Can $10$ be a root of $p$?",
+   "solution": "No. Integer coefficients give $10 - 3 \\mid p(10) - p(3)$, i.e. $7 \\mid -4$, false.",
+   "steps": [
+    "Use $a - b \\mid p(a) - p(b)$ with $a = 10$, $b = 3$.",
+    "This needs $7 \\mid 0 - 4$.",
+    "$7$ does not divide $4$.",
+    "So $p(10) \\ne 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $\\sqrt{2} + \\sqrt{3}$ is irrational.",
+   "solution": "Let $x = \\sqrt{2} + \\sqrt{3}$. Then $x^{2} = 5 + 2\\sqrt{6}$, so $(x^{2} - 5)^{2} = 24$ and $x^{4} - 10x^{2} + 1 = 0$. Rational roots of this monic integer polynomial must be $\\pm 1$, and $p(\\pm 1) = -8 \\ne 0$. So $x$ is irrational.",
+   "steps": [
+    "Square once: $x^{2} = 5 + 2\\sqrt{6}$.",
+    "Isolate and square again: $(x^{2} - 5)^{2} = 24$.",
+    "So $x^{4} - 10x^{2} + 1 = 0$.",
+    "Candidates $\\pm 1$ give $-8$: no rational root.",
+    "Hence $\\sqrt{2} + \\sqrt{3}$ is irrational."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "List the possible integer roots of $x^{3} + 2x^{2} - 5x - 6$.",
+   "a": "Divisors of $6$ with signs: $\\pm 1, \\pm 2, \\pm 3, \\pm 6$. (In fact the roots are $-1$, $2$ and $-3$.)"
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $x^{3} - 6x^{2} + 11x - 6 = 0$.",
+   "a": "The coefficients add to $0$, so $x = 1$ is a root; the quotient is $x^{2} - 5x + 6 = (x - 2)(x - 3)$. Roots $1, 2, 3$.",
+   "hint": "Try $x = 1$ first."
+  },
+  {
+   "level": "Foundation",
+   "q": "Solve $x^{3} - 5x^{2} + 2x + 8 = 0$.",
+   "a": "$p(-1) = -1 - 5 - 2 + 8 = 0$; the quotient is $x^{2} - 6x + 8 = (x - 2)(x - 4)$. Roots $-1, 2, 4$.",
+   "hint": "Try $x = -1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all rational roots of $3x^{3} + 2x^{2} - 7x + 2$.",
+   "a": "Sum of coefficients is $0$, so $x = 1$ is a root; quotient $3x^{2} + 5x - 2 = (3x - 1)(x + 2)$. Roots $1, \\frac{1}{3}, -2$.",
+   "hint": "Check the sum of coefficients."
+  },
+  {
+   "level": "Core",
+   "q": "Factorise $2x^{3} - 3x^{2} - 3x + 2$.",
+   "a": "$p(-1) = -2 - 3 + 3 + 2 = 0$; dividing gives $2x^{2} - 5x + 2 = (2x - 1)(x - 2)$. So $(x + 1)(2x - 1)(x - 2)$."
+  },
+  {
+   "level": "Core",
+   "q": "Find all rational roots of $4x^{3} - 12x^{2} + 11x - 3$.",
+   "a": "$x = 1$ works (sum is $0$). Quotient $4x^{2} - 8x + 3 = (2x - 1)(2x - 3)$. Roots $1, \\frac{1}{2}, \\frac{3}{2}$.",
+   "hint": "Start with $x = 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x^{3} - x^{2} - 8x + 12 = 0$.",
+   "a": "$p(2) = 8 - 4 - 16 + 12 = 0$; quotient $x^{2} + x - 6 = (x + 3)(x - 2)$. So $x = 2$ (double) and $x = -3$.",
+   "hint": "Test $2$ again after dividing."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all rational roots of $2x^{4} - x^{3} - 9x^{2} + 4x + 4$.",
+   "a": "$p(1) = 0$ and $p(2) = 32 - 8 - 36 + 8 + 4 = 0$. Dividing by $(x - 1)(x - 2) = x^{2} - 3x + 2$ gives $2x^{2} + 5x + 2 = (2x + 1)(x + 2)$. Roots $1, 2, -2, -\\frac{1}{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove that $\\sqrt{6}$ is irrational.",
+   "a": "It is a root of $x^{2} - 6$. Rational roots must be integers dividing $6$; their squares are $1, 4, 9, 36$, none equal to $6$. So $\\sqrt{6}$ is irrational.",
+   "hint": "Use the monic polynomial $x^{2} - 6$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{5} + x^{4} + x + 1 = 7$ has no integer solution.",
+   "a": "Rewrite as $p(x) = x^{5} + x^{4} + x - 6 = 0$. Then $p(0) = -6$ is even, so parity does not decide; instead use candidates dividing $6$: $p(1) = -3$, $p(-1) = -7$, $p(2) = 44$, $p(-2) = -24$, $p(3) = 321$, $p(-3) = -171$, $p(6) = 9{,}072$, $p(-6) = -6{,}492$. None is $0$.",
+   "hint": "Move the $7$ across first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\sqrt{3} - \\sqrt{2}$ is irrational.",
+   "a": "Let $x = \\sqrt{3} - \\sqrt{2}$. Then $x^{2} = 5 - 2\\sqrt{6}$, so $(x^{2} - 5)^{2} = 24$, giving $x^{4} - 10x^{2} + 1 = 0$. The only rational candidates $\\pm 1$ give $-8$, so $x$ is irrational.",
+   "hint": "Square, isolate the root, square again."
+  },
+  {
+   "level": "Olympiad",
+   "q": "A polynomial $p$ with integer coefficients satisfies $p(2) = 5$. Is it possible that $p(4) = 6$?",
+   "a": "No. $4 - 2 = 2$ must divide $p(4) - p(2) = 1$, which is false.",
+   "hint": "Use $a - b \\mid p(a) - p(b)$."
+  }
+ ]
+}

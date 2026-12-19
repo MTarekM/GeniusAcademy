@@ -1,0 +1,347 @@
+{
+ "unit": "MIT03",
+ "title": "Jensen, Karamata and tangent-line tricks",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Decide whether $f$ is convex on an interval, using $f''(x) \\ge 0$ or the chord picture",
+  "Prove symmetric inequalities with a fixed sum $x_{1} + \\dots + x_{n}$ by Jensen's inequality",
+  "Find the tangent line at the equality point and prove $f(x) \\ge$ tangent by factoring out $(x - m)^{2}$",
+  "Test whether one sorted sequence majorizes another by comparing partial sums",
+  "Use Karamata's inequality to prove inequalities and to find maxima on boxes such as $[0, 2]^{3}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need AM-GM and the basic inequalities from the previous unit, and a little calculus: how to differentiate powers, $\\frac{1}{x}$, $\\sqrt{x}$, $\\ln x$ and $\\sin x$, and what the second derivative $f''$ says about the shape of a graph. If calculus is new to you, the chord picture in section 2 gives the same information by drawing.\n\nSo far, most inequalities you have proved were about specific expressions, using tricks such as squares being non-negative. This unit is about a single idea that proves hundreds of inequalities at once: convexity. A function whose graph bends upwards, like a bowl, satisfies a whole family of inequalities automatically.\n\nThree tools are built on it. Jensen's inequality compares the value at the average with the average of the values. The tangent-line trick rescues Jensen when the function bends the wrong way on part of its range. Karamata's inequality compares two lists of numbers that are spread out by different amounts, and it handles problems where the extreme case is not \"all variables equal\".\n\nTypical targets look like this: positive $a, b, c$ with $a + b + c = 3$; prove that $\\frac{1}{1 + a^{2}} + \\frac{1}{1 + b^{2}} + \\frac{1}{1 + c^{2}} \\ge \\frac{3}{2}$. By the end you will see the one-line reason.\n\nThe plan: convex functions, Jensen, using Jensen, the tangent-line trick, majorization and Karamata, and the contest corner.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Positive numbers $a$ and $b$ satisfy $a + b = 10$. What is the smallest possible value of $a^{2} + b^{2}$?",
+     "choices": [
+      "$10$",
+      "$50$",
+      "$100$",
+      "$20$"
+     ],
+     "answer": 1,
+     "explain": "$a^{2} + b^{2} = \\frac{(a + b)^{2} + (a - b)^{2}}{2} \\ge \\frac{100}{2} = 50$, with equality at $a = b = 5$. This is the simplest case of Jensen's inequality, coming next."
+    }
+   ]
+  },
+  {
+   "heading": "2. Convex and concave functions",
+   "body": "A function $f$ is convex on an interval if every chord lies on or above the graph. In symbols: for any $x, y$ in the interval and any $t$ between $0$ and $1$,\n\n$$f(tx + (1 - t)y) \\le t f(x) + (1 - t) f(y).$$\n\nThe left side is the height of the graph at a point between $x$ and $y$; the right side is the height of the chord above that same point. It is concave if the inequality is reversed (chords below the graph), which is the same as $-f$ being convex.\n\nThe quick test: if $f''(x) \\ge 0$ for every $x$ in the interval, then $f$ is convex there; if $f''(x) \\le 0$, concave. The reason is that $f'' \\ge 0$ means the slope keeps increasing, so the graph keeps bending upwards.\n\nA bank of functions worth knowing:\nConvex: $x^{2}$ and $x^{4}$ everywhere; $x^{p}$ for $p \\ge 1$ on $x \\ge 0$; $e^{x}$ everywhere; $\\frac{1}{x}$ on $x > 0$ (since $f'' = \\frac{2}{x^{3}} > 0$).\nConcave: $\\sqrt{x}$ and $\\ln x$ on $x > 0$; $\\sin x$ on $[0, \\pi]$ (since $f'' = -\\sin x \\le 0$ there).\n\nSmall illustration with $f(x) = x^{2}$, $x = 1$, $y = 3$, $t = \\frac{1}{2}$: the graph at the midpoint is $f(2) = 4$; the chord there is $\\frac{1 + 9}{2} = 5$. Indeed $4 \\le 5$.\n\nWatch the interval. $x^{3}$ is convex for $x \\ge 0$ ($f'' = 6x$) but concave for $x \\le 0$, so on all real numbers it is neither. $\\frac{1}{1 + x^{2}}$ is concave near $0$ and convex for large $x$; we will meet it again in section 5, because that mixed shape is exactly what the tangent-line trick handles.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $f(x) = \\frac{1}{x}$ on $x > 0$, compute $f''(1)$.",
+     "answer": "2",
+     "hint": "$f'(x) = -\\frac{1}{x^{2}}$ and $f''(x) = \\frac{2}{x^{3}}$.",
+     "explain": "$f''(1) = 2 > 0$; in fact $f'' > 0$ for every $x > 0$, so $\\frac{1}{x}$ is convex there."
+    },
+    {
+     "type": "mcq",
+     "q": "On which interval is $f(x) = x^{3}$ convex?",
+     "choices": [
+      "all real numbers",
+      "$x \\le 0$",
+      "$x \\ge 0$",
+      "nowhere"
+     ],
+     "answer": 2,
+     "explain": "$f''(x) = 6x$, which is $\\ge 0$ exactly when $x \\ge 0$. On $x \\le 0$ the cube is concave."
+    }
+   ]
+  },
+  {
+   "heading": "3. Jensen's inequality",
+   "body": "Jensen's inequality says that for a convex function, the value at the average is at most the average of the values:\n\n$$f\\left(\\frac{x_{1} + x_{2} + \\dots + x_{n}}{n}\\right) \\le \\frac{f(x_{1}) + f(x_{2}) + \\dots + f(x_{n})}{n}.$$\n\nFor a concave function, the inequality flips. Equality holds when all the $x_{i}$ are equal (and, for strictly convex functions such as $x^{2}$, only then).\n\nWhy it is true, in pictures: put the points $(x_{i}, f(x_{i}))$ on the graph. Their centre of mass, with equal weights, is the point $(\\bar{x}, \\text{average of } f(x_{i}))$, where $\\bar{x}$ is the mean. Every chord lies above a convex graph, so this centre of mass also lies above the graph, at least as high as $f(\\bar{x})$. With two points this is just the chord definition with $t = \\frac{1}{2}$.\n\nThere is a weighted version too. For positive weights $w_{i}$ with $w_{1} + \\dots + w_{n} = 1$:\n\n$$f(w_{1}x_{1} + \\dots + w_{n}x_{n}) \\le w_{1} f(x_{1}) + \\dots + w_{n} f(x_{n}).$$\n\nIllustration: $f(x) = x^{2}$ and the numbers $1, 2, 6$. Mean $3$, so $f(3) = 9$; the average of the squares is $\\frac{1 + 4 + 36}{3} = \\frac{41}{3} \\approx 13.7$. Indeed $9 \\le 13.7$.\n\nHow to use it in a fixed-sum problem: if $x_{1} + \\dots + x_{n} = S$, Jensen says $f(x_{1}) + \\dots + f(x_{n}) \\ge n f\\left(\\frac{S}{n}\\right)$ for convex $f$. So the sum is smallest when all the variables are equal. For concave $f$, the sum is largest when all are equal.\n\nCommon slip: using Jensen in the wrong direction. Always check the sign of $f''$ on the right interval before writing the inequality.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Positive $a, b, c$ satisfy $a + b + c = 9$. Using Jensen with $f(x) = x^{2}$, find the minimum of $a^{2} + b^{2} + c^{2}$.",
+     "answer": "27",
+     "hint": "The minimum is $3 f\\left(\\frac{9}{3}\\right)$.",
+     "explain": "Jensen: $a^{2} + b^{2} + c^{2} \\ge 3 \\cdot 3^{2} = 27$, with equality at $a = b = c = 3$."
+    },
+    {
+     "type": "reveal",
+     "title": "AM-GM from Jensen",
+     "prompt": "Prove $\\frac{a + b + c}{3} \\ge \\sqrt[3]{abc}$ for positive $a, b, c$ using Jensen.",
+     "steps": [
+      "$\\ln x$ is concave on $x > 0$, because $(\\ln x)'' = -\\frac{1}{x^{2}} < 0$.",
+      "Concave Jensen: $\\ln\\left(\\frac{a + b + c}{3}\\right) \\ge \\frac{\\ln a + \\ln b + \\ln c}{3} = \\ln \\sqrt[3]{abc}$.",
+      "$\\ln$ is increasing, so we can remove it from both sides: $\\frac{a + b + c}{3} \\ge \\sqrt[3]{abc}$.",
+      "Equality when $a = b = c$. The weighted version gives weighted AM-GM in the same way."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Jensen at work",
+   "body": "The pattern for a Jensen proof has four steps. 1. Write the expression as a sum $f(x_{1}) + \\dots + f(x_{n})$ of one function applied to each variable. 2. Check the condition: usually a fixed sum. 3. Check convexity or concavity on the allowed interval. 4. Apply Jensen and state the equality case.\n\nExample: positive $x, y, z$ with $x + y + z = 1$. Prove $\\frac{1}{1 + x} + \\frac{1}{1 + y} + \\frac{1}{1 + z} \\ge \\frac{9}{4}$. Here $f(x) = \\frac{1}{1 + x}$ has $f''(x) = \\frac{2}{(1 + x)^{3}} > 0$, so it is convex. Jensen: the sum is at least $3 f\\left(\\frac{1}{3}\\right) = 3 \\cdot \\frac{3}{4} = \\frac{9}{4}$.\n\nA triangle example: in any triangle, $\\sin A + \\sin B + \\sin C \\le \\frac{3\\sqrt{3}}{2}$. The angles lie in $[0, \\pi]$, where $\\sin$ is concave, and $A + B + C = \\pi$. Concave Jensen: the sum is at most $3 \\sin\\frac{\\pi}{3} = \\frac{3\\sqrt{3}}{2}$, with equality for the equilateral triangle.\n\nSometimes you must first rewrite the expression. $\\sqrt{a} + \\sqrt{b} + \\sqrt{c}$ with $a + b + c = 12$ is already in form, with $f = \\sqrt{x}$ concave: the sum is at most $3\\sqrt{4} = 6$. But an expression like $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b}$ needs a trick: if $a + b + c = 1$, it equals $\\frac{a}{1 - a} + \\frac{b}{1 - b} + \\frac{c}{1 - c}$, and $f(x) = \\frac{x}{1 - x}$ is convex on $(0, 1)$, which gives Nesbitt's inequality: the sum is at least $3 \\cdot \\frac{1/3}{2/3} = \\frac{3}{2}$.\n\nThat rewriting move, normalising so that the sum is $1$ and the denominators become one-variable, is one of the most useful habits in inequality work. You may normalise whenever the inequality is homogeneous (scaling all variables by the same factor does not change it).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Non-negative $a, b, c$ satisfy $a + b + c = 12$. What is the largest possible value of $\\sqrt{a} + \\sqrt{b} + \\sqrt{c}$?",
+     "answer": "6",
+     "hint": "$\\sqrt{x}$ is concave, so the sum is largest when the variables are equal.",
+     "explain": "Concave Jensen: the sum is at most $3\\sqrt{4} = 6$, reached at $a = b = c = 4$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The tangent-line trick",
+   "body": "What if $f$ is not convex on the whole range? Take positive $a, b, c$ with $a + b + c = 3$ and $f(x) = \\frac{1}{1 + x^{2}}$. Its second derivative is $\\frac{6x^{2} - 2}{(1 + x^{2})^{3}}$, negative for $x < \\frac{1}{\\sqrt{3}}$. Jensen does not apply directly.\n\nThe tangent-line trick replaces the whole curve by one straight line. We expect equality at $a = b = c = 1$, so take the tangent line to $f$ at $x = 1$: $f(1) = \\frac{1}{2}$ and $f'(1) = -\\frac{1}{2}$, so the tangent is $y = \\frac{1}{2} - \\frac{1}{2}(x - 1) = 1 - \\frac{x}{2}$. Now we only need $f$ to lie above this one line on the allowed range:\n\n$$\\frac{1}{1 + x^{2}} - \\left(1 - \\frac{x}{2}\\right) = \\frac{x(x - 1)^{2}}{2(1 + x^{2})} \\ge 0 \\quad \\text{for } x \\ge 0.$$\n\nAdd the three inequalities $f(a) \\ge 1 - \\frac{a}{2}$ and so on: the sum is at least $3 - \\frac{a + b + c}{2} = \\frac{3}{2}$. Done.\n\nWhy it works: a straight line turns $f(a) + f(b) + f(c)$ into something depending only on $a + b + c$, which is fixed. Jensen needs the whole graph above all its tangents; the trick needs only one tangent.\n\nThe recipe. 1. Guess the equality point $m$ (usually the mean). 2. Compute the tangent $y = f(m) + f'(m)(x - m)$. 3. Prove $f(x) \\ge$ tangent (or $\\le$) on the allowed range: subtract, clear denominators, and factor. The factor $(x - m)^{2}$ always appears, because the line touches the curve at $m$; the rest of the factor tells you the range where the trick works. 4. Add up.\n\nCommon slip: the leftover factor can change sign. In the next check, $\\frac{1}{x^{2} + 2}$ minus its tangent at $1$ has factor $(x - 1)^{2}(2x - 1)$, so the trick only works when every variable is at least $\\frac{1}{2}$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find the tangent line and the factor",
+     "prompt": "For $f(x) = \\frac{x}{x^{2} + 1}$, find the tangent at $x = \\frac{1}{2}$ and show $f$ lies below it for $x \\ge -\\frac{4}{3}$.",
+     "steps": [
+      "$f\\left(\\frac{1}{2}\\right) = \\frac{1/2}{5/4} = \\frac{2}{5}$, and $f'(x) = \\frac{1 - x^{2}}{(x^{2} + 1)^{2}}$ gives $f'\\left(\\frac{1}{2}\\right) = \\frac{3/4}{25/16} = \\frac{12}{25}$.",
+      "Tangent: $y = \\frac{2}{5} + \\frac{12}{25}\\left(x - \\frac{1}{2}\\right) = \\frac{12x + 4}{25}$.",
+      "Below the tangent means $25x \\le (12x + 4)(x^{2} + 1)$, that is $12x^{3} + 4x^{2} - 13x + 4 \\ge 0$.",
+      "Factor: $12x^{3} + 4x^{2} - 13x + 4 = (2x - 1)^{2}(3x + 4)$, which is $\\ge 0$ exactly when $x \\ge -\\frac{4}{3}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "The tangent line of $f(x) = x^{4}$ at $x = 1$ is:",
+     "choices": [
+      "$y = 4x - 3$",
+      "$y = 4x + 1$",
+      "$y = x$",
+      "$y = 4x - 4$"
+     ],
+     "answer": 0,
+     "explain": "$f(1) = 1$ and $f'(1) = 4$, so $y = 1 + 4(x - 1) = 4x - 3$. Indeed $x^{4} - 4x + 3 = (x - 1)^{2}(x^{2} + 2x + 3) \\ge 0$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Majorization and Karamata's inequality",
+   "body": "Jensen compares a list with the list of its averages. Karamata compares any two lists with the same total, and decides which one is more spread out.\n\nSort both lists in decreasing order: $x_{1} \\ge x_{2} \\ge \\dots \\ge x_{n}$ and $y_{1} \\ge y_{2} \\ge \\dots \\ge y_{n}$. We say $x$ majorizes $y$, written $x \\succ y$, if\n\n$$x_{1} \\ge y_{1}, \\quad x_{1} + x_{2} \\ge y_{1} + y_{2}, \\quad \\dots, \\quad x_{1} + \\dots + x_{n} = y_{1} + \\dots + y_{n}.$$\n\nAll partial sums of the top terms are at least as large, and the totals are equal. Think of it as: $x$ can be turned into $y$ by moving amounts from larger entries to smaller ones (making it more even).\n\nKaramata's inequality: if $f$ is convex and $x \\succ y$, then\n\n$$f(x_{1}) + \\dots + f(x_{n}) \\ge f(y_{1}) + \\dots + f(y_{n}).$$\n\nIllustration: $(3, 1, 0) \\succ (2, 1, 1)$, because $3 \\ge 2$, $4 \\ge 3$ and $4 = 4$. With $f(x) = x^{2}$: $9 + 1 + 0 = 10 \\ge 4 + 1 + 1 = 6$.\n\nJensen is a special case: every list majorizes the list of its mean repeated $n$ times. For two terms, Karamata says: if $a \\ge b \\ge c \\ge d$ and $a + d = b + c$, then $f(a) + f(d) \\ge f(b) + f(c)$. Moving the two numbers further apart (keeping their sum) increases a convex sum.\n\nIts most useful job: finding the maximum of a convex sum on a box. If $a, b, c \\in [0, 2]$ and $a + b + c = 3$, then every sorted admissible triple has $x_{1} \\le 2$ and $x_{1} + x_{2} = 3 - x_{3} \\le 3$. So $(2, 1, 0)$ majorizes every admissible triple, and for convex $f$ the maximum of $f(a) + f(b) + f(c)$ is $f(2) + f(1) + f(0)$. The rule of thumb: push as many variables as possible to the ends of the interval.\n\nCommon slip: forgetting to sort before comparing partial sums. $(1, 3, 0)$ and $(2, 1, 1)$ must be compared as $(3, 1, 0)$ and $(2, 1, 1)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Non-negative $a, b, c$ are each at most $3$, with $a + b + c = 4$. What is the largest possible value of $a^{2} + b^{2} + c^{2}$?",
+     "answer": "10",
+     "hint": "Find the triple that majorizes all the others: push variables to the ends.",
+     "explain": "Every sorted admissible triple has $x_{1} \\le 3$ and $x_{1} + x_{2} \\le 4$, so $(3, 1, 0)$ majorizes all of them. Karamata with $f(x) = x^{2}$ gives the maximum $9 + 1 + 0 = 10$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "How do you choose among the tools? A quick guide:\n\n1. The expression is a sum $f(x_{1}) + \\dots + f(x_{n})$ with a fixed total, and $f$ is convex or concave on the whole range: use Jensen. If the inequality is homogeneous, normalise first so that the total is $1$ or $n$.\n\n2. Same shape, but $f$ changes its bending: use the tangent-line trick at the equality point, and factor out $(x - m)^{2}$. A classic of this type is Poland 1996, where the leftover factor fixes the allowed lower bound for the variables. If the trick fails for small $x$, split into cases: handle the small values separately with a cruder bound.\n\n3. The extreme case is not \"all equal\": the maximum of a convex sum (or the minimum of a concave one), or bounded variables. Use Karamata and look for the majorizing vector, which usually has as many variables as possible at the ends of the interval.\n\n4. Weights hidden in the problem: write the expression as $\\sum w_{i} f(x_{i})$ with $\\sum w_{i} = 1$ and use weighted Jensen. A well-known solution of IMO 2001 Problem 2 uses weighted Jensen with $f(x) = \\frac{1}{\\sqrt{x}}$ and weights $\\frac{a}{a + b + c}$ and so on.\n\nDifficulty guide: plain Jensen with a fixed sum is national-olympiad warm-up level. The tangent-line trick is a standard national-olympiad weapon; it often gives a five-line solution to a problem that looks hard. Karamata appears in shortlist-level problems and is very handy for maximum problems on intervals.\n\nWriting tips: always state the interval where you checked $f''$, write the tangent line explicitly, show the factorisation, and state the equality case. Graders look for exactly these four things.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For a convex function $f$, which inequality must hold?",
+     "choices": [
+      "$f(3) + f(2) + f(1) \\ge f(5) + f(1) + f(0)$",
+      "$f(5) + f(1) + f(0) \\ge f(3) + f(2) + f(1)$",
+      "$f(4) + f(0) \\le f(2) + f(2)$",
+      "$f(1) + f(1) \\ge f(2) + f(0)$"
+     ],
+     "answer": 1,
+     "explain": "$(5, 1, 0) \\succ (3, 2, 1)$: $5 \\ge 3$, $6 \\ge 5$, $6 = 6$. Karamata gives the second line. The others reverse a true majorization."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Applying Jensen without checking the sign of $f''$ on the allowed interval, or in the wrong direction.",
+  "Forgetting that Jensen needs the expression to be one function applied to each variable separately.",
+  "In the tangent-line trick, not checking where the leftover factor after $(x - m)^{2}$ is non-negative.",
+  "Comparing partial sums for majorization without sorting both lists in decreasing order first.",
+  "Forgetting that the totals must be equal for majorization; $(3, 2) \\succ (2, 2)$ is false.",
+  "Assuming the maximum of a convex sum is at equal variables; for convex sums, equal variables give the minimum."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that $f(x) = x^{2}$ satisfies the chord condition for $x = 1$, $y = 3$, $t = \\frac{1}{2}$, and that $\\frac{1}{x}$ is convex on $x > 0$.",
+   "solution": "At the midpoint $2$, the graph has height $f(2) = 4$ and the chord has height $\\frac{f(1) + f(3)}{2} = \\frac{1 + 9}{2} = 5$, and $4 \\le 5$. For $\\frac{1}{x}$: $f'(x) = -\\frac{1}{x^{2}}$ and $f''(x) = \\frac{2}{x^{3}}$, which is positive for every $x > 0$, so $\\frac{1}{x}$ is convex there.",
+   "steps": [
+    "Graph at the midpoint: $f(2) = 4$.",
+    "Chord at the midpoint: $\\frac{1 + 9}{2} = 5$.",
+    "$4 \\le 5$, as convexity requires.",
+    "For $\\frac{1}{x}$: $f''(x) = \\frac{2}{x^{3}} > 0$ on $x > 0$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 6$. Find the minimum of $a^{2} + b^{2} + c^{2}$.",
+   "solution": "$f(x) = x^{2}$ is convex ($f'' = 2$). By Jensen, $\\frac{a^{2} + b^{2} + c^{2}}{3} \\ge \\left(\\frac{a + b + c}{3}\\right)^{2} = 4$, so the sum is at least $12$. Equality at $a = b = c = 2$, so the minimum is $12$.",
+   "steps": [
+    "$f(x) = x^{2}$, $f'' = 2 > 0$: convex.",
+    "Jensen: average of squares $\\ge$ square of the average $= 2^{2} = 4$.",
+    "Multiply by $3$: sum $\\ge 12$.",
+    "Equality at $a = b = c = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove AM-GM for three positive numbers using Jensen.",
+   "solution": "$\\ln x$ is concave on $x > 0$ because its second derivative is $-\\frac{1}{x^{2}} < 0$. Concave Jensen gives $\\ln\\frac{a + b + c}{3} \\ge \\frac{\\ln a + \\ln b + \\ln c}{3} = \\ln\\sqrt[3]{abc}$. Since $\\ln$ is increasing, $\\frac{a + b + c}{3} \\ge \\sqrt[3]{abc}$, with equality when $a = b = c$.",
+   "steps": [
+    "Choose $f = \\ln$, concave on $x > 0$.",
+    "Apply Jensen in the concave direction.",
+    "Use $\\frac{\\ln a + \\ln b + \\ln c}{3} = \\ln\\sqrt[3]{abc}$.",
+    "Remove $\\ln$ since it is increasing."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Positive $x, y, z$ satisfy $x + y + z = 1$. Prove $\\frac{1}{1 + x} + \\frac{1}{1 + y} + \\frac{1}{1 + z} \\ge \\frac{9}{4}$.",
+   "solution": "Let $f(x) = \\frac{1}{1 + x}$; then $f''(x) = \\frac{2}{(1 + x)^{3}} > 0$ for $x > 0$, so $f$ is convex. Jensen: the sum is at least $3 f\\left(\\frac{1}{3}\\right) = 3 \\cdot \\frac{1}{4/3} = \\frac{9}{4}$. Equality at $x = y = z = \\frac{1}{3}$.",
+   "steps": [
+    "Write the sum as $f(x) + f(y) + f(z)$ with $f(x) = \\frac{1}{1 + x}$.",
+    "$f'' = \\frac{2}{(1 + x)^{3}} > 0$: convex.",
+    "Jensen: sum $\\ge 3 f\\left(\\frac{1}{3}\\right)$.",
+    "$3 \\cdot \\frac{3}{4} = \\frac{9}{4}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that in any triangle, $\\sin A + \\sin B + \\sin C \\le \\frac{3\\sqrt{3}}{2}$.",
+   "solution": "The angles lie in $(0, \\pi)$ and add up to $\\pi$. On $[0, \\pi]$, $(\\sin x)'' = -\\sin x \\le 0$, so $\\sin$ is concave. Concave Jensen gives $\\sin A + \\sin B + \\sin C \\le 3\\sin\\frac{\\pi}{3} = 3 \\cdot \\frac{\\sqrt{3}}{2}$. Equality for the equilateral triangle.",
+   "steps": [
+    "$A + B + C = \\pi$, each angle in $(0, \\pi)$.",
+    "$\\sin$ is concave on $[0, \\pi]$.",
+    "Jensen: sum $\\le 3\\sin\\frac{\\pi}{3}$.",
+    "$= \\frac{3\\sqrt{3}}{2}$, equality when equilateral."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Positive $a, b, c$ satisfy $a + b + c = 3$. Prove $\\frac{1}{1 + a^{2}} + \\frac{1}{1 + b^{2}} + \\frac{1}{1 + c^{2}} \\ge \\frac{3}{2}$.",
+   "solution": "The function $\\frac{1}{1 + x^{2}}$ is not convex near $0$, so use the tangent line at the equality point $1$: it is $y = 1 - \\frac{x}{2}$. For $x \\ge 0$, $\\frac{1}{1 + x^{2}} - 1 + \\frac{x}{2} = \\frac{x(x - 1)^{2}}{2(1 + x^{2})} \\ge 0$. Adding the three inequalities, the sum is at least $3 - \\frac{a + b + c}{2} = \\frac{3}{2}$, with equality at $a = b = c = 1$.",
+   "steps": [
+    "Equality guess: $a = b = c = 1$.",
+    "Tangent at $1$: $f(1) = \\frac{1}{2}$, $f'(1) = -\\frac{1}{2}$, so $y = 1 - \\frac{x}{2}$.",
+    "Difference: $\\frac{x(x - 1)^{2}}{2(1 + x^{2})} \\ge 0$ for $x \\ge 0$.",
+    "Add up: sum $\\ge 3 - \\frac{3}{2} = \\frac{3}{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Real numbers $a, b, c, d$, each at least $-\\frac{4}{3}$, satisfy $a + b + c + d = 2$. Prove $\\sum \\frac{a}{a^{2} + 1} \\le \\frac{8}{5}$.",
+   "solution": "Equality is expected at $a = b = c = d = \\frac{1}{2}$. The tangent line of $f(x) = \\frac{x}{x^{2} + 1}$ at $\\frac{1}{2}$ is $y = \\frac{12x + 4}{25}$, and $\\frac{12x + 4}{25} - f(x) = \\frac{(2x - 1)^{2}(3x + 4)}{25(x^{2} + 1)} \\ge 0$ for $x \\ge -\\frac{4}{3}$. Adding the four inequalities: the sum is at most $\\frac{12 \\cdot 2 + 16}{25} = \\frac{40}{25} = \\frac{8}{5}$.",
+   "steps": [
+    "Equality point $\\frac{1}{2}$ (the mean).",
+    "Tangent: $y = \\frac{12x + 4}{25}$.",
+    "Difference factors as $\\frac{(2x - 1)^{2}(3x + 4)}{25(x^{2} + 1)}$.",
+    "Non-negative for $x \\ge -\\frac{4}{3}$, exactly the given bound.",
+    "Sum $\\le \\frac{12 \\cdot 2 + 4 \\cdot 4}{25} = \\frac{8}{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Check that $(4, 2, 0) \\succ (3, 2, 1)$ and confirm Karamata's inequality with $f(x) = x^{3}$.",
+   "solution": "Both lists are sorted. Partial sums: $4 \\ge 3$, $6 \\ge 5$, and totals $6 = 6$. So $(4, 2, 0)$ majorizes $(3, 2, 1)$. With $f(x) = x^{3}$ (convex for $x \\ge 0$): $64 + 8 + 0 = 72$ and $27 + 8 + 1 = 36$, and $72 \\ge 36$.",
+   "steps": [
+    "Sort both lists (already sorted).",
+    "Partial sums: $4 \\ge 3$, $6 \\ge 5$.",
+    "Totals: $6 = 6$.",
+    "Cubes: $72 \\ge 36$, as Karamata predicts."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $f$ be convex and $a \\ge b \\ge c$. Prove $f(2a) + f(2b) + f(2c) \\ge f(a + b) + f(b + c) + f(c + a)$, and deduce $a^{2} + b^{2} + c^{2} \\ge ab + bc + ca$.",
+   "solution": "Sorted, the lists are $(2a, 2b, 2c)$ and $(a + b, a + c, b + c)$. Partial sums: $2a \\ge a + b$ since $a \\ge b$; $2a + 2b \\ge (a + b) + (a + c)$ since $b \\ge c$; totals are both $2(a + b + c)$. So the first list majorizes the second and Karamata gives the inequality. With $f(x) = x^{2}$: $4(a^{2} + b^{2} + c^{2}) \\ge 2(a^{2} + b^{2} + c^{2}) + 2(ab + bc + ca)$, which simplifies to $a^{2} + b^{2} + c^{2} \\ge ab + bc + ca$.",
+   "steps": [
+    "Sort: $(2a, 2b, 2c)$ and $(a + b, a + c, b + c)$.",
+    "First partial sums: $2a \\ge a + b$.",
+    "Second: $2a + 2b \\ge 2a + b + c$ because $b \\ge c$.",
+    "Totals equal, so Karamata applies.",
+    "Take $f(x) = x^{2}$ and simplify."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Numbers $a, b, c \\in [0, 2]$ satisfy $a + b + c = 3$. Find the maximum and the minimum of $a^{3} + b^{3} + c^{3}$.",
+   "solution": "$x^{3}$ is convex on $[0, 2]$. Minimum: by Jensen the sum is at least $3 \\cdot 1^{3} = 3$, at $a = b = c = 1$. Maximum: sort an admissible triple as $x_{1} \\ge x_{2} \\ge x_{3}$. Then $x_{1} \\le 2$ and $x_{1} + x_{2} = 3 - x_{3} \\le 3$, so $(2, 1, 0)$ majorizes it. Karamata gives the sum at most $8 + 1 + 0 = 9$, reached at $(2, 1, 0)$. So the maximum is $9$ and the minimum is $3$.",
+   "steps": [
+    "$x^{3}$ is convex on $[0, 2]$.",
+    "Minimum by Jensen: $3$, at $(1, 1, 1)$.",
+    "For the maximum, show $(2, 1, 0)$ majorizes every admissible triple.",
+    "Karamata: sum $\\le 9$.",
+    "Reached at $(2, 1, 0)$, so the maximum is $9$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Is $f(x) = x^{3}$ convex on $x > 0$? On all real numbers?",
+   "a": "$f''(x) = 6x$. It is positive for $x > 0$, so $f$ is convex there; but negative for $x < 0$, so it is not convex on all real numbers."
+  },
+  {
+   "level": "Foundation",
+   "q": "Positive $a, b$ satisfy $a + b = 10$. Find the minimum of $a^{2} + b^{2}$.",
+   "a": "Jensen with $x^{2}$: $a^{2} + b^{2} \\ge 2 \\cdot 5^{2} = 50$, at $a = b = 5$.",
+   "hint": "The minimum is at equal values."
+  },
+  {
+   "level": "Foundation",
+   "q": "Real numbers $a, b, c, d$ satisfy $a + b + c + d = 4$. Prove $a^{4} + b^{4} + c^{4} + d^{4} \\ge 4$.",
+   "a": "$x^{4}$ is convex ($f'' = 12x^{2} \\ge 0$). Jensen: the sum is at least $4 \\cdot 1^{4} = 4$."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $x, y, z$ satisfy $x + y + z = 3$. Find the minimum of $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}$.",
+   "a": "$\\frac{1}{x}$ is convex on $x > 0$, so the sum is at least $3 \\cdot \\frac{1}{1} = 3$, at $x = y = z = 1$.",
+   "hint": "Use the bank of convex functions."
+  },
+  {
+   "level": "Core",
+   "q": "Find the largest possible value of $\\sin\\frac{A}{2} + \\sin\\frac{B}{2} + \\sin\\frac{C}{2}$ in a triangle.",
+   "a": "$\\frac{A}{2}, \\frac{B}{2}, \\frac{C}{2}$ lie in $(0, \\frac{\\pi}{2})$ and add up to $\\frac{\\pi}{2}$; $\\sin$ is concave there. Jensen: the sum is at most $3\\sin\\frac{\\pi}{6} = \\frac{3}{2}$, for the equilateral triangle.",
+   "hint": "Apply concave Jensen to the half-angles."
+  },
+  {
+   "level": "Core",
+   "q": "Positive $a, b, c$ satisfy $a + b + c = 1$. Prove $\\sqrt{4a + 1} + \\sqrt{4b + 1} + \\sqrt{4c + 1} \\le \\sqrt{21}$.",
+   "a": "$f(x) = \\sqrt{4x + 1}$ is concave. Jensen: the sum is at most $3\\sqrt{\\frac{4}{3} + 1} = 3\\sqrt{\\frac{7}{3}} = \\sqrt{21}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $x^{4} \\ge 4x - 3$ for every real $x$, and use it to redo the third exercise.",
+   "a": "$x^{4} - 4x + 3 = (x - 1)^{2}(x^{2} + 2x + 3)$, and $x^{2} + 2x + 3 = (x + 1)^{2} + 2 > 0$. Adding over $a, b, c, d$: the sum of fourth powers is at least $4(a + b + c + d) - 12 = 4$.",
+   "hint": "Divide $x^{4} - 4x + 3$ by $(x - 1)^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Positive $a, b, c, d$ satisfy $a + b + c + d = 4$. Prove $\\sum \\frac{1}{1 + a^{2}} \\ge 2$.",
+   "a": "Tangent line at $1$: $\\frac{1}{1 + x^{2}} \\ge 1 - \\frac{x}{2}$ for $x \\ge 0$, since the difference is $\\frac{x(x - 1)^{2}}{2(1 + x^{2})}$. Adding: the sum is at least $4 - \\frac{4}{2} = 2$.",
+   "hint": "Same tangent line as in the worked example."
+  },
+  {
+   "level": "Advanced",
+   "q": "For $f(x) = \\frac{1}{x^{2} + 2}$, find the tangent line at $x = 1$ and the range of $x$ where $f$ lies above it.",
+   "a": "$f(1) = \\frac{1}{3}$ and $f'(1) = -\\frac{2}{9}$, so the tangent is $y = \\frac{5 - 2x}{9}$. The difference is $\\frac{(x - 1)^{2}(2x - 1)}{9(x^{2} + 2)}$, which is $\\ge 0$ exactly when $x \\ge \\frac{1}{2}$.",
+   "hint": "Clear denominators and factor out $(x - 1)^{2}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Does $(4, 2, 0)$ majorize $(3, 3, 0)$? Check Karamata with $f(x) = x^{2}$.",
+   "a": "Sorted: $4 \\ge 3$, $6 \\ge 6$, $6 = 6$, so yes. Squares: $16 + 4 + 0 = 20 \\ge 9 + 9 + 0 = 18$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Non-negative $a, b, c$, each at most $3$, satisfy $a + b + c = 4$. Find the maximum of $a^{2} + b^{2} + c^{2}$.",
+   "a": "Every sorted admissible triple has $x_{1} \\le 3$ and $x_{1} + x_{2} = 4 - x_{3} \\le 4$, so $(3, 1, 0)$ majorizes it. Karamata: the maximum is $9 + 1 + 0 = 10$, at $(3, 1, 0)$.",
+   "hint": "Push variables to the ends of $[0, 3]$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for positive $a, b, c$: $8(a^{3} + b^{3} + c^{3}) \\ge (a + b)^{3} + (b + c)^{3} + (c + a)^{3}$.",
+   "a": "Order $a \\ge b \\ge c$ (the inequality is symmetric). As in the worked example, $(2a, 2b, 2c) \\succ (a + b, a + c, b + c)$. Apply Karamata with the convex function $x^{3}$ on $x \\ge 0$: $(2a)^{3} + (2b)^{3} + (2c)^{3} \\ge \\sum (a + b)^{3}$, which is the claim.",
+   "hint": "Reuse the majorization $(2a, 2b, 2c) \\succ (a + b, a + c, b + c)$."
+  }
+ ]
+}

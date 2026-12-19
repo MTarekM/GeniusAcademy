@@ -1,0 +1,338 @@
+{
+ "unit": "MIN04",
+ "title": "gcd, lcm and the Euclidean algorithm",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Find $\\gcd(a,b)$ and $\\operatorname{lcm}(a,b)$ by listing and by prime factorisation",
+  "Choose gcd or lcm correctly in word problems (cutting up versus meeting again)",
+  "Use $\\gcd \\times \\operatorname{lcm} = a \\times b$ to find one from the other",
+  "Compute $\\gcd(1071, 462)$ with the Euclidean algorithm in three lines",
+  "Write $\\gcd(a,b) = ax + by$ for explicit integers $x, y$",
+  "Recognise coprime numbers and use them in simple proofs"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the last unit you learned to list divisors and to write numbers as products of primes, such as $84 = 2^{2} \\times 3 \\times 7$. This unit asks how two numbers relate to each other: what divisors they share, and what multiples they share.\n\nTwo everyday questions lead to these ideas. First: a rectangle $84$ cm by $120$ cm is to be cut into equal squares with no waste. What is the largest square possible? The side must divide both $84$ and $120$, so we want the greatest common divisor. Second: one bus leaves every $12$ minutes and another every $18$ minutes. If they leave together now, when do they next leave together? The time must be a multiple of both $12$ and $18$, so we want the least common multiple.\n\nWe will find gcds and lcms three ways: by listing (fine for small numbers), by prime factorisation (clear and quick when factorisations are easy), and by the Euclidean algorithm (fast even for huge numbers whose factors we do not know). The Euclidean algorithm is over $2{,}000$ years old and is still used in every computer today.\n\nNotation: $\\gcd(a,b)$ is the greatest common divisor and $\\operatorname{lcm}(a,b)$ the least common multiple. Some books write $(a,b)$ and $[a,b]$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $84$ as a product of primes. What is the largest prime factor?",
+     "answer": "7",
+     "hint": "$84 = 4 \\times 21$.",
+     "explain": "$84 = 2^{2} \\times 3 \\times 7$, so the largest prime factor is $7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The greatest common divisor",
+   "body": "The greatest common divisor of $a$ and $b$ is the largest positive integer that divides both.\n\nMethod 1, listing. Divisors of $84$: $1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 84$. Divisors of $120$: $1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 60, 120$. The common ones are $1, 2, 3, 4, 6, 12$, and the largest is $12$. So $\\gcd(84, 120) = 12$.\n\nMethod 2, prime factorisation. Write $84 = 2^{2} \\times 3 \\times 7$ and $120 = 2^{3} \\times 3 \\times 5$. A common divisor can use each prime at most as many times as it appears in BOTH numbers. So take each shared prime with the smaller exponent:\n\n$$\\gcd(84,120) = 2^{\\min(2,3)} \\times 3^{\\min(1,1)} = 2^{2} \\times 3 = 12.$$\n\nPrimes that appear in only one number (here $5$ and $7$) are left out, since their exponent in the other number is $0$.\n\nA nice fact: every common divisor divides the gcd. The common divisors of $84$ and $120$ are exactly the divisors of $12$. So the gcd is not just the biggest common divisor; it contains all of them.\n\nIf $\\gcd(a,b) = 1$ we say $a$ and $b$ are coprime (or relatively prime). For example $8$ and $15$ are coprime even though neither is prime: they share no prime factor.\n\nBack to the rectangle: the largest square has side $12$ cm, and you get $7 \\times 10 = 70$ squares.\n\nCommon slip: taking the larger exponent for the gcd. The gcd must divide both numbers, so it can only use what both have.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\gcd(252, 198)$.",
+     "answer": "18",
+     "hint": "$252 = 2^{2} \\times 3^{2} \\times 7$ and $198 = 2 \\times 3^{2} \\times 11$.",
+     "explain": "Shared primes with smaller exponents: $2^{1} \\times 3^{2} = 18$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which pair of numbers is coprime?",
+     "choices": [
+      "$12$ and $18$",
+      "$14$ and $21$",
+      "$9$ and $28$",
+      "$15$ and $25$"
+     ],
+     "answer": 2,
+     "explain": "$9 = 3^{2}$ and $28 = 2^{2} \\times 7$ share no prime, so $\\gcd = 1$. The other pairs share $6$, $7$ and $5$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The least common multiple",
+   "body": "The least common multiple of $a$ and $b$ is the smallest positive integer that is a multiple of both.\n\nMethod 1, listing. Multiples of $12$: $12, 24, 36, 48, \\dots$. Multiples of $18$: $18, 36, \\dots$. The first one in both lists is $36$, so $\\operatorname{lcm}(12, 18) = 36$. The buses next leave together after $36$ minutes.\n\nMethod 2, prime factorisation. A common multiple must contain every prime of $a$ and every prime of $b$, each at least as often as it appears in either. So take each prime with the larger exponent:\n\n$$\\operatorname{lcm}(84,120) = 2^{\\max(2,3)} \\times 3 \\times 5 \\times 7 = 8 \\times 3 \\times 5 \\times 7 = 840.$$\n\nEvery common multiple of $a$ and $b$ is a multiple of the lcm. The common multiples of $12$ and $18$ are $36, 72, 108, \\dots$.\n\nMore than two numbers works the same way. For $4 = 2^{2}$, $6 = 2 \\times 3$ and $10 = 2 \\times 5$, take the highest power of each prime: $2^{2} \\times 3 \\times 5 = 60$. The smallest number divisible by every integer from $1$ to $10$ is $2^{3} \\times 3^{2} \\times 5 \\times 7 = 2{,}520$.\n\nWhich one do I need? A quick guide: if you are splitting things into equal groups or pieces (going down), use the gcd. If you are waiting for events to line up again (going up), use the lcm.\n\nCommon slip: multiplying the numbers to get a common multiple and calling it the least one. $12 \\times 18 = 216$ is a common multiple, but not the least.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\operatorname{lcm}(12, 18, 30)$.",
+     "answer": "180",
+     "hint": "$12 = 2^{2} \\times 3$, $18 = 2 \\times 3^{2}$, $30 = 2 \\times 3 \\times 5$.",
+     "explain": "Largest exponents: $2^{2} \\times 3^{2} \\times 5 = 180$."
+    },
+    {
+     "type": "mcq",
+     "q": "Three lights flash every $4$, $6$ and $10$ seconds. They flash together now. After how many seconds do they next flash together?",
+     "choices": [
+      "$20$",
+      "$30$",
+      "$60$",
+      "$240$"
+     ],
+     "answer": 2,
+     "explain": "We need $\\operatorname{lcm}(4,6,10) = 2^{2} \\times 3 \\times 5 = 60$. The product $240$ is a common multiple but not the least."
+    }
+   ]
+  },
+  {
+   "heading": "4. The product rule",
+   "body": "For any two positive integers,\n\n$$\\gcd(a,b) \\times \\operatorname{lcm}(a,b) = a \\times b.$$\n\nWhy: for each prime, the gcd takes the smaller exponent and the lcm takes the larger. Together they use the smaller plus the larger, which is the same as the two exponents added, exactly as in $a \\times b$. For $84$ and $120$, the exponents of $2$ are $2$ and $3$: the gcd uses $2$, the lcm uses $3$, total $5$, and $a \\times b$ also has $2^{5}$.\n\nCheck: $\\gcd(84,120) \\times \\operatorname{lcm}(84,120) = 12 \\times 840 = 10{,}080 = 84 \\times 120$.\n\nUses. If you know the gcd, the lcm is quick: $\\operatorname{lcm}(a,b) = \\dfrac{a \\times b}{\\gcd(a,b)}$. For $8$ and $12$: $\\gcd = 4$, so $\\operatorname{lcm} = 96/4 = 24$. When the numbers are coprime, the lcm is just the product: $\\operatorname{lcm}(8, 15) = 120$.\n\nContest use: \"Two numbers have gcd $6$ and lcm $180$. One is $36$. Find the other.\" The other is $\\dfrac{6 \\times 180}{36} = 30$. Check: $\\gcd(36,30) = 6$ and $\\operatorname{lcm}(36,30) = 180$.\n\nWarning: the rule is for two numbers only. For three numbers $\\gcd \\times \\operatorname{lcm}$ is usually not the product. With $2, 4, 8$: $\\gcd = 2$, $\\operatorname{lcm} = 8$, product of gcd and lcm is $16$, but $2 \\times 4 \\times 8 = 64$.\n\nA useful way to see two numbers: if $g = \\gcd(a,b)$, write $a = gm$ and $b = gn$ with $\\gcd(m,n) = 1$. Then $\\operatorname{lcm}(a,b) = gmn$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Two numbers have product $1{,}440$ and gcd $12$. What is their lcm?",
+     "answer": "120",
+     "hint": "Use $\\gcd \\times \\operatorname{lcm} = a \\times b$.",
+     "explain": "$\\operatorname{lcm} = 1440 / 12 = 120$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The Euclidean algorithm",
+   "body": "Factorising big numbers is hard. Euclid found a way to get the gcd without factorising, using only division with remainder. The key fact:\n\n$$\\gcd(a, b) = \\gcd(b, r) \\quad\\text{where } a = bq + r.$$\n\nWhy it is true: if $d$ divides $a$ and $b$, then $d$ divides $a - bq = r$. And if $d$ divides $b$ and $r$, then $d$ divides $bq + r = a$. So the pairs $(a,b)$ and $(b,r)$ have exactly the same common divisors, and hence the same greatest one.\n\nSince $r < b$, the numbers keep shrinking. Repeat until the remainder is $0$; the last non-zero remainder is the gcd.\n\nIllustration: $\\gcd(1071, 462)$.\n\n$$1071 = 2 \\times 462 + 147$$\n$$462 = 3 \\times 147 + 21$$\n$$147 = 7 \\times 21 + 0$$\n\nThe last non-zero remainder is $21$, so $\\gcd(1071, 462) = 21$. Three divisions, no factorising. (Check: $1071 = 3^{2} \\times 7 \\times 17$ and $462 = 2 \\times 3 \\times 7 \\times 11$, sharing $3 \\times 7 = 21$.)\n\nA lazier version uses subtraction: $\\gcd(a,b) = \\gcd(a - b, b)$. Repeated subtraction is slower but handy with algebra, for example $\\gcd(n + 7, n) = \\gcd(7, n)$, which is $7$ if $7 \\mid n$ and $1$ otherwise.\n\nCommon slip: reporting the last divisor or the last quotient instead of the last non-zero remainder. Another: stopping before the remainder is $0$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Euclid on 391 and 299",
+     "prompt": "Find $\\gcd(391, 299)$.",
+     "steps": [
+      "$391 = 1 \\times 299 + 92$.",
+      "$299 = 3 \\times 92 + 23$.",
+      "$92 = 4 \\times 23 + 0$.",
+      "The last non-zero remainder is $23$, so $\\gcd = 23$. Indeed $391 = 17 \\times 23$ and $299 = 13 \\times 23$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Writing the gcd as a combination",
+   "body": "The Euclidean algorithm gives more than the gcd. Running it backwards writes the gcd as a whole-number combination of the two numbers:\n\n$$\\gcd(a,b) = ax + by \\quad\\text{for some integers } x, y.$$\n\nThis is called Bezout's identity. It will be the key to solving congruences and finding inverses later in this course.\n\nIllustration with $161$ and $63$. Forwards:\n\n$$161 = 2 \\times 63 + 35,\\quad 63 = 1 \\times 35 + 28,\\quad 35 = 1 \\times 28 + 7,\\quad 28 = 4 \\times 7.$$\n\nSo the gcd is $7$. Backwards, write each remainder from its line and substitute upwards:\n\n$7 = 35 - 28$.\n\n$28 = 63 - 35$, so $7 = 35 - (63 - 35) = 2 \\times 35 - 63$.\n\n$35 = 161 - 2 \\times 63$, so $7 = 2 \\times (161 - 2 \\times 63) - 63 = 2 \\times 161 - 5 \\times 63$.\n\nCheck: $322 - 315 = 7$. So $x = 2$, $y = -5$.\n\nA small one by hand: $\\gcd(84, 120) = 12$, and $120 - 84 = 36$, $84 - 2 \\times 36 = 12$, so $12 = 84 - 2(120 - 84) = 3 \\times 84 - 2 \\times 120$.\n\nAn important consequence: if $a$ and $b$ are coprime, then $ax + by = 1$ has a solution. And every combination $ax + by$ is a multiple of $\\gcd(a,b)$ (Rule 1 from last unit). So the smallest positive combination is exactly the gcd.\n\nCommon slip: simplifying the numbers as you go (for example computing $2 \\times 35 = 70$). Keep $161$, $63$ and the remainders as labelled symbols until the end, or you lose track.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Combination for 1071 and 462",
+     "prompt": "Write $21 = 1071x + 462y$.",
+     "steps": [
+      "From the forward steps: $147 = 1071 - 2 \\times 462$ and $21 = 462 - 3 \\times 147$.",
+      "Substitute: $21 = 462 - 3(1071 - 2 \\times 462)$.",
+      "Collect: $21 = 7 \\times 462 - 3 \\times 1071$.",
+      "So $x = -3$, $y = 7$. Check: $3234 - 3213 = 21$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find the integer $x$ that makes $5x + 7 \\times (-2) = 1$ true.",
+     "answer": "3",
+     "hint": "Solve $5x - 14 = 1$.",
+     "explain": "$5x = 15$ gives $x = 3$. So $5 \\times 3 + 7 \\times (-2) = 1$ writes $\\gcd(5,7) = 1$ as a combination."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Gcd and lcm questions appear at every contest level. Some patterns worth knowing:\n\n1. Consecutive-type expressions. $\\gcd(n, n + 1) = 1$ always, because a common divisor divides the difference $1$. Similarly $\\gcd(2n + 1, n) = \\gcd(1, n) = 1$. The famous IMO 1959 Problem 1 is of this type: it asks you to show a certain fraction can never be simplified, and the Euclidean algorithm on the two linear expressions finishes it in two lines.\n\n2. Polynomial gcds. $\\gcd(n^{2} + 1, n + 1)$: since $n^{2} + 1 = (n + 1)(n - 1) + 2$, it equals $\\gcd(n + 1, 2)$, which is $2$ when $n$ is odd and $1$ when $n$ is even.\n\n3. Powers of $2$ minus $1$. $\\gcd(2^{a} - 1, 2^{b} - 1) = 2^{\\gcd(a,b)} - 1$. For example $\\gcd(2^{12} - 1, 2^{18} - 1) = 2^{6} - 1 = 63$. The Euclidean algorithm on the exponents mirrors the one on the numbers.\n\n4. Counting pairs with given gcd and lcm. If $\\gcd(a,b) = g$ and $\\operatorname{lcm}(a,b) = L$, write $a = gm$, $b = gn$ with $m, n$ coprime and $mn = L/g$. Each prime power in $L/g$ must go entirely to $m$ or entirely to $n$.\n\n5. Fibonacci numbers. Consecutive Fibonacci numbers are coprime, and they are the slowest case for the Euclidean algorithm: every quotient is $1$.\n\nLevel guide: patterns 1 and 4 are AMC 8 to AMC 10 level; patterns 2, 3 and 5 are AMC 12 and early olympiad level.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is $\\gcd(n^{2} + 1, n + 1)$ when $n = 9$?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$5$",
+      "$10$"
+     ],
+     "answer": 1,
+     "explain": "$n^{2} + 1 = 82$ and $n + 1 = 10$, so the gcd is $2$, matching the rule: $2$ when $n$ is odd."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Taking larger exponents for the gcd or smaller ones for the lcm: it is min for gcd, max for lcm.",
+  "Using the product $a \\times b$ as the lcm when the numbers share a factor.",
+  "Applying $\\gcd \\times \\operatorname{lcm} = $ product to three or more numbers, where it fails.",
+  "Reporting the last quotient or last divisor instead of the last non-zero remainder in the Euclidean algorithm.",
+  "Mixing up the two word-problem types: splitting into equal pieces needs gcd, waiting to coincide needs lcm.",
+  "Thinking coprime numbers must be prime: 8 and 15 are coprime."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\gcd(24, 36)$ and $\\operatorname{lcm}(24, 36)$.",
+   "solution": "$24 = 2^{3} \\times 3$ and $36 = 2^{2} \\times 3^{2}$. The gcd takes smaller exponents: $2^{2} \\times 3 = 12$. The lcm takes larger exponents: $2^{3} \\times 3^{2} = 72$. Check: $12 \\times 72 = 864 = 24 \\times 36$.",
+   "steps": [
+    "Factor: $24 = 2^{3} \\times 3$, $36 = 2^{2} \\times 3^{2}$.",
+    "gcd: $2^{2} \\times 3 = 12$.",
+    "lcm: $2^{3} \\times 3^{2} = 72$.",
+    "Check with the product rule."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "A florist has $48$ roses and $60$ tulips and wants identical bunches using all the flowers. What is the largest number of bunches?",
+   "solution": "The number of bunches must divide both $48$ and $60$, and we want the largest, so it is $\\gcd(48, 60)$. $48 = 2^{4} \\times 3$ and $60 = 2^{2} \\times 3 \\times 5$, giving $2^{2} \\times 3 = 12$. So $12$ bunches, each with $4$ roses and $5$ tulips.",
+   "steps": [
+    "Splitting into equal groups: use the gcd.",
+    "Factor both numbers.",
+    "$\\gcd = 12$.",
+    "Each bunch: $4$ roses and $5$ tulips."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Two runners lap a track in $6$ and $8$ minutes. They start together. When are they next together at the start?",
+   "solution": "We wait until both have done whole laps: a common multiple of $6$ and $8$. The least is $\\operatorname{lcm}(6, 8) = 24$ minutes (the first runner has done $4$ laps, the second $3$).",
+   "steps": [
+    "Waiting to coincide: use the lcm.",
+    "$6 = 2 \\times 3$, $8 = 2^{3}$.",
+    "$\\operatorname{lcm} = 2^{3} \\times 3 = 24$.",
+    "After $24$ minutes."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Use the Euclidean algorithm to find $\\gcd(1071, 462)$.",
+   "solution": "$1071 = 2 \\times 462 + 147$; $462 = 3 \\times 147 + 21$; $147 = 7 \\times 21 + 0$. The last non-zero remainder is $21$, so the gcd is $21$.",
+   "steps": [
+    "Divide $1071$ by $462$: remainder $147$.",
+    "Divide $462$ by $147$: remainder $21$.",
+    "Divide $147$ by $21$: remainder $0$.",
+    "gcd $= 21$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "The gcd of two numbers is $6$ and their lcm is $180$. One number is $36$. Find the other.",
+   "solution": "By the product rule, the other number is $\\dfrac{6 \\times 180}{36} = 30$. Check: $36 = 2^{2} \\times 3^{2}$ and $30 = 2 \\times 3 \\times 5$ give gcd $2 \\times 3 = 6$ and lcm $2^{2} \\times 3^{2} \\times 5 = 180$.",
+   "steps": [
+    "Product rule: $a \\times b = \\gcd \\times \\operatorname{lcm} = 1080$.",
+    "Divide by $36$.",
+    "Other number $= 30$.",
+    "Check gcd and lcm."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "What is the smallest positive integer divisible by every whole number from $1$ to $10$?",
+   "solution": "We need $\\operatorname{lcm}(1, 2, \\dots, 10)$. Take the highest power of each prime up to $10$: $2^{3}$ (from $8$), $3^{2}$ (from $9$), $5$ and $7$. So the answer is $8 \\times 9 \\times 5 \\times 7 = 2{,}520$.",
+   "steps": [
+    "List primes up to $10$: $2, 3, 5, 7$.",
+    "Highest powers: $2^{3}, 3^{2}, 5, 7$.",
+    "Multiply: $2{,}520$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find integers $x, y$ with $161x + 63y = 7$.",
+   "solution": "Forwards: $161 = 2 \\times 63 + 35$, $63 = 35 + 28$, $35 = 28 + 7$. Backwards: $7 = 35 - 28 = 35 - (63 - 35) = 2 \\times 35 - 63 = 2(161 - 2 \\times 63) - 63 = 2 \\times 161 - 5 \\times 63$. So $x = 2$, $y = -5$; check $322 - 315 = 7$.",
+   "steps": [
+    "Run Euclid forwards to the gcd $7$.",
+    "Write $7 = 35 - 28$.",
+    "Replace $28$ by $63 - 35$.",
+    "Replace $35$ by $161 - 2 \\times 63$.",
+    "$x = 2$, $y = -5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which positive integers $n$ is $\\gcd(n + 6, n) > 1$?",
+   "solution": "$\\gcd(n + 6, n) = \\gcd(6, n)$ by subtracting. This exceeds $1$ exactly when $n$ shares a factor with $6$, that is when $n$ is even or a multiple of $3$.",
+   "steps": [
+    "Subtract: $\\gcd(n + 6, n) = \\gcd(6, n)$.",
+    "$\\gcd(6, n) > 1$ means $2 \\mid n$ or $3 \\mid n$.",
+    "Answer: $n$ even or divisible by $3$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $\\dfrac{21n + 4}{14n + 3}$ is in lowest terms for every positive integer $n$ (IMO 1959 Problem 1).",
+   "solution": "Use the Euclidean algorithm on the expressions. $\\gcd(21n + 4, 14n + 3) = \\gcd(14n + 3, 7n + 1)$ since $21n + 4 - (14n + 3) = 7n + 1$. Then $14n + 3 - 2(7n + 1) = 1$, so the gcd is $\\gcd(7n + 1, 1) = 1$. The numerator and denominator are always coprime.",
+   "steps": [
+    "Subtract: $(21n + 4) - (14n + 3) = 7n + 1$.",
+    "Subtract twice: $(14n + 3) - 2(7n + 1) = 1$.",
+    "So the gcd divides $1$.",
+    "The fraction cannot be simplified."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\gcd(2^{12} - 1, 2^{18} - 1)$.",
+   "solution": "Note $2^{18} - 1 = 2^{6}(2^{12} - 1) + (2^{6} - 1)$, so $\\gcd(2^{18} - 1, 2^{12} - 1) = \\gcd(2^{12} - 1, 2^{6} - 1)$. And $2^{6} - 1$ divides $2^{12} - 1 = (2^{6} - 1)(2^{6} + 1)$. So the gcd is $2^{6} - 1 = 63$. In general the answer is $2^{\\gcd(a,b)} - 1$.",
+   "steps": [
+    "Write $2^{18} - 1 = 2^{6}(2^{12} - 1) + 2^{6} - 1$.",
+    "So the gcd equals $\\gcd(2^{12} - 1, 2^{6} - 1)$.",
+    "$2^{6} - 1$ divides $2^{12} - 1$.",
+    "Answer: $63$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\gcd(18, 30)$ and $\\operatorname{lcm}(18, 30)$.",
+   "a": "$18 = 2 \\times 3^{2}$, $30 = 2 \\times 3 \\times 5$: gcd $6$, lcm $90$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\gcd(144, 60)$.",
+   "a": "$144 = 2^{4} \\times 3^{2}$, $60 = 2^{2} \\times 3 \\times 5$, so the gcd is $2^{2} \\times 3 = 12$.",
+   "hint": "Factor both numbers."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\operatorname{lcm}(8, 15)$.",
+   "a": "They are coprime, so the lcm is $8 \\times 15 = 120$."
+  },
+  {
+   "level": "Core",
+   "q": "A room $360$ cm by $420$ cm is tiled with equal square tiles, no cutting. What is the largest tile side?",
+   "a": "$\\gcd(360, 420) = 60$ cm.",
+   "hint": "Equal pieces: gcd."
+  },
+  {
+   "level": "Core",
+   "q": "Use the Euclidean algorithm to find $\\gcd(252, 105)$.",
+   "a": "$252 = 2 \\times 105 + 42$, $105 = 2 \\times 42 + 21$, $42 = 2 \\times 21$. So the gcd is $21$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\gcd(48, 72, 120)$.",
+   "a": "$48 = 2^{4} \\times 3$, $72 = 2^{3} \\times 3^{2}$, $120 = 2^{3} \\times 3 \\times 5$, so the gcd is $2^{3} \\times 3 = 24$."
+  },
+  {
+   "level": "Core",
+   "q": "Two numbers have gcd $4$ and lcm $48$. One is $16$. Find the other.",
+   "a": "$4 \\times 48 / 16 = 12$. Check: $\\gcd(16,12) = 4$, $\\operatorname{lcm}(16,12) = 48$.",
+   "hint": "Use the product rule."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find integers $x, y$ with $84x + 120y = 12$.",
+   "a": "$120 - 84 = 36$ and $84 - 2 \\times 36 = 12$, so $12 = 84 - 2(120 - 84) = 3 \\times 84 - 2 \\times 120$: $x = 3$, $y = -2$.",
+   "hint": "Run Euclid and substitute back."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find integers $x, y$ with $13x + 8y = 1$.",
+   "a": "$13 = 8 + 5$, $8 = 5 + 3$, $5 = 3 + 2$, $3 = 2 + 1$. Back-substituting gives $1 = 13 \\times (-3) + 8 \\times 5$: check $-39 + 40 = 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "For which $n$ is $\\gcd(n^{2} + 1, n + 1) = 2$?",
+   "a": "$n^{2} + 1 = (n + 1)(n - 1) + 2$, so the gcd equals $\\gcd(n + 1, 2)$, which is $2$ exactly when $n$ is odd.",
+   "hint": "Divide $n^{2} + 1$ by $n + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many ordered pairs of positive integers $(a, b)$ have $\\gcd(a,b) = 6$ and $\\operatorname{lcm}(a,b) = 180$?",
+   "a": "Write $a = 6m$, $b = 6n$ with $m, n$ coprime and $mn = 30 = 2 \\times 3 \\times 5$. Each of the three primes goes wholly to $m$ or to $n$: $2^{3} = 8$ ordered pairs.",
+   "hint": "Each prime power of $L/g$ must go to one side."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\gcd(987, 610)$ and explain why the Euclidean algorithm takes many steps.",
+   "a": "These are consecutive Fibonacci numbers, so every quotient is $1$ and each remainder is the previous Fibonacci number: $987 - 610 = 377$, $610 - 377 = 233$, and so on down to $1$. The gcd is $1$, reached only after many steps.",
+   "hint": "Subtract repeatedly and look at the remainders."
+  }
+ ]
+}

@@ -1,0 +1,374 @@
+{
+ "unit": "MXN03",
+ "title": "Divisibility",
+ "estimatedMinutes": 130,
+ "goals": [
+  "Prove statements such as 'if $a \\mid b$ and $a \\mid c$ then $a \\mid 3b - 5c$' straight from the definition",
+  "Write any integer as $b = qa + r$ with $0 \\le r < a$, even when $b$ is negative",
+  "Run the Euclidean algorithm quickly and use $\\gcd(a,b) \\cdot \\operatorname{lcm}(a,b) = ab$",
+  "Find every $n$ with $n + 2 \\mid n^{2} + 5$ by reducing the big expression",
+  "Use $a - b \\mid a^{n} - b^{n}$ and, for odd $n$, $a + b \\mid a^{n} + b^{n}$",
+  "Recognise standard contest patterns and write a clean divisibility proof"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You should be comfortable with whole numbers, negative numbers, prime numbers and writing numbers in different bases (the last unit). You do not need any formulas: this unit starts from one definition and builds everything from it.\n\nNumber theory is the study of whole numbers, and almost every question in it comes back to one idea: does one whole number divide another exactly? Olympiad problems love this, because the answers are clean (yes or no, a list of values) and the proofs are short once you know a few tools.\n\nHere is the plan. Section 2 gives the exact definition and the rules that follow from it. Section 3 is the division algorithm (division with remainder) done carefully, including negative numbers. Section 4 is the greatest common divisor and the Euclidean algorithm, the fastest way to find it. Section 5 adds the least common multiple and Euclid's lemma about primes. Section 6 teaches the most useful contest trick: shrinking a big expression until the divisibility question becomes easy. Section 7 covers the factorisations of $a^{n} - b^{n}$ and $a^{n} + b^{n}$, and Section 8 shows how all of this appears in real contests.\n\nOne habit to start now: in number theory, every claim must be proved, not just checked on a few numbers. Checking $n = 1, 2, 3$ is a great way to guess, but a guess is not a proof. By the end of this unit you will be able to write short, complete proofs.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder when $100$ is divided by $7$?",
+     "answer": "2",
+     "hint": "$7 \\times 14 = 98$.",
+     "explain": "$100 = 7 \\times 14 + 2$, so the remainder is $2$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The definition and the basic rules",
+   "body": "We say that $a$ divides $b$, and write $a \\mid b$, when there is a whole number $k$ with $b = ka$. For example $3 \\mid 12$ because $12 = 4 \\times 3$, and $5 \\mid -20$ because $-20 = (-4) \\times 5$. But $4 \\nmid 10$, because no whole number times $4$ gives $10$. Read $a \\mid b$ as 'a divides b' or 'b is a multiple of a'. Do not confuse it with the fraction $\\frac{a}{b}$: the bar $a \\mid b$ is a statement that is true or false, not a number.\n\nSome facts follow at once. Every number divides $0$, since $0 = 0 \\times a$. The number $1$ divides everything. And $a \\mid a$.\n\nThe three rules you will use constantly:\n\n1. Transitive rule: if $a \\mid b$ and $b \\mid c$, then $a \\mid c$. Proof: $b = ka$ and $c = mb$, so $c = (mk)a$.\n2. Combination rule: if $d \\mid a$ and $d \\mid b$, then $d \\mid xa + yb$ for any whole numbers $x, y$. Proof: $a = kd$ and $b = md$, so $xa + yb = (xk + ym)d$.\n3. Size rule: if $a \\mid b$ and $b \\ne 0$, then $|a| \\le |b|$. Proof: $b = ka$ with $k \\ne 0$, so $|k| \\ge 1$ and $|b| = |k| \\cdot |a| \\ge |a|$.\n\nThe combination rule is the workhorse. If $d$ divides two numbers, it divides their sum, their difference, and any mix such as $3a - 5b$. A typical use: if $d \\mid n$ and $d \\mid n + 6$, then $d$ divides the difference $(n + 6) - n = 6$, so $d$ can only be $1, 2, 3$ or $6$.\n\nHow to remember it: divisibility survives adding and subtracting multiples. Common slip: thinking that $d \\mid a + b$ forces $d \\mid a$. It does not: $5 \\mid 2 + 3$ but $5 \\nmid 2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "If $d \\mid 4n + 7$ and $d \\mid n + 1$, which number must $d$ divide?",
+     "choices": [
+      "$7$",
+      "$3$",
+      "$11$",
+      "$4$"
+     ],
+     "answer": 1,
+     "explain": "Combination rule: $d \\mid (4n + 7) - 4(n + 1) = 3$. So $d$ is $1$ or $3$."
+    },
+    {
+     "type": "check",
+     "q": "If $d \\mid 3n + 5$ and $d \\mid 2n + 3$, the combination $2(3n + 5) - 3(2n + 3)$ equals which number?",
+     "answer": "1",
+     "hint": "Expand: $6n + 10 - 6n - 9$.",
+     "explain": "$6n + 10 - 6n - 9 = 1$, so $d \\mid 1$: the two numbers never share a factor bigger than $1$."
+    }
+   ]
+  },
+  {
+   "heading": "3. The division algorithm",
+   "body": "When $a$ does not divide $b$, there is a remainder. The division algorithm says: for any whole number $b$ and any positive whole number $a$, there are unique whole numbers $q$ (the quotient) and $r$ (the remainder) with\n\n$$b = qa + r, \\qquad 0 \\le r < a.$$\n\nFor $b = 100$, $a = 7$: $100 = 14 \\times 7 + 2$, so $q = 14$ and $r = 2$. The key condition is $0 \\le r < a$: the remainder is never negative and always smaller than the divisor. That is what makes $q$ and $r$ unique.\n\nWhy is it true? Look at the multiples of $a$: $\\dots, -2a, -a, 0, a, 2a, \\dots$. They cut the number line into pieces of length $a$. The number $b$ lies in exactly one piece, between $qa$ and $(q + 1)a$, so $r = b - qa$ is at least $0$ and less than $a$.\n\nNegative numbers need care. Divide $-17$ by $5$. The answer is not $-17 = (-3) \\times 5 - 2$, because the remainder $-2$ is negative. Step down one more multiple: $-17 = (-4) \\times 5 + 3$. So $q = -4$ and $r = 3$. Quick check: $-20 + 3 = -17$.\n\nRemainders sort all integers into $a$ classes. With $a = 3$, every integer is $3k$, $3k + 1$ or $3k + 2$. This lets us prove things by cases. Example: show $3 \\mid n^{3} - n$ for every $n$. Factor: $n^{3} - n = (n - 1)n(n + 1)$, three consecutive integers. Exactly one of any three consecutive integers is a multiple of $3$, so the product is. The same idea with two consecutive integers gives a factor of $2$, so in fact $6 \\mid n^{3} - n$.\n\nCommon slip: allowing a remainder equal to the divisor, like $14 = 2 \\times 7 + 0$ written as $14 = 1 \\times 7 + 7$. The remainder must be smaller than $7$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Write $-23 = 6q + r$ with $0 \\le r < 6$. What is $r$?",
+     "answer": "1",
+     "hint": "Go down to the multiple of $6$ just below $-23$, which is $-24$.",
+     "explain": "$-23 = (-4) \\times 6 + 1$, so $q = -4$ and $r = 1$."
+    },
+    {
+     "type": "reveal",
+     "title": "Proof by remainders",
+     "prompt": "Prove that $n^{2}$ always leaves remainder $0$ or $1$ when divided by $4$.",
+     "steps": [
+      "Every integer is even or odd: $n = 2k$ or $n = 2k + 1$.",
+      "If $n = 2k$: $n^{2} = 4k^{2}$, remainder $0$.",
+      "If $n = 2k + 1$: $n^{2} = 4k^{2} + 4k + 1 = 4(k^{2} + k) + 1$, remainder $1$.",
+      "There are no other cases, so the remainder is never $2$ or $3$. For example, no square ends in the digits $\\dots 3$ in base $4$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The greatest common divisor and the Euclidean algorithm",
+   "body": "The greatest common divisor $\\gcd(a, b)$ is the largest whole number dividing both $a$ and $b$. For $12$ and $18$ the common divisors are $1, 2, 3, 6$, so $\\gcd(12, 18) = 6$. If $\\gcd(a, b) = 1$ we call $a$ and $b$ coprime (or relatively prime).\n\nListing divisors is slow for big numbers. The Euclidean algorithm is fast, and it rests on one fact:\n\n$$\\gcd(a, b) = \\gcd(b, a - qb) \\text{ for any whole number } q.$$\n\nWhy: by the combination rule, any common divisor of $a$ and $b$ also divides $a - qb$; and any common divisor of $b$ and $a - qb$ divides $(a - qb) + qb = a$. So both pairs have exactly the same common divisors, and hence the same greatest one.\n\nChoosing $q$ as the quotient makes $a - qb$ the remainder $r$. So we keep replacing the pair $(a, b)$ by $(b, r)$. The numbers shrink every step, and when the remainder hits $0$, the last non-zero remainder is the gcd.\n\nExample: $\\gcd(252, 198)$.\n$252 = 1 \\times 198 + 54$\n$198 = 3 \\times 54 + 36$\n$54 = 1 \\times 36 + 18$\n$36 = 2 \\times 18 + 0$\nSo $\\gcd(252, 198) = 18$. Four short divisions instead of listing all divisors.\n\nThe same fact works with algebra. To find $\\gcd(n^{2} + 1, n + 1)$, note $n^{2} + 1 = (n + 1)(n - 1) + 2$, so the gcd equals $\\gcd(n + 1, 2)$: it is $2$ when $n$ is odd and $1$ when $n$ is even.\n\nCommon slip: stopping one line too early and reporting the last divisor instead of the last non-zero remainder. Always continue until the remainder is $0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use the Euclidean algorithm to find $\\gcd(391, 323)$.",
+     "answer": "17",
+     "hint": "$391 = 1 \\times 323 + 68$, then divide $323$ by $68$.",
+     "explain": "$391 = 323 + 68$, $323 = 4 \\times 68 + 51$, $68 = 51 + 17$, $51 = 3 \\times 17$. So the gcd is $17$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is always equal to $\\gcd(a, b)$?",
+     "choices": [
+      "$\\gcd(a + b, a - b)$",
+      "$\\gcd(a, b - 5a)$",
+      "$\\gcd(2a, b)$",
+      "$\\gcd(a^{2}, b)$"
+     ],
+     "answer": 1,
+     "explain": "Subtracting a multiple of one number from the other never changes the gcd, so $\\gcd(a, b - 5a) = \\gcd(a, b)$. The others can change it: with $a = 1, b = 3$, $\\gcd(4, -2) = 2$; with $a = 2, b = 4$, $\\gcd(4, 4) = 4$ but $\\gcd(2, 4) = 2$."
+    }
+   ]
+  },
+  {
+   "heading": "5. The lcm, the product rule and Euclid's lemma",
+   "body": "The least common multiple $\\operatorname{lcm}(a, b)$ is the smallest positive number that both $a$ and $b$ divide. For $4$ and $6$ it is $12$. It is what you use to add fractions with different denominators.\n\nThe gcd and the lcm are tied together by a beautiful rule: for positive $a, b$,\n\n$$\\gcd(a, b) \\cdot \\operatorname{lcm}(a, b) = ab.$$\n\nCheck: $\\gcd(4, 6) \\cdot \\operatorname{lcm}(4, 6) = 2 \\times 12 = 24 = 4 \\times 6$. For our earlier pair, $\\operatorname{lcm}(252, 198) = \\frac{252 \\times 198}{18} = 2{,}772$. This is usually the fastest way to get an lcm: first find the gcd with Euclid, then divide. (You will see why the rule holds in the unit on prime factorisations: the gcd takes the smaller power of each prime and the lcm the larger, and smaller plus larger is the total.)\n\nNow the most important fact about primes, Euclid's lemma:\n\n$$\\text{if } p \\text{ is prime and } p \\mid ab, \\text{ then } p \\mid a \\text{ or } p \\mid b.$$\n\nFor example $7 \\mid 3 \\times 14$ and indeed $7 \\mid 14$. This fails for non-primes: $6 \\mid 4 \\times 9 = 36$ but $6$ divides neither $4$ nor $9$. A more general version: if $d \\mid ab$ and $\\gcd(d, a) = 1$, then $d \\mid b$. So if $5 \\mid 3n$, then $5 \\mid n$, because $\\gcd(5, 3) = 1$.\n\nWhy is it true? It comes from Bezout's identity, which you will study in the unit on linear Diophantine equations: if $\\gcd(d, a) = 1$ there are whole numbers $x, y$ with $dx + ay = 1$. Multiply by $b$: $dbx + aby = b$. Both terms on the left are multiples of $d$, so $d \\mid b$.\n\nCommon slip: cancelling a common factor that is not coprime. From $6 \\mid 4n$ you may only conclude $3 \\mid 2n$, hence $3 \\mid n$, not $6 \\mid n$ (try $n = 3$).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Using the product rule",
+     "prompt": "Two positive numbers have gcd $12$ and lcm $360$. One of them is $72$. Find the other.",
+     "steps": [
+      "The product rule says $\\gcd \\cdot \\operatorname{lcm} = $ the product of the two numbers.",
+      "So the product is $12 \\times 360 = 4{,}320$.",
+      "The other number is $4{,}320 \\div 72 = 60$.",
+      "Check: $\\gcd(72, 60) = 12$ and $\\operatorname{lcm}(72, 60) = 360$. Correct."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The shrinking trick: when does A divide B?",
+   "body": "Many contest problems ask: for which whole numbers $n$ does one expression divide another? The trick is to subtract multiples of the divisor until what is left is a plain number.\n\nExample: find all positive $n$ with $n + 2 \\mid n^{2} + 5$. Divide the polynomial: $n^{2} + 5 = (n + 2)(n - 2) + 9$. Since $n + 2$ divides $(n + 2)(n - 2)$, the combination rule tells us\n\n$$n + 2 \\mid n^{2} + 5 \\iff n + 2 \\mid 9.$$\n\nNow the problem is tiny. The positive divisors of $9$ are $1, 3, 9$, and $n + 2 \\ge 3$, so $n + 2 = 3$ or $9$, giving $n = 1$ or $n = 7$. Check: $3 \\mid 6$ and $9 \\mid 54$. Both work.\n\nWhy it works: if $d \\mid A$, then $d \\mid B \\iff d \\mid B - kA$ for any whole $k$. Each step removes the biggest power of $n$, just like long division of polynomials.\n\nWhen the leading coefficients do not match, multiply first. Find $n$ with $2n + 1 \\mid n^{2} + 3$. If $2n + 1$ divides $n^{2} + 3$ it also divides $4(n^{2} + 3) = 4n^{2} + 12$. And $4n^{2} + 12 = (2n + 1)(2n - 1) + 13$, so $2n + 1 \\mid 13$. For positive $n$, $2n + 1 = 13$, so $n = 6$. Check: $13 \\mid 39$. Yes. Multiplying by $4$ is safe here because $2n + 1$ is odd, so $\\gcd(2n + 1, 4) = 1$ and we lose no information going back.\n\nThe same trick proves that two expressions are always coprime. A famous example is IMO 1959 Problem 1, which asks you to show a certain fraction can never be simplified: the Euclidean steps reduce the pair to $1$, exactly as in Section 2.\n\nCommon slip: forgetting negative divisors when $n$ may be any integer. If $n$ can be negative, $n + 2$ could be $-1, -3, -9$ as well.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For how many positive integers $n$ does $n - 1$ divide $n + 3$? (Take $n \\ge 2$.)",
+     "answer": "3",
+     "hint": "$n + 3 = (n - 1) + 4$.",
+     "explain": "$n - 1 \\mid 4$, so $n - 1 \\in \\{1, 2, 4\\}$ and $n \\in \\{2, 3, 5\\}$: three values."
+    }
+   ]
+  },
+  {
+   "heading": "7. The factorisations of a^n - b^n and a^n + b^n",
+   "body": "Two algebra facts turn many divisibility problems into one-liners. For every positive whole number $n$:\n\n$$a^{n} - b^{n} = (a - b)(a^{n-1} + a^{n-2}b + \\dots + b^{n-1}),$$\n\nso $a - b \\mid a^{n} - b^{n}$. And for odd $n$:\n\n$$a^{n} + b^{n} = (a + b)(a^{n-1} - a^{n-2}b + \\dots + b^{n-1}),$$\n\nso $a + b \\mid a^{n} + b^{n}$ when $n$ is odd. (For $n = 2$: $a^{2} + b^{2}$ is not a multiple of $a + b$ in general; try $1 + 4 = 5$ and $1 + 2 = 3$.)\n\nYou can check the first by expanding for $n = 3$: $(a - b)(a^{2} + ab + b^{2}) = a^{3} - b^{3}$.\n\nUses:\n- $7 \\mid 2^{30} - 1$, because $2^{30} - 1 = 8^{10} - 1^{10}$ and $8 - 1 = 7$.\n- $7 \\mid 5^{7} + 2^{7}$, because $7$ is odd and $5 + 2 = 7$.\n- $16 \\mid 17^{4} - 1$, because $17 - 1 = 16$.\n\nA deeper consequence: $\\gcd(2^{m} - 1, 2^{n} - 1) = 2^{\\gcd(m, n)} - 1$. For example $\\gcd(2^{12} - 1, 2^{18} - 1) = 2^{6} - 1 = 63$. The reason is that the Euclidean algorithm on the exponents mirrors the Euclidean algorithm on the numbers: $2^{18} - 1 = 2^{6}(2^{12} - 1) + (2^{6} - 1)$.\n\nHow to remember: 'difference divides difference of powers; sum divides sum of odd powers'. Common slip: using $a + b \\mid a^{n} + b^{n}$ with even $n$. With even $n$, it is $a + b \\mid a^{n} - b^{n}$ that holds, since $a^{n} - b^{n} = (a^{2})^{n/2} - (b^{2})^{n/2}$ is divisible by $a^{2} - b^{2}$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number certainly divides $11^{9} + 4^{9}$?",
+     "choices": [
+      "$7$",
+      "$15$",
+      "$44$",
+      "$9$"
+     ],
+     "answer": 1,
+     "explain": "$9$ is odd, so $a + b = 11 + 4 = 15$ divides $11^{9} + 4^{9}$."
+    },
+    {
+     "type": "check",
+     "q": "Find $\\gcd(2^{20} - 1, 2^{12} - 1)$ as a number.",
+     "answer": "15",
+     "hint": "Use $\\gcd(2^{m} - 1, 2^{n} - 1) = 2^{\\gcd(m, n)} - 1$.",
+     "explain": "$\\gcd(20, 12) = 4$, so the gcd is $2^{4} - 1 = 15$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Divisibility is everywhere in contests, at every level.\n\nAMC 10 and 12 level: counting multiples (how many numbers up to $1{,}000$ are multiples of $6$ or $10$? Use $166 + 100 - 33 = 233$, subtracting multiples of the lcm $30$), gcd/lcm puzzles using the product rule, and remainder questions.\n\nAIME level: the shrinking trick with larger numbers (find the largest $n$ for which $n + 10 \\mid n^{3} + 100$ is a well-known AIME 1986 problem), and gcd of consecutive terms of a sequence.\n\nOlympiad level: proofs that an expression is never divisible by something, gcd arguments inside harder problems, and the $a^{n} - b^{n}$ factorisation combined with primes. IMO 1959 Problem 1 is the classic first step.\n\nA checklist when you meet a divisibility problem:\n1. Try small cases to guess the answer.\n2. Look for a combination that kills the variable (Section 2 and Section 6).\n3. If a product is involved, think about consecutive integers or Euclid's lemma.\n4. If powers are involved, think about $a - b \\mid a^{n} - b^{n}$.\n5. Write the proof in full sentences: state what divides what, and why.\n\nA model proof. Claim: for every integer $n$, $\\gcd(n^{2} + n + 1, n + 2)$ is $1$ or $3$. Proof: $n^{2} + n + 1 = (n + 2)(n - 1) + 3$. Any common divisor $d$ of $n^{2} + n + 1$ and $n + 2$ divides $(n^{2} + n + 1) - (n - 1)(n + 2) = 3$. So $d \\in \\{1, 3\\}$. Both happen: $n = 1$ gives $\\gcd(3, 3) = 3$, and $n = 2$ gives $\\gcd(7, 4) = 1$. This is short, every step has a reason, and the example shows both answers really occur.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "AIME-style shrinking",
+     "prompt": "Find the largest positive $n$ with $n + 4 \\mid n^{2} + 20$.",
+     "steps": [
+      "Divide: $n^{2} + 20 = (n + 4)(n - 4) + 36$.",
+      "So $n + 4 \\mid n^{2} + 20$ exactly when $n + 4 \\mid 36$.",
+      "The largest divisor of $36$ is $36$ itself, so $n + 4 = 36$.",
+      "$n = 32$. Check: $32^{2} + 20 = 1{,}044 = 36 \\times 29$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Thinking $d \\mid a + b$ means $d$ divides $a$ or $b$: $5 \\mid 2 + 3$ divides neither.",
+  "Leaving a negative remainder: the remainder must satisfy $0 \\le r < a$.",
+  "Using Euclid's lemma for a non-prime: $6 \\mid 4 \\times 9$ but $6$ divides neither factor.",
+  "Claiming $a + b \\mid a^{n} + b^{n}$ for even $n$; it needs $n$ odd.",
+  "Stopping the Euclidean algorithm early and reporting a divisor instead of the last non-zero remainder.",
+  "Forgetting negative divisors when the variable may be any integer."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show that if $a \\mid b$ and $a \\mid c$, then $a \\mid 3b - 2c$.",
+   "solution": "Write $b = ka$ and $c = ma$. Then $3b - 2c = 3ka - 2ma = (3k - 2m)a$, and $3k - 2m$ is a whole number, so $a \\mid 3b - 2c$.",
+   "steps": [
+    "Use the definition: $b = ka$, $c = ma$ for whole $k, m$.",
+    "Substitute: $3b - 2c = 3ka - 2ma$.",
+    "Factor out $a$: $(3k - 2m)a$.",
+    "A whole number times $a$, so $a$ divides it."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $q$ and $r$ with $-50 = 9q + r$ and $0 \\le r < 9$.",
+   "solution": "The multiple of $9$ just below $-50$ is $-54 = 9 \\times (-6)$. So $-50 = 9 \\times (-6) + 4$: $q = -6$, $r = 4$.",
+   "steps": [
+    "Multiples of $9$ near $-50$: $-45$ and $-54$.",
+    "$-45$ is above $-50$, so it would give a negative remainder.",
+    "Use $-54$: $-50 - (-54) = 4$.",
+    "$q = -6$, $r = 4$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\gcd(1001, 143)$ and $\\operatorname{lcm}(1001, 143)$.",
+   "solution": "$1001 = 7 \\times 143 + 0$, so $143 \\mid 1001$ and $\\gcd = 143$. Then $\\operatorname{lcm} = \\frac{1001 \\times 143}{143} = 1001$.",
+   "steps": [
+    "Divide: $1001 \\div 143 = 7$ exactly.",
+    "Remainder $0$ on the first step, so the gcd is $143$.",
+    "Product rule: $\\operatorname{lcm} = \\frac{1001 \\times 143}{143}$.",
+    "$\\operatorname{lcm} = 1001$ (when one number divides the other, the lcm is the bigger one)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Prove that $6 \\mid n^{3} - n$ for every integer $n$.",
+   "solution": "$n^{3} - n = (n - 1)n(n + 1)$ is a product of three consecutive integers. Among any two consecutive integers one is even, so $2$ divides the product; among any three, one is a multiple of $3$, so $3$ divides it. Since $\\gcd(2, 3) = 1$, $6$ divides it.",
+   "steps": [
+    "Factor: $n^{3} - n = n(n^{2} - 1) = (n - 1)n(n + 1)$.",
+    "Three consecutive integers contain a multiple of $3$.",
+    "They also contain an even number.",
+    "$2$ and $3$ are coprime and both divide it, so $6$ does."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $\\gcd(3n + 1, 5n + 2) = 1$ for every integer $n$.",
+   "solution": "Let $d$ divide both. Then $d \\mid 5(3n + 1) - 3(5n + 2) = 15n + 5 - 15n - 6 = -1$. So $d = 1$.",
+   "steps": [
+    "Let $d$ be any common divisor.",
+    "Choose multipliers that cancel $n$: $5$ and $3$.",
+    "$5(3n + 1) - 3(5n + 2) = -1$.",
+    "$d \\mid -1$, so $d = 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all positive $n$ with $n + 1 \\mid 2n + 7$.",
+   "solution": "$2n + 7 = 2(n + 1) + 5$, so $n + 1 \\mid 5$. Since $n + 1 \\ge 2$, $n + 1 = 5$ and $n = 4$. Check: $5 \\mid 15$.",
+   "steps": [
+    "Subtract twice the divisor: $2n + 7 - 2(n + 1) = 5$.",
+    "So $n + 1 \\mid 5$.",
+    "Positive divisors of $5$: $1$ and $5$; $n + 1 \\ge 2$ rules out $1$.",
+    "$n = 4$, and $5 \\mid 15$ checks."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find all positive $n$ such that $2n + 1 \\mid n^{2} + 3$.",
+   "solution": "If $2n + 1 \\mid n^{2} + 3$ then $2n + 1 \\mid 4n^{2} + 12 = (2n + 1)(2n - 1) + 13$, so $2n + 1 \\mid 13$, giving $n = 6$. Conversely $13 \\mid 39$, so $n = 6$ works.",
+   "steps": [
+    "Multiply by $4$ to match leading terms: $4n^{2} + 12$.",
+    "Divide: $4n^{2} + 12 = (2n + 1)(2n - 1) + 13$.",
+    "So $2n + 1 \\mid 13$; with $n \\ge 1$, $2n + 1 = 13$.",
+    "$n = 6$; check $6^{2} + 3 = 39 = 3 \\times 13$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $7 \\mid 2^{3k} - 1$ for every positive integer $k$.",
+   "solution": "$2^{3k} - 1 = 8^{k} - 1^{k}$, and $a - b \\mid a^{k} - b^{k}$ with $a = 8$, $b = 1$ gives $7 \\mid 8^{k} - 1$.",
+   "steps": [
+    "Rewrite $2^{3k} = (2^{3})^{k} = 8^{k}$.",
+    "So the number is $8^{k} - 1^{k}$.",
+    "Use $a - b \\mid a^{k} - b^{k}$.",
+    "$8 - 1 = 7$ divides it."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\gcd(n^{2} + 1, n + 1)$ in terms of $n$.",
+   "solution": "$n^{2} + 1 = (n + 1)(n - 1) + 2$, so the gcd equals $\\gcd(n + 1, 2)$: it is $2$ when $n$ is odd and $1$ when $n$ is even.",
+   "steps": [
+    "Divide $n^{2} + 1$ by $n + 1$: quotient $n - 1$, remainder $2$.",
+    "Euclid step: $\\gcd(n^{2} + 1, n + 1) = \\gcd(n + 1, 2)$.",
+    "If $n$ is odd, $n + 1$ is even, gcd $2$.",
+    "If $n$ is even, $n + 1$ is odd, gcd $1$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the largest positive integer $n$ with $n + 4 \\mid n^{2} + 20$, and explain why it is the largest.",
+   "solution": "$n^{2} + 20 = (n + 4)(n - 4) + 36$, so $n + 4 \\mid 36$. By the size rule $n + 4 \\le 36$, so $n \\le 32$, and $n = 32$ works since $1{,}044 = 36 \\times 29$.",
+   "steps": [
+    "Shrink: $n^{2} + 20 - (n + 4)(n - 4) = 36$.",
+    "So $n + 4 \\mid 36$.",
+    "Size rule: a positive divisor of $36$ is at most $36$, so $n \\le 32$.",
+    "Check $n = 32$: $1{,}044 \\div 36 = 29$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $\\gcd(2^{12} - 1, 2^{18} - 1) = 63$ using the Euclidean algorithm on the numbers themselves.",
+   "solution": "$2^{18} - 1 = 2^{6}(2^{12} - 1) + (2^{6} - 1)$, so the gcd is $\\gcd(2^{12} - 1, 2^{6} - 1)$. And $2^{6} - 1 \\mid 2^{12} - 1$ since $2^{12} - 1 = (2^{6} - 1)(2^{6} + 1)$. So the gcd is $2^{6} - 1 = 63$.",
+   "steps": [
+    "Check the identity: $2^{6}(2^{12} - 1) + 2^{6} - 1 = 2^{18} - 2^{6} + 2^{6} - 1$.",
+    "So the remainder of $2^{18} - 1$ on division by $2^{12} - 1$ is $2^{6} - 1$.",
+    "Next step: $2^{12} - 1 = (2^{6} - 1)(2^{6} + 1)$, remainder $0$.",
+    "Last non-zero remainder: $2^{6} - 1 = 63$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $q$ and $r$ with $-23 = 6q + r$, $0 \\le r < 6$.",
+   "a": "$-23 = 6 \\times (-4) + 1$, so $q = -4$, $r = 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\gcd(84, 120)$ with the Euclidean algorithm.",
+   "a": "$120 = 84 + 36$, $84 = 2 \\times 36 + 12$, $36 = 3 \\times 12$. So the gcd is $12$.",
+   "hint": "Start with $120 = 1 \\times 84 + 36$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Two numbers have gcd $6$ and lcm $180$. One is $36$. Find the other.",
+   "a": "Product $= 6 \\times 180 = 1{,}080$, so the other is $1{,}080 \\div 36 = 30$. Check: $\\gcd(36, 30) = 6$, $\\operatorname{lcm} = 180$."
+  },
+  {
+   "level": "Core",
+   "q": "If $d \\mid 7n + 4$ and $d \\mid 5n + 3$, what are the possible values of $d$?",
+   "a": "$d \\mid 5(7n + 4) - 7(5n + 3) = -1$, so $d = 1$.",
+   "hint": "Choose multipliers that cancel $n$."
+  },
+  {
+   "level": "Core",
+   "q": "How many integers from $1$ to $1{,}000$ are multiples of $6$ or $10$?",
+   "a": "Multiples of $6$: $166$; of $10$: $100$; of both, i.e. of $\\operatorname{lcm}(6, 10) = 30$: $33$. Total $166 + 100 - 33 = 233$.",
+   "hint": "Subtract the multiples of the lcm."
+  },
+  {
+   "level": "Core",
+   "q": "Find all positive $n$ with $n - 1 \\mid n + 3$ ($n \\ge 2$).",
+   "a": "$n + 3 = (n - 1) + 4$, so $n - 1 \\mid 4$, giving $n - 1 \\in \\{1, 2, 4\\}$, so $n \\in \\{2, 3, 5\\}$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove that the square of an odd number leaves remainder $1$ when divided by $8$.",
+   "a": "Write $n = 2k + 1$: $n^{2} = 4k(k + 1) + 1$. One of $k, k + 1$ is even, so $8 \\mid 4k(k + 1)$, and the remainder is $1$.",
+   "hint": "$k(k + 1)$ is always even."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find all positive $n$ with $n + 2 \\mid n^{2} + 5$.",
+   "a": "$n^{2} + 5 = (n + 2)(n - 2) + 9$, so $n + 2 \\mid 9$, and $n + 2 \\in \\{3, 9\\}$, so $n \\in \\{1, 7\\}$. Both check: $3 \\mid 6$ and $9 \\mid 54$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $15 \\mid 11^{9} + 4^{9}$.",
+   "a": "$9$ is odd, so $11 + 4 = 15$ divides $11^{9} + 4^{9}$ by the sum-of-odd-powers factorisation.",
+   "hint": "Sum of odd powers."
+  },
+  {
+   "level": "Advanced",
+   "q": "What are the possible values of $\\gcd(n^{2} + n + 1, n + 2)$?",
+   "a": "$n^{2} + n + 1 = (n + 2)(n - 1) + 3$, so the gcd divides $3$. It is $3$ for $n = 1$ ($\\gcd(3, 3)$) and $1$ for $n = 2$ ($\\gcd(7, 4)$). So the values are $1$ and $3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all integers $n$ (positive or negative) with $n + 2 \\mid n^{2} + 5$, $n \\ne -2$.",
+   "a": "As before $n + 2 \\mid 9$, so $n + 2 \\in \\{\\pm 1, \\pm 3, \\pm 9\\}$, giving $n \\in \\{-1, -3, 1, -5, 7, -11\\}$. Each works, e.g. $n = -11$: $-9 \\mid 126$.",
+   "hint": "Now negative divisors are allowed."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $\\gcd(21n + 4, 14n + 3) = 1$ for every integer $n$ (this is IMO 1959 Problem 1 in disguise).",
+   "a": "A common divisor $d$ divides $3(14n + 3) - 2(21n + 4) = 42n + 9 - 42n - 8 = 1$. So $d = 1$.",
+   "hint": "Multiply by $3$ and $2$ to cancel $42n$."
+  }
+ ]
+}

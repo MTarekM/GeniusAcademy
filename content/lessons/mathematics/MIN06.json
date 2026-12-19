@@ -1,0 +1,345 @@
+{
+ "unit": "MIN06",
+ "title": "Factorials and special integers",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Simplify expressions like $\\dfrac{10!}{7!}$ without multiplying everything out",
+  "Use $\\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\cdots$ to find the power of $p$ in $n!$",
+  "Count trailing zeros of $n!$ by counting factors of $5$",
+  "Find the smallest factor needed to make a number a perfect square or cube",
+  "Use last digits and remainders to show a number is not a square",
+  "Use $T_{n} = \\dfrac{n(n + 1)}{2}$ and spot repunits and Mersenne numbers"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You know how to factor numbers into primes and how to count and add divisors from the factorisation. This unit applies those skills to two kinds of special numbers that appear in contests again and again.\n\nThe first is the factorial. The symbol $n!$ (read \"$n$ factorial\") means the product of all whole numbers from $1$ to $n$:\n\n$$5! = 1 \\times 2 \\times 3 \\times 4 \\times 5 = 120.$$\n\nFactorials grow astonishingly fast: $10! = 3{,}628{,}800$ and $20!$ already has $19$ digits. So we rarely compute them. Instead we ask structural questions: how many times does $2$ divide $100!$? How many zeros does $100!$ end with? What is the smallest $n$ for which $1{,}000$ divides $n!$?\n\nThe second kind is the special families: perfect squares and cubes, triangular numbers, repunits like $1111$, and Mersenne numbers like $2^{7} - 1$. Recognising them quickly is half of many contest solutions.\n\nThroughout, the main tool is the one from the last two units: think about the prime factorisation, prime by prime.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $6!$.",
+     "answer": "720",
+     "hint": "$5! = 120$.",
+     "explain": "$6! = 6 \\times 5! = 6 \\times 120 = 720$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Factorials",
+   "body": "Definition: $n! = 1 \\times 2 \\times \\cdots \\times n$ for $n \\ge 1$, and by convention $0! = 1$. The convention fits the rule $n! = n \\times (n - 1)!$: putting $n = 1$ gives $1! = 1 \\times 0!$, so $0!$ must be $1$. It also makes counting formulas work, as you will see in the counting course.\n\nThe rule $n! = n \\times (n - 1)!$ is the key to simplifying. Never multiply out a quotient of factorials; cancel instead:\n\n$$\\frac{10!}{7!} = \\frac{10 \\times 9 \\times 8 \\times 7!}{7!} = 10 \\times 9 \\times 8 = 720.$$\n\n$$\\frac{12!}{10! \\times 2!} = \\frac{12 \\times 11}{2} = 66.$$\n\nFactoring sums of factorials: pull out the smallest factorial. For example\n\n$$8! + 9! = 8!(1 + 9) = 10 \\times 8!.$$\n\nDivisibility: every whole number from $1$ to $n$ divides $n!$. So $n!$ is divisible by any product of distinct numbers up to $n$, and in particular by every prime up to $n$. A prime bigger than $n$ never divides $n!$.\n\nSize: some values worth knowing are $3! = 6$, $4! = 24$, $5! = 120$, $6! = 720$, $7! = 5{,}040$, $8! = 40{,}320$.\n\nCommon slips: thinking $(2n)! = 2 \\times n!$ (no: $4! = 24$ but $2 \\times 2! = 4$), or that $\\frac{10!}{5!} = 2!$ (no: it is $10 \\times 9 \\times 8 \\times 7 \\times 6 = 30{,}240$).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Simplify $\\dfrac{8!}{6!}$.",
+     "answer": "56",
+     "hint": "Write $8! = 8 \\times 7 \\times 6!$.",
+     "explain": "$\\dfrac{8 \\times 7 \\times 6!}{6!} = 56$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which is equal to $9! + 10!$?",
+     "choices": [
+      "$19!$",
+      "$11 \\times 9!$",
+      "$10 \\times 9!$",
+      "$90 \\times 9!$"
+     ],
+     "answer": 1,
+     "explain": "$10! = 10 \\times 9!$, so $9! + 10! = 9!(1 + 10) = 11 \\times 9!$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Primes inside a factorial",
+   "body": "How many times does $2$ divide $20!$? Count the factors of $2$ contributed by each number from $1$ to $20$.\n\nEvery even number gives at least one: there are $\\lfloor 20/2 \\rfloor = 10$ of them. Multiples of $4$ give a second $2$: there are $\\lfloor 20/4 \\rfloor = 5$. Multiples of $8$ give a third: $\\lfloor 20/8 \\rfloor = 2$. Multiples of $16$ give a fourth: $\\lfloor 20/16 \\rfloor = 1$. Total $10 + 5 + 2 + 1 = 18$.\n\nThis counts each number exactly as many times as $2$ divides it: $16 = 2^{4}$ is counted in all four rounds. This is Legendre's formula:\n\n$$\\text{exponent of } p \\text{ in } n! = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{2}} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^{3}} \\right\\rfloor + \\cdots$$\n\nStop when $p^{k} > n$, since every later term is $0$.\n\nIllustrations: in $100!$, the exponent of $2$ is $50 + 25 + 12 + 6 + 3 + 1 = 97$; the exponent of $5$ is $20 + 4 = 24$; the exponent of $7$ is $14 + 2 = 16$.\n\nQuick shortcut: each term is the previous term divided by $p$ and rounded down. For $p = 2$, $n = 100$: $50, 25, 12, 6, 3, 1$.\n\nComposite numbers: to find how many times $12 = 2^{2} \\times 3$ divides $30!$, find the exponents of $2$ ($15 + 7 + 3 + 1 = 26$) and $3$ ($10 + 3 + 1 = 14$). Each $12$ needs two $2$s and one $3$: $\\lfloor 26/2 \\rfloor = 13$ copies of $2^{2}$ and $14$ copies of $3$, so $12^{13}$ is the highest power dividing $30!$.\n\nCommon slip: stopping after the first term ($\\lfloor 100/5 \\rfloor = 20$) and missing the extra $5$s in $25, 50, 75, 100$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the exponent of $3$ in $50!$?",
+     "answer": "22",
+     "hint": "Compute $\\lfloor 50/3 \\rfloor + \\lfloor 50/9 \\rfloor + \\lfloor 50/27 \\rfloor$.",
+     "explain": "$16 + 5 + 1 = 22$."
+    },
+    {
+     "type": "reveal",
+     "title": "Power of 6 in 20!",
+     "prompt": "What is the largest $k$ such that $6^{k}$ divides $20!$?",
+     "steps": [
+      "Exponent of $2$ in $20!$: $10 + 5 + 2 + 1 = 18$.",
+      "Exponent of $3$ in $20!$: $6 + 2 = 8$.",
+      "Each $6$ needs one $2$ and one $3$.",
+      "The scarcer prime, $3$, limits us: $k = 8$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Trailing zeros",
+   "body": "The number of zeros at the end of $n!$ is the number of times $10 = 2 \\times 5$ divides it. Factors of $2$ are far more plentiful than factors of $5$, so the number of $5$s decides:\n\n$$\\text{zeros at the end of } n! = \\left\\lfloor \\frac{n}{5} \\right\\rfloor + \\left\\lfloor \\frac{n}{25} \\right\\rfloor + \\left\\lfloor \\frac{n}{125} \\right\\rfloor + \\cdots$$\n\nIllustrations: $25!$ ends in $5 + 1 = 6$ zeros. $100!$ ends in $20 + 4 = 24$ zeros. $1000!$ ends in $200 + 40 + 8 + 1 = 249$ zeros. $2026!$ ends in $405 + 81 + 16 + 3 = 505$ zeros.\n\nReverse questions. \"Smallest $n$ such that $n!$ ends in at least $50$ zeros.\" Each block of $5$ numbers adds one zero, and multiples of $25$ add an extra. A first guess: $50 \\times 5 = 250$ gives $50 + 10 + 2 = 62$, too many. Try $200$: $40 + 8 + 1 = 49$. Try $205$: $41 + 8 + 1 = 50$. So $n = 205$ (and $n = 205, 206, 207, 208, 209$ all give exactly $50$).\n\nSome counts never happen. Going from $24!$ to $25!$ the count jumps from $4$ to $6$, because $25$ contributes two $5$s at once. So no factorial ends in exactly $5$ zeros. Likewise $11$, $17$, $23$ are skipped.\n\nWhy the zeros are only at the end: trailing zeros count the full power of $10$; a factorial has plenty of other zeros inside its digits that this formula does not count. For example $20! = 2{,}432{,}902{,}008{,}176{,}640{,}000$ has $4$ trailing zeros but more zeros in the middle.\n\nCommon slip: counting $2$s instead of $5$s, or forgetting the multiples of $25$ and $125$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many zeros does $125!$ end with?",
+     "answer": "31",
+     "hint": "$\\lfloor 125/5 \\rfloor + \\lfloor 125/25 \\rfloor + \\lfloor 125/125 \\rfloor$.",
+     "explain": "$25 + 5 + 1 = 31$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these numbers of trailing zeros is impossible for a factorial?",
+     "choices": [
+      "$4$",
+      "$5$",
+      "$6$",
+      "$7$"
+     ],
+     "answer": 1,
+     "explain": "$24!$ ends in $4$ zeros and $25!$ in $6$, because $25 = 5^{2}$ adds two $5$s at once. So exactly $5$ never occurs. ($30!$ ends in $7$.)"
+    }
+   ]
+  },
+  {
+   "heading": "5. Perfect squares and cubes",
+   "body": "A number is a perfect square exactly when every exponent in its prime factorisation is even, and a perfect cube when every exponent is a multiple of $3$. For example $3{,}600 = 2^{4} \\times 3^{2} \\times 5^{2}$ is a square ($60^{2}$), and $27{,}000 = 2^{3} \\times 3^{3} \\times 5^{3}$ is a cube ($30^{3}$).\n\nMaking a square. What is the smallest $k$ with $120k$ a perfect square? $120 = 2^{3} \\times 3 \\times 5$. To make every exponent even we must add one $2$, one $3$ and one $5$: $k = 30$, giving $3{,}600 = 60^{2}$.\n\nMaking a cube. For $120k$ to be a cube, raise each exponent to a multiple of $3$: $2^{3}$ is fine, $3^{1}$ needs $3^{2}$ more, $5^{1}$ needs $5^{2}$ more. So $k = 9 \\times 25 = 225$ and $120 \\times 225 = 27{,}000 = 30^{3}$.\n\nSpotting non-squares quickly. A square can only end in $0, 1, 4, 5, 6, 9$ (look at $0^{2}, 1^{2}, \\dots, 9^{2}$). So $2{,}023$ and $5{,}678$ are not squares. Also every square leaves remainder $0$ or $1$ on division by $4$: an even number squared is a multiple of $4$, and an odd number squared is $1$ more than a multiple of $8$. So no number of the form $4k + 2$ or $4k + 3$ is a square; for instance $1{,}234{,}567$ leaves remainder $3$ and cannot be a square.\n\nSimilarly squares leave remainder $0$ or $1$ on division by $3$.\n\nCommon slip: thinking a number ending in $1, 4, 5, 6, 9$ must be a square. These tests can only rule squares out, never prove a number is one ($11$ ends in $1$ but is not a square).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the smallest positive integer $k$ such that $72k$ is a perfect cube?",
+     "answer": "3",
+     "hint": "$72 = 2^{3} \\times 3^{2}$.",
+     "explain": "The $2^{3}$ is already a cube; $3^{2}$ needs one more $3$. So $k = 3$ and $216 = 6^{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Triangular numbers, repunits and Mersenne numbers",
+   "body": "Triangular numbers count dots arranged in a triangle: $1, 3, 6, 10, 15, \\dots$. The $n$-th one is\n\n$$T_{n} = 1 + 2 + \\cdots + n = \\frac{n(n + 1)}{2}.$$\n\nWhy: write the sum forwards and backwards and add; each of the $n$ columns sums to $n + 1$, giving $n(n + 1)$, which is twice the sum. So $T_{10} = 55$ and $T_{100} = 5{,}050$.\n\nA neat test: $m$ is triangular exactly when $8m + 1$ is a perfect square, because $8T_{n} + 1 = 4n^{2} + 4n + 1 = (2n + 1)^{2}$. Check: $8 \\times 55 + 1 = 441 = 21^{2}$.\n\nRepunits are numbers written with only the digit $1$: $11, 111, 1111, \\dots$. The repunit with $k$ ones equals $\\dfrac{10^{k} - 1}{9}$. They factor in interesting ways: $111 = 3 \\times 37$, $1111 = 11 \\times 101$, and $111{,}111 = 3 \\times 7 \\times 11 \\times 13 \\times 37$. A repunit with an even number of digits is divisible by $11$, and one whose digit count is a multiple of $3$ is divisible by $111$.\n\nMersenne numbers have the form $2^{n} - 1$: $1, 3, 7, 15, 31, 63, 127, \\dots$. If $n$ is composite then so is $2^{n} - 1$ (for example $2^{6} - 1 = 63$ is divisible by $2^{2} - 1 = 3$ and by $2^{3} - 1 = 7$). If $n$ is prime, $2^{n} - 1$ may be prime ($3, 7, 31, 127$) but need not be: $2^{11} - 1 = 2{,}047 = 23 \\times 89$. The largest known primes are Mersenne primes.\n\nCommon slip: assuming $2^{p} - 1$ is always prime when $p$ is prime.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $T_{20}$, the $20$th triangular number.",
+     "answer": "210",
+     "hint": "Use $\\dfrac{n(n + 1)}{2}$.",
+     "explain": "$\\dfrac{20 \\times 21}{2} = 210$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is triangular?",
+     "choices": [
+      "$44$",
+      "$66$",
+      "$80$",
+      "$100$"
+     ],
+     "answer": 1,
+     "explain": "$8 \\times 66 + 1 = 529 = 23^{2}$, and indeed $T_{11} = 66$. For the others $8m + 1$ is $353$, $641$, $801$, none of them squares."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Factorial and special-number ideas show up in many contest forms:\n\n1. Last digits of sums of factorials. From $5!$ on, every factorial ends in $0$. So the units digit of $1! + 2! + \\cdots + 100!$ is the units digit of $1 + 2 + 6 + 24 = 33$, which is $3$. From $10!$ on, factorials end in $00$, so the last two digits come from $1! + \\cdots + 9!$, giving $13$. (AMC 8 to AMC 10.)\n\n2. Smallest $n$ with $k \\mid n!$. Factor $k$ and ask when $n!$ first has enough of each prime. For $1{,}000 = 2^{3} \\times 5^{3}$ we need three $5$s, which first happens at $15!$ (from $5, 10, 15$). (AMC 10.)\n\n3. Legendre and trailing zeros, including skipped counts and zeros in other bases. In base $12$, zeros at the end of $n!$ come from $12 = 2^{2} \\times 3$. (AMC 12, AIME.)\n\n4. Square tests. Remainders on division by $3$, $4$ or $8$ often prove that an expression is never a square. For example $n^{2} + 2$ is never a multiple of $4$ (it leaves $2$ or $3$). (AMC 10 to olympiad.)\n\n5. Products of consecutive integers. The product of $k$ consecutive integers is always divisible by $k!$, because the quotient is a binomial coefficient, which is a whole number.\n\nA good olympiad-level fact to know: $n!$ is never a perfect square for $n \\ge 2$, since there is always a prime between $n/2$ and $n$ that appears exactly once (this uses Bertrand's postulate).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Last two digits",
+     "prompt": "Find the last two digits of $1! + 2! + \\cdots + 50!$.",
+     "steps": [
+      "From $10!$ on, each factorial ends in $00$, since it contains $2 \\times 5$ and $10$.",
+      "So only $1! + 2! + \\cdots + 9!$ matters.",
+      "Last two digits of each: $1, 2, 6, 24, 20, 20, 40, 20, 80$.",
+      "Sum: $213$, so the last two digits are $13$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Thinking $0! = 0$; by convention $0! = 1$, which keeps $n! = n \\times (n - 1)!$ true.",
+  "Stopping Legendre's formula after the first term and missing the extra primes in $p^{2}, p^{3}, \\dots$",
+  "Counting factors of $2$ instead of $5$ for trailing zeros of $n!$.",
+  "Believing $(2n)! = 2 \\times n!$ or $\\dfrac{a!}{b!} = (a - b)!$.",
+  "Thinking every $2^{p} - 1$ with $p$ prime is prime; $2^{11} - 1 = 23 \\times 89$.",
+  "Using last-digit tests to prove a number IS a square; they only rule squares out."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Simplify $\\dfrac{12!}{10! \\times 2!}$.",
+   "solution": "$12! = 12 \\times 11 \\times 10!$, so the fraction is $\\dfrac{12 \\times 11}{2!} = \\dfrac{132}{2} = 66$.",
+   "steps": [
+    "Write $12! = 12 \\times 11 \\times 10!$.",
+    "Cancel $10!$.",
+    "Divide $132$ by $2! = 2$.",
+    "Answer: $66$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "How many zeros does $100!$ end with?",
+   "solution": "Count factors of $5$: $\\lfloor 100/5 \\rfloor + \\lfloor 100/25 \\rfloor = 20 + 4 = 24$. Factors of $2$ are more plentiful, so $100!$ ends in $24$ zeros.",
+   "steps": [
+    "Zeros come from pairs $2 \\times 5$.",
+    "$5$s are scarcer, so count them.",
+    "$20 + 4 = 24$.",
+    "Answer: $24$ zeros."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "What is the units digit of $1! + 2! + 3! + \\cdots + 100!$?",
+   "solution": "For $n \\ge 5$, $n!$ contains $2 \\times 5$ and ends in $0$. So the units digit is that of $1 + 2 + 6 + 24 = 33$, namely $3$.",
+   "steps": [
+    "From $5!$ on, factorials end in $0$.",
+    "Add $1! + 2! + 3! + 4! = 33$.",
+    "Units digit $3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the exponent of $2$ in $100!$.",
+   "solution": "Legendre: $\\lfloor 100/2 \\rfloor + \\lfloor 100/4 \\rfloor + \\lfloor 100/8 \\rfloor + \\lfloor 100/16 \\rfloor + \\lfloor 100/32 \\rfloor + \\lfloor 100/64 \\rfloor = 50 + 25 + 12 + 6 + 3 + 1 = 97$.",
+   "steps": [
+    "List the powers of $2$ up to $100$: $2, 4, 8, 16, 32, 64$.",
+    "Divide and round down: $50, 25, 12, 6, 3, 1$.",
+    "Add: $97$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "What is the smallest positive integer $k$ such that $120k$ is a perfect square?",
+   "solution": "$120 = 2^{3} \\times 3 \\times 5$. Every exponent must become even, so we need one more $2$, one $3$ and one $5$: $k = 30$, and $120 \\times 30 = 3{,}600 = 60^{2}$.",
+   "steps": [
+    "Factor: $2^{3} \\times 3 \\times 5$.",
+    "Odd exponents: $2$, $3$ and $5$ each need one more.",
+    "$k = 2 \\times 3 \\times 5 = 30$.",
+    "Check: $3600 = 60^{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Is $1{,}234{,}567$ a perfect square?",
+   "solution": "Its last two digits are $67$, which leaves remainder $3$ on division by $4$, so the whole number leaves remainder $3$ (since $100$ is a multiple of $4$). Every square leaves $0$ or $1$. So it is not a square.",
+   "steps": [
+    "Remainder on division by $4$ depends only on the last two digits.",
+    "$67 = 4 \\times 16 + 3$.",
+    "Squares leave $0$ or $1$.",
+    "Not a square."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What is the smallest $n$ such that $n!$ ends in at least $50$ zeros?",
+   "solution": "Try $n = 200$: $40 + 8 + 1 = 49$ zeros, just short. The next multiple of $5$ is $205$: $41 + 8 + 1 = 50$. Numbers $201$ to $204$ add no $5$s. So $n = 205$.",
+   "steps": [
+    "Estimate: about $4n/5 \\div 4$... simply test $n = 200$.",
+    "$200!$: $40 + 8 + 1 = 49$.",
+    "$201$ to $204$ add no $5$.",
+    "$205!$: $41 + 8 + 1 = 50$. Answer $205$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "What is the largest power of $12$ that divides $30!$?",
+   "solution": "$12 = 2^{2} \\times 3$. In $30!$ the exponent of $2$ is $15 + 7 + 3 + 1 = 26$ and of $3$ is $10 + 3 + 1 = 14$. Pairs of $2$s: $13$. Threes: $14$. The limit is $13$, so $12^{13}$ divides $30!$ but $12^{14}$ does not.",
+   "steps": [
+    "Factor $12 = 2^{2} \\times 3$.",
+    "Exponent of $2$ in $30!$: $26$.",
+    "Exponent of $3$: $14$.",
+    "Copies of $2^{2}$: $13$; copies of $3$: $14$.",
+    "Answer: $12^{13}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that no factorial ends in exactly $5$ zeros, and find the next impossible count.",
+   "solution": "$20!, \\dots, 24!$ have $4 + 0 = 4$ zeros. At $25 = 5^{2}$, two extra $5$s arrive at once, so $25!$ has $5 + 1 = 6$ zeros: the count jumps from $4$ to $6$ and skips $5$. The next jump happens at $50 = 2 \\times 5^{2}$: $49!$ has $9 + 1 = 10$ zeros and $50!$ has $10 + 2 = 12$, skipping $11$.",
+   "steps": [
+    "Counts change only at multiples of $5$.",
+    "At a multiple of $25$, the count rises by at least $2$.",
+    "$24!$: $4$; $25!$: $6$, so $5$ is skipped.",
+    "$49!$: $10$; $50!$: $12$, so $11$ is skipped."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $2^{n} - 1$ is composite whenever $n$ is composite.",
+   "solution": "Write $n = ab$ with $1 < a < n$. Put $x = 2^{a}$. Then $2^{n} - 1 = x^{b} - 1 = (x - 1)(x^{b - 1} + x^{b - 2} + \\cdots + 1)$. The first factor $2^{a} - 1$ is bigger than $1$ (as $a > 1$) and smaller than $2^{n} - 1$ (as $a < n$). So $2^{n} - 1$ has a proper factor. Example: $2^{6} - 1 = 63$ is divisible by $2^{2} - 1 = 3$ and $2^{3} - 1 = 7$.",
+   "steps": [
+    "Write $n = ab$ with $1 < a < n$.",
+    "Let $x = 2^{a}$, so $2^{n} - 1 = x^{b} - 1$.",
+    "$x - 1$ divides $x^{b} - 1$.",
+    "$1 < 2^{a} - 1 < 2^{n} - 1$, so it is a proper factor."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\dfrac{10!}{7!}$.",
+   "a": "$10 \\times 9 \\times 8 = 720$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many zeros does $25!$ end with?",
+   "a": "$5 + 1 = 6$.",
+   "hint": "Count the $5$s, including the extra one in $25$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $T_{100} = 1 + 2 + \\cdots + 100$.",
+   "a": "$\\dfrac{100 \\times 101}{2} = 5{,}050$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the exponent of $7$ in $100!$?",
+   "a": "$\\lfloor 100/7 \\rfloor + \\lfloor 100/49 \\rfloor = 14 + 2 = 16$."
+  },
+  {
+   "level": "Core",
+   "q": "How many zeros does $1000!$ end with?",
+   "a": "$200 + 40 + 8 + 1 = 249$.",
+   "hint": "Include $\\lfloor 1000/625 \\rfloor$."
+  },
+  {
+   "level": "Core",
+   "q": "What is the smallest positive integer $k$ such that $120k$ is a perfect cube?",
+   "a": "$120 = 2^{3} \\times 3 \\times 5$, so we need $3^{2} \\times 5^{2} = 225$, and $120 \\times 225 = 27{,}000 = 30^{3}$.",
+   "hint": "Raise each exponent to a multiple of $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Factor $8! + 9! + 10!$ as a number times $8!$.",
+   "a": "$8!(1 + 9 + 90) = 100 \\times 8!$."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the smallest $n$ such that $n!$ is divisible by $1{,}000$?",
+   "a": "$1000 = 2^{3} \\times 5^{3}$; three $5$s first appear in $15!$ (from $5, 10, 15$), and $2$s are plentiful. Answer $15$.",
+   "hint": "The $5$s are the bottleneck."
+  },
+  {
+   "level": "Advanced",
+   "q": "What is the smallest $n$ such that $7^{3}$ divides $n!$?",
+   "a": "Multiples of $7$ supply one $7$ each until $49$. Three $7$s first appear at $21!$ (from $7, 14, 21$). Answer $21$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $2{,}047$ is not prime.",
+   "a": "$2047 = 2^{11} - 1 = 23 \\times 89$.",
+   "hint": "Try $23$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the last two digits of $1! + 2! + \\cdots + 2026!$.",
+   "a": "From $10!$ on the last two digits are $00$. The last two digits of $1!$ to $9!$ are $1, 2, 6, 24, 20, 20, 40, 20, 80$, summing to $213$. Answer: $13$.",
+   "hint": "Which factorials are multiples of $100$?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $n^{2} + n + 1$ is never a perfect square for $n \\ge 1$.",
+   "a": "$n^{2} < n^{2} + n + 1 < n^{2} + 2n + 1 = (n + 1)^{2}$ for $n \\ge 1$. A number strictly between two consecutive squares is not a square.",
+   "hint": "Trap it between $n^{2}$ and $(n + 1)^{2}$."
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "unit": "MCA05",
+ "title": "Chain rule and implicit differentiation",
+ "estimatedMinutes": 150,
+ "goals": [
+  "State the chain rule as $\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx}$ and as $(f(g(x)))' = f'(g(x))\\,g'(x)$",
+  "Differentiate expressions such as $(3x + 1)^{5}$, $\\sin(x^{2})$, $e^{-x^{2}}$ and $\\sqrt{1 + x^{2}}$",
+  "Differentiate $a^{x}$, $\\ln f(x)$ and $x^{x}$",
+  "Use implicit differentiation to find $\\frac{dy}{dx}$ for a curve like $x^{2} + y^{2} = 25$",
+  "Derive $(\\arcsin x)' = \\frac{1}{\\sqrt{1 - x^{2}}}$ and $(\\arctan x)' = \\frac{1}{1 + x^{2}}$",
+  "Set up and solve a related-rates problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the derivative rules of the last unit (power, sum, product, quotient, and the derivatives of $\\sin$, $\\cos$, $e^{x}$, $\\ln x$), composition of functions $f(g(x))$ from the functions unit, and the laws of logarithms.\n\nSo far we can differentiate $\\sin x$ and $x^{2}$, but not $\\sin(x^{2})$, and not $(3x + 1)^{5}$ without expanding a long bracket. These are compositions: one function fed into another. Almost every formula in science is a composition (a wave $\\sin(\\omega t)$, a decay $e^{-kt}$, a distance $\\sqrt{x^{2} + y^{2}}$), so the rule for differentiating compositions, the chain rule, is the most used rule in calculus.\n\nTwo other ideas grow out of it. Implicit differentiation finds slopes of curves that are not written as $y = f(x)$, like the circle $x^{2} + y^{2} = 25$. And inverse functions such as $\\ln x$, $\\arcsin x$ and $\\arctan x$ get their derivatives from the chain rule applied to \"$f(f^{-1}(x)) = x$\".\n\nPlan: the chain rule and why it works, practice with many layers, exponentials and logarithms, implicit differentiation, inverse functions, then related rates and contest uses.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $f(u) = u^{3}$ and $g(x) = 2x + 1$. Compute $f(g(1))$.",
+     "answer": "27",
+     "hint": "Inner first: $g(1) = 3$.",
+     "explain": "$g(1) = 3$, then $f(3) = 27$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The chain rule: rates multiply",
+   "body": "Imagine three gears. Gear $A$ turns $3$ times as fast as gear $B$, and gear $B$ turns $2$ times as fast as gear $C$. Then $A$ turns $3 \\times 2 = 6$ times as fast as $C$. Rates of change through a chain multiply.\n\nNow let $y = f(u)$ and $u = g(x)$, so $y = f(g(x))$. A small change in $x$ causes a change in $u$ about $g'(x)$ times as big; that change in $u$ causes a change in $y$ about $f'(u)$ times as big. So\n\n$$\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx} \\qquad\\text{or}\\qquad \\frac{d}{dx}f(g(x)) = f'(g(x))\\cdot g'(x)$$\n\nIn words: differentiate the outer function, leaving the inside untouched, then multiply by the derivative of the inside.\n\nWhy the Leibniz form looks like cancelling fractions: $\\frac{\\Delta y}{\\Delta x} = \\frac{\\Delta y}{\\Delta u}\\cdot\\frac{\\Delta u}{\\Delta x}$ is true for actual small changes (when $\\Delta u \\ne 0$), and the chain rule is the limit of this identity. The notation was designed to make the rule easy to remember.\n\nIllustration: $y = (3x + 1)^{5}$. Outer: $u^{5}$, with derivative $5u^{4}$. Inner: $u = 3x + 1$, with derivative $3$. So $y' = 5(3x + 1)^{4}\\cdot 3 = 15(3x + 1)^{4}$. Expanding the bracket first would give the same answer after a lot of work.\n\nCommon slip: forgetting the inner derivative, writing $5(3x + 1)^{4}$. A quick check: the slope of $(3x + 1)^{5}$ must be bigger than that of $u^{5}$, because $u$ moves $3$ times as fast as $x$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The derivative of $(x^{2} + 1)^{10}$ is:",
+     "choices": [
+      "$10(x^{2} + 1)^{9}$",
+      "$20x(x^{2} + 1)^{9}$",
+      "$10(2x)^{9}$",
+      "$20x(x^{2} + 1)^{10}$"
+     ],
+     "answer": 1,
+     "explain": "Outer derivative $10(\\cdot)^{9}$, times inner derivative $2x$: $20x(x^{2} + 1)^{9}$."
+    },
+    {
+     "type": "check",
+     "q": "Find the slope of $y = (2x - 1)^{4}$ at $x = 1$.",
+     "answer": "8",
+     "hint": "$y' = 4(2x - 1)^{3}\\cdot 2$.",
+     "explain": "At $x = 1$: $8 \\cdot 1^{3} = 8$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Practice: layers and standard patterns",
+   "body": "Most chain-rule work uses a few patterns, each a special case of $f'(g(x))\\,g'(x)$:\n\n$$\\frac{d}{dx}[g(x)]^{n} = n[g(x)]^{n - 1}g'(x), \\quad \\frac{d}{dx}\\sin g(x) = \\cos g(x)\\cdot g'(x), \\quad \\frac{d}{dx}e^{g(x)} = e^{g(x)}g'(x)$$\n\nIllustrations: $(\\sin(x^{2}))' = 2x\\cos(x^{2})$; $(e^{-x^{2}})' = -2xe^{-x^{2}}$; $(\\sqrt{1 + x^{2}})' = \\frac{1}{2}(1 + x^{2})^{-1/2}\\cdot 2x = \\frac{x}{\\sqrt{1 + x^{2}}}$.\n\nBe careful with notation: $\\sin^{3}x$ means $(\\sin x)^{3}$, so the outer function is the cube: $(\\sin^{3}x)' = 3\\sin^{2}x\\cos x$. But $\\sin(x^{3})$ has outer function $\\sin$: its derivative is $3x^{2}\\cos(x^{3})$.\n\nSeveral layers. Peel from the outside in, multiplying a derivative for each layer. For $y = \\sin^{2}(3x)$ the layers are square, then sine, then $3x$: $y' = 2\\sin(3x)\\cdot\\cos(3x)\\cdot 3$.\n\nMixing rules. The chain rule combines with the product and quotient rules. Decide the outermost operation first. For $e^{3x}\\sin 2x$ the outermost operation is a product: $3e^{3x}\\sin 2x + 2e^{3x}\\cos 2x$, which is $2$ at $x = 0$.\n\nA safe habit for beginners: write $u = $ (inside) explicitly, differentiate in $u$, multiply by $u'$, then substitute back. With practice you will do it in one line.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Three layers",
+     "prompt": "Differentiate $y = \\sqrt{x + \\sqrt{x}}$.",
+     "steps": [
+      "Outer layer: square root, $\\frac{d}{du}\\sqrt{u} = \\frac{1}{2\\sqrt{u}}$ with $u = x + \\sqrt{x}$.",
+      "Derivative of the inside: $u' = 1 + \\frac{1}{2\\sqrt{x}}$ (a second chain step for $\\sqrt{x}$ is just the power rule).",
+      "Multiply: $y' = \\frac{1}{2\\sqrt{x + \\sqrt{x}}}\\left(1 + \\frac{1}{2\\sqrt{x}}\\right)$.",
+      "Optionally combine: $y' = \\frac{2\\sqrt{x} + 1}{4\\sqrt{x}\\sqrt{x + \\sqrt{x}}}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find the derivative of $\\tan 3x$ at $x = 0$.",
+     "answer": "3",
+     "hint": "$(\\tan u)' = \\sec^{2}u$, times $u' = 3$.",
+     "explain": "$3\\sec^{2}(3x)$ at $x = 0$ is $3 \\cdot 1 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Exponentials, logarithms and logarithmic differentiation",
+   "body": "The logarithm. Since $e^{\\ln x} = x$ for $x > 0$, differentiate both sides with the chain rule: $e^{\\ln x}\\cdot(\\ln x)' = 1$, so $x(\\ln x)' = 1$ and\n\n$$\\frac{d}{dx}\\ln x = \\frac{1}{x}, \\qquad \\frac{d}{dx}\\ln g(x) = \\frac{g'(x)}{g(x)}$$\n\nFor example $(\\ln(x^{2} + 1))' = \\frac{2x}{x^{2} + 1}$ and $(\\ln\\cos x)' = \\frac{-\\sin x}{\\cos x} = -\\tan x$.\n\nOther bases. Write $a^{x} = e^{x\\ln a}$; the chain rule gives $(a^{x})' = a^{x}\\ln a$. So $(2^{x})' = 2^{x}\\ln 2$. Only base $e$ has the clean answer, because $\\ln e = 1$. Similarly $\\log_{a}x = \\frac{\\ln x}{\\ln a}$ has derivative $\\frac{1}{x\\ln a}$.\n\nLogarithmic differentiation. For $y = x^{x}$ neither the power rule (fixed exponent) nor the exponential rule (fixed base) applies. Take logs first: $\\ln y = x\\ln x$. Differentiate both sides, remembering $y$ depends on $x$: $\\frac{y'}{y} = \\ln x + 1$. So $y' = x^{x}(\\ln x + 1)$, which equals $1$ at $x = 1$.\n\nThe same trick tidies big products and quotients, since logs turn them into sums: for $y = \\frac{(x^{2} - 1)^{3}}{(x + 2)^{4}}$, $\\ln y = 3\\ln(x^{2} - 1) - 4\\ln(x + 2)$, so $\\frac{y'}{y} = \\frac{6x}{x^{2} - 1} - \\frac{4}{x + 2}$.\n\nCommon slip: writing $(\\ln(x^{2} + 1))' = \\frac{1}{x^{2} + 1}$, forgetting the inner $2x$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The derivative of $2^{x}$ is:",
+     "choices": [
+      "$x2^{x - 1}$",
+      "$2^{x}$",
+      "$2^{x}\\ln 2$",
+      "$\\frac{2^{x}}{\\ln 2}$"
+     ],
+     "answer": 2,
+     "explain": "$2^{x} = e^{x\\ln 2}$, so the chain rule gives $e^{x\\ln 2}\\cdot\\ln 2 = 2^{x}\\ln 2$. The power rule does not apply: the variable is in the exponent."
+    },
+    {
+     "type": "check",
+     "q": "Find the derivative of $\\ln(x^{2} + 1)$ at $x = 1$.",
+     "answer": "1",
+     "hint": "Use $\\frac{g'}{g}$.",
+     "explain": "$\\frac{2x}{x^{2} + 1}$ at $x = 1$ is $\\frac{2}{2} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Implicit differentiation",
+   "body": "Some curves are not graphs of a single formula $y = f(x)$. The circle $x^{2} + y^{2} = 25$ has two values of $y$ for most $x$. We can still find slopes: treat $y$ as an unknown function of $x$ and differentiate both sides of the equation, using the chain rule whenever $y$ appears.\n\nThe key fact: $\\frac{d}{dx}(y^{2}) = 2y\\frac{dy}{dx}$, because $y^{2}$ is \"square of the function $y$\". Likewise $\\frac{d}{dx}(y^{3}) = 3y^{2}y'$ and $\\frac{d}{dx}\\sin y = \\cos y \\cdot y'$.\n\nFor the circle: $2x + 2yy' = 0$, so\n\n$$\\frac{dy}{dx} = -\\frac{x}{y}$$\n\nAt $(3, 4)$ the slope is $-\\frac{3}{4}$. Check with geometry: the radius to $(3, 4)$ has slope $\\frac{4}{3}$, and the tangent is perpendicular to the radius, so its slope is $-\\frac{3}{4}$. The formula works at every point of the circle at once, top half and bottom half.\n\nProducts need the product rule: $\\frac{d}{dx}(xy) = 1\\cdot y + x y'$. For $x^{2} + xy + y^{2} = 7$: $2x + y + xy' + 2yy' = 0$, so $y' = -\\frac{2x + y}{x + 2y}$. At $(1, 2)$ (check: $1 + 2 + 4 = 7$) the slope is $-\\frac{4}{5}$.\n\nRecipe: differentiate every term; attach $y'$ to every term containing $y$; collect the $y'$ terms on one side; factor out $y'$; divide.\n\nCommon slip: differentiating $y^{2}$ as $2y$, forgetting the factor $y'$. Without it you cannot solve for $y'$ at all, which is a useful alarm.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $x^{2} + y^{2} = 25$, find $\\frac{dy}{dx}$ at the point $(-4, 3)$. Give a fraction.",
+     "answer": "4/3",
+     "hint": "$y' = -\\frac{x}{y}$.",
+     "explain": "$-\\frac{-4}{3} = \\frac{4}{3}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Inverse functions and the inverse trig functions",
+   "body": "If $f$ and $f^{-1}$ are inverse functions, then $f(f^{-1}(x)) = x$. Differentiate with the chain rule: $f'(f^{-1}(x))\\cdot(f^{-1})'(x) = 1$, so\n\n$$(f^{-1})'(x) = \\frac{1}{f'(f^{-1}(x))}$$\n\nGeometrically, the graph of $f^{-1}$ is the mirror image of the graph of $f$ in the line $y = x$, and mirroring swaps rise and run, turning a slope $m$ into $\\frac{1}{m}$.\n\nIllustration without solving for the inverse: $f(x) = x^{3} + x$ has $f(1) = 2$, so $f^{-1}(2) = 1$, and $(f^{-1})'(2) = \\frac{1}{f'(1)} = \\frac{1}{4}$. Finding a formula for $f^{-1}$ would mean solving a cubic; we did not need one.\n\nArcsine. Let $y = \\arcsin x$, so $\\sin y = x$ with $-\\frac{\\pi}{2} \\le y \\le \\frac{\\pi}{2}$. Differentiate implicitly: $\\cos y\\cdot y' = 1$. On this range $\\cos y \\ge 0$, so $\\cos y = \\sqrt{1 - \\sin^{2}y} = \\sqrt{1 - x^{2}}$ and\n\n$$\\frac{d}{dx}\\arcsin x = \\frac{1}{\\sqrt{1 - x^{2}}}$$\n\nArctangent. Let $y = \\arctan x$, so $\\tan y = x$. Then $\\sec^{2}y\\cdot y' = 1$ and $\\sec^{2}y = 1 + \\tan^{2}y = 1 + x^{2}$, giving\n\n$$\\frac{d}{dx}\\arctan x = \\frac{1}{1 + x^{2}}$$\n\nThese are surprising: the derivatives of trig inverses are algebraic, with no trig left. They matter greatly in integration, where $\\int\\frac{dx}{1 + x^{2}} = \\arctan x$.\n\nCommon slip: confusing $\\sin^{-1}x$ (the inverse, $\\arcsin x$) with $\\frac{1}{\\sin x}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the derivative of $\\arctan x$ at $x = 1$. Give a fraction.",
+     "answer": "1/2",
+     "hint": "$\\frac{1}{1 + x^{2}}$.",
+     "explain": "$\\frac{1}{1 + 1} = \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Slope on a curve given implicitly",
+     "prompt": "Find the slope of $x^{3} + y^{3} = 6xy$ at the point $(3, 3)$.",
+     "steps": [
+      "Check the point: $27 + 27 = 54 = 6 \\cdot 9$.",
+      "Differentiate: $3x^{2} + 3y^{2}y' = 6y + 6xy'$ (product rule on $xy$).",
+      "Collect $y'$: $y'(3y^{2} - 6x) = 6y - 3x^{2}$.",
+      "So $y' = \\frac{6y - 3x^{2}}{3y^{2} - 6x}$; at $(3, 3)$: $\\frac{18 - 27}{27 - 18} = -1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Related rates",
+   "body": "When several quantities change with time and are linked by an equation, differentiating the equation with respect to $t$ links their rates. This is implicit differentiation with $t$ as the variable.\n\nRecipe: draw a picture and name the changing quantities; write the equation that links them (valid at all times); differentiate with respect to $t$ using the chain rule; only then substitute the numbers for the instant you care about.\n\nIllustration 1: a circular ripple's radius grows at $2$ cm per second. How fast is the area growing when $r = 5$? $A = \\pi r^{2}$, so $\\frac{dA}{dt} = 2\\pi r\\frac{dr}{dt} = 2\\pi \\cdot 5 \\cdot 2 = 20\\pi$ square cm per second.\n\nIllustration 2: a $10$ m ladder leans on a wall. Its foot slides away at $1$ m per second. How fast is the top sliding down when the foot is $6$ m from the wall? With $x$ the foot distance and $y$ the height, $x^{2} + y^{2} = 100$, so $2xx' + 2yy' = 0$. When $x = 6$, $y = 8$, and $y' = -\\frac{x x'}{y} = -\\frac{6}{8} = -\\frac{3}{4}$. The top slides down at $0.75$ m per second.\n\nWhy substitute last: if you put $x = 6$ into the equation before differentiating, $x$ becomes a constant and its rate is lost. The equation must hold for all times; the numbers hold only at one instant.\n\nCommon slip: sign errors. A quantity that is decreasing has a negative rate; a negative answer for $y'$ above correctly says the top moves down.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Air is pumped into a spherical balloon at $100$ cubic cm per second. How fast is the radius growing when $r = 5$ cm? ($V = \\frac{4}{3}\\pi r^{3}$)",
+     "choices": [
+      "$\\frac{1}{\\pi}$ cm per second",
+      "$4\\pi$ cm per second",
+      "$\\frac{4}{\\pi}$ cm per second",
+      "$\\frac{1}{4\\pi}$ cm per second"
+     ],
+     "answer": 0,
+     "explain": "$\\frac{dV}{dt} = 4\\pi r^{2}\\frac{dr}{dt}$, so $100 = 4\\pi \\cdot 25\\frac{dr}{dt}$ and $\\frac{dr}{dt} = \\frac{1}{\\pi}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "In competitions the chain rule is a tool rather than the question, but it opens several standard doors. From moderate to hard:\n- Recognising composite derivatives in limits: $\\lim_{h \\to 0}\\frac{\\sin((1 + h)^{2}) - \\sin 1}{h}$ is the derivative of $\\sin(x^{2})$ at $1$, namely $2\\cos 1$.\n- Second derivatives on implicit curves. For $x^{2} + y^{2} = 25$, differentiate $y' = -\\frac{x}{y}$ again with the quotient rule and substitute $y'$: $y'' = -\\frac{y^{2} + x^{2}}{y^{3}} = -\\frac{25}{y^{3}}$. At $(3, 4)$ this is $-\\frac{25}{64}$: the top half of the circle bends downward, as it should.\n- Inverse function values: Putnam-style questions give $f$ with no easy inverse and ask for $(f^{-1})'$ at a point, exactly as with $x^{3} + x$ in section 6.\n- Logarithmic differentiation for products: if $p(x) = (x - r_{1})(x - r_{2})\\cdots(x - r_{n})$, then $\\frac{p'(x)}{p(x)} = \\sum\\frac{1}{x - r_{i}}$. This identity is a classic tool for problems about roots of polynomials and their derivatives (it reappears in the Putnam algebra unit).\n\nThe habit to build: whenever an expression is a function of a function, name the inner part, and ask what the chain rule says about it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Using $\\frac{p'(x)}{p(x)} = \\sum\\frac{1}{x - r_{i}}$, find $\\frac{p'(0)}{p(0)}$ for $p(x) = (x - 1)(x - 2)(x - 4)$. Give a fraction.",
+     "answer": "-7/4",
+     "hint": "Sum $\\frac{1}{0 - r_{i}}$ over the roots $1, 2, 4$.",
+     "explain": "$-1 - \\frac{1}{2} - \\frac{1}{4} = -\\frac{7}{4}$. Check: $p = x^{3} - 7x^{2} + 14x - 8$, $\\frac{p'(0)}{p(0)} = \\frac{14}{-8} = -\\frac{7}{4}$.",
+     "accept": [
+      "-1.75"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to multiply by the derivative of the inside function.",
+  "Confusing $\\sin^{2}x = (\\sin x)^{2}$ with $\\sin(x^{2})$; they have different outer functions.",
+  "Using the power rule on $2^{x}$ or $x^{x}$; use $a^{x}\\ln a$ or logarithmic differentiation.",
+  "Differentiating $y^{2}$ as $2y$ in implicit differentiation; it is $2y\\,y'$.",
+  "Substituting the numbers of a related-rates problem before differentiating.",
+  "Reading $\\sin^{-1}x$ as $\\frac{1}{\\sin x}$ instead of $\\arcsin x$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Differentiate $y = (3x + 1)^{5}$.",
+   "solution": "Outer $u^{5}$, inner $u = 3x + 1$. $y' = 5(3x + 1)^{4}\\cdot 3 = 15(3x + 1)^{4}$.",
+   "steps": [
+    "Name the inside: $u = 3x + 1$.",
+    "Differentiate the outside: $5u^{4}$.",
+    "Multiply by $u' = 3$.",
+    "$y' = 15(3x + 1)^{4}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Differentiate $\\sin(x^{2})$ and $\\sin^{2}x$.",
+   "solution": "$\\sin(x^{2})$: outer $\\sin$, inner $x^{2}$, derivative $2x\\cos(x^{2})$. $\\sin^{2}x = (\\sin x)^{2}$: outer square, inner $\\sin x$, derivative $2\\sin x\\cos x$.",
+   "steps": [
+    "Decide which operation is done last.",
+    "For $\\sin(x^{2})$ the last step is $\\sin$: $\\cos(x^{2})\\cdot 2x$.",
+    "For $(\\sin x)^{2}$ the last step is squaring: $2\\sin x\\cdot\\cos x$.",
+    "Different functions, different derivatives."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Differentiate $e^{-x^{2}}$.",
+   "solution": "$(e^{u})' = e^{u}u'$ with $u = -x^{2}$, $u' = -2x$. So the derivative is $-2xe^{-x^{2}}$.",
+   "steps": [
+    "Outer function $e^{u}$, whose derivative is itself.",
+    "Inner $u = -x^{2}$.",
+    "$u' = -2x$.",
+    "Answer $-2xe^{-x^{2}}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Differentiate $\\sqrt{1 + x^{2}}$ and find its slope at $x = \\sqrt{3}$.",
+   "solution": "$\\frac{1}{2}(1 + x^{2})^{-1/2}\\cdot 2x = \\frac{x}{\\sqrt{1 + x^{2}}}$. At $x = \\sqrt{3}$: $\\frac{\\sqrt{3}}{2}$.",
+   "steps": [
+    "Write as $(1 + x^{2})^{1/2}$.",
+    "Outer: $\\frac{1}{2}u^{-1/2}$.",
+    "Inner derivative: $2x$.",
+    "At $\\sqrt{3}$: $\\frac{\\sqrt{3}}{\\sqrt{4}} = \\frac{\\sqrt{3}}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Differentiate $e^{3x}\\sin 2x$ and evaluate at $x = 0$.",
+   "solution": "Product rule with chain steps: $3e^{3x}\\sin 2x + 2e^{3x}\\cos 2x$. At $0$: $0 + 2 = 2$.",
+   "steps": [
+    "Outermost operation: a product.",
+    "$(e^{3x})' = 3e^{3x}$ by the chain rule.",
+    "$(\\sin 2x)' = 2\\cos 2x$.",
+    "Combine and evaluate: $2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\frac{dy}{dx}$ for $x^{2} + xy + y^{2} = 7$ and the slope at $(1, 2)$.",
+   "solution": "$2x + y + xy' + 2yy' = 0$, so $y' = -\\frac{2x + y}{x + 2y}$. At $(1, 2)$: $-\\frac{4}{5}$.",
+   "steps": [
+    "Differentiate term by term; $xy$ needs the product rule.",
+    "$y^{2}$ gives $2yy'$.",
+    "Collect: $y'(x + 2y) = -(2x + y)$.",
+    "Substitute: $-\\frac{4}{5}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Differentiate $y = x^{x}$ for $x > 0$.",
+   "solution": "$\\ln y = x\\ln x$. Differentiating, $\\frac{y'}{y} = \\ln x + 1$, so $y' = x^{x}(1 + \\ln x)$.",
+   "steps": [
+    "Neither power rule nor exponential rule fits.",
+    "Take logs: $\\ln y = x\\ln x$.",
+    "Differentiate: left $\\frac{y'}{y}$, right $\\ln x + 1$.",
+    "Multiply by $y$: $x^{x}(1 + \\ln x)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Derive $\\frac{d}{dx}\\arcsin x = \\frac{1}{\\sqrt{1 - x^{2}}}$.",
+   "solution": "With $y = \\arcsin x$, $\\sin y = x$ and $y \\in [-\\frac{\\pi}{2}, \\frac{\\pi}{2}]$. Then $\\cos y\\cdot y' = 1$. On that range $\\cos y = \\sqrt{1 - x^{2}} \\ge 0$, so $y' = \\frac{1}{\\sqrt{1 - x^{2}}}$ for $-1 < x < 1$.",
+   "steps": [
+    "Rewrite as $\\sin y = x$.",
+    "Differentiate implicitly: $\\cos y\\cdot y' = 1$.",
+    "Express $\\cos y$ in terms of $x$, choosing the positive root.",
+    "$y' = \\frac{1}{\\sqrt{1 - x^{2}}}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A $10$ m ladder slides with its foot moving away from the wall at $1$ m per second. How fast does the top move down when the foot is $6$ m out?",
+   "solution": "$x^{2} + y^{2} = 100$ gives $xx' + yy' = 0$. At $x = 6$, $y = 8$, $x' = 1$: $y' = -\\frac{6}{8} = -\\frac{3}{4}$. The top moves down at $\\frac{3}{4}$ m per second.",
+   "steps": [
+    "Variables: foot distance $x$, height $y$.",
+    "Equation: $x^{2} + y^{2} = 100$.",
+    "Differentiate in $t$: $2xx' + 2yy' = 0$.",
+    "Substitute $x = 6$, $y = 8$, $x' = 1$: $y' = -0.75$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "For the circle $x^{2} + y^{2} = 25$, find $\\frac{d^{2}y}{dx^{2}}$ at $(3, 4)$.",
+   "solution": "$y' = -\\frac{x}{y}$. Then $y'' = -\\frac{y - xy'}{y^{2}} = -\\frac{y + \\frac{x^{2}}{y}}{y^{2}} = -\\frac{x^{2} + y^{2}}{y^{3}} = -\\frac{25}{y^{3}}$. At $(3, 4)$: $-\\frac{25}{64}$.",
+   "steps": [
+    "First derivative: $y' = -\\frac{x}{y}$.",
+    "Quotient rule, remembering $y$ depends on $x$.",
+    "Substitute $y' = -\\frac{x}{y}$ and simplify using the circle's equation.",
+    "$y'' = -\\frac{25}{y^{3}}$, so $-\\frac{25}{64}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $f(x) = x^{3} + x$. Find $(f^{-1})'(2)$ and $(f^{-1})'(10)$.",
+   "solution": "$f$ is strictly increasing so the inverse exists. $f(1) = 2$ and $f(2) = 10$. With $f'(x) = 3x^{2} + 1$: $(f^{-1})'(2) = \\frac{1}{f'(1)} = \\frac{1}{4}$ and $(f^{-1})'(10) = \\frac{1}{f'(2)} = \\frac{1}{13}$.",
+   "steps": [
+    "Check invertibility: $f' > 0$ everywhere.",
+    "Find the preimages: $f(1) = 2$, $f(2) = 10$.",
+    "Use $(f^{-1})'(b) = \\frac{1}{f'(a)}$ where $f(a) = b$.",
+    "Answers $\\frac{1}{4}$ and $\\frac{1}{13}$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Differentiate $(x^{2} + 1)^{10}$ and find its slope at $x = 1$.",
+   "a": "$20x(x^{2} + 1)^{9}$; at $x = 1$: $20 \\cdot 512 = 10240$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Differentiate $\\cos(5x)$.",
+   "a": "$-5\\sin(5x)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Differentiate $\\sin^{3}x$.",
+   "a": "$3\\sin^{2}x\\cos x$.",
+   "hint": "The outer function is the cube."
+  },
+  {
+   "level": "Core",
+   "q": "Differentiate $\\ln(\\cos x)$.",
+   "a": "$\\frac{-\\sin x}{\\cos x} = -\\tan x$."
+  },
+  {
+   "level": "Core",
+   "q": "Differentiate $\\sin(\\sqrt{x})$.",
+   "a": "$\\cos(\\sqrt{x})\\cdot\\frac{1}{2\\sqrt{x}} = \\frac{\\cos\\sqrt{x}}{2\\sqrt{x}}$."
+  },
+  {
+   "level": "Core",
+   "q": "Differentiate $\\ln(\\ln x)$ for $x > 1$.",
+   "a": "$\\frac{1}{\\ln x}\\cdot\\frac{1}{x} = \\frac{1}{x\\ln x}$.",
+   "hint": "Two layers of $\\ln$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the slope of $y^{3} + y = x$ at the point $(2, 1)$.",
+   "a": "$3y^{2}y' + y' = 1$, so $y' = \\frac{1}{3y^{2} + 1} = \\frac{1}{4}$ at $y = 1$.",
+   "hint": "Factor out $y'$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Differentiate $\\ln\\frac{x + 1}{x - 1}$ for $x > 1$.",
+   "a": "Write as $\\ln(x + 1) - \\ln(x - 1)$: $\\frac{1}{x + 1} - \\frac{1}{x - 1} = \\frac{-2}{x^{2} - 1}$.",
+   "hint": "Split the log first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Differentiate $x^{\\sin x}$ for $x > 0$.",
+   "a": "$\\ln y = \\sin x\\ln x$, so $\\frac{y'}{y} = \\cos x\\ln x + \\frac{\\sin x}{x}$ and $y' = x^{\\sin x}\\left(\\cos x\\ln x + \\frac{\\sin x}{x}\\right)$.",
+   "hint": "Logarithmic differentiation."
+  },
+  {
+   "level": "Advanced",
+   "q": "Derive the derivative of $\\arctan x$.",
+   "a": "$\\tan y = x$ gives $\\sec^{2}y\\,y' = 1$; with $\\sec^{2}y = 1 + \\tan^{2}y = 1 + x^{2}$, $y' = \\frac{1}{1 + x^{2}}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A circle's radius grows at $2$ cm per second. How fast does its area grow when $r = 5$ cm?",
+   "a": "$\\frac{dA}{dt} = 2\\pi r\\frac{dr}{dt} = 20\\pi$ square cm per second (about $62.8$).",
+   "hint": "$A = \\pi r^{2}$; differentiate in $t$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $\\lim_{h \\to 0}\\frac{\\sin((1 + h)^{2}) - \\sin 1}{h} = 2\\cos 1$.",
+   "a": "This is $g'(1)$ for $g(x) = \\sin(x^{2})$, and $g'(x) = 2x\\cos(x^{2})$, so $g'(1) = 2\\cos 1$.",
+   "hint": "Recognise a derivative at a point."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $p(x) = (x - r_{1})\\cdots(x - r_{n})$ with distinct real roots. Prove $\\frac{p'(x)}{p(x)} = \\sum_{i=1}^{n}\\frac{1}{x - r_{i}}$ for $x$ not a root, and deduce that $\\frac{d}{dx}\\frac{p'}{p} < 0$ there.",
+   "a": "For $x$ with $p(x) \\ne 0$, $\\ln|p(x)| = \\sum\\ln|x - r_{i}|$; differentiating gives the identity. Differentiating again, $\\frac{d}{dx}\\frac{p'}{p} = -\\sum\\frac{1}{(x - r_{i})^{2}} < 0$.",
+   "hint": "Take $\\ln|p|$ to turn the product into a sum."
+  }
+ ]
+}

@@ -1,0 +1,380 @@
+{
+ "unit": "MOG10",
+ "title": "Transformations",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Solve shortest-path problems by reflecting one endpoint in a line",
+  "Use a translation to bring two separated pieces of a figure together",
+  "Rotate a triangle by $60^{\\circ}$ or $90^{\\circ}$ to turn three scattered lengths into one triangle",
+  "Know that two reflections make a rotation by twice the angle, or a translation by twice the distance",
+  "Find the centre of a rotation or spiral similarity, by coordinates, complex numbers or circles",
+  "Recognise when a transformation is the key to a contest problem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need coordinates and vectors from earlier units, congruent and similar triangles, and the olympiad toolkit of MOG01 (cyclic quadrilaterals and inscribed angles). Complex numbers help in sections 6 and 7 but are not essential.\n\nA **transformation** moves every point of the plane to a new point. The ones in this unit are:\n- **isometries**, which keep all distances: reflections in a line, translations by a vector, rotations about a point;\n- **spiral similarities**, which rotate about a point and also scale all distances by the same factor $k$.\n\nIsometries keep lengths, angles, areas and the shape of every figure. A reflection reverses orientation (clockwise becomes anticlockwise); a translation and a rotation keep it.\n\nWhy transformations solve problems: a figure often contains two equal or similar pieces that are far apart or turned against each other. A clever transformation moves one piece onto the other, and suddenly lengths that were scattered around the figure line up into one triangle or one straight segment. The question for every problem is: which transformation, about which point, through which angle?\n\nHow we will build up: reflections (shortest paths), translations (bridges), rotations by $60^{\\circ}$ and $90^{\\circ}$ (equilateral triangles and squares), compositions (what you get when you do two transformations one after another), spiral similarities, and a contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Reflect the point $(2, 5)$ in the line $y = x$. Give the image as $(a,b)$.",
+     "answer": "(5,2)",
+     "hint": "Reflecting in $y = x$ swaps the coordinates.",
+     "explain": "The image is $(5, 2)$: the segment joining $(2, 5)$ and $(5, 2)$ has midpoint $(3.5, 3.5)$ on the line and is perpendicular to it.",
+     "accept": [
+      "(5, 2)",
+      "5,2"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Reflections and shortest paths",
+   "body": "**Heron's problem.** Points $A$ and $B$ are on the same side of a line $\\ell$. Which point $P$ on $\\ell$ makes $AP + PB$ as small as possible?\n\n**Idea.** Reflect $A$ in $\\ell$ to $A'$. For every $P$ on $\\ell$, $AP = A'P$ (a reflection keeps distances, and $P$ is fixed). So $AP + PB = A'P + PB$, which is the length of a broken path from $A'$ to $B$. The shortest path from $A'$ to $B$ is the straight segment, so the best $P$ is where segment $A'B$ crosses $\\ell$, and the minimum is $A'B$.\n\n**Illustration.** $A = (0, 3)$, $B = (8, 5)$, $\\ell$ the $x$-axis. Then $A' = (0, -3)$, and $A'B = \\sqrt{8^{2} + 8^{2}} = 8\\sqrt{2}$. The segment from $(0, -3)$ to $(8, 5)$ has slope $1$ and crosses the axis at $P = (3, 0)$.\n\nThe optimal path obeys the law of reflection: the angles $AP$ and $PB$ make with $\\ell$ are equal. This is exactly how light reflects off a mirror, which is no accident: light takes the quickest path.\n\n**Fagnano's problem.** Among all triangles $DEF$ with $D, E, F$ on the sides $BC, CA, AB$ of an acute triangle, which has the smallest perimeter? Fix $D$ and reflect it in $AB$ and $AC$ to $D_{1}$ and $D_{2}$. The perimeter is $D_{1}F + FE + ED_{2} \\ge D_{1}D_{2}$. Now $AD_{1} = AD_{2} = AD$ and $\\angle D_{1}AD_{2} = 2A$, so $D_{1}D_{2} = 2 \\times AD \\times \\sin A$. This is smallest when $AD$ is smallest, so $D$ is the foot of the altitude, and the best triangle turns out to be the orthic triangle (the triangle of the feet of the altitudes).\n\nCommon slip: reflecting $B$ and also $A$. Reflect only one endpoint; the point you reflect is the one whose path you want to straighten.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$A = (1, 2)$ and $B = (7, 6)$. Find the smallest value of $AP + PB$ for $P$ on the $x$-axis.",
+     "answer": "10",
+     "hint": "Reflect $A$ to $(1, -2)$ and measure to $B$.",
+     "explain": "$A' = (1, -2)$ and $A'B = \\sqrt{6^{2} + 8^{2}} = 10$."
+    },
+    {
+     "type": "reveal",
+     "title": "Fagnano's perimeter for 13-14-15",
+     "prompt": "Find the perimeter of the orthic triangle of the triangle with $a = 14$, $b = 15$, $c = 13$.",
+     "steps": [
+      "By the reflection argument the minimal perimeter is $2 \\times AD \\times \\sin A$, where $AD$ is the altitude to $BC$.",
+      "The area is $84$, so $AD = \\frac{2 \\times 84}{14} = 12$.",
+      "$\\cos A = \\frac{b^{2} + c^{2} - a^{2}}{2bc} = \\frac{225 + 169 - 196}{390} = \\frac{33}{65}$, so $\\sin A = \\frac{56}{65}$.",
+      "Perimeter $= 2 \\times 12 \\times \\frac{56}{65} = \\frac{1344}{65} \\approx 20.68$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Translations",
+   "body": "A **translation** by a vector $\\vec{v}$ moves every point by the same arrow. It keeps lengths and directions: a segment and its image are equal and parallel. So translations are the natural tool whenever a problem has equal parallel segments, parallelograms, or a fixed-length piece that must be placed somewhere.\n\n**The bridge problem.** A river with straight parallel banks $y = 0$ and $y = 2$ separates village $A = (0, -3)$ from village $B = (6, 7)$. A bridge must cross perpendicular to the banks. Where should it go to make the route $A \\to$ bridge $\\to B$ shortest?\n\nThe bridge itself always has length $2$; only the rest of the route can change. Translate $B$ down by the bridge vector to $B' = (6, 5)$. If the bridge runs from $P$ on $y = 0$ to $Q$ on $y = 2$, then $QB = PB'$ (translation keeps lengths), so the route is $AP + 2 + PB'$. This is smallest when $P$ is on segment $AB'$. The minimum is $AB' + 2 = \\sqrt{6^{2} + 8^{2}} + 2 = 12$, and $P$ is where $AB'$ crosses $y = 0$: going from $(0, -3)$ to $(6, 5)$, $y = 0$ is reached $\\frac{3}{8}$ of the way, at $x = \\frac{9}{4}$.\n\n**Translations in proofs.** If $ABCD$ is a parallelogram then translating by $\\vec{AB}$ takes $D$ to $C$; so any figure attached to $AD$ has a congruent copy attached to $BC$. This lets you move a triangle across the figure to sit next to another one.\n\n**Composing translations** just adds the vectors: by $(2, 3)$ then by $(-5, 1)$ is the translation by $(-3, 4)$.\n\nCommon slip: translating by the wrong length or direction. The vector must be exactly the fixed piece (here the bridge, $2$ units straight up), pointing from the $A$ side to the $B$ side.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A river has banks $y = 0$ and $y = 3$. Villages are at $A = (0, -2)$ and $B = (12, 10)$. With a bridge perpendicular to the banks, what is the shortest route length?",
+     "answer": "18",
+     "hint": "Translate $B$ down by $3$ and measure from $A$; then add $3$.",
+     "explain": "$B' = (12, 7)$ and $AB' = \\sqrt{144 + 81} = 15$, so the route is $15 + 3 = 18$."
+    },
+    {
+     "type": "mcq",
+     "q": "Doing the translation by $(4, -1)$ and then the translation by $(-1, 5)$ is the same as:",
+     "choices": [
+      "the translation by $(3, 4)$",
+      "the translation by $(5, -6)$",
+      "a rotation",
+      "the translation by $(-4, -5)$"
+     ],
+     "answer": 0,
+     "explain": "Translations compose by adding vectors: $(4 - 1, -1 + 5) = (3, 4)$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Rotations by 60 degrees",
+   "body": "A **rotation** about a centre $O$ by an angle $\\theta$ moves every point $X$ to $X'$ with $OX' = OX$ and $\\angle XOX' = \\theta$. The key consequence: for any point $P$, the triangle $OPP'$ is isosceles with apex angle $\\theta$. When $\\theta = 60^{\\circ}$ it is **equilateral**, so $PP' = OP$. This is why $60^{\\circ}$ rotations are perfect for equilateral triangles: a rotation about one vertex by $60^{\\circ}$ takes a second vertex to the third.\n\n**The 3-4-5 problem.** A point $P$ inside an equilateral triangle $ABC$ has $PA = 3$, $PB = 4$, $PC = 5$. Find $\\angle APB$ and the side.\n\nRotate about $B$ by $60^{\\circ}$ so that $A$ goes to $C$, and let $P$ go to $P'$.\n- $BP' = BP = 4$ and $\\angle PBP' = 60^{\\circ}$, so triangle $BPP'$ is equilateral: $PP' = 4$.\n- $P'C = PA = 3$ (the rotation takes segment $AP$ to $CP'$).\n- Triangle $PP'C$ has sides $4, 3, 5$, so it has a right angle at $P'$.\n- So $\\angle BP'C = 60^{\\circ} + 90^{\\circ} = 150^{\\circ}$, and since the rotation takes $\\angle BPA$ to $\\angle BP'C$, $\\angle APB = 150^{\\circ}$.\n- Cosine rule in $APB$: $AB^{2} = 9 + 16 - 2 \\times 12 \\cos 150^{\\circ} = 25 + 12\\sqrt{3}$.\n\nSo the side is $\\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$. Three lengths that were scattered became one right triangle.\n\n**The Fermat point.** For a triangle with all angles below $120^{\\circ}$, the point $P$ minimising $PA + PB + PC$ is found the same way: rotate about $B$ by $60^{\\circ}$ to make $PB = PP'$, so the sum becomes the broken path $A \\to P \\to P' \\to C'$ (where $C'$ is the image of $C$), at least $AC'$. Equality needs the path straight, which happens exactly when $P$ sees every side at $120^{\\circ}$.\n\nCommon slip: rotating in the wrong direction. Draw it: the rotation must take one known vertex exactly onto another.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In the 3-4-5 problem, what is $\\angle APB$ in degrees?",
+     "answer": "150",
+     "hint": "After rotating, triangle $PP'C$ is a $3$-$4$-$5$ right triangle.",
+     "explain": "$\\angle BP'C = 60^{\\circ} + 90^{\\circ} = 150^{\\circ}$, and $\\angle APB = \\angle CP'B$, so $150^{\\circ}$."
+    },
+    {
+     "type": "reveal",
+     "title": "The Fermat sum for a right triangle",
+     "prompt": "Find the least value of $PA + PB + PC$ for $A = (0, 3)$, $B = (0, 0)$, $C = (4, 0)$.",
+     "steps": [
+      "All angles are below $120^{\\circ}$, so the minimum is the length $AD$, where $D$ is the apex of the equilateral triangle built outward on $BC$.",
+      "$BC$ runs from $(0, 0)$ to $(4, 0)$; outward means below, so $D = (2, -2\\sqrt{3})$.",
+      "$AD^{2} = 2^{2} + (3 + 2\\sqrt{3})^{2} = 4 + 9 + 12\\sqrt{3} + 12 = 25 + 12\\sqrt{3}$.",
+      "Minimum $= \\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$, the same number as in the 3-4-5 problem, which is no coincidence."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Rotations by 90 degrees and squares",
+   "body": "Squares invite $90^{\\circ}$ rotations: a rotation by $90^{\\circ}$ about a vertex of a square takes one neighbouring vertex to the other. Now the triangle $OPP'$ is right isosceles, so $PP' = \\sqrt{2} \\times OP$.\n\n**Coordinates.** Rotating by $90^{\\circ}$ anticlockwise about the origin sends $(x, y)$ to $(-y, x)$. About another centre $(p, q)$: subtract the centre, rotate, add it back. For example, $(3, 1)$ about $(1, 1)$: $(3, 1) - (1, 1) = (2, 0) \\to (0, 2) \\to (1, 3)$.\n\n**Squares on two sides.** Draw squares $ABDE$ and $ACFG$ outward on sides $AB$ and $AC$ of a triangle. Then $EC = BG$ and $EC \\perp BG$. Proof: the rotation by $90^{\\circ}$ about $A$ that takes $E$ to $B$ also takes $C$ to $G$ (both are quarter turns in the same direction, because both squares are outward). So it takes segment $EC$ to segment $BG$; a rotation keeps length and turns every segment through $90^{\\circ}$.\n\n**The square version of 3-4-5.** $P$ is inside square $ABCD$ with $PA = 1$, $PB = 2$, $PC = 3$. Rotate about $B$ by $90^{\\circ}$ taking $A$ to $C$, and $P$ to $P'$. Then $BP' = 2$, $PP' = 2\\sqrt{2}$, $P'C = PA = 1$. Since $(2\\sqrt{2})^{2} + 1^{2} = 9 = 3^{2}$, triangle $PP'C$ has a right angle at $P'$, so $\\angle BP'C = 45^{\\circ} + 90^{\\circ} = 135^{\\circ}$, and therefore $\\angle APB = 135^{\\circ}$. The side is $\\sqrt{1 + 4 - 4\\cos 135^{\\circ}} = \\sqrt{5 + 2\\sqrt{2}}$.\n\nCommon slip: in coordinates, rotating about the origin when the centre is somewhere else. Always shift the centre to the origin first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Rotate $(4, 1)$ by $90^{\\circ}$ anticlockwise about $(1, 1)$. Give the image as $(a,b)$.",
+     "answer": "(1,4)",
+     "hint": "Subtract $(1, 1)$, send $(x, y)$ to $(-y, x)$, then add $(1, 1)$ back.",
+     "explain": "$(4, 1) - (1, 1) = (3, 0) \\to (0, 3) \\to (1, 4)$.",
+     "accept": [
+      "(1, 4)",
+      "1,4"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "$P$ is inside square $ABCD$ with $PA = 1$, $PB = 2$, $PC = 3$. What is $\\angle APB$?",
+     "choices": [
+      "$120^{\\circ}$",
+      "$135^{\\circ}$",
+      "$150^{\\circ}$",
+      "$90^{\\circ}$"
+     ],
+     "answer": 1,
+     "explain": "Rotating about $B$ by $90^{\\circ}$ makes a right triangle with sides $1$, $2\\sqrt{2}$, $3$, so $\\angle APB = 45^{\\circ} + 90^{\\circ} = 135^{\\circ}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Composing transformations",
+   "body": "Doing one transformation and then another gives a new transformation, their **composition**. Knowing what compositions give is a powerful shortcut.\n\n**Two reflections.**\n- In two lines meeting at $O$ at angle $\\theta$: the result is the rotation about $O$ by $2\\theta$ (in the direction from the first line to the second).\n- In two parallel lines at distance $d$: the result is the translation by $2d$, perpendicular to the lines.\n\nWhy: a reflection in $\\ell_{1}$ then $\\ell_{2}$ keeps the intersection point fixed and keeps distances; following any point, its angle from $\\ell_{1}$ is reversed and then reversed again about $\\ell_{2}$, adding up to twice the angle between the lines. Conversely every rotation can be written as two reflections, in any two lines through the centre at half the angle; this is the standard way to compose rotations.\n\n**Two rotations.** A rotation by $\\alpha$ about $P$ followed by a rotation by $\\beta$ about $Q$ is a rotation by $\\alpha + \\beta$ (if that is not a multiple of $360^{\\circ}$; otherwise a translation). Its centre $X$ is the point with $\\angle XPQ = \\frac{\\alpha}{2}$ and $\\angle PQX = \\frac{\\beta}{2}$ (measured on the correct sides). Proof: write each rotation as two reflections, using the line $PQ$ as the shared middle line, so the two reflections in $PQ$ cancel.\n\n**Illustration.** Mirrors at $25^{\\circ}$ produce a rotation by $50^{\\circ}$; mirrors $4$ apart produce a translation by $8$.\n\n**Napoleon's theorem** (equilateral triangles built outward on the sides of any triangle have centres forming an equilateral triangle) follows from this: the three $120^{\\circ}$ rotations about the centres, done in turn, send $A$ to $B$ to $C$ to $A$, add up to $360^{\\circ}$, and fix $A$, so their composition is the identity. Then the centre of the composition of the first two, which must be the third centre, sees the first two centres at angles $60^{\\circ}$ and $60^{\\circ}$.\n\nCommon slip: forgetting that the order matters. Reflecting in $\\ell_{1}$ then $\\ell_{2}$ gives the opposite rotation to $\\ell_{2}$ then $\\ell_{1}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Reflecting in two lines that meet at $35^{\\circ}$ gives a rotation by how many degrees?",
+     "answer": "70",
+     "hint": "Twice the angle between the lines.",
+     "explain": "$2 \\times 35^{\\circ} = 70^{\\circ}$, about the intersection point."
+    }
+   ]
+  },
+  {
+   "heading": "7. Spiral similarity",
+   "body": "A **spiral similarity** with centre $O$, angle $\\theta$ and ratio $k$ rotates every point about $O$ by $\\theta$ and then scales its distance from $O$ by $k$. In complex numbers it is the map $z \\mapsto az + b$ with $|a| = k$ and $\\arg a = \\theta$; its centre is the fixed point, the solution of $z = az + b$.\n\n**Finding it from two segments.** Given segments $AB$ and $CD$ (not parallel, not equal and parallel), there is exactly one spiral similarity taking $A$ to $C$ and $B$ to $D$: $a = \\frac{D - C}{B - A}$ and $b = C - aA$.\n\nIllustration: take $A = 0$, $B = 2$, $C = 3 + i$, $D = 3 + 3i$. Then $a = \\frac{2i}{2} = i$ (a pure rotation by $90^{\\circ}$, ratio $1$) and $b = 3 + i$. The centre solves $z = iz + 3 + i$, so $z = \\frac{3 + i}{1 - i} = 1 + 2i$, the point $(1, 2)$.\n\n**The geometric construction.** Let lines $AC$ and $BD$ meet at $X$. Then the circles through $A, B, X$ and through $C, D, X$ meet again at the centre $O$ of the spiral similarity taking $AB$ to $CD$. Proof with directed angles (mod $180^{\\circ}$): $\\angle(BO, BA) = \\angle(XO, XA) = \\angle(XO, XC) = \\angle(DO, DC)$, using the first circle, then that $A, X, C$ are collinear, then the second circle. In the same way $\\angle(AO, AB) = \\angle(CO, CD)$. So triangles $OAB$ and $OCD$ are directly similar, which is exactly the statement that a spiral similarity about $O$ takes $A$ to $C$ and $B$ to $D$.\n\nA bonus: the same $O$ is also the centre of the spiral similarity taking $AC$ to $BD$. Spiral similarities come in pairs, and this is often how a problem's hidden concyclic points are found.\n\nCommon slip: matching the wrong endpoints. The similarity takes $A$ to $C$ and $B$ to $D$; mixing them gives a different centre.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the ratio $k$ of the spiral similarity $z \\mapsto 2iz + 1 + i$.",
+     "answer": "2",
+     "hint": "$k = |a|$.",
+     "explain": "$|2i| = 2$. The angle is $\\arg(2i) = 90^{\\circ}$, and the centre solves $z = 2iz + 1 + i$, giving $z = \\frac{-1 + 3i}{5}$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "**When to think of a transformation.**\n- Equilateral triangles or $60^{\\circ}$ angles: try a $60^{\\circ}$ rotation about a vertex.\n- Squares, or right angles with equal legs: try a $90^{\\circ}$ rotation.\n- Shortest-path or minimum-perimeter questions: reflect.\n- Equal parallel segments or a fixed-length connector: translate.\n- Two similar triangles sharing a vertex, or a \"pivot\" point where several circles meet: spiral similarity.\n- A chain of rotations that returns to the start: compose them, and use that the composition is the identity.\n\n**Level guide.** AMC 10 and 12 problems use reflections for shortest paths and $60^{\\circ}$ or $90^{\\circ}$ rotations for \"a point inside a square or equilateral triangle\" problems. AIME problems combine these with coordinates. At olympiad level, rotations and spiral similarities appear in proofs that two segments are equal and perpendicular, or that some point is fixed; Fagnano's problem and Napoleon's theorem are standard background. A good place to see spiral similarity at work is IMO 2005 Problem 5, and the many shortlist problems about the \"Miquel point\" of a quadrilateral.\n\n**Writing it up.** Name the transformation precisely (\"the rotation about $B$ by $60^{\\circ}$ that takes $A$ to $C$\"), say what it does to each relevant point, and then use only what isometries preserve: lengths, angles, collinearity. If the direction of rotation matters, say which way and why the figure fits.\n\n**Complex numbers as a safety net.** If a synthetic argument gets lost in configuration issues, write the rotation as multiplication by $\\omega = \\cos\\theta + i\\sin\\theta$ about a chosen origin; the algebra is often short.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A point $P$ inside an equilateral triangle has $PA = 3$, $PB = 4$, $PC = 5$. The side squared is $25 + 12\\sqrt{3}$. To one decimal place, how long is the side?",
+     "answer": "6.8",
+     "hint": "Compute $\\sqrt{25 + 12\\sqrt{3}}$.",
+     "explain": "$12\\sqrt{3} \\approx 20.78$, so the side is $\\sqrt{45.78} \\approx 6.77$, which rounds to $6.8$.",
+     "tol": 0.05
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reflecting both endpoints in a shortest-path problem instead of one.",
+  "Rotating in the wrong direction, so the chosen vertex does not land on the intended one.",
+  "Rotating about the origin in coordinates when the centre is a different point.",
+  "Forgetting that a reflection reverses orientation while rotations and translations keep it.",
+  "Composing transformations in the wrong order.",
+  "Matching the wrong endpoints when finding a spiral similarity."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Reflect $(3, -2)$ in the $x$-axis, then in the $y$-axis. What single transformation does this equal?",
+   "solution": "The first reflection gives $(3, 2)$, the second gives $(-3, 2)$. Two reflections in perpendicular lines through the origin make the rotation by $2 \\times 90^{\\circ} = 180^{\\circ}$ about the origin, the half-turn $(x, y) \\to (-x, -y)$: indeed $(3, -2) \\to (-3, 2)$.",
+   "steps": [
+    "Reflect in the $x$-axis: $(3, -2) \\to (3, 2)$.",
+    "Reflect in the $y$-axis: $(3, 2) \\to (-3, 2)$.",
+    "The lines meet at $90^{\\circ}$, so the composition is a rotation by $180^{\\circ}$.",
+    "Check: half-turn sends $(3, -2)$ to $(-3, 2)$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "$A = (0, 3)$ and $B = (8, 5)$. Find the point $P$ on the $x$-axis minimising $AP + PB$, and the minimum.",
+   "solution": "Reflect $A$ to $A' = (0, -3)$. The minimum is $A'B = \\sqrt{64 + 64} = 8\\sqrt{2}$, reached where $A'B$ crosses the axis. That line has slope $1$ and passes through $(0, -3)$, so it is $y = x - 3$, which crosses at $P = (3, 0)$.",
+   "steps": [
+    "Reflect $A$ in the axis: $A' = (0, -3)$.",
+    "$AP = A'P$ for every $P$ on the axis.",
+    "Shortest $A' \\to B$ path is straight: length $8\\sqrt{2}$.",
+    "Line $A'B$: $y = x - 3$, so $P = (3, 0)$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Villages $A = (0, -3)$ and $B = (6, 7)$ are separated by a river with banks $y = 0$ and $y = 2$. Find the shortest route using a bridge perpendicular to the banks.",
+   "solution": "Translate $B$ down by $2$ to $B' = (6, 5)$. The route length is $AP + 2 + PB'$, smallest when $P$ is on $AB'$. Minimum $= \\sqrt{36 + 64} + 2 = 12$, with the bridge at $x = \\frac{9}{4}$.",
+   "steps": [
+    "The bridge length $2$ is fixed.",
+    "Translate $B$ by $(0, -2)$: $B' = (6, 5)$.",
+    "Route $= AP + PB' + 2 \\ge AB' + 2$.",
+    "$AB' = 10$, so the minimum is $12$.",
+    "$AB'$ meets $y = 0$ at $x = \\frac{9}{4}$: build the bridge there."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the image of $(3, 1)$ under the rotation by $90^{\\circ}$ anticlockwise about $(1, 1)$.",
+   "solution": "Shift the centre to the origin: $(3, 1) - (1, 1) = (2, 0)$. Rotate: $(2, 0) \\to (0, 2)$. Shift back: $(1, 3)$.",
+   "steps": [
+    "Subtract the centre: $(2, 0)$.",
+    "Rotate by $90^{\\circ}$: $(x, y) \\to (-y, x)$ gives $(0, 2)$.",
+    "Add the centre back: $(1, 3)$.",
+    "Check: both $(3, 1)$ and $(1, 3)$ are $2$ from $(1, 1)$, at right angles."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Two mirrors are parallel lines $4$ apart. What is the result of reflecting in one and then the other?",
+   "solution": "Two reflections in parallel lines at distance $d$ give a translation by $2d$ perpendicular to the lines, from the first mirror towards the second. Here that is a translation by $8$.",
+   "steps": [
+    "Take the mirrors as $x = 0$ and $x = 4$.",
+    "Reflect in $x = 0$: $(x, y) \\to (-x, y)$.",
+    "Reflect in $x = 4$: $(-x, y) \\to (8 + x, y)$.",
+    "Result: translation by $8$ in the $x$ direction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ is inside equilateral triangle $ABC$ with $PA = 3$, $PB = 4$, $PC = 5$. Find $\\angle APB$ and the side length.",
+   "solution": "Rotate about $B$ by $60^{\\circ}$ taking $A$ to $C$; $P$ goes to $P'$. Then $BPP'$ is equilateral, $PP' = 4$, and $P'C = PA = 3$. With $PC = 5$, triangle $PP'C$ is right-angled at $P'$, so $\\angle APB = \\angle CP'B = 150^{\\circ}$. Then $AB^{2} = 9 + 16 + 24 \\cos 30^{\\circ} = 25 + 12\\sqrt{3}$.",
+   "steps": [
+    "Rotate about $B$ by $60^{\\circ}$, $A \\to C$, $P \\to P'$.",
+    "$BP = BP' = 4$ with $60^{\\circ}$ between: $PP' = 4$.",
+    "$P'C = PA = 3$ and $PC = 5$: right angle at $P'$.",
+    "$\\angle APB = 60^{\\circ} + 90^{\\circ} = 150^{\\circ}$.",
+    "Cosine rule: side $= \\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Squares $ABDE$ and $ACFG$ are drawn outward on sides $AB$ and $AC$ of triangle $ABC$. Prove $EC = BG$ and $EC \\perp BG$.",
+   "solution": "The rotation about $A$ by $90^{\\circ}$ that takes $E$ to $B$ (possible since $AE = AB$ and $\\angle EAB = 90^{\\circ}$) is a quarter turn in the same direction as the one taking $C$ to $G$, because both squares are outward. So it maps $E \\to B$ and $C \\to G$, hence segment $EC$ to segment $BG$. Rotations keep lengths and turn every line by $90^{\\circ}$ here.",
+   "steps": [
+    "$AE = AB$ and $\\angle EAB = 90^{\\circ}$; $AC = AG$ and $\\angle CAG = 90^{\\circ}$.",
+    "Outward squares make both quarter turns go the same way.",
+    "So one rotation about $A$ sends $E \\to B$ and $C \\to G$.",
+    "It sends $EC$ to $BG$: equal length, perpendicular direction."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the centre of the rotation that takes $(0, 0)$ to $(3, 1)$ and $(2, 0)$ to $(3, 3)$.",
+   "solution": "In complex numbers $f(z) = az + b$ with $a = \\frac{(3 + 3i) - (3 + i)}{2 - 0} = i$ and $b = 3 + i$. The centre solves $z = iz + 3 + i$, so $z = \\frac{3 + i}{1 - i} = \\frac{(3 + i)(1 + i)}{2} = 1 + 2i$: the point $(1, 2)$.",
+   "steps": [
+    "Write the map as $z \\mapsto az + b$.",
+    "$a = \\frac{D - C}{B - A} = \\frac{2i}{2} = i$: a $90^{\\circ}$ rotation.",
+    "$b = C - aA = 3 + i$.",
+    "Fixed point: $z(1 - i) = 3 + i$, so $z = 1 + 2i$.",
+    "Check: $(1, 2)$ is $\\sqrt{5}$ from $(0, 0)$ and from $(3, 1)$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for an acute triangle the orthic triangle has the least perimeter among all triangles with one vertex on each side, and compute it for sides $13$, $14$, $15$.",
+   "solution": "For $D$ on $BC$, reflect it in $AB$ and $AC$ to $D_{1}$, $D_{2}$. Any inscribed triangle $DEF$ has perimeter $D_{1}F + FE + ED_{2} \\ge D_{1}D_{2} = 2 AD \\sin A$, since $AD_{1} = AD_{2} = AD$ and $\\angle D_{1}AD_{2} = 2A$. This is smallest when $AD$ is the altitude, and then $E$, $F$ are where $D_{1}D_{2}$ meets the sides, which are the feet of the other altitudes. For $13$-$14$-$15$ with $a = 14$: altitude $12$, $\\sin A = \\frac{56}{65}$, perimeter $\\frac{1344}{65}$.",
+   "steps": [
+    "Fix $D$; reflect it in $AB$ and $AC$.",
+    "Perimeter $= D_{1}F + FE + ED_{2} \\ge D_{1}D_{2}$.",
+    "$D_{1}D_{2} = 2AD \\sin A$, minimised when $AD$ is the altitude.",
+    "The best $E, F$ are then the other two feet of altitudes.",
+    "For $13$-$14$-$15$: $2 \\times 12 \\times \\frac{56}{65} = \\frac{1344}{65}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Lines $AC$ and $BD$ meet at $X$. Prove that the second intersection $O$ of the circles $(ABX)$ and $(CDX)$ is the centre of the spiral similarity taking $A$ to $C$ and $B$ to $D$.",
+   "solution": "Using directed angles modulo $180^{\\circ}$: $\\angle(BO, BA) = \\angle(XO, XA)$ (circle $ABXO$) $= \\angle(XO, XC)$ ($A, X, C$ collinear) $= \\angle(DO, DC)$ (circle $CDXO$). Similarly $\\angle(AO, AB) = \\angle(XO, XB) = \\angle(XO, XD) = \\angle(CO, CD)$. Two equal directed angles make triangles $OAB$ and $OCD$ directly similar, so the spiral similarity about $O$ with angle $\\angle AOC$ and ratio $\\frac{OC}{OA}$ takes $A \\to C$ and $B \\to D$.",
+   "steps": [
+    "Use directed angles to avoid configuration cases.",
+    "Chase $\\angle(BO, BA)$ through $X$ to $\\angle(DO, DC)$.",
+    "Chase $\\angle(AO, AB)$ through $X$ to $\\angle(CO, CD)$.",
+    "So $\\triangle OAB$ and $\\triangle OCD$ are directly similar.",
+    "Direct similarity sharing vertex $O$ is a spiral similarity about $O$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Reflect $(2, 5)$ in the $x$-axis and in the line $y = x$.",
+   "a": "In the $x$-axis: $(2, -5)$. In $y = x$: $(5, 2)$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Rotate $(3, 1)$ by $90^{\\circ}$ anticlockwise about $(1, 1)$.",
+   "a": "$(3, 1) - (1, 1) = (2, 0) \\to (0, 2) \\to (1, 3)$.",
+   "hint": "Move the centre to the origin first."
+  },
+  {
+   "level": "Foundation",
+   "q": "What single transformation is the translation by $(2, 3)$ followed by the translation by $(-5, 1)$?",
+   "a": "The translation by $(-3, 4)$: add the vectors."
+  },
+  {
+   "level": "Core",
+   "q": "$A = (1, 2)$, $B = (7, 6)$. Find the least value of $AP + PB$ for $P$ on the $x$-axis, and the point $P$.",
+   "a": "$A' = (1, -2)$, $A'B = 10$. Line $A'B$ has slope $\\frac{8}{6} = \\frac{4}{3}$ and meets $y = 0$ at $x = 1 + \\frac{3}{2} = 2.5$. So $P = (2.5, 0)$ and the minimum is $10$.",
+   "hint": "Reflect $A$."
+  },
+  {
+   "level": "Core",
+   "q": "Two mirrors meet at $25^{\\circ}$. Describe the result of reflecting in one, then the other.",
+   "a": "A rotation by $50^{\\circ}$ about the point where the mirrors meet."
+  },
+  {
+   "level": "Core",
+   "q": "Two parallel mirrors are $4$ apart. Describe the composition of the two reflections.",
+   "a": "A translation by $8$, perpendicular to the mirrors.",
+   "hint": "Put the mirrors at $x = 0$ and $x = 4$."
+  },
+  {
+   "level": "Core",
+   "q": "$P$ is inside square $ABCD$ with $PA = 1$, $PB = 2$, $PC = 3$. Find $\\angle APB$.",
+   "a": "Rotate about $B$ by $90^{\\circ}$ taking $A$ to $C$: $PP' = 2\\sqrt{2}$, $P'C = 1$, and $8 + 1 = 9$ gives a right angle at $P'$. So $\\angle APB = \\angle CP'B = 45^{\\circ} + 90^{\\circ} = 135^{\\circ}$.",
+   "hint": "Rotate about $B$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A river has banks $y = 0$ and $y = 3$; villages are at $(0, -2)$ and $(12, 10)$. Find the shortest route with a perpendicular bridge.",
+   "a": "Translate $(12, 10)$ down to $(12, 7)$; distance from $(0, -2)$ is $\\sqrt{144 + 81} = 15$; add the bridge: $18$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P$ is inside equilateral triangle $ABC$ with $PA = 3$, $PB = 4$, $PC = 5$. Find the side.",
+   "a": "The $60^{\\circ}$ rotation about $B$ gives $\\angle APB = 150^{\\circ}$, so the side is $\\sqrt{9 + 16 + 24 \\times \\frac{\\sqrt{3}}{2}} = \\sqrt{25 + 12\\sqrt{3}} \\approx 6.77$.",
+   "hint": "Rotate about $B$ by $60^{\\circ}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the least value of $PA + PB + PC$ for $A = (0, 3)$, $B = (0, 0)$, $C = (4, 0)$.",
+   "a": "All angles are below $120^{\\circ}$, so the minimum is $AD$ with $D = (2, -2\\sqrt{3})$ the apex of the outward equilateral triangle on $BC$: $AD = \\sqrt{4 + (3 + 2\\sqrt{3})^{2}} = \\sqrt{25 + 12\\sqrt{3}}$.",
+   "hint": "Fermat point: rotate by $60^{\\circ}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the centre, angle and ratio of the spiral similarity $z \\mapsto 2iz + 1 + i$.",
+   "a": "Angle $90^{\\circ}$, ratio $2$. Centre: $z = 2iz + 1 + i$ gives $z = \\frac{1 + i}{1 - 2i} = \\frac{(1 + i)(1 + 2i)}{5} = \\frac{-1 + 3i}{5}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Squares $ABDE$ and $ACFG$ are drawn outward on $AB$ and $AC$. Prove $EC = BG$.",
+   "a": "The $90^{\\circ}$ rotation about $A$ taking $E$ to $B$ also takes $C$ to $G$, so it takes $EC$ to $BG$, and rotations keep lengths.",
+   "hint": "Rotate about $A$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find the perimeter of the orthic triangle of the triangle with sides $13$, $14$, $15$.",
+   "a": "By Fagnano's reflection argument it equals $2 \\times h_{a} \\times \\sin A = 2 \\times 12 \\times \\frac{56}{65} = \\frac{1344}{65}$. (It also equals $\\frac{2 \\times \\text{area}}{R} = \\frac{168}{65/8}$.)",
+   "hint": "Use $D_{1}D_{2} = 2AD\\sin A$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Equilateral triangles are built outward on the sides of a triangle, with centres $N_{A}$, $N_{B}$, $N_{C}$ (on $BC$, $CA$, $AB$). Use rotations to prove $N_{A}N_{B}N_{C}$ is equilateral (Napoleon's theorem).",
+   "a": "The $120^{\\circ}$ rotations about $N_{C}$, $N_{A}$, $N_{B}$ (same direction) send $A \\to B$, $B \\to C$, $C \\to A$. Their composition turns by $360^{\\circ}$ and fixes $A$, so it is the identity. Hence the composition of the first two equals the inverse of the third, a rotation about $N_{B}$. The centre of the composition of rotations by $120^{\\circ}$ about $N_{C}$ then $N_{A}$ is the point seeing $N_{C}N_{A}$ with angles $60^{\\circ}$ at both ends. So $N_{B}$ forms an equilateral triangle with $N_{C}$ and $N_{A}$.",
+   "hint": "Compose the three rotations."
+  }
+ ]
+}

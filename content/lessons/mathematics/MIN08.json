@@ -1,0 +1,359 @@
+{
+ "unit": "MIN08",
+ "title": "Calculating with congruences",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Use the rules: if $a \\equiv b$ and $c \\equiv d \\pmod{m}$ then $a + c \\equiv b + d$, $a - c \\equiv b - d$ and $a c \\equiv b d$",
+  "Raise both sides to a power: $a \\equiv b \\Rightarrow a^{n} \\equiv b^{n} \\pmod{m}$",
+  "Choose handy representatives such as $99 \\equiv -1 \\pmod{100}$",
+  "Find remainders of powers using a power that is congruent to 1, or by repeated squaring",
+  "Cancel a common factor only when it shares no factor with the modulus",
+  "Prove statements for all integers by checking each remainder class"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "In the last unit you met remainders and the congruence sign. Recall:\n\n$$a \\equiv b \\pmod{m} \\quad \\text{means} \\quad m \\text{ divides } a - b,$$\n\nwhich is the same as saying that $a$ and $b$ leave the same remainder on division by $m$. You also saw that you may replace numbers by their remainders when you add or multiply.\n\nThis unit turns that observation into a complete toolkit. You will learn exactly which operations are safe inside a congruence (adding, subtracting, multiplying, raising to powers), which one is dangerous (dividing), and some clever habits: using negative numbers like $-1$ as remainders, finding a power that is congruent to $1$, and computing huge powers with only a handful of multiplications.\n\nThe pay-off is speed and certainty. Questions like \"what is the remainder of $5^{100}$ on division by $13$?\" or \"prove that $n^{3} - n$ is always a multiple of $6$\" become short, clean calculations.\n\nA quick warm-up: since $38 = 7 \\times 5 + 3$, we write $38 \\equiv 3 \\pmod{7}$. Also $38 \\equiv -4 \\pmod{7}$, because $38 - (-4) = 42 = 7 \\times 6$. Both are correct; which one you use is a matter of convenience.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $38$ is divided by $7$.",
+     "answer": "3",
+     "hint": "$7 \\times 5 = 35$.",
+     "explain": "$38 = 35 + 3$, so $38 \\equiv 3 \\pmod{7}$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The four safe operations",
+   "body": "Suppose $a \\equiv b \\pmod{m}$ and $c \\equiv d \\pmod{m}$. Then:\n\n$$a + c \\equiv b + d, \\qquad a - c \\equiv b - d, \\qquad a c \\equiv b d \\pmod{m}.$$\n\nWhy? We know $m$ divides $a - b$ and $m$ divides $c - d$.\n- Sum: $(a + c) - (b + d) = (a - b) + (c - d)$, a sum of two multiples of $m$, so a multiple of $m$.\n- Difference: $(a - c) - (b - d) = (a - b) - (c - d)$, again a multiple of $m$.\n- Product: the trick is to add and subtract $b c$:\n$$a c - b d = (a - b) c + b (c - d).$$\nBoth pieces are multiples of $m$, so their sum is too.\n\nThese rules mean a congruence behaves just like an equation for $+$, $-$ and $\\times$. In particular you can add the same number to both sides, or multiply both sides by the same number.\n\nIllustration: find the remainder of $37 \\times 43 + 29$ modulo $5$. Replace each number: $37 \\equiv 2$, $43 \\equiv 3$, $29 \\equiv 4$. Then $2 \\times 3 + 4 = 10 \\equiv 0$. So $5$ divides $37 \\times 43 + 29$; indeed $37 \\times 43 + 29 = 1{,}620$.\n\nYou can reduce at any moment. Reducing early keeps numbers small; reducing late gives the same answer. That freedom is the whole point.\n\nCommon slip: replacing a number by something that is NOT congruent to it, such as replacing $37$ by $3$ \"because it starts with $3$\". Only the remainder (or any number differing from it by a multiple of $m$) may be substituted.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the remainder of $37 \\times 43 + 29$ on division by $5$?",
+     "answer": "0",
+     "hint": "Replace $37, 43, 29$ by $2, 3, 4$.",
+     "explain": "$2 \\times 3 + 4 = 10 \\equiv 0 \\pmod{5}$."
+    },
+    {
+     "type": "mcq",
+     "q": "Given $a \\equiv 4 \\pmod{9}$ and $b \\equiv 7 \\pmod{9}$, what is $a b + a$ modulo $9$?",
+     "choices": [
+      "$1$",
+      "$5$",
+      "$32$",
+      "$0$"
+     ],
+     "answer": 1,
+     "explain": "$a b + a \\equiv 4 \\times 7 + 4 = 32 = 27 + 5 \\equiv 5 \\pmod{9}$. The choice $32$ is right but not reduced."
+    }
+   ]
+  },
+  {
+   "heading": "3. Powers and the magic of minus one",
+   "body": "Multiplying a congruence by itself again and again gives the power rule:\n\n$$a \\equiv b \\pmod{m} \\;\\Longrightarrow\\; a^{n} \\equiv b^{n} \\pmod{m} \\quad \\text{for every } n \\ge 1.$$\n\nThis lets you replace a big base by a small one before raising it to a power. The cleverest small number is often $-1$, because $(-1)^{n}$ is just $1$ or $-1$.\n\nExamples:\n- $99 \\equiv -1 \\pmod{100}$, so $99^{99} \\equiv (-1)^{99} = -1 \\equiv 99 \\pmod{100}$. The last two digits of $99^{99}$ are $99$.\n- $6 \\equiv -1 \\pmod{7}$, so $6^{2026} \\equiv (-1)^{2026} = 1 \\pmod{7}$.\n- $10 \\equiv 1 \\pmod{9}$, so $10^{n} \\equiv 1 \\pmod{9}$ for every $n$. And $10 \\equiv -1 \\pmod{11}$, so $10^{n} \\equiv (-1)^{n} \\pmod{11}$. These two facts explain the divisibility rules for $9$ and $11$ in the next unit.\n\nOther small representatives help too. Modulo $13$, $5^{2} = 25 \\equiv -1$, so $5^{4} \\equiv 1$ and $5^{100} = (5^{4})^{25} \\equiv 1$.\n\nProducts of numbers near a round number: $98 \\times 97 \\times 96 \\pmod{100}$ is $(-2)(-3)(-4) = -24 \\equiv 76$. So $98 \\times 97 \\times 96$ ends in $76$ (it equals $912{,}576$).\n\nCommon slip: forgetting to turn a negative result back into an honest remainder at the end. $-24$ is congruent to $76$ modulo $100$; the remainder is $76$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What are the last two digits of $99^{99}$?",
+     "answer": "99",
+     "hint": "$99 \\equiv -1 \\pmod{100}$.",
+     "explain": "$(-1)^{99} = -1 \\equiv 99 \\pmod{100}$."
+    },
+    {
+     "type": "reveal",
+     "title": "Using minus one",
+     "prompt": "Find the remainder when $5^{100}$ is divided by $13$.",
+     "steps": [
+      "Try small powers: $5^{2} = 25 = 26 - 1 \\equiv -1 \\pmod{13}$.",
+      "Square again: $5^{4} \\equiv (-1)^{2} = 1 \\pmod{13}$.",
+      "$100 = 4 \\times 25$, so $5^{100} = (5^{4})^{25} \\equiv 1^{25}$.",
+      "The remainder is $1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Fast powers: find a 1, or square repeatedly",
+   "body": "Two strategies cover almost every remainder-of-a-power problem.\n\nStrategy A: find a power congruent to $1$. Compute $a, a^{2}, a^{3}, \\dots$ modulo $m$, reducing each time, until you hit $1$. If $a^{k} \\equiv 1$, then the powers repeat with period $k$, and you only need the exponent modulo $k$.\n\nExample: $2^{2026} \\pmod{9}$. Powers of $2$ modulo $9$: $2, 4, 8, 7, 5, 1$. So $2^{6} \\equiv 1$. Since $2026 = 6 \\times 337 + 4$, $2^{2026} \\equiv 2^{4} = 16 \\equiv 7 \\pmod{9}$.\n\nA remarkable fact, which you will prove in a later unit (Fermat's little theorem): if $p$ is prime and $p$ does not divide $a$, then $a^{p - 1} \\equiv 1 \\pmod{p}$. So modulo $7$ you are guaranteed $a^{6} \\equiv 1$, modulo $11$ you have $a^{10} \\equiv 1$, and so on. The true period may be shorter (it always divides $p - 1$), but $p - 1$ always works.\n\nStrategy B: repeated squaring. Square again and again: $a, a^{2}, a^{4}, a^{8}, a^{16}, \\dots$, reducing each time. Then write the exponent as a sum of powers of two and multiply the matching pieces.\n\nExample: $3^{45} \\pmod{7}$. Squares: $3^{1} \\equiv 3$, $3^{2} \\equiv 2$, $3^{4} \\equiv 4$, $3^{8} \\equiv 2$, $3^{16} \\equiv 4$, $3^{32} \\equiv 2$. Since $45 = 32 + 8 + 4 + 1$, we get $2 \\times 2 \\times 4 \\times 3 = 48 \\equiv 6$. Strategy A agrees: $3^{6} \\equiv 1$ and $45 = 6 \\times 7 + 3$, so $3^{45} \\equiv 3^{3} = 27 \\equiv 6$.\n\nCommon slip: reducing the exponent modulo $m$ instead of modulo the period. The exponent lives in a different world from the base.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $2^{2026}$ is divided by $9$.",
+     "answer": "7",
+     "hint": "The powers of $2$ modulo $9$ repeat every $6$.",
+     "explain": "$2026 = 6 \\times 337 + 4$, so $2^{2026} \\equiv 2^{4} = 16 \\equiv 7$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which number is the remainder of $2^{100}$ on division by $11$?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$10$",
+      "$4$"
+     ],
+     "answer": 0,
+     "explain": "$11$ is prime, so $2^{10} \\equiv 1 \\pmod{11}$ (check: $1024 = 11 \\times 93 + 1$). Then $2^{100} = (2^{10})^{10} \\equiv 1$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Dividing is dangerous",
+   "body": "In ordinary algebra, if $2x = 2y$ then $x = y$. In congruences this can fail. Look:\n\n$$2 \\times 3 = 6 \\equiv 16 = 2 \\times 8 \\pmod{10},$$\n\nbut $3 \\not\\equiv 8 \\pmod{10}$. Cancelling the $2$ gave a false statement. The reason: $10$ divides $2 \\times (8 - 3) = 10$, but the factor $2$ uses up part of the $10$. Only the $5$ that is left has to divide $8 - 3$. So the honest conclusion is only $3 \\equiv 8 \\pmod{5}$, which is true.\n\nThe safe rule: you may cancel a factor $c$ from both sides of $c a \\equiv c b \\pmod{m}$ if $c$ and $m$ have no common factor bigger than $1$ (we say $\\gcd(c, m) = 1$, they are coprime).\n\nWhy: $m$ divides $c (a - b)$. If $m$ shares no prime with $c$, then every prime power in $m$ must sit inside $a - b$, so $m$ divides $a - b$.\n\nGeneral version: from $c a \\equiv c b \\pmod{m}$ you may conclude $a \\equiv b \\pmod{m / g}$, where $g = \\gcd(c, m)$. In the example, $g = 2$, so $3 \\equiv 8 \\pmod{5}$, which is true.\n\nExample of safe cancelling: $7x \\equiv 14 \\pmod{9}$. Since $\\gcd(7, 9) = 1$, cancel $7$: $x \\equiv 2 \\pmod{9}$.\n\nNever write fractions like $\\frac{1}{2}$ inside a congruence yet. The next unit introduces inverses, which are the correct way to \"divide\" when it is allowed.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "From $6x \\equiv 6y \\pmod{9}$, what can you safely conclude?",
+     "choices": [
+      "$x \\equiv y \\pmod{9}$",
+      "$x \\equiv y \\pmod{3}$",
+      "$x \\equiv y \\pmod{6}$",
+      "Nothing at all"
+     ],
+     "answer": 1,
+     "explain": "$\\gcd(6, 9) = 3$, so we may only conclude $x \\equiv y \\pmod{9 / 3}$, that is modulo $3$. For example $6 \\times 1 \\equiv 6 \\times 4 \\pmod{9}$ since $24 - 6 = 18$, but $1 \\not\\equiv 4 \\pmod{9}$."
+    },
+    {
+     "type": "check",
+     "q": "Solve $7x \\equiv 14 \\pmod{9}$: give the remainder of $x$ modulo $9$.",
+     "answer": "2",
+     "hint": "$\\gcd(7, 9) = 1$, so cancel $7$.",
+     "explain": "$x \\equiv 2 \\pmod{9}$; check $7 \\times 2 = 14$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Proofs by checking every remainder class",
+   "body": "Modulo $m$ there are only $m$ remainders. So a statement about ALL integers can often be proved by checking just $m$ cases. This is one of the most useful proof methods in number theory.\n\nExample: $n^{3} - n$ is always divisible by $6$. It is enough to show it is divisible by $2$ and by $3$ (they are coprime).\n- Modulo $2$: $n \\equiv 0$ gives $0 - 0 = 0$; $n \\equiv 1$ gives $1 - 1 = 0$.\n- Modulo $3$: $n \\equiv 0, 1, 2$ give $0 - 0$, $1 - 1$, $8 - 2 = 6$, all $\\equiv 0$.\nSo $6$ divides $n^{3} - n$. (Also $n^{3} - n = (n - 1) n (n + 1)$, three consecutive numbers.)\n\nTables of powers are worth memorising:\n- squares modulo $3$: $0, 1$; modulo $4$: $0, 1$; modulo $8$: $0, 1, 4$ (and odd squares are always $\\equiv 1 \\pmod{8}$);\n- cubes modulo $9$: $0, 1, 8$, that is $0$ or $\\pm 1$.\n\nThese tables give quick impossibility proofs. A sum of two squares is $\\equiv 0, 1$ or $2 \\pmod{4}$, never $3$; so $2{,}027$ (which is $\\equiv 3 \\pmod 4$) is not a sum of two squares. A sum of three cubes is $\\equiv 0, \\pm 1, \\pm 2, \\pm 3 \\pmod{9}$, never $4$ or $5$; so $x^{3} + y^{3} + z^{3} = 2{,}030$ has no integer solutions, because $2030 \\equiv 5 \\pmod{9}$.\n\nChoosing the modulus is the art: pick one where the relevant powers take very few values (mod $4$ or $8$ for squares, mod $9$ or $7$ for cubes).\n\nCommon slip: checking a few examples like $n = 1, 2, 3$ and calling it a proof. You must check every remainder class, and the classes must cover all integers.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Cubes modulo 9",
+     "prompt": "Show that every cube is $\\equiv 0, 1$ or $8 \\pmod{9}$.",
+     "steps": [
+      "It suffices to check $n \\equiv 0, \\pm 1, \\pm 2, \\pm 3, \\pm 4 \\pmod{9}$, which covers all nine classes.",
+      "$0^{3} = 0$; $(\\pm 1)^{3} = \\pm 1$; $(\\pm 3)^{3} = \\pm 27 \\equiv 0$.",
+      "$(\\pm 2)^{3} = \\pm 8 \\equiv \\mp 1$; $(\\pm 4)^{3} = \\pm 64 \\equiv \\pm 1$.",
+      "So cubes are $\\equiv 0, 1$ or $-1 \\equiv 8 \\pmod{9}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is the remainder of $13^{2} + 14^{2}$ on division by $15$?",
+     "answer": "5",
+     "hint": "$13 \\equiv -2$ and $14 \\equiv -1 \\pmod{15}$.",
+     "explain": "$(-2)^{2} + (-1)^{2} = 4 + 1 = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Calculating with congruences is a core skill from AMC 8 upward. Typical tasks: the remainder of a large power (one or two minutes once you look for a power $\\equiv \\pm 1$), the last two digits of a product (work modulo $100$ with negative representatives), and short impossibility proofs (\"show there are no integers with ...\") at the level of national olympiad first rounds.\n\nA famous historical example shows how strong these tools are. Fermat guessed that every number $2^{2^{n}} + 1$ is prime. Euler found that $641$ divides $2^{32} + 1$. With congruences the check is short. Notice $641 = 5 \\times 2^{7} + 1$ and $641 = 5^{4} + 2^{4}$.\n- From the first: $5 \\times 2^{7} \\equiv -1 \\pmod{641}$. Raise to the fourth power: $5^{4} \\times 2^{28} \\equiv 1$.\n- From the second: $5^{4} \\equiv -2^{4} \\pmod{641}$.\n- Substitute: $-2^{4} \\times 2^{28} = -2^{32} \\equiv 1$, so $2^{32} + 1 \\equiv 0 \\pmod{641}$.\n\nNo huge multiplication was needed at all.\n\nHabits that win points:\n1. Before computing, ask which representative makes the base smallest: $-1$, $\\pm 2$, or a number whose small power is $\\pm 1$.\n2. Never cancel without checking the gcd.\n3. For \"for all $n$\" statements, list the classes and check each one; often a modulus like $4$, $8$ or $9$ kills the problem.\n4. Double-check by computing one small case directly.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number is ruled out, by working modulo $9$, from being a sum of three integer cubes $x^{3} + y^{3} + z^{3}$?",
+     "choices": [
+      "$2{,}026$",
+      "$2{,}027$",
+      "$2{,}030$",
+      "$2{,}034$"
+     ],
+     "answer": 2,
+     "explain": "Sums of three cubes are never $\\equiv 4$ or $5 \\pmod{9}$. We have $2026 \\equiv 1$, $2027 \\equiv 2$, $2030 \\equiv 5$ and $2034 \\equiv 0$, so only $2{,}030$ is ruled out."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Cancelling a factor that shares a prime with the modulus: $2 \\times 3 \\equiv 2 \\times 8 \\pmod{10}$ but $3 \\not\\equiv 8 \\pmod{10}$.",
+  "Reducing the exponent modulo $m$ instead of modulo the period of the powers.",
+  "Leaving a negative answer like $-24$ instead of the remainder $76$.",
+  "Replacing a number by something not congruent to it, such as its first digit.",
+  "Testing a few values of n and calling it a proof; every remainder class must be checked.",
+  "Forgetting that $a \\equiv b \\pmod{m}$ allows powers $a^{n} \\equiv b^{n}$, but NOT $n^{a} \\equiv n^{b}$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder of $37 \\times 43$ on division by $5$.",
+   "solution": "$37 \\equiv 2$ and $43 \\equiv 3 \\pmod{5}$. So $37 \\times 43 \\equiv 2 \\times 3 = 6 \\equiv 1 \\pmod{5}$. Check: $37 \\times 43 = 1{,}591$, which ends in $1$, so it leaves remainder $1$ on division by $5$.",
+   "steps": [
+    "Reduce each factor: $37 \\equiv 2$, $43 \\equiv 3$.",
+    "Multiply: $2 \\times 3 = 6$.",
+    "Reduce: $6 \\equiv 1 \\pmod{5}$.",
+    "Answer: $1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder of $6^{2026}$ on division by $7$.",
+   "solution": "$6 \\equiv -1 \\pmod{7}$, so $6^{2026} \\equiv (-1)^{2026} = 1$ because $2026$ is even. The remainder is $1$.",
+   "steps": [
+    "Spot $6 = 7 - 1 \\equiv -1$.",
+    "Raise to the power: $(-1)^{2026}$.",
+    "Even exponent gives $1$.",
+    "Answer: $1$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder of $3^{2026}$ on division by $8$.",
+   "solution": "$3^{2} = 9 \\equiv 1 \\pmod{8}$. Since $2026 = 2 \\times 1013$, $3^{2026} = (3^{2})^{1013} \\equiv 1$.",
+   "steps": [
+    "$3^{2} = 9 \\equiv 1 \\pmod{8}$.",
+    "$2026$ is even: $3^{2026} = (3^{2})^{1013}$.",
+    "$\\equiv 1^{1013} = 1$.",
+    "Answer: $1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $2^{50} + 1$ is divisible by $5$.",
+   "solution": "Modulo $5$ the powers of $2$ are $2, 4, 3, 1$, so $2^{4} \\equiv 1$. Since $50 = 4 \\times 12 + 2$, $2^{50} \\equiv 2^{2} = 4 \\equiv -1$. Then $2^{50} + 1 \\equiv 0 \\pmod{5}$.",
+   "steps": [
+    "$2^{4} = 16 \\equiv 1 \\pmod{5}$.",
+    "$50 = 4 \\times 12 + 2$.",
+    "$2^{50} \\equiv 4 \\equiv -1$.",
+    "$2^{50} + 1 \\equiv 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the last two digits of $98 \\times 97 \\times 96$.",
+   "solution": "Modulo $100$: $98 \\equiv -2$, $97 \\equiv -3$, $96 \\equiv -4$. The product is $\\equiv (-2)(-3)(-4) = -24 \\equiv 76$. The last two digits are $76$.",
+   "steps": [
+    "Use negative representatives modulo $100$.",
+    "$(-2)(-3) = 6$.",
+    "$6 \\times (-4) = -24$.",
+    "$-24 + 100 = 76$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the remainder of $2^{2026} + 3^{2026}$ on division by $5$.",
+   "solution": "Both $2$ and $3$ have $x^{4} \\equiv 1 \\pmod{5}$. $2026 \\equiv 2 \\pmod{4}$, so the sum is $\\equiv 2^{2} + 3^{2} = 4 + 9 = 13 \\equiv 3$.",
+   "steps": [
+    "$2^{4} \\equiv 3^{4} \\equiv 1 \\pmod{5}$.",
+    "$2026 = 4 \\times 506 + 2$.",
+    "Sum $\\equiv 4 + 9 = 13$.",
+    "Answer: $3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the remainder of $3^{45}$ on division by $7$ by repeated squaring.",
+   "solution": "Squares modulo $7$: $3^{1} \\equiv 3$, $3^{2} \\equiv 2$, $3^{4} \\equiv 4$, $3^{8} \\equiv 2$, $3^{16} \\equiv 4$, $3^{32} \\equiv 2$. Since $45 = 32 + 8 + 4 + 1$, $3^{45} \\equiv 2 \\times 2 \\times 4 \\times 3 = 48 \\equiv 6$.",
+   "steps": [
+    "Build the squares $3^{1}, 3^{2}, 3^{4}, \\dots, 3^{32}$ modulo $7$.",
+    "Write $45 = 32 + 8 + 4 + 1$.",
+    "Multiply $2 \\times 2 \\times 4 \\times 3 = 48$.",
+    "$48 \\equiv 6 \\pmod{7}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that $n^{3} - n$ is divisible by $6$ for every integer $n$.",
+   "solution": "Check divisibility by $2$: $n \\equiv 0$ or $1$ gives $n^{3} - n \\equiv 0$. Check divisibility by $3$: $n \\equiv 0, 1, 2$ gives $0$, $0$ and $8 - 2 = 6 \\equiv 0$. Divisible by the coprime numbers $2$ and $3$, hence by $6$.",
+   "steps": [
+    "Split $6 = 2 \\times 3$ with $\\gcd(2, 3) = 1$.",
+    "Mod $2$: both classes give $0$.",
+    "Mod $3$: $0, 0, 6 \\equiv 0$.",
+    "So $6$ divides $n^{3} - n$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $x^{3} + y^{3} + z^{3} = 2{,}030$ has no integer solutions.",
+   "solution": "Every cube is $\\equiv 0, 1$ or $-1 \\pmod{9}$. A sum of three such numbers lies between $-3$ and $3$, so it is $\\equiv 0, \\pm 1, \\pm 2, \\pm 3 \\pmod{9}$, never $4$ or $5$. But $2030 = 9 \\times 225 + 5 \\equiv 5$. So there are no solutions.",
+   "steps": [
+    "Cubes modulo $9$: $0, \\pm 1$.",
+    "Sum of three: between $-3$ and $3$.",
+    "Never $\\equiv 4$ or $5 \\pmod{9}$.",
+    "$2030 \\equiv 5$: impossible."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that $641$ divides $2^{32} + 1$.",
+   "solution": "$641 = 5 \\times 2^{7} + 1$, so $5 \\times 2^{7} \\equiv -1 \\pmod{641}$; raising to the fourth power gives $5^{4} \\times 2^{28} \\equiv 1$. Also $641 = 5^{4} + 2^{4}$, so $5^{4} \\equiv -2^{4}$. Substituting, $-2^{4} \\times 2^{28} = -2^{32} \\equiv 1$, hence $2^{32} + 1 \\equiv 0 \\pmod{641}$.",
+   "steps": [
+    "$5 \\times 2^{7} \\equiv -1 \\pmod{641}$.",
+    "Fourth power: $5^{4} \\times 2^{28} \\equiv 1$.",
+    "$5^{4} \\equiv -2^{4}$.",
+    "So $-2^{32} \\equiv 1$, i.e. $641$ divides $2^{32} + 1$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the remainder of $123 \\times 456$ on division by $5$.",
+   "a": "$123 \\equiv 3$, $456 \\equiv 1 \\pmod{5}$, so the product is $\\equiv 3$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the remainder of $12^{2026}$ on division by $13$.",
+   "a": "$12 \\equiv -1 \\pmod{13}$ and $2026$ is even, so the remainder is $1$.",
+   "hint": "$12 = 13 - 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the remainder of $4^{2026}$ on division by $7$.",
+   "a": "$4^{3} = 64 \\equiv 1 \\pmod{7}$ and $2026 = 3 \\times 675 + 1$, so $4^{2026} \\equiv 4$.",
+   "hint": "Find the first power of $4$ that is $\\equiv 1 \\pmod{7}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder of $10^{2026}$ on division by $7$.",
+   "a": "$10 \\equiv 3 \\pmod{7}$. Powers of $3$ modulo $7$: $3, 2, 6, 4, 5, 1$, period $6$. $2026 = 6 \\times 337 + 4$, so the answer is $3^{4} = 81 \\equiv 4$.",
+   "hint": "Period $6$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder of $2^{2026}$ on division by $13$.",
+   "a": "By Fermat, $2^{12} \\equiv 1 \\pmod{13}$. $2026 = 12 \\times 168 + 10$, so $2^{2026} \\equiv 2^{10} = 1024 = 13 \\times 78 + 10$: remainder $10$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder of $37^{43}$ on division by $5$.",
+   "a": "$37 \\equiv 2$, and $2^{4} \\equiv 1 \\pmod{5}$. $43 = 4 \\times 10 + 3$, so $37^{43} \\equiv 2^{3} = 8 \\equiv 3$."
+  },
+  {
+   "level": "Core",
+   "q": "From $10x \\equiv 10y \\pmod{15}$, what is the strongest conclusion?",
+   "a": "$\\gcd(10, 15) = 5$, so $x \\equiv y \\pmod{3}$.",
+   "hint": "Divide the modulus by the gcd."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the remainder of $2^{2026}$ on division by $31$.",
+   "a": "$2^{5} = 32 \\equiv 1 \\pmod{31}$, and $2026 = 5 \\times 405 + 1$, so the remainder is $2$.",
+   "hint": "$31 = 2^{5} - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $7$ divides $2^{3n} - 1$ for every $n \\ge 1$.",
+   "a": "$2^{3} = 8 \\equiv 1 \\pmod{7}$, so $2^{3n} = (2^{3})^{n} \\equiv 1$ and $2^{3n} - 1 \\equiv 0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that every odd square leaves remainder $1$ on division by $8$.",
+   "a": "Write $n = 2k + 1$. Then $n^{2} = 4k(k + 1) + 1$. One of $k$, $k + 1$ is even, so $8$ divides $4k(k + 1)$ and $n^{2} \\equiv 1 \\pmod{8}$.",
+   "hint": "$k(k + 1)$ is always even."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $n^{5} - n$ is divisible by $30$ for every integer $n$.",
+   "a": "$30 = 2 \\times 3 \\times 5$. Mod $2$ and mod $3$, $n^{5} - n = n(n^{4} - 1)$ is $0$ by checking classes ($n^{2} \\equiv n$ mod $2$; $n^{3} \\equiv n$ mod $3$ so $n^{5} \\equiv n^{3} \\equiv n$). Mod $5$: $n \\equiv 0$ gives $0$; otherwise $n^{4} \\equiv 1$ (check $1, 16, 81, 256$ are all $\\equiv 1$), so $n^{5} \\equiv n$. Divisible by $2, 3, 5$, hence by $30$.",
+   "hint": "Check each prime separately."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that $2{,}027$ is not a sum of two perfect squares.",
+   "a": "Squares are $\\equiv 0$ or $1 \\pmod{4}$, so a sum of two squares is $\\equiv 0, 1$ or $2$. But $2027 = 4 \\times 506 + 3 \\equiv 3 \\pmod{4}$.",
+   "hint": "Work modulo $4$."
+  }
+ ]
+}

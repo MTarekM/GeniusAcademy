@@ -1,0 +1,414 @@
+{
+ "unit": "MIN11",
+ "title": "Chinese remainder theorem",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Find all $x$ with $x \\equiv 2 \\pmod{3}$ and $x \\equiv 3 \\pmod{5}$, and describe them as one congruence",
+  "Explain why coprime moduli $m$ and $n$ give exactly one answer modulo $mn$",
+  "Solve systems quickly by substitution: write $x = a + mk$ and solve for $k$",
+  "Decide when a system with moduli that share a factor has a solution",
+  "Compute remainders such as $2^{100} \\bmod 77$ by working modulo $7$ and $11$ separately",
+  "Use the theorem to build numbers with several properties at once"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the last unit: solving one linear congruence such as $3k \\equiv 2 \\pmod{5}$, either by trying $k = 0, 1, 2, \\dots$ or by multiplying by an inverse. You also need the meaning of $a \\equiv b \\pmod{m}$: $a$ and $b$ leave the same remainder when divided by $m$, or in other words $m$ divides $a - b$.\n\nThis unit asks a new kind of question: what if a number must satisfy two or more remainder conditions at once? An old puzzle goes like this: a farmer counts her eggs in threes and has $2$ left over, in fives and has $3$ left over. How many eggs could she have? Questions like this were studied in China about 1{,}500 years ago, which is why the main result is called the Chinese remainder theorem (CRT for short).\n\nThe theorem says something surprisingly strong. If the two counting numbers (the moduli) have no common factor, then there is always an answer, and the answers repeat in a perfectly regular way: exactly one answer in every block of $3 \\times 5 = 15$ numbers.\n\nOur plan: first solve small puzzles by listing; then see why exactly one answer appears in each block; then learn the fast substitution method and the building-block method; then deal with three conditions and with moduli that share a factor; and finally use CRT as a tool to split hard remainder problems into easy ones.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $3k \\equiv 2 \\pmod{5}$. Give the smallest $k \\ge 0$.",
+     "answer": "4",
+     "hint": "Try $k = 0, 1, 2, 3, 4$ and compute $3k$ modulo $5$.",
+     "explain": "$3 \\times 4 = 12 = 2 \\times 5 + 2$, so $k = 4$. The full answer is $k \\equiv 4 \\pmod{5}$.",
+     "accept": [
+      "k=4"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Puzzles with two remainders: the listing method",
+   "body": "Take the egg puzzle: $x \\equiv 2 \\pmod{3}$ and $x \\equiv 3 \\pmod{5}$.\n\nThe numbers with remainder $3$ on division by $5$ are easy to list: $3, 8, 13, 18, 23, 28, \\dots$ (start at $3$ and keep adding $5$). Now test each one against the other condition. $3$ leaves $0$ on division by $3$; $8$ leaves $2$. So $x = 8$ works.\n\nIs $8$ the only answer? No: if we add $15$ we keep both remainders, because $15$ is a multiple of $3$ and of $5$. So $8, 23, 38, 53, \\dots$ all work. In congruence language:\n\n$$x \\equiv 8 \\pmod{15}$$\n\nA good habit: list the numbers for the bigger modulus, because that list grows faster and you test fewer numbers. Also, you never need to test more than (smaller modulus) numbers: here at most $3$ numbers from the list $3, 8, 13$ before you are sure to hit an answer. We will see why in the next section.\n\nAlways check your answer in every condition: $8 = 2 \\times 3 + 2$ and $8 = 1 \\times 5 + 3$. Both remainders are right.\n\nCommon slip: writing the answer as $x = 8$ only. A full answer gives every solution, so write $x \\equiv 8 \\pmod{15}$, which means $x = 8 + 15t$ for any whole number $t$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the smallest positive $x$ with $x \\equiv 1 \\pmod{4}$ and $x \\equiv 2 \\pmod{5}$.",
+     "answer": "17",
+     "hint": "List $2, 7, 12, 17, \\dots$ (remainder $2$ mod $5$) and test each one modulo $4$.",
+     "explain": "$2, 7, 12$ leave remainders $2, 3, 0$ mod $4$; $17$ leaves $1$. So $x \\equiv 17 \\pmod{20}$.",
+     "accept": [
+      "x=17"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which description gives all $x$ with $x \\equiv 2 \\pmod{3}$ and $x \\equiv 3 \\pmod{5}$?",
+     "choices": [
+      "$x \\equiv 8 \\pmod{8}$",
+      "$x \\equiv 8 \\pmod{15}$",
+      "$x \\equiv 5 \\pmod{15}$",
+      "$x \\equiv 2 \\pmod{5}$"
+     ],
+     "answer": 1,
+     "explain": "$8$ works, and adding $15$ keeps both remainders, so the answers are exactly $8 + 15t$. $5$ fails mod $3$; the last choice ignores the condition mod $3$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Why there is exactly one answer in each block",
+   "body": "Here is the heart of the theorem. Let $m$ and $n$ be coprime, meaning $\\gcd(m, n) = 1$.\n\n**Claim.** For any remainders $a$ and $b$, exactly one number $x$ among $0, 1, 2, \\dots, mn - 1$ satisfies $x \\equiv a \\pmod{m}$ and $x \\equiv b \\pmod{n}$.\n\n**Why at most one.** Suppose $x$ and $y$ in that range both work. Then $m$ divides $x - y$ and $n$ divides $x - y$. Since $m$ and $n$ share no factor, $mn$ divides $x - y$. But $x - y$ lies strictly between $-mn$ and $mn$, and the only multiple of $mn$ there is $0$. So $x = y$.\n\n**Why at least one.** Count. Each of the $mn$ numbers $0, \\dots, mn - 1$ gives a pair of remainders (remainder mod $m$, remainder mod $n$). There are exactly $m \\times n$ possible pairs. By the step above, no two numbers give the same pair. So the $mn$ numbers use up all $mn$ pairs, each exactly once. In particular the pair $(a, b)$ is hit.\n\nA small table makes this visible. For $m = 2$, $n = 3$, the numbers $0$ to $5$ give the pairs $(0,0), (1,1), (0,2), (1,0), (0,1), (1,2)$: all six pairs, no repeats.\n\nNow see what goes wrong without coprimality. For $m = 2$, $n = 4$: $x \\equiv 1 \\pmod{2}$ and $x \\equiv 2 \\pmod{4}$ has no solution, since a number that is $2$ mod $4$ is even. With a shared factor, some pairs are never hit.\n\nHow to remember it: coprime moduli are independent dials. Knowing one dial tells you nothing about the other, and together they pin down $x$ modulo $mn$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The table for 3 and 4",
+     "prompt": "Check that $0, 1, \\dots, 11$ give all twelve remainder pairs for moduli $3$ and $4$, and find the $x$ with pair $(2, 1)$.",
+     "steps": [
+      "Write $x$ and its pair: $0 \\to (0,0)$, $1 \\to (1,1)$, $2 \\to (2,2)$, $3 \\to (0,3)$, $4 \\to (1,0)$, $5 \\to (2,1)$.",
+      "Continue: $6 \\to (0,2)$, $7 \\to (1,3)$, $8 \\to (2,0)$, $9 \\to (0,1)$, $10 \\to (1,2)$, $11 \\to (2,3)$.",
+      "All $12$ pairs appear exactly once, as the theorem promises for $\\gcd(3,4) = 1$.",
+      "The pair $(2, 1)$ belongs to $x = 5$: indeed $5 \\equiv 2 \\pmod{3}$ and $5 \\equiv 1 \\pmod{4}$."
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Which system has NO solution?",
+     "choices": [
+      "$x \\equiv 1 \\pmod{3}$, $x \\equiv 2 \\pmod{5}$",
+      "$x \\equiv 0 \\pmod{7}$, $x \\equiv 6 \\pmod{8}$",
+      "$x \\equiv 1 \\pmod{6}$, $x \\equiv 2 \\pmod{4}$",
+      "$x \\equiv 3 \\pmod{4}$, $x \\equiv 3 \\pmod{9}$"
+     ],
+     "answer": 2,
+     "explain": "$x \\equiv 1 \\pmod{6}$ forces $x$ odd, but $x \\equiv 2 \\pmod{4}$ forces $x$ even. The other systems have coprime moduli, so CRT guarantees an answer."
+    }
+   ]
+  },
+  {
+   "heading": "4. The substitution method",
+   "body": "Listing is fine for small moduli but slow for big ones. The substitution method turns the problem into one linear congruence, which you already know how to solve.\n\nSolve $x \\equiv 3 \\pmod{7}$ and $x \\equiv 5 \\pmod{11}$.\n\nStep 1. The first condition says $x = 3 + 7k$ for some whole number $k$.\n\nStep 2. Put this into the second condition: $3 + 7k \\equiv 5 \\pmod{11}$, so $7k \\equiv 2 \\pmod{11}$.\n\nStep 3. Solve for $k$. The inverse of $7$ mod $11$ is $8$, because $7 \\times 8 = 56 = 5 \\times 11 + 1$. Multiply both sides by $8$: $k \\equiv 16 \\equiv 5 \\pmod{11}$. So $k = 5 + 11t$.\n\nStep 4. Substitute back: $x = 3 + 7(5 + 11t) = 38 + 77t$. So $x \\equiv 38 \\pmod{77}$.\n\nCheck: $38 = 5 \\times 7 + 3$ and $38 = 3 \\times 11 + 5$. Both correct.\n\nWhy it works: Step 1 lists every number meeting the first condition, with $k$ as a counter. Step 2 asks which counters also meet the second condition. Because $\\gcd(7, 11) = 1$, the number $7$ has an inverse mod $11$, so step 3 always succeeds; this is the algebra behind the \"at least one\" part of the theorem.\n\nCommon slip: in step 4 forgetting to multiply the $11t$ by $7$. The final modulus must be $7 \\times 11 = 77$, so if your answer has a different modulus, look for this error.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use substitution to solve $x \\equiv 4 \\pmod{9}$, $x \\equiv 7 \\pmod{10}$. Give the smallest $x \\ge 0$.",
+     "answer": "67",
+     "hint": "Write $x = 7 + 10k$ and solve $7 + 10k \\equiv 4 \\pmod{9}$, i.e. $k \\equiv -3 \\equiv 6 \\pmod{9}$.",
+     "explain": "$10 \\equiv 1 \\pmod{9}$, so $k \\equiv 4 - 7 = -3 \\equiv 6$. Then $x = 7 + 60 = 67$, and $x \\equiv 67 \\pmod{90}$. Check: $67 = 7 \\times 9 + 4$.",
+     "accept": [
+      "x=67"
+     ]
+    },
+    {
+     "type": "reveal",
+     "title": "Substitution with bigger numbers",
+     "prompt": "Solve $x \\equiv 3 \\pmod{11}$, $x \\equiv 4 \\pmod{13}$.",
+     "steps": [
+      "Write $x = 3 + 11k$. Then $3 + 11k \\equiv 4 \\pmod{13}$, so $11k \\equiv 1 \\pmod{13}$.",
+      "Since $11 \\equiv -2 \\pmod{13}$, this is $-2k \\equiv 1$, i.e. $2k \\equiv -1 \\equiv 12 \\pmod{13}$, so $k \\equiv 6 \\pmod{13}$.",
+      "Then $x = 3 + 66 = 69$, and all answers are $x \\equiv 69 \\pmod{143}$.",
+      "Check: $69 = 6 \\times 11 + 3$ and $69 = 5 \\times 13 + 4$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The building-block method",
+   "body": "There is a second way that is handy when you must solve many systems with the same moduli. The idea: first build special numbers that are $1$ for one modulus and $0$ for the other.\n\nTake moduli $5$ and $7$. We want:\n- $e_{1}$ with $e_{1} \\equiv 1 \\pmod{5}$ and $e_{1} \\equiv 0 \\pmod{7}$: try multiples of $7$: $7, 14, 21$. Since $21 = 4 \\times 5 + 1$, $e_{1} = 21$.\n- $e_{2}$ with $e_{2} \\equiv 0 \\pmod{5}$ and $e_{2} \\equiv 1 \\pmod{7}$: try multiples of $5$: $5, 10, 15$. Since $15 = 2 \\times 7 + 1$, $e_{2} = 15$.\n\nNow any system $x \\equiv a \\pmod{5}$, $x \\equiv b \\pmod{7}$ is solved at once by\n\n$$x \\equiv a e_{1} + b e_{2} \\pmod{35}$$\n\nWhy? Modulo $5$, the term $b e_{2}$ vanishes (it is a multiple of $5$) and $a e_{1} \\equiv a \\times 1 = a$. Modulo $7$, the first term vanishes and the second becomes $b$. Each block switches on for its own modulus and off for the other.\n\nExample: $x \\equiv 2 \\pmod{5}$, $x \\equiv 3 \\pmod{7}$ gives $x \\equiv 2 \\times 21 + 3 \\times 15 = 87 \\equiv 17 \\pmod{35}$. Check: $17 = 3 \\times 5 + 2$ and $17 = 2 \\times 7 + 3$.\n\nThe same idea works with any number of coprime moduli: each block is a multiple of all the other moduli, adjusted to be $1$ for its own. This is the classical formula found in textbooks, and it shows clearly that the answer depends on $a$ and $b$ in a simple, linear way.\n\nCommon slip: choosing $e_{1} = 7$ because it is $0$ mod $7$; it must also be $1$ mod $5$, and $7 \\equiv 2 \\pmod{5}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "With $e_{1} = 21$ and $e_{2} = 15$ as above, solve $x \\equiv 4 \\pmod{5}$, $x \\equiv 6 \\pmod{7}$. Give $x$ between $0$ and $34$.",
+     "answer": "34",
+     "hint": "Compute $4 \\times 21 + 6 \\times 15$ and reduce mod $35$.",
+     "explain": "$84 + 90 = 174 = 4 \\times 35 + 34$, so $x \\equiv 34 \\pmod{35}$. Quick check: $34 = 35 - 1$, so it is $-1$ mod $5$ and mod $7$, giving remainders $4$ and $6$.",
+     "accept": [
+      "x=34"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Three conditions, and moduli that share a factor",
+   "body": "**Three or more conditions.** Solve two of them first, turn them into one congruence, then combine that with the next. For $x \\equiv 1 \\pmod{3}$, $x \\equiv 2 \\pmod{4}$, $x \\equiv 3 \\pmod{5}$: the first two give $x = 1 + 3k$ with $1 + 3k \\equiv 2 \\pmod{4}$, so $3k \\equiv 1$, $k \\equiv 3 \\pmod{4}$, and $x \\equiv 10 \\pmod{12}$. Then $x = 10 + 12j$ with $10 + 12j \\equiv 3 \\pmod{5}$, so $2j \\equiv 3$, $j \\equiv 4 \\pmod{5}$, and $x = 58$. Answer: $x \\equiv 58 \\pmod{60}$. If the moduli are pairwise coprime (every two of them coprime), there is always exactly one answer modulo their product.\n\n**Moduli with a common factor.** Now let $d = \\gcd(m, n) > 1$. Both conditions say something about $x$ modulo $d$, and those two statements must agree:\n\n$$\\text{a solution exists} \\iff a \\equiv b \\pmod{d}$$\n\nIf they agree, the answer is unique modulo $\\text{lcm}(m, n)$, not modulo $mn$.\n\nExample: $x \\equiv 5 \\pmod{12}$ and $x \\equiv 11 \\pmod{18}$. Here $d = 6$, and $5 \\equiv 11 \\pmod{6}$, so it is consistent. Substitute $x = 5 + 12k$: $12k \\equiv 6 \\pmod{18}$. Divide everything by $6$: $2k \\equiv 1 \\pmod{3}$, so $k \\equiv 2 \\pmod{3}$. Then $x = 29$, and $x \\equiv 29 \\pmod{36}$, where $36 = \\text{lcm}(12, 18)$.\n\nBut $x \\equiv 5 \\pmod{12}$ and $x \\equiv 8 \\pmod{18}$ has no solution: modulo $6$ the first says $x \\equiv 5$ and the second says $x \\equiv 2$.\n\nA clean way to think: split each modulus into prime powers. $x \\equiv 5 \\pmod{12}$ means $x \\equiv 1 \\pmod{4}$ and $x \\equiv 2 \\pmod{3}$. Then collect all the conditions on each prime and check they agree.\n\nCommon slip: answering modulo $mn = 216$ when the moduli share a factor. The period is the lcm, $36$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many $x$ with $0 \\le x < 36$ satisfy $x \\equiv 5 \\pmod{12}$ and $x \\equiv 11 \\pmod{18}$?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$6$",
+      "$3$"
+     ],
+     "answer": 1,
+     "explain": "The conditions agree modulo $\\gcd = 6$, so there is exactly one answer modulo $\\text{lcm} = 36$, namely $29$."
+    },
+    {
+     "type": "check",
+     "q": "Solve $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$. Give the smallest positive $x$.",
+     "answer": "23",
+     "hint": "The first two give $x \\equiv 8 \\pmod{15}$. Then try $8, 23, 38, \\dots$ modulo $7$.",
+     "explain": "$8 \\equiv 1$ and $23 \\equiv 2 \\pmod{7}$, so $x \\equiv 23 \\pmod{105}$.",
+     "accept": [
+      "x=23"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. CRT as a tool: splitting a modulus",
+   "body": "The theorem also works backwards: knowing $x$ modulo $77$ is the same as knowing $x$ modulo $7$ and modulo $11$. So a hard remainder can be found by computing two easy ones and gluing them.\n\n**Example: $2^{100} \\bmod 77$.** Modulo $7$: $2^{3} = 8 \\equiv 1$, and $100 = 3 \\times 33 + 1$, so $2^{100} \\equiv 2$. Modulo $11$: $2^{10} = 1024 = 93 \\times 11 + 1 \\equiv 1$, so $2^{100} = (2^{10})^{10} \\equiv 1$. Now glue $x \\equiv 2 \\pmod{7}$, $x \\equiv 1 \\pmod{11}$: list $1, 12, 23$; and $23 \\equiv 2 \\pmod{7}$. So $2^{100} \\equiv 23 \\pmod{77}$.\n\n**Last two digits.** Last two digits means the remainder modulo $100 = 4 \\times 25$. For $3^{2026}$: modulo $4$, $3 \\equiv -1$ and the exponent is even, so the remainder is $1$. Modulo $25$, $3^{20} \\equiv 1$ (Euler's theorem, or just check), and $2026 = 20 \\times 101 + 6$, so $3^{2026} \\equiv 3^{6} = 729 \\equiv 4$. Glue $x \\equiv 1 \\pmod{4}$, $x \\equiv 4 \\pmod{25}$: list $4, 29$; $29 \\equiv 1 \\pmod{4}$. Last two digits: $29$.\n\n**Building numbers with properties.** CRT lets you demand several things at once. Want $n$ such that $n$ is divisible by $4$, $n + 1$ by $9$, $n + 2$ by $25$ and $n + 3$ by $49$? That is a system $n \\equiv 0, -1, -2, -3$ modulo $4, 9, 25, 49$, which are pairwise coprime, so a solution exists (one is $n = 29{,}348$). Then $n, n+1, n+2, n+3$ are four consecutive numbers, each divisible by a perfect square bigger than $1$.\n\nHow CRT appears in contests: AMC 10 and 12 use it for last-digit and remainder questions; AIME uses it for counting solutions modulo $1000 = 8 \\times 125$; olympiads use it to construct numbers with many properties. A key counting fact: the number of solutions of a polynomial congruence modulo $mn$ (coprime) is the product of the counts modulo $m$ and modulo $n$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Counting solutions with CRT",
+     "prompt": "How many $x$ with $0 \\le x < 105$ satisfy $x^{2} \\equiv 1 \\pmod{105}$?",
+     "steps": [
+      "Split $105 = 3 \\times 5 \\times 7$. The condition holds exactly when it holds modulo $3$, $5$ and $7$.",
+      "Modulo a prime $p$, $x^{2} \\equiv 1$ means $p$ divides $(x-1)(x+1)$, so $x \\equiv 1$ or $x \\equiv -1$: two choices each.",
+      "By CRT every choice of the three remainders gives exactly one $x$ modulo $105$.",
+      "So there are $2 \\times 2 \\times 2 = 8$ solutions."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $2^{100} \\bmod 77$.",
+     "answer": "23",
+     "hint": "Find the remainder mod $7$ and mod $11$ separately, then glue.",
+     "explain": "$2^{100} \\equiv 2 \\pmod{7}$ and $\\equiv 1 \\pmod{11}$; the number below $77$ with these remainders is $23$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Here is how CRT questions usually look, by level.\n\n**Warm-up (AMC 8, MATHCOUNTS).** \"A number of marbles leaves remainder $1$ when shared among $2, 3, 4, 5$ or $6$ children and none when shared among $7$.\" The first five conditions say $x - 1$ is a multiple of $\\text{lcm}(2,3,4,5,6) = 60$, so $x = 61, 121, 181, \\dots$ and you look for the first multiple of $7$: $x = 301$. Notice the trick of combining many conditions with the same remainder into one.\n\n**Middle (AMC 10/12, AIME).** Find the last two or three digits of a big power: split $100 = 4 \\times 25$ or $1000 = 8 \\times 125$. Count solutions of $x^{2} \\equiv x \\pmod{1000}$: modulo $8$, $x(x-1)$ divisible by $8$ means $x \\equiv 0$ or $1$ (the two factors are coprime, so one of them takes all the $2$s); the same holds modulo $125$. That gives $2 \\times 2 = 4$ solutions: $0, 1, 376, 625$.\n\n**Olympiad.** CRT is the standard way to build an example. \"Show there are $1{,}000$ consecutive integers, none of them a prime power\" or \"show some $n$ makes $n, n+1, \\dots, n+k$ all divisible by squares\" are both solved by choosing a different prime (or prime square) for each position and invoking CRT. Look at IMO 1989 Problem 5 for a famous example of this idea.\n\nChecklist for any CRT problem:\n1. Are the moduli pairwise coprime? If not, split into prime powers and check agreement.\n2. Solve by substitution, one condition at a time.\n3. State the answer as a congruence modulo the lcm.\n4. Check the answer in every original condition.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many integers from $1$ to $1{,}000$ satisfy $x \\equiv 2 \\pmod{3}$ and $x \\equiv 3 \\pmod{5}$?",
+     "answer": "67",
+     "hint": "The answers are $x \\equiv 8 \\pmod{15}$: count $8, 23, 38, \\dots$ up to $1{,}000$.",
+     "explain": "The numbers are $8 + 15t$ with $8 + 15t \\le 1000$, i.e. $t \\le 66.1$, so $t = 0, 1, \\dots, 66$: $67$ numbers."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Giving one number as the answer instead of the whole family, such as $x \\equiv 8 \\pmod{15}$.",
+  "Forgetting to check that the moduli are coprime before promising a solution.",
+  "In substitution, forgetting to multiply the new modulus by the old one when putting $k$ back.",
+  "For moduli with a common factor, answering modulo the product instead of modulo the lcm.",
+  "Choosing a building block that is $0$ for the right modulus but not $1$ for its own.",
+  "Testing only one of the conditions at the end instead of all of them."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find all $x$ with $x \\equiv 2 \\pmod{3}$ and $x \\equiv 3 \\pmod{5}$.",
+   "solution": "Numbers with remainder $3$ mod $5$ are $3, 8, 13, \\dots$; $3 \\equiv 0$ and $8 \\equiv 2 \\pmod{3}$. So $x = 8$ works, and adding $15$ keeps both remainders: $x \\equiv 8 \\pmod{15}$.",
+   "steps": [
+    "List numbers that are $3$ mod $5$: $3, 8, 13$.",
+    "Test mod $3$: $3 \\to 0$, $8 \\to 2$.",
+    "$x = 8$ works.",
+    "Period $3 \\times 5 = 15$: $x \\equiv 8 \\pmod{15}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the smallest positive $x$ with $x \\equiv 1 \\pmod{4}$ and $x \\equiv 2 \\pmod{5}$.",
+   "solution": "List $2, 7, 12, 17$ (remainder $2$ mod $5$). Their remainders mod $4$ are $2, 3, 0, 1$. So $x = 17$, and all answers are $x \\equiv 17 \\pmod{20}$.",
+   "steps": [
+    "List numbers $\\equiv 2 \\pmod{5}$: $2, 7, 12, 17$.",
+    "Remainders mod $4$: $2, 3, 0, 1$.",
+    "First hit: $17$.",
+    "All answers: $x \\equiv 17 \\pmod{20}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Show that the system $x \\equiv 1 \\pmod{2}$, $x \\equiv 2 \\pmod{4}$ has no solution.",
+   "solution": "If $x \\equiv 2 \\pmod{4}$ then $x = 4k + 2 = 2(2k + 1)$ is even, so $x \\equiv 0 \\pmod{2}$, contradicting the first condition. The moduli share the factor $2$ and the conditions disagree modulo $2$.",
+   "steps": [
+    "Write $x = 4k + 2$.",
+    "This equals $2(2k+1)$, an even number.",
+    "Even numbers are $0$ mod $2$, not $1$.",
+    "Conditions disagree modulo $\\gcd(2,4) = 2$: no solution."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x \\equiv 3 \\pmod{7}$, $x \\equiv 5 \\pmod{11}$ by substitution.",
+   "solution": "Write $x = 3 + 7k$. Then $7k \\equiv 2 \\pmod{11}$. The inverse of $7$ mod $11$ is $8$, so $k \\equiv 16 \\equiv 5$. Then $x = 3 + 35 = 38$, and $x \\equiv 38 \\pmod{77}$. Check: $38 = 35 + 3 = 33 + 5$.",
+   "steps": [
+    "$x = 3 + 7k$.",
+    "$3 + 7k \\equiv 5 \\pmod{11}$ gives $7k \\equiv 2$.",
+    "Inverse of $7$ is $8$: $k \\equiv 16 \\equiv 5 \\pmod{11}$.",
+    "$x = 3 + 7 \\times 5 = 38$.",
+    "Answer: $x \\equiv 38 \\pmod{77}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $x \\equiv 1 \\pmod{3}$, $x \\equiv 2 \\pmod{4}$, $x \\equiv 3 \\pmod{5}$.",
+   "solution": "From the first two: $x = 1 + 3k$, $3k \\equiv 1 \\pmod{4}$, $k \\equiv 3$, so $x \\equiv 10 \\pmod{12}$. Then $x = 10 + 12j$, $12j \\equiv -7 \\pmod{5}$, i.e. $2j \\equiv 3$, $j \\equiv 4$, so $x = 58$. Answer $x \\equiv 58 \\pmod{60}$.",
+   "steps": [
+    "Combine the first two: $x \\equiv 10 \\pmod{12}$.",
+    "Write $x = 10 + 12j$.",
+    "Modulo $5$: $2j \\equiv 3$, so $j \\equiv 4$.",
+    "$x = 10 + 48 = 58$.",
+    "Answer: $x \\equiv 58 \\pmod{60}$; check $58 = 57+1 = 56+2 = 55+3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Using building blocks for moduli $5$ and $7$, solve $x \\equiv 2 \\pmod{5}$, $x \\equiv 3 \\pmod{7}$.",
+   "solution": "The blocks are $e_{1} = 21$ ($1$ mod $5$, $0$ mod $7$) and $e_{2} = 15$ ($0$ mod $5$, $1$ mod $7$). Then $x \\equiv 2 \\times 21 + 3 \\times 15 = 87 \\equiv 17 \\pmod{35}$.",
+   "steps": [
+    "Find $e_{1}$: a multiple of $7$ that is $1$ mod $5$: $21$.",
+    "Find $e_{2}$: a multiple of $5$ that is $1$ mod $7$: $15$.",
+    "Combine: $2 \\times 21 + 3 \\times 15 = 87$.",
+    "Reduce: $87 - 70 = 17$, so $x \\equiv 17 \\pmod{35}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $x \\equiv 3 \\pmod{6}$, $x \\equiv 5 \\pmod{8}$.",
+   "solution": "$\\gcd(6, 8) = 2$ and $3 \\equiv 5 \\pmod{2}$, so solutions exist modulo $\\text{lcm} = 24$. Put $x = 5 + 8k$: $8k \\equiv -2 \\pmod{6}$, i.e. $2k \\equiv 4 \\pmod{6}$, so $k \\equiv 2 \\pmod{3}$. Then $x = 21$, and $x \\equiv 21 \\pmod{24}$.",
+   "steps": [
+    "Check agreement modulo $\\gcd = 2$: both odd. Fine.",
+    "Write $x = 5 + 8k$.",
+    "$5 + 8k \\equiv 3 \\pmod{6}$ gives $2k \\equiv 4 \\pmod{6}$, so $k \\equiv 2 \\pmod{3}$.",
+    "$x = 5 + 16 = 21$.",
+    "Answer: $x \\equiv 21 \\pmod{24}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $2^{100} \\bmod 77$.",
+   "solution": "Modulo $7$: $2^{3} \\equiv 1$, so $2^{100} = 2^{99} \\times 2 \\equiv 2$. Modulo $11$: $2^{10} \\equiv 1$, so $2^{100} \\equiv 1$. The number below $77$ that is $2$ mod $7$ and $1$ mod $11$ is $23$.",
+   "steps": [
+    "Split $77 = 7 \\times 11$.",
+    "$2^{3} = 8 \\equiv 1 \\pmod{7}$, so $2^{100} \\equiv 2$.",
+    "$2^{10} = 1024 \\equiv 1 \\pmod{11}$, so $2^{100} \\equiv 1$.",
+    "Glue: from $1, 12, 23$ the one that is $2$ mod $7$ is $23$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the last two digits of $3^{2026}$.",
+   "solution": "Modulo $4$: $3^{2026} = 9^{1013} \\equiv 1$. Modulo $25$: $3^{20} \\equiv 1$ and $2026 = 20 \\times 101 + 6$, so $3^{2026} \\equiv 3^{6} = 729 \\equiv 4$. The number below $100$ that is $4$ mod $25$ and $1$ mod $4$ is $29$.",
+   "steps": [
+    "Last two digits means remainder mod $100 = 4 \\times 25$.",
+    "Mod $4$: $3^{2} = 9 \\equiv 1$, so the remainder is $1$.",
+    "Mod $25$: $3^{20} \\equiv 1$, so $3^{2026} \\equiv 3^{6} = 729 \\equiv 4$.",
+    "Candidates $4, 29, 54, 79$: only $29$ is $1$ mod $4$.",
+    "Last two digits: $29$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Show that there are four consecutive positive integers, each divisible by a perfect square greater than $1$.",
+   "solution": "Ask for $n \\equiv 0 \\pmod{4}$, $n \\equiv -1 \\pmod{9}$, $n \\equiv -2 \\pmod{25}$, $n \\equiv -3 \\pmod{49}$. The moduli are pairwise coprime, so CRT gives a solution, for example $n = 29{,}348$. Then $4 \\mid n$, $9 \\mid n + 1$, $25 \\mid n + 2$ and $49 \\mid n + 3$.",
+   "steps": [
+    "Give each position its own square: $4, 9, 25, 49$.",
+    "Translate: $n \\equiv 0, -1, -2, -3$ modulo $4, 9, 25, 49$.",
+    "These moduli are pairwise coprime, so CRT guarantees an $n$.",
+    "Solving gives $n = 29{,}348$; check $29{,}351 = 49 \\times 599$.",
+    "The same method gives any number of consecutive integers."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $x$ with $0 \\le x < 1000$ and $x^{2} \\equiv x \\pmod{1000}$.",
+   "solution": "Split $1000 = 8 \\times 125$. Since $x$ and $x - 1$ are coprime, $8 \\mid x(x-1)$ forces $8 \\mid x$ or $8 \\mid x - 1$; likewise for $125$. That gives four systems: $(0,0) \\to 0$, $(1,1) \\to 1$, $x \\equiv 0 \\pmod{8}$ with $x \\equiv 1 \\pmod{125}$ gives $376$, and $x \\equiv 1 \\pmod{8}$ with $x \\equiv 0 \\pmod{125}$ gives $625$.",
+   "steps": [
+    "Rewrite as $1000 \\mid x(x-1)$.",
+    "$x$ and $x-1$ share no factor, so each prime power goes wholly into one of them.",
+    "Modulo $8$: $x \\equiv 0$ or $1$. Modulo $125$: $x \\equiv 0$ or $1$.",
+    "Four CRT systems give $0, 1, 376, 625$.",
+    "Check: $376^{2} = 141{,}376$ and $625^{2} = 390{,}625$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Solve $x \\equiv 1 \\pmod{2}$, $x \\equiv 2 \\pmod{3}$.",
+   "a": "List $2, 5$ (remainder $2$ mod $3$): $5$ is odd. So $x \\equiv 5 \\pmod{6}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the smallest positive $n$ with $n \\equiv 2 \\pmod{5}$ and $n \\equiv 3 \\pmod{4}$.",
+   "a": "List $2, 7$: $7 \\equiv 3 \\pmod{4}$. So $n = 7$, and all answers are $n \\equiv 7 \\pmod{20}$.",
+   "hint": "List numbers that are $2$ mod $5$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Does $x \\equiv 2 \\pmod{6}$, $x \\equiv 3 \\pmod{9}$ have a solution?",
+   "a": "No. Modulo $\\gcd(6,9) = 3$ the first says $x \\equiv 2$ and the second says $x \\equiv 0$. They disagree.",
+   "hint": "Look at both conditions modulo $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 4 \\pmod{9}$, $x \\equiv 7 \\pmod{10}$.",
+   "a": "$x = 7 + 10k$ and $10 \\equiv 1 \\pmod{9}$, so $7 + k \\equiv 4$, $k \\equiv 6$. Then $x = 67$: $x \\equiv 67 \\pmod{90}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 3 \\pmod{11}$, $x \\equiv 4 \\pmod{13}$.",
+   "a": "$x = 3 + 11k$, $11k \\equiv 1 \\pmod{13}$, i.e. $-2k \\equiv 1$, so $k \\equiv 6$. Then $x = 69$: $x \\equiv 69 \\pmod{143}$.",
+   "hint": "$11 \\equiv -2 \\pmod{13}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$.",
+   "a": "The first two give $x \\equiv 8 \\pmod{15}$. Of $8, 23$, the number $23$ is $2$ mod $7$. Answer $x \\equiv 23 \\pmod{105}$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 3 \\pmod{8}$, $x \\equiv 4 \\pmod{9}$, $x \\equiv 1 \\pmod{5}$.",
+   "a": "First two: $x = 3 + 8k$, $8k \\equiv 1 \\pmod{9}$, $-k \\equiv 1$, $k \\equiv 8$, so $x \\equiv 67 \\pmod{72}$. Then $67 + 72j \\equiv 1 \\pmod{5}$: $2 + 2j \\equiv 1$, $2j \\equiv 4$, $j \\equiv 2$, so $x = 211$: $x \\equiv 211 \\pmod{360}$.",
+   "hint": "Combine the first two, then the third."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 5 \\pmod{12}$, $x \\equiv 11 \\pmod{18}$.",
+   "a": "They agree modulo $6$. $x = 5 + 12k$, $12k \\equiv 6 \\pmod{18}$, so $2k \\equiv 1 \\pmod{3}$ and $k \\equiv 2$. Then $x = 29$: $x \\equiv 29 \\pmod{36}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $5^{2026} \\bmod 99$.",
+   "a": "Mod $9$: $5^{6} \\equiv 1$ and $2026 = 6 \\times 337 + 4$, so $5^{2026} \\equiv 5^{4} = 625 \\equiv 4$. Mod $11$: $5^{5} = 3125 \\equiv 1$ and $2026 = 5 \\times 405 + 1$, so $5^{2026} \\equiv 5$. Glue: $x \\equiv 4 \\pmod{9}$, $x \\equiv 5 \\pmod{11}$ gives $x = 49$.",
+   "hint": "Split $99 = 9 \\times 11$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the last two digits of $7^{222}$.",
+   "a": "Mod $4$: $7 \\equiv -1$ and $222$ is even, so $1$. Mod $25$: $7^{2} = 49 \\equiv -1$, so $7^{4} \\equiv 1$ and $7^{222} = (7^{4})^{55} \\times 7^{2} \\equiv -1 \\equiv 24$. Glue $1 \\pmod{4}$ and $24 \\pmod{25}$: $49$. Last two digits $49$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many $x$ with $0 \\le x < 105$ satisfy $x^{2} \\equiv 1 \\pmod{105}$?",
+   "a": "Modulo each of $3, 5, 7$ there are two choices, $\\pm 1$. CRT turns each combination into one $x$, giving $2^{3} = 8$ solutions.",
+   "hint": "Split $105$ into primes."
+  },
+  {
+   "level": "Advanced",
+   "q": "A box of chocolates can be shared equally among $7$ children, but leaves $1$ over when shared among $2, 3, 4, 5$ or $6$ children. What is the smallest possible number of chocolates?",
+   "a": "$x - 1$ is a multiple of $\\text{lcm}(2,3,4,5,6) = 60$, so $x = 61, 121, 181, 241, 301, \\dots$. The first multiple of $7$ is $301 = 7 \\times 43$.",
+   "hint": "Combine the five conditions into one."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find all $x$ with $0 \\le x < 1000$ such that $x^{2} \\equiv x \\pmod{1000}$.",
+   "a": "$1000 \\mid x(x-1)$ with $\\gcd(x, x-1) = 1$, so $x \\equiv 0$ or $1$ modulo $8$ and modulo $125$. The four combinations give $0, 1, 376, 625$.",
+   "hint": "Split $1000 = 8 \\times 125$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that for every $k$ there are $k$ consecutive positive integers, none of which is a prime power (a number $p^{a}$ with $a \\ge 1$).",
+   "a": "Choose $2k$ different primes $p_{1}, q_{1}, \\dots, p_{k}, q_{k}$. By CRT find $n$ with $n + i \\equiv 0 \\pmod{p_{i} q_{i}}$ for $i = 1, \\dots, k$. Then each $n + i$ is divisible by two different primes, so it is not a prime power.",
+   "hint": "Give each position two different primes."
+  }
+ ]
+}

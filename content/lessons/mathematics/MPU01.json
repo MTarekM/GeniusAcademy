@@ -1,0 +1,375 @@
+{
+ "unit": "MPU01",
+ "title": "Elementary algebra I: polynomials and identities",
+ "estimatedMinutes": 170,
+ "goals": [
+  "Find the remainder of $P(x)$ on division by $x - a$ or by a product of linear factors without long division",
+  "Turn questions about roots into questions about coefficients with Vieta's formulas",
+  "Generate $p_{k} = r_{1}^{k} + \\dots + r_{n}^{k}$ by a recursion read off the polynomial",
+  "Recognise and use $a^{3} + b^{3} + c^{3} - 3abc$, $a^{4} + 4b^{4}$ and Lagrange's identity",
+  "Prove two polynomials equal by checking enough points, and build a polynomial through given values",
+  "Use the roots of $x^{n} - 1$ to evaluate products and filter binomial sums"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You should be comfortable with algebra at olympiad level: expanding, factorising, quadratics and their discriminant, complex numbers in the form $re^{i\\theta}$, and summation notation. This is the first Putnam unit, and it gathers the polynomial facts that the later units (integer polynomials, functional equations, linear algebra) take for granted.\n\nA polynomial of degree $n$ is $P(x) = a_{n}x^{n} + a_{n-1}x^{n-1} + \\dots + a_{1}x + a_{0}$ with $a_{n} \\ne 0$. Three facts drive almost everything:\n\n1. Division works: any polynomial can be divided by another, leaving a remainder of smaller degree.\n2. A polynomial of degree $n$ has at most $n$ roots (exactly $n$ over the complex numbers, counted with multiplicity).\n3. So a polynomial is pinned down by its values at $n + 1$ points.\n\nFact 3 is the identity principle, and it is the most powerful idea in the unit: if two polynomials of degree at most $n$ agree at $n + 1$ points, they are the same polynomial. It turns hard algebraic identities into checking a few values.\n\nThe plan: division and the remainder theorem; Vieta's formulas; power sums and Newton's identities; the classic identities; interpolation and the identity principle; roots of unity; and a Putnam corner. Putnam problems on polynomials usually sit at A1-B2 level. They reward knowing which of these tools to reach for, so for every example ask yourself which tool fits and why.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many roots, at most, does a nonzero polynomial of degree $7$ have?",
+     "answer": "7",
+     "hint": "Each root gives a linear factor.",
+     "explain": "Each root $r$ gives a factor $x - r$; seven factors already have degree $7$, so there can be no more than $7$ roots."
+    }
+   ]
+  },
+  {
+   "heading": "2. Division, remainders and factors",
+   "body": "The division algorithm: for polynomials $P$ and $D \\ne 0$ there are unique polynomials $Q$ (quotient) and $R$ (remainder) with\n\n$$P(x) = D(x)\\,Q(x) + R(x), \\qquad \\deg R < \\deg D.$$\n\nRemainder theorem. Divide by $x - a$. The remainder has degree less than $1$, so it is a constant $r$. Put $x = a$: $P(a) = 0 \\cdot Q(a) + r$. So the remainder is simply $P(a)$. For example, $x^{3} - 2x + 5$ divided by $x - 2$ leaves $8 - 4 + 5 = 9$.\n\nFactor theorem. $x - a$ divides $P(x)$ exactly when $P(a) = 0$. This is why roots and linear factors are the same thing.\n\nDividing by a product. To divide by $(x - a)(x - b)$ with $a \\ne b$, the remainder has degree at most $1$: write $R(x) = cx + d$. Then $P(a) = ca + d$ and $P(b) = cb + d$, two equations for two unknowns. Example: if $P(1) = 3$ and $P(2) = 7$, then $c + d = 3$, $2c + d = 7$, so $c = 4$, $d = -1$ and the remainder is $4x - 1$.\n\nThe same idea finds the remainder of $x^{100}$ on division by $x^{2} - 3x + 2 = (x - 1)(x - 2)$. We need $c + d = 1$ and $2c + d = 2^{100}$, so $c = 2^{100} - 1$ and $d = 2 - 2^{100}$.\n\nFor $x^{2} + 1$ the roots are $\\pm i$; for $x^{2} - 1$ they are $\\pm 1$. Plugging in roots of the divisor is always the fast route. Only when the divisor has a repeated root do you also need the derivative: $(x - a)^{2}$ divides $P$ exactly when $P(a) = P'(a) = 0$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the remainder when $x^{3} - 2x + 5$ is divided by $x - 2$.",
+     "answer": "9",
+     "hint": "Remainder theorem: compute $P(2)$.",
+     "explain": "$P(2) = 8 - 4 + 5 = 9$."
+    },
+    {
+     "type": "reveal",
+     "title": "Remainder by a quadratic",
+     "prompt": "Find the remainder when $x^{2027} + x$ is divided by $x^{2} - 1$.",
+     "steps": [
+      "The remainder has the form $cx + d$ because the divisor has degree $2$.",
+      "The roots of $x^{2} - 1$ are $1$ and $-1$.",
+      "At $x = 1$: $1 + 1 = 2 = c + d$.",
+      "At $x = -1$: $-1 - 1 = -2 = -c + d$.",
+      "So $d = 0$, $c = 2$: the remainder is $2x$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Vieta's formulas",
+   "body": "If $P(x) = a_{n}x^{n} + \\dots + a_{0}$ has roots $r_{1}, \\dots, r_{n}$, then $P(x) = a_{n}(x - r_{1})(x - r_{2})\\cdots(x - r_{n})$. Expanding the right side and matching coefficients gives Vieta's formulas. For a quadratic $ax^{2} + bx + c$ with roots $r, s$:\n\n$$r + s = -\\frac{b}{a}, \\qquad rs = \\frac{c}{a}.$$\n\nFor a cubic $ax^{3} + bx^{2} + cx + d$ with roots $r, s, t$:\n\n$$r + s + t = -\\frac{b}{a}, \\quad rs + st + tr = \\frac{c}{a}, \\quad rst = -\\frac{d}{a}.$$\n\nIn general the $k$-th elementary symmetric sum $e_{k}$ (the sum of all products of $k$ roots) equals $(-1)^{k}\\frac{a_{n-k}}{a_{n}}$. The signs alternate, starting with minus.\n\nWhy it matters: any symmetric expression in the roots (one that does not change when roots are swapped) can be written in terms of the $e_{k}$, so it can be found from the coefficients without solving the equation. The most used rewrite is\n\n$$r_{1}^{2} + \\dots + r_{n}^{2} = e_{1}^{2} - 2e_{2}.$$\n\nExample: the roots of $x^{2} - 5x + 3$ satisfy $r + s = 5$, $rs = 3$. So $r^{2} + s^{2} = 25 - 6 = 19$, $\\frac{1}{r} + \\frac{1}{s} = \\frac{r + s}{rs} = \\frac{5}{3}$, and $r^{3} + s^{3} = (r + s)^{3} - 3rs(r + s) = 125 - 45 = 80$. The roots themselves, $\\frac{5 \\pm \\sqrt{13}}{2}$, never appear.\n\nCommon slip: forgetting to divide by the leading coefficient, or getting the alternating signs wrong. Write the polynomial as $a_{n}(x - r_{1})\\cdots$ and expand a small case if unsure.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "The roots of $2x^{3} - 3x^{2} + 4x - 5$ are $r, s, t$. What is $rst$?",
+     "choices": [
+      "$-\\frac{5}{2}$",
+      "$\\frac{5}{2}$",
+      "$5$",
+      "$-5$"
+     ],
+     "answer": 1,
+     "explain": "$rst = -\\frac{d}{a} = -\\frac{-5}{2} = \\frac{5}{2}$. The sign for the product of three roots is $(-1)^{3}$, and you must divide by the leading coefficient $2$."
+    },
+    {
+     "type": "check",
+     "q": "For the same cubic $2x^{3} - 3x^{2} + 4x - 5$, find $r^{2} + s^{2} + t^{2}$ as a decimal.",
+     "answer": "-1.75",
+     "hint": "$e_{1} = \\frac{3}{2}$, $e_{2} = 2$; use $e_{1}^{2} - 2e_{2}$.",
+     "explain": "$\\frac{9}{4} - 4 = -\\frac{7}{4} = -1.75$. A negative sum of squares tells you that some roots are not real.",
+     "accept": [
+      "-7/4"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Power sums and Newton's identities",
+   "body": "Let $p_{k} = r_{1}^{k} + r_{2}^{k} + \\dots + r_{n}^{k}$. Newton's identities compute every $p_{k}$ from the coefficients. The cleanest form is a recursion.\n\nSuppose $P(x) = x^{n} + c_{n-1}x^{n-1} + \\dots + c_{0}$ (leading coefficient $1$). Every root satisfies $r^{n} = -c_{n-1}r^{n-1} - \\dots - c_{0}$. Multiply by $r^{k-n}$ and add over all roots:\n\n$$p_{k} = -c_{n-1}p_{k-1} - c_{n-2}p_{k-2} - \\dots - c_{0}p_{k-n} \\quad (k \\ge n).$$\n\nHere $p_{0} = n$, since each $r^{0} = 1$. For $k < n$ the same idea works with a correction term, giving Newton's identities proper: $p_{1} = e_{1}$, $p_{2} = e_{1}p_{1} - 2e_{2}$, $p_{3} = e_{1}p_{2} - e_{2}p_{1} + 3e_{3}$.\n\nExample. The roots of $x^{3} - x - 1$ satisfy $r^{3} = r + 1$, so $p_{k} = p_{k-2} + p_{k-3}$. Start: $p_{0} = 3$, $p_{1} = e_{1} = 0$, $p_{2} = e_{1}^{2} - 2e_{2} = 0 - 2(-1) = 2$. Then\n\n$$p_{3} = p_{1} + p_{0} = 3, \\quad p_{4} = p_{2} + p_{1} = 2, \\quad p_{5} = p_{3} + p_{2} = 5, \\quad p_{6} = 5, \\quad p_{7} = 7.$$\n\nOnly one root is real, yet every power sum is a whole number. That is a typical Putnam observation: power sums of roots of a monic integer polynomial are always integers, by this recursion.\n\nWhy it is useful: a contest may ask for $r^{5} + s^{5} + t^{5}$, or ask you to show that some sum is an integer, or ask for the remainder of $p_{k}$ mod something. Write down the recursion and iterate. For a quadratic $x^{2} - sx + q$ the recursion is $p_{k} = s\\,p_{k-1} - q\\,p_{k-2}$, the same recursion obeyed by Fibonacci-like sequences.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Fifth powers of the roots of a quadratic",
+     "prompt": "The roots $a, b$ of $x^{2} - x - 1$: find $a^{5} + b^{5}$.",
+     "steps": [
+      "Each root satisfies $r^{2} = r + 1$, so $p_{k} = p_{k-1} + p_{k-2}$.",
+      "Start: $p_{0} = 2$ and $p_{1} = a + b = 1$.",
+      "$p_{2} = 3$, $p_{3} = 4$, $p_{4} = 7$.",
+      "$p_{5} = 7 + 4 = 11$. These are the Lucas numbers."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Classic identities",
+   "body": "A short list of identities appears again and again. Know them so well that you see them in disguise.\n\nDifferences and sums of powers: $a^{n} - b^{n} = (a - b)(a^{n-1} + a^{n-2}b + \\dots + b^{n-1})$, and for odd $n$, $a^{n} + b^{n} = (a + b)(a^{n-1} - a^{n-2}b + \\dots + b^{n-1})$. A consequence: $a - b$ divides $P(a) - P(b)$ for any polynomial $P$ with integer coefficients.\n\nThe three-cube identity:\n\n$$a^{3} + b^{3} + c^{3} - 3abc = (a + b + c)(a^{2} + b^{2} + c^{2} - ab - bc - ca).$$\n\nSo if $a + b + c = 0$ then $a^{3} + b^{3} + c^{3} = 3abc$. Check with $1, 2, -3$: $1 + 8 - 27 = -18$ and $3 \\times 1 \\times 2 \\times (-3) = -18$. The second factor equals $\\frac{1}{2}\\big((a - b)^{2} + (b - c)^{2} + (c - a)^{2}\\big)$, which is never negative: this proves AM-GM for three cubes.\n\nSophie Germain: $a^{4} + 4b^{4} = (a^{2} + 2ab + 2b^{2})(a^{2} - 2ab + 2b^{2})$. It comes from completing the square: $a^{4} + 4b^{4} = (a^{2} + 2b^{2})^{2} - (2ab)^{2}$. So $n^{4} + 4$ is composite for every $n > 1$; for instance $x^{4} + 4 = (x^{2} + 2x + 2)(x^{2} - 2x + 2)$.\n\nLagrange's identity (two-variable case):\n\n$$(a^{2} + b^{2})(c^{2} + d^{2}) = (ac + bd)^{2} + (ad - bc)^{2}.$$\n\nIt shows that a product of two sums of two squares is again a sum of two squares, and it contains the Cauchy-Schwarz inequality, since $(ad - bc)^{2} \\ge 0$.\n\nHow to discover these on the spot: try to complete a square, look for a factor $a + b + c$ by setting $a = -b - c$, or test small values.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which number is prime?",
+     "choices": [
+      "$5^{4} + 4$",
+      "$7^{4} + 4$",
+      "$1^{4} + 4$",
+      "$3^{4} + 4$"
+     ],
+     "answer": 2,
+     "explain": "By Sophie Germain, $n^{4} + 4 = (n^{2} + 2n + 2)(n^{2} - 2n + 2)$. For $n > 1$ both factors exceed $1$, so it is composite (e.g. $3^{4} + 4 = 85 = 17 \\times 5$). For $n = 1$ the second factor is $1$, and $1 + 4 = 5$ is prime."
+    },
+    {
+     "type": "check",
+     "q": "If $a + b + c = 0$ and $abc = 4$, find $a^{3} + b^{3} + c^{3}$.",
+     "answer": "12",
+     "hint": "Use the three-cube identity.",
+     "explain": "With $a + b + c = 0$ the identity gives $a^{3} + b^{3} + c^{3} = 3abc = 12$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Interpolation and the identity principle",
+   "body": "Identity principle. If $P$ and $Q$ have degree at most $n$ and $P(x) = Q(x)$ at $n + 1$ different values of $x$, then $P = Q$ everywhere. Proof: $P - Q$ has degree at most $n$ and $n + 1$ roots, so it must be the zero polynomial.\n\nIn particular, a polynomial that vanishes at infinitely many points is zero. This lets us prove identities by checking values, and it is why the polynomial version of an identity can be stronger than the numerical one.\n\nLagrange interpolation. Given $n + 1$ points $(x_{0}, y_{0}), \\dots, (x_{n}, y_{n})$ with different $x_{i}$, exactly one polynomial of degree at most $n$ passes through them:\n\n$$P(x) = \\sum_{i=0}^{n} y_{i}\\prod_{j \\ne i}\\frac{x - x_{j}}{x_{i} - x_{j}}.$$\n\nEach product is $1$ at $x_{i}$ and $0$ at the other points, so the sum takes the right values.\n\nThe auxiliary polynomial trick. Many problems give $P(k)$ at several points and ask for $P$ elsewhere. Do not interpolate; instead build a polynomial that vanishes at the given points. Example: $P$ has degree $3$ and $P(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Then $Q(x) = xP(x) - 1$ has degree $4$ and roots $1, 2, 3, 4$, so $Q(x) = c(x - 1)(x - 2)(x - 3)(x - 4)$. At $x = 0$: $-1 = 24c$, so $c = -\\frac{1}{24}$. At $x = 5$: $Q(5) = -\\frac{24}{24} = -1$, so $5P(5) = 0$ and $P(5) = 0$.\n\nFinite differences give another route: a polynomial of degree $n$ has constant $n$-th differences. If $P$ has degree $3$ and $P(k) = 2^{k}$ for $k = 0, 1, 2, 3$, then by Newton's forward formula $P(k) = \\binom{k}{0} + \\binom{k}{1} + \\binom{k}{2} + \\binom{k}{3}$, so $P(4) = 1 + 4 + 6 + 4 = 15$, one less than $2^{4}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "$P$ has degree at most $1$ with $P(1) = 3$ and $P(2) = 7$. Find $P(10)$.",
+     "answer": "39",
+     "hint": "A line through $(1, 3)$ and $(2, 7)$.",
+     "explain": "$P(x) = 4x - 1$, so $P(10) = 39$."
+    }
+   ]
+  },
+  {
+   "heading": "7. Roots of unity",
+   "body": "The $n$-th roots of unity are the $n$ solutions of $x^{n} = 1$: $\\omega^{k}$ for $k = 0, 1, \\dots, n - 1$, where $\\omega = e^{2\\pi i/n}$. They sit at the corners of a regular $n$-gon on the unit circle. So\n\n$$x^{n} - 1 = \\prod_{k=0}^{n-1}(x - \\omega^{k}), \\qquad \\frac{x^{n} - 1}{x - 1} = 1 + x + \\dots + x^{n-1} = \\prod_{k=1}^{n-1}(x - \\omega^{k}).$$\n\nProducts. Putting a number into the second identity evaluates a product over the roots. With $n = 7$ and $x = 2$: $\\prod_{k=1}^{6}(2 - \\omega^{k}) = 1 + 2 + \\dots + 2^{6} = 127$.\n\nSums. By Vieta on $x^{n} - 1$, the sum of all $n$-th roots of unity is $0$ (for $n \\ge 2$). More generally $\\sum_{k=0}^{n-1}\\omega^{jk}$ is $n$ if $n \\mid j$ and $0$ otherwise.\n\nThe roots-of-unity filter. To add every third coefficient of $(1 + x)^{n}$, average over the cube roots of unity $1, \\omega, \\omega^{2}$:\n\n$$\\sum_{3 \\mid k}\\binom{n}{k} = \\frac{(1 + 1)^{n} + (1 + \\omega)^{n} + (1 + \\omega^{2})^{n}}{3}.$$\n\nThe powers $x^{k}$ with $3 \\mid k$ contribute $1 + 1 + 1 = 3$ times, the others contribute $1 + \\omega + \\omega^{2} = 0$. Since $1 + \\omega = e^{i\\pi/3}$, the answer is $\\frac{2^{n} + 2\\cos(n\\pi/3)}{3}$. For $n = 6$: $\\frac{64 + 2}{3} = 22 = \\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6}$.\n\nReal polynomials and conjugates. If $P$ has real coefficients and $P(z) = 0$, then $P(\\bar{z}) = 0$. So non-real roots come in conjugate pairs, a real polynomial of odd degree has a real root, and every real polynomial factors into real linear and quadratic pieces.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A product over roots of unity",
+     "prompt": "Let $\\omega = e^{2\\pi i/5}$. Find $\\prod_{k=1}^{4}(3 - \\omega^{k})$.",
+     "steps": [
+      "Use $\\prod_{k=1}^{n-1}(x - \\omega^{k}) = 1 + x + \\dots + x^{n-1}$ with $n = 5$.",
+      "Put $x = 3$: the product is $1 + 3 + 9 + 27 + 81$.",
+      "That is $121$.",
+      "Check another way: $\\frac{3^{5} - 1}{3 - 1} = \\frac{242}{2} = 121$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Putnam corner",
+   "body": "Polynomial questions appear in nearly every Putnam, usually as A1, B1 or A2 problems, sometimes as hard A5 or B5 problems that combine polynomials with number theory or analysis. Typical patterns:\n\n1. Values to polynomial. You are told $P(k)$ for several $k$. Build an auxiliary polynomial that vanishes at those $k$ (section 6). USAMO 1975 Problem 3, with $P(k) = \\frac{k}{k + 1}$, is the famous ancestor of this pattern.\n2. Roots to coefficients. A symmetric expression in roots: use Vieta, or Newton's recursion for power sums.\n3. Identity in disguise. A sum or product simplifies because of a factorisation: three cubes, Sophie Germain, a telescoping product of $a^{2} - b^{2}$.\n4. Roots of unity. A product or sum over a regular polygon, or a filter for every $k$-th coefficient.\n5. Counting roots. Degree bounds the number of roots; a polynomial vanishing at too many points is zero; a real odd-degree polynomial has a real root.\n\nA working checklist when you meet a polynomial problem:\n- What is the degree, and how many conditions am I given? If conditions exceed the degree, the identity principle applies.\n- Is there a polynomial that obviously vanishes at the given points?\n- Would plugging in a root of unity, $0$, $1$ or $-1$ reveal coefficients? ($P(1)$ is the sum of the coefficients; $\\frac{P(1) + P(-1)}{2}$ is the sum of the even ones.)\n- Is the expression symmetric? Then reduce to $e_{1}, e_{2}, \\dots$\n\nThe difficulty jump from olympiad to Putnam here is mostly breadth: the same tools, but problems mix them with calculus (derivatives of polynomials, real roots via the intermediate value theorem) and linear algebra (polynomials as a vector space, which is unit MPU09).",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the sum of the coefficients of $(3x - 2)^{10}$.",
+     "answer": "1",
+     "hint": "Put $x = 1$.",
+     "explain": "The sum of the coefficients is $P(1) = (3 - 2)^{10} = 1$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting to divide by the leading coefficient in Vieta's formulas, or using the wrong alternating sign.",
+  "Doing long division to find a remainder when plugging in the roots of the divisor is much faster.",
+  "Interpolating directly when an auxiliary polynomial such as $xP(x) - 1$ makes the problem a one-liner.",
+  "Assuming two polynomials are equal after checking only as many points as the degree; you need one more.",
+  "Forgetting $p_{0} = n$ when starting Newton's recursion.",
+  "Treating $\\sum \\omega^{k}$ as $n$ instead of $0$ for $n$-th roots of unity with $n \\ge 2$."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder when $P(x) = x^{3} - 2x + 5$ is divided by $x - 2$, and decide whether $x + 1$ is a factor of $x^{3} + 1$.",
+   "solution": "By the remainder theorem the first remainder is $P(2) = 9$. For the second, $(-1)^{3} + 1 = 0$, so by the factor theorem $x + 1$ divides $x^{3} + 1$; indeed $x^{3} + 1 = (x + 1)(x^{2} - x + 1)$.",
+   "steps": [
+    "Remainder on division by $x - a$ is $P(a)$.",
+    "$P(2) = 8 - 4 + 5 = 9$.",
+    "$x + 1 = x - (-1)$, so test $x = -1$.",
+    "$(-1)^{3} + 1 = 0$: it is a factor."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "The roots of $x^{2} - 5x + 3$ are $r$ and $s$. Find $r^{2} + s^{2}$ and $\\frac{1}{r} + \\frac{1}{s}$.",
+   "solution": "Vieta: $r + s = 5$, $rs = 3$. So $r^{2} + s^{2} = (r + s)^{2} - 2rs = 19$ and $\\frac{1}{r} + \\frac{1}{s} = \\frac{r + s}{rs} = \\frac{5}{3}$.",
+   "steps": [
+    "Vieta: $r + s = 5$, $rs = 3$.",
+    "$r^{2} + s^{2} = 25 - 6 = 19$.",
+    "$\\frac{1}{r} + \\frac{1}{s} = \\frac{r + s}{rs}$.",
+    "$= \\frac{5}{3}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "When $P(x)$ is divided by $x - 1$ the remainder is $3$, and when divided by $x - 2$ it is $7$. Find the remainder on division by $(x - 1)(x - 2)$.",
+   "solution": "Write $P(x) = (x - 1)(x - 2)Q(x) + cx + d$. Then $c + d = 3$ and $2c + d = 7$, so $c = 4$, $d = -1$, and the remainder is $4x - 1$.",
+   "steps": [
+    "The remainder has degree at most $1$: $cx + d$.",
+    "$x = 1$: $c + d = P(1) = 3$.",
+    "$x = 2$: $2c + d = P(2) = 7$.",
+    "Subtract: $c = 4$, then $d = -1$. Remainder $4x - 1$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $1^{2} + 2^{2} + 3^{2}$ using only the coefficients of $x^{3} - 6x^{2} + 11x - 6$, whose roots are $1, 2, 3$.",
+   "solution": "$e_{1} = 6$ and $e_{2} = 11$, so the sum of the squares of the roots is $e_{1}^{2} - 2e_{2} = 36 - 22 = 14$, matching $1 + 4 + 9$.",
+   "steps": [
+    "Vieta: $e_{1} = 6$, $e_{2} = 11$, $e_{3} = 6$.",
+    "Sum of squares $= e_{1}^{2} - 2e_{2}$.",
+    "$36 - 22 = 14$.",
+    "Check: $1 + 4 + 9 = 14$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Factor $x^{4} + 4$ into two real quadratics.",
+   "solution": "Complete the square: $x^{4} + 4 = (x^{2} + 2)^{2} - 4x^{2} = (x^{2} + 2x + 2)(x^{2} - 2x + 2)$.",
+   "steps": [
+    "Add and subtract $4x^{2}$: $x^{4} + 4x^{2} + 4 - 4x^{2}$.",
+    "The first three terms are $(x^{2} + 2)^{2}$.",
+    "Difference of squares with $(2x)^{2}$.",
+    "$(x^{2} + 2x + 2)(x^{2} - 2x + 2)$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "The roots of $x^{3} - x - 1$ are $r, s, t$. Find $r^{5} + s^{5} + t^{5}$.",
+   "solution": "Each root satisfies $r^{3} = r + 1$, so $p_{k} = p_{k-2} + p_{k-3}$. With $p_{0} = 3$, $p_{1} = 0$, $p_{2} = 2$ we get $p_{3} = 3$, $p_{4} = 2$, $p_{5} = 5$.",
+   "steps": [
+    "Recursion from $r^{3} = r + 1$: $p_{k} = p_{k-2} + p_{k-3}$.",
+    "$p_{0} = 3$, $p_{1} = e_{1} = 0$.",
+    "$p_{2} = e_{1}^{2} - 2e_{2} = 0 - 2(-1) = 2$.",
+    "$p_{3} = 0 + 3 = 3$, $p_{4} = 2 + 0 = 2$.",
+    "$p_{5} = p_{3} + p_{2} = 5$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "$P$ has degree $3$ and $P(k) = \\frac{1}{k}$ for $k = 1, 2, 3, 4$. Find $P(5)$.",
+   "solution": "$Q(x) = xP(x) - 1$ has degree $4$ and roots $1, 2, 3, 4$, so $Q(x) = c(x - 1)(x - 2)(x - 3)(x - 4)$. From $Q(0) = -1$ we get $c = -\\frac{1}{24}$. Then $Q(5) = -1$, so $5P(5) = 0$ and $P(5) = 0$.",
+   "steps": [
+    "Clear the fraction: $Q(x) = xP(x) - 1$.",
+    "$Q(k) = 0$ for $k = 1, 2, 3, 4$ and $\\deg Q = 4$.",
+    "$Q(0) = -1 = c \\cdot 24$, so $c = -\\frac{1}{24}$.",
+    "$Q(5) = -\\frac{1}{24}\\cdot 24 = -1$.",
+    "$5P(5) - 1 = -1$, so $P(5) = 0$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the remainder when $x^{100}$ is divided by $x^{2} - 3x + 2$.",
+   "solution": "$x^{2} - 3x + 2 = (x - 1)(x - 2)$. The remainder $cx + d$ satisfies $c + d = 1$ and $2c + d = 2^{100}$, so $c = 2^{100} - 1$ and $d = 2 - 2^{100}$.",
+   "steps": [
+    "Factor the divisor: roots $1$ and $2$.",
+    "Remainder $cx + d$.",
+    "$c + d = 1^{100} = 1$; $2c + d = 2^{100}$.",
+    "$c = 2^{100} - 1$, $d = 2 - 2^{100}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$P$ has degree $3$ and $P(k) = 2^{k}$ for $k = 0, 1, 2, 3$. Find $P(4)$.",
+   "solution": "The polynomial $\\binom{x}{0} + \\binom{x}{1} + \\binom{x}{2} + \\binom{x}{3}$ has degree $3$ and equals $2^{k}$ at $k = 0, 1, 2, 3$ (by the binomial theorem, $2^{k} = \\sum_{j}\\binom{k}{j}$ and the terms with $j > k$ vanish). By the identity principle it is $P$. So $P(4) = 1 + 4 + 6 + 4 = 15$.",
+   "steps": [
+    "Guess a degree-$3$ polynomial that matches: $\\sum_{j=0}^{3}\\binom{x}{j}$.",
+    "At $x = k \\le 3$ it is $\\sum_{j=0}^{k}\\binom{k}{j} = 2^{k}$.",
+    "Identity principle: it equals $P$.",
+    "$P(4) = 2^{4} - \\binom{4}{4} = 15$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $\\omega = e^{2\\pi i/7}$. Evaluate $\\prod_{k=1}^{6}(2 - \\omega^{k})$.",
+   "solution": "$\\prod_{k=1}^{6}(x - \\omega^{k}) = 1 + x + \\dots + x^{6}$. At $x = 2$ this is $2^{7} - 1 = 127$.",
+   "steps": [
+    "The $\\omega^{k}$, $k = 1, \\dots, 6$, are the roots of $\\frac{x^{7} - 1}{x - 1}$.",
+    "So $\\prod_{k=1}^{6}(x - \\omega^{k}) = 1 + x + \\dots + x^{6}$.",
+    "Put $x = 2$.",
+    "$\\frac{2^{7} - 1}{2 - 1} = 127$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\binom{6}{0} + \\binom{6}{3} + \\binom{6}{6}$ with the roots-of-unity filter, and check it directly.",
+   "solution": "With $\\omega = e^{2\\pi i/3}$, the sum is $\\frac{2^{6} + (1 + \\omega)^{6} + (1 + \\omega^{2})^{6}}{3}$. Now $1 + \\omega = e^{i\\pi/3}$, so $(1 + \\omega)^{6} = e^{2\\pi i} = 1$, and likewise for $\\omega^{2}$. The sum is $\\frac{64 + 2}{3} = 22$. Directly: $1 + 20 + 1 = 22$.",
+   "steps": [
+    "Average $(1 + x)^{6}$ over $x = 1, \\omega, \\omega^{2}$.",
+    "$1 + \\omega = e^{i\\pi/3}$ and $1 + \\omega^{2} = e^{-i\\pi/3}$.",
+    "Their sixth powers are both $1$.",
+    "$\\frac{64 + 1 + 1}{3} = 22$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the remainder when $2x^{4} - x + 7$ is divided by $x + 1$.",
+   "a": "Put $x = -1$: $2 + 1 + 7 = 10$."
+  },
+  {
+   "level": "Foundation",
+   "q": "The roots of $x^{2} + 4x - 7$ are $r, s$. Find $r^{2} + s^{2}$.",
+   "a": "$r + s = -4$, $rs = -7$: $16 + 14 = 30$.",
+   "hint": "$(r + s)^{2} - 2rs$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the sum of the coefficients of $(x^{2} - 3x + 1)^{5}$.",
+   "a": "Put $x = 1$: $(1 - 3 + 1)^{5} = -1$."
+  },
+  {
+   "level": "Core",
+   "q": "The roots of $x^{3} - 2x^{2} + 3x - 4$ are $r, s, t$. Find $\\frac{1}{r} + \\frac{1}{s} + \\frac{1}{t}$.",
+   "a": "$\\frac{rs + st + tr}{rst} = \\frac{3}{4}$.",
+   "hint": "Put the fractions over a common denominator."
+  },
+  {
+   "level": "Core",
+   "q": "Find the remainder when $x^{2026}$ is divided by $x^{2} + 1$.",
+   "a": "Remainder $cx + d$; at $x = i$: $i^{2026} = i^{2} = -1 = ci + d$. So $c = 0$, $d = -1$: the remainder is $-1$.",
+   "hint": "Plug in $x = i$; $2026 \\equiv 2 \\pmod 4$."
+  },
+  {
+   "level": "Core",
+   "q": "If $a + b + c = 0$, simplify $\\frac{a^{3} + b^{3} + c^{3}}{abc}$ (assume $abc \\ne 0$).",
+   "a": "By the three-cube identity $a^{3} + b^{3} + c^{3} = 3abc$, so the fraction is $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $2026^{4} + 4$ is composite.",
+   "a": "Sophie Germain: $n^{4} + 4 = (n^{2} + 2n + 2)(n^{2} - 2n + 2)$, and with $n = 2026$ both factors exceed $1$.",
+   "hint": "Factor $x^{4} + 4$."
+  },
+  {
+   "level": "Advanced",
+   "q": "The roots $a, b$ of $x^{2} - 3x + 1$: find $a^{4} + b^{4}$.",
+   "a": "$p_{k} = 3p_{k-1} - p_{k-2}$ with $p_{0} = 2$, $p_{1} = 3$: $p_{2} = 7$, $p_{3} = 18$, $p_{4} = 47$.",
+   "hint": "Each root satisfies $r^{2} = 3r - 1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P$ has degree $2$ with $P(1) = 1$, $P(2) = 4$, $P(3) = 10$. Find $P(4)$.",
+   "a": "First differences $3, 6$; second difference $3$ is constant, so the next first difference is $9$ and $P(4) = 19$. (Interpolation gives $P(x) = \\frac{3}{2}x^{2} - \\frac{3}{2}x + 1$, and $P(4) = 24 - 6 + 1 = 19$.)",
+   "hint": "Second differences of a quadratic are constant."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $\\omega = e^{2\\pi i/5}$. Find $\\prod_{k=1}^{4}(1 - \\omega^{k})$.",
+   "a": "$\\prod_{k=1}^{4}(x - \\omega^{k}) = 1 + x + x^{2} + x^{3} + x^{4}$; at $x = 1$ this is $5$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P$ is monic of degree $4$ with $P(1) = 1$, $P(2) = 4$, $P(3) = 9$, $P(4) = 16$. Find $P(5)$.",
+   "a": "$P(x) - x^{2}$ is monic of degree $4$ with roots $1, 2, 3, 4$, so $P(x) = x^{2} + (x - 1)(x - 2)(x - 3)(x - 4)$. Then $P(5) = 25 + 24 = 49$.",
+   "hint": "Subtract $x^{2}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\binom{9}{0} + \\binom{9}{3} + \\binom{9}{6} + \\binom{9}{9}$.",
+   "a": "Filter: $\\frac{2^{9} + 2\\cos(3\\pi)}{3} = \\frac{512 - 2}{3} = 170$. Directly: $1 + 84 + 84 + 1 = 170$.",
+   "hint": "Use $\\frac{2^{n} + 2\\cos(n\\pi/3)}{3}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if a polynomial $P$ with real coefficients satisfies $P(x) = P(x + 1)$ for every real $x$, then $P$ is constant.",
+   "a": "$Q(x) = P(x) - P(0)$ vanishes at $0, 1, 2, 3, \\dots$ (since $P(n) = P(0)$ by repeated shifting). A nonzero polynomial has finitely many roots, so $Q = 0$ and $P$ is constant.",
+   "hint": "How many roots does $P(x) - P(0)$ have?"
+  }
+ ]
+}

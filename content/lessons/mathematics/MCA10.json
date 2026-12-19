@@ -1,0 +1,390 @@
+{
+ "unit": "MCA10",
+ "title": "Fundamental theorem of calculus",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Compute left and right Riemann sums and explain why they approach $\\int_{a}^{b} f(x)\\,dx$",
+  "Use linearity, additivity over intervals and signed area to evaluate integrals",
+  "Find antiderivatives such as $\\int x^{n}\\,dx = \\frac{x^{n + 1}}{n + 1} + C$",
+  "Differentiate $\\int_{a}^{x} f(t)\\,dt$, including with a variable upper limit like $x^{2}$",
+  "Evaluate $\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)$ and distinguish net area from total area",
+  "Recognise a limit of a sum as a definite integral"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: derivatives of powers, $\\sin$, $\\cos$, $e^{x}$ and $\\ln x$ (units MCA04 and MCA05); sigma notation $\\sum_{k=1}^{n}$; and the sum formulas $\\sum_{k=1}^{n} k = \\frac{n(n + 1)}{2}$ and $\\sum_{k=1}^{n} k^{2} = \\frac{n(n + 1)(2n + 1)}{6}$.\n\nSo far calculus has been about slopes: given a function, how fast is it changing? Now we turn the question around. Given how fast something changes, how much has it changed in total? If a car's speed is known at every moment, how far did it go? If water flows into a tank at a known rate, how much is in it? The answer is an area under a graph, and computing areas under curves is the second half of calculus, integration.\n\nThe surprise, and the reason this unit is the heart of the subject, is that the two halves are inverse to each other. The fundamental theorem of calculus says that to find an area you only need an antiderivative: a function whose derivative is the one you started with. This turns hard limits of sums into one subtraction.\n\nPlan: areas by rectangles (Riemann sums), the definite integral and its properties, antiderivatives, the two parts of the fundamental theorem, and applications such as net change and average value.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{k=1}^{4} k^{2}$.",
+     "answer": "30",
+     "hint": "$1 + 4 + 9 + 16$.",
+     "explain": "$1 + 4 + 9 + 16 = 30$, matching $\\frac{4 \\cdot 5 \\cdot 9}{6} = 30$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Areas by rectangles: Riemann sums",
+   "body": "How big is the area under $y = x^{2}$ from $x = 0$ to $x = 1$? No formula from geometry covers a curved top, so we approximate with rectangles.\n\nCut $[0, 1]$ into $4$ strips of width $\\Delta x = \\frac{1}{4}$. Over each strip put a rectangle whose height is the function's value at the right end of the strip: heights $(\\frac{1}{4})^{2}, (\\frac{2}{4})^{2}, (\\frac{3}{4})^{2}, 1^{2}$. The total area of these rectangles, the right Riemann sum, is\n\n$$R_{4} = \\frac{1}{4}\\cdot\\frac{1 + 4 + 9 + 16}{16} = \\frac{30}{64} = 0.46875$$\n\nUsing left ends instead gives $L_{4} = \\frac{0 + 1 + 4 + 9}{64} = \\frac{14}{64} = 0.21875$. Because $x^{2}$ is increasing on $[0, 1]$, the left rectangles sit under the curve and the right ones poke above it, so the true area lies between $0.21875$ and $0.46875$.\n\nMore strips give better estimates. With $n$ strips the right sum is\n\n$$R_{n} = \\frac{1}{n}\\sum_{k=1}^{n}\\left(\\frac{k}{n}\\right)^{2} = \\frac{1}{n^{3}}\\cdot\\frac{n(n + 1)(2n + 1)}{6}$$\n\nAs $n \\to \\infty$ this tends to $\\frac{2}{6} = \\frac{1}{3}$ (the leading term is $\\frac{2n^{3}}{6n^{3}}$). The exact area is $\\frac{1}{3}$.\n\nIn general, for $f$ on $[a, b]$ with $n$ equal strips of width $\\Delta x = \\frac{b - a}{n}$ and sample points $x_{k}$, the Riemann sum is $\\sum f(x_{k})\\Delta x$. Each term is height times width, one thin rectangle.\n\nCommon slip: using $\\frac{1}{n}$ for the width when the interval is not $[0, 1]$. The width is $\\frac{b - a}{n}$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute the right Riemann sum $R_{4}$ for $f(x) = x^{2}$ on $[0, 2]$. Give a decimal.",
+     "answer": "3.75",
+     "hint": "Width $\\frac{1}{2}$; right ends $0.5, 1, 1.5, 2$.",
+     "explain": "$\\frac{1}{2}(0.25 + 1 + 2.25 + 4) = \\frac{7.5}{2} = 3.75$. (The exact area turns out to be $\\frac{8}{3} \\approx 2.67$; right sums overestimate an increasing function.)",
+     "accept": [
+      "15/4"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "For a decreasing function on $[a, b]$, which statement is true?",
+     "choices": [
+      "The left sum underestimates the area",
+      "The right sum overestimates the area",
+      "The left sum overestimates and the right sum underestimates",
+      "Both sums equal the area exactly"
+     ],
+     "answer": 2,
+     "explain": "When $f$ decreases, the left end of each strip is the highest point, so left rectangles stick out above the curve; the right ones sit below."
+    }
+   ]
+  },
+  {
+   "heading": "3. The definite integral and its properties",
+   "body": "The definite integral is the limit of the Riemann sums as the strips get thinner:\n\n$$\\int_{a}^{b} f(x)\\,dx = \\lim_{n \\to \\infty}\\sum_{k=1}^{n} f(x_{k})\\,\\Delta x$$\n\nThe symbol $\\int$ is a stretched S for \"sum\", $f(x)\\,dx$ recalls \"height times tiny width\", and $a$, $b$ are the limits of integration. For continuous $f$ this limit always exists and does not depend on which sample points you use.\n\nSigned area. Where $f$ is negative, the rectangles have negative height, so area below the axis counts as negative. Thus $\\int_{0}^{2\\pi}\\sin x\\,dx = 0$: the hump above and the hump below cancel, even though the total shaded area is not zero.\n\nProperties (each follows from the same property of sums):\n- Linearity: $\\int (f + g) = \\int f + \\int g$ and $\\int kf = k\\int f$.\n- Additivity: $\\int_{a}^{b} f + \\int_{b}^{c} f = \\int_{a}^{c} f$.\n- Reversal: $\\int_{b}^{a} f = -\\int_{a}^{b} f$, and $\\int_{a}^{a} f = 0$.\n- Comparison: if $f \\le g$ on $[a, b]$ then $\\int_{a}^{b} f \\le \\int_{a}^{b} g$.\n\nSome integrals are pure geometry. $\\int_{0}^{3}(2x + 1)\\,dx$ is a trapezium with parallel sides $1$ and $7$ and width $3$: area $\\frac{1 + 7}{2}\\cdot 3 = 12$. $\\int_{-2}^{2}\\sqrt{4 - x^{2}}\\,dx$ is the top half of a circle of radius $2$: area $\\frac{1}{2}\\pi\\cdot 4 = 2\\pi$.\n\nSymmetry saves work: if $f$ is odd, $\\int_{-a}^{a} f = 0$; if $f$ is even, $\\int_{-a}^{a} f = 2\\int_{0}^{a} f$.\n\nCommon slip: thinking an integral always gives a positive area. It gives net (signed) area.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Use geometry to evaluate $\\int_{0}^{3}(2x + 1)\\,dx$.",
+     "answer": "12",
+     "hint": "The region is a trapezium.",
+     "explain": "Heights $1$ at $x = 0$ and $7$ at $x = 3$; area $\\frac{1 + 7}{2}\\cdot 3 = 12$."
+    },
+    {
+     "type": "mcq",
+     "q": "Without calculating, $\\int_{-1}^{1}(x^{3} - x)\\,dx$ equals:",
+     "choices": [
+      "$0$",
+      "$\\frac{1}{2}$",
+      "$-\\frac{1}{2}$",
+      "$2$"
+     ],
+     "answer": 0,
+     "explain": "$x^{3} - x$ is odd, so the area on $[-1, 0]$ cancels the area on $[0, 1]$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Antiderivatives",
+   "body": "An antiderivative of $f$ is a function $F$ with $F' = f$. Since $(x^{3})' = 3x^{2}$, an antiderivative of $3x^{2}$ is $x^{3}$. But so is $x^{3} + 5$, or $x^{3} - 2$: constants disappear when differentiated. In fact every antiderivative of $f$ on an interval has the form $F(x) + C$, because two functions with the same derivative differ by a constant (their difference has derivative $0$ everywhere, so it is flat). We write the family as an indefinite integral:\n\n$$\\int f(x)\\,dx = F(x) + C$$\n\nRead each derivative rule backwards to get a table:\n\n$$\\int x^{n}\\,dx = \\frac{x^{n + 1}}{n + 1} + C \\ (n \\ne -1), \\qquad \\int\\frac{1}{x}\\,dx = \\ln|x| + C$$\n\n$$\\int e^{x}\\,dx = e^{x} + C, \\quad \\int\\cos x\\,dx = \\sin x + C, \\quad \\int\\sin x\\,dx = -\\cos x + C, \\quad \\int\\sec^{2}x\\,dx = \\tan x + C$$\n\nThe power rule for integrals says: raise the power by one, then divide by the new power. It fails for $n = -1$ (division by zero), which is exactly where $\\ln|x|$ steps in.\n\nLinearity lets you integrate term by term: $\\int(6x^{2} - 2x + 5)\\,dx = 2x^{3} - x^{2} + 5x + C$.\n\nAlways check by differentiating: $(2x^{3} - x^{2} + 5x)' = 6x^{2} - 2x + 5$. This check is quick and catches most errors.\n\nCommon slips: $\\int\\sin x\\,dx = \\cos x$ (the sign is wrong; the answer is $-\\cos x$), and dropping $+ C$ in an indefinite integral.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "An antiderivative of $\\frac{1}{\\sqrt{x}}$ is $k\\sqrt{x}$. Find $k$.",
+     "answer": "2",
+     "hint": "$\\frac{1}{\\sqrt{x}} = x^{-1/2}$; raise the power and divide.",
+     "explain": "$\\frac{x^{1/2}}{1/2} = 2\\sqrt{x}$. Check: $(2\\sqrt{x})' = \\frac{1}{\\sqrt{x}}$."
+    },
+    {
+     "type": "reveal",
+     "title": "Finding a particular antiderivative",
+     "prompt": "Find $F$ with $F'(x) = 6x^{2} - 2x$ and $F(1) = 4$.",
+     "steps": [
+      "General antiderivative: $F(x) = 2x^{3} - x^{2} + C$.",
+      "Use the condition: $F(1) = 2 - 1 + C = 1 + C$.",
+      "Set $1 + C = 4$, so $C = 3$.",
+      "$F(x) = 2x^{3} - x^{2} + 3$; check $F'(x) = 6x^{2} - 2x$ and $F(1) = 4$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The fundamental theorem, part 1",
+   "body": "Fix $a$ and define an \"area so far\" function\n\n$$A(x) = \\int_{a}^{x} f(t)\\,dt$$\n\nthe area under $f$ from $a$ up to a moving right edge $x$. (We call the inside variable $t$ so it does not clash with the edge $x$.) How fast does this area grow as the edge moves?\n\nMove the edge from $x$ to $x + h$. The extra area is a thin strip of width $h$ and height about $f(x)$, so $A(x + h) - A(x) \\approx f(x)\\,h$. Dividing by $h$ and letting $h \\to 0$ (and using continuity of $f$ to make \"about\" exact):\n\n$$\\frac{d}{dx}\\int_{a}^{x} f(t)\\,dt = f(x)$$\n\nThis is part 1 of the fundamental theorem. In words: the rate at which area accumulates equals the height of the curve at the moving edge. Differentiation undoes integration.\n\nTwo consequences. First, every continuous function has an antiderivative, namely $A$. Second, we can differentiate integrals we cannot compute. For example $\\frac{d}{dx}\\int_{0}^{x} e^{-t^{2}}\\,dt = e^{-x^{2}}$, although $\\int e^{-t^{2}}\\,dt$ has no formula in elementary functions.\n\nWith a variable limit, add the chain rule: $\\frac{d}{dx}\\int_{a}^{g(x)} f(t)\\,dt = f(g(x))\\,g'(x)$. So $\\frac{d}{dx}\\int_{0}^{x^{2}}\\sin t\\,dt = \\sin(x^{2})\\cdot 2x$. If the variable is in the lower limit, flip the integral first and pick up a minus sign.\n\nCommon slip: answering $f(x)$ when the upper limit is $g(x)$; you need $f(g(x))\\,g'(x)$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $G(x) = \\int_{0}^{3x} e^{-t^{2}}\\,dt$. Find $G'(0)$.",
+     "answer": "3",
+     "hint": "Chain rule: $G'(x) = e^{-(3x)^{2}}\\cdot 3$.",
+     "explain": "$G'(0) = e^{0}\\cdot 3 = 3$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The fundamental theorem, part 2: evaluation",
+   "body": "Part 2 is the computing tool. If $F$ is any antiderivative of a continuous $f$ on $[a, b]$, then\n\n$$\\int_{a}^{b} f(x)\\,dx = F(b) - F(a) = \\Big[F(x)\\Big]_{a}^{b}$$\n\nWhy it follows from part 1: $A(x) = \\int_{a}^{x} f(t)\\,dt$ and $F(x)$ have the same derivative $f$, so $A(x) = F(x) + C$. Putting $x = a$: $0 = F(a) + C$, so $C = -F(a)$. Then $\\int_{a}^{b} f = A(b) = F(b) - F(a)$. The constant of integration cancels, so any antiderivative works.\n\nNow the hard limit of section 2 becomes one line: $\\int_{0}^{1} x^{2}\\,dx = \\left[\\frac{x^{3}}{3}\\right]_{0}^{1} = \\frac{1}{3} - 0 = \\frac{1}{3}$. More illustrations:\n- $\\int_{0}^{\\pi}\\sin x\\,dx = [-\\cos x]_{0}^{\\pi} = 1 - (-1) = 2$.\n- $\\int_{1}^{e}\\frac{1}{x}\\,dx = [\\ln x]_{1}^{e} = 1 - 0 = 1$.\n- $\\int_{1}^{2}(3x^{2} - 4x + 1)\\,dx = [x^{3} - 2x^{2} + x]_{1}^{2} = 2 - 0 = 2$.\n- $\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = [\\arctan x]_{0}^{1} = \\frac{\\pi}{4}$.\n\nMethod: find an antiderivative, check it by differentiating, put in the top limit, put in the bottom limit, subtract (top minus bottom). Use brackets around $F(a)$ so that minus signs are not lost.\n\nCommon slip: the theorem needs $f$ continuous on the whole of $[a, b]$. $\\int_{-1}^{1}\\frac{dx}{x^{2}}$ is not $[-\\frac{1}{x}]_{-1}^{1} = -2$ (a negative \"area\" of a positive function); the integrand blows up at $0$, and the integral does not exist as an ordinary integral.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Evaluate $\\int_{1}^{4}\\frac{1}{\\sqrt{x}}\\,dx$.",
+     "answer": "2",
+     "hint": "Antiderivative $2\\sqrt{x}$.",
+     "explain": "$[2\\sqrt{x}]_{1}^{4} = 4 - 2 = 2$."
+    },
+    {
+     "type": "reveal",
+     "title": "Evaluating with a trig antiderivative",
+     "prompt": "Evaluate $\\int_{0}^{\\pi/4}\\sec^{2}x\\,dx$.",
+     "steps": [
+      "Recall $(\\tan x)' = \\sec^{2}x$, so $F(x) = \\tan x$.",
+      "Top limit: $\\tan\\frac{\\pi}{4} = 1$.",
+      "Bottom limit: $\\tan 0 = 0$.",
+      "Answer: $1 - 0 = 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Net change, total area and average value",
+   "body": "Net change. Part 2 read in reverse says $F(b) - F(a) = \\int_{a}^{b} F'(x)\\,dx$: integrating a rate of change gives the total change. If $v(t)$ is velocity, $\\int_{a}^{b} v(t)\\,dt$ is the displacement (final position minus initial). If water flows in at $r(t)$ litres per minute, $\\int r(t)\\,dt$ is the litres added.\n\nTotal area. Because area below the axis counts negatively, to find the actual area between a graph and the axis, split at the zeros and add absolute values. For $f(x) = x^{2} - 4$ on $[0, 3]$: $\\int_{0}^{3} f = 9 - 12 = -3$, but the total area is $\\int_{0}^{2}(4 - x^{2})\\,dx + \\int_{2}^{3}(x^{2} - 4)\\,dx = \\frac{16}{3} + \\frac{7}{3} = \\frac{23}{3}$. Similarly the distance a moving object travels is $\\int|v(t)|\\,dt$, which can be larger than its displacement.\n\nAverage value. The average of $f$ on $[a, b]$ is\n\n$$f_{\\text{avg}} = \\frac{1}{b - a}\\int_{a}^{b} f(x)\\,dx$$\n\nthe height of the rectangle on $[a, b]$ with the same area as the region under $f$. The average of $x^{2}$ on $[0, 3]$ is $\\frac{1}{3}\\cdot 9 = 3$; the average of $\\sin x$ on $[0, \\pi]$ is $\\frac{2}{\\pi} \\approx 0.64$.\n\nThe mean value theorem for integrals: a continuous $f$ actually takes its average value somewhere in $[a, b]$ (by the intermediate value theorem). For $x^{2}$ on $[0, 3]$ that point is $x = \\sqrt{3}$.\n\nCommon slip: reporting $\\int_{a}^{b} f$ when the question asks for \"area\"; check for sign changes first.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find the average value of $f(x) = x^{3}$ on $[0, 2]$.",
+     "answer": "2",
+     "hint": "$\\frac{1}{2}\\int_{0}^{2} x^{3}\\,dx$.",
+     "explain": "$\\int_{0}^{2} x^{3}\\,dx = \\frac{16}{4} = 4$, and $\\frac{4}{2} = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "A particle has velocity $v(t) = t - 1$ for $0 \\le t \\le 2$. Its displacement and distance travelled are:",
+     "choices": [
+      "$0$ and $0$",
+      "$0$ and $1$",
+      "$1$ and $1$",
+      "$-1$ and $1$"
+     ],
+     "answer": 1,
+     "explain": "$\\int_{0}^{2}(t - 1)\\,dt = 0$: it returns to its start. Distance $\\int_{0}^{2}|t - 1|\\,dt = \\frac{1}{2} + \\frac{1}{2} = 1$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner: sums as integrals",
+   "body": "The definition of the integral can be run backwards: a limit of a sum of the form $\\frac{1}{n}\\sum_{k=1}^{n} f\\left(\\frac{k}{n}\\right)$ is $\\int_{0}^{1} f(x)\\,dx$. Spotting this shape turns frightening limits into easy integrals, and it is a regular Putnam and university-olympiad theme.\n\nHow to spot it: pull out a factor $\\frac{1}{n}$ and write everything else in terms of $\\frac{k}{n}$.\n- $\\lim\\frac{1}{n}\\sum\\left(\\frac{k}{n}\\right)^{2} = \\int_{0}^{1} x^{2}\\,dx = \\frac{1}{3}$.\n- $\\sum_{k=1}^{n}\\frac{1}{n + k} = \\frac{1}{n}\\sum\\frac{1}{1 + k/n} \\to \\int_{0}^{1}\\frac{dx}{1 + x} = \\ln 2 \\approx 0.693$.\n- $\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}} = \\frac{1}{n}\\sum\\frac{1}{1 + (k/n)^{2}} \\to \\int_{0}^{1}\\frac{dx}{1 + x^{2}} = \\frac{\\pi}{4}$.\n\nThe second family of contest uses is part 1: problems that define $F(x) = \\int_{a}^{x} f(t)\\,dt$ and ask about its maxima, monotonicity or limits. Since $F' = f$, the critical points of $F$ are the zeros of $f$. For example $F(x) = \\int_{0}^{x}(t^{2} - 4)\\,dt$ decreases on $[0, 2]$ and increases afterwards, so its minimum for $x \\ge 0$ is at $x = 2$.\n\nBoth ideas need the full theorem, not only the formula $F(b) - F(a)$: know what the integral means, and you can use it in both directions.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Find $\\lim_{n \\to \\infty}\\frac{1}{n}\\sum_{k=1}^{n}\\frac{k}{n}$. Give a fraction.",
+     "answer": "1/2",
+     "hint": "It is $\\int_{0}^{1} x\\,dx$.",
+     "explain": "$\\int_{0}^{1} x\\,dx = \\frac{1}{2}$. Directly: $\\frac{1}{n^{2}}\\cdot\\frac{n(n + 1)}{2} \\to \\frac{1}{2}$.",
+     "accept": [
+      "0.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Forgetting that area below the $x$-axis counts as negative in $\\int_{a}^{b} f(x)\\,dx$.",
+  "Writing $\\int\\sin x\\,dx = \\cos x$; the correct antiderivative is $-\\cos x$.",
+  "Using $\\frac{x^{n + 1}}{n + 1}$ for $n = -1$; the antiderivative of $\\frac{1}{x}$ is $\\ln|x|$.",
+  "Answering $f(x)$ for $\\frac{d}{dx}\\int_{a}^{g(x)} f(t)\\,dt$ and forgetting the factor $g'(x)$.",
+  "Applying $F(b) - F(a)$ across a point where the integrand blows up.",
+  "Dropping the brackets in $F(b) - F(a)$ and losing a minus sign."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find $L_{4}$ and $R_{4}$ for $f(x) = x^{2}$ on $[0, 1]$.",
+   "solution": "Width $\\frac{1}{4}$. $R_{4} = \\frac{1}{4}\\left(\\frac{1}{16} + \\frac{4}{16} + \\frac{9}{16} + \\frac{16}{16}\\right) = \\frac{30}{64} = 0.46875$. $L_{4} = \\frac{1}{4}\\cdot\\frac{0 + 1 + 4 + 9}{16} = \\frac{14}{64} = 0.21875$. The true area $\\frac{1}{3}$ lies between.",
+   "steps": [
+    "Width $\\Delta x = \\frac{1}{4}$.",
+    "Right ends $\\frac{1}{4}, \\frac{2}{4}, \\frac{3}{4}, 1$; left ends $0, \\frac{1}{4}, \\frac{2}{4}, \\frac{3}{4}$.",
+    "Square the heights and add.",
+    "Multiply by the width: $R_{4} = \\frac{30}{64}$, $L_{4} = \\frac{14}{64}$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\int(6x^{2} - 2x + 5)\\,dx$.",
+   "solution": "Term by term: $2x^{3} - x^{2} + 5x + C$. Check: the derivative is $6x^{2} - 2x + 5$.",
+   "steps": [
+    "Use linearity.",
+    "$\\int 6x^{2} = 2x^{3}$, $\\int -2x = -x^{2}$, $\\int 5 = 5x$.",
+    "Add $+ C$.",
+    "Differentiate to check."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Evaluate $\\int_{0}^{\\pi}\\sin x\\,dx$.",
+   "solution": "$[-\\cos x]_{0}^{\\pi} = -\\cos\\pi - (-\\cos 0) = 1 + 1 = 2$.",
+   "steps": [
+    "Antiderivative: $-\\cos x$.",
+    "Top: $-\\cos\\pi = 1$.",
+    "Bottom: $-\\cos 0 = -1$.",
+    "Subtract: $1 - (-1) = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Evaluate $\\int_{1}^{2}(3x^{2} - 4x + 1)\\,dx$.",
+   "solution": "$F(x) = x^{3} - 2x^{2} + x$. $F(2) = 8 - 8 + 2 = 2$ and $F(1) = 1 - 2 + 1 = 0$. Answer $2$.",
+   "steps": [
+    "Antiderivative term by term.",
+    "$F(2) = 2$.",
+    "$F(1) = 0$.",
+    "$2 - 0 = 2$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\frac{d}{dx}\\int_{0}^{x^{2}}\\sin t\\,dt$.",
+   "solution": "With $g(x) = x^{2}$: $\\sin(x^{2})\\cdot 2x$. Check: $\\int_{0}^{x^{2}}\\sin t\\,dt = 1 - \\cos(x^{2})$, whose derivative is $2x\\sin(x^{2})$.",
+   "steps": [
+    "Part 1 gives $f(\\text{upper limit})$.",
+    "Upper limit $x^{2}$: $\\sin(x^{2})$.",
+    "Chain rule: multiply by $2x$.",
+    "Verify by computing the integral."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the average value of $x^{2}$ on $[0, 3]$ and where it is attained.",
+   "solution": "$\\frac{1}{3}\\int_{0}^{3} x^{2}\\,dx = \\frac{1}{3}\\cdot 9 = 3$. It is attained where $x^{2} = 3$, at $x = \\sqrt{3}$.",
+   "steps": [
+    "Integral: $\\left[\\frac{x^{3}}{3}\\right]_{0}^{3} = 9$.",
+    "Divide by the length $3$.",
+    "Average $3$.",
+    "Solve $x^{2} = 3$ in $[0, 3]$: $x = \\sqrt{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\int_{0}^{3}(x^{2} - 4)\\,dx$ and the total area between $y = x^{2} - 4$ and the $x$-axis on $[0, 3]$.",
+   "solution": "Net: $[\\frac{x^{3}}{3} - 4x]_{0}^{3} = 9 - 12 = -3$. The graph crosses zero at $x = 2$. Area $= \\int_{0}^{2}(4 - x^{2})\\,dx + \\int_{2}^{3}(x^{2} - 4)\\,dx = \\frac{16}{3} + \\frac{7}{3} = \\frac{23}{3}$.",
+   "steps": [
+    "Net integral: $-3$.",
+    "Find the zero in the interval: $x = 2$.",
+    "On $[0, 2]$ the graph is below the axis: area $\\frac{16}{3}$.",
+    "On $[2, 3]$ it is above: area $\\frac{7}{3}$.",
+    "Total $\\frac{23}{3}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\frac{d}{dx}\\int_{x}^{x^{3}} t^{2}\\,dt$.",
+   "solution": "Split at $0$: $\\int_{0}^{x^{3}} t^{2}\\,dt - \\int_{0}^{x} t^{2}\\,dt$. Differentiate: $(x^{3})^{2}\\cdot 3x^{2} - x^{2} = 3x^{8} - x^{2}$.",
+   "steps": [
+    "Both limits vary: split at a fixed point.",
+    "Upper part: $f(x^{3})\\cdot 3x^{2} = 3x^{8}$.",
+    "Lower part enters with a minus: $-x^{2}$.",
+    "Answer $3x^{8} - x^{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Evaluate $\\int_{-2}^{2}\\sqrt{4 - x^{2}}\\,dx$ and $\\int_{-2}^{2}(x^{3} + 4 - x^{2})\\,dx$.",
+   "solution": "The first is a half-disc of radius $2$: $2\\pi$. In the second, $x^{3}$ is odd and contributes $0$; $\\int_{-2}^{2}(4 - x^{2})\\,dx = 2\\left[4x - \\frac{x^{3}}{3}\\right]_{0}^{2} = 2\\cdot\\frac{16}{3} = \\frac{32}{3}$.",
+   "steps": [
+    "Recognise $y = \\sqrt{4 - x^{2}}$ as a semicircle.",
+    "Area $\\frac{1}{2}\\pi r^{2} = 2\\pi$.",
+    "Odd part $x^{3}$ integrates to $0$ on a symmetric interval.",
+    "Even part: double the integral over $[0, 2]$: $\\frac{32}{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{n \\to \\infty}\\sum_{k=1}^{n}\\frac{n}{n^{2} + k^{2}}$.",
+   "solution": "Divide top and bottom by $n^{2}$: each term is $\\frac{1}{n}\\cdot\\frac{1}{1 + (k/n)^{2}}$. This is a Riemann sum for $\\int_{0}^{1}\\frac{dx}{1 + x^{2}} = [\\arctan x]_{0}^{1} = \\frac{\\pi}{4}$.",
+   "steps": [
+    "Aim for the shape $\\frac{1}{n}\\sum f(\\frac{k}{n})$.",
+    "$\\frac{n}{n^{2} + k^{2}} = \\frac{1}{n}\\cdot\\frac{1}{1 + (k/n)^{2}}$.",
+    "So $f(x) = \\frac{1}{1 + x^{2}}$ on $[0, 1]$.",
+    "Integral: $\\frac{\\pi}{4} \\approx 0.785$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim_{n \\to \\infty}\\left(\\frac{1}{n + 1} + \\frac{1}{n + 2} + \\dots + \\frac{1}{2n}\\right)$.",
+   "solution": "$\\frac{1}{n + k} = \\frac{1}{n}\\cdot\\frac{1}{1 + k/n}$, so the sum is a Riemann sum for $\\int_{0}^{1}\\frac{dx}{1 + x} = [\\ln(1 + x)]_{0}^{1} = \\ln 2$.",
+   "steps": [
+    "Factor $n$ out of each denominator.",
+    "Recognise $f(x) = \\frac{1}{1 + x}$ sampled at $\\frac{k}{n}$.",
+    "The limit is $\\int_{0}^{1}\\frac{dx}{1 + x}$.",
+    "Answer $\\ln 2 \\approx 0.693$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\int(x^{4} + 3x^{2} - 7)\\,dx$.",
+   "a": "$\\frac{x^{5}}{5} + x^{3} - 7x + C$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{\\pi/2}\\cos x\\,dx$.",
+   "a": "$[\\sin x]_{0}^{\\pi/2} = 1 - 0 = 1$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Evaluate $\\int_{0}^{8} x^{1/3}\\,dx$.",
+   "a": "$\\left[\\frac{3}{4}x^{4/3}\\right]_{0}^{8} = \\frac{3}{4}\\cdot 16 = 12$.",
+   "hint": "$8^{4/3} = 16$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{1}^{3}\\frac{1}{x^{2}}\\,dx$.",
+   "a": "$\\left[-\\frac{1}{x}\\right]_{1}^{3} = -\\frac{1}{3} + 1 = \\frac{2}{3}$.",
+   "hint": "Write as $x^{-2}$."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{\\ln 2} e^{x}\\,dx$.",
+   "a": "$[e^{x}]_{0}^{\\ln 2} = 2 - 1 = 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $F$ with $F'(x) = 6x^{2} - 2x$ and $F(1) = 4$.",
+   "a": "$F(x) = 2x^{3} - x^{2} + C$ and $F(1) = 1 + C = 4$, so $F(x) = 2x^{3} - x^{2} + 3$.",
+   "hint": "Find the general antiderivative, then use the condition."
+  },
+  {
+   "level": "Core",
+   "q": "Evaluate $\\int_{0}^{2} x(x - 2)\\,dx$ and explain its sign.",
+   "a": "$\\int_{0}^{2}(x^{2} - 2x)\\,dx = \\frac{8}{3} - 4 = -\\frac{4}{3}$. It is negative because the parabola lies below the axis between its roots $0$ and $2$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the total area between $y = x^{3} - x$ and the $x$-axis on $[-1, 1]$.",
+   "a": "The integral is $0$ by oddness, but the area is $2\\int_{0}^{1}(x - x^{3})\\,dx = 2\\left(\\frac{1}{2} - \\frac{1}{4}\\right) = \\frac{1}{2}$.",
+   "hint": "On $[0, 1]$ the curve is below the axis."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $F(x) = \\int_{0}^{x}(t^{2} - 4)\\,dt$ for $x \\ge 0$. Where does $F$ have its minimum, and what is the minimum value?",
+   "a": "$F'(x) = x^{2} - 4$, negative on $[0, 2)$ and positive after, so the minimum is at $x = 2$: $F(2) = \\frac{8}{3} - 8 = -\\frac{16}{3}$.",
+   "hint": "Use part 1: $F' = $ the integrand."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the average value of $\\sin x$ on $[0, \\pi]$.",
+   "a": "$\\frac{1}{\\pi}\\int_{0}^{\\pi}\\sin x\\,dx = \\frac{2}{\\pi} \\approx 0.637$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Explain why $\\int_{-1}^{1}\\frac{dx}{x^{2}} = -2$ is wrong.",
+   "a": "$\\left[-\\frac{1}{x}\\right]_{-1}^{1} = -2$ uses the fundamental theorem, but $\\frac{1}{x^{2}}$ is not continuous on $[-1, 1]$ (it blows up at $0$), so the theorem does not apply. A positive function cannot have negative area; this integral diverges.",
+   "hint": "Check the hypothesis of the theorem."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Find $\\lim_{n \\to \\infty}\\frac{1^{3} + 2^{3} + \\dots + n^{3}}{n^{4}}$.",
+   "a": "It is $\\frac{1}{n}\\sum\\left(\\frac{k}{n}\\right)^{3} \\to \\int_{0}^{1} x^{3}\\,dx = \\frac{1}{4}$. (Check with $\\sum k^{3} = \\frac{n^{2}(n + 1)^{2}}{4}$.)",
+   "hint": "Divide each term by $n^{3}$ and pull out $\\frac{1}{n}$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $f$ be continuous with $\\int_{0}^{x} f(t)\\,dt = x^{2}\\cos x$ for all $x$. Find $f(\\pi)$.",
+   "a": "Differentiate both sides (part 1): $f(x) = 2x\\cos x - x^{2}\\sin x$. So $f(\\pi) = -2\\pi$.",
+   "hint": "Differentiate the identity."
+  }
+ ]
+}

@@ -1,0 +1,354 @@
+{
+ "unit": "MPU12",
+ "title": "Real analysis I: sequences and limits",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Explain $\\lim_{n \\to \\infty} a_{n} = L$ with $\\varepsilon$ and $N$, and find $N$ for examples such as $\\frac{2n + 1}{n + 3}$",
+  "Compute limits like $\\lim \\left(\\sqrt{n^{2} + n} - n\\right) = \\frac{1}{2}$ and $\\lim \\left(1 + \\frac{2}{n}\\right)^{n} = e^{2}$",
+  "Squeeze sums such as $\\sum_{k=1}^{n} \\frac{n}{n^{2} + k}$ between two simple bounds",
+  "Prove that $a_{n+1} = \\sqrt{2 + a_{n}}$ converges and find the limit as a fixed point",
+  "Use Stolz-Cesaro to show $\\frac{1 + \\sqrt{2} + \\dots + \\sqrt{n}}{n^{3/2}} \\to \\frac{2}{3}$ and $a_{n} \\sim \\sqrt{2n}$ for $a_{n+1} = a_{n} + \\frac{1}{a_{n}}$"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need comfort with algebra of fractions and square roots, the exponential and logarithm ($e^{x}$, $\\ln x$), and basic derivatives. From earlier units you know sequences $a_{1}, a_{2}, a_{3}, \\dots$ and sums $\\sum_{k=1}^{n}$. A little familiarity with the number $e \\approx 2.718$ helps.\n\nReal analysis is the part of mathematics that makes \"gets closer and closer\" exact. The Putnam has at least one analysis problem on almost every paper, and sequences are the entry point: what a limit is, how to compute it, how to prove a recursively defined sequence settles down, and how fast it grows.\n\nCompetition analysis has a particular flavour. You rarely need heavy theorems; you need a few reliable tools used with care: the squeeze theorem, monotone convergence, fixed points, and the Stolz-Cesaro theorem. And you need honest proofs: \"it looks like it converges\" is not an answer.\n\nNotation: $a_{n} \\to L$ means the sequence tends to $L$. We write $a_{n} \\sim b_{n}$ when $\\frac{a_{n}}{b_{n}} \\to 1$, which says the two grow at the same rate.\n\nThe plan: the definition, limit laws and standard limits, the squeeze theorem, monotone sequences, recursive sequences and fixed points, averages and Stolz-Cesaro, and the contest corner.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which sequence tends to $0$?",
+     "choices": [
+      "$a_{n} = (-1)^{n}$",
+      "$a_{n} = \\frac{n}{n + 1}$",
+      "$a_{n} = \\frac{(-1)^{n}}{n}$",
+      "$a_{n} = \\sqrt{n}$"
+     ],
+     "answer": 2,
+     "explain": "$\\left|\\frac{(-1)^{n}}{n}\\right| = \\frac{1}{n} \\to 0$. The first oscillates, the second tends to $1$, the last grows without bound."
+    }
+   ]
+  },
+  {
+   "heading": "2. What a limit means",
+   "body": "We say $a_{n} \\to L$ if the terms eventually stay as close to $L$ as we like. Exactly: for every $\\varepsilon > 0$ there is a number $N$ such that\n\n$$|a_{n} - L| < \\varepsilon \\quad \\text{for every } n > N.$$\n\nThink of it as a game. Your opponent names a tolerance $\\varepsilon$, however tiny. You must answer with a point $N$ after which every term is within $\\varepsilon$ of $L$. If you can always answer, the limit is $L$.\n\nExample: $a_{n} = \\frac{1}{n}$ and $L = 0$. Given $\\varepsilon$, we need $\\frac{1}{n} < \\varepsilon$, that is $n > \\frac{1}{\\varepsilon}$. So $N = \\frac{1}{\\varepsilon}$ works. For $\\varepsilon = 0.01$, every term after the $100$th is within $0.01$ of $0$.\n\nA less trivial example: $a_{n} = \\frac{2n + 1}{n + 3}$, which should tend to $2$. Compute the distance:\n\n$$\\left|\\frac{2n + 1}{n + 3} - 2\\right| = \\left|\\frac{2n + 1 - 2n - 6}{n + 3}\\right| = \\frac{5}{n + 3}.$$\n\nThis is less than $\\varepsilon$ when $n + 3 > \\frac{5}{\\varepsilon}$, so $N = \\frac{5}{\\varepsilon}$ certainly works. For $\\varepsilon = 0.1$, any $n > 50$ will do (in fact $n > 47$ is enough).\n\nYou do not need the smallest $N$, only some $N$. That freedom makes proofs easier: replace complicated expressions by simpler upper bounds.\n\nTwo facts follow straight from the definition: a sequence has at most one limit, and a convergent sequence is bounded. A sequence that does not converge diverges; it may go to infinity, or oscillate like $(-1)^{n}$.\n\nCommon slip: choosing $N$ depending on $n$. $N$ may depend on $\\varepsilon$ only.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "For $a_{n} = \\frac{1}{n^{2}}$ and $\\varepsilon = 0.0001$, what is the smallest whole number $N$ such that $a_{n} < \\varepsilon$ for every $n > N$?",
+     "answer": "100",
+     "hint": "Solve $\\frac{1}{n^{2}} < 10^{-4}$, that is $n^{2} > 10{,}000$.",
+     "explain": "$n^{2} > 10{,}000$ means $n > 100$, so $N = 100$. At $n = 100$ the term equals $0.0001$, which is not less than $\\varepsilon$."
+    },
+    {
+     "type": "check",
+     "q": "For $a_{n} = \\frac{2n + 1}{n + 3}$, the distance to $2$ is $\\frac{5}{n + 3}$. For $\\varepsilon = 0.1$, what is the smallest $n$ with $\\frac{5}{n + 3} < 0.1$?",
+     "answer": "48",
+     "hint": "Solve $n + 3 > 50$.",
+     "explain": "$n + 3 > 50$ gives $n > 47$, so the smallest such $n$ is $48$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Limit laws and standard limits",
+   "body": "If $a_{n} \\to A$ and $b_{n} \\to B$, then $a_{n} + b_{n} \\to A + B$, $a_{n}b_{n} \\to AB$, and $\\frac{a_{n}}{b_{n}} \\to \\frac{A}{B}$ when $B \\ne 0$. Also, if $f$ is continuous at $A$, then $f(a_{n}) \\to f(A)$.\n\nStandard limits to know by heart:\n1. $r^{n} \\to 0$ when $|r| < 1$.\n2. $\\frac{n^{k}}{c^{n}} \\to 0$ for any $k$ and any $c > 1$: exponentials beat powers.\n3. $\\frac{\\ln n}{n^{p}} \\to 0$ for any $p > 0$: powers beat logarithms.\n4. $n^{1/n} \\to 1$.\n5. $\\left(1 + \\frac{x}{n}\\right)^{n} \\to e^{x}$ for every real $x$.\n\nAlgebraic tricks.\n\nDivide by the dominant term. $\\frac{3n^{2} + n}{5n^{2} - 2} = \\frac{3 + \\frac{1}{n}}{5 - \\frac{2}{n^{2}}} \\to \\frac{3}{5}$. For $\\frac{2^{n} + 3^{n}}{3^{n}} = \\left(\\frac{2}{3}\\right)^{n} + 1 \\to 1$.\n\nMultiply by the conjugate. $\\sqrt{n^{2} + n} - n = \\frac{(n^{2} + n) - n^{2}}{\\sqrt{n^{2} + n} + n} = \\frac{n}{\\sqrt{n^{2} + n} + n} = \\frac{1}{\\sqrt{1 + \\frac{1}{n}} + 1} \\to \\frac{1}{2}$. Notice the answer is not $0$, although both terms are about $n$: the small difference matters.\n\nTake logarithms for powers. $\\left(1 + \\frac{2}{n}\\right)^{n} = e^{n\\ln(1 + 2/n)}$ and $n\\ln\\left(1 + \\frac{2}{n}\\right) \\to 2$, so the limit is $e^{2}$. Similarly $\\left(1 - \\frac{1}{n}\\right)^{n} \\to e^{-1}$.\n\nCommon slip: treating $\\infty - \\infty$ or $1^{\\infty}$ as known values. They are indeterminate forms: $\\sqrt{n^{2} + n} - n$ has the form $\\infty - \\infty$ yet tends to $\\frac{1}{2}$, and $\\left(1 + \\frac{1}{n}\\right)^{n}$ has the form $1^{\\infty}$ yet tends to $e$.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\lim_{n \\to \\infty} \\left(\\sqrt{n^{2} + 4n} - n\\right)$.",
+     "answer": "2",
+     "hint": "Multiply and divide by $\\sqrt{n^{2} + 4n} + n$.",
+     "explain": "It equals $\\frac{4n}{\\sqrt{n^{2} + 4n} + n} = \\frac{4}{\\sqrt{1 + 4/n} + 1} \\to \\frac{4}{2} = 2$."
+    },
+    {
+     "type": "mcq",
+     "q": "What is $\\lim_{n \\to \\infty} \\left(1 - \\frac{1}{n}\\right)^{n}$?",
+     "choices": [
+      "$1$",
+      "$0$",
+      "$e$",
+      "$\\frac{1}{e}$"
+     ],
+     "answer": 3,
+     "explain": "Standard limit $\\left(1 + \\frac{x}{n}\\right)^{n} \\to e^{x}$ with $x = -1$. The form $1^{\\infty}$ does not mean the answer is $1$."
+    }
+   ]
+  },
+  {
+   "heading": "4. The squeeze theorem",
+   "body": "If $b_{n} \\le a_{n} \\le c_{n}$ for all large $n$, and $b_{n} \\to L$ and $c_{n} \\to L$, then $a_{n} \\to L$. The middle sequence is trapped.\n\nOscillating terms. $\\frac{\\sin n}{n}$ jumps around in sign, but $-\\frac{1}{n} \\le \\frac{\\sin n}{n} \\le \\frac{1}{n}$ and both bounds tend to $0$, so the limit is $0$. The same works for $\\frac{\\cos n}{\\sqrt{n}}$ or any bounded sequence divided by something tending to infinity.\n\nSums with $n$ terms. Consider $S_{n} = \\sum_{k=1}^{n} \\frac{n}{n^{2} + k}$. Each term lies between its smallest and largest possible values: for $1 \\le k \\le n$,\n\n$$\\frac{n}{n^{2} + n} \\le \\frac{n}{n^{2} + k} \\le \\frac{n}{n^{2} + 1}.$$\n\nThere are $n$ terms, so $\\frac{n^{2}}{n^{2} + n} \\le S_{n} \\le \\frac{n^{2}}{n^{2} + 1}$. Both bounds tend to $1$, so $S_{n} \\to 1$. For $n = 1{,}000$, $S_{n} \\approx 0.9995$.\n\nWhy it works so often: in these sums every term is roughly the same size, so replacing each by the smallest or the largest changes the total only slightly. If the terms vary a lot (say $\\sum \\frac{k}{n^{2}}$), squeezing by the extremes is too crude, and you should recognise a Riemann sum or use a formula instead: $\\sum_{k=1}^{n} \\frac{k}{n^{2}} = \\frac{n(n + 1)}{2n^{2}} \\to \\frac{1}{2}$.\n\nHow to choose bounds: keep the part that controls the size, and replace the varying part by its extreme values. Check that both bounds have the same limit; if not, the squeeze gives only an interval, not the limit.\n\nCommon slip: squeezing with bounds that only hold for some $n$ or that have different limits. Write the inequality explicitly for the range of $k$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Squeeze a sum of square roots",
+     "prompt": "Find $\\lim_{n \\to \\infty} \\sum_{k=1}^{n} \\frac{1}{\\sqrt{n^{2} + k}}$.",
+     "steps": [
+      "For $1 \\le k \\le n$: $\\frac{1}{\\sqrt{n^{2} + n}} \\le \\frac{1}{\\sqrt{n^{2} + k}} \\le \\frac{1}{\\sqrt{n^{2} + 1}}$.",
+      "Multiply by the number of terms, $n$: $\\frac{n}{\\sqrt{n^{2} + n}} \\le S_{n} \\le \\frac{n}{\\sqrt{n^{2} + 1}}$.",
+      "Both bounds tend to $1$: for instance $\\frac{n}{\\sqrt{n^{2} + n}} = \\frac{1}{\\sqrt{1 + 1/n}} \\to 1$.",
+      "By the squeeze theorem, $S_{n} \\to 1$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Monotone sequences",
+   "body": "Monotone convergence theorem: an increasing sequence that is bounded above converges, and so does a decreasing sequence bounded below. This is a property of the real numbers (there are no gaps), and it is the main way to prove that a limit exists when you cannot write it down in advance.\n\nThe standard plan for a recursive sequence $a_{n+1} = f(a_{n})$:\n1. Guess the limit $L$ by solving $L = f(L)$ (if $a_{n} \\to L$ and $f$ is continuous, then $L = f(L)$).\n2. Prove by induction that the sequence stays on one side of $L$ (a bound).\n3. Prove by induction that it is monotone.\n4. Conclude that it converges, and that the limit solves $L = f(L)$; pick the right solution.\n\nExample: $a_{1} = 1$, $a_{n+1} = \\sqrt{2 + a_{n}}$. The fixed-point equation $L = \\sqrt{2 + L}$ gives $L^{2} - L - 2 = 0$, so $L = 2$ (the root $-1$ is impossible since the terms are positive).\n\nBound: if $a_{n} < 2$ then $a_{n+1} = \\sqrt{2 + a_{n}} < \\sqrt{4} = 2$. Since $a_{1} = 1 < 2$, every term is below $2$.\n\nIncreasing: $a_{n+1} > a_{n}$ means $\\sqrt{2 + a_{n}} > a_{n}$, that is $a_{n}^{2} - a_{n} - 2 < 0$, or $(a_{n} - 2)(a_{n} + 1) < 0$, true for $0 < a_{n} < 2$.\n\nSo the sequence increases and is bounded by $2$: it converges, and its limit is $2$. The first terms are $1$, $1.732$, $1.932$, $1.983$, closing in fast.\n\nAnother classic: Newton's method $a_{n+1} = \\frac{1}{2}\\left(a_{n} + \\frac{3}{a_{n}}\\right)$ with $a_{1} = 2$ decreases to $\\sqrt{3}$: by AM-GM $a_{n+1} \\ge \\sqrt{3}$, and then $a_{n+1} \\le a_{n}$. The terms $2$, $1.75$, $1.73214\\dots$ show how fast it is.\n\nCommon slip: solving $L = f(L)$ and stopping. Without first proving that the limit exists, the fixed point might be meaningless: $a_{n+1} = 2a_{n}$ with $a_{1} = 1$ has fixed point $0$ but goes to infinity.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Let $a_{1} = 0$ and $a_{n+1} = \\sqrt{6 + a_{n}}$. Find the limit.",
+     "answer": "3",
+     "hint": "Solve $L = \\sqrt{6 + L}$ and keep the positive root.",
+     "explain": "$L^{2} - L - 6 = 0$ gives $L = 3$ or $-2$; the terms are non-negative, increase and stay below $3$, so the limit is $3$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Recursive sequences, fixed points and contraction",
+   "body": "Not every recursive sequence is monotone. Take $a_{1} = 1$ and $a_{n+1} = 1 + \\frac{1}{a_{n}}$. The terms are $1, 2, 1.5, 1.667, 1.6, 1.625, \\dots$: they jump above and below the limit. These are ratios of consecutive Fibonacci numbers.\n\nContraction argument. The fixed point is $\\varphi = \\frac{1 + \\sqrt{5}}{2}$, the root of $L = 1 + \\frac{1}{L}$. Compare each term with it:\n\n$$a_{n+1} - \\varphi = \\frac{1}{a_{n}} - \\frac{1}{\\varphi} = \\frac{\\varphi - a_{n}}{a_{n}\\varphi}.$$\n\nEvery term is at least $1$, so $|a_{n+1} - \\varphi| \\le \\frac{|a_{n} - \\varphi|}{\\varphi}$. Since $\\varphi > 1$, the distance shrinks by a fixed factor at each step, so it tends to $0$ like $\\varphi^{-n}$. The sequence converges to $\\varphi$.\n\nThe general principle: if $f$ maps an interval $I$ into itself and $|f'(x)| \\le c < 1$ on $I$, then $a_{n+1} = f(a_{n})$ converges to the unique fixed point in $I$, from any start in $I$. By the mean value theorem, $|f(x) - f(y)| \\le c|x - y|$. For $f(x) = \\cos x$ on $[0, 1]$, $|f'(x)| = |\\sin x| \\le \\sin 1 < 1$, so repeatedly pressing cos on a calculator converges to the solution of $\\cos x = x$, about $0.739$.\n\nOdd and even terms. Another route for alternating sequences: show that $a_{1}, a_{3}, a_{5}, \\dots$ and $a_{2}, a_{4}, \\dots$ are each monotone and bounded, so each converges, and then show their limits agree.\n\nA warning example: $a_{n+1} = 4a_{n}(1 - a_{n})$ starting in $(0, 1)$ has fixed point $\\frac{3}{4}$ but $|f'(\\frac{3}{4})| = 2 > 1$, and the sequence behaves chaotically. A fixed point with $|f'| > 1$ repels.\n\nCommon slip: using $|f'| < 1$ only at the fixed point. You need the bound on a whole interval that the sequence never leaves.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For $a_{n+1} = f(a_{n})$, which condition guarantees convergence from any start in the interval $I$?",
+     "choices": [
+      "$f(I) \\subseteq I$ and $|f'(x)| \\le c < 1$ on $I$",
+      "$f$ has a fixed point in $I$",
+      "$f$ is increasing",
+      "$|f'(L)| > 1$ at the fixed point $L$"
+     ],
+     "answer": 0,
+     "explain": "This is the contraction principle. A fixed point alone is not enough (it may repel), and an increasing $f$ can push the sequence to infinity."
+    }
+   ]
+  },
+  {
+   "heading": "7. Averages and the Stolz-Cesaro theorem",
+   "body": "Cesaro averages. If $a_{n} \\to L$, then the averages $\\frac{a_{1} + a_{2} + \\dots + a_{n}}{n}$ also tend to $L$. Intuition: after some point every term is close to $L$, and the early terms are swamped by the large $n$ in the denominator. (The converse fails: $(-1)^{n}$ has averages tending to $0$ but no limit.)\n\nThe Stolz-Cesaro theorem is the sequence version of l'Hopital's rule. Let $b_{n}$ be strictly increasing with $b_{n} \\to \\infty$. If\n\n$$\\frac{a_{n+1} - a_{n}}{b_{n+1} - b_{n}} \\to L, \\quad \\text{then} \\quad \\frac{a_{n}}{b_{n}} \\to L.$$\n\nIt turns a question about totals into a question about single steps.\n\nExample: $\\frac{1 + \\sqrt{2} + \\dots + \\sqrt{n}}{n^{3/2}}$. The step ratio is $\\frac{\\sqrt{n + 1}}{(n + 1)^{3/2} - n^{3/2}}$. Rationalise: $(n + 1)^{3/2} - n^{3/2} = \\frac{(n + 1)^{3} - n^{3}}{(n + 1)^{3/2} + n^{3/2}} = \\frac{3n^{2} + 3n + 1}{(n + 1)^{3/2} + n^{3/2}}$. So the ratio is $\\frac{\\sqrt{n + 1}\\left((n + 1)^{3/2} + n^{3/2}\\right)}{3n^{2} + 3n + 1}$, whose top behaves like $2n^{2}$; the ratio tends to $\\frac{2}{3}$. Hence the original sequence tends to $\\frac{2}{3}$, which matches $\\int_{0}^{1}\\sqrt{x}\\,dx = \\frac{2}{3}$.\n\nGrowth rates. Stolz-Cesaro also finds how fast a sequence grows. If $a_{n+1}^{2} - a_{n}^{2} \\to 2$, then (taking $b_{n} = n$) $\\frac{a_{n}^{2}}{n} \\to 2$, so $a_{n} \\sim \\sqrt{2n}$. This is the key to the Olympiad examples below.\n\nAnother use: harmonic numbers. With $a_{n} = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$ and $b_{n} = \\ln n$, the step ratio is $\\frac{1/(n + 1)}{\\ln(1 + 1/n)} \\to 1$, so the harmonic sum grows like $\\ln n$.\n\nCommon slip: using Stolz-Cesaro when $b_{n}$ does not tend to infinity, or concluding the converse (from $\\frac{a_{n}}{b_{n}} \\to L$ the step ratios need not converge).",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Sum of squares by Stolz-Cesaro",
+     "prompt": "Find $\\lim \\frac{1^{2} + 2^{2} + \\dots + n^{2}}{n^{3}}$.",
+     "steps": [
+      "Take $a_{n} = 1^{2} + \\dots + n^{2}$ and $b_{n} = n^{3}$, which increases to infinity.",
+      "Step ratio: $\\frac{(n + 1)^{2}}{(n + 1)^{3} - n^{3}} = \\frac{n^{2} + 2n + 1}{3n^{2} + 3n + 1}$.",
+      "Divide top and bottom by $n^{2}$: the ratio tends to $\\frac{1}{3}$.",
+      "So the limit is $\\frac{1}{3}$, matching the formula $\\frac{n(n + 1)(2n + 1)}{6n^{3}} \\to \\frac{2}{6}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Sequence problems on the Putnam come in a few families.\n\n1. Compute a limit. Use dominant terms, conjugates, logarithms and the standard limits. If a sum of $n$ terms appears, try the squeeze theorem or recognise a Riemann sum.\n\n2. Prove a recursive sequence converges and find the limit. Use the monotone plan (bound, monotone, fixed point) or the contraction principle. If the terms alternate, look at odd and even terms separately.\n\n3. Find the growth rate of a recursive sequence. The classic family is $a_{n+1} = a_{n} + \\frac{1}{a_{n}}$ (grows like $\\sqrt{2n}$) and $a_{n+1} = \\sin a_{n}$ (shrinks like $\\sqrt{\\frac{3}{n}}$). The method: find a power $a_{n}^{p}$ whose step difference tends to a constant, then apply Stolz-Cesaro.\n\n4. Existence with inequalities. Some problems ask you to show that a sequence with a given inequality property must converge; monotone convergence and squeezing are again the tools.\n\nDifficulty guide: limit computations are A1 or B1 level. Convergence of a recursive sequence with a proof is A2 or B2 level. Precise growth rates with error terms, or sequences defined by more complicated rules, can reach A5 or B5.\n\nWriting tips. State every theorem you use by name (squeeze, monotone convergence, Stolz-Cesaro), check its conditions (is the bound true for all $n$? does $b_{n}$ increase to infinity?), and prove the limit exists before using $L = f(L)$. Numerical evidence, like the first ten terms, is helpful for guessing but never counts as a proof.\n\nA final tip for guessing growth rates: replace the recursion by a differential equation. For $a_{n+1} - a_{n} = \\frac{1}{a_{n}}$, think $y' = \\frac{1}{y}$, so $yy' = 1$, $y^{2} = 2x$, $y = \\sqrt{2x}$. Then prove it with Stolz-Cesaro.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Let $a_{1} = 1$ and $a_{n+1} = a_{n} + \\frac{1}{a_{n}}$. Which describes $a_{n}$ for large $n$?",
+     "choices": [
+      "$a_{n}$ tends to a finite limit",
+      "$a_{n} \\sim \\sqrt{2n}$",
+      "$a_{n} \\sim n$",
+      "$a_{n} \\sim \\ln n$"
+     ],
+     "answer": 1,
+     "explain": "$a_{n+1}^{2} - a_{n}^{2} = 2 + \\frac{1}{a_{n}^{2}} \\to 2$, so by Stolz-Cesaro $\\frac{a_{n}^{2}}{n} \\to 2$. (A finite limit $L$ would need $L = L + \\frac{1}{L}$, impossible.)"
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Letting $N$ depend on $n$ in the $\\varepsilon$-$N$ definition; it may depend on $\\varepsilon$ only.",
+  "Treating $\\infty - \\infty$ or $1^{\\infty}$ as $0$ or $1$; they are indeterminate.",
+  "Solving $L = f(L)$ without first proving that the sequence converges.",
+  "Squeezing with two bounds that have different limits.",
+  "Using the contraction bound $|f'| < 1$ only at the fixed point instead of on a whole interval.",
+  "Applying Stolz-Cesaro when $b_{n}$ is not increasing to infinity."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show from the definition that $\\frac{1}{n} \\to 0$, and find $N$ for $\\varepsilon = 0.01$.",
+   "solution": "We need $\\left|\\frac{1}{n} - 0\\right| < \\varepsilon$, that is $n > \\frac{1}{\\varepsilon}$. So $N = \\frac{1}{\\varepsilon}$ works for every $\\varepsilon > 0$, which proves the limit. For $\\varepsilon = 0.01$, $N = 100$: all terms after the $100$th are below $0.01$.",
+   "steps": [
+    "Write $|a_{n} - L| = \\frac{1}{n}$.",
+    "Solve $\\frac{1}{n} < \\varepsilon$: $n > \\frac{1}{\\varepsilon}$.",
+    "Choose $N = \\frac{1}{\\varepsilon}$.",
+    "For $\\varepsilon = 0.01$: $N = 100$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $\\lim \\frac{3n^{2} + n}{5n^{2} - 2}$.",
+   "solution": "Divide top and bottom by $n^{2}$, the dominant power: $\\frac{3 + \\frac{1}{n}}{5 - \\frac{2}{n^{2}}}$. As $n \\to \\infty$, $\\frac{1}{n} \\to 0$ and $\\frac{2}{n^{2}} \\to 0$, so the limit is $\\frac{3}{5}$.",
+   "steps": [
+    "Dominant power: $n^{2}$.",
+    "Divide: $\\frac{3 + 1/n}{5 - 2/n^{2}}$.",
+    "Small terms tend to $0$.",
+    "Limit $\\frac{3}{5}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim \\left(\\sqrt{n^{2} + n} - n\\right)$.",
+   "solution": "Multiply and divide by the conjugate: $\\frac{n}{\\sqrt{n^{2} + n} + n}$. Divide top and bottom by $n$: $\\frac{1}{\\sqrt{1 + \\frac{1}{n}} + 1} \\to \\frac{1}{2}$.",
+   "steps": [
+    "Form $\\infty - \\infty$: use the conjugate.",
+    "Numerator becomes $(n^{2} + n) - n^{2} = n$.",
+    "Divide by $n$.",
+    "Limit $\\frac{1}{1 + 1} = \\frac{1}{2}$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim \\frac{\\sin n}{n}$.",
+   "solution": "Since $-1 \\le \\sin n \\le 1$, we have $-\\frac{1}{n} \\le \\frac{\\sin n}{n} \\le \\frac{1}{n}$. Both bounds tend to $0$, so by the squeeze theorem the limit is $0$.",
+   "steps": [
+    "Bound the oscillating part: $|\\sin n| \\le 1$.",
+    "$-\\frac{1}{n} \\le \\frac{\\sin n}{n} \\le \\frac{1}{n}$.",
+    "Both bounds $\\to 0$.",
+    "Squeeze: limit $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find $\\lim \\left(1 + \\frac{2}{n}\\right)^{n}$.",
+   "solution": "Write it as $e^{n\\ln(1 + 2/n)}$. Since $\\frac{\\ln(1 + x)}{x} \\to 1$ as $x \\to 0$, $n\\ln\\left(1 + \\frac{2}{n}\\right) = 2 \\cdot \\frac{\\ln(1 + 2/n)}{2/n} \\to 2$. By continuity of $e^{x}$ the limit is $e^{2}$.",
+   "steps": [
+    "Form $1^{\\infty}$: take logarithms.",
+    "$n\\ln(1 + \\frac{2}{n}) = 2 \\cdot \\frac{\\ln(1 + 2/n)}{2/n}$.",
+    "This tends to $2$.",
+    "Limit $e^{2}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find $\\lim \\sum_{k=1}^{n} \\frac{n}{n^{2} + k}$.",
+   "solution": "For $1 \\le k \\le n$, $\\frac{n}{n^{2} + n} \\le \\frac{n}{n^{2} + k} \\le \\frac{n}{n^{2} + 1}$. Summing $n$ terms: $\\frac{n^{2}}{n^{2} + n} \\le S_{n} \\le \\frac{n^{2}}{n^{2} + 1}$. Both bounds tend to $1$, so $S_{n} \\to 1$.",
+   "steps": [
+    "Bound each term by its extremes over $1 \\le k \\le n$.",
+    "Multiply by the $n$ terms.",
+    "$\\frac{n^{2}}{n^{2} + n} \\to 1$ and $\\frac{n^{2}}{n^{2} + 1} \\to 1$.",
+    "Squeeze: limit $1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a_{1} = 1$ and $a_{n+1} = \\sqrt{2 + a_{n}}$. Prove the sequence converges and find its limit.",
+   "solution": "Bound: if $0 < a_{n} < 2$ then $0 < a_{n+1} < \\sqrt{4} = 2$; by induction all terms lie in $(0, 2)$. Increasing: $a_{n+1}^{2} - a_{n}^{2} = 2 + a_{n} - a_{n}^{2} = (2 - a_{n})(1 + a_{n}) > 0$. Monotone and bounded, so it converges to some $L$, and $L = \\sqrt{2 + L}$ gives $L = 2$.",
+   "steps": [
+    "Fixed point guess: $L^{2} = 2 + L$, $L = 2$.",
+    "Induction: $0 < a_{n} < 2$.",
+    "Increasing: $a_{n+1}^{2} - a_{n}^{2} = (2 - a_{n})(1 + a_{n}) > 0$.",
+    "Monotone convergence: the limit exists.",
+    "It equals $2$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Let $a_{1} = 1$ and $a_{n+1} = 1 + \\frac{1}{a_{n}}$. Prove $a_{n} \\to \\varphi = \\frac{1 + \\sqrt{5}}{2}$.",
+   "solution": "All terms are at least $1$ (induction: $a_{n} \\ge 1$ gives $a_{n+1} > 1$). Since $\\varphi = 1 + \\frac{1}{\\varphi}$, we get $a_{n+1} - \\varphi = \\frac{\\varphi - a_{n}}{a_{n}\\varphi}$, so $|a_{n+1} - \\varphi| \\le \\frac{1}{\\varphi}|a_{n} - \\varphi|$. Repeating, $|a_{n} - \\varphi| \\le \\varphi^{-(n-1)}|a_{1} - \\varphi| \\to 0$.",
+   "steps": [
+    "Fixed point: $\\varphi = 1 + \\frac{1}{\\varphi}$.",
+    "All terms $\\ge 1$.",
+    "Subtract: $a_{n+1} - \\varphi = \\frac{\\varphi - a_{n}}{a_{n}\\varphi}$.",
+    "Distance shrinks by the factor $\\frac{1}{\\varphi} < 1$.",
+    "So the distance tends to $0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find $\\lim \\frac{1 + \\sqrt{2} + \\sqrt{3} + \\dots + \\sqrt{n}}{n^{3/2}}$.",
+   "solution": "Apply Stolz-Cesaro with $b_{n} = n^{3/2}$, increasing to infinity. The step ratio is $\\frac{\\sqrt{n + 1}}{(n + 1)^{3/2} - n^{3/2}} = \\frac{\\sqrt{n + 1}\\left((n + 1)^{3/2} + n^{3/2}\\right)}{3n^{2} + 3n + 1}$. The top is about $2n^{2}$ and the bottom about $3n^{2}$, so the ratio tends to $\\frac{2}{3}$, and so does the original sequence.",
+   "steps": [
+    "Set $a_{n} = \\sum_{k \\le n}\\sqrt{k}$, $b_{n} = n^{3/2}$.",
+    "Step: $a_{n+1} - a_{n} = \\sqrt{n + 1}$.",
+    "Rationalise $(n + 1)^{3/2} - n^{3/2}$ using $(n + 1)^{3} - n^{3} = 3n^{2} + 3n + 1$.",
+    "Ratio $\\to \\frac{2}{3}$.",
+    "Stolz-Cesaro: the limit is $\\frac{2}{3}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Let $a_{1} = 1$ and $a_{n+1} = a_{n} + \\frac{1}{a_{n}}$. Prove $\\frac{a_{n}}{\\sqrt{2n}} \\to 1$.",
+   "solution": "Square the recursion: $a_{n+1}^{2} = a_{n}^{2} + 2 + \\frac{1}{a_{n}^{2}}$. So $a_{n}^{2} \\ge 1 + 2(n - 1) = 2n - 1$, and $a_{n} \\to \\infty$. Then $a_{n+1}^{2} - a_{n}^{2} = 2 + \\frac{1}{a_{n}^{2}} \\to 2$. By Stolz-Cesaro with $b_{n} = n$, $\\frac{a_{n}^{2}}{n} \\to 2$, so $\\frac{a_{n}^{2}}{2n} \\to 1$ and, taking square roots, $\\frac{a_{n}}{\\sqrt{2n}} \\to 1$. Numerically, at $n = 10^{6}$ the ratio $\\frac{a_{n}^{2}}{2n}$ is about $1.000003$.",
+   "steps": [
+    "Square: $a_{n+1}^{2} = a_{n}^{2} + 2 + \\frac{1}{a_{n}^{2}}$.",
+    "So $a_{n}^{2} \\ge 2n - 1$ and $a_{n} \\to \\infty$.",
+    "Step difference $a_{n+1}^{2} - a_{n}^{2} \\to 2$.",
+    "Stolz-Cesaro: $\\frac{a_{n}^{2}}{n} \\to 2$.",
+    "Take square roots."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim \\frac{4n - 1}{2n + 5}$.",
+   "a": "Divide by $n$: $\\frac{4 - 1/n}{2 + 5/n} \\to 2$."
+  },
+  {
+   "level": "Foundation",
+   "q": "For $a_{n} = \\frac{1}{n^{2}}$, find the smallest whole $N$ such that $a_{n} < 0.0001$ for every $n > N$.",
+   "a": "$n^{2} > 10{,}000$ means $n > 100$, so $N = 100$.",
+   "hint": "Solve $n^{2} > 10^{4}$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find $\\lim \\frac{2^{n} + 3^{n}}{3^{n}}$.",
+   "a": "It equals $\\left(\\frac{2}{3}\\right)^{n} + 1 \\to 0 + 1 = 1$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim \\left(\\sqrt{n^{2} + 4n} - n\\right)$.",
+   "a": "Conjugate: $\\frac{4n}{\\sqrt{n^{2} + 4n} + n} = \\frac{4}{\\sqrt{1 + 4/n} + 1} \\to 2$.",
+   "hint": "Multiply by $\\frac{\\sqrt{n^{2} + 4n} + n}{\\sqrt{n^{2} + 4n} + n}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim \\left(1 - \\frac{1}{n}\\right)^{n}$.",
+   "a": "Standard limit with $x = -1$: $e^{-1}$.",
+   "hint": "Compare with $\\left(1 + \\frac{x}{n}\\right)^{n}$."
+  },
+  {
+   "level": "Core",
+   "q": "Find $\\lim \\frac{\\cos n}{\\sqrt{n}}$.",
+   "a": "$-\\frac{1}{\\sqrt{n}} \\le \\frac{\\cos n}{\\sqrt{n}} \\le \\frac{1}{\\sqrt{n}}$, and both bounds tend to $0$; the limit is $0$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $a_{1} = 2$ and $a_{n+1} = \\frac{1}{2}\\left(a_{n} + \\frac{3}{a_{n}}\\right)$. Compute $a_{2}$ and $a_{3}$, and find the limit.",
+   "a": "$a_{2} = 1.75$, $a_{3} = \\frac{1}{2}\\left(1.75 + \\frac{3}{1.75}\\right) \\approx 1.73214$. By AM-GM $a_{n+1} \\ge \\sqrt{3}$, and then $a_{n+1} - a_{n} = \\frac{3 - a_{n}^{2}}{2a_{n}} \\le 0$: decreasing and bounded below, so it converges, to $L$ with $L = \\frac{1}{2}(L + \\frac{3}{L})$, i.e. $L = \\sqrt{3}$.",
+   "hint": "Use AM-GM for the lower bound."
+  },
+  {
+   "level": "Advanced",
+   "q": "Let $a_{1} = 0$ and $a_{n+1} = \\sqrt{6 + a_{n}}$. Prove convergence and find the limit.",
+   "a": "By induction $0 \\le a_{n} < 3$. Then $a_{n+1}^{2} - a_{n}^{2} = (3 - a_{n})(2 + a_{n}) > 0$, so the sequence increases. Monotone convergence: it converges to $L = \\sqrt{6 + L}$, so $L = 3$.",
+   "hint": "The fixed point is $3$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim \\sum_{k=1}^{n} \\frac{1}{\\sqrt{n^{2} + k}}$.",
+   "a": "Squeeze between $\\frac{n}{\\sqrt{n^{2} + n}}$ and $\\frac{n}{\\sqrt{n^{2} + 1}}$, both tending to $1$. The limit is $1$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find $\\lim \\frac{1^{2} + 2^{2} + \\dots + n^{2}}{n^{3}}$ in two ways.",
+   "a": "Formula: $\\frac{n(n + 1)(2n + 1)}{6n^{3}} \\to \\frac{2}{6} = \\frac{1}{3}$. Stolz-Cesaro: $\\frac{(n + 1)^{2}}{3n^{2} + 3n + 1} \\to \\frac{1}{3}$.",
+   "hint": "Use $(n + 1)^{3} - n^{3} = 3n^{2} + 3n + 1$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove $\\frac{1 + \\frac{1}{2} + \\dots + \\frac{1}{n}}{\\ln n} \\to 1$.",
+   "a": "Stolz-Cesaro with $b_{n} = \\ln n$ (increasing to infinity): the step ratio is $\\frac{1/(n + 1)}{\\ln(1 + 1/n)} = \\frac{n}{n + 1} \\cdot \\frac{1/n}{\\ln(1 + 1/n)}$. Both factors tend to $1$ (since $\\frac{\\ln(1 + x)}{x} \\to 1$), so the limit is $1$.",
+   "hint": "Write $\\ln(n + 1) - \\ln n = \\ln\\left(1 + \\frac{1}{n}\\right)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Let $a_{1} = 1$ and $a_{n+1} = \\sin a_{n}$. Show $n a_{n}^{2} \\to 3$, given that $\\frac{1}{\\sin^{2}x} - \\frac{1}{x^{2}} \\to \\frac{1}{3}$ as $x \\to 0$.",
+   "a": "The terms are positive and decrease ($\\sin x < x$ for $x > 0$), and the limit $L$ solves $L = \\sin L$, so $L = 0$. Then $\\frac{1}{a_{n+1}^{2}} - \\frac{1}{a_{n}^{2}} \\to \\frac{1}{3}$. Stolz-Cesaro with $b_{n} = n$: $\\frac{1}{n a_{n}^{2}} \\to \\frac{1}{3}$, so $n a_{n}^{2} \\to 3$. (Numerically, at $n = 10^{6}$ it is about $2.99997$.)",
+   "hint": "Find a power of $a_{n}$ whose step difference tends to a constant."
+  }
+ ]
+}

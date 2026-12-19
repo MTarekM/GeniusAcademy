@@ -1,0 +1,343 @@
+{
+ "unit": "MIC04",
+ "title": "Committees and combinations",
+ "estimatedMinutes": 120,
+ "goals": [
+  "Explain why the number of $k$-member committees from $n$ people is $\\binom{n}{k} = \\frac{n!}{k!\\,(n - k)!}$",
+  "Compute values like $\\binom{10}{4} = 210$ by cancelling before multiplying",
+  "Use $\\binom{n}{k} = \\binom{n}{n - k}$ to save work",
+  "Count committees with required members, banned members, or mixes from two groups",
+  "See lines, triangles, diagonals and grid paths as choices of a committee"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need the last three units: the multiplication principle, factorials ($5! = 120$), casework, complements, and above all the overcounting idea: count in an easy way that counts every object the same number of times, then divide.\n\nTwo kinds of selections appear everywhere. Choosing a president, a vice-president and a secretary from a club is an arrangement: the same three people in different jobs is a different result, so order matters. Choosing three people to form a committee is a combination: the committee $\\{$Ana, Ben, Cai$\\}$ is the same whatever order we name them in, so order does not matter.\n\nThis unit is about combinations. We will find a formula, learn to compute it without big numbers, and then discover that a huge number of problems, from geometry to paths on a grid, are really \"choose a committee\" problems in disguise.\n\nA test to ask every time: if I swap two of the chosen things, do I get a different answer to the question? If yes, order matters; if no, it is a combination.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "From $8$ runners, how many ways can gold, silver and bronze be awarded?",
+     "answer": "336",
+     "hint": "Order matters: fill gold, then silver, then bronze.",
+     "explain": "$8 \\times 7 \\times 6 = 336$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The committee formula",
+   "body": "How many committees of $3$ can be chosen from $8$ people?\n\nStep one: pretend order matters. Choose a first member ($8$ ways), a second ($7$), a third ($6$): that is $8 \\times 7 \\times 6 = 336$ ordered lists.\n\nStep two: see how much we overcounted. The committee $\\{A, B, C\\}$ appears as $ABC, ACB, BAC, BCA, CAB, CBA$, which is $3! = 6$ lists. Every committee appears exactly $6$ times. So the number of committees is\n\n$$\\frac{8 \\times 7 \\times 6}{3!} = \\frac{336}{6} = 56.$$\n\nThe same argument works for any $n$ and $k$. There are $n \\times (n - 1) \\times \\dots \\times (n - k + 1)$ ordered lists of $k$ people, and each committee appears $k!$ times. So the number of committees, written $\\binom{n}{k}$ and read \"$n$ choose $k$\", is\n\n$$\\binom{n}{k} = \\frac{n \\times (n - 1) \\times \\dots \\times (n - k + 1)}{k!} = \\frac{n!}{k!\\,(n - k)!}.$$\n\nThe second form comes from multiplying top and bottom by $(n - k)!$. It is neat for proofs; the first form is faster for arithmetic. Some books write $C(n, k)$ or ${}_{n}C_{k}$ for the same number.\n\nSmall values to know by heart: $\\binom{n}{0} = 1$ (one way to choose nobody), $\\binom{n}{1} = n$, $\\binom{n}{2} = \\frac{n(n - 1)}{2}$, $\\binom{n}{n} = 1$.\n\nCommon slip: dividing by $k!$ when the order DOES matter, for example when the chosen people get different jobs.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Compute $\\binom{8}{3}$.",
+     "answer": "56",
+     "hint": "$\\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1}$.",
+     "explain": "$\\frac{336}{6} = 56$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which of these is a combination problem (order does not matter)?",
+     "choices": [
+      "Choosing a captain and a vice-captain from $11$ players",
+      "Choosing $4$ toppings for a pizza from $10$",
+      "Arranging $5$ books on a shelf",
+      "Making a $4$-digit code"
+     ],
+     "answer": 1,
+     "explain": "Swapping two toppings gives the same pizza, so order does not matter: $\\binom{10}{4}$. The other three change if we swap two chosen items."
+    }
+   ]
+  },
+  {
+   "heading": "3. Computing quickly, and symmetry",
+   "body": "Never multiply out big factorials. Cancel first.\n\n$\\binom{10}{4} = \\frac{10 \\times 9 \\times 8 \\times 7}{4 \\times 3 \\times 2 \\times 1}$. Cancel: $8$ with $4 \\times 2$, and $9$ with $3$, leaving $10 \\times 3 \\times 7 = 210$. The answer is always a whole number, because it counts something; if you get a fraction, you have made a slip.\n\nSymmetry. Choosing $3$ people to be ON a committee from $10$ is the same as choosing the $7$ people who are OFF it. Every choice of the $3$ matches exactly one choice of the $7$. So\n\n$$\\binom{n}{k} = \\binom{n}{n - k}.$$\n\nThis saves a lot of work: $\\binom{20}{18} = \\binom{20}{2} = \\frac{20 \\times 19}{2} = 190$, and $\\binom{100}{98} = \\binom{100}{2} = 4{,}950$. Always choose the smaller of $k$ and $n - k$ before computing.\n\nAnother check: $\\binom{n}{k}$ grows towards the middle and shrinks again, like a hill. For $n = 6$ the values are $1, 6, 15, 20, 15, 6, 1$. These are the rows of Pascal's triangle, which has its own unit later.\n\nA famous large one: the number of five-card hands from a $52$-card deck is $\\binom{52}{5} = 2{,}598{,}960$. You can see why card games feel endlessly varied.\n\nCommon slip: computing $\\binom{20}{18}$ the long way and making an arithmetic error. Flip to $\\binom{20}{2}$ first.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Cancel before multiplying",
+     "prompt": "Compute $\\binom{12}{5}$.",
+     "steps": [
+      "Write it out: $\\frac{12 \\times 11 \\times 10 \\times 9 \\times 8}{5 \\times 4 \\times 3 \\times 2 \\times 1}$.",
+      "Cancel $10$ with $5 \\times 2$, and $12$ with $4 \\times 3$.",
+      "What remains is $11 \\times 9 \\times 8 = 792$.",
+      "So $\\binom{12}{5} = 792$, and by symmetry $\\binom{12}{7} = 792$ too."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $\\binom{20}{18}$.",
+     "answer": "190",
+     "hint": "Use symmetry: $\\binom{20}{18} = \\binom{20}{2}$.",
+     "explain": "$\\frac{20 \\times 19}{2} = 190$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Committees with conditions",
+   "body": "Rules about who must or must not be on a committee are handled with the tools you already know.\n\nA required member. A committee of $4$ from $10$ people must include Ana. Put her on it; now choose the other $3$ from the remaining $9$: $\\binom{9}{3} = 84$.\n\nA banned member. If Ana must NOT be on it, choose all $4$ from the other $9$: $\\binom{9}{4} = 126$. Notice $84 + 126 = 210 = \\binom{10}{4}$: every committee either contains Ana or does not. That is casework, and it hints at a famous identity you will meet in Pascal's triangle.\n\nMixing two groups. From $6$ boys and $5$ girls choose $3$ boys and $2$ girls. Choose the boys ($\\binom{6}{3} = 20$ ways) and then the girls ($\\binom{5}{2} = 10$ ways). Multiply: $200$.\n\nAt least. From $6$ men and $4$ women choose $4$ people with at least one woman. Complement: all committees $\\binom{10}{4} = 210$, minus all-men committees $\\binom{6}{4} = 15$, gives $195$.\n\nAt least two men. Casework on the number of men: $2$ men ($\\binom{6}{2}\\binom{4}{2} = 90$), $3$ men ($\\binom{6}{3}\\binom{4}{1} = 80$), $4$ men ($\\binom{6}{4} = 15$). Total $185$.\n\nA tempting WRONG method for \"at least one woman\": choose one woman first ($4$ ways), then any $3$ of the other $9$ ($84$ ways), giving $336$. This is too big, because a committee with two women is counted once for each of them. When you force someone in, make sure each committee is built only one way.\n\nCommittees with a chair: choose $4$ from $10$ and then a chair among them: $210 \\times 4 = 840$. Or choose the chair first ($10$) and then $3$ more from $9$ ($84$): $840$ again. Two methods agreeing is a great check.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "From $6$ men and $4$ women, how many $4$-person committees have at least one woman?",
+     "choices": [
+      "$336$",
+      "$210$",
+      "$195$",
+      "$15$"
+     ],
+     "answer": 2,
+     "explain": "All committees: $\\binom{10}{4} = 210$. Remove the all-men ones, $\\binom{6}{4} = 15$: $195$. The answer $336$ double counts committees with several women."
+    },
+    {
+     "type": "check",
+     "q": "From $6$ boys and $5$ girls, how many committees of $3$ boys and $2$ girls?",
+     "answer": "200",
+     "hint": "Choose the boys, choose the girls, multiply.",
+     "explain": "$\\binom{6}{3} \\times \\binom{5}{2} = 20 \\times 10 = 200$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Committees in geometry",
+   "body": "Many geometry counting questions are committee questions.\n\nLines. Ten points lie in the plane with no three on a line. Every pair of points gives a line and every line comes from one pair, so there are $\\binom{10}{2} = 45$ lines.\n\nTriangles. Any three of the points (none collinear) form a triangle: $\\binom{10}{3} = 120$.\n\nCollinear points spoil some triangles. If $4$ of the $10$ points lie on one line (and no other three are collinear), the $\\binom{4}{3} = 4$ triples from that line are flat and make no triangle. So there are $120 - 4 = 116$ triangles.\n\nDiagonals of a polygon. A polygon with $n$ vertices has $\\binom{n}{2}$ segments joining pairs of vertices. Of these, $n$ are sides, so the diagonals number\n\n$$\\binom{n}{2} - n = \\frac{n(n - 3)}{2}.$$\n\nA decagon has $\\frac{10 \\times 7}{2} = 35$ diagonals.\n\nRectangles in a grid. A grid of $5$ by $4$ unit squares is drawn with $6$ vertical lines and $5$ horizontal lines. A rectangle is fixed by choosing $2$ vertical lines (its left and right sides) and $2$ horizontal lines: $\\binom{6}{2} \\times \\binom{5}{2} = 15 \\times 10 = 150$ rectangles.\n\nIntersection points of diagonals. In a convex octagon with no three diagonals meeting at one point, every $4$ vertices form a quadrilateral whose two diagonals cross exactly once. So the crossings number $\\binom{8}{4} = 70$.\n\nThe lesson: ask what choice determines the object, and make sure each object comes from exactly one choice.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many diagonals does a $12$-sided polygon have?",
+     "answer": "54",
+     "hint": "Use $\\frac{n(n - 3)}{2}$.",
+     "explain": "$\\frac{12 \\times 9}{2} = 54$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Paths on a grid",
+   "body": "On a street grid you walk from the corner $(0, 0)$ to $(4, 3)$, moving only right (R) or up (U) one block at a time. How many shortest paths are there?\n\nEvery shortest path uses exactly $4$ R steps and $3$ U steps, $7$ steps in all, in some order. For example RRUURUR. Conversely, every word with $4$ R's and $3$ U's is a path. So we count words: out of the $7$ step positions, choose which $3$ are U. That is\n\n$$\\binom{7}{3} = 35.$$\n\nIn general, from $(0, 0)$ to $(m, n)$ there are $\\binom{m + n}{n}$ shortest paths. Choosing the R positions instead gives $\\binom{m + n}{m}$, the same number by symmetry.\n\nThrough a point. Paths from $(0, 0)$ to $(4, 3)$ passing through $(2, 1)$: first get to $(2, 1)$ in $\\binom{3}{1} = 3$ ways, then from $(2, 1)$ to $(4, 3)$, which is $2$ right and $2$ up, in $\\binom{4}{2} = 6$ ways. Multiply: $18$.\n\nAvoiding a point: total minus those through it, $35 - 18 = 17$.\n\nA second view: label each corner with the number of ways to reach it. Each corner's number is the sum of the numbers just below and just to the left, since the last step came from one of them. Filling in the grid reproduces Pascal's triangle and is a handy check for small grids, or for grids with blocked streets where the formula does not apply.\n\nCommon slip: using $\\binom{7}{4}$ when you meant $\\binom{7}{3}$ is fine (they are equal), but using $\\binom{12}{3}$ or $7!$ is not. Count the steps, not the corners.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Avoid a corner",
+     "prompt": "How many shortest paths from $(0, 0)$ to $(4, 3)$ avoid the corner $(2, 1)$?",
+     "steps": [
+      "All paths: $\\binom{7}{3} = 35$.",
+      "Paths to $(2, 1)$: $2$ R and $1$ U, so $\\binom{3}{1} = 3$.",
+      "Paths from $(2, 1)$ to $(4, 3)$: $2$ R and $2$ U, so $\\binom{4}{2} = 6$. Through the corner: $3 \\times 6 = 18$.",
+      "Avoiding it: $35 - 18 = 17$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner",
+   "body": "Combinations are probably the single most used idea in AMC 8 and AMC 10 counting problems. The difficulty is rarely the formula; it is spotting that a problem is a committee problem, and building each object exactly once.\n\nPatterns to recognise:\n- \"How many numbers with strictly increasing digits?\" Choosing the set of digits fixes the number, because the digits must go in increasing order. Five-digit numbers with strictly increasing digits cannot contain $0$ (it would have to come first), so there are $\\binom{9}{5} = 126$ of them.\n- \"Choose three numbers with an even sum.\" Casework on how many are odd: from $1$ to $10$, all three even ($\\binom{5}{3} = 10$) or two odd and one even ($\\binom{5}{2} \\times 5 = 50$): $60$.\n- \"Right triangles from vertices of a regular $12$-gon.\" A triangle inscribed in a circle has a right angle exactly when one side is a diameter. There are $6$ diameters and $10$ other vertices for the third corner: $60$.\n\nTypical difficulty: the first two are mid-paper AMC 10 questions; the third is later in the paper because it needs a geometry fact. Olympiad combinatorics uses $\\binom{n}{k}$ as everyday language, so fluency now pays off for years.\n\nNext unit: more with combinations, including identical objects in boxes, words with repeated letters, and choosing with no two neighbours.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "How many five-digit numbers have strictly increasing digits (each digit larger than the one before)?",
+     "choices": [
+      "$252$",
+      "$126$",
+      "$120$",
+      "$15{,}120$"
+     ],
+     "answer": 1,
+     "explain": "Choosing the five digits fixes the number. $0$ cannot be used (it would be first), so choose from $1$ to $9$: $\\binom{9}{5} = 126$. $252 = \\binom{10}{5}$ wrongly allows $0$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Dividing by $k!$ when the chosen people get different roles, so order really matters.",
+  "Forcing one member in and then choosing freely for an at least one question, which counts some committees more than once.",
+  "Forgetting that collinear points make no triangle.",
+  "Counting the sides of a polygon as diagonals.",
+  "Multiplying out large factorials instead of cancelling, and making arithmetic slips.",
+  "Counting the corners of a grid instead of the steps when counting paths."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many committees of $3$ can be chosen from $8$ people?",
+   "solution": "Ordered lists: $8 \\times 7 \\times 6 = 336$. Each committee appears $3! = 6$ times. So $56$ committees.",
+   "steps": [
+    "Count ordered choices: $336$.",
+    "Each committee is listed $3! = 6$ times.",
+    "Divide: $336 \\div 6 = 56$.",
+    "So $\\binom{8}{3} = 56$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Compute $\\binom{10}{4}$.",
+   "solution": "$\\frac{10 \\times 9 \\times 8 \\times 7}{24}$; cancel to get $10 \\times 3 \\times 7 = 210$.",
+   "steps": [
+    "Write $\\frac{10 \\times 9 \\times 8 \\times 7}{4 \\times 3 \\times 2 \\times 1}$.",
+    "Cancel $8$ with $4 \\times 2$.",
+    "Cancel $9$ with $3$.",
+    "Left: $10 \\times 3 \\times 7 = 210$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A committee of $4$ is chosen from $10$ people and must include Ana. How many committees?",
+   "solution": "Ana is on it; choose the other $3$ from $9$: $\\binom{9}{3} = 84$.",
+   "steps": [
+    "Place Ana on the committee.",
+    "Choose $3$ more from the other $9$.",
+    "$\\binom{9}{3} = \\frac{9 \\times 8 \\times 7}{6} = 84$.",
+    "Check: with Ana banned there are $\\binom{9}{4} = 126$, and $84 + 126 = 210$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "From $6$ boys and $5$ girls choose $3$ boys and $2$ girls. How many ways?",
+   "solution": "$\\binom{6}{3} \\times \\binom{5}{2} = 20 \\times 10 = 200$.",
+   "steps": [
+    "Choose the boys: $\\binom{6}{3} = 20$.",
+    "Choose the girls: $\\binom{5}{2} = 10$.",
+    "The choices are independent, so multiply.",
+    "Answer $200$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many triangles can be made from $10$ points with no three on a line?",
+   "solution": "Each triple of points makes one triangle: $\\binom{10}{3} = 120$.",
+   "steps": [
+    "A triangle is fixed by its three corners.",
+    "Any three points work since none are collinear.",
+    "Count triples: $\\binom{10}{3}$.",
+    "$\\frac{10 \\times 9 \\times 8}{6} = 120$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "From $6$ men and $4$ women, how many $4$-person committees have at least one woman?",
+   "solution": "Total $\\binom{10}{4} = 210$ minus all-men $\\binom{6}{4} = 15$: $195$.",
+   "steps": [
+    "At least one: use the complement.",
+    "All committees: $210$.",
+    "Committees with no women: $\\binom{6}{4} = 15$.",
+    "Answer: $210 - 15 = 195$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Ten points are given, exactly $4$ of them on one line and no other three collinear. How many triangles?",
+   "solution": "All triples: $120$. Flat triples on the line: $\\binom{4}{3} = 4$. So $116$ triangles.",
+   "steps": [
+    "Count all triples: $\\binom{10}{3} = 120$.",
+    "Triples on the line give no triangle.",
+    "There are $\\binom{4}{3} = 4$ of them.",
+    "Answer: $116$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "How many shortest paths go from $(0, 0)$ to $(4, 3)$ moving right or up?",
+   "solution": "A path is a word of $4$ R's and $3$ U's; choose the U positions: $\\binom{7}{3} = 35$.",
+   "steps": [
+    "Any shortest path has $4$ R steps and $3$ U steps.",
+    "So it is a $7$-letter word in R and U.",
+    "Choose which $3$ of the $7$ steps are U.",
+    "$\\binom{7}{3} = 35$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many rectangles are there in a grid of $5$ by $4$ unit squares?",
+   "solution": "Choose $2$ of the $6$ vertical lines and $2$ of the $5$ horizontal lines: $15 \\times 10 = 150$.",
+   "steps": [
+    "The grid has $6$ vertical and $5$ horizontal lines.",
+    "A rectangle is fixed by its two vertical sides and two horizontal sides.",
+    "Ways: $\\binom{6}{2} = 15$ and $\\binom{5}{2} = 10$.",
+    "Total $150$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "How many right triangles have all three corners among the vertices of a regular $12$-gon?",
+   "solution": "A right triangle in a circle has a diameter as a side. Choose one of $6$ diameters and one of the other $10$ vertices: $60$.",
+   "steps": [
+    "All vertices lie on one circle.",
+    "An inscribed triangle has a right angle exactly when one side is a diameter.",
+    "The $12$-gon has $6$ diameters joining opposite vertices.",
+    "Third vertex: $10$ choices. Total $6 \\times 10 = 60$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Compute $\\binom{7}{2}$ and $\\binom{7}{5}$.",
+   "a": "$\\binom{7}{2} = \\frac{7 \\times 6}{2} = 21$, and $\\binom{7}{5} = \\binom{7}{2} = 21$ by symmetry."
+  },
+  {
+   "level": "Foundation",
+   "q": "In a group of $15$, everyone shakes hands with everyone else once. How many handshakes?",
+   "a": "Each handshake is a pair: $\\binom{15}{2} = 105$.",
+   "hint": "A handshake is a committee of two."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many $5$-card hands from $13$ hearts are possible?",
+   "a": "$\\binom{13}{5} = 1{,}287$."
+  },
+  {
+   "level": "Core",
+   "q": "How many lines are determined by $10$ points with no three collinear?",
+   "a": "$\\binom{10}{2} = 45$."
+  },
+  {
+   "level": "Core",
+   "q": "How many diagonals does a decagon have?",
+   "a": "$\\frac{10 \\times 7}{2} = 35$.",
+   "hint": "All pairs of vertices minus the sides."
+  },
+  {
+   "level": "Core",
+   "q": "A committee of $4$ from $10$ must leave out Ben. How many committees?",
+   "a": "$\\binom{9}{4} = 126$."
+  },
+  {
+   "level": "Core",
+   "q": "Choose a committee of $4$ from $10$ and then a chair from the committee. How many ways?",
+   "a": "$210 \\times 4 = 840$, or chair first: $10 \\times \\binom{9}{3} = 840$.",
+   "hint": "Try it two ways and compare."
+  },
+  {
+   "level": "Advanced",
+   "q": "From $6$ men and $4$ women, how many $4$-person committees have at least two men?",
+   "a": "$\\binom{6}{2}\\binom{4}{2} + \\binom{6}{3}\\binom{4}{1} + \\binom{6}{4} = 90 + 80 + 15 = 185$.",
+   "hint": "Split by the number of men."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many shortest grid paths from $(0, 0)$ to $(4, 3)$ avoid the corner $(2, 1)$?",
+   "a": "Total $35$; through it $3 \\times 6 = 18$; avoiding it $17$."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many ways can we choose $3$ different numbers from $1$ to $10$ with an even sum?",
+   "a": "All even: $\\binom{5}{3} = 10$. Two odd and one even: $\\binom{5}{2} \\times 5 = 50$. Total $60$.",
+   "hint": "The sum is even when the number of odd numbers is even."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many five-digit numbers have strictly increasing digits?",
+   "a": "Choose $5$ digits from $1$ to $9$ (no $0$): $\\binom{9}{5} = 126$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "In a convex octagon no three diagonals meet at one inside point. How many crossing points do the diagonals have?",
+   "a": "Each set of $4$ vertices gives exactly one crossing: $\\binom{8}{4} = 70$.",
+   "hint": "Which vertices determine a crossing point?"
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many rectangles are in a $5$ by $4$ grid of unit squares?",
+   "a": "$\\binom{6}{2}\\binom{5}{2} = 150$.",
+   "hint": "Count the grid lines, not the squares."
+  }
+ ]
+}

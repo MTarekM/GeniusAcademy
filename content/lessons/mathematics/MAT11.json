@@ -1,0 +1,356 @@
+{
+ "unit": "MAT11",
+ "title": "Arithmetic properties of integer polynomials",
+ "estimatedMinutes": 150,
+ "goals": [
+  "Prove $a - b \\mid P(a) - P(b)$ for $P \\in \\mathbb{Z}[x]$ and spot when it rules out a value",
+  "Use the rational root theorem: a root $\\frac{r}{s}$ in lowest terms has $r \\mid a_{0}$ and $s \\mid a_{n}$",
+  "Show $P(n) \\bmod m$ depends only on $n \\bmod m$, and use this to rule out roots or divisibility",
+  "Prove that a non-constant $P \\in \\mathbb{Z}[x]$ has composite values and infinitely many prime divisors",
+  "Write integer-valued polynomials in the basis $\\binom{x}{k}$ using finite differences",
+  "Handle cycles $P(a) = b$, $P(b) = c$, $P(c) = a$ and repeated values like $P(x) = 7$ at four integers"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need polynomial division and the factor theorem from the algebra units, and congruences from number theory. We write $\\mathbb{Z}[x]$ for the set of polynomials whose coefficients are all integers, such as $P(x) = 3x^{3} - x + 5$. In the last unit you studied when such polynomials factor; now we study their values.\n\nPolynomials with integer coefficients behave very rigidly at integer inputs. A small taste: if $P \\in \\mathbb{Z}[x]$ and $P(0)$ and $P(1)$ are both odd, then $P$ has no integer root at all. Or: there is no such $P$ with $P(2) = 5$ and $P(7) = 13$. These facts come from one simple divisibility, which is the engine of the whole unit:\n\n$$a - b \\mid P(a) - P(b).$$\n\nFrom it we get the rational root theorem, the behaviour of $P(n)$ modulo $m$, the fact that no non-constant polynomial produces only primes, and a family of elegant olympiad arguments about cycles and repeated values.\n\nWe also meet polynomials like $\\frac{x(x + 1)}{2}$ that have fractional coefficients but still give integers at every integer: integer-valued polynomials. They are described completely by binomial coefficients.\n\nThis is olympiad material, but every step is explained. Have paper ready: most examples are proofs, and the best way to learn them is to rewrite them yourself.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "If $P(x) = x^{3} - 2x + 4$, what is $P(5) - P(2)$? (It must be a multiple of $3$.)",
+     "answer": "111",
+     "hint": "$P(5) = 125 - 10 + 4$ and $P(2) = 8 - 4 + 4$.",
+     "explain": "$P(5) = 119$ and $P(2) = 8$, so the difference is $111 = 37 \\times 3$, a multiple of $5 - 2 = 3$ as promised."
+    }
+   ]
+  },
+  {
+   "heading": "2. The key lemma",
+   "body": "Lemma. If $P \\in \\mathbb{Z}[x]$ and $a, b$ are integers, then $a - b$ divides $P(a) - P(b)$.\n\nProof. Write $P(x) = c_{n}x^{n} + \\dots + c_{1}x + c_{0}$. Then\n\n$$P(a) - P(b) = c_{n}(a^{n} - b^{n}) + \\dots + c_{1}(a - b).$$\n\nEach bracket $a^{k} - b^{k}$ factors as $(a - b)(a^{k-1} + a^{k-2}b + \\dots + b^{k-1})$, so each term is a multiple of $a - b$. The constant term cancels. Done.\n\nThe congruence form says the same thing: if $a \\equiv b \\pmod m$ then $P(a) \\equiv P(b) \\pmod m$. This is just the rule that congruences can be added, multiplied and raised to powers.\n\nUsing it to rule things out. Is there $P \\in \\mathbb{Z}[x]$ with $P(2) = 5$ and $P(7) = 13$? We would need $7 - 2 = 5$ to divide $13 - 5 = 8$. It does not, so no such polynomial exists, of any degree.\n\nParity. If $P(0)$ and $P(1)$ are odd, then $P$ has no integer root: an even $n$ has $n \\equiv 0 \\pmod 2$, so $P(n) \\equiv P(0)$ is odd; an odd $n$ has $P(n) \\equiv P(1)$, also odd. An odd number is never $0$.\n\nWarning: the lemma gives a necessary condition only. With three or more prescribed values you need more than the pairwise test, as section 7 shows.\n\nCommon slip: applying the lemma to polynomials with fractional coefficients. For $P(x) = \\frac{x}{2}$, $P(3) - P(1) = 1$ is not a multiple of $2$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "For which data can a polynomial with integer coefficients exist?",
+     "choices": [
+      "$P(1) = 4$, $P(4) = 8$",
+      "$P(0) = 3$, $P(6) = 10$",
+      "$P(2) = 1$, $P(5) = 10$",
+      "$P(3) = 3$, $P(7) = 5$"
+     ],
+     "answer": 2,
+     "explain": "Check $b - a \\mid P(b) - P(a)$: $3 \\nmid 4$, $6 \\nmid 7$, $3 \\mid 9$, $4 \\nmid 2$. Only the third passes; for example $P(x) = 3x - 5$ works."
+    },
+    {
+     "type": "check",
+     "q": "$P \\in \\mathbb{Z}[x]$ has $P(0) = 7$ and $P(1) = 9$. How many integer roots can $P$ have?",
+     "answer": "0",
+     "hint": "Look at the parity of $P(n)$ for even and odd $n$.",
+     "explain": "Both values are odd, so $P(n)$ is odd for every integer $n$, and never $0$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Integer and rational roots",
+   "body": "Integer roots. If $r$ is an integer root of $P \\in \\mathbb{Z}[x]$, then by the lemma $r - 0 \\mid P(r) - P(0) = -P(0)$. So every integer root divides the constant term $a_{0}$ (when $a_{0} \\ne 0$). This turns root-hunting into a finite check.\n\nExample: $x^{3} - 4x^{2} + x + 6$. The candidates are the divisors of $6$: $\\pm 1, \\pm 2, \\pm 3, \\pm 6$. Testing gives roots $-1, 2, 3$, so $x^{3} - 4x^{2} + x + 6 = (x + 1)(x - 2)(x - 3)$.\n\nThe lemma gives a further filter: a root $r$ must satisfy $r - 1 \\mid P(1)$. Here $P(1) = 4$, so $r - 1 \\in \\{\\pm 1, \\pm 2, \\pm 4\\}$, which removes $6$ and $-3$ before testing.\n\nRational roots. If $\\frac{r}{s}$ is a root in lowest terms of $a_{n}x^{n} + \\dots + a_{0}$, then\n\n$$r \\mid a_{0} \\quad\\text{and}\\quad s \\mid a_{n}.$$\n\nProof: multiply $P(\\frac{r}{s}) = 0$ by $s^{n}$: $a_{n}r^{n} + a_{n-1}r^{n-1}s + \\dots + a_{0}s^{n} = 0$. Every term except $a_{0}s^{n}$ contains $r$, so $r \\mid a_{0}s^{n}$, and as $\\gcd(r, s) = 1$, $r \\mid a_{0}$. Similarly every term except $a_{n}r^{n}$ contains $s$, so $s \\mid a_{n}$.\n\nExample: $2x^{3} - 3x^{2} - 3x + 2$. Candidates $\\pm 1, \\pm 2, \\pm \\frac{1}{2}$. Roots: $2, -1, \\frac{1}{2}$, so it equals $(x - 2)(x + 1)(2x - 1)$.\n\nA famous consequence: a monic integer polynomial has no non-integer rational roots ($s \\mid 1$). So $\\sqrt{2}$, a root of $x^{2} - 2$, is irrational, because $x^{2} - 2$ has no integer root.\n\nCommon slip: forgetting negative candidates, or forgetting fractions when the leading coefficient is not $1$.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Find all rational roots",
+     "prompt": "Find the rational roots of $3x^{3} - x^{2} - 12x + 4$.",
+     "steps": [
+      "Candidates: $\\frac{r}{s}$ with $r \\mid 4$, $s \\mid 3$: $\\pm 1, \\pm 2, \\pm 4, \\pm \\frac{1}{3}, \\pm \\frac{2}{3}, \\pm \\frac{4}{3}$.",
+      "$x = 2$: $24 - 4 - 24 + 4 = 0$. Root.",
+      "Divide: $3x^{3} - x^{2} - 12x + 4 = (x - 2)(3x^{2} + 5x - 2) = (x - 2)(x + 2)(3x - 1)$.",
+      "Rational roots: $2, -2, \\frac{1}{3}$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Values modulo m",
+   "body": "Because $P(a) \\equiv P(b) \\pmod m$ whenever $a \\equiv b \\pmod m$, the values $P(n) \\bmod m$ repeat with period $m$. To know every possible remainder of $P(n)$ modulo $m$, you only need $P(0), P(1), \\dots, P(m - 1)$.\n\nExample: is $n^{2} + n + 1$ ever divisible by $5$? Compute for $n = 0, 1, 2, 3, 4$: $1, 3, 7, 13, 21$, with remainders $1, 3, 2, 3, 1$. Never $0$, so never divisible by $5$.\n\nExample: $n^{3} + 2$ is never a multiple of $7$, because cubes modulo $7$ are only $0, 1, 6$, so $n^{3} + 2 \\equiv 2, 3$ or $1$.\n\nExample: for which integers $n$ is $P(n) = n^{3} - n + 3$ prime? Since $n^{3} - n = (n - 1)n(n + 1)$ is a product of three consecutive integers, it is a multiple of $3$, so $P(n)$ is always a multiple of $3$. It is prime only if it equals $3$, i.e. $n^{3} = n$, giving $n = -1, 0, 1$.\n\nThe same idea shows a polynomial equation has no integer solutions: if $P(n) \\equiv 0 \\pmod m$ has no solution for some $m$, then $P(n) = 0$ has none. Choosing a good $m$ is the art: small primes, $4$, $8$, $9$ and moduli suggested by the coefficients.\n\nHow to remember: modulo $m$, a polynomial only sees the remainder of its input. So it is a function on a finite set of size $m$, and you can tabulate it.\n\nCommon slip: reading the table for $n = 1, \\dots, m$ and thinking you missed $n = 0$. $m \\equiv 0$, so it is the same entry.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many of $n = 0, 1, 2, \\dots, 34$ make $n^{2} + n + 1$ a multiple of $7$?",
+     "answer": "10",
+     "hint": "Find the remainders $n \\bmod 7$ that work, then count.",
+     "explain": "Modulo $7$, $n = 2$ gives $7$ and $n = 4$ gives $21$; no other remainder works. In $0, \\dots, 34$ (five full cycles) that is $5 \\times 2 = 10$ values."
+    },
+    {
+     "type": "mcq",
+     "q": "Which statement is true for every integer $n$?",
+     "choices": [
+      "$5 \\mid n^{2} + n + 1$ for some $n$",
+      "$3 \\mid n^{3} - n + 3$",
+      "$7 \\mid n^{3} + 2$ for some $n$",
+      "$4 \\mid n^{2} + 2$ for some $n$"
+     ],
+     "answer": 1,
+     "explain": "$n^{3} - n$ is always a multiple of $3$, so $3 \\mid n^{3} - n + 3$. The others fail: remainders of $n^{2} + n + 1$ mod $5$ are $1, 3, 2$; cubes mod $7$ are $0, \\pm 1$; squares mod $4$ are $0, 1$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Primes in the values",
+   "body": "Euler noticed that $n^{2} + n + 41$ is prime for $n = 0, 1, \\dots, 39$. But at $n = 40$ it equals $1{,}681 = 41^{2}$. No polynomial can keep going forever.\n\nTheorem 1. A non-constant $P \\in \\mathbb{Z}[x]$ cannot be prime at every positive integer.\n\nProof. Suppose $P(1) = p$ is prime. For every integer $k$, $1 + kp \\equiv 1 \\pmod p$, so $P(1 + kp) \\equiv P(1) \\equiv 0 \\pmod p$. If these values were all prime, each would be $p$ itself (primes are positive here). Then $P(x) - p$ would have infinitely many roots $1 + kp$, so $P$ would be constant. Contradiction. (If $P(1)$ is not prime we are already done.)\n\nTheorem 2 (Schur). A non-constant $P \\in \\mathbb{Z}[x]$ has infinitely many prime divisors: infinitely many primes divide at least one value $P(n)$.\n\nProof sketch. If $P(0) = 0$ every prime divides some value. Otherwise let $c = P(0) \\ne 0$ and suppose only $p_{1}, \\dots, p_{k}$ ever divide values. Put $M = p_{1} \\cdots p_{k}$ and look at $P(cMt) = c(1 + Mt \\cdot Q(t))$ for an integer polynomial $Q$ (every non-constant term of $P(cMt)$ is a multiple of $cM$). For large $t$, $|1 + Mt Q(t)| > 1$, so it has a prime factor; but it is $\\equiv 1 \\pmod{p_{i}}$ for every $i$, so that prime is new. Contradiction.\n\nExample of the theorem in action: every odd prime dividing some $n^{2} + 1$ is $\\equiv 1 \\pmod 4$ (orders unit), and Schur says there are infinitely many such primes. So there are infinitely many primes $\\equiv 1 \\pmod 4$.\n\nCommon slip: in Theorem 1, forgetting that values could be negative primes in some conventions; the proof still works because $P(1 + kp) = \\pm p$ also has only finitely many solutions unless $P$ is constant.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Why n^2 + n + 41 must fail",
+     "prompt": "Use the idea of Theorem 1 with $P(n) = n^{2} + n + 41$ and $P(0) = 41$.",
+     "steps": [
+      "$P(0) = 41$, so for $n = 41k$ we get $P(41k) \\equiv P(0) \\equiv 0 \\pmod{41}$.",
+      "$n = 41$: $P(41) = 41^{2} + 41 + 41 = 41 \\times 43$, composite.",
+      "In fact it already fails at $n = 40$: $1{,}600 + 40 + 41 = 1{,}681 = 41^{2}$.",
+      "So $41$ consecutive prime values is the most this polynomial can manage, starting at $n = 0$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "What is $40^{2} + 40 + 41$?",
+     "answer": "1681",
+     "hint": "Compute directly.",
+     "explain": "$1{,}600 + 81 = 1{,}681 = 41^{2}$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Integer-valued polynomials",
+   "body": "Some polynomials give integers at all integers without having integer coefficients. The simplest is\n\n$$\\binom{x}{2} = \\frac{x(x - 1)}{2},$$\n\nwhich is an integer because one of $x$, $x - 1$ is even. In general $\\binom{x}{k} = \\frac{x(x - 1)\\cdots(x - k + 1)}{k!}$ is integer-valued, since it counts ways of choosing $k$ things (and for negative $x$ it is $\\pm$ another binomial coefficient).\n\nTheorem. A polynomial $f$ of degree $d$ takes integer values at all integers if and only if\n\n$$f(x) = c_{0}\\binom{x}{0} + c_{1}\\binom{x}{1} + \\dots + c_{d}\\binom{x}{d}$$\n\nwith integers $c_{0}, \\dots, c_{d}$. Moreover $c_{k} = \\Delta^{k} f(0)$, the $k$-th finite difference at $0$, where $\\Delta f(x) = f(x + 1) - f(x)$. In particular, if $f(0), f(1), \\dots, f(d)$ are integers, then $f$ is integer-valued everywhere.\n\nExample: a cubic with $f(0) = 1$, $f(1) = 2$, $f(2) = 5$, $f(3) = 14$. Differences: $1, 3, 9$; second differences $2, 6$; third difference $4$. So $f(x) = 1 + \\binom{x}{1} + 2\\binom{x}{2} + 4\\binom{x}{3}$. Then $f(4) = 1 + 4 + 12 + 16 = 33$. In ordinary form, $f(x) = \\frac{2}{3}x^{3} - x^{2} + \\frac{4}{3}x + 1$: fractional coefficients, yet integer values.\n\nConsequences: an integer-valued polynomial of degree $d$ satisfies $d! \\, f(x) \\in \\mathbb{Z}[x]$. And since $\\Delta$ lowers the degree by one, the $d$-th differences of a degree-$d$ polynomial are constant, equal to $d!$ times the leading coefficient.\n\nCommon slip: concluding that integer values imply integer coefficients. $\\frac{x(x + 1)(2x + 1)}{6} = \\frac{x^{3}}{3} + \\frac{x^{2}}{2} + \\frac{x}{6}$ (the sum of the first $x$ squares) is a counterexample.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A cubic $f$ has $f(0) = 1$, $f(1) = 2$, $f(2) = 5$, $f(3) = 14$. Find $f(4)$.",
+     "answer": "33",
+     "hint": "Build the difference table; the third differences are constant.",
+     "explain": "Differences $1, 3, 9$; second $2, 6$; third $4$. Extend: second $10$, first $19$, value $14 + 19 = 33$."
+    },
+    {
+     "type": "mcq",
+     "q": "Which polynomial takes integer values at every integer?",
+     "choices": [
+      "$\\frac{x^{2}}{2}$",
+      "$\\frac{x^{3} - x}{6}$",
+      "$\\frac{x^{2} + 1}{2}$",
+      "$\\frac{x}{3} + \\frac{1}{2}$"
+     ],
+     "answer": 1,
+     "explain": "$x^{3} - x = (x - 1)x(x + 1)$ is a product of three consecutive integers, so divisible by $6$. The others fail at $x = 1$, $x = 0$ and $x = 0$ respectively."
+    }
+   ]
+  },
+  {
+   "heading": "7. Contest corner: classic olympiad arguments",
+   "body": "Cycles. If $P \\in \\mathbb{Z}[x]$ and $a, b, c$ are integers with $P(a) = b$, $P(b) = c$, $P(c) = a$, then $a = b = c$. Proof: by the lemma, $a - b \\mid b - c$, $b - c \\mid c - a$, $c - a \\mid a - b$. Following the chain around, $|a - b| \\le |b - c| \\le |c - a| \\le |a - b|$, so all three are equal, say to $d$. If $d > 0$, then $a - b$, $b - c$, $c - a$ are each $\\pm d$ and add to $0$; three numbers $\\pm d$ cannot add to $0$. So $d = 0$. (USAMO 1974 Problem 1 is of this type, named only.) The same chain argument shows $P(P(x)) = x$ forces solutions into pairs, the starting point of IMO 2006 Problem 5.\n\nRepeated values. Suppose $P(x) = 7$ at four different integers $a, b, c, d$. Then $P(x) - 7 = (x - a)(x - b)(x - c)(x - d)Q(x)$ with $Q \\in \\mathbb{Z}[x]$. Can $P(n) = 14$ for an integer $n$? Then $7 = (n - a)(n - b)(n - c)(n - d)Q(n)$, a product of four DIFFERENT integers times an integer. The only integers dividing $7$ are $\\pm 1, \\pm 7$, so the four factors would be $1, -1, 7, -7$ in some order, whose product is $49 > 7$ in size. Impossible.\n\nPrescribed values beyond pairs. Is there $P \\in \\mathbb{Z}[x]$ with $P(10) = 400$, $P(14) = 440$, $P(18) = 520$? Each pairwise test passes ($4 \\mid 40$, $4 \\mid 80$, $8 \\mid 120$). Write $P(x) = 400 + 10(x - 10) + (x - 10)(x - 14)R(x)$, which is the general form (the first two terms fit the first two values, and $R \\in \\mathbb{Z}[x]$ because we divide by monic factors). At $x = 18$: $400 + 80 + 32R(18) = 520$, so $32R(18) = 40$: impossible. Newton's form is the right tool when there are three or more values.\n\nDifficulty: these arguments appear in national olympiads and at IMO level, often as the first idea of a longer solution.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "The general Newton form",
+     "prompt": "Why may we write any $P \\in \\mathbb{Z}[x]$ with $P(10) = 400$, $P(14) = 440$ as $400 + 10(x - 10) + (x - 10)(x - 14)R(x)$ with $R \\in \\mathbb{Z}[x]$?",
+     "steps": [
+      "Let $S(x) = P(x) - 400 - 10(x - 10)$. It is in $\\mathbb{Z}[x]$ and $S(10) = 0$.",
+      "Dividing by the monic $x - 10$ keeps integer coefficients: $S(x) = (x - 10)T(x)$.",
+      "$S(14) = 440 - 400 - 40 = 0$ gives $4T(14) = 0$, so $T(14) = 0$ and $T(x) = (x - 14)R(x)$.",
+      "Hence $P(x) = 400 + 10(x - 10) + (x - 10)(x - 14)R(x)$ with $R \\in \\mathbb{Z}[x]$."
+     ]
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Using a - b | P(a) - P(b) for polynomials whose coefficients are not all integers.",
+  "Treating the pairwise test as sufficient when three or more values are prescribed.",
+  "Forgetting negative candidates, or fractional ones when the leading coefficient is not 1, in the rational root test.",
+  "Assuming an integer-valued polynomial must have integer coefficients.",
+  "In cycle and repeated-value arguments, forgetting that the factors (n - a), (n - b), ... are distinct integers.",
+  "Believing a polynomial that gives many primes in a row will give primes forever."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Show there is no $P \\in \\mathbb{Z}[x]$ with $P(2) = 5$ and $P(7) = 13$.",
+   "solution": "We would need $7 - 2 \\mid 13 - 5$, i.e. $5 \\mid 8$, which is false.",
+   "steps": [
+    "Key lemma: $a - b \\mid P(a) - P(b)$.",
+    "Here $a - b = 5$ and $P(a) - P(b) = 8$.",
+    "$5 \\nmid 8$.",
+    "So no such polynomial exists, of any degree."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find all integer roots of $x^{3} - 4x^{2} + x + 6$.",
+   "solution": "Integer roots divide $6$. Testing $\\pm 1, \\pm 2, \\pm 3, \\pm 6$ gives $-1, 2, 3$. So $x^{3} - 4x^{2} + x + 6 = (x + 1)(x - 2)(x - 3)$.",
+   "steps": [
+    "Candidates: divisors of the constant term $6$.",
+    "$P(-1) = -1 - 4 - 1 + 6 = 0$.",
+    "$P(2) = 8 - 16 + 2 + 6 = 0$, $P(3) = 27 - 36 + 3 + 6 = 0$.",
+    "A cubic has at most three roots: $-1, 2, 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "$P \\in \\mathbb{Z}[x]$ with $P(0)$ and $P(1)$ odd. Prove $P$ has no integer root.",
+   "solution": "For even $n$, $n \\equiv 0 \\pmod 2$ so $P(n) \\equiv P(0) \\equiv 1$. For odd $n$, $P(n) \\equiv P(1) \\equiv 1$. So $P(n)$ is always odd, never $0$.",
+   "steps": [
+    "Every integer is $\\equiv 0$ or $1 \\pmod 2$.",
+    "$P(n) \\equiv P(n \\bmod 2) \\pmod 2$.",
+    "Both $P(0)$ and $P(1)$ are odd.",
+    "An odd number is not $0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find all rational roots of $2x^{3} - 3x^{2} - 3x + 2$.",
+   "solution": "Candidates: $\\pm 1, \\pm 2, \\pm \\frac{1}{2}$. Roots: $2, -1, \\frac{1}{2}$, and $2x^{3} - 3x^{2} - 3x + 2 = (x - 2)(x + 1)(2x - 1)$.",
+   "steps": [
+    "Rational root $\\frac{r}{s}$: $r \\mid 2$, $s \\mid 2$.",
+    "Test $x = 2$: $16 - 12 - 6 + 2 = 0$.",
+    "Test $x = -1$: $-2 - 3 + 3 + 2 = 0$.",
+    "Test $x = \\frac{1}{2}$: $\\frac{1}{4} - \\frac{3}{4} - \\frac{3}{2} + 2 = 0$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "For which integers $n$ is $n^{3} - n + 3$ a prime?",
+   "solution": "$n^{3} - n = (n - 1)n(n + 1)$ is a multiple of $3$, so the value is a multiple of $3$. It is prime only when it equals $3$, i.e. $n^{3} = n$: $n = -1, 0, 1$.",
+   "steps": [
+    "Factor $n^{3} - n = (n - 1)n(n + 1)$.",
+    "Three consecutive integers include a multiple of $3$.",
+    "So $3 \\mid n^{3} - n + 3$; prime forces the value $3$.",
+    "$n^{3} - n = 0$ gives $n \\in \\{-1, 0, 1\\}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A cubic $f$ has $f(0) = 1$, $f(1) = 2$, $f(2) = 5$, $f(3) = 14$. Write $f$ in the binomial basis, find $f(4)$, and explain why $f(n)$ is an integer for all integers $n$.",
+   "solution": "Differences give $c_{0} = 1$, $c_{1} = 1$, $c_{2} = 2$, $c_{3} = 4$, so $f = 1 + \\binom{x}{1} + 2\\binom{x}{2} + 4\\binom{x}{3}$ and $f(4) = 33$. Integer coefficients in the binomial basis make $f$ integer-valued.",
+   "steps": [
+    "Table: values $1, 2, 5, 14$; differences $1, 3, 9$; then $2, 6$; then $4$.",
+    "Read the left edge: $c_{k} = 1, 1, 2, 4$.",
+    "$f(4) = 1 + 4 + 2 \\times 6 + 4 \\times 4 = 33$.",
+    "Each $\\binom{n}{k}$ is an integer, so $f(n)$ is."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove that a non-constant $P \\in \\mathbb{Z}[x]$ cannot be prime at every positive integer.",
+   "solution": "If $P(1) = p$ is prime, then $P(1 + kp) \\equiv P(1) \\equiv 0 \\pmod p$ for all $k$, so all these values would equal $p$; then $P - p$ has infinitely many roots and $P$ is constant.",
+   "steps": [
+    "Let $p = P(1)$; if it is not prime we are done.",
+    "$1 + kp \\equiv 1 \\pmod p$, so $p \\mid P(1 + kp)$.",
+    "A prime divisible by $p$ equals $p$.",
+    "Infinitely many roots of $P(x) - p$ force $P$ constant."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$P \\in \\mathbb{Z}[x]$ and integers $a, b, c$ satisfy $P(a) = b$, $P(b) = c$, $P(c) = a$. Prove $a = b = c$.",
+   "solution": "$a - b \\mid P(a) - P(b) = b - c$, and similarly $b - c \\mid c - a$, $c - a \\mid a - b$. So $|a - b| = |b - c| = |c - a| = d$. If $d > 0$, three numbers each $\\pm d$ add to $0$: impossible. So $d = 0$.",
+   "steps": [
+    "Apply the lemma three times around the cycle.",
+    "Divisibility in a cycle forces equal absolute values (if non-zero).",
+    "$(a - b) + (b - c) + (c - a) = 0$.",
+    "An odd number of terms $\\pm d$ cannot sum to $0$ unless $d = 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "$P \\in \\mathbb{Z}[x]$ takes the value $7$ at four different integers. Prove $P(n) \\ne 14$ for every integer $n$.",
+   "solution": "$P(x) - 7 = (x - a)(x - b)(x - c)(x - d)Q(x)$. If $P(n) = 14$, then $7$ is a product of four distinct integers and $Q(n)$. Distinct divisors of $7$ are at most $1, -1, 7, -7$, whose product $49$ exceeds $7$ in size. Contradiction.",
+   "steps": [
+    "Factor out the four roots of $P(x) - 7$; $Q \\in \\mathbb{Z}[x]$.",
+    "Suppose $P(n) = 14$: $(n - a)(n - b)(n - c)(n - d)Q(n) = 7$.",
+    "The four factors are distinct divisors of $7$.",
+    "Only four exist, $\\pm 1, \\pm 7$, with product $49 \\ne \\pm 7$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Is there $P \\in \\mathbb{Z}[x]$ with $P(10) = 400$, $P(14) = 440$, $P(18) = 520$?",
+   "solution": "No. Every such $P$ has the form $400 + 10(x - 10) + (x - 10)(x - 14)R(x)$ with $R \\in \\mathbb{Z}[x]$; at $x = 18$ this gives $32R(18) = 40$, impossible.",
+   "steps": [
+    "Pairwise tests pass, so we need more.",
+    "Write the Newton form through the first two values.",
+    "Substitute $x = 18$: $480 + 32R(18) = 520$.",
+    "$32R(18) = 40$ has no integer solution."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Show there is no $P \\in \\mathbb{Z}[x]$ with $P(1) = 4$ and $P(4) = 8$.",
+   "a": "$4 - 1 = 3$ would have to divide $8 - 4 = 4$. It does not."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the integer roots of $x^{3} - 7x + 6$.",
+   "a": "Candidates divide $6$. $P(1) = 0$, $P(2) = 8 - 14 + 6 = 0$, $P(-3) = -27 + 21 + 6 = 0$. Roots $1, 2, -3$.",
+   "hint": "Test the divisors of $6$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Show $n^{2} + n + 1$ is never divisible by $5$.",
+   "a": "For $n \\equiv 0, 1, 2, 3, 4$ the remainders are $1, 3, 2, 3, 1$; never $0$."
+  },
+  {
+   "level": "Core",
+   "q": "Find the rational roots of $3x^{3} - x^{2} - 12x + 4$.",
+   "a": "Candidates $\\pm 1, \\pm 2, \\pm 4, \\pm \\frac{1}{3}, \\pm \\frac{2}{3}, \\pm \\frac{4}{3}$. It factors as $(x - 2)(x + 2)(3x - 1)$: roots $2, -2, \\frac{1}{3}$.",
+   "hint": "Try $x = 2$ first."
+  },
+  {
+   "level": "Core",
+   "q": "Show that $n^{3} + 2$ is never a multiple of $7$.",
+   "a": "Cubes modulo $7$ are $0, 1, 6$ (check $0, \\dots, 6$). Adding $2$ gives $2, 3, 1$, never $0$.",
+   "hint": "List cubes modulo $7$."
+  },
+  {
+   "level": "Core",
+   "q": "Explain why $\\sqrt{3}$ is irrational using the rational root theorem.",
+   "a": "$\\sqrt{3}$ is a root of $x^{2} - 3$, which is monic, so any rational root would be an integer dividing $3$: $\\pm 1, \\pm 3$. None squares to $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Show $\\frac{x^{3} - x}{6}$ is integer-valued but does not have integer coefficients.",
+   "a": "$x^{3} - x = (x - 1)x(x + 1)$ is a product of three consecutive integers, divisible by $2$ and $3$. Its coefficients are $\\frac{1}{6}$ and $-\\frac{1}{6}$."
+  },
+  {
+   "level": "Advanced",
+   "q": "A quadratic $f$ has $f(0) = 3$, $f(1) = 5$, $f(2) = 11$. Find $f(3)$ and write $f$ in the binomial basis.",
+   "a": "Differences: $2, 6$; second difference $4$. So $f = 3 + 2\\binom{x}{1} + 4\\binom{x}{2} = 2x^{2} + 3$. Then $f(3) = 21$.",
+   "hint": "Build the difference table."
+  },
+  {
+   "level": "Advanced",
+   "q": "$P \\in \\mathbb{Z}[x]$ has $P(1) = P(2) = 0$. Show $2 \\mid P(n)$ for every integer $n$.",
+   "a": "$P(x) = (x - 1)(x - 2)Q(x)$ with $Q \\in \\mathbb{Z}[x]$, and $(n - 1)(n - 2)$ is a product of consecutive integers, hence even.",
+   "hint": "Factor out both roots."
+  },
+  {
+   "level": "Advanced",
+   "q": "Can $P \\in \\mathbb{Z}[x]$ satisfy $P(3) = 5$ and $P(5) = 3$ and $P(4) = 7$?",
+   "a": "$P(4) - P(3) = 2$ must be divisible by $1$, fine; $P(5) - P(4) = -4$, fine; $P(5) - P(3) = -2$ divisible by $2$, fine. Newton: $P = 5 + 2(x - 3) + (x - 3)(x - 4)R$, at $x = 5$: $9 + 2R(5) = 3$, so $R(5) = -3$. Possible, e.g. $P = 5 + 2(x - 3) - 3(x - 3)(x - 4)$.",
+   "hint": "Use the Newton form."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove that if $P \\in \\mathbb{Z}[x]$ and $P(P(a)) = a$ for an integer $a$ with $P(a) = b \\ne a$, then $P(b) = a$ and $b - a$ divides nothing new: show $P(a) + a = P(b) + b$.",
+   "a": "$P(b) = P(P(a)) = a$. Then $P(a) + a = b + a$ and $P(b) + b = a + b$, so they are equal. (This pairing fact is a key step in IMO 2006 Problem 5.)",
+   "hint": "Write out $P(a)$ and $P(b)$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "$P \\in \\mathbb{Z}[x]$ has $P(a) = P(b) = P(c) = 2$ for three distinct integers. Prove $P(n) \\ne 3$ for all integers $n$.",
+   "a": "$P(x) - 2 = (x - a)(x - b)(x - c)Q(x)$. If $P(n) = 3$, then $1$ is a product of three distinct integers and $Q(n)$. But the only integers dividing $1$ are $\\pm 1$, so three distinct ones are impossible.",
+   "hint": "Imitate the four-value argument."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Prove there is no $P \\in \\mathbb{Z}[x]$ with $P(7) = 11$ and $P(11) = 13$.",
+   "a": "$11 - 7 = 4$ would have to divide $13 - 11 = 2$. It does not."
+  }
+ ]
+}

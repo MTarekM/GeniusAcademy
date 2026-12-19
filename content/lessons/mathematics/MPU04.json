@@ -1,0 +1,378 @@
+{
+ "unit": "MPU04",
+ "title": "Combinatorics for Putnam",
+ "estimatedMinutes": 160,
+ "goals": [
+  "Count the nonnegative solutions of $x_{1} + x_{2} + x_{3} = 10$ by stars and bars",
+  "Prove $\\sum_{k} k\\binom{n}{k} = n 2^{n-1}$ by counting committees with a chair in two ways",
+  "Write and solve recurrences for tilings and strings, recognising Fibonacci numbers",
+  "Read counting answers from generating functions such as $\\prod_{k \\ge 1} (1 + x^{k})$",
+  "Find expected values like the expected number of fixed points by summing indicators",
+  "Prove existence statements with pigeonhole, including the Erdős–Szekeres theorem"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need: the counting principles (multiply for independent choices, add for separate cases), factorials, binomial coefficients $\\binom{n}{k} = \\frac{n!}{k!(n - k)!}$, the binomial theorem, and basic probability. The previous Putnam units reviewed these.\n\nOn the Putnam, combinatorics problems rarely ask for a big number. They ask for a formula in $n$, a proof that some count has a property, or an expected value. A typical problem looks easy to state, has a short elegant solution, and punishes long case-bashing. So the toolkit matters more than raw computation.\n\nThis lesson gathers the six tools that do most of the work:\n\n1. Bijections: count one set by matching it with an easier set (stars and bars).\n2. Double counting: count one set in two ways to prove an identity.\n3. Recurrences: count objects of size $n$ by how they end or begin.\n4. Generating functions: package a whole sequence of counts into one power series.\n5. Linearity of expectation: break a random count into indicator variables.\n6. Pigeonhole and extremal arguments: prove something must exist without finding it.\n\nA good habit for every counting problem: compute the answer for $n = 1, 2, 3, 4$ by hand or with a quick list, and look the sequence up in your memory (powers of $2$, Fibonacci, Catalan, factorials). The small cases tell you which tool to reach for, and they check your final formula.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many subsets does a $5$-element set have?",
+     "answer": "32",
+     "hint": "Each element is either in or out.",
+     "explain": "Two choices for each of $5$ elements: $2^{5} = 32$."
+    }
+   ]
+  },
+  {
+   "heading": "2. Bijections and stars and bars",
+   "body": "A bijection is a perfect matching between two sets: every object in one set corresponds to exactly one object in the other. If you can count one set, you have counted both.\n\nStars and bars. How many solutions does $x_{1} + x_{2} + x_{3} = 10$ have in nonnegative integers? Draw $10$ stars and $2$ bars in a row, for example\n\n$$\\star\\star\\star \\mid \\star\\star\\star\\star\\star \\mid \\star\\star$$\n\nwhich stands for $x_{1} = 3$, $x_{2} = 5$, $x_{3} = 2$. Every solution gives exactly one arrangement of $10$ stars and $2$ bars, and every arrangement gives a solution. So we count arrangements: choose which $2$ of the $12$ positions hold bars,\n\n$$\\binom{12}{2} = 66.$$\n\nIn general, $x_{1} + \\dots + x_{k} = n$ has $\\binom{n + k - 1}{k - 1}$ nonnegative solutions. For positive solutions, give each variable $1$ first: put $y_{i} = x_{i} - 1 \\ge 0$, so $y_{1} + \\dots + y_{k} = n - k$, with $\\binom{n - 1}{k - 1}$ solutions. For $x_{1} + x_{2} + x_{3} = 10$ in positive integers that is $\\binom{9}{2} = 36$.\n\nCompositions. Writing $n$ as an ordered sum of positive integers (like $4 = 1 + 3 = 3 + 1 = 2 + 2 = \\dots$) is the same as choosing which of the $n - 1$ gaps between $n$ stars get a cut. So $n$ has $2^{n - 1}$ compositions.\n\nWhy it works: the bijection turns a problem with a constraint (the sum is $10$) into a free choice of positions.\n\nCommon slip: using $\\binom{n + k - 1}{k - 1}$ when the variables must be positive, or the other way round. Always check with a tiny case: $x_{1} + x_{2} = 2$ has $3$ nonnegative solutions and $1$ positive solution.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many solutions does $x_{1} + x_{2} + x_{3} = 10$ have in nonnegative integers?",
+     "answer": "66",
+     "hint": "$10$ stars and $2$ bars.",
+     "explain": "Choose the $2$ bar positions among $12$: $\\binom{12}{2} = 66$."
+    },
+    {
+     "type": "mcq",
+     "q": "How many solutions does $x_{1} + x_{2} + x_{3} + x_{4} = 12$ have in positive integers?",
+     "choices": [
+      "$\\binom{15}{3} = 455$",
+      "$\\binom{11}{3} = 165$",
+      "$\\binom{12}{4} = 495$",
+      "$\\binom{11}{4} = 330$"
+     ],
+     "answer": 1,
+     "explain": "Subtract $1$ from each variable: $y_{1} + \\dots + y_{4} = 8$ in nonnegative integers, which has $\\binom{11}{3} = 165$ solutions. Equivalently, cut $12$ stars at $3$ of the $11$ gaps."
+    }
+   ]
+  },
+  {
+   "heading": "3. Double counting and identities",
+   "body": "To prove an identity like $A = B$, find one set and count it in two ways, once getting $A$ and once getting $B$. The proof is often one paragraph and explains why the identity is true.\n\nExample: $\\sum_{k=0}^{n} k\\binom{n}{k} = n 2^{n - 1}$.\nCount pairs (committee, chair) where the committee is any subset of $n$ people and the chair is a member of it.\n- Way 1: choose the size $k$, then the committee ($\\binom{n}{k}$ ways), then the chair ($k$ ways). Total $\\sum_{k} k\\binom{n}{k}$.\n- Way 2: choose the chair first ($n$ ways), then decide for each of the other $n - 1$ people whether they join ($2^{n - 1}$ ways). Total $n 2^{n - 1}$.\nFor $n = 5$: $5 + 20 + 30 + 20 + 5 = 80 = 5 \\times 16$.\n\nVandermonde-type example: $\\sum_{k=0}^{n} \\binom{n}{k}^{2} = \\binom{2n}{n}$. Take $n$ boys and $n$ girls and count teams of $n$. Directly: $\\binom{2n}{n}$. By the number $k$ of boys: choose $k$ boys and $n - k$ girls, $\\binom{n}{k}\\binom{n}{n - k} = \\binom{n}{k}^{2}$ ways. For $n = 4$: $1 + 16 + 36 + 16 + 1 = 70 = \\binom{8}{4}$.\n\nAlgebra can also prove identities: differentiate $(1 + x)^{n} = \\sum \\binom{n}{k} x^{k}$ to get $n(1 + x)^{n-1} = \\sum k\\binom{n}{k}x^{k-1}$ and put $x = 1$. On the Putnam either proof earns full marks. The counting proof is often shorter and less error-prone; the algebra proof is better when weights like $\\frac{1}{k + 1}$ appear (integrate instead of differentiating).\n\nCommon slip: in double counting, the two counts must be of exactly the same set. Write the set down in words before counting.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Prove $\\sum_{k=0}^{n} \\frac{1}{k + 1}\\binom{n}{k} = \\frac{2^{n + 1} - 1}{n + 1}$",
+     "prompt": "Use $\\binom{n}{k}\\frac{1}{k + 1} = \\frac{1}{n + 1}\\binom{n + 1}{k + 1}$.",
+     "steps": [
+      "Check the key step: $\\frac{1}{k + 1}\\cdot\\frac{n!}{k!(n - k)!} = \\frac{1}{n + 1}\\cdot\\frac{(n + 1)!}{(k + 1)!(n - k)!}$.",
+      "So the sum equals $\\frac{1}{n + 1}\\sum_{k=0}^{n}\\binom{n + 1}{k + 1} = \\frac{1}{n + 1}\\sum_{j=1}^{n+1}\\binom{n + 1}{j}$.",
+      "The inner sum is all subsets of an $(n + 1)$-set except the empty one: $2^{n + 1} - 1$.",
+      "So the sum is $\\frac{2^{n + 1} - 1}{n + 1}$. For $n = 5$ this is $\\frac{63}{6} = \\frac{21}{2}$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Compute $\\sum_{k=0}^{4} k^{2}\\binom{4}{k}$.",
+     "answer": "80",
+     "hint": "Just add: $k^{2}\\binom{4}{k}$ for $k = 1, 2, 3, 4$.",
+     "explain": "$1 \\times 4 + 4 \\times 6 + 9 \\times 4 + 16 \\times 1 = 4 + 24 + 36 + 16 = 80$. This matches the formula $n(n + 1)2^{n - 2} = 4 \\times 5 \\times 4$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Recurrences",
+   "body": "When the objects of size $n$ are built from smaller ones, count them by what happens at one end.\n\nTilings. In how many ways can a $2 \\times n$ strip be tiled by $1 \\times 2$ dominoes? Call it $t_{n}$. Look at the left end. Either one vertical domino covers the first column, leaving a $2 \\times (n - 1)$ strip, or two horizontal dominoes cover the first two columns, leaving a $2 \\times (n - 2)$ strip. So\n\n$$t_{n} = t_{n-1} + t_{n-2}, \\quad t_{1} = 1,\\; t_{2} = 2.$$\n\nThese are Fibonacci numbers: $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $t_{10} = 89$.\n\nBinary strings. How many strings of $n$ zeros and ones have no two adjacent ones? Call it $s_{n}$. A string either starts with $0$ (followed by any good string of length $n - 1$) or starts with $10$ (followed by any good string of length $n - 2$). Again $s_{n} = s_{n-1} + s_{n-2}$ with $s_{1} = 2$, $s_{2} = 3$, giving $s_{10} = 144$. The same count gives the number of subsets of $\\{1, \\dots, n\\}$ with no two consecutive elements.\n\nDerangements. Permutations with no fixed point satisfy $D_{n} = (n - 1)(D_{n-1} + D_{n-2})$, with $D_{1} = 0$, $D_{2} = 1$, so $D_{3} = 2$, $D_{4} = 9$, $D_{5} = 44$.\n\nHow to set up a recurrence:\n1. Name the count $a_{n}$.\n2. Split by the first (or last) piece; each case must leave a smaller object of the same kind.\n3. Check the cases do not overlap and cover everything.\n4. Compute small values by hand and compare.\n\nCommon slip: wrong starting values. The recurrence $s_{n} = s_{n-1} + s_{n-2}$ is the same as for tilings, but the starting values differ, so the answers are shifted Fibonacci numbers. Always verify $n = 1, 2, 3$ directly.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many binary strings of length $10$ have no two adjacent ones?",
+     "answer": "144",
+     "hint": "$s_{n} = s_{n-1} + s_{n-2}$ with $s_{1} = 2$, $s_{2} = 3$.",
+     "explain": "$2, 3, 5, 8, 13, 21, 34, 55, 89, 144$: so $s_{10} = 144$."
+    },
+    {
+     "type": "mcq",
+     "q": "Tiles are $1 \\times 1$, $1 \\times 2$ and $1 \\times 3$. Which recurrence counts the tilings $a_{n}$ of a $1 \\times n$ strip?",
+     "choices": [
+      "$a_{n} = a_{n-1} + a_{n-2}$",
+      "$a_{n} = a_{n-1} + a_{n-2} + a_{n-3}$",
+      "$a_{n} = 3a_{n-1}$",
+      "$a_{n} = a_{n-1} \\cdot a_{n-2}$"
+     ],
+     "answer": 1,
+     "explain": "The first tile has length $1$, $2$ or $3$, leaving a strip of length $n - 1$, $n - 2$ or $n - 3$. With $a_{0} = 1$, $a_{1} = 1$, $a_{2} = 2$ we get $a_{6} = 24$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Generating functions",
+   "body": "A generating function stores a sequence $a_{0}, a_{1}, a_{2}, \\dots$ as the coefficients of a power series $A(x) = \\sum a_{n} x^{n}$. Multiplying series combines choices, because exponents add when you multiply powers.\n\nCoins. In how many ways can you pay $10$ with coins worth $1$, $2$ and $5$ (unlimited supply)? The choices for each coin are packaged as\n\n$$\\frac{1}{1 - x} = 1 + x + x^{2} + \\dots,\\quad \\frac{1}{1 - x^{2}} = 1 + x^{2} + x^{4} + \\dots,\\quad \\frac{1}{1 - x^{5}}.$$\n\nPicking one term from each factor means picking how much to pay with each coin. The answer is the coefficient of $x^{10}$ in the product. Expanding (or simply listing by the number of $5$s: $0$, $1$ or $2$ fives, then counting the twos) gives $6 + 3 + 1 = 10$ ways.\n\nPartitions. A partition of $n$ is a way to write $n$ as an unordered sum of positive integers. Partitions into distinct parts have generating function\n\n$$\\prod_{k \\ge 1}(1 + x^{k}),$$\n\nsince each part $k$ is used $0$ or $1$ times. Partitions into odd parts have $\\prod_{k \\text{ odd}} \\frac{1}{1 - x^{k}}$. Euler's trick: $1 + x^{k} = \\frac{1 - x^{2k}}{1 - x^{k}}$, so\n\n$$\\prod_{k \\ge 1}(1 + x^{k}) = \\prod_{k \\ge 1}\\frac{1 - x^{2k}}{1 - x^{k}} = \\prod_{k \\text{ odd}}\\frac{1}{1 - x^{k}},$$\n\nbecause every even-index factor on top cancels the matching factor below. So for every $n$, the two kinds of partition are equally many. For $n = 8$ there are $6$ of each.\n\nWhen to use generating functions: when the problem combines independent choices of sizes, or when a recurrence is linear (multiply by $x^{n}$ and sum). On the Putnam they often give the cleanest proof that two counts are equal.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Count partitions of $8$ into distinct parts and into odd parts",
+     "prompt": "List them carefully.",
+     "steps": [
+      "Distinct parts: $8$, $7 + 1$, $6 + 2$, $5 + 3$, $5 + 2 + 1$, $4 + 3 + 1$. That is $6$.",
+      "Odd parts: $7 + 1$, $5 + 3$, $5 + 1 + 1 + 1$, $3 + 3 + 1 + 1$, $3 + 1 + 1 + 1 + 1 + 1$, and $1 + 1 + \\dots + 1$ (eight ones). Also $3 + 5$ is the same as $5 + 3$.",
+      "So odd parts also give $6$.",
+      "Euler's identity says the two counts agree for every $n$; listing is only a check."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In how many ways can you pay $10$ using coins worth $1$, $2$ and $5$ (order does not matter)?",
+     "answer": "10",
+     "hint": "Split by the number of $5$ coins.",
+     "explain": "No fives: twos from $0$ to $5$, $6$ ways. One five: pay $5$ with ones and twos, $3$ ways. Two fives: $1$ way. Total $10$."
+    }
+   ]
+  },
+  {
+   "heading": "6. Linearity of expectation",
+   "body": "Linearity: $E[X + Y] = E[X] + E[Y]$ always, even when $X$ and $Y$ are dependent. This makes expected counts easy: write the count as a sum of indicator variables (each $1$ if something happens, $0$ if not), and add the probabilities.\n\nFixed points. Shuffle $n$ cards labelled $1$ to $n$. Let $X$ be the number of cards in their own position. Write $X = I_{1} + \\dots + I_{n}$ where $I_{j} = 1$ if card $j$ is in position $j$. Each $P(I_{j} = 1) = \\frac{1}{n}$, so\n\n$$E[X] = n \\times \\frac{1}{n} = 1,$$\n\nfor every $n$. The indicators are dependent, but linearity does not care.\n\nRecords. In a random order of $n$ different numbers, position $j$ is a record if it is bigger than everything before it. The largest of the first $j$ numbers is equally likely to be any of them, so $P(\\text{position } j \\text{ is a record}) = \\frac{1}{j}$. Hence the expected number of records is $1 + \\frac{1}{2} + \\dots + \\frac{1}{n} = H_{n}$. For $n = 4$ that is $\\frac{25}{12}$.\n\nDistinct values. Roll a die $6$ times. The expected number of different faces seen is $6 \\times \\left(1 - \\left(\\frac{5}{6}\\right)^{6}\\right) \\approx 3.99$: each face is missed with probability $\\left(\\frac{5}{6}\\right)^{6}$.\n\nHow to use it:\n1. Write the random count as a sum of simple yes/no events.\n2. Find the probability of each event, usually by symmetry.\n3. Add.\n\nCommon slip: trying to find the whole distribution of $X$ first. For an expected value you almost never need it.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A random permutation of $1, \\dots, 7$ is written in a row. What is the expected number of positions $i$ (from $1$ to $6$) with the entry at $i$ smaller than the entry at $i + 1$?",
+     "answer": "3",
+     "hint": "Each of the $6$ adjacent pairs is increasing with probability $\\frac{1}{2}$.",
+     "explain": "By symmetry each adjacent pair is increasing with probability $\\frac{1}{2}$, so the expectation is $6 \\times \\frac{1}{2} = 3$.",
+     "accept": [
+      "3.0"
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "In a random permutation of $1, \\dots, n$, what is the expected number of fixed points?",
+     "choices": [
+      "$\\frac{1}{n}$",
+      "$1$",
+      "$\\frac{n}{2}$",
+      "$H_{n}$"
+     ],
+     "answer": 1,
+     "explain": "Each of the $n$ cards is fixed with probability $\\frac{1}{n}$; adding gives $1$. ($H_{n}$ is the expected number of records.)"
+    }
+   ]
+  },
+  {
+   "heading": "7. Pigeonhole and extremal arguments",
+   "body": "Some problems ask you to prove that something exists. Pigeonhole: if more than $kn$ objects go into $n$ boxes, some box gets more than $k$. The skill is choosing the boxes.\n\nExample: from $\\{1, 2, \\dots, 2n\\}$ choose $n + 1$ numbers. Then two of them are consecutive, hence coprime. Boxes: $\\{1, 2\\}, \\{3, 4\\}, \\dots, \\{2n - 1, 2n\\}$. There are $n$ boxes and $n + 1$ numbers, so two numbers share a box.\n\nErdős–Szekeres. Every sequence of $n^{2} + 1$ distinct real numbers has an increasing or a decreasing subsequence of length $n + 1$. Proof: label each term $a_{i}$ with $\\ell_{i}$, the length of the longest increasing subsequence starting at $a_{i}$. If some $\\ell_{i} \\ge n + 1$ we are done. Otherwise all labels lie in $\\{1, \\dots, n\\}$, so by pigeonhole some label is shared by at least $n + 1$ terms. If $i < j$ share a label, then $a_{i} > a_{j}$: if $a_{i} < a_{j}$, put $a_{i}$ in front of the longest increasing run from $a_{j}$, giving $\\ell_{i} \\ge \\ell_{j} + 1$. So those $n + 1$ terms form a decreasing subsequence.\n\nThe bound is sharp: $7, 8, 9, 4, 5, 6, 1, 2, 3$ has $9 = 3^{2}$ terms and no monotone subsequence of length $4$.\n\nExtremal principle: look at the largest, smallest, first or last object. In Erdős–Szekeres we used the longest run from each term. Another classic: in a finite set of points, the closest pair, or a point on the convex hull, often has a special property you can exploit.\n\nCommon slip: the boxes must be chosen so that two objects in the same box give what you want. Ask \"what property should two objects in one box share?\" before choosing boxes.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "What is the least $N$ such that every sequence of $N$ distinct real numbers has a monotone (increasing or decreasing) subsequence of length $4$?",
+     "answer": "10",
+     "hint": "Use $n^{2} + 1$ with $n = 3$.",
+     "explain": "Erdős–Szekeres gives $3^{2} + 1 = 10$, and $7, 8, 9, 4, 5, 6, 1, 2, 3$ shows that $9$ terms are not enough."
+    }
+   ]
+  },
+  {
+   "heading": "8. Putnam corner",
+   "body": "Combinatorics appears on almost every Putnam, usually one or two problems per session. Typical forms:\n\n- A1 or B1 level: a counting question with a clean answer, solvable by a bijection or a short recurrence. Small cases and a good guess are often enough to find the answer; the proof must then be written properly.\n- A2 to A4, B2 to B4: double counting, generating functions, expected values with a twist, or an existence proof by pigeonhole. Expect to need one key idea.\n- A5, A6, B5, B6: deep structure, such as algebraic combinatorics with linear algebra over $\\mathbb{F}_{2}$, or delicate probabilistic estimates.\n\nA working checklist:\n1. Compute $n = 1, 2, 3, 4$. Recognise the sequence: $2^{n}$, $n!$, Fibonacci, Catalan ($1, 2, 5, 14, 42$), $\\binom{2n}{n}$.\n2. Guess the formula, then look for a proof that explains it: a bijection for products and powers, a recurrence for Fibonacci-like growth, a generating function for equalities between two counts.\n3. For probabilities, try indicators before anything else.\n4. For \"show there exists\", choose the boxes or the extremal object.\n5. Check the final formula against your small cases before writing.\n\nWriting it up: state the bijection clearly in both directions (why it is one-to-one and onto), state the recurrence with its starting values, and name the theorem you use (linearity of expectation, pigeonhole). Graders reward a short, complete argument; a correct answer with a vague justification usually earns very few points.\n\nThe next units go deeper into specific areas; come back to this toolkit whenever a Putnam problem asks \"how many\" or \"show there is\".",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Your small cases give $1, 2, 5, 14, 42$. Which formula should you test first?",
+     "choices": [
+      "$2^{n}$",
+      "$n!$",
+      "$\\frac{1}{n + 1}\\binom{2n}{n}$",
+      "the Fibonacci numbers"
+     ],
+     "answer": 2,
+     "explain": "$1, 2, 5, 14, 42$ are the Catalan numbers $\\frac{1}{n + 1}\\binom{2n}{n}$ for $n = 1, \\dots, 5$. Powers of $2$ and Fibonacci numbers grow differently, and $n!$ gives $1, 2, 6, 24$."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Mixing up the nonnegative and positive versions of stars and bars.",
+  "Double counting two sets that are not quite the same, so the identity is false.",
+  "Writing a correct recurrence with the wrong starting values.",
+  "Avoiding linearity of expectation because the indicators are dependent; linearity never needs independence.",
+  "Choosing pigeonhole boxes before deciding what two objects in one box should share.",
+  "Trusting a guessed formula without checking it against the small cases you computed."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many solutions does $x_{1} + x_{2} + x_{3} = 10$ have in nonnegative integers? In positive integers?",
+   "solution": "Nonnegative: arrange $10$ stars and $2$ bars, $\\binom{12}{2} = 66$. Positive: subtract $1$ from each variable to get a nonnegative equation with sum $7$, giving $\\binom{9}{2} = 36$.",
+   "steps": [
+    "Match each solution with a row of $10$ stars and $2$ bars.",
+    "Choose the bar positions: $\\binom{12}{2} = 66$.",
+    "For positive solutions put $y_{i} = x_{i} - 1$: $y_{1} + y_{2} + y_{3} = 7$.",
+    "That has $\\binom{9}{2} = 36$ solutions."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Prove $\\sum_{k=0}^{n} k\\binom{n}{k} = n2^{n-1}$ and check it for $n = 5$.",
+   "solution": "Count (committee, chair) pairs. Choosing the committee of size $k$ then its chair gives $\\sum k\\binom{n}{k}$. Choosing the chair first and then any subset of the other $n - 1$ people gives $n2^{n-1}$. For $n = 5$: $5 + 20 + 30 + 20 + 5 = 80 = 5 \\times 16$.",
+   "steps": [
+    "Define the set: pairs (committee, chair in it).",
+    "Count by committee size: $\\sum_{k} k\\binom{n}{k}$.",
+    "Count by chair first: $n \\cdot 2^{n-1}$.",
+    "Check $n = 5$: both sides equal $80$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many ways are there to tile a $2 \\times 10$ strip with $1 \\times 2$ dominoes?",
+   "solution": "The first column is covered by one vertical domino or by two horizontal ones covering two columns, so $t_{n} = t_{n-1} + t_{n-2}$ with $t_{1} = 1$, $t_{2} = 2$. The values are $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $t_{10} = 89$.",
+   "steps": [
+    "Look at the left end of the strip.",
+    "Vertical domino: a $2 \\times (n-1)$ strip remains.",
+    "Two horizontal dominoes: a $2 \\times (n-2)$ strip remains.",
+    "$t_{n} = t_{n-1} + t_{n-2}$, $t_{1} = 1$, $t_{2} = 2$.",
+    "Compute up to $t_{10} = 89$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "How many subsets of $\\{1, 2, \\dots, 12\\}$ contain no two consecutive numbers (the empty set counts)?",
+   "solution": "Such subsets match binary strings of length $12$ with no two adjacent ones, which satisfy $s_{n} = s_{n-1} + s_{n-2}$ with $s_{1} = 2$, $s_{2} = 3$. Continuing: $5, 8, 13, 21, 34, 55, 89, 144, 233, 377$. So there are $377$.",
+   "steps": [
+    "Write a subset as a $0$-$1$ string of length $12$.",
+    "No two consecutive elements means no two adjacent ones.",
+    "Split by the first symbol: $0$ then any good string, or $10$ then any good string.",
+    "$s_{n} = s_{n-1} + s_{n-2}$ from $s_{1} = 2$, $s_{2} = 3$ gives $s_{12} = 377$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Prove $\\sum_{k=0}^{n}\\binom{n}{k}^{2} = \\binom{2n}{n}$ and check $n = 4$.",
+   "solution": "Count teams of $n$ from $n$ boys and $n$ girls. Directly there are $\\binom{2n}{n}$. With exactly $k$ boys there are $\\binom{n}{k}\\binom{n}{n-k} = \\binom{n}{k}^{2}$. Summing over $k$ gives the identity. For $n = 4$: $1 + 16 + 36 + 16 + 1 = 70 = \\binom{8}{4}$.",
+   "steps": [
+    "Set: teams of $n$ people from $n$ boys and $n$ girls.",
+    "Count directly: $\\binom{2n}{n}$.",
+    "Count by number of boys $k$: $\\binom{n}{k}\\binom{n}{n-k}$.",
+    "Use $\\binom{n}{n-k} = \\binom{n}{k}$ and sum.",
+    "Check: $70 = 70$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the expected number of fixed points of a random permutation of $\\{1, \\dots, n\\}$.",
+   "solution": "Write $X = \\sum_{j} I_{j}$ where $I_{j} = 1$ if $j$ is fixed. Each $j$ lands in its own place with probability $\\frac{1}{n}$, so $E[X] = n \\cdot \\frac{1}{n} = 1$. The answer does not depend on $n$.",
+   "steps": [
+    "Define indicators $I_{j}$ for each card being fixed.",
+    "$X = I_{1} + \\dots + I_{n}$.",
+    "$E[I_{j}] = P(\\text{card } j \\text{ fixed}) = \\frac{1}{n}$.",
+    "By linearity $E[X] = 1$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "In how many ways can you pay $10$ with coins worth $1$, $2$ and $5$? Express this as a coefficient.",
+   "solution": "It is the coefficient of $x^{10}$ in $\\frac{1}{(1 - x)(1 - x^{2})(1 - x^{5})}$. Split by the number of fives. Zero fives: $0$ to $5$ twos, $6$ ways. One five: $0$ to $2$ twos, $3$ ways. Two fives: $1$ way. Total $10$.",
+   "steps": [
+    "Each coin type contributes a geometric series.",
+    "The answer is the $x^{10}$ coefficient of the product.",
+    "Count by number of fives: $0$, $1$ or $2$.",
+    "Ones fill the rest, so only the twos need choosing: $6 + 3 + 1 = 10$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find the expected number of records (entries larger than all earlier entries) in a random ordering of $n$ different numbers.",
+   "solution": "Position $j$ is a record exactly when it holds the largest of the first $j$ numbers, which by symmetry has probability $\\frac{1}{j}$. Summing indicators gives $E = \\sum_{j=1}^{n}\\frac{1}{j} = H_{n}$. For $n = 4$ this is $\\frac{25}{12}$, which matches a direct count over all $24$ orders.",
+   "steps": [
+    "Indicator $R_{j}$: position $j$ is a record.",
+    "Among the first $j$ entries, each is equally likely to be the largest.",
+    "So $P(R_{j} = 1) = \\frac{1}{j}$.",
+    "Linearity: $E = H_{n}$; for $n = 4$, $\\frac{25}{12}$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that for every $n$, partitions of $n$ into distinct parts are as many as partitions of $n$ into odd parts.",
+   "solution": "The generating functions are $\\prod_{k \\ge 1}(1 + x^{k})$ and $\\prod_{k \\text{ odd}}(1 - x^{k})^{-1}$. Since $1 + x^{k} = \\frac{1 - x^{2k}}{1 - x^{k}}$, the first product equals $\\prod_{k}\\frac{1 - x^{2k}}{1 - x^{k}}$. Each numerator $1 - x^{2k}$ cancels the denominator with even index $2k$, leaving $\\prod_{k \\text{ odd}}(1 - x^{k})^{-1}$. Equal series have equal coefficients, so the counts agree for every $n$ (for $n = 8$, both are $6$).",
+   "steps": [
+    "Distinct parts: each $k$ used $0$ or $1$ times, factor $1 + x^{k}$.",
+    "Odd parts: each odd $k$ used any number of times, factor $\\frac{1}{1 - x^{k}}$.",
+    "Rewrite $1 + x^{k} = \\frac{1 - x^{2k}}{1 - x^{k}}$.",
+    "Cancel every even-index denominator with a numerator.",
+    "The products agree, so all coefficients agree."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that every sequence of $n^{2} + 1$ distinct reals has a monotone subsequence of length $n + 1$, and show $n^{2}$ terms are not enough.",
+   "solution": "Let $\\ell_{i}$ be the length of the longest increasing subsequence starting at $a_{i}$. If some $\\ell_{i} \\ge n + 1$, done. Otherwise the $n^{2} + 1$ labels take at most $n$ values, so some value is taken by $n + 1$ terms. For two of them with $i < j$, $a_{i} < a_{j}$ would give $\\ell_{i} \\ge \\ell_{j} + 1$, so $a_{i} > a_{j}$: those terms decrease. For sharpness, write $n$ increasing blocks of length $n$, each block below the previous one; for $n = 3$, $7, 8, 9, 4, 5, 6, 1, 2, 3$.",
+   "steps": [
+    "Label each term with the longest increasing run starting there.",
+    "If a label is at least $n + 1$, we are done.",
+    "Else pigeonhole: $n + 1$ terms share a label.",
+    "Equal labels force those terms to decrease.",
+    "Blocks $7, 8, 9 \\mid 4, 5, 6 \\mid 1, 2, 3$ show sharpness."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "How many solutions does $x_{1} + x_{2} + x_{3} + x_{4} = 12$ have in positive integers?",
+   "a": "Cut $12$ stars at $3$ of the $11$ gaps: $\\binom{11}{3} = 165$."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many compositions (ordered sums of positive integers) does $6$ have?",
+   "a": "Decide for each of the $5$ gaps between $6$ stars whether to cut: $2^{5} = 32$.",
+   "hint": "Think of $6$ stars in a row."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many subsets of $\\{1, \\dots, 10\\}$ have an even number of elements?",
+   "a": "$\\sum_{k \\text{ even}}\\binom{10}{k} = 2^{9} = 512$, because $(1 + 1)^{10} + (1 - 1)^{10} = 2\\sum_{k \\text{ even}}\\binom{10}{k}$."
+  },
+  {
+   "level": "Core",
+   "q": "Prove $\\sum_{k} k^{2}\\binom{n}{k} = n(n + 1)2^{n-2}$ and check $n = 4$.",
+   "a": "Count (committee, chair, secretary) where chair and secretary are members and may be the same person. By committee: $\\sum k^{2}\\binom{n}{k}$. Same person: $n2^{n-1}$; different people: $n(n - 1)2^{n-2}$. Total $2^{n-2}(2n + n^{2} - n) = n(n + 1)2^{n-2}$. For $n = 4$: $80$ both ways.",
+   "hint": "Let the two officers coincide or not."
+  },
+  {
+   "level": "Core",
+   "q": "How many tilings does a $1 \\times 6$ strip have with tiles of lengths $1$, $2$ and $3$?",
+   "a": "$a_{n} = a_{n-1} + a_{n-2} + a_{n-3}$ with $a_{0} = 1$, $a_{1} = 1$, $a_{2} = 2$: then $4, 7, 13, 24$. So $a_{6} = 24$."
+  },
+  {
+   "level": "Core",
+   "q": "How many permutations of $\\{1, \\dots, 5\\}$ have no fixed point?",
+   "a": "$D_{n} = (n - 1)(D_{n-1} + D_{n-2})$ with $D_{1} = 0$, $D_{2} = 1$ gives $D_{3} = 2$, $D_{4} = 9$, $D_{5} = 4 \\times 11 = 44$.",
+   "hint": "Use the derangement recurrence."
+  },
+  {
+   "level": "Advanced",
+   "q": "Roll a fair die $6$ times. Find the expected number of different faces that appear.",
+   "a": "Each face is missed with probability $\\left(\\frac{5}{6}\\right)^{6}$, so the expectation is $6\\left(1 - \\left(\\frac{5}{6}\\right)^{6}\\right) = \\frac{31031}{7776} \\approx 3.99$.",
+   "hint": "One indicator per face."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $10$ has as many partitions into distinct parts as into odd parts, by listing both.",
+   "a": "Distinct: $10$, $9+1$, $8+2$, $7+3$, $6+4$, $7+2+1$, $6+3+1$, $5+4+1$, $5+3+2$, $4+3+2+1$: ten. Odd: $9+1$, $7+3$, $7+1+1+1$, $5+5$, $5+3+1+1$, $5+1+1+1+1+1$, $3+3+3+1$, $3+3+1+1+1+1$, $3+1+\\dots+1$ (seven ones), and ten ones: ten."
+  },
+  {
+   "level": "Advanced",
+   "q": "Prove $\\sum_{k=0}^{n}\\frac{1}{k + 1}\\binom{n}{k} = \\frac{2^{n+1} - 1}{n + 1}$.",
+   "a": "Use $\\frac{1}{k + 1}\\binom{n}{k} = \\frac{1}{n + 1}\\binom{n + 1}{k + 1}$; the sum becomes $\\frac{1}{n + 1}(2^{n+1} - 1)$. (Or integrate $(1 + x)^{n}$ from $0$ to $1$.)",
+   "hint": "Absorb the $\\frac{1}{k + 1}$ into a binomial coefficient with $n + 1$ on top."
+  },
+  {
+   "level": "Olympiad",
+   "q": "How many $3$-element subsets of $\\{1, \\dots, 20\\}$ have a sum divisible by $3$?",
+   "a": "Residues mod $3$: $6$ numbers $\\equiv 0$, $7$ each $\\equiv 1$ and $\\equiv 2$. Good triples are three from one class or one from each class: $\\binom{6}{3} + 2\\binom{7}{3} + 6 \\times 7 \\times 7 = 20 + 70 + 294 = 384$.",
+   "hint": "Sort the numbers by remainder."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Choose $n + 1$ numbers from $\\{1, \\dots, 2n\\}$. Prove that one of them divides another.",
+   "a": "Write each number as $2^{a}m$ with $m$ odd. There are only $n$ odd numbers $m \\le 2n$, so two chosen numbers share the same $m$: $2^{a}m$ and $2^{b}m$ with $a < b$, and the first divides the second.",
+   "hint": "Group numbers by their largest odd divisor."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Give a sequence of $16$ distinct numbers with no monotone subsequence of length $5$, and explain why $17$ numbers always have one.",
+   "a": "Use four increasing blocks, each below the previous: $13, 14, 15, 16, 9, 10, 11, 12, 5, 6, 7, 8, 1, 2, 3, 4$. An increasing run stays in one block (length $4$) and a decreasing run takes at most one term per block ($4$). With $17 = 4^{2} + 1$ terms, Erdős–Szekeres gives a monotone run of length $5$."
+  }
+ ]
+}

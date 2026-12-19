@@ -1,0 +1,356 @@
+{
+ "unit": "MXN06",
+ "title": "Algebra with congruences",
+ "estimatedMinutes": 140,
+ "goals": [
+  "Use the rules: if $a \\equiv b$ and $c \\equiv d \\pmod{m}$, then $a + c \\equiv b + d$ and $ac \\equiv bd$",
+  "Reduce huge powers such as $3^{100} \\pmod{7}$ by finding a cycle",
+  "Cancel safely: from $ac \\equiv bc \\pmod{m}$ deduce $a \\equiv b \\pmod{\\frac{m}{\\gcd(c,m)}}$",
+  "Find inverses like $7^{-1} \\equiv 15 \\pmod{26}$ and solve $ax \\equiv b \\pmod{m}$",
+  "Combine congruences with different moduli using the Chinese remainder theorem",
+  "Prove that an expression is never divisible by some number by checking all residues"
+ ],
+ "sections": [
+  {
+   "heading": "1. Before you start",
+   "body": "You need divisibility, the Euclidean algorithm and prime factorisations (earlier units). You may already have met the notation $a \\equiv b \\pmod{m}$ in the introductory course; we recap it here and then use it as a full algebra.\n\nWe write $a \\equiv b \\pmod{m}$, read '$a$ is congruent to $b$ modulo $m$', when $m \\mid a - b$. Equivalently, $a$ and $b$ leave the same remainder when divided by $m$. For example $17 \\equiv 2 \\pmod{5}$ because $17 - 2 = 15$ is a multiple of $5$; and $-3 \\equiv 4 \\pmod{7}$ because $-3 - 4 = -7$. The number $m$ is the modulus.\n\nThink of a clock. On a $12$-hour clock, $15$ o'clock is $3$ o'clock: $15 \\equiv 3 \\pmod{12}$. Arithmetic modulo $m$ is clock arithmetic with $m$ hours. Every integer is congruent to exactly one of $0, 1, \\dots, m - 1$, its remainder; these are called residues.\n\nWhy bother? Because congruences let us replace big numbers by small ones without losing the information we care about. To know the last digit of $2^{2026}$ we never need the number itself, only its remainder modulo $10$.\n\nPlan: Section 2 gives the rules that always work. Section 3 is powers and cycles. Section 4 is the dangerous one, division. Section 5 is inverses and linear congruences. Section 6 is the Chinese remainder theorem. Section 7 is polynomial congruences and impossibility proofs, and Section 8 is the contest corner.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Which residue from $0$ to $6$ is congruent to $-10 \\pmod{7}$?",
+     "answer": "4",
+     "hint": "Add multiples of $7$ until you land in $0, \\dots, 6$.",
+     "explain": "$-10 + 14 = 4$, and $-10 - 4 = -14$ is a multiple of $7$."
+    }
+   ]
+  },
+  {
+   "heading": "2. The rules that always work",
+   "body": "Suppose $a \\equiv b \\pmod{m}$ and $c \\equiv d \\pmod{m}$. Then:\n\n1. $a + c \\equiv b + d \\pmod{m}$\n2. $a - c \\equiv b - d \\pmod{m}$\n3. $ac \\equiv bd \\pmod{m}$\n4. $a^{n} \\equiv b^{n} \\pmod{m}$ for every positive whole number $n$.\n\nWhy rule 3 holds: write $a = b + km$ and $c = d + lm$. Then $ac = bd + bLm + \\dots$; more carefully, $ac - bd = a(c - d) + d(a - b)$, and both $c - d$ and $a - b$ are multiples of $m$, so $m \\mid ac - bd$. Rule 4 is rule 3 used again and again.\n\nIn words: when you only care about remainders, you may replace any number by anything congruent to it, at any point, in sums, differences and products. This is what makes congruences so efficient.\n\nExample: the remainder of $47 \\times 53 \\pmod{5}$. Replace $47 \\equiv 2$ and $53 \\equiv 3$: the product is $\\equiv 6 \\equiv 1 \\pmod{5}$. Check: $47 \\times 53 = 2{,}491$, which ends in $1$, so it leaves remainder $1$ on division by $5$.\n\nUsing negative residues is often smart. Modulo $10$, $9 \\equiv -1$, so $9^{2025} \\equiv (-1)^{2025} = -1 \\equiv 9$. The last digit of $9^{2025}$ is $9$. Modulo $11$, $10 \\equiv -1$, so $10^{n} \\equiv (-1)^{n}$. That gives the alternating-sum test for $11$: $123{,}456{,}789 \\equiv 9 - 8 + 7 - 6 + 5 - 4 + 3 - 2 + 1 = 5 \\pmod{11}$.\n\nThe digit-sum test for $9$ comes the same way: $10 \\equiv 1 \\pmod{9}$, so a number is congruent to its digit sum. $1{,}234{,}567$ has digit sum $28 \\equiv 1 \\pmod{9}$.\n\nCommon slip: changing the exponent. You may reduce the base, but not the exponent modulo $m$: $2^{5} \\not\\equiv 2^{0} \\pmod{5}$, since $32 \\equiv 2$ but $2^{0} = 1$.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "What is the remainder of $1{,}234{,}567$ on division by $9$?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$7$",
+      "$8$"
+     ],
+     "answer": 1,
+     "explain": "A number is congruent to its digit sum modulo $9$: $1 + 2 + \\dots + 7 = 28 \\equiv 1$."
+    },
+    {
+     "type": "check",
+     "q": "What is the remainder when $123{,}456{,}789$ is divided by $11$?",
+     "answer": "5",
+     "hint": "Alternate signs from the last digit: $9 - 8 + 7 - \\dots$",
+     "explain": "$9 - 8 + 7 - 6 + 5 - 4 + 3 - 2 + 1 = 5$."
+    }
+   ]
+  },
+  {
+   "heading": "3. Powers and cycles",
+   "body": "To find $a^{n} \\pmod{m}$ for large $n$, list the powers until a residue repeats. Because there are only $m$ residues, a repeat must come, and from then on the list cycles.\n\nExample: $3^{100} \\pmod{7}$. Powers of $3$: $3^{1} \\equiv 3$, $3^{2} = 9 \\equiv 2$, $3^{3} \\equiv 2 \\times 3 = 6$, $3^{4} \\equiv 6 \\times 3 = 18 \\equiv 4$, $3^{5} \\equiv 12 \\equiv 5$, $3^{6} \\equiv 15 \\equiv 1$. Since $3^{6} \\equiv 1$, the pattern repeats every $6$ steps. Now $100 = 6 \\times 16 + 4$, so\n\n$$3^{100} = (3^{6})^{16} \\cdot 3^{4} \\equiv 1^{16} \\cdot 4 = 4 \\pmod{7}.$$\n\nThe key move is to find a power that is $\\equiv 1$ (or $\\equiv -1$), then split the exponent by division with remainder.\n\nLast digits: last digits of $2^{n}$ cycle $2, 4, 8, 6$ with length $4$. Since $2{,}026 = 4 \\times 506 + 2$, the last digit of $2^{2026}$ is the second in the cycle, $4$. (Careful: $2^{n}$ is never $\\equiv 1 \\pmod{10}$, since it is even; the cycle starts at $n = 1$, so use $2^{4k + r}$ with $r$ from $1$ to $4$.)\n\nLast two digits: work modulo $100$. $7^{2} = 49$, $7^{4} = 49^{2} = 2{,}401 \\equiv 1 \\pmod{100}$. So $7^{2026} = (7^{4})^{506} \\cdot 7^{2} \\equiv 49$: the last two digits are $49$.\n\nRepeated squaring helps when no short cycle shows up: compute $a^{2}, a^{4}, a^{8}, \\dots$ by squaring and reducing each time, then multiply the ones you need. For $2^{50} \\pmod{13}$: $2^{2} = 4$, $2^{4} = 16 \\equiv 3$, $2^{8} \\equiv 9$, $2^{16} \\equiv 81 \\equiv 3$, $2^{32} \\equiv 9$. Then $2^{50} = 2^{32} 2^{16} 2^{2} \\equiv 9 \\times 3 \\times 4 = 108 \\equiv 4$.\n\nIn the unit on Fermat and Euler you will learn when the cycle length can be predicted without listing.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "A last-digit cycle",
+     "prompt": "Find the last digit of $3^{2026}$.",
+     "steps": [
+      "Last digits of powers of $3$: $3, 9, 7, 1$, then repeat.",
+      "$3^{4} \\equiv 1 \\pmod{10}$, so the cycle length is $4$.",
+      "$2{,}026 = 4 \\times 506 + 2$.",
+      "$3^{2026} \\equiv 3^{2} = 9$: the last digit is $9$."
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Find $2^{2026} \\pmod{7}$.",
+     "answer": "2",
+     "hint": "$2^{3} = 8 \\equiv 1 \\pmod{7}$.",
+     "explain": "$2{,}026 = 3 \\times 675 + 1$, so $2^{2026} = (2^{3})^{675} \\cdot 2 \\equiv 2 \\pmod{7}$."
+    }
+   ]
+  },
+  {
+   "heading": "4. Division: the rule that needs care",
+   "body": "In ordinary algebra, from $5x = 5y$ we conclude $x = y$. With congruences this can fail. Modulo $10$: $2 \\times 3 \\equiv 2 \\times 8$ (both are $6$), but $3 \\not\\equiv 8 \\pmod{10}$. Dividing by $2$ was not allowed, because $2$ shares a factor with $10$.\n\nThe correct cancellation rule:\n\n$$ac \\equiv bc \\pmod{m} \\implies a \\equiv b \\pmod{\\frac{m}{\\gcd(c, m)}}.$$\n\nIn particular, if $\\gcd(c, m) = 1$ you may cancel $c$ freely and keep the modulus $m$. In the example, $\\gcd(2, 10) = 2$, so $2 \\times 3 \\equiv 2 \\times 8 \\pmod{10}$ only gives $3 \\equiv 8 \\pmod{5}$, which is true.\n\nWhy: $m \\mid c(a - b)$. Let $g = \\gcd(c, m)$, and write $m = g m'$, $c = g c'$ with $\\gcd(c', m') = 1$. Then $m' \\mid c'(a - b)$, and since $m'$ and $c'$ share no factor, Euclid's lemma (general form) gives $m' \\mid a - b$.\n\nA special case worth remembering: if $p$ is prime and $p \\nmid c$, then you can always cancel $c$ modulo $p$. That is why arithmetic modulo a prime behaves almost exactly like ordinary arithmetic with fractions.\n\nAnother consequence: modulo a prime, if $ab \\equiv 0$ then $a \\equiv 0$ or $b \\equiv 0$ (Euclid's lemma). Modulo a composite this fails: $2 \\times 5 \\equiv 0 \\pmod{10}$. So a quadratic like $x^{2} - 3x + 2 \\equiv 0$ has at most two roots modulo a prime, but can have more modulo a composite: modulo $6$ it has four roots, $1, 2, 4, 5$.\n\nCommon slip: dividing both sides and the modulus by different numbers, or forgetting to shrink the modulus. Always compute $\\gcd(c, m)$ first.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "From $6x \\equiv 6y \\pmod{15}$ we may conclude:",
+     "choices": [
+      "$x \\equiv y \\pmod{15}$",
+      "$x \\equiv y \\pmod{5}$",
+      "$x \\equiv y \\pmod{3}$",
+      "nothing at all"
+     ],
+     "answer": 1,
+     "explain": "$\\gcd(6, 15) = 3$, so the modulus shrinks to $15 / 3 = 5$. For instance $6 \\times 0 \\equiv 6 \\times 5 \\pmod{15}$ but $0 \\not\\equiv 5 \\pmod{15}$."
+    }
+   ]
+  },
+  {
+   "heading": "5. Inverses and linear congruences",
+   "body": "An inverse of $a$ modulo $m$ is a number $a^{-1}$ with $a \\cdot a^{-1} \\equiv 1 \\pmod{m}$. It plays the role of $\\frac{1}{a}$. For example $5 \\times 7 = 35 \\equiv 1 \\pmod{17}$, so $5^{-1} \\equiv 7 \\pmod{17}$.\n\nWhen does an inverse exist? Exactly when $\\gcd(a, m) = 1$. If $\\gcd(a, m) = g > 1$, then $ax - 1$ is never a multiple of $m$, because $g$ divides $ax$ and $m$ but not $1$. If $\\gcd(a, m) = 1$, Bezout's identity (next unit) gives $ax + my = 1$, so $ax \\equiv 1$.\n\nFinding an inverse: for small $m$, try multiples. For $7^{-1} \\pmod{26}$: the numbers $\\equiv 1 \\pmod{26}$ are $1, 27, 53, 79, 105, \\dots$; $105 = 7 \\times 15$, so $7^{-1} \\equiv 15$. For large $m$, run the Euclidean algorithm backwards (next unit).\n\nSolving $ax \\equiv b \\pmod{m}$:\n- If $\\gcd(a, m) = 1$: multiply both sides by $a^{-1}$, giving the unique solution $x \\equiv a^{-1}b$. For $7x \\equiv 3 \\pmod{26}$: $x \\equiv 15 \\times 3 = 45 \\equiv 19$. Check: $7 \\times 19 = 133 = 5 \\times 26 + 3$.\n- In general, let $g = \\gcd(a, m)$. If $g \\nmid b$ there is no solution. If $g \\mid b$, divide everything by $g$ and solve the smaller congruence; then there are exactly $g$ solutions modulo $m$.\n\nExample: $12x \\equiv 18 \\pmod{30}$. Here $g = 6$ and $6 \\mid 18$. Divide by $6$: $2x \\equiv 3 \\pmod{5}$. The inverse of $2$ modulo $5$ is $3$, so $x \\equiv 9 \\equiv 4 \\pmod{5}$. Modulo $30$ that gives six solutions: $4, 9, 14, 19, 24, 29$.\n\nExample with no solution: $6x \\equiv 5 \\pmod{9}$. Since $\\gcd(6, 9) = 3$ does not divide $5$, there is none. Indeed $6x$ is always a multiple of $3$, and so is $9$, so $6x - 5$ can never be a multiple of $9$.\n\nCommon slip: reporting only one answer when $g > 1$. There are $g$ solutions modulo $m$, spaced $\\frac{m}{g}$ apart.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "Solve $4x \\equiv 5 \\pmod{9}$. Give the answer from $0$ to $8$.",
+     "answer": "8",
+     "hint": "$4 \\times 7 = 28 \\equiv 1 \\pmod{9}$, so $4^{-1} \\equiv 7$.",
+     "explain": "$x \\equiv 7 \\times 5 = 35 \\equiv 8 \\pmod{9}$. Check: $32 = 27 + 5$."
+    }
+   ]
+  },
+  {
+   "heading": "6. The Chinese remainder theorem",
+   "body": "Sometimes we know a number's remainders for several moduli. The Chinese remainder theorem (CRT) says: if $m_{1}, m_{2}, \\dots, m_{k}$ are pairwise coprime, then the system\n\n$$x \\equiv a_{1} \\pmod{m_{1}}, \\; \\dots, \\; x \\equiv a_{k} \\pmod{m_{k}}$$\n\nhas exactly one solution modulo $M = m_{1} m_{2} \\cdots m_{k}$.\n\nSolving by substitution (the method that is easiest to do by hand). Solve $x \\equiv 1 \\pmod{4}$, $x \\equiv 2 \\pmod{5}$, $x \\equiv 3 \\pmod{7}$.\nStep 1: from the first, $x = 1 + 4t$.\nStep 2: the second gives $1 + 4t \\equiv 2 \\pmod{5}$, so $4t \\equiv 1$, and since $4 \\equiv -1$, $t \\equiv -1 \\equiv 4 \\pmod{5}$. So $t = 4 + 5s$ and $x = 17 + 20s$.\nStep 3: the third gives $17 + 20s \\equiv 3 \\pmod{7}$, i.e. $3 + 6s \\equiv 3$, so $6s \\equiv 0$ and $s \\equiv 0 \\pmod{7}$. So $x = 17 + 140u$.\nAnswer: $x \\equiv 17 \\pmod{140}$. Check: $17 = 4 \\times 4 + 1 = 3 \\times 5 + 2 = 2 \\times 7 + 3$.\n\nWhy the theorem is true: the numbers $0, 1, \\dots, M - 1$ give $M$ different remainder-lists, because if two numbers had the same list, their difference would be divisible by every $m_{i}$, hence by $M$ (pairwise coprime), which is impossible for two different numbers below $M$. There are exactly $M$ possible lists, so every list occurs exactly once.\n\nNot coprime? Then the system may have no solution or many. $x \\equiv 3 \\pmod{4}$ and $x \\equiv 5 \\pmod{6}$ are consistent (both say $x$ is odd) and give $x \\equiv 11 \\pmod{12}$, using $\\operatorname{lcm}(4, 6) = 12$. But $x \\equiv 1 \\pmod{4}$ and $x \\equiv 2 \\pmod{6}$ contradict each other (odd versus even).\n\nCRT also works backwards: to understand something modulo $100$, study it modulo $4$ and modulo $25$ separately, then glue. This is one of the most used tricks in olympiad number theory.",
+   "blocks": [
+    {
+     "type": "reveal",
+     "title": "Gluing with CRT",
+     "prompt": "Find all $n$ from $0$ to $99$ with $n^{2} \\equiv n \\pmod{100}$.",
+     "steps": [
+      "$n^{2} \\equiv n$ means $100 \\mid n(n - 1)$, i.e. $4 \\mid n(n - 1)$ and $25 \\mid n(n - 1)$.",
+      "$n$ and $n - 1$ are coprime, so all of $4$ lies in one of them: $n \\equiv 0$ or $1 \\pmod{4}$. Likewise $n \\equiv 0$ or $1 \\pmod{25}$.",
+      "Glue the four combinations with CRT: $(0,0) \\to 0$, $(1,1) \\to 1$, $(1,0) \\to 25$, $(0,1) \\to 76$.",
+      "So $n \\in \\{0, 1, 25, 76\\}$. Check: $76^{2} = 5{,}776$ ends in $76$."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Polynomial congruences and impossibility proofs",
+   "body": "If $f$ is a polynomial with integer coefficients and $a \\equiv b \\pmod{m}$, then $f(a) \\equiv f(b) \\pmod{m}$. This follows from rules 1, 3 and 4 of Section 2. It means that to know $f(n) \\pmod{m}$ for every integer $n$, you only need to test the $m$ residues $0, 1, \\dots, m - 1$.\n\nThis gives a powerful method for proving that something never happens. Claim: $n^{2} + 1$ is never divisible by $3$. Test the residues: $n \\equiv 0, 1, 2$ give $n^{2} + 1 \\equiv 1, 2, 5 \\equiv 2$. Never $0$. Done; every integer is one of these three cases.\n\nThe squares modulo small numbers are worth memorising:\n- modulo $3$: $0, 1$\n- modulo $4$: $0, 1$\n- modulo $8$: $0, 1, 4$ (odd squares are $\\equiv 1$)\n- modulo $5$: $0, 1, 4$\n- modulo $9$: $0, 1, 4, 7$\nSo a number $\\equiv 3 \\pmod{4}$ is never a sum of two squares, and a number $\\equiv 7 \\pmod{8}$ is never a sum of three squares.\n\nA neater proof: show $9 \\nmid n^{2} + n + 1$. Multiply by $4$ and complete the square: $4(n^{2} + n + 1) = (2n + 1)^{2} + 3$. If $9$ divided $n^{2} + n + 1$, then $3 \\mid (2n + 1)^{2} + 3$, so $3 \\mid (2n + 1)^{2}$, so $3 \\mid 2n + 1$, so $9 \\mid (2n + 1)^{2}$. Then $(2n + 1)^{2} + 3 \\equiv 3 \\pmod{9}$, not $0$. Contradiction. (Testing all nine residues also works: the values are $1, 3, 7, 4, 3, 4, 7, 3, 1$.)\n\nChoosing the modulus is the art. Look at the numbers in the problem: squares suggest $4$, $8$ or $3$; cubes suggest $7$ or $9$ (cubes modulo $9$ are $0, 1, 8$); powers of $2$ suggest a modulus where $2$ has a short cycle.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "How many residues modulo $9$ are perfect squares modulo $9$ (count the distinct values of $n^{2} \\pmod{9}$)?",
+     "answer": "4",
+     "hint": "Square $0, 1, \\dots, 8$ and reduce.",
+     "explain": "The squares are $0, 1, 4, 0, 7, 7, 0, 4, 1$: four distinct values $0, 1, 4, 7$."
+    }
+   ]
+  },
+  {
+   "heading": "8. Contest corner",
+   "body": "Congruences are the everyday language of number theory contests.\n\nAMC level: last digits and last two digits of powers, remainders of large sums, digit tests for $9$ and $11$, small linear congruences ('a number leaves remainder $2$ when divided by $3$, $3$ when divided by $5$...'), which is CRT in disguise.\n\nAIME level: CRT with three moduli, last three digits (work modulo $8$ and $125$ and glue), counting solutions of congruences, and choosing a clever modulus to rule out cases.\n\nOlympiad level: congruences appear in almost every number theory problem. Typical patterns: 'prove there is no solution' by reducing modulo a well-chosen number; CRT to build numbers with many properties at once (for example, a run of $100$ consecutive integers each divisible by a square larger than $1$: choose $100$ different primes $p_{i}$ and solve $x + i \\equiv 0 \\pmod{p_{i}^{2}}$); and inverses modulo a prime.\n\nA checklist:\n1. Reduce bases early; use negative residues like $-1$.\n2. For powers, find a cycle or a power $\\equiv \\pm 1$.\n3. Before cancelling, compute the gcd with the modulus.\n4. For linear congruences, check $\\gcd(a, m) \\mid b$; count $g$ solutions.\n5. For composite moduli, split with CRT.\n6. To prove impossibility, test all residues of a good modulus.\n\nModel write-up: 'Claim: $x^{2} + y^{2} = 4{,}003$ has no integer solutions. Squares are $0$ or $1 \\pmod{4}$, so $x^{2} + y^{2}$ is $0$, $1$ or $2 \\pmod{4}$. But $4{,}003 \\equiv 3 \\pmod{4}$. So no solutions.' Three sentences, completely rigorous.",
+   "blocks": [
+    {
+     "type": "mcq",
+     "q": "Which modulus immediately shows that $x^{2} + y^{2} + z^{2} = 2{,}023$ has no integer solutions?",
+     "choices": [
+      "$3$",
+      "$4$",
+      "$8$",
+      "$10$"
+     ],
+     "answer": 2,
+     "explain": "Squares are $0, 1, 4 \\pmod{8}$, and three of them can never sum to $7 \\pmod{8}$. And $2{,}023 = 8 \\times 252 + 7$. Modulo $4$ the sum of three squares can be $3$, so modulo $4$ is not enough."
+    }
+   ]
+  }
+ ],
+ "traps": [
+  "Reducing the exponent modulo $m$ instead of the base: $2^{5} \\not\\equiv 2^{0} \\pmod{5}$.",
+  "Cancelling a factor that shares a divisor with the modulus without shrinking the modulus.",
+  "Assuming every number has an inverse; $a^{-1} \\pmod{m}$ exists only when $\\gcd(a, m) = 1$.",
+  "Reporting one solution of $ax \\equiv b \\pmod{m}$ when $\\gcd(a, m) = g > 1$ gives $g$ solutions.",
+  "Using the Chinese remainder theorem with moduli that are not coprime without checking consistency.",
+  "Assuming a quadratic has at most two roots modulo a composite number."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Find the last digit of $9^{2025}$.",
+   "solution": "$9 \\equiv -1 \\pmod{10}$, so $9^{2025} \\equiv (-1)^{2025} = -1 \\equiv 9$. The last digit is $9$.",
+   "steps": [
+    "Last digit means remainder modulo $10$.",
+    "Replace $9$ by $-1$.",
+    "An odd power of $-1$ is $-1$.",
+    "$-1 \\equiv 9 \\pmod{10}$: last digit $9$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find the remainder of $47 \\times 53 + 61$ on division by $5$.",
+   "solution": "$47 \\equiv 2$, $53 \\equiv 3$, $61 \\equiv 1$, so the expression is $\\equiv 2 \\times 3 + 1 = 7 \\equiv 2 \\pmod{5}$.",
+   "steps": [
+    "Reduce each number modulo $5$.",
+    "$47 \\equiv 2$, $53 \\equiv 3$, $61 \\equiv 1$.",
+    "Compute $2 \\times 3 + 1 = 7$.",
+    "$7 \\equiv 2$; check: $2{,}491 + 61 = 2{,}552$, remainder $2$."
+   ]
+  },
+  {
+   "level": "Foundation",
+   "prompt": "Find $3^{100} \\pmod{7}$.",
+   "solution": "$3^{6} \\equiv 1 \\pmod{7}$ (the powers are $3, 2, 6, 4, 5, 1$). $100 = 6 \\times 16 + 4$, so $3^{100} \\equiv 3^{4} \\equiv 4$.",
+   "steps": [
+    "List powers of $3$ modulo $7$ until you reach $1$.",
+    "$3^{6} \\equiv 1$.",
+    "Divide the exponent: $100 = 96 + 4$.",
+    "$3^{100} \\equiv 3^{4} = 81 \\equiv 4$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Find the inverse of $7$ modulo $26$ and solve $7x \\equiv 3 \\pmod{26}$.",
+   "solution": "$7 \\times 15 = 105 = 4 \\times 26 + 1$, so $7^{-1} \\equiv 15$. Then $x \\equiv 15 \\times 3 = 45 \\equiv 19 \\pmod{26}$.",
+   "steps": [
+    "$\\gcd(7, 26) = 1$, so an inverse exists.",
+    "Search $1, 27, 53, 79, 105$ for a multiple of $7$: $105 = 7 \\times 15$.",
+    "Multiply the congruence by $15$: $x \\equiv 45$.",
+    "$x \\equiv 19$; check $133 = 5 \\times 26 + 3$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Solve $12x \\equiv 18 \\pmod{30}$.",
+   "solution": "$\\gcd(12, 30) = 6$ divides $18$, so there are $6$ solutions. Dividing by $6$: $2x \\equiv 3 \\pmod{5}$, so $x \\equiv 4 \\pmod{5}$. Modulo $30$: $x \\in \\{4, 9, 14, 19, 24, 29\\}$.",
+   "steps": [
+    "Compute $g = \\gcd(12, 30) = 6$; $6 \\mid 18$, so solutions exist.",
+    "Divide all by $6$: $2x \\equiv 3 \\pmod{5}$.",
+    "$2^{-1} \\equiv 3 \\pmod{5}$, so $x \\equiv 9 \\equiv 4 \\pmod{5}$.",
+    "List the $6$ values modulo $30$: $4, 9, 14, 19, 24, 29$."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Show that $6x \\equiv 5 \\pmod{9}$ has no solution.",
+   "solution": "$\\gcd(6, 9) = 3$ does not divide $5$. Concretely, $6x - 5$ would have to be a multiple of $9$, hence of $3$, but $6x$ is a multiple of $3$ and $5$ is not.",
+   "steps": [
+    "Compute $\\gcd(6, 9) = 3$.",
+    "$3 \\nmid 5$.",
+    "So no solution: $6x - 9k = 5$ is impossible since the left side is a multiple of $3$.",
+    "Double-check by testing $x = 0, \\dots, 8$: $6x \\bmod 9$ is only $0, 6, 3$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Find the last two digits of $7^{2026}$.",
+   "solution": "$7^{4} = 2{,}401 \\equiv 1 \\pmod{100}$. $2{,}026 = 4 \\times 506 + 2$, so $7^{2026} \\equiv 7^{2} = 49$.",
+   "steps": [
+    "Work modulo $100$.",
+    "$7^{2} = 49$, $7^{4} = 49^{2} = 2{,}401 \\equiv 1$.",
+    "Split $2{,}026 = 4 \\times 506 + 2$.",
+    "$7^{2026} \\equiv 1 \\times 49$: last two digits $49$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Solve $x \\equiv 1 \\pmod{4}$, $x \\equiv 2 \\pmod{5}$, $x \\equiv 3 \\pmod{7}$.",
+   "solution": "$x = 1 + 4t$; $4t \\equiv 1 \\pmod{5}$ gives $t \\equiv 4$, so $x = 17 + 20s$; then $17 + 20s \\equiv 3 \\pmod{7}$ gives $6s \\equiv 0$, $s \\equiv 0$. So $x \\equiv 17 \\pmod{140}$.",
+   "steps": [
+    "Write the first as $x = 1 + 4t$.",
+    "Substitute in the second: $4t \\equiv 1 \\pmod{5}$, so $t \\equiv 4$.",
+    "Now $x = 17 + 20s$; the third gives $3 + 6s \\equiv 3 \\pmod{7}$.",
+    "$s \\equiv 0$, so $x \\equiv 17 \\pmod{140}$."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "For which positive $n$ is $2^{n} + 1$ divisible by $3$?",
+   "solution": "$2 \\equiv -1 \\pmod{3}$, so $2^{n} + 1 \\equiv (-1)^{n} + 1$, which is $0$ for odd $n$ and $2$ for even $n$. So exactly the odd $n$.",
+   "steps": [
+    "Replace $2$ by $-1$ modulo $3$.",
+    "$2^{n} + 1 \\equiv (-1)^{n} + 1$.",
+    "Odd $n$: $-1 + 1 = 0$.",
+    "Even $n$: $1 + 1 = 2 \\ne 0$."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Prove that $n^{2} + n + 1$ is never divisible by $9$.",
+   "solution": "$4(n^{2} + n + 1) = (2n + 1)^{2} + 3$. If $9 \\mid n^{2} + n + 1$ then $3 \\mid (2n + 1)^{2}$, so $3 \\mid 2n + 1$ and $9 \\mid (2n + 1)^{2}$; then $(2n + 1)^{2} + 3 \\equiv 3 \\pmod{9}$, contradicting $9 \\mid 4(n^{2} + n + 1)$.",
+   "steps": [
+    "Complete the square: $4n^{2} + 4n + 4 = (2n + 1)^{2} + 3$.",
+    "If $9 \\mid n^{2} + n + 1$, then $9 \\mid (2n + 1)^{2} + 3$, so $3 \\mid (2n + 1)^{2}$.",
+    "A prime dividing a square divides the base: $3 \\mid 2n + 1$, so $9 \\mid (2n + 1)^{2}$.",
+    "Then $(2n + 1)^{2} + 3 \\equiv 3 \\pmod{9}$, a contradiction."
+   ]
+  },
+  {
+   "level": "Olympiad",
+   "prompt": "Find all $n$ from $0$ to $99$ with $n^{2} \\equiv n \\pmod{100}$.",
+   "solution": "$100 \\mid n(n - 1)$ with $\\gcd(n, n - 1) = 1$ forces $n \\equiv 0, 1 \\pmod{4}$ and $n \\equiv 0, 1 \\pmod{25}$. CRT gives $n \\in \\{0, 1, 25, 76\\}$.",
+   "steps": [
+    "Rewrite: $100 \\mid n(n - 1)$.",
+    "Consecutive numbers are coprime, so $4$ divides one of them and $25$ divides one of them.",
+    "Four combinations of $n \\bmod 4 \\in \\{0, 1\\}$ and $n \\bmod 25 \\in \\{0, 1\\}$.",
+    "CRT: $0, 1, 25, 76$."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Find the last digit of $3^{2026}$.",
+   "a": "Cycle $3, 9, 7, 1$; $2{,}026 \\equiv 2 \\pmod{4}$, so the last digit is $9$."
+  },
+  {
+   "level": "Foundation",
+   "q": "Find the inverse of $5$ modulo $17$.",
+   "a": "$5 \\times 7 = 35 = 2 \\times 17 + 1$, so $5^{-1} \\equiv 7$.",
+   "hint": "Look for a multiple of $5$ among $1, 18, 35, \\dots$"
+  },
+  {
+   "level": "Foundation",
+   "q": "Show that $n^{2} + 1$ is never divisible by $3$.",
+   "a": "$n \\equiv 0, 1, 2$ give $n^{2} + 1 \\equiv 1, 2, 2 \\pmod{3}$, never $0$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $3x + 5 \\equiv 7 \\pmod{11}$.",
+   "a": "$3x \\equiv 2$; $3^{-1} \\equiv 4$ (since $12 \\equiv 1$), so $x \\equiv 8 \\pmod{11}$. Check: $29 = 2 \\times 11 + 7$.",
+   "hint": "Subtract $5$ first, then multiply by the inverse of $3$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $9x \\equiv 6 \\pmod{15}$.",
+   "a": "$\\gcd(9, 15) = 3 \\mid 6$: divide to get $3x \\equiv 2 \\pmod{5}$, so $x \\equiv 4 \\pmod{5}$. Solutions modulo $15$: $4, 9, 14$.",
+   "hint": "There should be $3$ solutions."
+  },
+  {
+   "level": "Core",
+   "q": "Find $2^{50} \\pmod{13}$ by repeated squaring.",
+   "a": "$2^{2} = 4$, $2^{4} \\equiv 3$, $2^{8} \\equiv 9$, $2^{16} \\equiv 3$, $2^{32} \\equiv 9$. $2^{50} = 2^{32} 2^{16} 2^{2} \\equiv 9 \\times 3 \\times 4 = 108 \\equiv 4$."
+  },
+  {
+   "level": "Core",
+   "q": "Solve $x \\equiv 3 \\pmod{4}$ and $x \\equiv 5 \\pmod{6}$.",
+   "a": "Both say $x$ is odd, so they are consistent. Testing values $\\equiv 5 \\pmod{6}$: $5, 11$; $11 \\equiv 3 \\pmod{4}$. So $x \\equiv 11 \\pmod{12}$.",
+   "hint": "The moduli are not coprime: work modulo $\\operatorname{lcm} = 12$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Find the smallest positive $x$ with $x \\equiv 2 \\pmod{3}$, $x \\equiv 3 \\pmod{5}$, $x \\equiv 2 \\pmod{7}$.",
+   "a": "From the first and third, $x \\equiv 2 \\pmod{21}$: $2, 23, 44, \\dots$. $23 \\equiv 3 \\pmod{5}$. So $x = 23$ (modulo $105$)."
+  },
+  {
+   "level": "Advanced",
+   "q": "How many solutions does $x^{2} - 3x + 2 \\equiv 0$ have modulo $6$? Modulo $11$?",
+   "a": "Modulo $6$: $x = 1, 2, 4, 5$, four solutions. Modulo $11$ (prime): $(x - 1)(x - 2) \\equiv 0$ forces $x \\equiv 1$ or $2$, two solutions.",
+   "hint": "Factor as $(x - 1)(x - 2)$."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that $x^{2} + y^{2} = 4{,}003$ has no integer solutions.",
+   "a": "Squares are $0$ or $1 \\pmod{4}$, so a sum of two squares is $0, 1$ or $2 \\pmod{4}$, while $4{,}003 \\equiv 3$."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that $x^{3} + y^{3} = 2{,}021$ has no integer solutions.",
+   "a": "Cubes modulo $9$ are $0, 1, 8$ (check $0^{3}, \\dots, 8^{3}$). So a sum of two cubes is $\\equiv 0, 1, 2, 7$ or $8 \\pmod{9}$. But $2{,}021 = 9 \\times 224 + 5 \\equiv 5$, which is not in the list. So there are no solutions.",
+   "hint": "List the cubes modulo $9$ first."
+  },
+  {
+   "level": "Olympiad",
+   "q": "Show that there are $5$ consecutive positive integers each divisible by the square of a prime.",
+   "a": "Use the primes $2, 3, 5, 7, 11$: solve $x \\equiv 0 \\pmod{4}$, $x + 1 \\equiv 0 \\pmod{9}$, $x + 2 \\equiv 0 \\pmod{25}$, $x + 3 \\equiv 0 \\pmod{49}$, $x + 4 \\equiv 0 \\pmod{121}$. The moduli are pairwise coprime, so CRT gives a solution $x$, and $x, x + 1, \\dots, x + 4$ work.",
+   "hint": "Assign a different prime square to each of the five numbers."
+  }
+ ]
+}
