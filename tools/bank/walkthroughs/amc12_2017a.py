@@ -96,7 +96,7 @@ q(A + "13", "A drive usually takes 180 minutes. One day, after a third of the wa
 q(A + "14", "Five people sit in a row. A won't sit next to B or C, and D won't sit next to E. How many seatings work?",
   "(C) 28",
   "Place A first; A's neighbours must come from D and E.",
-  ["If A is at an end, its one neighbour is D or E; if A is inside, its two neighbours are D and E, which then aren't next to each other.", "Counting each case (and checking D and E aren't adjacent) gives 28.", "A computer check of all 120 orders confirms 28."],
+  ["A at an end (2 ends): its neighbour is D or E (2 ways); the other of D, E must avoid that neighbour, leaving 2 seats, and B, C fill the rest in 2 ways: 2 x 2 x 2 x 2 = 16.", "A in one of the 3 middle seats: its neighbours are D and E in either order (2 ways), which keeps D and E apart, and B, C fill the last 2 seats (2 ways): 3 x 2 x 2 = 12.", "Total 16 + 12 = 28."],
   "Example: D A E B C works.",
   "Forgetting the D-E rule gives more.",
   ["12", "16", "28", "32", "40"])
