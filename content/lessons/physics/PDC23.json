@@ -1,0 +1,424 @@
+{
+ "unit": "PDC23",
+ "title": "DC circuits in depth: Kirchhoff's laws, equivalent circuits, bridges and RC circuits",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Reduce networks to a single resistance",
+  "Write and solve Kirchhoff equations quickly",
+  "Replace any linear network by a Thévenin equivalent",
+  "Use time constants for RC circuits"
+ ],
+ "sections": [
+  {
+   "heading": "1. Resistors and real batteries",
+   "body": "**Ohm's law:** $V=IR$. **Series:** $R=R_1+R_2+\\dots$ (same current). **Parallel:** $\\dfrac1R=\\dfrac1{R_1}+\\dfrac1{R_2}+\\dots$ (same voltage); for two, $R=\\dfrac{R_1R_2}{R_1+R_2}$.\n\nA real battery has EMF $\\mathcal E$ and **internal resistance** $r$. With a load $R$:\n$$I=\\frac{\\mathcal E}{R+r},\\qquad V_{\\text{terminal}}=\\mathcal E-Ir.$$\nThe power delivered to the load, $P=I^2R$, is greatest when $R=r$ (**maximum power transfer**), but then half the energy is wasted inside the battery.\n\n**Symmetry trick.** Points at the same potential can be joined or separated without changing anything: no current flows between them. This cracks cube and ladder puzzles.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "A 6 Ω and a 3 Ω resistor in parallel are connected in series with a 4 Ω resistor. What is the total resistance, in Ω?",
+     "answer": 6,
+     "tol": 0.01,
+     "hint": "Parallel pair first.",
+     "explain": "6 ∥ 3 = 2 Ω, plus 4 Ω = 6 Ω."
+    },
+    {
+     "type": "check",
+     "q": "A cell of EMF 1.5 V and internal resistance 0.5 Ω drives a 2.5 Ω resistor. What is the terminal voltage, in V?",
+     "answer": 1.25,
+     "tol": 0.01,
+     "hint": "I = 1.5/(2.5 + 0.5).",
+     "explain": "I = 0.5 A, so V = 1.5 − 0.5 × 0.5 = 1.25 V (also 0.5 × 2.5)."
+    }
+   ]
+  },
+  {
+   "heading": "2. Kirchhoff's laws and node voltages",
+   "body": "**Current law (KCL):** at any junction, current in = current out (charge is conserved).\n**Voltage law (KVL):** around any closed loop, the EMFs add up to the voltage drops (energy is conserved).\n\nThe quickest method is usually **node voltages**: choose one node as 0 V, call the unknown node voltages $V_1, V_2,\\dots$, and write KCL at each, expressing every current as (voltage difference)/R.\n\n**Example.** Branch 1: a 12 V battery in series with 2 Ω. Branch 2: a 6 V battery in series with 4 Ω. Branch 3: 4 Ω. All three join the same two nodes (batteries' + sides towards the top node). Call the top node $V$:\n$$\\frac{12-V}{2}+\\frac{6-V}{4}=\\frac{V}{4}\\ \\Rightarrow\\ 24-2V+6-V=V\\ \\Rightarrow\\ V=7.5\\ \\text{V}.$$\nSo $I_3=7.5/4=1.875$ A, $I_1=(12-7.5)/2=2.25$ A, and $I_2=(6-7.5)/4=-0.375$ A: the 6 V battery is being **charged** by the 12 V one. A negative answer just means the current flows the other way.",
+   "blocks": [
+    {
+     "type": "check",
+     "q": "In that example, what current flows through the middle 4 Ω resistor, in A?",
+     "answer": 1.875,
+     "tol": 0.005,
+     "hint": "I₃ = V/4.",
+     "explain": "V = 7.5 V, so I₃ = 1.875 A. Check KCL: 2.25 − 0.375 = 1.875 ✓."
+    },
+    {
+     "type": "reveal",
+     "title": "Cube of resistors",
+     "prompt": "Twelve 1 Ω resistors form the edges of a cube. What is the resistance between opposite corners?",
+     "steps": [
+      "By symmetry, the 3 corners next to the start are at the same potential, and so are the 3 corners next to the end.",
+      "Joining equal-potential points changes nothing, so the cube becomes: 3 resistors in parallel, then 6 in parallel, then 3 in parallel.",
+      "R = 1/3 + 1/6 + 1/3 = 5/6 Ω."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Thévenin equivalents and the Wheatstone bridge",
+   "body": "**Thévenin's theorem:** seen from two terminals, any network of batteries and resistors acts like one EMF $V_{\\text{th}}$ in series with one resistance $R_{\\text{th}}$.\n- $V_{\\text{th}}$ = the open-circuit voltage between the terminals.\n- $R_{\\text{th}}$ = the resistance between the terminals with every battery replaced by a wire.\n\n**Example.** 12 V across 4 Ω and 12 Ω in series; terminals across the 12 Ω. $V_{\\text{th}}=12\\times\\frac{12}{16}=9$ V and $R_{\\text{th}}=4\\parallel12=3$ Ω. A 6 Ω load then takes $9/(3+6)=1$ A.\n\n**Wheatstone bridge.** Two dividers, $R_1$–$R_2$ and $R_3$–$R_x$, across one battery. The meter between their midpoints reads zero when\n$$\\frac{R_1}{R_2}=\\frac{R_3}{R_x}.$$\nAt balance no current flows through the meter, so it can be removed, which also helps in symmetric networks.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "A Wheatstone bridge. Two voltage dividers share the same battery; a sensitive meter joins their midpoints. The meter reads zero exactly when R₁/R₂ = R₃/Rₓ, so an unknown resistance can be found from three known ones without trusting the meter's scale.",
+     "params": [
+      {
+       "id": "E",
+       "label": "battery E",
+       "min": 1,
+       "max": 12,
+       "value": 6,
+       "step": 0.5,
+       "unit": "V"
+      },
+      {
+       "id": "R1",
+       "label": "R₁",
+       "min": 10,
+       "max": 1000,
+       "value": 100,
+       "step": 10,
+       "unit": "Ω"
+      },
+      {
+       "id": "R2",
+       "label": "R₂",
+       "min": 10,
+       "max": 1000,
+       "value": 200,
+       "step": 10,
+       "unit": "Ω"
+      },
+      {
+       "id": "R3",
+       "label": "R₃ (adjustable)",
+       "min": 10,
+       "max": 1000,
+       "value": 150,
+       "step": 5,
+       "unit": "Ω"
+      },
+      {
+       "id": "Rx",
+       "label": "unknown Rₓ",
+       "min": 10,
+       "max": 1000,
+       "value": 300,
+       "step": 10,
+       "unit": "Ω"
+      }
+     ],
+     "defs": [
+      [
+       "Va",
+       "E*R2/(R1+R2)"
+      ],
+      [
+       "Vb",
+       "E*Rx/(R3+Rx)"
+      ],
+      [
+       "Vg",
+       "Va-Vb"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "Meter voltage as R₃ is adjusted",
+       "xmin": 10,
+       "xmax": 1000,
+       "ymin": -6,
+       "ymax": 6,
+       "xlabel": "R₃ (Ω)",
+       "ylabel": "meter voltage (V)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "E*R2/(R1+R2)-E*Rx/(x+Rx)",
+         "label": "V_meter"
+        },
+        {
+         "kind": "function",
+         "y": "0",
+         "dash": true,
+         "label": "balance"
+        },
+        {
+         "kind": "marker",
+         "x": "R3",
+         "y": "Vg",
+         "label": "your R₃"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "meter voltage",
+       "expr": "Vg",
+       "unit": "V",
+       "digits": 3
+      },
+      {
+       "label": "R₃ needed for balance, R₁Rₓ/R₂",
+       "expr": "R1*Rx/R2",
+       "unit": "Ω",
+       "digits": 1
+      },
+      {
+       "label": "Rₓ predicted from balance, R₂R₃/R₁",
+       "expr": "R2*R3/R1",
+       "unit": "Ω",
+       "digits": 1
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A bridge balances with R₁ = 100 Ω, R₂ = 200 Ω and R₃ = 150 Ω. What is Rₓ, in Ω?",
+     "answer": 300,
+     "tol": 0.5,
+     "hint": "R₁/R₂ = R₃/Rₓ.",
+     "explain": "Rₓ = R₂R₃/R₁ = 200 × 150/100 = 300 Ω. Set these values in the simulation: the meter reads 0."
+    }
+   ]
+  },
+  {
+   "heading": "4. RC circuits",
+   "body": "A capacitor stores charge $Q=CV$ and energy $\\tfrac12CV^2$. Charging through $R$ from EMF $\\mathcal E$, KVL gives $\\mathcal E=IR+Q/C$ with $I=dQ/dt$, so\n$$RC\\frac{dV}{dt}=\\mathcal E-V\\ \\Rightarrow\\ V(t)=\\mathcal E\\left(1-e^{-t/RC}\\right).$$\nDischarging: $V(t)=V_0e^{-t/RC}$. The **time constant** $\\tau=RC$ sets the timescale: after $\\tau$, 63% charged; after $5\\tau$, over 99%. The time to reach half is $\\tau\\ln2\\approx0.69\\tau$.\n\n**Quick limits.** At the instant of switching, an uncharged capacitor acts like a **wire**; after a long time it acts like a **break** (no current). Use these to find initial and final currents without solving anything.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "An RC circuit. Charging: a battery of EMF E charges the capacitor through R, and the voltage rises as V = E(1 − e^(−t/RC)). Discharging: the capacitor empties through R, V = E e^(−t/RC). The time constant τ = RC is the time to reach 63% of the way (or fall to 37%). With R in kΩ and C in µF, τ comes out in milliseconds.",
+     "params": [
+      {
+       "id": "E",
+       "label": "battery EMF E",
+       "min": 1,
+       "max": 12,
+       "value": 9,
+       "step": 0.5,
+       "unit": "V"
+      },
+      {
+       "id": "R",
+       "label": "resistance R",
+       "min": 1,
+       "max": 100,
+       "value": 10,
+       "step": 1,
+       "unit": "kΩ"
+      },
+      {
+       "id": "C",
+       "label": "capacitance C",
+       "min": 1,
+       "max": 200,
+       "value": 100,
+       "step": 1,
+       "unit": "µF"
+      },
+      {
+       "id": "s",
+       "label": "1 = charging, 0 = discharging",
+       "min": 0,
+       "max": 1,
+       "value": 1,
+       "step": 1
+      }
+     ],
+     "defs": [
+      [
+       "tau",
+       "R*C"
+      ],
+      [
+       "I",
+       "(s*E-V)/R"
+      ]
+     ],
+     "state": {
+      "mode": "ode",
+      "vars": [
+       {
+        "id": "V",
+        "init": "(1-s)*E"
+       }
+      ],
+      "rate": {
+       "V": "(s*E-V)/(R*C)"
+      },
+      "dt": 2
+     },
+     "time": {
+      "max": 5000,
+      "speed": 1000,
+      "unit": "ms"
+     },
+     "plots": [
+      {
+       "title": "Capacitor voltage",
+       "xmin": 0,
+       "xmax": 5000,
+       "ymin": 0,
+       "ymax": 12,
+       "xlabel": "t (ms)",
+       "ylabel": "V (V)",
+       "curves": [
+        {
+         "kind": "trace",
+         "x": "t",
+         "y": "V",
+         "label": "capacitor voltage"
+        },
+        {
+         "kind": "function",
+         "y": "s==1 ? E*(1-exp(-x/(R*C))) : E*exp(-x/(R*C))",
+         "dash": true,
+         "label": "formula"
+        },
+        {
+         "kind": "marker",
+         "x": "tau",
+         "y": "s==1 ? 0.632*E : 0.368*E",
+         "label": "t = τ"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "time constant τ = RC",
+       "expr": "tau",
+       "unit": "ms",
+       "digits": 0
+      },
+      {
+       "label": "capacitor voltage",
+       "expr": "V",
+       "unit": "V",
+       "digits": 2
+      },
+      {
+       "label": "current (negative = discharging)",
+       "expr": "I",
+       "unit": "mA",
+       "digits": 3
+      },
+      {
+       "label": "energy stored ½CV²",
+       "expr": "0.5*C*V*V/1000",
+       "unit": "mJ",
+       "digits": 3
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "A 100 µF capacitor charges through 10 kΩ from a 9 V battery. What is its voltage after 2 seconds, in V?",
+     "answer": 7.78,
+     "tol": 0.02,
+     "hint": "τ = RC = 1 s.",
+     "explain": "V = 9(1 − e⁻²) = 9 × 0.8647 ≈ 7.78 V. In the simulation, t = 2000 ms."
+    },
+    {
+     "type": "check",
+     "q": "How much energy does a 100 µF capacitor store at 9 V, in mJ?",
+     "answer": 4.05,
+     "tol": 0.01,
+     "hint": "½CV².",
+     "explain": "½ × 100 × 10⁻⁶ × 81 = 4.05 × 10⁻³ J."
+    },
+    {
+     "type": "mcq",
+     "q": "Charging a capacitor from a battery through any resistor R, what fraction of the energy taken from the battery ends up stored?",
+     "choices": [
+      "exactly one half",
+      "all of it",
+      "it depends on R",
+      "one quarter"
+     ],
+     "answer": 0,
+     "explain": "The battery delivers QE = CE², the capacitor stores ½CE²; the other half is lost as heat in R, whatever its value."
+    }
+   ]
+  },
+  {
+   "heading": "5. Problem-solving checklist",
+   "body": "1. Redraw the circuit neatly; mark nodes and look for symmetry.\n2. Simplify series/parallel parts; replace complicated parts by Thévenin equivalents.\n3. Otherwise use node voltages and KCL.\n4. Check signs: negative current means the opposite direction.\n5. For capacitors: wire at t = 0, break at t = ∞, exponential with τ in between.\n6. Check power: total supplied = total dissipated."
+  }
+ ],
+ "traps": [
+  "Adding parallel resistances directly.",
+  "Forgetting internal resistance when a battery is 'real'.",
+  "Treating a negative current as an error instead of a direction.",
+  "Using τ = R/C or forgetting unit prefixes (kΩ × µF = ms).",
+  "Assuming a capacitor's current stays constant while charging."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Three 6 Ω resistors in parallel across 12 V. Find the total current.",
+   "solution": "6 A",
+   "steps": [
+    "Equivalent: 6/3 = 2 Ω.",
+    "I = 12/2 = 6 A (2 A in each)."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A battery has EMF 9 V and internal resistance 1 Ω. Which load gets the most power, and how much?",
+   "solution": "R = 1 Ω, P = 20.25 W",
+   "steps": [
+    "Maximum power when R = r = 1 Ω.",
+    "I = 9/2 = 4.5 A.",
+    "P = I²R = 20.25 W."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "A capacitor discharges through R so that its voltage halves in 3.0 s. How long until it falls to 1/8 of the start?",
+   "solution": "9.0 s",
+   "steps": [
+    "Exponential decay halves in equal times.",
+    "1/8 = (1/2)³, so three half-times.",
+    "3 × 3.0 = 9.0 s."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Two 10 Ω resistors in series, then in parallel: give both resistances.",
+   "a": "20 Ω and 5 Ω",
+   "hint": "Equal parallel resistors: R/n."
+  },
+  {
+   "level": "Foundation",
+   "q": "What is the time constant of 2 kΩ with 50 µF?",
+   "a": "0.1 s (100 ms)",
+   "hint": "RC."
+  },
+  {
+   "level": "Core",
+   "q": "12 V across 4 Ω and 12 Ω in series. Find the Thévenin equivalent across the 12 Ω resistor.",
+   "a": "9 V in series with 3 Ω",
+   "hint": "Open-circuit voltage; batteries replaced by wires."
+  },
+  {
+   "level": "Core",
+   "q": "Right after a switch closes, an uncharged capacitor in series with 5 kΩ and a 10 V battery draws what current?",
+   "a": "2 mA",
+   "hint": "The capacitor acts as a wire at first."
+  },
+  {
+   "level": "Advanced",
+   "q": "Show that the time for a charging capacitor to reach half the EMF is τ ln 2.",
+   "a": "1 − e^(−t/τ) = 1/2 gives e^(−t/τ) = 1/2, so t = τ ln 2.",
+   "hint": "Solve the exponential."
+  }
+ ]
+}

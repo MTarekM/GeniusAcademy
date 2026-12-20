@@ -1,0 +1,309 @@
+{
+ "unit": "IBS35",
+ "title": "Searching smarter: binary search on the answer, two pointers, sliding windows, prefix sums and monotonic stacks",
+ "estimatedMinutes": 90,
+ "goals": [
+  "Write binary search with a clear invariant",
+  "Spot 'minimise the maximum' problems",
+  "Replace nested loops by moving pointers",
+  "Choose the right technique from the constraints"
+ ],
+ "sections": [
+  {
+   "heading": "1. Binary search done right",
+   "body": "Binary search finds a target in a **sorted** array by halving the range each step: $O(\\log n)$, about 30 steps for $10^9$ items.\n\nMost bugs come from fuzzy boundaries. Use one fixed form, **lower bound**: find the first index whose value is $\\ge x$.\n```python\nlo, hi = 0, len(a)          # answer is in [lo, hi]\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if a[mid] >= x: hi = mid\n    else: lo = mid + 1\nreturn lo                  # len(a) if every value < x\n```\n**Invariant:** everything before `lo` is $<x$, everything from `hi` on is $\\ge x$. The loop ends when they meet. `lo` also equals the number of values smaller than $x$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Lower bound of 4 in 1, 3, 3, 5, 8, 13: the first value ≥ 4 is 5, at index 3.",
+     "algo": "lower-bound",
+     "data": [
+      1,
+      3,
+      3,
+      5,
+      8,
+      13
+     ],
+     "target": 4
+    },
+    {
+     "type": "check",
+     "q": "In the sorted array 1, 3, 3, 5, 8, 13, how many values are smaller than 6?",
+     "answer": 4,
+     "tol": 0,
+     "hint": "Lower bound of 6.",
+     "explain": "The first value ≥ 6 is 8 at index 4, so 4 values (1, 3, 3, 5) are smaller."
+    }
+   ]
+  },
+  {
+   "heading": "2. Binary search on the answer",
+   "body": "Many problems ask for the **smallest value that works** (or the largest). If you can test a candidate $m$ quickly with a yes/no function `feasible(m)`, and the answers look like\n$$\\text{no, no, …, no, yes, yes, …, yes},$$\nthen binary search finds the boundary in $O(\\log(\\text{range}))$ tests.\n\nTypical signs: 'minimise the maximum', 'maximise the minimum', 'smallest speed / capacity / time such that …'.\n\n**Example.** Piles of 3, 6, 7 and 11 bananas; you eat at speed $k$ per hour, one pile at a time (a pile of $p$ takes $\\lceil p/k\\rceil$ hours). What is the slowest speed that finishes within 8 hours? `feasible(k)` = total hours ≤ 8. It is monotone: eating faster never hurts. Binary search over $k$ from 1 to 11 gives $k=4$ (1 + 2 + 2 + 3 = 8 hours).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "trace",
+     "caption": "Binary search on the answer: split [7, 2, 5, 10, 8] into at most 2 consecutive parts so that the largest part sum is as small as possible. feasible(m) asks: can we do it with every part ≤ m? It is false for small m and true for large m, so we binary search for the first true.",
+     "code": [
+      "lo, hi = max(a), sum(a)          # 10, 32",
+      "while lo < hi:",
+      "    mid = (lo + hi) // 2",
+      "    if feasible(mid): hi = mid    # parts needed <= 2",
+      "    else: lo = mid + 1",
+      "print(lo)"
+     ],
+     "steps": [
+      {
+       "line": 0,
+       "vars": {
+        "lo": 10,
+        "hi": 32
+       },
+       "note": "The answer is at least the biggest element (10) and at most the total (32)."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "lo": 10,
+        "hi": 21,
+        "mid": 21
+       },
+       "note": "mid = 21: greedy parts [7,2,5] = 14, [10,8] = 18. Two parts, feasible, so hi = 21."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "lo": 16,
+        "hi": 21,
+        "mid": 15
+       },
+       "note": "mid = 15: parts [7,2,5] = 14, [10], [8]: three parts, not feasible, so lo = 16."
+      },
+      {
+       "line": 3,
+       "vars": {
+        "lo": 16,
+        "hi": 18,
+        "mid": 18
+       },
+       "note": "mid = 18: [7,2,5] = 14, [10,8] = 18: two parts, feasible, so hi = 18."
+      },
+      {
+       "line": 4,
+       "vars": {
+        "lo": 18,
+        "hi": 18,
+        "mid": 17
+       },
+       "note": "mid = 17: [7,2,5] = 14, [10], [8]: three parts, not feasible, so lo = 18."
+      },
+      {
+       "line": 5,
+       "vars": {
+        "lo": 18,
+        "hi": 18
+       },
+       "out": "18",
+       "note": "lo = hi = 18: the best possible largest part is 18, using [7, 2, 5] and [10, 8]."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "Split 1, 2, 3, 4, 5 into at most 2 consecutive parts so that the largest part sum is as small as possible. What is that largest sum?",
+     "answer": 9,
+     "tol": 0,
+     "hint": "Try [1, 2, 3] and [4, 5].",
+     "explain": "[1, 2, 3] = 6 and [4, 5] = 9, so 9. Any split with both parts ≤ 8 is impossible, because the total is 15 and [1,2,3,4] = 10 is too big while [1,2,3] leaves 9."
+    }
+   ]
+  },
+  {
+   "heading": "3. Two pointers",
+   "body": "On a **sorted** array, find two values with sum $T$: put $i$ at the start and $j$ at the end. If $a_i+a_j<T$, the smallest value $a_i$ cannot pair with anything (even the largest is not enough), so move $i$ right; if the sum is too big, move $j$ left. Each step discards one element: $O(n)$ instead of $O(n^2)$.\n\nThe same idea counts pairs: for sum $\\le T$, when $a_i+a_j\\le T$ every $j'$ between $i$ and $j$ also works, so add $j-i$ pairs at once and move $i$.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Find two values with sum 15 in 1, 2, 4, 7, 11, 15.",
+     "algo": "two-pointers",
+     "data": [
+      1,
+      2,
+      4,
+      7,
+      11,
+      15
+     ],
+     "target": 15
+    },
+    {
+     "type": "check",
+     "q": "In the sorted array 1, 3, 4, 6, 8, 9, how many pairs (i < j) have sum at most 10?",
+     "answer": 8,
+     "tol": 0,
+     "hint": "With i at 1, which j work? Then i at 3, …",
+     "explain": "1 pairs with 3, 4, 6, 8, 9 (5 pairs); 3 with 4, 6 (2); 4 with 6 (1). Total 8."
+    }
+   ]
+  },
+  {
+   "heading": "4. Sliding windows and prefix sums",
+   "body": "**Sliding window.** For the best sum of $k$ consecutive values, do not re-add $k$ numbers each time: when the window slides, add the new value and subtract the one that leaves. $O(n)$.\n\nFor 'longest window with sum $\\le S$' (positive numbers), let the right end grow and move the left end forward while the sum is too big. Each pointer moves at most $n$ times.\n\n**Prefix sums.** Store $P[0]=0$, $P[k]=a_0+\\dots+a_{k-1}$. Then any range sum is one subtraction:\n$$a_l+\\dots+a_r=P[r+1]-P[l].$$\nIn 2-D, $P[i][j]$ is the sum of the top-left rectangle, and a rectangle sum uses four lookups (inclusion–exclusion).",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Maximum sum of 3 consecutive values in 2, 1, 5, 1, 3, 2.",
+     "algo": "sliding-window",
+     "data": [
+      2,
+      1,
+      5,
+      1,
+      3,
+      2
+     ],
+     "k": 3
+    },
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Prefix sums of 3, 1, 4, 1, 5, 9, 2, 6, then the sum of a[2..5].",
+     "algo": "prefix-sum",
+     "data": [
+      3,
+      1,
+      4,
+      1,
+      5,
+      9,
+      2,
+      6
+     ],
+     "query": [
+      2,
+      5
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In 2, 1, 5, 1, 3, 2, what is the length of the longest block of consecutive values with sum at most 8?",
+     "answer": 3,
+     "tol": 0,
+     "hint": "Slide a window and shrink it when the sum exceeds 8.",
+     "explain": "[2, 1, 5] = 8, [1, 5, 1] = 7 and [1, 3, 2] = 6 have length 3; every block of length 4 sums to more than 8."
+    }
+   ]
+  },
+  {
+   "heading": "5. Monotonic stacks",
+   "body": "For each element, find the **next greater element** to its right. Scan left to right, keeping a stack of indices still waiting for an answer; their values decrease from bottom to top. A new value pops every smaller value on top (it is their answer), then is pushed itself. Every index is pushed and popped once: $O(n)$.\n\nThe same pattern solves 'largest rectangle in a histogram', 'stock span' and 'how far can each building see'.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "algo",
+     "caption": "Next greater element for 2, 1, 2, 4, 3 (−1 means none).",
+     "algo": "monotonic-stack",
+     "data": [
+      2,
+      1,
+      2,
+      4,
+      3
+     ]
+    },
+    {
+     "type": "mcq",
+     "q": "Why is the monotonic stack O(n) even though there is a while loop inside the for loop?",
+     "choices": [
+      "Each index is pushed once and popped at most once",
+      "The while loop runs at most once each time",
+      "The stack never holds more than 2 items",
+      "Because the array is sorted"
+     ],
+     "answer": 0,
+     "explain": "Total pops ≤ total pushes = n, so all the inner loops together cost O(n)."
+    }
+   ]
+  },
+  {
+   "heading": "6. Which technique?",
+   "body": "| Constraint or phrase | Try |\n|---|---|\n| sorted array, find a value | binary search / lower bound |\n| 'minimise the maximum', 'smallest k such that' | binary search on the answer |\n| sorted array, pairs with a given sum | two pointers |\n| consecutive block, fixed or growing length | sliding window |\n| many range-sum queries | prefix sums |\n| 'next / previous greater or smaller' | monotonic stack |\n\n$n\\le10^5$ usually means $O(n\\log n)$ or better; $n\\le10^6$ wants $O(n)$."
+  }
+ ],
+ "traps": [
+  "Infinite loops from mid = (lo + hi) // 2 with lo = mid (use lo = mid + 1).",
+  "Binary searching on a predicate that is not monotone.",
+  "Using two pointers on an unsorted array.",
+  "Off-by-one errors in prefix sums: the sum of a[l..r] is P[r+1] − P[l].",
+  "Sliding windows with negative numbers, where shrinking the window can increase the sum."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "How many steps does binary search need for 1,000,000 sorted items?",
+   "solution": "20",
+   "steps": [
+    "Each step halves the range.",
+    "2²⁰ = 1,048,576 ≥ 1,000,000.",
+    "So 20 steps suffice."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "Piles 3, 6, 7, 11 and 8 hours. Find the slowest eating speed.",
+   "solution": "4 per hour",
+   "steps": [
+    "Speed 3: 1 + 2 + 3 + 4 = 10 hours, too slow.",
+    "Speed 4: 1 + 2 + 2 + 3 = 8 hours, fine.",
+    "Feasibility is monotone, so 4 is the answer (binary search finds it in about log₂ 11 ≈ 4 tests)."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Place 3 routers at positions 1, 2, 4, 8, 9 to maximise the smallest distance between two routers.",
+   "solution": "3 (routers at 1, 4, 8 or 1, 4, 9)",
+   "steps": [
+    "feasible(d): place greedily from the left, each at least d from the last.",
+    "d = 3: 1, 4, 8 → 3 routers, feasible.",
+    "d = 4: 1, 8 → only 2, not feasible.",
+    "Answer 3."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "What does lower bound return if every value is smaller than x?",
+   "a": "len(a), one past the end.",
+   "hint": "hi starts at len(a)."
+  },
+  {
+   "level": "Foundation",
+   "q": "Prefix sums of 2, 4, 6: list P.",
+   "a": "0, 2, 6, 12",
+   "hint": "Start with 0."
+  },
+  {
+   "level": "Core",
+   "q": "Why must the array be sorted for two pointers?",
+   "a": "So that moving i right increases the sum and moving j left decreases it; this is what lets us discard elements.",
+   "hint": "Monotonicity."
+  },
+  {
+   "level": "Core",
+   "q": "Give the time complexity of binary search on the answer with an O(n) feasibility test over a range of size R.",
+   "a": "O(n log R)",
+   "hint": "Tests × cost per test."
+  },
+  {
+   "level": "Advanced",
+   "q": "How can you count subarrays with sum exactly K (numbers may be negative) in O(n)?",
+   "a": "Walk the prefix sums and keep a hash map of how many times each prefix value has occurred; at each P[r], add the count of P[r] − K seen so far.",
+   "hint": "Sum of a[l..r] = K means P[r+1] − P[l] = K."
+  }
+ ]
+}

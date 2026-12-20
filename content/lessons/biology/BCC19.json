@@ -1,0 +1,265 @@
+{
+ "unit": "BCC19",
+ "title": "Cell division: the cell cycle, mitosis, meiosis and cancer",
+ "estimatedMinutes": 80,
+ "goals": [
+  "Track chromosome number, chromatid number and DNA content at every stage",
+  "Compare mitosis and meiosis precisely",
+  "Count the variation produced by meiosis",
+  "Link checkpoint failure to cancer"
+ ],
+ "sections": [
+  {
+   "heading": "1. The cell cycle",
+   "body": "A dividing cell alternates **interphase** (growth and copying) and the **M phase** (division).\n- **G1:** the cell grows and makes proteins. DNA content 2C.\n- **S:** every chromosome is replicated, becoming two identical **sister chromatids** joined at the centromere. DNA doubles to 4C, but the **chromosome number stays the same** (we count centromeres).\n- **G2:** more growth, checking the copies.\n- **M:** mitosis then cytokinesis.\n\nCells that stop dividing (most neurons, muscle fibres) sit in **G0**.\n\n**Mitotic index** = cells in mitosis ÷ total cells. If a population is growing steadily, the fraction of cells in a phase equals the fraction of the cycle time spent in it.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "DNA content of one cell through a 24-hour cell cycle (C = the amount in one set of chromosomes). G1: 2C. S phase: the DNA is copied, rising to 4C. G2 and mitosis: 4C, until the cell divides and each daughter has 2C again. Lengthen or shorten the phases to see how the curve changes.",
+     "params": [
+      {
+       "id": "h",
+       "label": "time in the cycle",
+       "min": 0,
+       "max": 24,
+       "value": 14,
+       "step": 0.5,
+       "unit": "h"
+      }
+     ],
+     "defs": [
+      [
+       "D",
+       "(h<10 ? 2 : (h<18 ? 2+2*(h-10)/8 : (h<23.5 ? 4 : 2)))"
+      ],
+      [
+       "ph",
+       "h<10 ? 1 : (h<18 ? 2 : (h<22 ? 3 : 4))"
+      ]
+     ],
+     "plots": [
+      {
+       "title": "DNA per cell through one cycle",
+       "xmin": 0,
+       "xmax": 24,
+       "ymin": 0,
+       "ymax": 5,
+       "xlabel": "time (h)",
+       "ylabel": "DNA per cell (C)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "(x<10 ? 2 : (x<18 ? 2+2*(x-10)/8 : (x<23.5 ? 4 : 2)))",
+         "label": "DNA content"
+        },
+        {
+         "kind": "marker",
+         "x": "h",
+         "y": "D",
+         "label": "now"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "DNA content",
+       "expr": "D",
+       "unit": "C",
+       "digits": 2
+      },
+      {
+       "label": "phase (1 = G1, 2 = S, 3 = G2, 4 = M)",
+       "expr": "ph",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "In a root tip, 30 of 600 cells are in mitosis. The cell cycle lasts 20 hours. How long does mitosis last, in hours?",
+     "answer": 1,
+     "tol": 0.01,
+     "hint": "Fraction of cells = fraction of time.",
+     "explain": "30/600 = 0.05 of the cycle; 0.05 × 20 h = 1 h."
+    }
+   ]
+  },
+  {
+   "heading": "2. Mitosis",
+   "body": "Mitosis makes two cells genetically identical to the parent (growth, repair, asexual reproduction).\n1. **Prophase:** chromosomes condense and become visible; the spindle forms; the nuclear envelope breaks down (prometaphase).\n2. **Metaphase:** chromosomes line up on the equator, spindle fibres attached to each centromere from both poles.\n3. **Anaphase:** centromeres split and sister chromatids are pulled to opposite poles. Each chromatid is now a chromosome, so the count in the cell briefly doubles.\n4. **Telophase:** nuclear envelopes re-form; chromosomes uncoil.\n5. **Cytokinesis:** animal cells pinch in (cleavage furrow); plant cells build a cell plate.\n\n**Counting rule:** chromosomes = centromeres; chromatids = 2 × chromosomes after S, until anaphase."
+  },
+  {
+   "heading": "3. Meiosis",
+   "body": "Meiosis makes four **haploid** cells (gametes or spores), each genetically different.\n\n**Meiosis I (reduction division):**\n- **Prophase I:** homologous chromosomes pair up (**bivalents**) and swap segments at **chiasmata** (**crossing over**).\n- **Metaphase I:** pairs line up on the equator, each pair in a random orientation (**independent assortment**).\n- **Anaphase I:** homologues separate; sister chromatids stay together.\n- Result: two cells with $n$ chromosomes, each still made of two chromatids.\n\n**Meiosis II** is like mitosis: sister chromatids separate, giving four cells with $n$ single-chromatid chromosomes.\n\n**Sources of variation:** crossing over, independent assortment ($2^n$ combinations per parent), and random fertilisation ($2^n\\times2^n$). For humans, $2^{23}\\approx8.4$ million gamete types from assortment alone.",
+   "blocks": [
+    {
+     "type": "widget",
+     "name": "sim",
+     "caption": "Variation from meiosis. In metaphase I each pair of homologous chromosomes lines up independently, so a parent with n pairs can make 2ⁿ different gametes from independent assortment alone. Two parents can then make 2ⁿ × 2ⁿ = 4ⁿ different zygotes, before crossing over adds even more.",
+     "params": [
+      {
+       "id": "n",
+       "label": "chromosome pairs n",
+       "min": 1,
+       "max": 23,
+       "value": 23,
+       "step": 1
+      }
+     ],
+     "plots": [
+      {
+       "title": "Number of gamete types (log scale: powers of 10)",
+       "xmin": 1,
+       "xmax": 23,
+       "ymin": 0,
+       "ymax": 15,
+       "xlabel": "pairs n",
+       "ylabel": "log₁₀ (number)",
+       "curves": [
+        {
+         "kind": "function",
+         "y": "x*0.30103",
+         "label": "gametes 2ⁿ"
+        },
+        {
+         "kind": "function",
+         "y": "2*x*0.30103",
+         "label": "zygotes 4ⁿ"
+        },
+        {
+         "kind": "marker",
+         "x": "n",
+         "y": "n*0.30103",
+         "label": "your n"
+        }
+       ]
+      }
+     ],
+     "readouts": [
+      {
+       "label": "gamete types 2ⁿ",
+       "expr": "pow(2,n)",
+       "digits": 0
+      },
+      {
+       "label": "zygote types 4ⁿ",
+       "expr": "pow(4,n)",
+       "digits": 0
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "q": "How many different gametes can a human make by independent assortment alone (n = 23), in millions? Give one decimal place.",
+     "answer": 8.4,
+     "tol": 0.05,
+     "hint": "2²³.",
+     "explain": "2²³ = 8,388,608 ≈ 8.4 million. Crossing over makes the real number far larger."
+    },
+    {
+     "type": "mcq",
+     "q": "A cell has 2n = 8. In metaphase I of meiosis, how many chromatids does it contain?",
+     "choices": [
+      "16",
+      "8",
+      "4",
+      "32"
+     ],
+     "answer": 0,
+     "explain": "8 chromosomes, each of two chromatids after S phase: 16 chromatids, arranged as 4 bivalents."
+    },
+    {
+     "type": "reveal",
+     "title": "Mitosis or meiosis?",
+     "prompt": "A cell in anaphase shows 4 chromosomes moving to each pole, and each chromosome has two chromatids. The species has 2n = 8. Which division is this?",
+     "steps": [
+      "Chromosomes with two chromatids moving apart means homologues are separating, not sister chromatids.",
+      "That happens only in anaphase I of meiosis.",
+      "Check: 8 chromosomes split 4 + 4, matching n = 4 at each pole."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Checkpoints and cancer",
+   "body": "The cycle is driven by **cyclins** and **cyclin-dependent kinases (CDKs)**: cyclin levels rise and fall, switching CDKs on to push the cell into the next phase.\n\nThree main **checkpoints**:\n- **G1/S:** is the cell big enough, is the DNA undamaged, are growth signals present? (Controlled by **p53** and **Rb**.)\n- **G2/M:** has all the DNA been copied correctly?\n- **Spindle (metaphase) checkpoint:** is every chromosome attached to both poles?\n\n**Cancer** is uncontrolled division caused by mutations in two kinds of genes:\n- **Proto-oncogenes** (accelerators, e.g. growth-factor receptors): a gain-of-function mutation makes an **oncogene**, stuck 'on'. One mutated copy is enough.\n- **Tumour-suppressor genes** (brakes, e.g. p53, Rb): both copies must be lost.\nUsually several mutations must build up, which is why most cancers are more common with age."
+  },
+  {
+   "heading": "5. Problem-solving checklist",
+   "body": "1. Count chromosomes by centromeres, chromatids by strands.\n2. DNA content doubles in S, halves at each division.\n3. Two-chromatid chromosomes separating → anaphase I; single chromatids separating → mitosis or anaphase II.\n4. Mitotic index × cycle time = time in mitosis.\n5. Variation: 2ⁿ per parent from assortment, more with crossing over."
+  }
+ ],
+ "traps": [
+  "Doubling the chromosome number in S phase (only the chromatids double).",
+  "Saying homologues pair up in mitosis.",
+  "Calling meiosis II a reduction division.",
+  "Thinking one mutation in a tumour-suppressor gene is usually enough.",
+  "Confusing chromatids with chromosomes when counting."
+ ],
+ "examples": [
+  {
+   "level": "Foundation",
+   "prompt": "Why must DNA be copied before mitosis?",
+   "solution": "So each daughter cell receives a full, identical set of chromosomes.",
+   "steps": [
+    "Each chromosome is copied into two sister chromatids.",
+    "Anaphase sends one chromatid of each to each pole.",
+    "Both cells get the complete genome."
+   ]
+  },
+  {
+   "level": "Core",
+   "prompt": "A species has 2n = 12. Give the chromosome number and DNA content (in C) of a cell in G2, and of each cell after meiosis II.",
+   "solution": "G2: 12 chromosomes, 4C. After meiosis II: 6 chromosomes, 1C.",
+   "steps": [
+    "G2: chromosome number unchanged at 12; DNA doubled to 4C.",
+    "Meiosis I: 6 chromosomes per cell, 2C.",
+    "Meiosis II: 6 chromosomes, 1C."
+   ]
+  },
+  {
+   "level": "Advanced",
+   "prompt": "Why do mutations in p53 appear in about half of all human cancers?",
+   "solution": "p53 halts the cycle or triggers apoptosis when DNA is damaged; without it, damaged cells keep dividing and collect more mutations.",
+   "steps": [
+    "p53 acts at the G1/S checkpoint.",
+    "Losing both copies removes the brake on damaged cells.",
+    "Further mutations then accumulate quickly."
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "level": "Foundation",
+   "q": "Name the four stages of mitosis in order.",
+   "a": "Prophase, metaphase, anaphase, telophase",
+   "hint": "PMAT."
+  },
+  {
+   "level": "Foundation",
+   "q": "How many cells does meiosis produce from one cell?",
+   "a": "Four",
+   "hint": "Two divisions."
+  },
+  {
+   "level": "Core",
+   "q": "How does a plant cell divide its cytoplasm differently from an animal cell?",
+   "a": "It forms a cell plate across the middle instead of pinching in.",
+   "hint": "The rigid cell wall."
+  },
+  {
+   "level": "Core",
+   "q": "What is crossing over and when does it happen?",
+   "a": "Exchange of segments between non-sister chromatids of homologous chromosomes, in prophase I.",
+   "hint": "At chiasmata."
+  },
+  {
+   "level": "Advanced",
+   "q": "Why is one mutated copy of an oncogene enough to promote cancer, but both copies of a tumour-suppressor gene must be lost?",
+   "a": "An oncogene gains a function (dominant): one 'stuck accelerator' is enough. A tumour suppressor's job can be done by one working copy (recessive at the cell level).",
+   "hint": "Accelerator versus brake."
+  }
+ ]
+}
